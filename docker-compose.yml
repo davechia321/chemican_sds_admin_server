@@ -73,9 +73,11 @@ services:
     volumes:
       - app-db-data:/var/lib/postgresql/data/pgdata
     env_file:
-      - .env
+      - ./.env
     environment:
       - PGDATA=/var/lib/postgresql/data/pgdata
+    ports:
+      - "5433:5432"
     deploy:
       placement:
         constraints:
