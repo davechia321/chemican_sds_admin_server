@@ -13,7 +13,7 @@
           >
             <v-text-field
               label="Full Name"
-              v-model="fullName"
+              v-model="name"
               required
             ></v-text-field>
             <v-text-field
@@ -53,13 +53,13 @@ import { dispatchUpdateUserProfile } from '@/store/main/actions';
 @Component
 export default class UserProfileEdit extends Vue {
   public valid = true;
-  public fullName: string = '';
+  public name: string = '';
   public email: string = '';
 
   public created() {
     const userProfile = readUserProfile(this.$store);
     if (userProfile) {
-      this.fullName = userProfile.full_name;
+      this.name = userProfile.name;
       this.email = userProfile.email;
     }
   }
@@ -71,7 +71,7 @@ export default class UserProfileEdit extends Vue {
   public reset() {
     const userProfile = readUserProfile(this.$store);
     if (userProfile) {
-      this.fullName = userProfile.full_name;
+      this.name = userProfile.name;
       this.email = userProfile.email;
     }
   }
@@ -83,8 +83,8 @@ export default class UserProfileEdit extends Vue {
   public async submit() {
     if ((this.$refs.form as any).validate()) {
       const updatedProfile: IUserProfileUpdate = {};
-      if (this.fullName) {
-        updatedProfile.full_name = this.fullName;
+      if (this.name) {
+        updatedProfile.name = this.name;
       }
       if (this.email) {
         updatedProfile.email = this.email;

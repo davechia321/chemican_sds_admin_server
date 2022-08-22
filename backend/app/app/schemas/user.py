@@ -8,7 +8,7 @@ class UserBase(BaseModel):
     email: Optional[EmailStr] = None
     is_active: Optional[bool] = True
     is_superuser: bool = False
-    full_name: Optional[str] = None
+    name: Optional[str] = None
     company_id: Optional[str] = None
 
 

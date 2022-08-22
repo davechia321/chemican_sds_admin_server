@@ -81,7 +81,7 @@ export default class CreateUser extends Vue {
         email: this.email,
       };
       if (this.fullName) {
-        updatedProfile.full_name = this.fullName;
+        updatedProfile.name = this.fullName;
       }
       if (this.email) {
         updatedProfile.email = this.email;
