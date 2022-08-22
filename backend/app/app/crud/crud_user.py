@@ -1,5 +1,6 @@
 from typing import Any, Dict, Optional, Union
 
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
 
 from app.core.security import get_password_hash, verify_password
@@ -20,6 +21,16 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             company_id=obj_in.company_id,
             is_superuser=obj_in.is_superuser,
         )
+        db.add(db_obj)
+        db.commit()
+        db.refresh(db_obj)
+        return db_obj
+
+    def create_with_company(
+        self, db: Session, *, obj_in: UserCreate, company_id: str
+    ) -> User:
+        obj_in_data = jsonable_encoder(obj_in)
+        db_obj = self.model(**obj_in_data, company_id=company_id)
         db.add(db_obj)
         db.commit()
         db.refresh(db_obj)
