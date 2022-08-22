@@ -15,11 +15,21 @@ def init_db(db: Session) -> None:
     # the tables un-commenting the next line
     # Base.metadata.create_all(bind=engine)
 
+    company = crud.company.get_by_uuid(db, uuid=settings.FIRST_SUPERUSER_COMPANY_UUID)
+    if not company:
+        company_in = schemas.CompanyCreate(
+            name="株式会社GoodMoneyger",
+            customer_id="",
+            uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+            next_paid_at=None
+        )
+        company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     user = crud.user.get_by_email(db, email=settings.FIRST_SUPERUSER)
     if not user:
         user_in = schemas.UserCreate(
             email=settings.FIRST_SUPERUSER,
             password=settings.FIRST_SUPERUSER_PASSWORD,
+            company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
             is_superuser=True,
         )
         user = crud.user.create(db, obj_in=user_in)  # noqa: F841
