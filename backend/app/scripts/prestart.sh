@@ -1,7 +1,10 @@
 #! /usr/bin/env bash
-source ./config/env.sh
+cd ..
 
-cd ../../app
+source ./config/env.sh
+source ./config/env.test.sh
+
+cd ../app
 
 # Let the DB start
 python app/backend_pre_start.py
