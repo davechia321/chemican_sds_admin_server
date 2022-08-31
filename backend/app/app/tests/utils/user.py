@@ -1,3 +1,5 @@
+from re import M
+import time
 from typing import Dict
 
 from fastapi.testclient import TestClient
@@ -7,6 +9,7 @@ from app import crud
 from app.core.config import settings
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.company import CompanyCreate
 from app.tests.utils.utils import random_email, random_lower_string
 
 
@@ -41,7 +44,21 @@ def authentication_token_from_email(
     password = random_lower_string()
     user = crud.user.get_by_email(db, email=email)
     if not user:
-        user_in_create = UserCreate(username=email, email=email, password=password)
+        company_id: str = "00cfcae9-8b3c-03ef-05b9-2786d46eac04"
+        company_in_create = CompanyCreate(
+            uuid=company_id,
+            name="TEST株式会社",
+            customer_id="cus_xxxxxxxxx",
+            next_paid_at=time.time(),
+        )
+
+        crud.company.create(db, obj_in=company_in_create)
+        user_in_create = UserCreate(
+            name="緑谷出久",
+            company_id=company_id,
+            email=email,
+            password=password
+        )
         user = crud.user.create(db, obj_in=user_in_create)
     else:
         user_in_update = UserUpdate(password=password)

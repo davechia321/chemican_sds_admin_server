@@ -10,7 +10,7 @@ from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_get_users_superuser_me(
-    client: TestClient, superuser_token_headers: Dict[str, str]
+    client: TestClient, create_superuser, superuser_token_headers: Dict[str, str], teardown
 ) -> None:
     r = client.get(f"{settings.API_V1_STR}/users/me", headers=superuser_token_headers)
     current_user = r.json()
@@ -21,7 +21,7 @@ def test_get_users_superuser_me(
 
 
 def test_get_users_normal_user_me(
-    client: TestClient, normal_user_token_headers: Dict[str, str]
+    client: TestClient, create_superuser, normal_user_token_headers: Dict[str, str], teardown
 ) -> None:
     r = client.get(f"{settings.API_V1_STR}/users/me", headers=normal_user_token_headers)
     current_user = r.json()
@@ -32,11 +32,16 @@ def test_get_users_normal_user_me(
 
 
 def test_create_user_new_email(
-    client: TestClient, superuser_token_headers: dict, db: Session
+    client: TestClient, create_company, create_superuser, superuser_token_headers: dict, db: Session, teardown
 ) -> None:
     username = random_email()
     password = random_lower_string()
-    data = {"email": username, "password": password}
+    data = {
+        "name": "緑谷出久",
+        "email": username,
+        "password": password,
+        "company_id": create_company.uuid
+    }
     r = client.post(
         f"{settings.API_V1_STR}/users/", headers=superuser_token_headers, json=data,
     )
@@ -48,32 +53,27 @@ def test_create_user_new_email(
 
 
 def test_get_existing_user(
-    client: TestClient, superuser_token_headers: dict, db: Session
+    client: TestClient, create_company, create_user, create_superuser, superuser_token_headers: dict, db: Session, teardown
 ) -> None:
-    username = random_email()
-    password = random_lower_string()
-    user_in = UserCreate(email=username, password=password)
-    user = crud.user.create(db, obj_in=user_in)
-    user_id = user.id
     r = client.get(
-        f"{settings.API_V1_STR}/users/{user_id}", headers=superuser_token_headers,
+        f"{settings.API_V1_STR}/users/{create_user.id}", headers=superuser_token_headers,
     )
     assert 200 <= r.status_code < 300
     api_user = r.json()
-    existing_user = crud.user.get_by_email(db, email=username)
+    existing_user = crud.user.get_by_email(db, email=create_user.email)
     assert existing_user
     assert existing_user.email == api_user["email"]
 
 
 def test_create_user_existing_username(
-    client: TestClient, superuser_token_headers: dict, db: Session
+    client: TestClient, create_company, create_user, create_superuser, superuser_token_headers: dict, db: Session, teardown
 ) -> None:
-    username = random_email()
-    # username = email
-    password = random_lower_string()
-    user_in = UserCreate(email=username, password=password)
-    crud.user.create(db, obj_in=user_in)
-    data = {"email": username, "password": password}
+    data = {
+        "name": "麗日お茶子",
+        "company_id": create_user.company_id,
+        "email": create_user.email,
+        "password": "password"
+    }
     r = client.post(
         f"{settings.API_V1_STR}/users/", headers=superuser_token_headers, json=data,
     )
@@ -83,7 +83,7 @@ def test_create_user_existing_username(
 
 
 def test_create_user_by_normal_user(
-    client: TestClient, normal_user_token_headers: Dict[str, str]
+    client: TestClient, normal_user_token_headers: Dict[str, str], teardown
 ) -> None:
     username = random_email()
     password = random_lower_string()

@@ -7,88 +7,73 @@ from app.schemas.user import UserCreate, UserUpdate
 from app.tests.utils.utils import random_email, random_lower_string
 
 
-def test_create_user(db: Session) -> None:
+def test_create_user(db: Session, create_company, create_superuser, teardown) -> None:
     email = random_email()
     password = random_lower_string()
-    user_in = UserCreate(email=email, password=password)
+    user_in = UserCreate(
+        name="緑谷出久",
+        company_id=create_company.uuid,
+        email=email,
+        password=password
+    )
     user = crud.user.create(db, obj_in=user_in)
     assert user.email == email
     assert hasattr(user, "hashed_password")
 
 
-def test_authenticate_user(db: Session) -> None:
+def test_authenticate_user(db: Session, create_company, create_superuser, teardown) -> None:
     email = random_email()
     password = random_lower_string()
-    user_in = UserCreate(email=email, password=password)
+    user_in = UserCreate(
+        name="緑谷出久",
+        company_id=create_company.uuid,
+        email=email,
+        password=password
+    )
     user = crud.user.create(db, obj_in=user_in)
     authenticated_user = crud.user.authenticate(db, email=email, password=password)
     assert authenticated_user
     assert user.email == authenticated_user.email
 
 
-def test_not_authenticate_user(db: Session) -> None:
+def test_not_authenticate_user(db: Session, create_superuser, teardown) -> None:
     email = random_email()
     password = random_lower_string()
     user = crud.user.authenticate(db, email=email, password=password)
     assert user is None
 
 
-def test_check_if_user_is_active(db: Session) -> None:
-    email = random_email()
-    password = random_lower_string()
-    user_in = UserCreate(email=email, password=password)
-    user = crud.user.create(db, obj_in=user_in)
+def test_check_if_user_is_active(db: Session, create_company, create_user, create_superuser, teardown) -> None:
+    user = crud.user.get_by_email(db, email=create_user.email)
     is_active = crud.user.is_active(user)
     assert is_active is True
 
 
-def test_check_if_user_is_active_inactive(db: Session) -> None:
-    email = random_email()
-    password = random_lower_string()
-    user_in = UserCreate(email=email, password=password, disabled=True)
-    user = crud.user.create(db, obj_in=user_in)
-    is_active = crud.user.is_active(user)
-    assert is_active
-
-
-def test_check_if_user_is_superuser(db: Session) -> None:
-    email = random_email()
-    password = random_lower_string()
-    user_in = UserCreate(email=email, password=password, is_superuser=True)
-    user = crud.user.create(db, obj_in=user_in)
+def test_check_if_user_is_superuser(db: Session, create_superuser, teardown) -> None:
+    user = crud.user.get_by_email(db, email=create_superuser["user"].email)
     is_superuser = crud.user.is_superuser(user)
     assert is_superuser is True
 
 
-def test_check_if_user_is_superuser_normal_user(db: Session) -> None:
-    username = random_email()
-    password = random_lower_string()
-    user_in = UserCreate(email=username, password=password)
-    user = crud.user.create(db, obj_in=user_in)
-    is_superuser = crud.user.is_superuser(user)
+def test_check_if_user_is_superuser_normal_user(db: Session, create_company, create_user, teardown) -> None:
+    is_superuser = crud.user.is_superuser(create_user)
     assert is_superuser is False
 
 
-def test_get_user(db: Session) -> None:
-    password = random_lower_string()
-    username = random_email()
-    user_in = UserCreate(email=username, password=password, is_superuser=True)
-    user = crud.user.create(db, obj_in=user_in)
-    user_2 = crud.user.get(db, id=user.id)
-    assert user_2
-    assert user.email == user_2.email
-    assert jsonable_encoder(user) == jsonable_encoder(user_2)
+def test_get_user(db: Session, create_company, create_user, teardown) -> None:
+    user = crud.user.get(db, id=create_user.id)
+    assert user
+    assert user.email == create_user.email
+    assert jsonable_encoder(user) == jsonable_encoder(create_user)
 
 
-def test_update_user(db: Session) -> None:
-    password = random_lower_string()
-    email = random_email()
-    user_in = UserCreate(email=email, password=password, is_superuser=True)
-    user = crud.user.create(db, obj_in=user_in)
+def test_update_user(db: Session, create_company, create_user, create_superuser, teardown) -> None:
     new_password = random_lower_string()
+    prev_user = crud.user.get_by_email(db, email=create_user.email)
     user_in_update = UserUpdate(password=new_password, is_superuser=True)
-    crud.user.update(db, db_obj=user, obj_in=user_in_update)
-    user_2 = crud.user.get(db, id=user.id)
-    assert user_2
-    assert user.email == user_2.email
-    assert verify_password(new_password, user_2.hashed_password)
+
+    crud.user.update(db, db_obj=prev_user, obj_in=user_in_update)
+    next_user = crud.user.get(db, id=prev_user.id)
+    assert next_user
+    assert next_user.email == prev_user.email
+    assert verify_password(new_password, next_user.hashed_password)
