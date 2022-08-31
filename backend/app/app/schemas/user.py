@@ -17,6 +17,8 @@ class UserCreate(UserBase):
     email: EmailStr
     password: str
     company_id: str
+    name: str
+    is_active: Optional[bool] = True
 
 
 # Properties to receive via API on update
