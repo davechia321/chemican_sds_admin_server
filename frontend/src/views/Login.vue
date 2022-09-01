@@ -18,11 +18,13 @@
                   Incorrect email or password
                 </v-alert>
               </div>
-              <v-flex class="caption text-xs-right"><router-link to="/recover-password">Forgot your password?</router-link></v-flex>
+              <v-flex class="caption text-xs-right">
+                <router-link to="/signup">登録はこちら</router-link>
+              </v-flex>
             </v-card-text>
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn @click.prevent="submit">Login</v-btn>
+              <v-btn @click.prevent="submit">ログイン</v-btn>
             </v-card-actions>
           </v-card>
         </v-flex>
