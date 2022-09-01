@@ -1,3 +1,12 @@
+import { StringNullable } from "vee-validate";
+
+export interface ISignUp {
+    email: string;
+    name: string;
+    password: string;
+    company_name: string;
+}
+
 export interface IUserProfile {
     email: string;
     is_active: boolean;

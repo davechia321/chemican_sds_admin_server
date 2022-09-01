@@ -21,6 +21,10 @@ export default new Router({
           component: () => import(/* webpackChunkName: "login" */ './views/Login.vue'),
         },
         {
+          path: 'signup',
+          component: () => import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
+        },
+        {
           path: 'recover-password',
           component: () => import(/* webpackChunkName: "recover-password" */ './views/PasswordRecovery.vue'),
         },

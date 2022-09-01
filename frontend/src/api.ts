@@ -1,6 +1,11 @@
 import axios from 'axios';
 import { apiUrl } from '@/env';
-import { IUserProfile, IUserProfileUpdate, IUserProfileCreate } from './interfaces';
+import {
+  ISignUp,
+  IUserProfile,
+  IUserProfileUpdate,
+  IUserProfileCreate,
+} from './interfaces';
 
 function authHeaders(token: string) {
   return {
@@ -11,6 +16,9 @@ function authHeaders(token: string) {
 }
 
 export const api = {
+  async signUp(data: ISignUp) {
+    return axios.post(`${apiUrl}/api/v1/signup/`, data);
+  },
   async logInGetToken(username: string, password: string) {
     const params = new URLSearchParams();
     params.append('username', username);
