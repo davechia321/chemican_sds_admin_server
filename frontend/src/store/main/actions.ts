@@ -18,6 +18,35 @@ import { AppNotification, MainState } from './state';
 type MainContext = ActionContext<MainState, State>;
 
 export const actions = {
+    async actionSignUp(
+        context: MainContext,
+        payload: {
+            name: string,
+            email: string,
+            password: string,
+            company_name: string,
+        }
+    ) {
+        try {
+            await api.signUp(payload);
+            const response = await api.logInGetToken(payload.email, payload.password);
+            const token = response.data.access_token;
+            if (token) {
+                saveLocalToken(token);
+                commitSetToken(context, token);
+                commitSetLoggedIn(context, true);
+                commitSetLogInError(context, false);
+                await dispatchGetUserProfile(context);
+                await dispatchRouteLoggedIn(context);
+                commitAddNotification(context, { content: 'Logged in', color: 'success' });
+            } else {
+                await dispatchLogOut(context);
+            }
+        } catch (err) {
+            commitSetLogInError(context, true);
+            await dispatchLogOut(context);
+        }
+    },
     async actionLogIn(context: MainContext, payload: { username: string; password: string }) {
         try {
             const response = await api.logInGetToken(payload.username, payload.password);
@@ -161,6 +190,7 @@ const { dispatch } = getStoreAccessors<MainState | any, State>('');
 export const dispatchCheckApiError = dispatch(actions.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actions.actionCheckLoggedIn);
 export const dispatchGetUserProfile = dispatch(actions.actionGetUserProfile);
+export const dispatchSignUp = dispatch(actions.actionSignUp);
 export const dispatchLogIn = dispatch(actions.actionLogIn);
 export const dispatchLogOut = dispatch(actions.actionLogOut);
 export const dispatchUserLogOut = dispatch(actions.actionUserLogOut);
