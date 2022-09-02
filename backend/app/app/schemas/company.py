@@ -17,7 +17,6 @@ class CompanyBase(BaseModel):
 
 # Properties to receive via API on creation
 class CompanyCreate(CompanyBase):
-    uuid: Optional[str] = ""
     name: Optional[str] = ""
     customer_id: Optional[str] = ""
     plan_id: Optional[int] = PlanId.FREE
