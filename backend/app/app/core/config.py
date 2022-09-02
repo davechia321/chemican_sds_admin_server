@@ -5,6 +5,7 @@ from pydantic import AnyHttpUrl, BaseSettings, EmailStr, HttpUrl, PostgresDsn, v
 
 
 class Settings(BaseSettings):
+    ORIGIN_URL: str
     API_V1_STR: str = "/api/v1"
     SECRET_KEY: str = secrets.token_urlsafe(32)
     # 60 minutes * 24 hours * 8 days = 8 days
@@ -82,6 +83,13 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER_PASSWORD: str
     FIRST_SUPERUSER_COMPANY_UUID: str
     USERS_OPEN_REGISTRATION: bool = False
+
+    STRIPE_SECRET_KEY: str
+    STRIPE_SUBSCRIPTION_ITERATION: int
+    STRIPE_PRICE_FREE: str
+    STRIPE_PRICE_LOW: str
+    STRIPE_PRICE_MIDDE: str
+    STRIPE_PRICE_HIGH: str
 
     class Config:
         case_sensitive = True
