@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.core.config import settings
 from app.db import base  # noqa: F401
+from app.enum.enum import PlanId
 
 # make sure all SQL Alchemy models are imported (app.db.base) before initializing DB
 # otherwise, SQL Alchemy might fail to initialize relationships properly
@@ -21,7 +22,8 @@ def init_db(db: Session) -> None:
             name="株式会社GoodMoneyger",
             customer_id="",
             uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
-            next_paid_at=None
+            next_paid_at=None,
+            plan_id=PlanId.FREE,
         )
         company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     user = crud.user.get_by_email(db, email=settings.FIRST_SUPERUSER)

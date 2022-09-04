@@ -3,12 +3,15 @@ from datetime import datetime
 
 from pydantic import BaseModel, EmailStr
 
+from app.enum.enum import PlanId
+
 
 # Shared properties
 class CompanyBase(BaseModel):
     uuid: Optional[str] = None
     name: Optional[str] = ""
     customer_id: Optional[str] = ""
+    plan_id: Optional[int] = PlanId.FREE
     next_paid_at: Optional[datetime]
 
 
@@ -17,6 +20,7 @@ class CompanyCreate(CompanyBase):
     uuid: Optional[str] = ""
     name: Optional[str] = ""
     customer_id: Optional[str] = ""
+    plan_id: Optional[int] = PlanId.FREE
     next_paid_at: Optional[datetime]
 
 
@@ -25,6 +29,7 @@ class CompanyUpdate(CompanyBase):
     uuid: Optional[str] = ""
     name: Optional[str] = ""
     customer_id: Optional[str] = ""
+    plan_id: Optional[int] = PlanId.FREE
     next_paid_at: Optional[datetime]
 
 
