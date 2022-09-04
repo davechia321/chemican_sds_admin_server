@@ -1,1 +1,7 @@
 Generic single-database configuration.
+
+# How to create migration file
+```sh
+cd /backend/app/scripts
+./addMigrationFile.sh "write comment for the migration file"
+```

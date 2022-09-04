@@ -13,6 +13,7 @@ from app.models.user import User
 from app.models.company import Company
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
+from app.enum.enum import PlanId
 
 
 @pytest.fixture(scope="function")
@@ -45,7 +46,8 @@ def create_superuser():
         name="株式会社GoodMoneyger",
         customer_id="",
         uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        next_paid_at=None
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 

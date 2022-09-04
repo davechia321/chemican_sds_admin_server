@@ -1,17 +1,22 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, Integer, DateTime, String
+from sqlalchemy import Column, Integer, DateTime, String, ForeignKey
 from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
+from app.enum.enum import PlanId
+from app.models.m_plan import MPlan
 
 if TYPE_CHECKING:
     from .user import User  # noqa: F401
 
 
 class Company(Base):
+    __tablename__ = "company"
+
     uuid = Column(String, primary_key=True, index=True)
     name = Column(String, index=True)
     customer_id = Column(String, index=True)
     next_paid_at = Column(DateTime)
+    plan_id = Column('plan_id', Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}")
     users = relationship("User", back_populates="company")

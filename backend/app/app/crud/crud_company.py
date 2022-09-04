@@ -17,6 +17,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             uuid = obj_in.uuid,
             name = obj_in.name,
             customer_id = obj_in.customer_id,
+            plan_id = obj_in.plan_id,
             next_paid_at = obj_in.next_paid_at,
         )
         db.add(db_obj)
