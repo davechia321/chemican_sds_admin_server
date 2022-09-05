@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import Column, String
 
 from app.core.security import get_password_hash
+from app.enum.enum import PlanId
 from app.crud.base import CRUDBase
 from app.models.company import Company
 from app.models.user import User
@@ -40,6 +41,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             name = obj_in_company.name,
             customer_id = obj_in_company.customer_id,
             next_paid_at = obj_in_company.next_paid_at,
+            plan_id=obj_in_company.plan_id,
         )
         db_obj_user = User(
             name = obj_in_user.name,
@@ -68,6 +70,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.name = obj_in.name
         company.customer_id = obj_in.customer_id
         company.next_paid_at = obj_in.next_paid_at
+        company.plan_id = obj_in.plan_id
 
         db.commit()
         db.refresh(company)
