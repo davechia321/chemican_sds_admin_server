@@ -87,9 +87,8 @@ class Settings(BaseSettings):
     STRIPE_SECRET_KEY: str
     STRIPE_SUBSCRIPTION_ITERATION: int
     STRIPE_PRICE_FREE: str
-    STRIPE_PRICE_LOW: str
-    STRIPE_PRICE_MIDDE: str
-    STRIPE_PRICE_HIGH: str
+    STRIPE_PRICE_STANDARD: str
+    STRIPE_PRICE_SPECIAL: str
 
     class Config:
         case_sensitive = True
