@@ -90,6 +90,10 @@ export default new Router({
                 },
               ],
             },
+            {
+              path: 'prices',
+              component: () => import(/* webpackChunkName: "main-prices" */ './views/main/Price.vue'),
+            },
           ],
         },
       ],
