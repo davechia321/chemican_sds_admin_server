@@ -17,6 +17,7 @@
         <v-select
           :items="prices"
           v-model="planId"
+          :disabled="!hasPaymentMethod"
         />
       <v-text-field
         v-model="couponCode"
@@ -25,6 +26,7 @@
         label="クーポンコード"
         type="text"
         hint="初回登録時のみ有効です"
+        :disabled="!hasPaymentMethod"
       />
       </v-form>
       <v-card-actions>
