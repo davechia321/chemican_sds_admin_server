@@ -10,6 +10,4 @@ cd ../app/app
 set -e
 set -x
 
-python tests_pre_start.py
-
-pytest --cov=app --cov-report=term-missing tests "${@}"
+pytest -s --cov=app --cov-report=term-missing tests "${@}"

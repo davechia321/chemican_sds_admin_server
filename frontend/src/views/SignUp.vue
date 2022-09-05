@@ -71,14 +71,14 @@ export default class Login extends Vue {
     return readLoginError(this.$store);
   }
 
-  public submit() {
+  public async submit (): Promise<void> {
     const data: SignUpFormData = {
         name: this.userName,
         email: this.email,
         password: this.password,
         company_name: this.companyName,
     }
-    dispatchSignUp(this.$store, data);
+    await dispatchSignUp(this.$store, data);
   }
 }
 </script>

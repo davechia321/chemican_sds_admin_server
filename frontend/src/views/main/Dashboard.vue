@@ -11,6 +11,7 @@
         <v-btn to="/main/profile/view">View Profile</v-btn>
         <v-btn to="/main/profile/edit">Edit Profile</v-btn>
         <v-btn to="/main/profile/password">Change Password</v-btn>
+        <v-btn :href="url">支払情報</v-btn>
       </v-card-actions>
     </v-card>
   </v-container>
@@ -18,11 +19,12 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { Store } from 'vuex';
 import { readUserProfile } from '@/store/main/getters';
 
 @Component
 export default class Dashboard extends Vue {
+  // @ts-ignore
+  public url: string = process.env.VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL;
   get greetedUser() {
     const userProfile = readUserProfile(this.$store);
     if (userProfile) {

@@ -1,13 +1,17 @@
 import { api } from '@/api';
 import router from '@/router';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
+import { ISessionCreate, ISubscriptionSchedule } from '@/interfaces';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
+import { readUserProfile } from '@/store/main/getters';
 import {
     commitAddNotification,
     commitRemoveNotification,
+    commitSetCompany,
+    commitSetPaymentMethods,
     commitSetLoggedIn,
     commitSetLogInError,
     commitSetToken,
@@ -57,6 +61,8 @@ export const actions = {
                 commitSetLoggedIn(context, true);
                 commitSetLogInError(context, false);
                 await dispatchGetUserProfile(context);
+                await dispatchGetCompany(context, {companyId: context.state.userProfile?.company_id ?? ""});
+                await dispatchGetPaymentMethods(context, {customerId: context.state.company?.customer_id ?? ""});
                 await dispatchRouteLoggedIn(context);
                 commitAddNotification(context, { content: 'Logged in', color: 'success' });
             } else {
@@ -65,6 +71,16 @@ export const actions = {
         } catch (err) {
             commitSetLogInError(context, true);
             await dispatchLogOut(context);
+        }
+    },
+    async actionGetCompany(context: MainContext, payload: { companyId: string }) {
+        try {
+            const response = await api.getCompany(context.state.token, payload.companyId);
+            if (response.data) {
+                commitSetCompany(context, response.data);
+            }
+        } catch (error) {
+            await dispatchCheckApiError(context, error);
         }
     },
     async actionGetUserProfile(context: MainContext) {
@@ -183,12 +199,45 @@ export const actions = {
             commitAddNotification(context, { color: 'error', content: 'Error resetting password' });
         }
     },
+    async actionGetPaymentMethods(context: MainContext, payload: { customerId: string }) {
+        try {
+            const response = await api.getPaymentMethods(context.state.token, payload.customerId);
+            if (response.data) {
+                commitSetPaymentMethods(context, response.data.data);
+            }
+        } catch (error) {
+            await dispatchCheckApiError(context, error);
+        }
+    },
+    async actionCreateSubscriptionSchedule(
+        context: MainContext,
+        payload: {
+            companyId: string,
+            payload: ISubscriptionSchedule
+        }
+    ) {
+        try {
+            const loadingNotification = { content: 'サブスクリプション作成中', showProgress: true };
+            commitAddNotification(context, loadingNotification);
+            const response = (await Promise.all([
+                api.createSubscriptionSchedule(payload.payload, payload.companyId),
+                await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
+
+            ]))[0];
+            commitRemoveNotification(context, loadingNotification);
+            commitAddNotification(context, { content: 'セッション作成完了', color: 'success' });
+        } catch (error) {
+            await dispatchCheckApiError(context, error);
+        }
+    },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
 export const dispatchCheckApiError = dispatch(actions.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actions.actionCheckLoggedIn);
+export const dispatchGetCompany = dispatch(actions.actionGetCompany);
+export const dispatchGetPaymentMethods = dispatch(actions.actionGetPaymentMethods);
 export const dispatchGetUserProfile = dispatch(actions.actionGetUserProfile);
 export const dispatchSignUp = dispatch(actions.actionSignUp);
 export const dispatchLogIn = dispatch(actions.actionLogIn);
@@ -201,3 +250,4 @@ export const dispatchUpdateUserProfile = dispatch(actions.actionUpdateUserProfil
 export const dispatchRemoveNotification = dispatch(actions.removeNotification);
 export const dispatchPasswordRecovery = dispatch(actions.passwordRecovery);
 export const dispatchResetPassword = dispatch(actions.resetPassword);
+export const dispatchCreateSubscriptionSchedule = dispatch(actions.actionCreateSubscriptionSchedule);

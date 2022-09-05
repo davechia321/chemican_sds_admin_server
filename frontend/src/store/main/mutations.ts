@@ -1,4 +1,4 @@
-import { IUserProfile } from '@/interfaces';
+import { IUserProfile, ICompany, IPaymentMethodData } from '@/interfaces';
 import { MainState, AppNotification } from './state';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
@@ -13,6 +13,12 @@ export const mutations = {
     },
     setLogInError(state: MainState, payload: boolean) {
         state.logInError = payload;
+    },
+    setCompany(state: MainState, payload: ICompany) {
+        state.company = payload;
+    },
+    setPaymentMethods(state: MainState, payload: Array<IPaymentMethodData>) {
+        state.paymentMethods = payload;
     },
     setUserProfile(state: MainState, payload: IUserProfile) {
         state.userProfile = payload;
@@ -38,6 +44,8 @@ export const commitSetDashboardShowDrawer = commit(mutations.setDashboardShowDra
 export const commitSetLoggedIn = commit(mutations.setLoggedIn);
 export const commitSetLogInError = commit(mutations.setLogInError);
 export const commitSetToken = commit(mutations.setToken);
+export const commitSetCompany = commit(mutations.setCompany);
+export const commitSetPaymentMethods = commit(mutations.setPaymentMethods);
 export const commitSetUserProfile = commit(mutations.setUserProfile);
 export const commitAddNotification = commit(mutations.addNotification);
 export const commitRemoveNotification = commit(mutations.removeNotification);

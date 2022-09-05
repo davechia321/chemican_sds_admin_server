@@ -7,6 +7,8 @@ const defaultState: MainState = {
   isLoggedIn: null,
   token: '',
   logInError: false,
+  company: null,
+  paymentMethods: [],
   userProfile: null,
   dashboardMiniDrawer: false,
   dashboardShowDrawer: true,

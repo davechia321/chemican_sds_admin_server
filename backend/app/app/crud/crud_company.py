@@ -3,9 +3,13 @@ from typing import Any, Dict, Optional, Union
 from sqlalchemy.orm import Session
 from sqlalchemy import Column, String
 
+from app.core.security import get_password_hash
+from app.enum.enum import PlanId
 from app.crud.base import CRUDBase
 from app.models.company import Company
+from app.models.user import User
 from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.schemas.user import UserCreate
 
 
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
@@ -25,14 +29,53 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db.refresh(db_obj)
         return db_obj
 
+    def create_with_user(
+        self,
+        db: Session,
+        *,
+        obj_in_company: CompanyCreate,
+        obj_in_user: UserCreate
+    ) -> Company:
+        db_obj_company = Company(
+            uuid = obj_in_company.uuid,
+            name = obj_in_company.name,
+            customer_id = obj_in_company.customer_id,
+            next_paid_at = obj_in_company.next_paid_at,
+            plan_id=obj_in_company.plan_id,
+        )
+        db_obj_user = User(
+            name = obj_in_user.name,
+            email = obj_in_user.email,
+            company_id=obj_in_company.uuid,
+            hashed_password = get_password_hash(obj_in_user.password),
+            is_active=obj_in_user.is_active,
+            is_superuser=obj_in_user.is_superuser,
+        )
+        db_obj_company.users=[db_obj_user]
+        db.add(db_obj_company)
+        db.commit()
+        db.refresh(db_obj_company)
+
+        # なぜかエンティティを指定しないと、データが消失するので、usersを追加
+        db_obj_company.users
+
+        return db_obj_company
+
     def update(
         self, db: Session, *, db_obj: Company, obj_in: Union[CompanyUpdate, Dict[str, Any]]
     ) -> Company:
-        if isinstance(obj_in, dict):
-            update_data = obj_in
-        else:
-            update_data = obj_in.dict(exclude_unset=True)
-        return super().update(db, db_obj=db_obj, obj_in=update_data)
+        company = db.query(Company).filter(Company.uuid == db_obj.uuid).first()
+
+        company.uuid = obj_in.uuid
+        company.name = obj_in.name
+        company.customer_id = obj_in.customer_id
+        company.next_paid_at = obj_in.next_paid_at
+        company.plan_id = obj_in.plan_id
+
+        db.commit()
+        db.refresh(company)
+
+        return company
 
 
 company = CRUDCompany(Company)

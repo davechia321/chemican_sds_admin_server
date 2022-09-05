@@ -1,0 +1,202 @@
+import time
+from typing import Any
+import uuid
+
+from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
+
+from app import crud, schemas
+from app.api import deps
+from app.core.config import settings
+from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.schemas.user import UserCreate
+from app.enum.enum import PlanId
+from app.core.stripe import (
+    stripe_customer_create,
+    stripe_promotion_index,
+    stripe_subscription_schedule_create,
+)
+
+router = APIRouter()
+
+
+@router.get("/{company_id}", response_model=schemas.Company)
+def get_company(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+) -> Any:
+    try:
+        company = crud.company.get_by_uuid(
+            db=db,
+            uuid=company_id,
+        )
+
+        res = jsonable_encoder(company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.post("/", response_model=schemas.Company)
+def create_company_with_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    name: str = Body(...),
+    password: str = Body(...),
+    company_name: str = Body(...),
+    email: EmailStr = Body(...),
+) -> Any:
+    try:
+        user = crud.user.get_by_email(db, email=email)
+        if user:
+            raise HTTPException(
+                status_code=400,
+                detail="The user with this username already exists in the system.",
+            )
+
+        company_id = str(uuid.uuid4())
+        customer = stripe_customer_create(
+            company_id=company_id,
+            company_name=company_name,
+            email=email,
+        )
+
+        obj_in_company = CompanyCreate(
+            uuid=company_id,
+            name=company_name,
+            customer_id=customer["id"],
+            next_paid_at=None,
+            company_id=PlanId.NOT_SUBSCRIBED,
+        )
+        obj_in_user = UserCreate(
+            name=name,
+            email=email,
+            company_id=company_id,
+            password=password,
+            is_active=True,
+            is_superuser=False
+        )
+        company = crud.company.create_with_user(
+            db,
+            obj_in_company=obj_in_company,
+            obj_in_user=obj_in_user,
+        )
+
+        res = jsonable_encoder(company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.post("/{company_id}/subscription/schedule", response_model=schemas.Company)
+def create_company_subscription_schedule(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id:str = "",
+    plan_id:int = Body(default=PlanId.NOT_SUBSCRIBED),
+    customer_id:str = Body(default=""),
+    description:str = Body(default=""),
+    coupon_code: str = Body(default=""),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        plan_id(str): 顧客が選択したプランのid, m_planのidに対応
+        customer_id(str): stripeの顧客id。cus_xxxxxxxという表記
+        description(str): サブスクリプションのメモデータ
+        coupon_code(str): クーポンコード
+
+    Returns:
+        stripe.SubscriptionSchedule : stripe.SubscriptionSchedule Object
+    Note:
+        クーポンが存在しない場合はエラーは発生させずに、クーポン無しでサブスクリプションを開始する
+    """
+    try:
+        # DB上の企業データと照合する
+        prev_company = crud.company.get_by_uuid(
+            db=db,
+            uuid=company_id,
+        )
+        if prev_company is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+        if prev_company.plan_id != PlanId.NOT_SUBSCRIBED:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
+        obj_in_subscription_schedule = dict(
+            customer=customer_id,
+            end_behavior="release",
+            start_date=int(time.time()),
+            phases=[
+                {
+                    "items": [
+                        {
+                            "price": PlanId(plan_id).to_price_id(),
+                            "quantity": 1,
+                        },
+                    ],
+                    "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
+                },
+            ],
+            metadata={
+                "company_id": company_id,
+            },
+            default_settings={
+                "description": description,
+            }
+        )
+
+        # クーポンのID(promo_xxxxxx)を取得
+        if coupon_code != "":
+            promotions = stripe_promotion_index(coupon_code=coupon_code)
+            if len(promotions['data']) > 0:
+                obj_in_subscription_schedule["phases"][0]["coupon"] =\
+                    promotions['data'][0]['coupon']['id']
+
+        # サブスクリプションのスケジュールを作成
+        stripe_subscription_schedule_create(obj_in_subscription_schedule)
+
+        # companyテーブルのplan_idのみをアップデート
+        obj_in_company = CompanyUpdate(
+            uuid=prev_company.uuid,
+            name=prev_company.name,
+            customer_id=prev_company.customer_id,
+            plan_id=plan_id,
+            next_paid_at=prev_company.next_paid_at,
+        )
+
+        # DBのアップデート
+        next_company = crud.company.update(
+            db,
+            db_obj=prev_company,
+            obj_in=obj_in_company,
+        )
+
+        res = jsonable_encoder(next_company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
