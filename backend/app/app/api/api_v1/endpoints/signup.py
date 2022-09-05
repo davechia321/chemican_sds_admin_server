@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
+from app.enum.enum import PlanId
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
 from app.core.stripe import stripe_customer_create
@@ -45,6 +46,7 @@ def create_company_with_user(
             name=company_name,
             customer_id=customer["id"],
             next_paid_at=None,
+            plan_id=PlanId.NOT_SUBSCRIBED,
         )
         obj_in_user = UserCreate(
             name=name,
