@@ -11,6 +11,7 @@ export interface ICompany {
     uuid: string;
     name: string;
     customer_id: string;
+    subscription_id: string;
     next_paid_at?: Date;
     plan_id: number;
 }

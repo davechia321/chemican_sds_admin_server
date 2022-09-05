@@ -13,7 +13,10 @@ from app.models.user import User
 from app.models.company import Company
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
-from app.tests.constant.seed import customer_company_customer_id
+from app.tests.constant.seed import (
+    customer_company_customer_id,
+    customer_company_subscription_id,
+)
 from app.enum.enum import PlanId
 
 
@@ -49,6 +52,7 @@ def create_superuser():
         uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
         next_paid_at=None,
         plan_id=PlanId.FREE,
+        subscription_id="",
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -74,6 +78,7 @@ def create_company():
         uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
         plan_id=PlanId.NOT_SUBSCRIBED,
         next_paid_at=None,
+        subscription_id="",
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -531,7 +536,7 @@ def mock_stripe_customer_delete_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_show_success(mocker):
     mocker.patch("stripe.Subscription.retrieve", return_value={
-        "id": "sub_1LaEMNFfyrzQ8SuGpoiRgRwn",
+        "id": customer_company_subscription_id,
         "object": "subscription",
         "application": None,
         "application_fee_percent": None,
@@ -592,12 +597,12 @@ def mock_stripe_subscription_show_success(mocker):
                 "unit_amount_decimal": "150000"
                 },
                 "quantity": 1,
-                "subscription": "sub_1LaEMNFfyrzQ8SuGpoiRgRwn",
+                "subscription": customer_company_subscription_id,
                 "tax_rates": []
             }
             ],
             "has_more": False,
-            "url": "/v1/subscription_items?subscription=sub_1LaEMNFfyrzQ8SuGpoiRgRwn"
+            "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}"
         },
         "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
         "livemode": False,
@@ -632,7 +637,7 @@ def mock_stripe_subscription_show_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_create_success(mocker):
     mocker.patch("stripe.Subscription.create", return_value={
-        "id": "sub_1LaEMNFfyrzQ8SuGpoiRgRwn",
+        "id": customer_company_subscription_id,
         "object": "subscription",
         "application": None,
         "application_fee_percent": None,
@@ -693,12 +698,12 @@ def mock_stripe_subscription_create_success(mocker):
                 "unit_amount_decimal": "150000"
                 },
                 "quantity": 1,
-                "subscription": "sub_1LaEMNFfyrzQ8SuGpoiRgRwn",
+                "subscription": customer_company_subscription_id,
                 "tax_rates": []
             }
             ],
             "has_more": False,
-            "url": "/v1/subscription_items?subscription=sub_1LaEMNFfyrzQ8SuGpoiRgRwn"
+            "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}"
         },
         "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
         "livemode": False,
@@ -733,7 +738,7 @@ def mock_stripe_subscription_create_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_update_success(mocker):
     mocker.patch("stripe.Subscription.modify", return_value={
-        "id": "sub_1LaEMNFfyrzQ8SuGpoiRgRwn",
+        "id": customer_company_subscription_id,
         "object": "subscription",
         "application": None,
         "application_fee_percent": None,
@@ -794,12 +799,12 @@ def mock_stripe_subscription_update_success(mocker):
                 "unit_amount_decimal": "150000"
                 },
                 "quantity": 1,
-                "subscription": "sub_1LaEMNFfyrzQ8SuGpoiRgRwn",
+                "subscription": customer_company_subscription_id,
                 "tax_rates": []
             }
             ],
             "has_more": False,
-            "url": "/v1/subscription_items?subscription=sub_1LaEMNFfyrzQ8SuGpoiRgRwn"
+            "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}"
         },
         "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
         "livemode": False,
@@ -926,7 +931,7 @@ def mock_stripe_subscription_schedule_show_success(mocker):
         "released_at": None,
         "released_subscription": None,
         "status": "canceled",
-        "subscription": "sub_1Lab8BFfyrzQ8SuGeye9Jpbd",
+        "subscription": customer_company_subscription_id,
         "test_clock": None
         })
     yield
@@ -1004,7 +1009,7 @@ def mock_stripe_subscription_schedule_create_success_without_coupon(mocker):
         "released_at": None,
         "released_subscription": None,
         "status": "canceled",
-        "subscription": None,
+        "subscription": customer_company_subscription_id,
         "test_clock": None
         })
     yield
@@ -1081,7 +1086,7 @@ def mock_stripe_subscription_schedule_create_success_with_coupon(mocker):
         "released_subscription": None,
         "renewal_interval": None,
         "status": "active",
-        "subscription": "sub_1LeawHFfyrzQ8SuGeJNiqTQU",
+        "subscription": customer_company_subscription_id,
         "test_clock": None
         })
     yield
@@ -1186,7 +1191,7 @@ def mock_stripe_subscription_schedule_update_success(mocker):
         "released_at": None,
         "released_subscription": None,
         "status": "canceled",
-        "subscription": "sub_1Lab8BFfyrzQ8SuGeye9Jpbd",
+        "subscription": customer_company_subscription_id,
         "test_clock": None
     })
     yield

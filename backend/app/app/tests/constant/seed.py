@@ -1,1 +1,2 @@
-customer_company_customer_id="cus_AAAAaaaaCCCCC1"
+customer_company_customer_id="cus_CyV1LMON4mT6nK"
+customer_company_subscription_id="sub_EmFQMlhBjYkDi6NTnRY5VF8c"

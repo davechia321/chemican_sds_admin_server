@@ -74,6 +74,7 @@ def create_company_with_user(
             uuid=company_id,
             name=company_name,
             customer_id=customer["id"],
+            subscription_id="",
             next_paid_at=None,
             company_id=PlanId.NOT_SUBSCRIBED,
         )
@@ -173,13 +174,14 @@ def create_company_subscription_schedule(
                     promotions['data'][0]['coupon']['id']
 
         # サブスクリプションのスケジュールを作成
-        stripe_subscription_schedule_create(obj_in_subscription_schedule)
+        schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule)
 
         # companyテーブルのplan_idのみをアップデート
         obj_in_company = CompanyUpdate(
             uuid=prev_company.uuid,
             name=prev_company.name,
             customer_id=prev_company.customer_id,
+            subscription_id=schedule["subscription"],
             plan_id=plan_id,
             next_paid_at=prev_company.next_paid_at,
         )

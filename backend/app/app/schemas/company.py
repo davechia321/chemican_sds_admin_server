@@ -11,6 +11,7 @@ class CompanyBase(BaseModel):
     uuid: Optional[str] = None
     name: Optional[str] = ""
     customer_id: Optional[str] = ""
+    subscription_id: str
     plan_id: Optional[int] = PlanId.NOT_SUBSCRIBED
     next_paid_at: Optional[datetime]
 
@@ -19,6 +20,7 @@ class CompanyBase(BaseModel):
 class CompanyCreate(CompanyBase):
     name: Optional[str] = ""
     customer_id: Optional[str] = ""
+    subscription_id: str
     plan_id: Optional[int] = PlanId.NOT_SUBSCRIBED
     next_paid_at: Optional[datetime]
 
@@ -28,6 +30,7 @@ class CompanyUpdate(CompanyBase):
     uuid: str
     name: str
     customer_id: str
+    subscription_id: str
     plan_id: int
     next_paid_at: Optional[datetime]
 

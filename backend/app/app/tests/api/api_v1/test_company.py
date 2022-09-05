@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.enum.enum import PlanId
 from app.schemas.company import CompanyUpdate
 from app.tests.utils.utils import random_email, random_lower_string
+from app.tests.constant.seed import customer_company_subscription_id
 
 
 def test_create_company_with_user_success(
@@ -37,6 +38,7 @@ def test_create_company_with_user_success(
     assert created_company["name"] == company_name
     assert created_company["next_paid_at"] == None
     assert created_company["plan_id"] == PlanId.NOT_SUBSCRIBED
+    assert created_company["subscription_id"] == ""
     assert len(created_company["users"]) == 1
 
     for user in created_company["users"]:
@@ -100,6 +102,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert updated_company["name"] == create_company.name
     assert updated_company["next_paid_at"] == None
     assert updated_company["plan_id"] == PlanId.FREE
+    assert updated_company["subscription_id"] == customer_company_subscription_id
 
 
 def test_create_company_subscription_schedule_success_with_coupon(
@@ -130,6 +133,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
     assert updated_company["name"] == create_company.name
     assert updated_company["next_paid_at"] == None
     assert updated_company["plan_id"] == PlanId.FREE
+    assert updated_company["subscription_id"] == customer_company_subscription_id
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_free(
@@ -145,6 +149,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_free(
         customer_id=create_company.customer_id,
         plan_id=PlanId.FREE,
         next_paid_at=create_company.next_paid_at,
+        subscription_id="",
     )
     crud.company.update(
         db,
@@ -181,6 +186,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
         customer_id=create_company.customer_id,
         plan_id=PlanId.STANDARD,
         next_paid_at=create_company.next_paid_at,
+        subscription_id="",
     )
     crud.company.update(
         db,
@@ -217,6 +223,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
         customer_id=create_company.customer_id,
         plan_id=PlanId.SPECIAL,
         next_paid_at=create_company.next_paid_at,
+        subscription_id="",
     )
     crud.company.update(
         db,
