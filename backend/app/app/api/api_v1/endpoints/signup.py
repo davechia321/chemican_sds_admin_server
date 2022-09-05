@@ -47,6 +47,7 @@ def create_company_with_user(
             customer_id=customer["id"],
             next_paid_at=None,
             plan_id=PlanId.NOT_SUBSCRIBED,
+            subscription_id="",
         )
         obj_in_user = UserCreate(
             name=name,

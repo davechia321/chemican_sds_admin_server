@@ -21,6 +21,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             uuid = obj_in.uuid,
             name = obj_in.name,
             customer_id = obj_in.customer_id,
+            subscription_id = obj_in.subscription_id,
             plan_id = obj_in.plan_id,
             next_paid_at = obj_in.next_paid_at,
         )
@@ -40,6 +41,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             uuid = obj_in_company.uuid,
             name = obj_in_company.name,
             customer_id = obj_in_company.customer_id,
+            subscription_id = obj_in_company.subscription_id,
             next_paid_at = obj_in_company.next_paid_at,
             plan_id=obj_in_company.plan_id,
         )
@@ -69,6 +71,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.uuid = obj_in.uuid
         company.name = obj_in.name
         company.customer_id = obj_in.customer_id
+        company.subscription_id = obj_in.subscription_id,
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
 
