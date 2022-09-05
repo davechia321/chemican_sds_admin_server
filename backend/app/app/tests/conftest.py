@@ -13,6 +13,7 @@ from app.models.user import User
 from app.models.company import Company
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
+from app.tests.constant.seed import customer_company_customer_id
 from app.enum.enum import PlanId
 
 
@@ -69,9 +70,10 @@ def create_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
-        customer_id="cus_companybeforetest",
+        customer_id=customer_company_customer_id,
         uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
-        next_paid_at=None
+        plan_id=PlanId.NOT_SUBSCRIBED,
+        next_paid_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -198,6 +200,17 @@ def mock_stripe_promotion_index_success(mocker):
 
 
 @pytest.fixture(scope="function")
+def mock_stripe_promotion_index_empty(mocker):
+    mocker.patch("stripe.PromotionCode.list", return_value={
+        "object": "list",
+        "url": "/v1/promotion_codes",
+        "has_more": False,
+        "data": []
+        })
+    yield
+
+
+@pytest.fixture(scope="function")
 def mock_stripe_promotion_index_fail(mocker):
     mocker.patch("stripe.PromotionCode.list", side_effect=Exception)
     yield
@@ -250,14 +263,14 @@ def mock_stripe_payment_methods_index_success(mocker):
                     "wallet": None
                 },
                 "created": 1661858923,
-                "customer": "cus_ML8uugftrv5XZg",
+                "customer": customer_company_customer_id,
                 "livemode": False,
                 "metadata": {},
                 "type": "card"
             }
         ],
         "has_more": False,
-        "url": "/v1/customers/cus_ML8uugftrv5XZg/payment_methods"
+        "url": f"/v1/customers/{customer_company_customer_id}/payment_methods"
     })
     yield
 
@@ -369,7 +382,7 @@ def mock_stripe_price_show_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_customer_show_success(mocker):
     mocker.patch("stripe.Customer.retrieve", return_value={
-        "id": "cus_MJXbA9Tg3MLLy1",
+        "id": customer_company_customer_id,
         "object": "customer",
         "address": None,
         "balance": 0,
@@ -412,7 +425,7 @@ def mock_stripe_customer_show_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_customer_create_success(mocker):
     mocker.patch("stripe.Customer.create", return_value={
-        "id": "cus_MJXbA9Tg3MLLy1",
+        "id": customer_company_customer_id,
         "object": "customer",
         "address": None,
         "balance": 0,
@@ -454,7 +467,7 @@ def mock_stripe_customer_create_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_customer_update_success(mocker):
     mocker.patch("stripe.Customer.modify", return_value={
-        "id": "cus_ML8uugftrv5XZg",
+        "id": customer_company_customer_id,
         "object": "customer",
         "address": {
             "city": "中野区",
@@ -502,7 +515,7 @@ def mock_stripe_customer_update_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_customer_delete_success(mocker):
     mocker.patch("stripe.Customer.delete", return_value={
-        "id": "cus_MJ6hEExPZcvXnV",
+        "id": customer_company_customer_id,
         "object": "customer",
         "deleted": True
     })
@@ -535,7 +548,7 @@ def mock_stripe_subscription_show_success(mocker):
         "currency": "jpy",
         "current_period_end": 1664005847,
         "current_period_start": 1661327447,
-        "customer": "cus_MIq2LcCWBGncCL",
+        "customer": customer_company_customer_id,
         "days_until_due": None,
         "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
         "default_source": None,
@@ -636,7 +649,7 @@ def mock_stripe_subscription_create_success(mocker):
         "currency": "jpy",
         "current_period_end": 1664005847,
         "current_period_start": 1661327447,
-        "customer": "cus_MJ6hEExPZcvXnV",
+        "customer": customer_company_customer_id,
         "days_until_due": None,
         "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
         "default_source": None,
@@ -737,7 +750,7 @@ def mock_stripe_subscription_update_success(mocker):
         "currency": "jpy",
         "current_period_end": 1664005847,
         "current_period_start": 1661327447,
-        "customer": "cus_MIq2LcCWBGncCL",
+        "customer": customer_company_customer_id,
         "days_until_due": None,
         "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
         "default_source": None,
@@ -830,7 +843,7 @@ def mock_stripe_subscription_schedule_show_success(mocker):
         "completed_at": None,
         "created": 1661414979,
         "current_phase": None,
-        "customer": "cus_MJ6hEExPZcvXnV",
+        "customer": customer_company_customer_id,
         "default_settings": {
             "application_fee_percent": None,
             "automatic_tax": {
@@ -926,7 +939,7 @@ def mock_stripe_subscription_schedule_show_fail(mocker):
 
 
 @pytest.fixture(scope="function")
-def mock_stripe_subscription_schedule_create_success(mocker):
+def mock_stripe_subscription_schedule_create_success_without_coupon(mocker):
     mocker.patch("stripe.SubscriptionSchedule.create", return_value={
         "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
         "object": "subscription_schedule",
@@ -938,7 +951,7 @@ def mock_stripe_subscription_schedule_create_success(mocker):
             "start_date": 1662528218,
             "end_date": 1694064218
         },
-        "customer": "cus_MJ6hEExPZcvXnV",
+        "customer": customer_company_customer_id,
         "default_settings": {
             "application_fee_percent": None,
             "automatic_tax": {
@@ -998,6 +1011,83 @@ def mock_stripe_subscription_schedule_create_success(mocker):
 
 
 @pytest.fixture(scope="function")
+def mock_stripe_subscription_schedule_create_success_with_coupon(mocker):
+    mocker.patch("stripe.SubscriptionSchedule.create", return_value={
+        "id": "sub_sched_1LeawHFfyrzQ8SuG9wb7pym8",
+        "object": "subscription_schedule",
+        "application": None,
+        "canceled_at": None,
+        "completed_at": None,
+        "created": 1662367553,
+        "current_phase": {
+            "end_date": 1662453952,
+            "start_date": 1662367552
+        },
+        "customer": "cus_MNHsM45xfNaSCr",
+        "default_settings": {
+            "application_fee_percent": None,
+            "automatic_tax": {
+            "enabled": False
+            },
+            "billing_cycle_anchor": "automatic",
+            "billing_thresholds": None,
+            "collection_method": "charge_automatically",
+            "default_payment_method": None,
+            "default_source": None,
+            "description": "和光純薬株式会社",
+            "invoice_settings": None,
+            "transfer_data": None
+        },
+        "end_behavior": "release",
+        "livemode": False,
+        "metadata": {
+            "company_id": "0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b"
+        },
+        "phases": [
+            {
+            "add_invoice_items": [
+            ],
+            "application_fee_percent": None,
+            "billing_cycle_anchor": None,
+            "billing_thresholds": None,
+            "collection_method": None,
+            "coupon": "YHIwe5T6",
+            "currency": "jpy",
+            "default_payment_method": None,
+            "default_tax_rates": [
+            ],
+            "description": None,
+            "end_date": 1662453952,
+            "invoice_settings": None,
+            "items": [
+                {
+                "billing_thresholds": None,
+                "plan": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
+                "price": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
+                "quantity": 1,
+                "tax_rates": [
+                ]
+                }
+            ],
+            "metadata": {
+            },
+            "proration_behavior": "create_prorations",
+            "start_date": 1662367552,
+            "transfer_data": None,
+            "trial_end": None
+            }
+        ],
+        "released_at": None,
+        "released_subscription": None,
+        "renewal_interval": None,
+        "status": "active",
+        "subscription": "sub_1LeawHFfyrzQ8SuGeJNiqTQU",
+        "test_clock": None
+        })
+    yield
+
+
+@pytest.fixture(scope="function")
 def mock_stripe_subscription_schedule_create_fail(mocker):
     mocker.patch("stripe.SubscriptionSchedule.create", side_effect=Exception)
     yield
@@ -1013,7 +1103,7 @@ def mock_stripe_subscription_schedule_update_success(mocker):
         "completed_at": None,
         "created": 1661414979,
         "current_phase": None,
-        "customer": "cus_MJ6hEExPZcvXnV",
+        "customer": customer_company_customer_id,
         "default_settings": {
             "application_fee_percent": None,
             "automatic_tax": {
