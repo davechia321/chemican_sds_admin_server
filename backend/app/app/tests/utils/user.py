@@ -50,6 +50,7 @@ def authentication_token_from_email(
             name="TEST株式会社",
             customer_id="cus_xxxxxxxxx",
             next_paid_at=time.time(),
+            subscription_id=""
         )
 
         crud.company.create(db, obj_in=company_in_create)
