@@ -1,5 +1,6 @@
 export enum PlanId {
-  FREE = 0,
-  STANDARD = 1000,
-  SPECIAL = 2000,
+  NOT_SUBSCRIBED = 0,
+  FREE = 1000,
+  STANDARD = 2000,
+  SPECIAL = 3000,
 }
