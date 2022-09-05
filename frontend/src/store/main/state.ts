@@ -1,4 +1,4 @@
-import { IUserProfile } from '@/interfaces';
+import { ICompany, IUserProfile, IPaymentMethodData } from '@/interfaces';
 
 export interface AppNotification {
     content: string;
@@ -11,6 +11,8 @@ export interface MainState {
     isLoggedIn: boolean | null;
     logInError: boolean;
     userProfile: IUserProfile | null;
+    company: ICompany | null;
+    paymentMethods: Array<IPaymentMethodData>;
     dashboardMiniDrawer: boolean;
     dashboardShowDrawer: boolean;
     notifications: AppNotification[];

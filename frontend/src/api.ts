@@ -2,9 +2,12 @@ import axios from 'axios';
 import { apiUrl } from '@/env';
 import {
   ISignUp,
+  ICompany,
   IUserProfile,
   IUserProfileUpdate,
   IUserProfileCreate,
+  ISessionCreate,
+  ISubscriptionSchedule,
 } from './interfaces';
 
 function authHeaders(token: string) {
@@ -25,6 +28,9 @@ export const api = {
     params.append('password', password);
 
     return axios.post(`${apiUrl}/api/v1/login/access-token`, params);
+  },
+  async getCompany(token: string, companyId: string) {
+    return axios.get<ICompany>(`${apiUrl}/api/v1/companies/${companyId}`, authHeaders(token));
   },
   async getMe(token: string) {
     return axios.get<IUserProfile>(`${apiUrl}/api/v1/users/me`, authHeaders(token));
@@ -49,5 +55,11 @@ export const api = {
       new_password: password,
       token,
     });
+  },
+  async getPaymentMethods(token: string, customerId: string) {
+    return axios.get(`${apiUrl}/api/v1/stripe/customer/${customerId}/payment/method`, authHeaders(token));
+  },
+  async createSubscriptionSchedule(data: ISubscriptionSchedule, companyId: string) {
+    return axios.post(`${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`, data);
   },
 };
