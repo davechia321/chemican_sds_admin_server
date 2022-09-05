@@ -4,7 +4,6 @@ import time
 import stripe
 
 from app.core.config import settings
-from app.lib.enum import Currency
 
 
 def stripe_promotion_show(
