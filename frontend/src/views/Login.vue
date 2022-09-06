@@ -9,10 +9,11 @@
               <v-spacer></v-spacer>
             </v-toolbar>
             <v-card-text>
-              <v-form @keyup.enter="submit">
-                <v-text-field @keyup.enter="submit" v-model="email" prepend-icon="person" name="login" label="Login" type="text"></v-text-field>
-                <v-text-field @keyup.enter="submit" v-model="password" prepend-icon="lock" name="password" label="Password" id="password" type="password"></v-text-field>
-              </v-form>
+              <LoginForm
+                :email.sync="email"
+                :password.sync="password"
+                @update:isValidForm="isValidForm = $event"
+              />
               <div v-if="loginError">
                 <v-alert :value="loginError" transition="fade-transition" type="error">
                   Incorrect email or password
@@ -24,7 +25,12 @@
             </v-card-text>
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn @click.prevent="submit">ログイン</v-btn>
+              <v-btn
+                @click.prevent="submit"
+                :disabled="!isValidForm"
+              >
+                ログイン
+              </v-btn>
             </v-card-actions>
           </v-card>
         </v-flex>
@@ -35,13 +41,19 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { api } from '@/api';
 import { appName } from '@/env';
 import { readLoginError } from '@/store/main/getters';
 import { dispatchLogIn } from '@/store/main/actions';
+import LoginForm from '@/views/components/views/login/LoginForm.vue';
 
-@Component
+@Component({
+  components: {
+    LoginForm,
+  },
+})
+
 export default class Login extends Vue {
+  public isValidForm: boolean = false;
   public email: string = '';
   public password: string = '';
   public appName = appName;
@@ -51,7 +63,11 @@ export default class Login extends Vue {
   }
 
   public submit() {
-    dispatchLogIn(this.$store, {username: this.email, password: this.password});
+    const data = {
+      username: this.email,
+      password: this.password,      
+    }
+    dispatchLogIn(this.$store, data);
   }
 }
 </script>
