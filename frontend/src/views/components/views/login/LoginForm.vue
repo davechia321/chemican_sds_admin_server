@@ -32,7 +32,7 @@ export interface LoginFormData {
 }
 
 @Component
-export default class SignUpForm extends Vue {
+export default class LoginForm extends Vue {
   @Prop({ type: String, required: true })
   public email: string = '';
   
