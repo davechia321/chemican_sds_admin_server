@@ -11,7 +11,7 @@
             <div class="title primary--text text--darken-2" v-if="userProfile.name">{{userProfile.name}}</div>
             <div class="title primary--text text--darken-2" v-else>{{userProfile.email}}</div>
           </div>
-            <ResetPasswordForm
+            <UserProfileEditPasswordForm
               :password.sync="password"
               :passwordComfirmation.sync="passwordComfirmation"
               @update:isValidForm="isValidForm = $event"
@@ -35,15 +35,15 @@ import { Component, Vue } from 'vue-property-decorator';
 import { IUserProfileUpdate } from '@/interfaces';
 import { readUserProfile } from '@/store/main/getters';
 import { dispatchUpdateUserProfile } from '@/store/main/actions';
-import ResetPasswordForm from '@/views/components/views/resetpassword/ResetPasswordForm.vue';
+import UserProfileEditPasswordForm from '@/views/components/views/main/profile/UserProfileEditPasswordForm.vue';
 
 @Component({
   components: {
-    ResetPasswordForm,
+    UserProfileEditPasswordForm,
   },
 })
 
-export default class UserProfileEdit extends Vue {
+export default class UserProfileEditPassword extends Vue {
   public isValidForm: boolean = false;
   public password = '';
   public passwordComfirmation = '';

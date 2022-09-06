@@ -9,7 +9,7 @@
             </v-toolbar>
             <v-card-text>
               <p class="subheading">Enter your new password below</p>
-              <ResetPasswordForm
+              <UserProfileEditPasswordForm
                 :password.sync="password"
                 :passwordComfirmation.sync="passwordComfirmation"
                 @update:isValidForm="isValidForm = $event"
@@ -35,15 +35,15 @@ import { Component, Vue } from 'vue-property-decorator';
 import { appName } from '@/env';
 import { commitAddNotification } from '@/store/main/mutations';
 import { dispatchResetPassword } from '@/store/main/actions';
-import ResetPasswordForm from '@/views/components/views/resetpassword/ResetPasswordForm.vue';
+import UserProfileEditPasswordForm from '@/views/components/views/main/profile/UserProfileEditPasswordForm.vue';
 
 @Component({
   components: {
-    ResetPasswordForm,
+    UserProfileEditPasswordForm,
   },
 })
 
-export default class UserProfileEdit extends Vue {
+export default class ResetPassword extends Vue {
   public isValidForm: boolean = false;
   public appName = appName;
   public password = '';
