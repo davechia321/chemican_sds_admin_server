@@ -10,25 +10,12 @@
       <v-card-title primary-title>
         <div class="headline primary--text">料金体系</div>
       </v-card-title>
-      <v-form
-        ref="form"
-        lazy-validation
-      >
-        <v-select
-          :items="prices"
-          v-model="planId"
-          :disabled="!hasPaymentMethod"
+        <PriceForm
+          :planId.sync="planId"
+          :couponCode.sync="couponCode"
+          :hasPaymentMethod="hasPaymentMethod"
+          @update:isValidForm="isValidForm = $event"
         />
-      <v-text-field
-        v-model="couponCode"
-        prepend-icon="sell"
-        name="coupon"
-        label="クーポンコード"
-        type="text"
-        hint="初回登録時のみ有効です"
-        :disabled="!hasPaymentMethod"
-      />
-      </v-form>
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn @click="createSubscriptionSchedule" :disabled="!hasPaymentMethod">
@@ -42,13 +29,18 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 
-import { prices } from '@/lib/formItem';
 import { readPaymentMethods, readCompany } from '@/store/main/getters';
 import { dispatchCreateSubscriptionSchedule } from '@/store/main/actions';
+import PriceForm from '@/views/components/views/main/price/PriceForm.vue';
 
-@Component
+@Component({
+  components: {
+    PriceForm,
+  },
+})
+
 export default class Dashboard extends Vue {
-  public prices = prices;
+  public isValidForm: boolean = false;
   public planId = readCompany(this.$store)['plan_id'];
   public couponCode = '';
 
