@@ -40,13 +40,11 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { api } from '@/api';
 import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
 import { SignUpFormData } from '@/views/components/views/signup/SignUpForm';
 import { appName } from '@/env';
 import { readLoginError } from '@/store/main/getters';
 import { dispatchSignUp } from '@/store/main/actions';
-import { required, isComfirmed } from '@/lib/rule';
 
 @Component({
   components: {
@@ -61,11 +59,6 @@ export default class Login extends Vue {
   public email: string = '';
   public password: string = '';
   public appName = appName;
-  
-  public rules = {
-    required: required,
-    isComfirmed: isComfirmed,
-  };
 
   public get loginError() {
     return readLoginError(this.$store);

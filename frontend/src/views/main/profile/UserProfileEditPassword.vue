@@ -11,37 +11,20 @@
             <div class="title primary--text text--darken-2" v-if="userProfile.name">{{userProfile.name}}</div>
             <div class="title primary--text text--darken-2" v-else>{{userProfile.email}}</div>
           </div>
-          <v-form ref="form">
-            <v-text-field 
-              type="password"
-              ref="password"
-              label="Password"
-              data-vv-name="password"
-              data-vv-delay="100"
-              data-vv-rules="required"
-              v-validate="'required'"
-              v-model="password1"
-              :error-messages="errors.first('password')">
-            </v-text-field>
-            <v-text-field
-              type="password"
-              label="Confirm Password"
-              data-vv-name="password_confirmation"
-              data-vv-delay="100"
-              data-vv-rules="required|confirmed:$password"
-              data-vv-as="password"
-              v-validate="'required|confirmed:password'"
-              v-model="password2"
-              :error-messages="errors.first('password_confirmation')">
-            </v-text-field>
-          </v-form>
+            <UserProfileEditPasswordForm
+              :password.sync="password"
+              :passwordComfirmation.sync="passwordComfirmation"
+              @update:isValidForm="isValidForm = $event"
+            />
         </template>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn @click="cancel">Cancel</v-btn>
         <v-btn @click="reset">Reset</v-btn>
-        <v-btn @click="submit" :disabled="!valid">Save</v-btn>
+        <v-btn @click="submit" :disabled="!isValidForm">
+          Save
+        </v-btn>
       </v-card-actions>
     </v-card>
   </v-container>
@@ -49,36 +32,45 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { Store } from 'vuex';
 import { IUserProfileUpdate } from '@/interfaces';
 import { readUserProfile } from '@/store/main/getters';
 import { dispatchUpdateUserProfile } from '@/store/main/actions';
+import UserProfileEditPasswordForm from '@/views/components/views/main/profile/UserProfileEditPasswordForm.vue';
 
-@Component
-export default class UserProfileEdit extends Vue {
-  public valid = true;
-  public password1 = '';
-  public password2 = '';
+@Component({
+  components: {
+    UserProfileEditPasswordForm,
+  },
+})
+
+export default class UserProfileEditPassword extends Vue {
+  public isValidForm: boolean = false;
+  public password = '';
+  public passwordComfirmation = '';
 
   get userProfile() {
     return readUserProfile(this.$store);
   }
 
   public reset() {
-    this.password1 = '';
-    this.password2 = '';
+    this.password = '';
+    this.passwordComfirmation = '';
+    // @ts-ignore
     this.$validator.reset();
   }
 
   public cancel() {
+    // @ts-ignore
     this.$router.back();
   }
 
   public async submit() {
+    // @ts-ignore
     if (await this.$validator.validateAll()) {
       const updatedProfile: IUserProfileUpdate = {};
-      updatedProfile.password = this.password1;
+      updatedProfile.password = this.password;
       await dispatchUpdateUserProfile(this.$store, updatedProfile);
+      // @ts-ignore
       this.$router.push('/main/profile');
     }
   }

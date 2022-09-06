@@ -9,18 +9,19 @@
             </v-toolbar>
             <v-card-text>
               <p class="subheading">Enter your new password below</p>
-              <v-form @keyup.enter="submit" v-model="valid" ref="form" @submit.prevent="" lazy-validation>
-                <v-text-field type="password" ref="password" label="Password" data-vv-name="password" data-vv-delay="100" data-vv-rules="required" v-validate="'required'" v-model="password1" :error-messages="errors.first('password')">
-                </v-text-field>
-                <v-text-field type="password" label="Confirm Password" data-vv-name="password_confirmation" data-vv-delay="100" data-vv-rules="required|confirmed:$password" data-vv-as="password" v-validate="'required|confirmed:password'" v-model="password2" :error-messages="errors.first('password_confirmation')">
-                </v-text-field>
-              </v-form>
+              <UserProfileEditPasswordForm
+                :password.sync="password"
+                :passwordComfirmation.sync="passwordComfirmation"
+                @update:isValidForm="isValidForm = $event"
+              />
             </v-card-text>
             <v-card-actions>
               <v-spacer></v-spacer>
               <v-btn @click="cancel">Cancel</v-btn>
               <v-btn @click="reset">Clear</v-btn>
-              <v-btn @click="submit" :disabled="!valid">Save</v-btn>
+              <v-btn @click="submit" :disabled="!isValidForm">
+                Save
+              </v-btn>
             </v-card-actions>
           </v-card>
         </v-flex>
@@ -31,40 +32,48 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { Store } from 'vuex';
-import { IUserProfileUpdate } from '@/interfaces';
 import { appName } from '@/env';
 import { commitAddNotification } from '@/store/main/mutations';
 import { dispatchResetPassword } from '@/store/main/actions';
+import UserProfileEditPasswordForm from '@/views/components/views/main/profile/UserProfileEditPasswordForm.vue';
 
-@Component
-export default class UserProfileEdit extends Vue {
+@Component({
+  components: {
+    UserProfileEditPasswordForm,
+  },
+})
+
+export default class ResetPassword extends Vue {
+  public isValidForm: boolean = false;
   public appName = appName;
-  public valid = true;
-  public password1 = '';
-  public password2 = '';
+  public password = '';
+  public passwordComfirmation = '';
 
   public mounted() {
     this.checkToken();
   }
 
   public reset() {
-    this.password1 = '';
-    this.password2 = '';
+    this.password = '';
+    this.passwordComfirmation = '';
+    // @ts-ignore
     this.$validator.reset();
   }
 
   public cancel() {
+    // @ts-ignore
     this.$router.push('/');
   }
 
   public checkToken() {
+    // @ts-ignore
     const token = (this.$router.currentRoute.query.token as string);
     if (!token) {
       commitAddNotification(this.$store, {
         content: 'No token provided in the URL, start a new password recovery',
         color: 'error',
       });
+      // @ts-ignore
       this.$router.push('/recover-password');
     } else {
       return token;
@@ -72,10 +81,15 @@ export default class UserProfileEdit extends Vue {
   }
 
   public async submit() {
+    // @ts-ignore
     if (await this.$validator.validateAll()) {
       const token = this.checkToken();
       if (token) {
-        await dispatchResetPassword(this.$store, { token, password: this.password1 });
+        await dispatchResetPassword(this.$store, {
+          token,
+          password: this.password
+        });
+        // @ts-ignore
         this.$router.push('/');
       }
     }
