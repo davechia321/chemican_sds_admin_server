@@ -1,3 +1,4 @@
+import datetime
 import re
 from venv import create
 
@@ -79,6 +80,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     create_company,
     mock_stripe_promotion_index_empty,
     mock_stripe_subscription_schedule_create_success_without_coupon,
+    mock_stripe_subscription_show_success,
     db: Session,
     teardown,
 ) -> None:
@@ -100,7 +102,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", updated_company["uuid"]) is not None
     assert re.search(r"cus_[0-9a-zA-Z]{13}", updated_company["customer_id"]) is not None
     assert updated_company["name"] == create_company.name
-    assert updated_company["next_paid_at"] == None
+    assert datetime.datetime.strptime(updated_company["next_paid_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(1664005847)
     assert updated_company["plan_id"] == PlanId.FREE
     assert updated_company["subscription_id"] == customer_company_subscription_id
 
@@ -110,6 +112,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
     create_company,
     mock_stripe_promotion_index_success,
     mock_stripe_subscription_schedule_create_success_with_coupon,
+    mock_stripe_subscription_show_success,
     db: Session,
     teardown,
 ) -> None:
@@ -131,7 +134,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
     assert re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", updated_company["uuid"]) is not None
     assert re.search(r"cus_[0-9a-zA-Z]{13}", updated_company["customer_id"]) is not None
     assert updated_company["name"] == create_company.name
-    assert updated_company["next_paid_at"] == None
+    assert datetime.datetime.strptime(updated_company["next_paid_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(1664005847)
     assert updated_company["plan_id"] == PlanId.FREE
     assert updated_company["subscription_id"] == customer_company_subscription_id
 
