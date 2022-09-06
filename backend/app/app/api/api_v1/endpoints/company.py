@@ -1,4 +1,5 @@
 import time
+import datetime
 from typing import Any
 import uuid
 
@@ -17,6 +18,7 @@ from app.enum.enum import PlanId
 from app.core.stripe import (
     stripe_customer_create,
     stripe_promotion_index,
+    stripe_subscription_show,
     stripe_subscription_schedule_create,
 )
 
@@ -176,6 +178,11 @@ def create_company_subscription_schedule(
         # サブスクリプションのスケジュールを作成
         schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule)
 
+        # 作成したサブスクリプションのデータを取得し、current_period_end(次の支払日)を取得する
+        subscription = stripe_subscription_show(
+            subscription_id=schedule["subscription"]
+        )
+
         # companyテーブルのplan_idのみをアップデート
         obj_in_company = CompanyUpdate(
             uuid=prev_company.uuid,
@@ -183,7 +190,7 @@ def create_company_subscription_schedule(
             customer_id=prev_company.customer_id,
             subscription_id=schedule["subscription"],
             plan_id=plan_id,
-            next_paid_at=prev_company.next_paid_at,
+            next_paid_at=datetime.datetime.fromtimestamp(subscription["current_period_end"]),
         )
 
         # DBのアップデート
