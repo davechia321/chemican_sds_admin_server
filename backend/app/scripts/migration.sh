@@ -4,8 +4,8 @@ cd ..
 source ./config/env.sh
 source ./config/env.test.sh
 
-# Let the DB start
+# alembicのスキーマを元にデータベースを最新の状態にする
 alembic upgrade head
 
-# 戻すときはこっち
+# データベースの状態を1つ前のスキーマに戻すときはこっちをコメントイン
 # alembic downgrade -1
