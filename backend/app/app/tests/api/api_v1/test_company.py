@@ -272,3 +272,28 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
     r.json()
 
     assert r.status_code == 400
+
+
+def test_update_company_next_paid_at_success(
+    client: TestClient,
+    create_subscribed_company,
+    mock_webhook_payment_intent_succeed,
+    mock_stripe_customer_show_success,
+    mock_stripe_subscription_show_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_V1_STR}/companies/subscription/schedule/next_paid_at",
+        json={},
+    )
+    updated_company = r.json()
+
+    assert 200 == r.status_code
+
+    assert re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", updated_company["uuid"]) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", updated_company["customer_id"]) is not None
+    assert updated_company["name"] == create_subscribed_company.name
+    assert datetime.datetime.strptime(updated_company["next_paid_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(1664005847)
+    assert updated_company["plan_id"] == PlanId.FREE
+    assert updated_company["subscription_id"] == customer_company_subscription_id
