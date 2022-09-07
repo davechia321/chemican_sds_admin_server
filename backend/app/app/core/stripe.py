@@ -6,6 +6,22 @@ import stripe
 from app.core.config import settings
 
 
+def stripe_webhook_show(
+    payload,
+    header,
+    secret,
+) -> stripe.PromotionCode:
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+
+    price = stripe.Webhook.construct_event(
+        payload=payload,
+        sig_header=header,
+        secret=secret,
+    )
+
+    return price
+
+
 def stripe_promotion_show(
     coupon_code: str="",
 ) -> stripe.PromotionCode:
