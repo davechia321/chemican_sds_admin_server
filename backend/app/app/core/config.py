@@ -89,6 +89,7 @@ class Settings(BaseSettings):
     STRIPE_PRICE_FREE: str
     STRIPE_PRICE_STANDARD: str
     STRIPE_PRICE_SPECIAL: str
+    STRIPE_WEBHOOK_SECRET_KEY: str
 
     class Config:
         case_sensitive = True
