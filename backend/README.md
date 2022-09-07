@@ -99,6 +99,26 @@ cd /backend/app/scripts
 ./test.sh
 ```
 
+### Stripe CLIによるWebhookのローカル検証
+
+1. Stripeは支払完了などのイベントが発生したら、ユーザーのエンドポイントにイベントを伝えることができる
+2. WebhookはStripeのdashboard上で作成するが、ローカルで検証できないため、Stripe CLIが提供しているWebhookのトリガーを使用する
+3. イベントのトリガー一覧: <https://stripe.com/docs/cli/trigger>
+
+```sh
+# stripe cliにログイン
+stripe login
+# stripeのダッシュボードに移動し、開発者→APIキー→WEBHOOKのテストキーを取得する
+
+# stripe loginをしている状態でリッスン
+# localhost/api/v1/をprefixにつけ忘れるとイベントをリッスンできないので注意！
+# stripe listen --forward-to <トリガー発火後にRequestを飛ばすURL>
+stripe listen --forward-to localhost/api/v1/api_url
+
+# 別のタブで以下のコマンドを起動
+# stripe trigger <トリガー>
+stripe trigger payment_intent.succeeded
+
 ### リリース手順
 
 ルートディレクトリのREADME.mdを参照。
