@@ -16,6 +16,9 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
         return db.query(Company).filter(Company.uuid == uuid).first()
 
+    def get_by_customer_id(self, db: Session, *, customer_id: str) -> Optional[Company]:
+        return db.query(Company).filter(Company.customer_id == customer_id).first()
+
     def create(self, db: Session, *, obj_in: CompanyCreate) -> Company:
         db_obj = Company(
             uuid = obj_in.uuid,
