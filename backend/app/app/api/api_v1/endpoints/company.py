@@ -226,6 +226,12 @@ async def check_trigger(
             header=stripe_signature,
             secret=settings.STRIPE_WEBHOOK_SECRET_KEY,
         )
+        if event["type"] != "invoice.payment_succeeded":
+            print(e)
+            raise HTTPException(
+                status_code=500,
+                detail="Server error",
+            )
         subscription_id = event["data"]["object"]["subscription"]
         customer_id = event["data"]["object"]["customer"]
         
