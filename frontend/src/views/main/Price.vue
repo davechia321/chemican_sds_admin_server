@@ -10,12 +10,15 @@
       <v-card-title primary-title>
         <div class="headline primary--text">料金体系</div>
       </v-card-title>
-        <PriceForm
-          :planId.sync="planId"
-          :couponCode.sync="couponCode"
-          :hasPaymentMethod="hasPaymentMethod"
-          @update:isValidForm="isValidForm = $event"
-        />
+      <span v-if="hasSubscription && isPaidPlan">
+        次回支払日: {{ nextDatePayment }}
+      </span>
+      <PriceForm
+        :planId.sync="planId"
+        :couponCode.sync="couponCode"
+        :hasPaymentMethod="hasPaymentMethod"
+        @update:isValidForm="isValidForm = $event"
+      />
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn @click="createSubscriptionSchedule" :disabled="!hasPaymentMethod">
@@ -28,7 +31,9 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+import { DateTime } from 'luxon';
 
+import { PlanId } from '@/lib/enum';
 import { readPaymentMethods, readCompany } from '@/store/main/getters';
 import { dispatchCreateSubscriptionSchedule } from '@/store/main/actions';
 import PriceForm from '@/views/components/views/main/price/PriceForm.vue';
@@ -63,6 +68,19 @@ export default class Dashboard extends Vue {
   get hasPaymentMethod(): boolean {
     const methods = readPaymentMethods(this.$store)
     return methods.length > 0;
+  }
+
+  get isPaidPlan(): boolean {
+    return readCompany(this.$store)['plan_id'] >= PlanId.STANDARD;
+  }
+
+  get hasSubscription(): boolean {
+    return !!readCompany(this.$store)['subscription_id'];
+  }
+
+  get nextDatePayment(): string {
+    const nextPaidAt = readCompany(this.$store)['next_paid_at'];
+    return DateTime.fromISO(nextPaidAt).toFormat('yyyy年MM月dd日');
   }
 }
 </script>

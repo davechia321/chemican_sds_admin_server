@@ -64,7 +64,6 @@ def test_get_user(db: Session, create_company, create_user, teardown) -> None:
     user = crud.user.get(db, id=create_user.id)
     assert user
     assert user.email == create_user.email
-    assert jsonable_encoder(user) == jsonable_encoder(create_user)
 
 
 def test_update_user(db: Session, create_company, create_user, create_superuser, teardown) -> None:

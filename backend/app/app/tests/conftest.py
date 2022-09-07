@@ -1,3 +1,4 @@
+import datetime
 from typing import Dict, Generator
 
 import pytest
@@ -79,6 +80,21 @@ def create_company():
         plan_id=PlanId.NOT_SUBSCRIBED,
         next_paid_at=None,
         subscription_id="",
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+
+    return company
+
+@pytest.fixture(scope="function")
+def create_subscribed_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        customer_id=customer_company_customer_id,
+        uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        plan_id=PlanId.FREE,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -1200,4 +1216,193 @@ def mock_stripe_subscription_schedule_update_success(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_schedule_update_fail(mocker):
     mocker.patch("stripe.SubscriptionSchedule.modify", side_effect=Exception)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_webhook_payment_intent_succeed(mocker):
+    mocker.patch("stripe.Webhook.construct_event", return_value={
+        "id": "evt_1Lf3esFfyrzQ8SuGYCWj23ZE",
+        "object": "event",
+        "api_version": "2020-08-27",
+        "created": 1662477950,
+        "data": {
+            "object": {
+            "id": "in_1Lf27RFfyrzQ8SuGmrbjXT2l",
+            "object": "invoice",
+            "account_country": "JP",
+            "account_name": "Good Moneyger",
+            "account_tax_ids": None,
+            "amount_due": 50000,
+            "amount_paid": 50000,
+            "amount_remaining": 0,
+            "application": None,
+            "application_fee_amount": None,
+            "attempt_count": 1,
+            "attempted": True,
+            "auto_advance": False,
+            "automatic_tax": {
+                "enabled": False,
+                "status": None
+            },
+            "billing_reason": "subscription_create",
+            "charge": "ch_3Lf3eqFfyrzQ8SuG1FsWacji",
+            "collection_method": "charge_automatically",
+            "created": 1662472033,
+            "currency": "jpy",
+            "custom_fields": None,
+            "customer": customer_company_customer_id,
+            "customer_address": None,
+            "customer_email": "f-oda+nissan@good-mgr.com",
+            "customer_name": "株式会社日産",
+            "customer_phone": None,
+            "customer_shipping": None,
+            "customer_tax_exempt": "none",
+            "customer_tax_ids": [],
+            "default_payment_method": None,
+            "default_source": None,
+            "default_tax_rates": [],
+            "description": None,
+            "discount": None,
+            "discounts": [],
+            "due_date": None,
+            "ending_balance": 0,
+            "footer": None,
+            "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA?s=ap",
+            "invoice_pdf": "https://pay.stripe.com/invoice/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA/pdf?s=ap",
+            "last_finalization_error": None,
+            "lines": {
+                "object": "list",
+                "data": [
+                {
+                    "id": "il_1Lf27RFfyrzQ8SuGlLIMCVX8",
+                    "object": "line_item",
+                    "amount": 50000,
+                    "amount_excluding_tax": 50000,
+                    "currency": "jpy",
+                    "description": "1 × SDS_500枚プラン (at ¥50,000 / month)",
+                    "discount_amounts": [],
+                    "discountable": True,
+                    "discounts": [],
+                    "livemode": False,
+                    "metadata": {},
+                    "period": {
+                    "end": 1665064032,
+                    "start": 1662472032
+                    },
+                    "plan": {
+                    "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
+                    "object": "plan",
+                    "active": True,
+                    "aggregate_usage": None,
+                    "amount": 50000,
+                    "amount_decimal": "50000",
+                    "billing_scheme": "per_unit",
+                    "created": 1662452238,
+                    "currency": "jpy",
+                    "interval": "month",
+                    "interval_count": 1,
+                    "livemode": False,
+                    "metadata": {},
+                    "nickname": None,
+                    "product": "prod_MNiOaL7AlGiXUf",
+                    "tiers_mode": None,
+                    "transform_usage": None,
+                    "trial_period_days": None,
+                    "usage_type": "licensed"
+                    },
+                    "price": {
+                    "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
+                    "object": "price",
+                    "active": True,
+                    "billing_scheme": "per_unit",
+                    "created": 1662452238,
+                    "currency": "jpy",
+                    "custom_unit_amount": None,
+                    "livemode": False,
+                    "lookup_key": None,
+                    "metadata": {},
+                    "nickname": None,
+                    "product": "prod_MNiOaL7AlGiXUf",
+                    "recurring": {
+                        "aggregate_usage": None,
+                        "interval": "month",
+                        "interval_count": 1,
+                        "trial_period_days": None,
+                        "usage_type": "licensed"
+                    },
+                    "tax_behavior": "exclusive",
+                    "tiers_mode": None,
+                    "transform_quantity": None,
+                    "type": "recurring",
+                    "unit_amount": 50000,
+                    "unit_amount_decimal": "50000"
+                    },
+                    "proration": False,
+                    "proration_details": {
+                    "credited_items": None
+                    },
+                    "quantity": 1,
+                    "subscription": "sub_1Lf27QFfyrzQ8SuGUGaz1D7Y",
+                    "subscription_item": "si_MNniqKqJ2X6yZY",
+                    "tax_amounts": [],
+                    "tax_rates": [],
+                    "type": "subscription",
+                    "unit_amount_excluding_tax": "50000"
+                }
+                ],
+                "has_more": False,
+                "total_count": 1,
+                "url": "/v1/invoices/in_1Lf27RFfyrzQ8SuGmrbjXT2l/lines"
+            },
+            "livemode": False,
+            "metadata": {},
+            "next_payment_attempt": None,
+            "number": "E34E6D2B-0002",
+            "on_behalf_of": None,
+            "paid": True,
+            "paid_out_of_band": False,
+            "payment_intent": "pi_3Lf3eqFfyrzQ8SuG1Cr5Kvdm",
+            "payment_settings": {
+                "default_mandate": None,
+                "payment_method_options": None,
+                "payment_method_types": None
+            },
+            "period_end": 1662472032,
+            "period_start": 1662472032,
+            "post_payment_credit_notes_amount": 0,
+            "pre_payment_credit_notes_amount": 0,
+            "quote": None,
+            "receipt_number": None,
+            "rendering_options": None,
+            "starting_balance": 0,
+            "statement_descriptor": None,
+            "status": "paid",
+            "status_transitions": {
+                "finalized_at": 1662477947,
+                "marked_uncollectible_at": None,
+                "paid_at": 1662477947,
+                "voided_at": None
+            },
+            "subscription": customer_company_subscription_id,
+            "subtotal": 50000,
+            "subtotal_excluding_tax": 50000,
+            "tax": None,
+            "test_clock": None,
+            "total": 50000,
+            "total_discount_amounts": [],
+            "total_excluding_tax": 50000,
+            "total_tax_amounts": [],
+            "transfer_data": None,
+            "webhooks_delivered_at": 1662472033
+            }
+        },
+        "livemode": False,
+        "pending_webhooks": 2,
+        "request": {
+            "id": None,
+            "idempotency_key": None
+        },
+        "type": "invoice.payment_succeeded"
+    })
     yield
