@@ -3,7 +3,7 @@ import datetime
 from typing import Any
 import uuid
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, Header
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
@@ -16,6 +16,7 @@ from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
 from app.enum.enum import PlanId
 from app.core.stripe import (
+    stripe_webhook_show,
     stripe_customer_create,
     stripe_promotion_index,
     stripe_subscription_show,
@@ -208,4 +209,57 @@ def create_company_subscription_schedule(
         raise HTTPException(
             status_code=400,
             detail="Bad Request",
+        )
+
+
+@router.put("/subscription/schedule/next_paid_at", response_model=schemas.Stripe)
+async def check_trigger(
+    *,
+    db: Session = Depends(deps.get_db),
+    request: Request,
+    stripe_signature: str = Header(str),
+):
+    try:
+        payload = await request.body()
+        event = stripe_webhook_show(
+            payload=payload,
+            header=stripe_signature,
+            secret=settings.STRIPE_WEBHOOK_SECRET_KEY,
+        )
+        subscription_id = event["data"]["object"]["subscription"]
+        customer_id = event["data"]["object"]["customer"]
+        
+        subscription = stripe_subscription_show(
+            subscription_id=subscription_id
+        )
+
+        prev_company = crud.company.get_by_customer_id(
+            db=db,
+            customer_id=customer_id,
+        )
+
+        # companyテーブルのnext_paid_atのみをアップデート
+        obj_in_company = CompanyUpdate(
+            uuid=prev_company.uuid,
+            name=prev_company.name,
+            customer_id=prev_company.customer_id,
+            subscription_id=prev_company.subscription_id,
+            plan_id=prev_company.plan_id,
+            next_paid_at=datetime.datetime.fromtimestamp(subscription["current_period_end"]),
+        )
+
+        # DBのアップデート
+        next_company = crud.company.update(
+            db,
+            db_obj=prev_company,
+            obj_in=obj_in_company,
+        )
+
+        res = jsonable_encoder(next_company)
+        return JSONResponse(content=res)
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=500,
+            detail="Server error",
         )
