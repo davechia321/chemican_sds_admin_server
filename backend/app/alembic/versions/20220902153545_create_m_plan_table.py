@@ -24,38 +24,46 @@ def upgrade():
         "m_plan",
         sa.Column("id", sa.Integer(), nullable=False, autoincrement=True),
         sa.Column("name", sa.String(), nullable=False, default=""),
-        sa.Column("created_at", sa.DateTime(), nullable=False, default=datetime.now()),
-        sa.Column("updated_at", sa.DateTime(), nullable=False, default=datetime.now()),
+        sa.Column(
+            "created_at",
+            sa.DateTime(),
+            nullable=False,
+            default=datetime.now(),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(),
+            nullable=False,
+            default=datetime.now(),
+        ),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.bulk_insert(m_plans_table,
-        [
-            {
-                'id':PlanId.NOT_SUBSCRIBED,
-                'name':'未購読',
-                'created_at':date(2022, 9, 1),
-                'updated_at':date(2022, 9, 1),
-            },
-            {
-                'id':PlanId.FREE,
-                'name':'無料プラン',
-                'created_at':date(2022, 9, 1),
-                'updated_at':date(2022, 9, 1),
-            },
-            {
-                'id':PlanId.STANDARD,
-                'name':'500枚プラン',
-                'created_at':date(2022, 9, 1),
-                'updated_at':date(2022, 9, 1),
-            },
-            {
-                'id':PlanId.SPECIAL,
-                'name':'1000枚プラン',
-                'created_at':date(2022, 9, 1),
-                'updated_at':date(2022, 9, 1),
-            },
-        ]
-    )
+    op.bulk_insert(m_plans_table, [
+        {
+            'id': PlanId.NOT_SUBSCRIBED,
+            'name': '未購読',
+            'created_at': date(2022, 9, 1),
+            'updated_at': date(2022, 9, 1),
+        },
+        {
+            'id': PlanId.FREE,
+            'name': '無料プラン',
+            'created_at': date(2022, 9, 1),
+            'updated_at': date(2022, 9, 1),
+        },
+        {
+            'id': PlanId.STANDARD,
+            'name': '500枚プラン',
+            'created_at': date(2022, 9, 1),
+            'updated_at': date(2022, 9, 1),
+        },
+        {
+            'id': PlanId.SPECIAL,
+            'name': '1000枚プラン',
+            'created_at': date(2022, 9, 1),
+            'updated_at': date(2022, 9, 1),
+        },
+    ])
 
     # ### end Alembic commands ###
 

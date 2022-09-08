@@ -55,7 +55,9 @@ def customer_show(customer_id: str,):
         )
 
 
-@router.get("/customer/{customer_id}/payment/method", response_model=schemas.Stripe)
+@router.get(
+    "/customer/{customer_id}/payment/method", response_model=schemas.Stripe,
+)
 def payment_methods_index(customer_id: str,):
     try:
         customer = stripe_payment_method_index(customer_id=customer_id,)
@@ -255,7 +257,7 @@ def create_subscription_schedule_create(
         stripe.api_key = settings.STRIPE_SECRET_KEY
 
         coupon_id = None
-        if coupon_code != None:
+        if coupon_code is not None:
             promotions = stripe_promotion_index(coupon_code=coupon_code)
             if len(promotions["data"]) > 0:
                 coupon_id = promotions["data"][0]["coupon"]["id"]
@@ -287,15 +289,19 @@ def create_subscription_schedule_create(
 
 
 @router.put(
-    "/subscription/schedule/{subscription_schedule_id}", response_model=schemas.Stripe
+    "/subscription/schedule/{subscription_schedule_id}", response_model=schemas.Stripe,
 )
 def update_subscription_schedule(
     subscription_schedule_id: str, price_id: str = Form(default=""),
 ):
     """
     Args:
-        subscription_schedule_id(str): stripeのサブスクリプションスケジュールのデータ中に割り振られているsub_sched_xxxxxという表記のid。default ""
-        price_id(str): stripeのサブスクリプションデータに割り振られているprice_xxxxxという表記のid。デフォルトは空文字。
+        subscription_schedule_id(str):
+            stripeのサブスクリプションスケジュールのデータ中に割り振られているsub_sched_xxxxxという表記のid。
+            default ""
+        price_id(str):
+            stripeのサブスクリプションデータに割り振られているprice_xxxxxという表記のid。
+            デフォルトは空文字。
 
     Returns:
         stripe.SubscriptionSchedule : stripe.SubscriptionSchedule Object
@@ -364,7 +370,10 @@ def update_subscription_schedule(
 def cancel_subscription_schedule(subscription_schedule_id: str,):
     """
     Args:
-        subscription_schedule_id(str): stripeのサブスクリプションスケジュールのデータ中に割り振られているsub_sched_xxxxxという表記のid。default ""
+        subscription_schedule_id(str):
+            stripeのサブスクリプションスケジュールのデータ中に割り振られている
+            sub_sched_xxxxxという表記のid
+            default ""
 
     Returns:
         stripe.SubscriptionSchedule : stripe.SubscriptionSchedule Object

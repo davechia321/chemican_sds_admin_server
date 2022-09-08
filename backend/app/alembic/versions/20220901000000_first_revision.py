@@ -26,13 +26,28 @@ def upgrade():
         sa.Column("name", sa.String(), nullable=False, default=""),
         sa.Column("customer_id", sa.String(), nullable=False, default=""),
         sa.Column("next_paid_at", sa.DateTime(), nullable=True),
-        sa.Column("created_at", sa.DateTime(), nullable=False, default=datetime.now()),
-        sa.Column("updated_at", sa.DateTime(), nullable=False, default=datetime.now()),
+        sa.Column(
+            "created_at",
+            sa.DateTime(),
+            nullable=False,
+            default=datetime.now(),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(),
+            nullable=False,
+            default=datetime.now(),
+        ),
         sa.PrimaryKeyConstraint("uuid"),
     )
     op.create_index(op.f("ix_company_name"), "company", ["name"], unique=False)
     op.create_index(op.f("ix_company_uuid"), "company", ["uuid"], unique=True)
-    op.create_index(op.f("ix_company_customer_id"), "company", ["customer_id"], unique=False)
+    op.create_index(
+        op.f("ix_company_customer_id"),
+        "company",
+        ["customer_id"],
+        unique=False,
+    )
 
     op.create_table(
         "user",
@@ -43,8 +58,18 @@ def upgrade():
         sa.Column("company_id", sa.String(), nullable=False, default=""),
         sa.Column("is_active", sa.Boolean(), nullable=True, default=False),
         sa.Column("is_superuser", sa.Boolean(), nullable=True, default=False),
-        sa.Column("created_at", sa.DateTime(), nullable=False, default=datetime.now()),
-        sa.Column("updated_at", sa.DateTime(), nullable=False, default=datetime.now()),
+        sa.Column(
+            "created_at",
+            sa.DateTime(),
+            nullable=False,
+            default=datetime.now(),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(),
+            nullable=False,
+            default=datetime.now(),
+        ),
         sa.ForeignKeyConstraint(["company_id"], ["company.uuid"]),
         sa.PrimaryKeyConstraint("id"),
     )

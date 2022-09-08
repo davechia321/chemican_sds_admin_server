@@ -1,11 +1,9 @@
 from typing import Any, Dict, Optional, Union
 
-from sqlalchemy import Column, String
 from sqlalchemy.orm import Session
 
 from app.core.security import get_password_hash
 from app.crud.base import CRUDBase
-from app.enum.enum import PlanId
 from app.models.company import Company
 from app.models.user import User
 from app.schemas.company import CompanyCreate, CompanyUpdate
@@ -16,7 +14,9 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
         return db.query(Company).filter(Company.uuid == uuid).first()
 
-    def get_by_customer_id(self, db: Session, *, customer_id: str) -> Optional[Company]:
+    def get_by_customer_id(
+        self, db: Session, *, customer_id: str,
+    ) -> Optional[Company]:
         return db.query(Company).filter(Company.customer_id == customer_id).first()
 
     def create(self, db: Session, *, obj_in: CompanyCreate) -> Company:
@@ -69,9 +69,11 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db: Session,
         *,
         db_obj: Company,
-        obj_in: Union[CompanyUpdate, Dict[str, Any]]
+        obj_in: Union[CompanyUpdate, Dict[str, Any]],
     ) -> Company:
         company = db.query(Company).filter(Company.uuid == db_obj.uuid).first()
+        if company is None:
+            raise Exception
 
         company.uuid = obj_in.uuid
         company.name = obj_in.name

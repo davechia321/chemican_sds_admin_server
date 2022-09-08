@@ -44,9 +44,15 @@ def get_company(*, db: Session = Depends(deps.get_db), company_id: str = "",) ->
 
 
 @router.get("/{company_id}/subscription", response_model=schemas.Company)
-def get_company(*, db: Session = Depends(deps.get_db), company_id: str = "",) -> Any:
+def get_company_subscription(
+    *, db: Session = Depends(deps.get_db), company_id: str = "",
+) -> Any:
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+        if company is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
 
         # サブスクリプションデータを取得
         subscription = stripe_subscription_show(
@@ -76,8 +82,7 @@ def create_company_with_user(
         user = crud.user.get_by_email(db, email=email)
         if user:
             raise HTTPException(
-                status_code=400,
-                detail="The user with this username already exists in the system.",
+                status_code=400, detail="Bad Request",
             )
 
         company_id = str(uuid.uuid4())
@@ -170,13 +175,15 @@ def create_company_subscription_schedule(
         # クーポンのID(promo_xxxxxx)を取得
         if coupon_code != "":
             promotions = stripe_promotion_index(coupon_code=coupon_code)
-            if len(promotions["data"]) > 0:
-                obj_in_subscription_schedule["phases"][0]["coupon"] = promotions[
-                    "data"
-                ][0]["coupon"]["id"]
+            if len(promotions["data"]) > 0:  # type: ignore
+                obj_in_subscription_schedule["phases"][0][  # type: ignore
+                    "coupon"
+                ] = promotions["data"][0]["coupon"][
+                    "id"
+                ]  # type: ignore
 
         # サブスクリプションのスケジュールを作成
-        schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule)
+        schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule,)
 
         # 作成したサブスクリプションのデータを取得し、current_period_end(次の支払日)を取得する
         subscription = stripe_subscription_show(
@@ -213,7 +220,9 @@ def create_company_subscription_schedule(
         )
 
 
-@router.put("/{company_id}/subscription/schedule", response_model=schemas.Company)
+@router.put(
+    "/{company_id}/subscription/schedule", response_model=schemas.Company,
+)
 def update_company_subscription_schedule(
     *,
     db: Session = Depends(deps.get_db),
@@ -304,7 +313,7 @@ def update_company_subscription_schedule(
                             "start_date": prev_subscription_schedule["phases"][0][
                                 "end_date"
                             ],
-                            "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
+                            "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,  # noqa
                         },
                     ],
                 ),
@@ -335,7 +344,9 @@ def update_company_subscription_schedule(
         )
 
 
-@router.post("/subscription/schedule/next_paid_at", response_model=schemas.Stripe)
+@router.post(
+    "/subscription/schedule/next_paid_at", response_model=schemas.Stripe,
+)
 async def check_trigger(
     *,
     db: Session = Depends(deps.get_db),
@@ -350,20 +361,24 @@ async def check_trigger(
             secret=settings.STRIPE_WEBHOOK_SECRET_KEY,
         )
         if event["type"] != "invoice.payment_succeeded":
-            print(e)
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
         subscription_id = event["data"]["object"]["subscription"]
         customer_id = event["data"]["object"]["customer"]
 
-        subscription = stripe_subscription_show(subscription_id=subscription_id)
+        subscription = stripe_subscription_show(subscription_id=subscription_id,)
 
         subscription_schedule = stripe_subscription_schedule_show(
             subscription_schedule_id=subscription["schedule"]
         )
 
         prev_company = crud.company.get_by_customer_id(db=db, customer_id=customer_id,)
+
+        if prev_company is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
 
         # companyテーブルのnext_paid_at, renewed_atのみをアップデート
         obj_in_company = CompanyUpdate(

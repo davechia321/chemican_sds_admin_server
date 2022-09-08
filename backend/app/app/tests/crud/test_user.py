@@ -1,4 +1,4 @@
-from fastapi.encoders import jsonable_encoder
+import pytest
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -7,11 +7,11 @@ from app.schemas.user import UserCreate, UserUpdate
 from app.tests.utils.utils import random_email, random_lower_string
 
 
-def test_create_user(db: Session, create_company, create_superuser, teardown) -> None:
+def test_create_user(db: Session, create_company, create_superuser, teardown,) -> None:
     email = random_email()
     password = random_lower_string()
     user_in = UserCreate(
-        name="緑谷出久", company_id=create_company.uuid, email=email, password=password
+        name="緑谷出久", company_id=create_company.uuid, email=email, password=password,
     )
     user = crud.user.create(db, obj_in=user_in)
     assert user.email == email
@@ -24,15 +24,15 @@ def test_authenticate_user(
     email = random_email()
     password = random_lower_string()
     user_in = UserCreate(
-        name="緑谷出久", company_id=create_company.uuid, email=email, password=password
+        name="緑谷出久", company_id=create_company.uuid, email=email, password=password,
     )
     user = crud.user.create(db, obj_in=user_in)
-    authenticated_user = crud.user.authenticate(db, email=email, password=password)
+    authenticated_user = crud.user.authenticate(db, email=email, password=password,)
     assert authenticated_user
     assert user.email == authenticated_user.email
 
 
-def test_not_authenticate_user(db: Session, create_superuser, teardown) -> None:
+def test_not_authenticate_user(db: Session, create_superuser, teardown,) -> None:
     email = random_email()
     password = random_lower_string()
     user = crud.user.authenticate(db, email=email, password=password)
@@ -43,12 +43,16 @@ def test_check_if_user_is_active(
     db: Session, create_company, create_user, create_superuser, teardown
 ) -> None:
     user = crud.user.get_by_email(db, email=create_user.email)
+    if user is None:
+        pytest.fail(f"Fail When get_by_email (got: {user})")
     is_active = crud.user.is_active(user)
     assert is_active is True
 
 
-def test_check_if_user_is_superuser(db: Session, create_superuser, teardown) -> None:
+def test_check_if_user_is_superuser(db: Session, create_superuser, teardown,) -> None:
     user = crud.user.get_by_email(db, email=create_superuser["user"].email)
+    if user is None:
+        pytest.fail(f"Fail When get_by_email (got: {user})")
     is_superuser = crud.user.is_superuser(user)
     assert is_superuser is True
 
@@ -71,6 +75,8 @@ def test_update_user(
 ) -> None:
     new_password = random_lower_string()
     prev_user = crud.user.get_by_email(db, email=create_user.email)
+    if prev_user is None:
+        pytest.fail(f"Fail When gettting prev_user (got: {prev_user})")
     user_in_update = UserUpdate(password=new_password, is_superuser=True)
 
     crud.user.update(db, db_obj=prev_user, obj_in=user_in_update)

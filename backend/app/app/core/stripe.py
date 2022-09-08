@@ -1,4 +1,3 @@
-import time
 from typing import List, Union
 
 import stripe
@@ -54,10 +53,12 @@ def stripe_checkout_session_create(
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     checkout_session = stripe.checkout.Session.create(
-        line_items=[{"price": price_id, "quantity": 1,},],
+        line_items=[{"price": price_id, "quantity": 1}],
         mode="subscription",
         customer=customer_id,
-        success_url=f"{settings.ORIGIN_URL}?success=true&session_id={{CHECKOUT_SESSION_ID}}",
+        success_url=f"""
+            {settings.ORIGIN_URL}?success=true&session_id={{CHECKOUT_SESSION_ID}}
+        """,
         cancel_url=f"{settings.ORIGIN_URL}?canceled=true",
         allow_promotion_codes=True,
         payment_method_types=["card"],
@@ -122,7 +123,7 @@ def stripe_subscription_create(
         currency=currency,
         payment_behavior=payment_behavior,
         trial_end=trial_end,
-        items=[{"price": price_id},],
+        items=[{"price": price_id}],
         metadata={"company_id": company_id},
     )
 
@@ -146,9 +147,12 @@ def stripe_subscription_update(
 ) -> stripe.Subscription:
     """
     Args:
-        subscriptoin_id(str): stripeのサブスクリプションデータに割り振られているsub_xxxxxという表記のid。デフォルトは空文字。
-        item_id(str): stripeのサブスクリプションのデータ中に割り振られているip_xxxxxという表記のid。default ""
-        price_id(str): stripeのサブスクリプションプランに割り振られているprice_xxxxxという表記のid。default ""
+        subscriptoin_id(str):
+            stripeのサブスクリプションデータに割り振られているsub_xxxxxという表記のid。デフォルトは空文字。
+        item_id(str):
+            stripeのサブスクリプションのデータ中に割り振られているip_xxxxxという表記のid。default ""
+        price_id(str):
+            stripeのサブスクリプションプランに割り振られているprice_xxxxxという表記のid。default ""
 
     Returns:
         stripe.Subscription : subscription Object
@@ -157,7 +161,7 @@ def stripe_subscription_update(
 
     subscription = stripe.Subscription.modify(
         subscription_id,
-        items=[{"id": item_id, "price": price_id,}],
+        items=[{"id": item_id, "price": price_id}],
         proration_date=proration_date,
         proration_behavior=proration_behavior,
     )
@@ -191,7 +195,8 @@ def stripe_subscription_schedule_update(
 ) -> stripe.SubscriptionSchedule:
     """
     Args:
-        subscription_schedule_id(str): stripeのサブスクリプションのスケジュールデータに割り振られているsub_sched_xxxxxという表記のid。必須
+        subscription_schedule_id(str):
+            stripeのサブスクリプションのスケジュールデータに割り振られているsub_sched_xxxxxという表記のid。必須
         subscription_schedule(dict):
             phases(List[Dict]):
                 items(List[Dict]):

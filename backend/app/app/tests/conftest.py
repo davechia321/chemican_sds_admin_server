@@ -39,7 +39,7 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(client: TestClient, db: Session) -> Dict[str, str]:
+def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=settings.EMAIL_TEST_USER, db=db
     )
@@ -100,7 +100,7 @@ def create_subscribed_company():
         plan_id=PlanId.FREE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -303,7 +303,9 @@ def mock_stripe_payment_methods_index_success(mocker):
                 }
             ],
             "has_more": False,
-            "url": f"/v1/customers/{customer_company_customer_id}/payment_methods",
+            "url": f"""
+                /v1/customers/{customer_company_customer_id}/payment_methods
+            """,
         },
     )
     yield
@@ -357,11 +359,13 @@ def mock_stripe_price_show_fail(mocker):
 
 
 @pytest.fixture(scope="function")
-def mock_stripe_price_show_success(mocker):
+def mock_stripe_checkout_create_success(mocker):
     mocker.patch(
         "stripe.checkout.Session.create",
         return_value={
-            "id": "cs_test_a18DU8CQPsAGmjO6SccOhe6iGPoRkYOy82TujlkekGMWzfYgDnk8mgQRYF",
+            "id": """
+                cs_test_a18DU8CQPsAGmjO6SccOhe6iGPoRkYOy82TujlkekGMWzfYgDnk8mgQRYF
+            """,
             "object": "checkout.session",
             "after_expiration": None,
             "allow_promotion_codes": None,
@@ -401,14 +405,16 @@ def mock_stripe_price_show_success(mocker):
             "subscription": None,
             "success_url": "https://example.com/success",
             "total_details": None,
-            "url": "https://checkout.stripe.com/pay/9e55825e-75b5-c112-03d2-c84759e21f5a",
+            "url": """
+                https://checkout.stripe.com/pay/9e55825e-75b5-c112-03d2-c84759e21f5a
+            """,
         },
     )
     yield
 
 
 @pytest.fixture(scope="function")
-def mock_stripe_price_show_fail(mocker):
+def mock_stripe_checkout_create_fail(mocker):
     mocker.patch("stripe.checkout.Session.create", side_effect=Exception)
     yield
 
@@ -640,7 +646,9 @@ def mock_stripe_subscription_show_success(mocker):
                     }
                 ],
                 "has_more": False,
-                "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",
+                "url": f"""
+                    /v1/subscription_items?subscription={customer_company_subscription_id}
+                """,
             },
             "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
             "livemode": False,
@@ -742,7 +750,9 @@ def mock_stripe_subscription_create_success(mocker):
                     }
                 ],
                 "has_more": False,
-                "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",
+                "url": f"""
+                    /v1/subscription_items?subscription={customer_company_subscription_id}
+                """,
             },
             "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
             "livemode": False,
@@ -844,7 +854,9 @@ def mock_stripe_subscription_update_success(mocker):
                     }
                 ],
                 "has_more": False,
-                "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",
+                "url": f"""
+                    /v1/subscription_items?subscription={customer_company_subscription_id}
+                """,
             },
             "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
             "livemode": False,
@@ -1278,8 +1290,8 @@ def mock_webhook_payment_intent_succeed(mocker):
                     "due_date": None,
                     "ending_balance": 0,
                     "footer": None,
-                    "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA?s=ap",
-                    "invoice_pdf": "https://pay.stripe.com/invoice/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA/pdf?s=ap",
+                    "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA?s=ap",  # noqa
+                    "invoice_pdf": "https://pay.stripe.com/invoice/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA/pdf?s=ap",  # noqa
                     "last_finalization_error": None,
                     "lines": {
                         "object": "list",
@@ -1290,13 +1302,15 @@ def mock_webhook_payment_intent_succeed(mocker):
                                 "amount": 50000,
                                 "amount_excluding_tax": 50000,
                                 "currency": "jpy",
-                                "description": "1 × SDS_500枚プラン (at ¥50,000 / month)",
+                                "description": """
+                                    1 × SDS_500枚プラン (at ¥50,000 / month)
+                                """,
                                 "discount_amounts": [],
                                 "discountable": True,
                                 "discounts": [],
                                 "livemode": False,
                                 "metadata": {},
-                                "period": {"end": 1665064032, "start": 1662472032},
+                                "period": {"end": 1665064032, "start": 1662472032,},
                                 "plan": {
                                     "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
                                     "object": "plan",
@@ -1358,7 +1372,9 @@ def mock_webhook_payment_intent_succeed(mocker):
                         ],
                         "has_more": False,
                         "total_count": 1,
-                        "url": "/v1/invoices/in_1Lf27RFfyrzQ8SuGmrbjXT2l/lines",
+                        "url": """
+                            /v1/invoices/in_1Lf27RFfyrzQ8SuGmrbjXT2l/lines
+                        """,
                     },
                     "livemode": False,
                     "metadata": {},
