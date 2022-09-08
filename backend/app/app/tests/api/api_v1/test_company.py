@@ -10,7 +10,10 @@ from app.core.config import settings
 from app.enum.enum import PlanId
 from app.schemas.company import CompanyUpdate
 from app.tests.utils.utils import random_email, random_lower_string
-from app.tests.constant.seed import customer_company_subscription_id
+from app.tests.constant.seed import (
+    customer_company_subscription_id,
+    customer_company_renewed_at,
+)
 
 
 def test_create_company_with_user_success(
@@ -38,6 +41,7 @@ def test_create_company_with_user_success(
     assert re.search(r"cus_[0-9a-zA-Z]{13}", created_company["customer_id"]) is not None
     assert created_company["name"] == company_name
     assert created_company["next_paid_at"] == None
+    assert created_company["renewed_at"] == None
     assert created_company["plan_id"] == PlanId.NOT_SUBSCRIBED
     assert created_company["subscription_id"] == ""
     assert len(created_company["users"]) == 1
@@ -105,6 +109,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert datetime.datetime.strptime(updated_company["next_paid_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(1664005847)
     assert updated_company["plan_id"] == PlanId.FREE
     assert updated_company["subscription_id"] == customer_company_subscription_id
+    assert datetime.datetime.strptime(updated_company["renewed_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(customer_company_renewed_at)
 
 
 def test_create_company_subscription_schedule_success_with_coupon(
@@ -137,6 +142,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
     assert datetime.datetime.strptime(updated_company["next_paid_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(1664005847)
     assert updated_company["plan_id"] == PlanId.FREE
     assert updated_company["subscription_id"] == customer_company_subscription_id
+    assert datetime.datetime.strptime(updated_company["renewed_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(customer_company_renewed_at)
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_free(
@@ -280,10 +286,11 @@ def test_update_company_next_paid_at_success(
     mock_webhook_payment_intent_succeed,
     mock_stripe_customer_show_success,
     mock_stripe_subscription_show_success,
+    mock_stripe_subscription_schedule_show_success,
     db: Session,
     teardown,
 ) -> None:
-    r = client.put(
+    r = client.post(
         f"{settings.API_V1_STR}/companies/subscription/schedule/next_paid_at",
         json={},
     )
@@ -297,3 +304,4 @@ def test_update_company_next_paid_at_success(
     assert datetime.datetime.strptime(updated_company["next_paid_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(1664005847)
     assert updated_company["plan_id"] == PlanId.FREE
     assert updated_company["subscription_id"] == customer_company_subscription_id
+    assert datetime.datetime.strptime(updated_company["renewed_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(customer_company_renewed_at)

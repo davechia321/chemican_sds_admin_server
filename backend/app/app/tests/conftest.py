@@ -17,6 +17,8 @@ from app.tests.utils.utils import get_superuser_token_headers
 from app.tests.constant.seed import (
     customer_company_customer_id,
     customer_company_subscription_id,
+    customer_company_renewed_at,
+    customer_company_subscription_schedule_id,
 )
 from app.enum.enum import PlanId
 
@@ -54,6 +56,7 @@ def create_superuser():
         next_paid_at=None,
         plan_id=PlanId.FREE,
         subscription_id="",
+        renewed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -80,6 +83,7 @@ def create_company():
         plan_id=PlanId.NOT_SUBSCRIBED,
         next_paid_at=None,
         subscription_id="",
+        renewed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -95,6 +99,7 @@ def create_subscribed_company():
         plan_id=PlanId.FREE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -633,7 +638,7 @@ def mock_stripe_subscription_show_success(mocker):
         "pending_invoice_item_interval": None,
         "pending_setup_intent": None,
         "pending_update": None,
-        "schedule": None,
+        "schedule": customer_company_subscription_schedule_id,
         "start_date": 1661327447,
         "status": "canceled",
         "test_clock": None,
@@ -734,7 +739,7 @@ def mock_stripe_subscription_create_success(mocker):
         "pending_invoice_item_interval": None,
         "pending_setup_intent": None,
         "pending_update": None,
-        "schedule": None,
+        "schedule": customer_company_subscription_schedule_id,
         "start_date": 1661327447,
         "status": "active",
         "test_clock": None,
@@ -837,7 +842,7 @@ def mock_stripe_subscription_update_success(mocker):
         "pending_invoice_item_interval": None,
         "pending_setup_intent": None,
         "pending_update": None,
-        "schedule": None,
+        "schedule": customer_company_subscription_schedule_id,
         "start_date": 1661327447,
         "status": "canceled",
         "test_clock": None,
@@ -863,7 +868,10 @@ def mock_stripe_subscription_schedule_show_success(mocker):
         "canceled_at": 1661489192,
         "completed_at": None,
         "created": 1661414979,
-        "current_phase": None,
+        "current_phase": {
+            "start_date": 1662528218,
+            "end_date": customer_company_renewed_at
+        },
         "customer": customer_company_customer_id,
         "default_settings": {
             "application_fee_percent": None,
@@ -970,7 +978,7 @@ def mock_stripe_subscription_schedule_create_success_without_coupon(mocker):
         "created": 1661925797,
         "current_phase": {
             "start_date": 1662528218,
-            "end_date": 1694064218
+            "end_date": customer_company_renewed_at
         },
         "customer": customer_company_customer_id,
         "default_settings": {
@@ -1005,7 +1013,7 @@ def mock_stripe_subscription_schedule_create_success_without_coupon(mocker):
             "default_payment_method": None,
             "default_tax_rates": [],
             "description": None,
-            "end_date": 1694064218,
+            "end_date": customer_company_renewed_at,
             "invoice_settings": None,
             "items": [
                 {
@@ -1041,7 +1049,7 @@ def mock_stripe_subscription_schedule_create_success_with_coupon(mocker):
         "completed_at": None,
         "created": 1662367553,
         "current_phase": {
-            "end_date": 1662453952,
+            "end_date": customer_company_renewed_at,
             "start_date": 1662367552
         },
         "customer": "cus_MNHsM45xfNaSCr",
@@ -1157,7 +1165,7 @@ def mock_stripe_subscription_schedule_update_success(mocker):
             "default_payment_method": None,
             "default_tax_rates": [],
             "description": None,
-            "end_date": 1661488089,
+            "end_date": customer_company_renewed_at,
             "invoice_settings": None,
             "items": [
                 {
