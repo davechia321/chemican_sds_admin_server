@@ -3,4 +3,5 @@ export interface FormItem {
     text: string;
     tooltip?: string;
     header?: string;
+    disabled?: boolean;
   }

@@ -1,7 +1,11 @@
 import { api } from '@/api';
 import router from '@/router';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import { ISessionCreate, ISubscriptionSchedule } from '@/interfaces';
+import {
+    ISessionCreate,
+    ISubscriptionSchedule,
+    ISubscriptionScheduleUpdateRequestBody,
+ } from '@/interfaces';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
@@ -209,6 +213,16 @@ export const actions = {
             await dispatchCheckApiError(context, error);
         }
     },
+    async actionGetSubscription(context: MainContext, companyId: string ) {
+        try {
+            const response = await api.getSubscription(context.state.token, companyId);
+            if (response.data) {
+                console.log(response.data);
+            }
+        } catch (error) {
+            await dispatchCheckApiError(context, error);
+        }
+    },
     async actionCreateSubscriptionSchedule(
         context: MainContext,
         payload: {
@@ -221,6 +235,30 @@ export const actions = {
             commitAddNotification(context, loadingNotification);
             const response = (await Promise.all([
                 api.createSubscriptionSchedule(payload.payload, payload.companyId),
+                await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
+
+            ]))[0];
+            commitRemoveNotification(context, loadingNotification);
+            commitAddNotification(context, { content: 'セッション作成完了', color: 'success' });
+        } catch (error) {
+            await dispatchCheckApiError(context, error);
+        }
+    },
+    async actionUpdateSubscriptionSchedule(
+        context: MainContext,
+        payload: {
+            payload: ISubscriptionScheduleUpdateRequestBody
+            companyId: string,
+        }
+    ) {
+        try {
+            const loadingNotification = { content: 'サブスクリプション作成中', showProgress: true };
+            commitAddNotification(context, loadingNotification);
+            const response = (await Promise.all([
+                api.updateSubscriptionSchedule(
+                  payload.payload,
+                  payload.companyId,
+                ),
                 await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
 
             ]))[0];
@@ -251,3 +289,5 @@ export const dispatchRemoveNotification = dispatch(actions.removeNotification);
 export const dispatchPasswordRecovery = dispatch(actions.passwordRecovery);
 export const dispatchResetPassword = dispatch(actions.resetPassword);
 export const dispatchCreateSubscriptionSchedule = dispatch(actions.actionCreateSubscriptionSchedule);
+export const dispatchUpdateSubscriptionSchedule = dispatch(actions.actionUpdateSubscriptionSchedule);
+export const dispatchGetSubscription = dispatch(actions.actionGetSubscription);

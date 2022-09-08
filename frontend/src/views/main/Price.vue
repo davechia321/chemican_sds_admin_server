@@ -25,8 +25,15 @@
       />
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn @click="createSubscriptionSchedule" :disabled="!hasPaymentMethod">
+        <v-btn
+          v-if="!hasSubscription"
+          @click="createSubscriptionSchedule"
+          :disabled="!hasPaymentMethod"
+        >
           申込
+        </v-btn>
+        <v-btn v-else @click="updateSubscriptionSchedule">
+          プランを更新
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -39,7 +46,12 @@ import { DateTime } from 'luxon';
 
 import { PlanId } from '@/lib/enum';
 import { readPaymentMethods, readCompany } from '@/store/main/getters';
-import { dispatchCreateSubscriptionSchedule } from '@/store/main/actions';
+import {
+  dispatchGetCompany,
+  dispatchCreateSubscriptionSchedule,
+  dispatchUpdateSubscriptionSchedule,
+  dispatchGetSubscription,
+} from '@/store/main/actions';
 import PriceForm from '@/views/components/views/main/price/PriceForm.vue';
 
 @Component({
@@ -52,6 +64,7 @@ export default class Dashboard extends Vue {
   public isValidForm: boolean = false;
   public planId = readCompany(this.$store)['plan_id'];
   public couponCode = '';
+  public nextPaidAt: Date
 
   // @ts-ignore
   public url: string = process.env.VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL;
@@ -67,6 +80,28 @@ export default class Dashboard extends Vue {
       payload: form,
       companyId: readCompany(this.$store)['uuid'],
     });
+    await dispatchGetCompany(
+      this.$store,
+      { companyId: readCompany(this.$store)['uuid']}
+    );
+  }
+
+  public async updateSubscriptionSchedule(): Promise<void> {
+    await dispatchUpdateSubscriptionSchedule(this.$store, {
+      payload: { plan_id: this.planId },
+      companyId: readCompany(this.$store)['uuid'],
+    });
+    await dispatchGetCompany(
+      this.$store,
+      { companyId: readCompany(this.$store)['uuid']}
+    );
+  }
+
+  public async getSubscription(): Promise<void> {
+    await dispatchGetSubscription(
+      this.$store,
+      readCompany(this.$store)['uuid']
+    );
   }
 
   get hasPaymentMethod(): boolean {
@@ -79,7 +114,7 @@ export default class Dashboard extends Vue {
   }
 
   get hasSubscription(): boolean {
-    return !!readCompany(this.$store)['subscription_id'];
+    return readCompany(this.$store)['plan_id'] >= PlanId.FREE;
   }
 
   get nextDatePayment(): string {
@@ -90,6 +125,10 @@ export default class Dashboard extends Vue {
   get nextDateRenewal(): string {
     const renewedAt = readCompany(this.$store)['renewed_at'];
     return DateTime.fromISO(renewedAt).toFormat('yyyy年MM月dd日');
+  };
+
+  async mounted() {
+    await this.getSubscription()
   }
 }
 </script>

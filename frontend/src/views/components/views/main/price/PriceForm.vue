@@ -28,13 +28,13 @@ import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
 
 import { prices } from '@/lib/formItem';
 
-export interface UserProfileEditFormData {
+export interface PriceFormData {
     planId: number;
     couponCode: string;
 }
 
 @Component
-export default class UserProfileEditForm extends Vue {
+export default class PriceForm extends Vue {
   @Prop({ type: Number, required: true })
   public planId: number;
 

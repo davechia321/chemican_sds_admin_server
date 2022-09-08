@@ -305,3 +305,121 @@ def test_update_company_next_paid_at_success(
     assert updated_company["plan_id"] == PlanId.FREE
     assert updated_company["subscription_id"] == customer_company_subscription_id
     assert datetime.datetime.strptime(updated_company["renewed_at"], '%Y-%m-%dT%H:%M:%S') == datetime.datetime.fromtimestamp(customer_company_renewed_at)
+
+
+def test_update_company_subscription_schedule_success_with_upgrade(
+    client: TestClient,
+    create_subscribed_company,
+    mock_stripe_subscription_show_success,
+    mock_stripe_subscription_schedule_show_success,
+    mock_stripe_subscription_schedule_update_success,
+    db: Session,
+    teardown,
+) -> None:
+    data = { "plan_id": PlanId.STANDARD }
+
+    r = client.put(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_company.uuid}/subscription/schedule",
+        json=data,
+    )
+    res_company = r.json()
+
+    assert r.status_code == 200
+
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_subscribed_company.uuid,
+    )
+
+    assert re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", res_company["uuid"]) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"]) is not None
+    assert res_company["name"] == create_subscribed_company.name
+    assert datetime.datetime.strptime(res_company["next_paid_at"], '%Y-%m-%dT%H:%M:%S') == company.next_paid_at
+    assert res_company["plan_id"] == company.plan_id
+    assert res_company["subscription_id"] == company.subscription_id
+    assert res_company["renewed_at"] == company.renewed_at
+
+
+def test_update_company_subscription_schedule_success_with_downgrade(
+    client: TestClient,
+    create_subscribed_company,
+    mock_stripe_subscription_show_success,
+    mock_stripe_subscription_schedule_show_success,
+    mock_stripe_subscription_schedule_update_success,
+    db: Session,
+    teardown,
+) -> None:
+    # 初期データを修正(plan_idをFREEに変更)
+    obj_in_company = CompanyUpdate(
+        uuid=create_subscribed_company.uuid,
+        name=create_subscribed_company.name,
+        customer_id=create_subscribed_company.customer_id,
+        plan_id=PlanId.STANDARD,
+        next_paid_at=create_subscribed_company.next_paid_at,
+        subscription_id=create_subscribed_company.subscription_id,
+        renewed_at=create_subscribed_company.renewed_at,
+    )
+    crud.company.update(
+        db,
+        db_obj=create_subscribed_company,
+        obj_in=obj_in_company,
+    )
+
+    data = { "plan_id": PlanId.FREE }
+
+    r = client.put(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_company.uuid}/subscription/schedule",
+        json=data,
+    )
+    res_company = r.json()
+
+    assert r.status_code == 200
+
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_subscribed_company.uuid,
+    )
+
+    assert re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", res_company["uuid"]) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"]) is not None
+    assert res_company["name"] == create_subscribed_company.name
+    assert datetime.datetime.strptime(res_company["next_paid_at"], '%Y-%m-%dT%H:%M:%S') == company.next_paid_at
+    assert res_company["plan_id"] == company.plan_id
+    assert res_company["subscription_id"] == company.subscription_id
+    assert res_company["renewed_at"] == company.renewed_at
+
+
+def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_subscribed(
+    client: TestClient,
+    create_subscribed_company,
+    mock_stripe_subscription_show_success,
+    mock_stripe_subscription_schedule_show_success,
+    mock_stripe_subscription_schedule_update_success,
+    db: Session,
+    teardown,
+) -> None:
+    # 初期データを修正(plan_idをSTANDARDに変更)
+    obj_in_company = CompanyUpdate(
+        uuid=create_subscribed_company.uuid,
+        name=create_subscribed_company.name,
+        customer_id=create_subscribed_company.customer_id,
+        plan_id=PlanId.STANDARD,
+        next_paid_at=create_subscribed_company.next_paid_at,
+        subscription_id=create_subscribed_company.subscription_id,
+        renewed_at=create_subscribed_company.renewed_at,
+    )
+    crud.company.update(
+        db,
+        db_obj=create_subscribed_company,
+        obj_in=obj_in_company,
+    )
+
+    data = { "plan_id": PlanId.NOT_SUBSCRIBED }
+
+    r = client.put(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_company.uuid}/subscription/schedule",
+        json=data,
+    )
+    r.json()
+
+    assert r.status_code == 422

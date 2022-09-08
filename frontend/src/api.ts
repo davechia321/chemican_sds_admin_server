@@ -8,6 +8,7 @@ import {
   IUserProfileCreate,
   ISessionCreate,
   ISubscriptionSchedule,
+  ISubscriptionScheduleUpdateRequestBody,
 } from './interfaces';
 
 function authHeaders(token: string) {
@@ -59,7 +60,22 @@ export const api = {
   async getPaymentMethods(token: string, customerId: string) {
     return axios.get(`${apiUrl}/api/v1/stripe/customer/${customerId}/payment/method`, authHeaders(token));
   },
+  async getSubscription(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/subscription`,
+      authHeaders(token)
+    );
+  },
   async createSubscriptionSchedule(data: ISubscriptionSchedule, companyId: string) {
     return axios.post(`${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`, data);
+  },
+  async updateSubscriptionSchedule(
+    data: ISubscriptionScheduleUpdateRequestBody,
+    companyId: string,
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`,
+      data
+    );
   },
 };

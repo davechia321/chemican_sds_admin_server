@@ -105,3 +105,7 @@ export interface ISubscriptionSchedule {
     company_id: string;
     coupon_code: string;
 }
+
+export interface ISubscriptionScheduleUpdateRequestBody {
+    plan_id: number;
+}
