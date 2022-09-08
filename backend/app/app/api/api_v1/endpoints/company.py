@@ -20,6 +20,7 @@ from app.core.stripe import (
     stripe_customer_create,
     stripe_promotion_index,
     stripe_subscription_show,
+    stripe_subscription_schedule_show,
     stripe_subscription_schedule_create,
 )
 
@@ -80,6 +81,7 @@ def create_company_with_user(
             subscription_id="",
             next_paid_at=None,
             company_id=PlanId.NOT_SUBSCRIBED,
+            renewed_at=None,
         )
         obj_in_user = UserCreate(
             name=name,
@@ -192,6 +194,7 @@ def create_company_subscription_schedule(
             subscription_id=schedule["subscription"],
             plan_id=plan_id,
             next_paid_at=datetime.datetime.fromtimestamp(subscription["current_period_end"]),
+            renewed_at=datetime.datetime.fromtimestamp(schedule["current_phase"]["end_date"]),
         )
 
         # DBのアップデート
@@ -212,7 +215,7 @@ def create_company_subscription_schedule(
         )
 
 
-@router.put("/subscription/schedule/next_paid_at", response_model=schemas.Stripe)
+@router.post("/subscription/schedule/next_paid_at", response_model=schemas.Stripe)
 async def check_trigger(
     *,
     db: Session = Depends(deps.get_db),
@@ -229,8 +232,8 @@ async def check_trigger(
         if event["type"] != "invoice.payment_succeeded":
             print(e)
             raise HTTPException(
-                status_code=500,
-                detail="Server error",
+                status_code=400,
+                detail="Bad Request",
             )
         subscription_id = event["data"]["object"]["subscription"]
         customer_id = event["data"]["object"]["customer"]
@@ -239,12 +242,16 @@ async def check_trigger(
             subscription_id=subscription_id
         )
 
+        subscription_schedule = stripe_subscription_schedule_show(
+            subscription_schedule_id=subscription["schedule"]
+        )
+
         prev_company = crud.company.get_by_customer_id(
             db=db,
             customer_id=customer_id,
         )
 
-        # companyテーブルのnext_paid_atのみをアップデート
+        # companyテーブルのnext_paid_at, renewed_atのみをアップデート
         obj_in_company = CompanyUpdate(
             uuid=prev_company.uuid,
             name=prev_company.name,
@@ -252,6 +259,7 @@ async def check_trigger(
             subscription_id=prev_company.subscription_id,
             plan_id=prev_company.plan_id,
             next_paid_at=datetime.datetime.fromtimestamp(subscription["current_period_end"]),
+            renewed_at=datetime.datetime.fromtimestamp(subscription_schedule["current_phase"]["end_date"]),
         )
 
         # DBのアップデート

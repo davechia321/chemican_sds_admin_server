@@ -14,6 +14,7 @@ class CompanyBase(BaseModel):
     subscription_id: str
     plan_id: Optional[int] = PlanId.NOT_SUBSCRIBED
     next_paid_at: Optional[datetime]
+    renewed_at: Optional[datetime]
 
 
 # Properties to receive via API on creation
@@ -23,6 +24,7 @@ class CompanyCreate(CompanyBase):
     subscription_id: str
     plan_id: Optional[int] = PlanId.NOT_SUBSCRIBED
     next_paid_at: Optional[datetime]
+    renewed_at: Optional[datetime]
 
 
 # Properties to receive via API on update
@@ -33,6 +35,7 @@ class CompanyUpdate(CompanyBase):
     subscription_id: str
     plan_id: int
     next_paid_at: Optional[datetime]
+    renewed_at: Optional[datetime]
 
 
 class CompanyInDBBase(CompanyBase):

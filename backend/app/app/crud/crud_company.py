@@ -27,6 +27,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             subscription_id = obj_in.subscription_id,
             plan_id = obj_in.plan_id,
             next_paid_at = obj_in.next_paid_at,
+            renewed_at = obj_in.renewed_at,
         )
         db.add(db_obj)
         db.commit()
@@ -47,6 +48,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             subscription_id = obj_in_company.subscription_id,
             next_paid_at = obj_in_company.next_paid_at,
             plan_id=obj_in_company.plan_id,
+            renewed_at=obj_in_company.renewed_at,
         )
         db_obj_user = User(
             name = obj_in_user.name,
@@ -77,6 +79,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.subscription_id = obj_in.subscription_id,
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
+        company.renewed_at = obj_in.renewed_at
 
         db.commit()
         db.refresh(company)
