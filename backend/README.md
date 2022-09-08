@@ -50,40 +50,19 @@ cd /backend/app/scripts
 ```
 
 
-### スタイルチェック(未実装だが、導入したい)
+### スタイルチェック
 
 |  パッケージ名  |  備考  |
 | ---- | ---- |
 |  [flake8](https://flake8.pycqa.org/en/latest/)  |  本プロジェクトのリンターとして活用  |
 |  [black](https://black.readthedocs.io/en/stable/)  |  Auto linterとして活用  |
-|  [mypy](https://mypy.readthedocs.io/en/stable/)  |  変数・関数・引数の型チェックとして活用  |
+|  [mypy](https://mypy.readthedocs.io/en/stable/)  |  変数・関数・引数の型チェックとして活用(まだ未活用)  |
 |  [isort](https://pycqa.github.io/isort/)  |  importの順序をpep8に準拠させるライブラリ  |
 
-
-以下VSCodeの設定をpylint(デフォルト)から変更を推奨。
-```txt
-Formatting: Provider -> black
-Linting: Enabled -> チェックを入れる
-Linting: Flake8 Enabled -> チェックを入れる
-Linting: Lint On Save -> チェックを入れる
-Linting: Mypy Enabled -> チェックを入れる
-Linting: Pylint Enabled -> チェックを外す
-Linting: Pylint Use Minimal Checkers -> チェックを外す
-```
-
-```settings.json:json
-
-{
-    "python.linting.flake8Enabled": true,
-    "editor.codeActionsOnSave": {
-        "source.organizeImports": true
-    },
-    "python.linting.mypyEnabled": true,
-    "python.formatting.provider": "black",
-    "python.linting.pylintEnabled": false,
-    "python.linting.pylintUseMinimalCheckers": false
-}
-
+/.vscode/settings.jsonにvscodeのリンターの設定を記述。blackやisortを使う場合はシェルスクリプトを実行することで自動チェックが可能
+```terminal:sh
+cd /backend/app/scripts
+./lint.sh
 ```
 
 ### テスト実行方法
