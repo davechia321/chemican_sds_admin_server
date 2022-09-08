@@ -21,13 +21,13 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
 
     def create(self, db: Session, *, obj_in: CompanyCreate) -> Company:
         db_obj = Company(
-            uuid = obj_in.uuid,
-            name = obj_in.name,
-            customer_id = obj_in.customer_id,
-            subscription_id = obj_in.subscription_id,
-            plan_id = obj_in.plan_id,
-            next_paid_at = obj_in.next_paid_at,
-            renewed_at = obj_in.renewed_at,
+            uuid=obj_in.uuid,
+            name=obj_in.name,
+            customer_id=obj_in.customer_id,
+            subscription_id=obj_in.subscription_id,
+            plan_id=obj_in.plan_id,
+            next_paid_at=obj_in.next_paid_at,
+            renewed_at=obj_in.renewed_at,
         )
         db.add(db_obj)
         db.commit()
@@ -35,30 +35,26 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return db_obj
 
     def create_with_user(
-        self,
-        db: Session,
-        *,
-        obj_in_company: CompanyCreate,
-        obj_in_user: UserCreate
+        self, db: Session, *, obj_in_company: CompanyCreate, obj_in_user: UserCreate
     ) -> Company:
         db_obj_company = Company(
-            uuid = obj_in_company.uuid,
-            name = obj_in_company.name,
-            customer_id = obj_in_company.customer_id,
-            subscription_id = obj_in_company.subscription_id,
-            next_paid_at = obj_in_company.next_paid_at,
+            uuid=obj_in_company.uuid,
+            name=obj_in_company.name,
+            customer_id=obj_in_company.customer_id,
+            subscription_id=obj_in_company.subscription_id,
+            next_paid_at=obj_in_company.next_paid_at,
             plan_id=obj_in_company.plan_id,
             renewed_at=obj_in_company.renewed_at,
         )
         db_obj_user = User(
-            name = obj_in_user.name,
-            email = obj_in_user.email,
+            name=obj_in_user.name,
+            email=obj_in_user.email,
             company_id=obj_in_company.uuid,
-            hashed_password = get_password_hash(obj_in_user.password),
+            hashed_password=get_password_hash(obj_in_user.password),
             is_active=obj_in_user.is_active,
             is_superuser=obj_in_user.is_superuser,
         )
-        db_obj_company.users=[db_obj_user]
+        db_obj_company.users = [db_obj_user]
         db.add(db_obj_company)
         db.commit()
         db.refresh(db_obj_company)
@@ -69,14 +65,18 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return db_obj_company
 
     def update(
-        self, db: Session, *, db_obj: Company, obj_in: Union[CompanyUpdate, Dict[str, Any]]
+        self,
+        db: Session,
+        *,
+        db_obj: Company,
+        obj_in: Union[CompanyUpdate, Dict[str, Any]]
     ) -> Company:
         company = db.query(Company).filter(Company.uuid == db_obj.uuid).first()
 
         company.uuid = obj_in.uuid
         company.name = obj_in.name
         company.customer_id = obj_in.customer_id
-        company.subscription_id = obj_in.subscription_id,
+        company.subscription_id = (obj_in.subscription_id,)
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
         company.renewed_at = obj_in.renewed_at

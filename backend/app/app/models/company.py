@@ -19,6 +19,8 @@ class Company(Base):
     customer_id = Column(String, index=True)
     next_paid_at = Column(DateTime)
     renewed_at = Column(DateTime, default=None)
-    plan_id = Column('plan_id', Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}")
-    subscription_id = Column('subscription_id', String, default="")
+    plan_id = Column(
+        "plan_id", Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}"
+    )
+    subscription_id = Column("subscription_id", String, default="")
     users = relationship("User", back_populates="company")

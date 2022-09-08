@@ -29,16 +29,9 @@ router = APIRouter()
 
 
 @router.get("/{company_id}", response_model=schemas.Company)
-def get_company(
-    *,
-    db: Session = Depends(deps.get_db),
-    company_id: str = "",
-) -> Any:
+def get_company(*, db: Session = Depends(deps.get_db), company_id: str = "",) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(company)
         return JSONResponse(content=res)
@@ -46,21 +39,14 @@ def get_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
+
 @router.get("/{company_id}/subscription", response_model=schemas.Company)
-def get_company(
-    *,
-    db: Session = Depends(deps.get_db),
-    company_id: str = "",
-) -> Any:
+def get_company(*, db: Session = Depends(deps.get_db), company_id: str = "",) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         # サブスクリプションデータを取得
         subscription = stripe_subscription_show(
@@ -73,8 +59,7 @@ def get_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -97,9 +82,7 @@ def create_company_with_user(
 
         company_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id,
-            company_name=company_name,
-            email=email,
+            company_id=company_id, company_name=company_name, email=email,
         )
 
         obj_in_company = CompanyCreate(
@@ -117,12 +100,10 @@ def create_company_with_user(
             company_id=company_id,
             password=password,
             is_active=True,
-            is_superuser=False
+            is_superuser=False,
         )
         company = crud.company.create_with_user(
-            db,
-            obj_in_company=obj_in_company,
-            obj_in_user=obj_in_user,
+            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
         )
 
         res = jsonable_encoder(company)
@@ -131,8 +112,7 @@ def create_company_with_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -140,10 +120,10 @@ def create_company_with_user(
 def create_company_subscription_schedule(
     *,
     db: Session = Depends(deps.get_db),
-    company_id:str = "",
-    plan_id:int = Body(default=PlanId.NOT_SUBSCRIBED),
-    customer_id:str = Body(default=""),
-    description:str = Body(default=""),
+    company_id: str = "",
+    plan_id: int = Body(default=PlanId.NOT_SUBSCRIBED),
+    customer_id: str = Body(default=""),
+    description: str = Body(default=""),
     coupon_code: str = Body(default=""),
 ) -> Any:
     """
@@ -161,19 +141,14 @@ def create_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         if prev_company.plan_id != PlanId.NOT_SUBSCRIBED:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         obj_in_subscription_schedule = dict(
@@ -183,28 +158,22 @@ def create_company_subscription_schedule(
             phases=[
                 {
                     "items": [
-                        {
-                            "price": PlanId(plan_id).to_price_id(),
-                            "quantity": 1,
-                        },
+                        {"price": PlanId(plan_id).to_price_id(), "quantity": 1,},
                     ],
                     "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
                 },
             ],
-            metadata={
-                "company_id": company_id,
-            },
-            default_settings={
-                "description": description,
-            }
+            metadata={"company_id": company_id,},
+            default_settings={"description": description,},
         )
 
         # クーポンのID(promo_xxxxxx)を取得
         if coupon_code != "":
             promotions = stripe_promotion_index(coupon_code=coupon_code)
-            if len(promotions['data']) > 0:
-                obj_in_subscription_schedule["phases"][0]["coupon"] =\
-                    promotions['data'][0]['coupon']['id']
+            if len(promotions["data"]) > 0:
+                obj_in_subscription_schedule["phases"][0]["coupon"] = promotions[
+                    "data"
+                ][0]["coupon"]["id"]
 
         # サブスクリプションのスケジュールを作成
         schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule)
@@ -221,15 +190,17 @@ def create_company_subscription_schedule(
             customer_id=prev_company.customer_id,
             subscription_id=schedule["subscription"],
             plan_id=plan_id,
-            next_paid_at=datetime.datetime.fromtimestamp(subscription["current_period_end"]),
-            renewed_at=datetime.datetime.fromtimestamp(schedule["current_phase"]["end_date"]),
+            next_paid_at=datetime.datetime.fromtimestamp(
+                subscription["current_period_end"]
+            ),
+            renewed_at=datetime.datetime.fromtimestamp(
+                schedule["current_phase"]["end_date"]
+            ),
         )
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         res = jsonable_encoder(next_company)
@@ -238,9 +209,9 @@ def create_company_subscription_schedule(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
+
 
 @router.put("/{company_id}/subscription/schedule", response_model=schemas.Company)
 def update_company_subscription_schedule(
@@ -262,27 +233,21 @@ def update_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 購読してなければエラー
         if prev_company.subscription_id == "":
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 同じプランでリクエストをしようとするとエラーにする
         if prev_company.plan_id == plan_id:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # 更新前のサブスクリプションデータを取得
@@ -309,11 +274,15 @@ def update_company_subscription_schedule(
                                     "quantity": 1,
                                 },
                             ],
-                            'start_date': prev_subscription_schedule["phases"][0]["start_date"],
-                            'end_date': prev_subscription_schedule["phases"][0]["end_date"],
+                            "start_date": prev_subscription_schedule["phases"][0][
+                                "start_date"
+                            ],
+                            "end_date": prev_subscription_schedule["phases"][0][
+                                "end_date"
+                            ],
                         },
                     ],
-                )
+                ),
             )
         else:
             # ダウングレード
@@ -332,11 +301,13 @@ def update_company_subscription_schedule(
                                     "quantity": 1,
                                 },
                             ],
-                            'start_date': prev_subscription_schedule["phases"][0]["end_date"],
+                            "start_date": prev_subscription_schedule["phases"][0][
+                                "end_date"
+                            ],
                             "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
                         },
                     ],
-                )
+                ),
             )
 
         # companyテーブルのplan_idのみをアップデート
@@ -351,9 +322,7 @@ def update_company_subscription_schedule(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         res = jsonable_encoder(next_company)
@@ -362,8 +331,7 @@ def update_company_subscription_schedule(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -384,24 +352,18 @@ async def check_trigger(
         if event["type"] != "invoice.payment_succeeded":
             print(e)
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         subscription_id = event["data"]["object"]["subscription"]
         customer_id = event["data"]["object"]["customer"]
-        
-        subscription = stripe_subscription_show(
-            subscription_id=subscription_id
-        )
+
+        subscription = stripe_subscription_show(subscription_id=subscription_id)
 
         subscription_schedule = stripe_subscription_schedule_show(
             subscription_schedule_id=subscription["schedule"]
         )
 
-        prev_company = crud.company.get_by_customer_id(
-            db=db,
-            customer_id=customer_id,
-        )
+        prev_company = crud.company.get_by_customer_id(db=db, customer_id=customer_id,)
 
         # companyテーブルのnext_paid_at, renewed_atのみをアップデート
         obj_in_company = CompanyUpdate(
@@ -410,15 +372,17 @@ async def check_trigger(
             customer_id=prev_company.customer_id,
             subscription_id=prev_company.subscription_id,
             plan_id=prev_company.plan_id,
-            next_paid_at=datetime.datetime.fromtimestamp(subscription["current_period_end"]),
-            renewed_at=datetime.datetime.fromtimestamp(subscription_schedule["current_phase"]["end_date"]),
+            next_paid_at=datetime.datetime.fromtimestamp(
+                subscription["current_period_end"]
+            ),
+            renewed_at=datetime.datetime.fromtimestamp(
+                subscription_schedule["current_phase"]["end_date"]
+            ),
         )
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         res = jsonable_encoder(next_company)
@@ -426,6 +390,5 @@ async def check_trigger(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=500,
-            detail="Server error",
+            status_code=500, detail="Server error",
         )

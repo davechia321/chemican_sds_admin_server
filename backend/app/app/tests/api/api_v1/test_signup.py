@@ -9,10 +9,7 @@ from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_signup_success(
-    client: TestClient,
-    mock_stripe_customer_create_success,
-    db: Session,
-    teardown,
+    client: TestClient, mock_stripe_customer_create_success, db: Session, teardown,
 ) -> None:
     email = random_email()
     password = random_lower_string()
@@ -29,7 +26,13 @@ def test_signup_success(
 
     assert 200 == r.status_code
 
-    assert re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", created_company["uuid"]) is not None
+    assert (
+        re.search(
+            r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+            created_company["uuid"],
+        )
+        is not None
+    )
     assert re.search(r"cus_[0-9a-zA-Z]{13}", created_company["customer_id"]) is not None
     assert created_company["name"] == company_name
     assert created_company["subscription_id"] == ""
@@ -37,7 +40,13 @@ def test_signup_success(
     assert len(created_company["users"]) == 1
 
     for user in created_company["users"]:
-        assert re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", user["company_id"]) is not None
+        assert (
+            re.search(
+                r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+                user["company_id"],
+            )
+            is not None
+        )
         assert user["email"] == email
         assert user["name"] == username
         assert user["is_active"] == True
@@ -47,10 +56,7 @@ def test_signup_success(
 
 
 def test_signup_fail_create_stripe_account(
-    client: TestClient,
-    mock_stripe_customer_create_fail,
-    db: Session,
-    teardown,
+    client: TestClient, mock_stripe_customer_create_fail, db: Session, teardown,
 ) -> None:
     email = random_email()
     password = random_lower_string()

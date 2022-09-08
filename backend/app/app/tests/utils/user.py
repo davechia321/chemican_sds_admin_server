@@ -50,15 +50,12 @@ def authentication_token_from_email(
             name="TEST株式会社",
             customer_id="cus_xxxxxxxxx",
             next_paid_at=time.time(),
-            subscription_id=""
+            subscription_id="",
         )
 
         crud.company.create(db, obj_in=company_in_create)
         user_in_create = UserCreate(
-            name="緑谷出久",
-            company_id=company_id,
-            email=email,
-            password=password
+            name="緑谷出久", company_id=company_id, email=email, password=password
         )
         user = crud.user.create(db, obj_in=user_in_create)
     else:
