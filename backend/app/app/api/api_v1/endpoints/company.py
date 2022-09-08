@@ -3,7 +3,7 @@ import datetime
 from typing import Any
 import uuid
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Request, Header
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, Header, Path
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
@@ -22,6 +22,7 @@ from app.core.stripe import (
     stripe_subscription_show,
     stripe_subscription_schedule_show,
     stripe_subscription_schedule_create,
+    stripe_subscription_schedule_update,
 )
 
 router = APIRouter()
@@ -40,6 +41,33 @@ def get_company(
         )
 
         res = jsonable_encoder(company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+@router.get("/{company_id}/subscription", response_model=schemas.Company)
+def get_company(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+) -> Any:
+    try:
+        company = crud.company.get_by_uuid(
+            db=db,
+            uuid=company_id,
+        )
+
+        # サブスクリプションデータを取得
+        subscription = stripe_subscription_show(
+            subscription_id=company.subscription_id,
+        )
+
+        res = jsonable_encoder(subscription)
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -195,6 +223,130 @@ def create_company_subscription_schedule(
             plan_id=plan_id,
             next_paid_at=datetime.datetime.fromtimestamp(subscription["current_period_end"]),
             renewed_at=datetime.datetime.fromtimestamp(schedule["current_phase"]["end_date"]),
+        )
+
+        # DBのアップデート
+        next_company = crud.company.update(
+            db,
+            db_obj=prev_company,
+            obj_in=obj_in_company,
+        )
+
+        res = jsonable_encoder(next_company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+@router.put("/{company_id}/subscription/schedule", response_model=schemas.Company)
+def update_company_subscription_schedule(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = Path(...),
+    plan_id: int = Body(default=PlanId.FREE, embed=True, ge=1000),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+
+    Returns:
+        stripe.SubscriptionSchedule : stripe.SubscriptionSchedule Object
+
+    Note:
+        アップグレードは今のプランをアップグレードし、ダウングレードは次回更新以降の契約をダウングレードする。
+        そのため、ダウングレードはscheduleを追加する処理になる
+    """
+    try:
+        # DB上の企業データと照合する
+        prev_company = crud.company.get_by_uuid(
+            db=db,
+            uuid=company_id,
+        )
+        # DBに存在しなければエラー
+        if prev_company is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+        # 購読してなければエラー
+        if prev_company.subscription_id == "":
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+        # 同じプランでリクエストをしようとするとエラーにする
+        if prev_company.plan_id == plan_id:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
+        # 更新前のサブスクリプションデータを取得
+        prev_subscription = stripe_subscription_show(
+            subscription_id=prev_company.subscription_id,
+        )
+
+        # 更新前のスケジュールデータを取得
+        prev_subscription_schedule = stripe_subscription_schedule_show(
+            subscription_schedule_id=prev_subscription["schedule"],
+        )
+
+        if PlanId(plan_id) > PlanId(prev_company.plan_id):
+            # アップグレード
+            stripe_subscription_schedule_update(
+                subscription_schedule_id=prev_subscription_schedule["id"],
+                subscription_schedule=dict(
+                    proration_date=None,
+                    phases=[
+                        {
+                            "items": [
+                                {
+                                    "price": PlanId(plan_id).to_price_id(),
+                                    "quantity": 1,
+                                },
+                            ],
+                            'start_date': prev_subscription_schedule["phases"][0]["start_date"],
+                            'end_date': prev_subscription_schedule["phases"][0]["end_date"],
+                        },
+                    ],
+                )
+            )
+        else:
+            # ダウングレード
+            stripe_subscription_schedule_update(
+                subscription_schedule_id=prev_subscription_schedule["id"],
+                subscription_schedule=dict(
+                    proration_date=None,
+                    phases=[
+                        # 現在のphase(更新)
+                        prev_subscription_schedule["phases"][0],
+                        # 次のphase(更新)
+                        {
+                            "items": [
+                                {
+                                    "price": PlanId(plan_id).to_price_id(),
+                                    "quantity": 1,
+                                },
+                            ],
+                            'start_date': prev_subscription_schedule["phases"][0]["end_date"],
+                            "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
+                        },
+                    ],
+                )
+            )
+
+        # companyテーブルのplan_idのみをアップデート
+        obj_in_company = CompanyUpdate(
+            uuid=prev_company.uuid,
+            name=prev_company.name,
+            customer_id=prev_company.customer_id,
+            plan_id=plan_id,
+            next_paid_at=prev_company.next_paid_at,
+            subscription_id=prev_company.subscription_id,
         )
 
         # DBのアップデート
