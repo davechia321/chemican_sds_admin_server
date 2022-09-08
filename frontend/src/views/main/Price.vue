@@ -19,9 +19,12 @@
       </span>
       <PriceForm
         :planId.sync="planId"
-        :couponCode.sync="couponCode"
-        :hasPaymentMethod="hasPaymentMethod"
+        :disabled="!hasPaymentMethod"
         @update:isValidForm="isValidForm = $event"
+      />
+      <CouponForm
+        :couponCode.sync="couponCode"
+        :disabled="!hasPaymentMethod"
       />
       <v-card-actions>
         <v-spacer></v-spacer>
@@ -53,10 +56,12 @@ import {
   dispatchGetSubscription,
 } from '@/store/main/actions';
 import PriceForm from '@/views/components/views/main/price/PriceForm.vue';
+import CouponForm from '@/views/components/views/main/price/CouponForm.vue';
 
 @Component({
   components: {
     PriceForm,
+    CouponForm,
   },
 })
 
