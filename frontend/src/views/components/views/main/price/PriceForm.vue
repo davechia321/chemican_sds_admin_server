@@ -8,17 +8,7 @@
       :items="prices"
       :value="planId"
       @input="$emit('update:planId', $event)"
-      :disabled="!hasPaymentMethod"
-    />
-    <v-text-field
-      :value="couponCode"
-      @input="$emit('update:couponCode', $event)"
-      prepend-icon="sell"
-      name="coupon"
-      label="クーポンコード"
-      type="text"
-      hint="初回登録時のみ有効です"
-      :disabled="!hasPaymentMethod"
+      :disabled="disabled"
     />
   </v-form>
 </template>
@@ -30,7 +20,6 @@ import { prices } from '@/lib/formItem';
 
 export interface PriceFormData {
     planId: number;
-    couponCode: string;
 }
 
 @Component
@@ -38,11 +27,8 @@ export default class PriceForm extends Vue {
   @Prop({ type: Number, required: true })
   public planId: number;
 
-  @Prop({ type: String, required: true })
-  public couponCode: string;
-
   @Prop({ type: Boolean, required: true })
-  public hasPaymentMethod: string;
+  public disabled: boolean;
 
   public isValidForm: boolean = false;
   public prices = prices;
