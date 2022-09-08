@@ -18,7 +18,10 @@ def test_get_access_token(client: TestClient, create_superuser, teardown) -> Non
 
 
 def test_use_access_token(
-    client: TestClient, create_superuser, superuser_token_headers: Dict[str, str], teardown
+    client: TestClient,
+    create_superuser,
+    superuser_token_headers: Dict[str, str],
+    teardown,
 ) -> None:
     r = client.post(
         f"{settings.API_V1_STR}/login/test-token", headers=superuser_token_headers,

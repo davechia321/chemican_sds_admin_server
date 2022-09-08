@@ -1,10 +1,9 @@
-import time
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.enum.enum import PlanId
 from app.models.company import Company
+from app.schemas.company import CompanyCreate, CompanyUpdate
 
 
 def test_create_company(db: Session, create_superuser, teardown) -> None:
@@ -22,7 +21,10 @@ def test_create_company(db: Session, create_superuser, teardown) -> None:
     assert company.customer_id == company_in.customer_id
     assert company.subscription_id == company_in.subscription_id
 
-def test_update_company(db: Session, create_company, create_superuser, teardown) -> None:
+
+def test_update_company(
+    db: Session, create_company, create_superuser, teardown
+) -> None:
     prev_company = Company(
         uuid=create_company.uuid,
         name=create_company.name,

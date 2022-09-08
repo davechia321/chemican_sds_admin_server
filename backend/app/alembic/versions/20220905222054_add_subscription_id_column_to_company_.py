@@ -26,7 +26,12 @@ def upgrade():
             nullable=False,
         )
     )
-    op.create_index(op.f("ix_company_subscription_id"), "company", ["subscription_id"], unique=False)
+    op.create_index(
+        op.f("ix_company_subscription_id"),
+        "company",
+        ["subscription_id"],
+        unique=False,
+    )
     pass
 
 

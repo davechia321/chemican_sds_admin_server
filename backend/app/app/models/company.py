@@ -1,11 +1,11 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, Integer, DateTime, String, ForeignKey
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
 from app.enum.enum import PlanId
-from app.models.m_plan import MPlan
+from app.models.m_plan import MPlan  # noqa
 
 if TYPE_CHECKING:
     from .user import User  # noqa: F401
@@ -19,6 +19,8 @@ class Company(Base):
     customer_id = Column(String, index=True)
     next_paid_at = Column(DateTime)
     renewed_at = Column(DateTime, default=None)
-    plan_id = Column('plan_id', Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}")
-    subscription_id = Column('subscription_id', String, default="")
+    plan_id = Column(
+        "plan_id", Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}"
+    )
+    subscription_id = Column("subscription_id", String, default="")
     users = relationship("User", back_populates="company")

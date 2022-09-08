@@ -5,22 +5,21 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-
 from app import crud, schemas
 from app.core.config import settings
 from app.db.session import SessionLocal
+from app.enum.enum import PlanId
 from app.main import app
-from app.models.user import User
 from app.models.company import Company
-from app.tests.utils.user import authentication_token_from_email
-from app.tests.utils.utils import get_superuser_token_headers
+from app.models.user import User
 from app.tests.constant.seed import (
     customer_company_customer_id,
-    customer_company_subscription_id,
     customer_company_renewed_at,
+    customer_company_subscription_id,
     customer_company_subscription_schedule_id,
 )
-from app.enum.enum import PlanId
+from app.tests.utils.user import authentication_token_from_email
+from app.tests.utils.utils import get_superuser_token_headers
 
 
 @pytest.fixture(scope="function")
@@ -40,7 +39,7 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(client: TestClient, db: Session) -> Dict[str, str]:
+def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=settings.EMAIL_TEST_USER, db=db
     )
@@ -73,6 +72,7 @@ def create_superuser():
         "company": company,
     }
 
+
 @pytest.fixture(scope="function")
 def create_company():
     session = SessionLocal()
@@ -89,6 +89,7 @@ def create_company():
 
     return company
 
+
 @pytest.fixture(scope="function")
 def create_subscribed_company():
     session = SessionLocal()
@@ -99,11 +100,12 @@ def create_subscribed_company():
         plan_id=PlanId.FREE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
     return company
+
 
 @pytest.fixture(scope="function")
 def create_user():
@@ -135,57 +137,9 @@ def teardown():
 
 @pytest.fixture(scope="function")
 def mock_stripe_promotion_show_success(mocker):
-    mocker.patch("stripe.PromotionCode.retrieve", return_value={
-        "id": "promo_1LazjyFfyrzQ8SuG1Pum08LL",
-        "object": "promotion_code",
-        "active": True,
-        "code": "SDSSCANTHREE",
-        "coupon": {
-            "id": "vHIrhKLn",
-            "object": "coupon",
-            "amount_off": None,
-            "created": 1661509578,
-            "currency": None,
-            "duration": "repeating",
-            "duration_in_months": 3,
-            "livemode": False,
-            "max_redemptions": None,
-            "metadata": {},
-            "name": "3ヶ月無料キャンペーン",
-            "percent_off": 100.0,
-            "redeem_by": None,
-            "times_redeemed": 4,
-            "valid": True
-        },
-        "created": 1661509578,
-        "customer": None,
-        "expires_at": None,
-        "livemode": False,
-        "max_redemptions": None,
-        "metadata": {},
-        "restrictions": {
-            "first_time_transaction": False,
-            "minimum_amount": None,
-            "minimum_amount_currency": None
-        },
-        "times_redeemed": 1
-        })
-    yield
-
-@pytest.fixture(scope="function")
-def mock_stripe_promotion_show_fail(mocker):
-    mocker.patch("stripe.PromotionCode.retrieve", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_stripe_promotion_index_success(mocker):
-    mocker.patch("stripe.PromotionCode.list", return_value={
-        "object": "list",
-        "url": "/v1/promotion_codes",
-        "has_more": False,
-        "data": [
-            {
+    mocker.patch(
+        "stripe.PromotionCode.retrieve",
+        return_value={
             "id": "promo_1LazjyFfyrzQ8SuG1Pum08LL",
             "object": "promotion_code",
             "active": True,
@@ -205,7 +159,7 @@ def mock_stripe_promotion_index_success(mocker):
                 "percent_off": 100.0,
                 "redeem_by": None,
                 "times_redeemed": 4,
-                "valid": True
+                "valid": True,
             },
             "created": 1661509578,
             "customer": None,
@@ -216,23 +170,81 @@ def mock_stripe_promotion_index_success(mocker):
             "restrictions": {
                 "first_time_transaction": False,
                 "minimum_amount": None,
-                "minimum_amount_currency": None
+                "minimum_amount_currency": None,
             },
-            "times_redeemed": 1
-            },
-        ]
-        })
+            "times_redeemed": 1,
+        },
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_stripe_promotion_show_fail(mocker):
+    mocker.patch("stripe.PromotionCode.retrieve", side_effect=Exception)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_stripe_promotion_index_success(mocker):
+    mocker.patch(
+        "stripe.PromotionCode.list",
+        return_value={
+            "object": "list",
+            "url": "/v1/promotion_codes",
+            "has_more": False,
+            "data": [
+                {
+                    "id": "promo_1LazjyFfyrzQ8SuG1Pum08LL",
+                    "object": "promotion_code",
+                    "active": True,
+                    "code": "SDSSCANTHREE",
+                    "coupon": {
+                        "id": "vHIrhKLn",
+                        "object": "coupon",
+                        "amount_off": None,
+                        "created": 1661509578,
+                        "currency": None,
+                        "duration": "repeating",
+                        "duration_in_months": 3,
+                        "livemode": False,
+                        "max_redemptions": None,
+                        "metadata": {},
+                        "name": "3ヶ月無料キャンペーン",
+                        "percent_off": 100.0,
+                        "redeem_by": None,
+                        "times_redeemed": 4,
+                        "valid": True,
+                    },
+                    "created": 1661509578,
+                    "customer": None,
+                    "expires_at": None,
+                    "livemode": False,
+                    "max_redemptions": None,
+                    "metadata": {},
+                    "restrictions": {
+                        "first_time_transaction": False,
+                        "minimum_amount": None,
+                        "minimum_amount_currency": None,
+                    },
+                    "times_redeemed": 1,
+                },
+            ],
+        },
+    )
     yield
 
 
 @pytest.fixture(scope="function")
 def mock_stripe_promotion_index_empty(mocker):
-    mocker.patch("stripe.PromotionCode.list", return_value={
-        "object": "list",
-        "url": "/v1/promotion_codes",
-        "has_more": False,
-        "data": []
-        })
+    mocker.patch(
+        "stripe.PromotionCode.list",
+        return_value={
+            "object": "list",
+            "url": "/v1/promotion_codes",
+            "has_more": False,
+            "data": [],
+        },
+    )
     yield
 
 
@@ -244,61 +256,60 @@ def mock_stripe_promotion_index_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_payment_methods_index_success(mocker):
-    mocker.patch("stripe.Customer.list_payment_methods", return_value={
-        "object": "list",
-        "data": [
-            {
-                "id": "card_1LcScZFfyrzQ8SuGoHDFOZSl",
-                "object": "payment_method",
-                "billing_details": {
-                    "address": {
-                        "city": None,
-                        "country": None,
-                        "line1": None,
-                        "line2": None,
-                        "postal_code": None,
-                        "state": None
+    mocker.patch(
+        "stripe.Customer.list_payment_methods",
+        return_value={
+            "object": "list",
+            "data": [
+                {
+                    "id": "card_1LcScZFfyrzQ8SuGoHDFOZSl",
+                    "object": "payment_method",
+                    "billing_details": {
+                        "address": {
+                            "city": None,
+                            "country": None,
+                            "line1": None,
+                            "line2": None,
+                            "postal_code": None,
+                            "state": None,
+                        },
+                        "email": None,
+                        "name": None,
+                        "phone": None,
                     },
-                    "email": None,
-                    "name": None,
-                    "phone": None
-                },
-                "card": {
-                    "brand": "visa",
-                    "checks": {
-                        "address_line1_check": None,
-                        "address_postal_code_check": None,
-                        "cvc_check": "pass"
+                    "card": {
+                        "brand": "visa",
+                        "checks": {
+                            "address_line1_check": None,
+                            "address_postal_code_check": None,
+                            "cvc_check": "pass",
+                        },
+                        "country": "US",
+                        "exp_month": 1,
+                        "exp_year": 2023,
+                        "fingerprint": "bGrjqbD7Q4f5Scsr",
+                        "funding": "credit",
+                        "generated_from": None,
+                        "last4": "4242",
+                        "networks": {"available": ["visa"], "preferred": None},
+                        "three_d_secure_usage": {"supported": True},
+                        "wallet": None,
                     },
-                    "country": "US",
-                    "exp_month": 1,
-                    "exp_year": 2023,
-                    "fingerprint": "bGrjqbD7Q4f5Scsr",
-                    "funding": "credit",
-                    "generated_from": None,
-                    "last4": "4242",
-                    "networks": {
-                        "available": [
-                            "visa"
-                        ],
-                        "preferred": None
-                    },
-                    "three_d_secure_usage": {
-                        "supported": True
-                    },
-                    "wallet": None
-                },
-                "created": 1661858923,
-                "customer": customer_company_customer_id,
-                "livemode": False,
-                "metadata": {},
-                "type": "card"
-            }
-        ],
-        "has_more": False,
-        "url": f"/v1/customers/{customer_company_customer_id}/payment_methods"
-    })
+                    "created": 1661858923,
+                    "customer": customer_company_customer_id,
+                    "livemode": False,
+                    "metadata": {},
+                    "type": "card",
+                }
+            ],
+            "has_more": False,
+            "url": f"""
+                /v1/customers/{customer_company_customer_id}/payment_methods
+            """,
+        },
+    )
     yield
+
 
 @pytest.fixture(scope="function")
 def mock_stripe_payment_methods_index_fail(mocker):
@@ -308,33 +319,36 @@ def mock_stripe_payment_methods_index_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_price_show_success(mocker):
-    mocker.patch("stripe.Price.retrieve", return_value={
-        "id": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
-        "object": "price",
-        "active": True,
-        "billing_scheme": "per_unit",
-        "created": 1661735608,
-        "currency": "jpy",
-        "custom_unit_amount": None,
-        "livemode": False,
-        "lookup_key": None,
-        "metadata": {},
-        "nickname": None,
-        "product": "prod_MKblHmJPXIj8xo",
-        "recurring": {
-            "aggregate_usage": None,
-            "interval": "day",
-            "interval_count": 1,
-            "trial_period_days": None,
-            "usage_type": "licensed"
+    mocker.patch(
+        "stripe.Price.retrieve",
+        return_value={
+            "id": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
+            "object": "price",
+            "active": True,
+            "billing_scheme": "per_unit",
+            "created": 1661735608,
+            "currency": "jpy",
+            "custom_unit_amount": None,
+            "livemode": False,
+            "lookup_key": None,
+            "metadata": {},
+            "nickname": None,
+            "product": "prod_MKblHmJPXIj8xo",
+            "recurring": {
+                "aggregate_usage": None,
+                "interval": "day",
+                "interval_count": 1,
+                "trial_period_days": None,
+                "usage_type": "licensed",
+            },
+            "tax_behavior": "inclusive",
+            "tiers_mode": None,
+            "transform_quantity": None,
+            "type": "recurring",
+            "unit_amount": 100000,
+            "unit_amount_decimal": "100000",
         },
-        "tax_behavior": "inclusive",
-        "tiers_mode": None,
-        "transform_quantity": None,
-        "type": "recurring",
-        "unit_amount": 100000,
-        "unit_amount_decimal": "100000"
-    })
+    )
     yield
 
 
@@ -345,100 +359,101 @@ def mock_stripe_price_show_fail(mocker):
 
 
 @pytest.fixture(scope="function")
-def mock_stripe_price_show_success(mocker):
-    mocker.patch("stripe.checkout.Session.create", return_value={
-        "id": "cs_test_a18DU8CQPsAGmjO6SccOhe6iGPoRkYOy82TujlkekGMWzfYgDnk8mgQRYF",
-        "object": "checkout.session",
-        "after_expiration": None,
-        "allow_promotion_codes": None,
-        "amount_subtotal": None,
-        "amount_total": None,
-        "automatic_tax": {
-            "enabled": False,
-            "status": None
+def mock_stripe_checkout_create_success(mocker):
+    mocker.patch(
+        "stripe.checkout.Session.create",
+        return_value={
+            "id": """
+                cs_test_a18DU8CQPsAGmjO6SccOhe6iGPoRkYOy82TujlkekGMWzfYgDnk8mgQRYF
+            """,
+            "object": "checkout.session",
+            "after_expiration": None,
+            "allow_promotion_codes": None,
+            "amount_subtotal": None,
+            "amount_total": None,
+            "automatic_tax": {"enabled": False, "status": None},
+            "billing_address_collection": None,
+            "cancel_url": "https://example.com/cancel",
+            "client_reference_id": None,
+            "consent": None,
+            "consent_collection": None,
+            "currency": None,
+            "customer": None,
+            "customer_creation": None,
+            "customer_details": None,
+            "customer_email": None,
+            "expires_at": 1661993540,
+            "livemode": False,
+            "locale": None,
+            "metadata": {},
+            "mode": "payment",
+            "payment_intent": "pi_1EUnBEF5IfL0eXz99dkRR60n",
+            "payment_link": None,
+            "payment_method_collection": None,
+            "payment_method_options": {},
+            "payment_method_types": ["card"],
+            "payment_status": "unpaid",
+            "phone_number_collection": {"enabled": False},
+            "recovered_from": None,
+            "setup_intent": None,
+            "shipping_address_collection": None,
+            "shipping_cost": None,
+            "shipping_details": None,
+            "shipping_options": [],
+            "status": "expired",
+            "submit_type": None,
+            "subscription": None,
+            "success_url": "https://example.com/success",
+            "total_details": None,
+            "url": """
+                https://checkout.stripe.com/pay/9e55825e-75b5-c112-03d2-c84759e21f5a
+            """,
         },
-        "billing_address_collection": None,
-        "cancel_url": "https://example.com/cancel",
-        "client_reference_id": None,
-        "consent": None,
-        "consent_collection": None,
-        "currency": None,
-        "customer": None,
-        "customer_creation": None,
-        "customer_details": None,
-        "customer_email": None,
-        "expires_at": 1661993540,
-        "livemode": False,
-        "locale": None,
-        "metadata": {},
-        "mode": "payment",
-        "payment_intent": "pi_1EUnBEF5IfL0eXz99dkRR60n",
-        "payment_link": None,
-        "payment_method_collection": None,
-        "payment_method_options": {},
-        "payment_method_types": [
-            "card"
-        ],
-        "payment_status": "unpaid",
-        "phone_number_collection": {
-            "enabled": False
-        },
-        "recovered_from": None,
-        "setup_intent": None,
-        "shipping_address_collection": None,
-        "shipping_cost": None,
-        "shipping_details": None,
-        "shipping_options": [],
-        "status": "expired",
-        "submit_type": None,
-        "subscription": None,
-        "success_url": "https://example.com/success",
-        "total_details": None,
-        "url": "https://checkout.stripe.com/pay/9e55825e-75b5-c112-03d2-c84759e21f5a"
-        })
+    )
     yield
 
 
 @pytest.fixture(scope="function")
-def mock_stripe_price_show_fail(mocker):
+def mock_stripe_checkout_create_fail(mocker):
     mocker.patch("stripe.checkout.Session.create", side_effect=Exception)
     yield
 
 
 @pytest.fixture(scope="function")
 def mock_stripe_customer_show_success(mocker):
-    mocker.patch("stripe.Customer.retrieve", return_value={
-        "id": customer_company_customer_id,
-        "object": "customer",
-        "address": None,
-        "balance": 0,
-        "created": 1661489533,
-        "currency": "jpy",
-        "default_currency": "jpy",
-        "default_source": None,
-        "delinquent": False,
-        "description": "株式会社NEC",
-        "discount": None,
-        "email": "f-oda+nec@good-mgr.com",
-        "invoice_prefix": "261FA0B7",
-        "invoice_settings": {
-            "custom_fields": None,
-            "default_payment_method": None,
-            "footer": None,
-            "rendering_options": None
+    mocker.patch(
+        "stripe.Customer.retrieve",
+        return_value={
+            "id": customer_company_customer_id,
+            "object": "customer",
+            "address": None,
+            "balance": 0,
+            "created": 1661489533,
+            "currency": "jpy",
+            "default_currency": "jpy",
+            "default_source": None,
+            "delinquent": False,
+            "description": "株式会社NEC",
+            "discount": None,
+            "email": "f-oda+nec@good-mgr.com",
+            "invoice_prefix": "261FA0B7",
+            "invoice_settings": {
+                "custom_fields": None,
+                "default_payment_method": None,
+                "footer": None,
+                "rendering_options": None,
+            },
+            "livemode": False,
+            "metadata": {"company_id": "f0621622-209d-7369-2f9d-66fd1d815b3f"},
+            "name": "株式会社NEC",
+            "next_invoice_sequence": 1,
+            "phone": None,
+            "preferred_locales": [],
+            "shipping": None,
+            "tax_exempt": "none",
+            "test_clock": None,
         },
-        "livemode": False,
-        "metadata": {
-            "company_id": "f0621622-209d-7369-2f9d-66fd1d815b3f"
-        },
-        "name": "株式会社NEC",
-        "next_invoice_sequence": 1,
-        "phone": None,
-        "preferred_locales": [],
-        "shipping": None,
-        "tax_exempt": "none",
-        "test_clock": None
-    })
+    )
     yield
 
 
@@ -450,38 +465,39 @@ def mock_stripe_customer_show_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_customer_create_success(mocker):
-    mocker.patch("stripe.Customer.create", return_value={
-        "id": customer_company_customer_id,
-        "object": "customer",
-        "address": None,
-        "balance": 0,
-        "created": 1661489533,
-        "currency": None,
-        "default_currency": None,
-        "default_source": None,
-        "delinquent": False,
-        "description": "株式会社NEC",
-        "discount": None,
-        "email": "f-oda+nec@good-mgr.com",
-        "invoice_prefix": "261FA0B7",
-        "invoice_settings": {
-            "custom_fields": None,
-            "default_payment_method": None,
-            "footer": None,
-            "rendering_options": None
+    mocker.patch(
+        "stripe.Customer.create",
+        return_value={
+            "id": customer_company_customer_id,
+            "object": "customer",
+            "address": None,
+            "balance": 0,
+            "created": 1661489533,
+            "currency": None,
+            "default_currency": None,
+            "default_source": None,
+            "delinquent": False,
+            "description": "株式会社NEC",
+            "discount": None,
+            "email": "f-oda+nec@good-mgr.com",
+            "invoice_prefix": "261FA0B7",
+            "invoice_settings": {
+                "custom_fields": None,
+                "default_payment_method": None,
+                "footer": None,
+                "rendering_options": None,
+            },
+            "livemode": False,
+            "metadata": {"company_id": "f0621622-209d-7369-2f9d-66fd1d815b3f"},
+            "name": "株式会社NEC",
+            "next_invoice_sequence": 1,
+            "phone": None,
+            "preferred_locales": [],
+            "shipping": None,
+            "tax_exempt": "none",
+            "test_clock": None,
         },
-        "livemode": False,
-        "metadata": {
-            "company_id": "f0621622-209d-7369-2f9d-66fd1d815b3f"
-        },
-        "name": "株式会社NEC",
-        "next_invoice_sequence": 1,
-        "phone": None,
-        "preferred_locales": [],
-        "shipping": None,
-        "tax_exempt": "none",
-        "test_clock": None
-    })
+    )
     yield
 
 
@@ -490,45 +506,49 @@ def mock_stripe_customer_create_fail(mocker):
     mocker.patch("stripe.Customer.create", side_effect=Exception)
     yield
 
+
 @pytest.fixture(scope="function")
 def mock_stripe_customer_update_success(mocker):
-    mocker.patch("stripe.Customer.modify", return_value={
-        "id": customer_company_customer_id,
-        "object": "customer",
-        "address": {
-            "city": "中野区",
-            "country": "JP",
-            "line1": "新井1-3-3-601",
-            "line2": "",
-            "postal_code": "165-0026",
-            "state": "東京都"
+    mocker.patch(
+        "stripe.Customer.modify",
+        return_value={
+            "id": customer_company_customer_id,
+            "object": "customer",
+            "address": {
+                "city": "中野区",
+                "country": "JP",
+                "line1": "新井1-3-3-601",
+                "line2": "",
+                "postal_code": "165-0026",
+                "state": "東京都",
+            },
+            "balance": 0,
+            "created": 1662031680,
+            "currency": "jpy",
+            "default_currency": "jpy",
+            "default_source": "card_1LcScZFfyrzQ8SuGoHDFOZSl",
+            "delinquent": False,
+            "description": "株式会社BIGBANG",
+            "discount": None,
+            "email": "f-oda+bigbang@good-mgr.com",
+            "invoice_prefix": "4FFDF68D",
+            "invoice_settings": {
+                "custom_fields": None,
+                "default_payment_method": None,
+                "footer": None,
+                "rendering_options": None,
+            },
+            "livemode": False,
+            "metadata": {},
+            "name": "株式会社BIGBANG",
+            "next_invoice_sequence": 2,
+            "phone": "+81132321213213",
+            "preferred_locales": [],
+            "shipping": None,
+            "tax_exempt": "none",
+            "test_clock": "clock_1LcScFFfyrzQ8SuGHGByPLf9",
         },
-        "balance": 0,
-        "created": 1662031680,
-        "currency": "jpy",
-        "default_currency": "jpy",
-        "default_source": "card_1LcScZFfyrzQ8SuGoHDFOZSl",
-        "delinquent": False,
-        "description": "株式会社BIGBANG",
-        "discount": None,
-        "email": "f-oda+bigbang@good-mgr.com",
-        "invoice_prefix": "4FFDF68D",
-        "invoice_settings": {
-            "custom_fields": None,
-            "default_payment_method": None,
-            "footer": None,
-            "rendering_options": None
-        },
-        "livemode": False,
-        "metadata": {},
-        "name": "株式会社BIGBANG",
-        "next_invoice_sequence": 2,
-        "phone": "+81132321213213",
-        "preferred_locales": [],
-        "shipping": None,
-        "tax_exempt": "none",
-        "test_clock": "clock_1LcScFFfyrzQ8SuGHGByPLf9"
-    })
+    )
     yield
 
 
@@ -540,11 +560,14 @@ def mock_stripe_customer_update_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_customer_delete_success(mocker):
-    mocker.patch("stripe.Customer.delete", return_value={
-        "id": customer_company_customer_id,
-        "object": "customer",
-        "deleted": True
-    })
+    mocker.patch(
+        "stripe.Customer.delete",
+        return_value={
+            "id": customer_company_customer_id,
+            "object": "customer",
+            "deleted": True,
+        },
+    )
     yield
 
 
@@ -556,96 +579,99 @@ def mock_stripe_customer_delete_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_show_success(mocker):
-    mocker.patch("stripe.Subscription.retrieve", return_value={
-        "id": customer_company_subscription_id,
-        "object": "subscription",
-        "application": None,
-        "application_fee_percent": None,
-        "automatic_tax": {
-            "enabled": False
+    mocker.patch(
+        "stripe.Subscription.retrieve",
+        return_value={
+            "id": customer_company_subscription_id,
+            "object": "subscription",
+            "application": None,
+            "application_fee_percent": None,
+            "automatic_tax": {"enabled": False},
+            "billing_cycle_anchor": 1661327447,
+            "billing_thresholds": None,
+            "cancel_at": None,
+            "cancel_at_period_end": False,
+            "canceled_at": 1661386887,
+            "collection_method": "charge_automatically",
+            "created": 1661327447,
+            "currency": "jpy",
+            "current_period_end": 1664005847,
+            "current_period_start": 1661327447,
+            "customer": customer_company_customer_id,
+            "days_until_due": None,
+            "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
+            "default_source": None,
+            "default_tax_rates": [],
+            "description": None,
+            "discount": None,
+            "ended_at": 1661386887,
+            "items": {
+                "object": "list",
+                "data": [
+                    {
+                        "id": "si_MIq2dR4lTjJj5v",
+                        "object": "subscription_item",
+                        "billing_thresholds": None,
+                        "created": 1661327448,
+                        "metadata": {},
+                        "price": {
+                            "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
+                            "object": "price",
+                            "active": False,
+                            "billing_scheme": "per_unit",
+                            "created": 1660532015,
+                            "currency": "jpy",
+                            "custom_unit_amount": None,
+                            "livemode": False,
+                            "lookup_key": None,
+                            "metadata": {},
+                            "nickname": None,
+                            "product": "prod_MDB3FbJctb56zp",
+                            "recurring": {
+                                "aggregate_usage": None,
+                                "interval": "month",
+                                "interval_count": 1,
+                                "usage_type": "licensed",
+                            },
+                            "tax_behavior": "inclusive",
+                            "tiers_mode": None,
+                            "transform_quantity": None,
+                            "type": "recurring",
+                            "unit_amount": 150000,
+                            "unit_amount_decimal": "150000",
+                        },
+                        "quantity": 1,
+                        "subscription": customer_company_subscription_id,
+                        "tax_rates": [],
+                    }
+                ],
+                "has_more": False,
+                "url": f"""
+                    /v1/subscription_items?subscription={customer_company_subscription_id}
+                """,
+            },
+            "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
+            "livemode": False,
+            "metadata": {},
+            "next_pending_invoice_item_invoice": None,
+            "pause_collection": None,
+            "payment_settings": {
+                "payment_method_options": None,
+                "payment_method_types": None,
+                "save_default_payment_method": "off",
+            },
+            "pending_invoice_item_interval": None,
+            "pending_setup_intent": None,
+            "pending_update": None,
+            "schedule": customer_company_subscription_schedule_id,
+            "start_date": 1661327447,
+            "status": "canceled",
+            "test_clock": None,
+            "transfer_data": None,
+            "trial_end": None,
+            "trial_start": None,
         },
-        "billing_cycle_anchor": 1661327447,
-        "billing_thresholds": None,
-        "cancel_at": None,
-        "cancel_at_period_end": False,
-        "canceled_at": 1661386887,
-        "collection_method": "charge_automatically",
-        "created": 1661327447,
-        "currency": "jpy",
-        "current_period_end": 1664005847,
-        "current_period_start": 1661327447,
-        "customer": customer_company_customer_id,
-        "days_until_due": None,
-        "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
-        "default_source": None,
-        "default_tax_rates": [],
-        "description": None,
-        "discount": None,
-        "ended_at": 1661386887,
-        "items": {
-            "object": "list",
-            "data": [
-            {
-                "id": "si_MIq2dR4lTjJj5v",
-                "object": "subscription_item",
-                "billing_thresholds": None,
-                "created": 1661327448,
-                "metadata": {},
-                "price": {
-                "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                "object": "price",
-                "active": False,
-                "billing_scheme": "per_unit",
-                "created": 1660532015,
-                "currency": "jpy",
-                "custom_unit_amount": None,
-                "livemode": False,
-                "lookup_key": None,
-                "metadata": {},
-                "nickname": None,
-                "product": "prod_MDB3FbJctb56zp",
-                "recurring": {
-                    "aggregate_usage": None,
-                    "interval": "month",
-                    "interval_count": 1,
-                    "usage_type": "licensed"
-                },
-                "tax_behavior": "inclusive",
-                "tiers_mode": None,
-                "transform_quantity": None,
-                "type": "recurring",
-                "unit_amount": 150000,
-                "unit_amount_decimal": "150000"
-                },
-                "quantity": 1,
-                "subscription": customer_company_subscription_id,
-                "tax_rates": []
-            }
-            ],
-            "has_more": False,
-            "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}"
-        },
-        "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
-        "livemode": False,
-        "metadata": {},
-        "next_pending_invoice_item_invoice": None,
-        "pause_collection": None,
-        "payment_settings": {
-            "payment_method_options": None,
-            "payment_method_types": None,
-            "save_default_payment_method": "off"
-        },
-        "pending_invoice_item_interval": None,
-        "pending_setup_intent": None,
-        "pending_update": None,
-        "schedule": customer_company_subscription_schedule_id,
-        "start_date": 1661327447,
-        "status": "canceled",
-        "test_clock": None,
-        "transfer_data": None,
-        "trial_end": None,
-        "trial_start": None
-    })
+    )
     yield
 
 
@@ -657,96 +683,99 @@ def mock_stripe_subscription_show_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_create_success(mocker):
-    mocker.patch("stripe.Subscription.create", return_value={
-        "id": customer_company_subscription_id,
-        "object": "subscription",
-        "application": None,
-        "application_fee_percent": None,
-        "automatic_tax": {
-            "enabled": False
+    mocker.patch(
+        "stripe.Subscription.create",
+        return_value={
+            "id": customer_company_subscription_id,
+            "object": "subscription",
+            "application": None,
+            "application_fee_percent": None,
+            "automatic_tax": {"enabled": False},
+            "billing_cycle_anchor": 1661327447,
+            "billing_thresholds": None,
+            "cancel_at": None,
+            "cancel_at_period_end": False,
+            "canceled_at": 1661386887,
+            "collection_method": "charge_automatically",
+            "created": 1661327447,
+            "currency": "jpy",
+            "current_period_end": 1664005847,
+            "current_period_start": 1661327447,
+            "customer": customer_company_customer_id,
+            "days_until_due": None,
+            "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
+            "default_source": None,
+            "default_tax_rates": [],
+            "description": None,
+            "discount": None,
+            "ended_at": 1661386887,
+            "items": {
+                "object": "list",
+                "data": [
+                    {
+                        "id": "si_MIq2dR4lTjJj5v",
+                        "object": "subscription_item",
+                        "billing_thresholds": None,
+                        "created": 1661327448,
+                        "metadata": {},
+                        "price": {
+                            "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
+                            "object": "price",
+                            "active": False,
+                            "billing_scheme": "per_unit",
+                            "created": 1660532015,
+                            "currency": "jpy",
+                            "custom_unit_amount": None,
+                            "livemode": False,
+                            "lookup_key": None,
+                            "metadata": {},
+                            "nickname": None,
+                            "product": "prod_MDB3FbJctb56zp",
+                            "recurring": {
+                                "aggregate_usage": None,
+                                "interval": "month",
+                                "interval_count": 1,
+                                "usage_type": "licensed",
+                            },
+                            "tax_behavior": "inclusive",
+                            "tiers_mode": None,
+                            "transform_quantity": None,
+                            "type": "recurring",
+                            "unit_amount": 150000,
+                            "unit_amount_decimal": "150000",
+                        },
+                        "quantity": 1,
+                        "subscription": customer_company_subscription_id,
+                        "tax_rates": [],
+                    }
+                ],
+                "has_more": False,
+                "url": f"""
+                    /v1/subscription_items?subscription={customer_company_subscription_id}
+                """,
+            },
+            "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
+            "livemode": False,
+            "metadata": {},
+            "next_pending_invoice_item_invoice": None,
+            "pause_collection": None,
+            "payment_settings": {
+                "payment_method_options": None,
+                "payment_method_types": None,
+                "save_default_payment_method": "off",
+            },
+            "pending_invoice_item_interval": None,
+            "pending_setup_intent": None,
+            "pending_update": None,
+            "schedule": customer_company_subscription_schedule_id,
+            "start_date": 1661327447,
+            "status": "active",
+            "test_clock": None,
+            "transfer_data": None,
+            "trial_end": None,
+            "trial_start": None,
         },
-        "billing_cycle_anchor": 1661327447,
-        "billing_thresholds": None,
-        "cancel_at": None,
-        "cancel_at_period_end": False,
-        "canceled_at": 1661386887,
-        "collection_method": "charge_automatically",
-        "created": 1661327447,
-        "currency": "jpy",
-        "current_period_end": 1664005847,
-        "current_period_start": 1661327447,
-        "customer": customer_company_customer_id,
-        "days_until_due": None,
-        "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
-        "default_source": None,
-        "default_tax_rates": [],
-        "description": None,
-        "discount": None,
-        "ended_at": 1661386887,
-        "items": {
-            "object": "list",
-            "data": [
-            {
-                "id": "si_MIq2dR4lTjJj5v",
-                "object": "subscription_item",
-                "billing_thresholds": None,
-                "created": 1661327448,
-                "metadata": {},
-                "price": {
-                "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                "object": "price",
-                "active": False,
-                "billing_scheme": "per_unit",
-                "created": 1660532015,
-                "currency": "jpy",
-                "custom_unit_amount": None,
-                "livemode": False,
-                "lookup_key": None,
-                "metadata": {},
-                "nickname": None,
-                "product": "prod_MDB3FbJctb56zp",
-                "recurring": {
-                    "aggregate_usage": None,
-                    "interval": "month",
-                    "interval_count": 1,
-                    "usage_type": "licensed"
-                },
-                "tax_behavior": "inclusive",
-                "tiers_mode": None,
-                "transform_quantity": None,
-                "type": "recurring",
-                "unit_amount": 150000,
-                "unit_amount_decimal": "150000"
-                },
-                "quantity": 1,
-                "subscription": customer_company_subscription_id,
-                "tax_rates": []
-            }
-            ],
-            "has_more": False,
-            "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}"
-        },
-        "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
-        "livemode": False,
-        "metadata": {},
-        "next_pending_invoice_item_invoice": None,
-        "pause_collection": None,
-        "payment_settings": {
-            "payment_method_options": None,
-            "payment_method_types": None,
-            "save_default_payment_method": "off"
-        },
-        "pending_invoice_item_interval": None,
-        "pending_setup_intent": None,
-        "pending_update": None,
-        "schedule": customer_company_subscription_schedule_id,
-        "start_date": 1661327447,
-        "status": "active",
-        "test_clock": None,
-        "transfer_data": None,
-        "trial_end": None,
-        "trial_start": None
-        })
+    )
     yield
 
 
@@ -758,98 +787,99 @@ def mock_stripe_subscription_create_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_update_success(mocker):
-    mocker.patch("stripe.Subscription.modify", return_value={
-        "id": customer_company_subscription_id,
-        "object": "subscription",
-        "application": None,
-        "application_fee_percent": None,
-        "automatic_tax": {
-            "enabled": False
+    mocker.patch(
+        "stripe.Subscription.modify",
+        return_value={
+            "id": customer_company_subscription_id,
+            "object": "subscription",
+            "application": None,
+            "application_fee_percent": None,
+            "automatic_tax": {"enabled": False},
+            "billing_cycle_anchor": 1661327447,
+            "billing_thresholds": None,
+            "cancel_at": None,
+            "cancel_at_period_end": False,
+            "canceled_at": 1661386887,
+            "collection_method": "charge_automatically",
+            "created": 1661327447,
+            "currency": "jpy",
+            "current_period_end": 1664005847,
+            "current_period_start": 1661327447,
+            "customer": customer_company_customer_id,
+            "days_until_due": None,
+            "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
+            "default_source": None,
+            "default_tax_rates": [],
+            "description": None,
+            "discount": None,
+            "ended_at": 1661386887,
+            "items": {
+                "object": "list",
+                "data": [
+                    {
+                        "id": "si_MIq2dR4lTjJj5v",
+                        "object": "subscription_item",
+                        "billing_thresholds": None,
+                        "created": 1661327448,
+                        "metadata": {},
+                        "price": {
+                            "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
+                            "object": "price",
+                            "active": False,
+                            "billing_scheme": "per_unit",
+                            "created": 1660532015,
+                            "currency": "jpy",
+                            "custom_unit_amount": None,
+                            "livemode": False,
+                            "lookup_key": None,
+                            "metadata": {},
+                            "nickname": None,
+                            "product": "prod_MDB3FbJctb56zp",
+                            "recurring": {
+                                "aggregate_usage": None,
+                                "interval": "month",
+                                "interval_count": 1,
+                                "usage_type": "licensed",
+                            },
+                            "tax_behavior": "inclusive",
+                            "tiers_mode": None,
+                            "transform_quantity": None,
+                            "type": "recurring",
+                            "unit_amount": 150000,
+                            "unit_amount_decimal": "150000",
+                        },
+                        "quantity": 1,
+                        "subscription": customer_company_subscription_id,
+                        "tax_rates": [],
+                    }
+                ],
+                "has_more": False,
+                "url": f"""
+                    /v1/subscription_items?subscription={customer_company_subscription_id}
+                """,
+            },
+            "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
+            "livemode": False,
+            "metadata": {"order_id": "6735"},
+            "next_pending_invoice_item_invoice": None,
+            "pause_collection": None,
+            "payment_settings": {
+                "payment_method_options": None,
+                "payment_method_types": None,
+                "save_default_payment_method": "off",
+            },
+            "pending_invoice_item_interval": None,
+            "pending_setup_intent": None,
+            "pending_update": None,
+            "schedule": customer_company_subscription_schedule_id,
+            "start_date": 1661327447,
+            "status": "canceled",
+            "test_clock": None,
+            "transfer_data": None,
+            "trial_end": None,
+            "trial_start": None,
         },
-        "billing_cycle_anchor": 1661327447,
-        "billing_thresholds": None,
-        "cancel_at": None,
-        "cancel_at_period_end": False,
-        "canceled_at": 1661386887,
-        "collection_method": "charge_automatically",
-        "created": 1661327447,
-        "currency": "jpy",
-        "current_period_end": 1664005847,
-        "current_period_start": 1661327447,
-        "customer": customer_company_customer_id,
-        "days_until_due": None,
-        "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
-        "default_source": None,
-        "default_tax_rates": [],
-        "description": None,
-        "discount": None,
-        "ended_at": 1661386887,
-        "items": {
-            "object": "list",
-            "data": [
-            {
-                "id": "si_MIq2dR4lTjJj5v",
-                "object": "subscription_item",
-                "billing_thresholds": None,
-                "created": 1661327448,
-                "metadata": {},
-                "price": {
-                "id": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                "object": "price",
-                "active": False,
-                "billing_scheme": "per_unit",
-                "created": 1660532015,
-                "currency": "jpy",
-                "custom_unit_amount": None,
-                "livemode": False,
-                "lookup_key": None,
-                "metadata": {},
-                "nickname": None,
-                "product": "prod_MDB3FbJctb56zp",
-                "recurring": {
-                    "aggregate_usage": None,
-                    "interval": "month",
-                    "interval_count": 1,
-                    "usage_type": "licensed"
-                },
-                "tax_behavior": "inclusive",
-                "tiers_mode": None,
-                "transform_quantity": None,
-                "type": "recurring",
-                "unit_amount": 150000,
-                "unit_amount_decimal": "150000"
-                },
-                "quantity": 1,
-                "subscription": customer_company_subscription_id,
-                "tax_rates": []
-            }
-            ],
-            "has_more": False,
-            "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}"
-        },
-        "latest_invoice": "in_1LaEMNFfyrzQ8SuG6CJuSjhQ",
-        "livemode": False,
-        "metadata": {
-            "order_id": "6735"
-        },
-        "next_pending_invoice_item_invoice": None,
-        "pause_collection": None,
-        "payment_settings": {
-            "payment_method_options": None,
-            "payment_method_types": None,
-            "save_default_payment_method": "off"
-        },
-        "pending_invoice_item_interval": None,
-        "pending_setup_intent": None,
-        "pending_update": None,
-        "schedule": customer_company_subscription_schedule_id,
-        "start_date": 1661327447,
-        "status": "canceled",
-        "test_clock": None,
-        "transfer_data": None,
-        "trial_end": None,
-        "trial_start": None
-    })
+    )
     yield
 
 
@@ -861,103 +891,98 @@ def mock_stripe_subscription_update_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_schedule_show_success(mocker):
-    mocker.patch("stripe.SubscriptionSchedule.retrieve", return_value={
-        "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
-        "object": "subscription_schedule",
-        "application": None,
-        "canceled_at": 1661489192,
-        "completed_at": None,
-        "created": 1661414979,
-        "current_phase": {
-            "start_date": 1662528218,
-            "end_date": customer_company_renewed_at
-        },
-        "customer": customer_company_customer_id,
-        "default_settings": {
-            "application_fee_percent": None,
-            "automatic_tax": {
-            "enabled": False
+    mocker.patch(
+        "stripe.SubscriptionSchedule.retrieve",
+        return_value={
+            "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
+            "object": "subscription_schedule",
+            "application": None,
+            "canceled_at": 1661489192,
+            "completed_at": None,
+            "created": 1661414979,
+            "current_phase": {
+                "start_date": 1662528218,
+                "end_date": customer_company_renewed_at,
             },
-            "billing_cycle_anchor": "automatic",
-            "billing_thresholds": None,
-            "collection_method": "charge_automatically",
-            "default_payment_method": None,
-            "description": None,
-            "invoice_settings": {
-            "days_until_due": None
-            },
-            "transfer_data": None
-        },
-        "end_behavior": "release",
-        "livemode": False,
-        "metadata": {
-            "company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"
-        },
-        "phases": [
-            {
-            "add_invoice_items": [],
-            "application_fee_percent": None,
-            "billing_cycle_anchor": None,
-            "billing_thresholds": None,
-            "collection_method": None,
-            "coupon": None,
-            "currency": "jpy",
-            "default_payment_method": None,
-            "default_tax_rates": [],
-            "description": None,
-            "end_date": 1661488089,
-            "invoice_settings": None,
-            "items": [
-                {
+            "customer": customer_company_customer_id,
+            "default_settings": {
+                "application_fee_percent": None,
+                "automatic_tax": {"enabled": False},
+                "billing_cycle_anchor": "automatic",
                 "billing_thresholds": None,
-                "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                "quantity": 1,
-                "tax_rates": []
-                }
-            ],
-            "metadata": {},
-            "proration_behavior": "create_prorations",
-            "start_date": 1661414977,
-            "transfer_data": None,
-            "trial_end": None
+                "collection_method": "charge_automatically",
+                "default_payment_method": None,
+                "description": None,
+                "invoice_settings": {"days_until_due": None},
+                "transfer_data": None,
             },
-            {
-            "add_invoice_items": [],
-            "application_fee_percent": None,
-            "automatic_tax": {
-                "enabled": False
-            },
-            "billing_cycle_anchor": None,
-            "billing_thresholds": None,
-            "collection_method": None,
-            "coupon": None,
-            "currency": "jpy",
-            "default_payment_method": None,
-            "default_tax_rates": [],
-            "description": None,
-            "end_date": 1692950977,
-            "invoice_settings": None,
-            "items": [
+            "end_behavior": "release",
+            "livemode": False,
+            "metadata": {"company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"},
+            "phases": [
                 {
-                "billing_thresholds": None,
-                "price": "price_1Laq35FfyrzQ8SuGhS9oNiA1",
-                "quantity": 1,
-                "tax_rates": []
-                }
+                    "add_invoice_items": [],
+                    "application_fee_percent": None,
+                    "billing_cycle_anchor": None,
+                    "billing_thresholds": None,
+                    "collection_method": None,
+                    "coupon": None,
+                    "currency": "jpy",
+                    "default_payment_method": None,
+                    "default_tax_rates": [],
+                    "description": None,
+                    "end_date": 1661488089,
+                    "invoice_settings": None,
+                    "items": [
+                        {
+                            "billing_thresholds": None,
+                            "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
+                            "quantity": 1,
+                            "tax_rates": [],
+                        }
+                    ],
+                    "metadata": {},
+                    "proration_behavior": "create_prorations",
+                    "start_date": 1661414977,
+                    "transfer_data": None,
+                    "trial_end": None,
+                },
+                {
+                    "add_invoice_items": [],
+                    "application_fee_percent": None,
+                    "automatic_tax": {"enabled": False},
+                    "billing_cycle_anchor": None,
+                    "billing_thresholds": None,
+                    "collection_method": None,
+                    "coupon": None,
+                    "currency": "jpy",
+                    "default_payment_method": None,
+                    "default_tax_rates": [],
+                    "description": None,
+                    "end_date": 1692950977,
+                    "invoice_settings": None,
+                    "items": [
+                        {
+                            "billing_thresholds": None,
+                            "price": "price_1Laq35FfyrzQ8SuGhS9oNiA1",
+                            "quantity": 1,
+                            "tax_rates": [],
+                        }
+                    ],
+                    "metadata": {},
+                    "proration_behavior": "create_prorations",
+                    "start_date": 1661488089,
+                    "transfer_data": None,
+                    "trial_end": None,
+                },
             ],
-            "metadata": {},
-            "proration_behavior": "create_prorations",
-            "start_date": 1661488089,
-            "transfer_data": None,
-            "trial_end": None
-            }
-        ],
-        "released_at": None,
-        "released_subscription": None,
-        "status": "canceled",
-        "subscription": customer_company_subscription_id,
-        "test_clock": None
-        })
+            "released_at": None,
+            "released_subscription": None,
+            "status": "canceled",
+            "subscription": customer_company_subscription_id,
+            "test_clock": None,
+        },
+    )
     yield
 
 
@@ -969,150 +994,142 @@ def mock_stripe_subscription_schedule_show_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_schedule_create_success_without_coupon(mocker):
-    mocker.patch("stripe.SubscriptionSchedule.create", return_value={
-        "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
-        "object": "subscription_schedule",
-        "application": None,
-        "canceled_at": 1661489192,
-        "completed_at": None,
-        "created": 1661925797,
-        "current_phase": {
-            "start_date": 1662528218,
-            "end_date": customer_company_renewed_at
-        },
-        "customer": customer_company_customer_id,
-        "default_settings": {
-            "application_fee_percent": None,
-            "automatic_tax": {
-            "enabled": False
+    mocker.patch(
+        "stripe.SubscriptionSchedule.create",
+        return_value={
+            "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
+            "object": "subscription_schedule",
+            "application": None,
+            "canceled_at": 1661489192,
+            "completed_at": None,
+            "created": 1661925797,
+            "current_phase": {
+                "start_date": 1662528218,
+                "end_date": customer_company_renewed_at,
             },
-            "billing_cycle_anchor": "automatic",
-            "billing_thresholds": None,
-            "collection_method": "charge_automatically",
-            "default_payment_method": None,
-            "description": None,
-            "invoice_settings": {
-            "days_until_due": None
-            },
-            "transfer_data": None
-        },
-        "end_behavior": "release",
-        "livemode": False,
-        "metadata": {
-            "company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"
-        },
-        "phases": [
-            {
-            "add_invoice_items": [],
-            "application_fee_percent": None,
-            "billing_cycle_anchor": None,
-            "billing_thresholds": None,
-            "collection_method": None,
-            "coupon": None,
-            "currency": "jpy",
-            "default_payment_method": None,
-            "default_tax_rates": [],
-            "description": None,
-            "end_date": customer_company_renewed_at,
-            "invoice_settings": None,
-            "items": [
-                {
+            "customer": customer_company_customer_id,
+            "default_settings": {
+                "application_fee_percent": None,
+                "automatic_tax": {"enabled": False},
+                "billing_cycle_anchor": "automatic",
                 "billing_thresholds": None,
-                "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                "quantity": 1,
-                "tax_rates": []
+                "collection_method": "charge_automatically",
+                "default_payment_method": None,
+                "description": None,
+                "invoice_settings": {"days_until_due": None},
+                "transfer_data": None,
+            },
+            "end_behavior": "release",
+            "livemode": False,
+            "metadata": {"company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"},
+            "phases": [
+                {
+                    "add_invoice_items": [],
+                    "application_fee_percent": None,
+                    "billing_cycle_anchor": None,
+                    "billing_thresholds": None,
+                    "collection_method": None,
+                    "coupon": None,
+                    "currency": "jpy",
+                    "default_payment_method": None,
+                    "default_tax_rates": [],
+                    "description": None,
+                    "end_date": customer_company_renewed_at,
+                    "invoice_settings": None,
+                    "items": [
+                        {
+                            "billing_thresholds": None,
+                            "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
+                            "quantity": 1,
+                            "tax_rates": [],
+                        }
+                    ],
+                    "metadata": {},
+                    "proration_behavior": "create_prorations",
+                    "start_date": 1662528218,
+                    "transfer_data": None,
+                    "trial_end": None,
                 }
             ],
-            "metadata": {},
-            "proration_behavior": "create_prorations",
-            "start_date": 1662528218,
-            "transfer_data": None,
-            "trial_end": None
-            }
-        ],
-        "released_at": None,
-        "released_subscription": None,
-        "status": "canceled",
-        "subscription": customer_company_subscription_id,
-        "test_clock": None
-        })
+            "released_at": None,
+            "released_subscription": None,
+            "status": "canceled",
+            "subscription": customer_company_subscription_id,
+            "test_clock": None,
+        },
+    )
     yield
 
 
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_schedule_create_success_with_coupon(mocker):
-    mocker.patch("stripe.SubscriptionSchedule.create", return_value={
-        "id": "sub_sched_1LeawHFfyrzQ8SuG9wb7pym8",
-        "object": "subscription_schedule",
-        "application": None,
-        "canceled_at": None,
-        "completed_at": None,
-        "created": 1662367553,
-        "current_phase": {
-            "end_date": customer_company_renewed_at,
-            "start_date": 1662367552
-        },
-        "customer": "cus_MNHsM45xfNaSCr",
-        "default_settings": {
-            "application_fee_percent": None,
-            "automatic_tax": {
-            "enabled": False
+    mocker.patch(
+        "stripe.SubscriptionSchedule.create",
+        return_value={
+            "id": "sub_sched_1LeawHFfyrzQ8SuG9wb7pym8",
+            "object": "subscription_schedule",
+            "application": None,
+            "canceled_at": None,
+            "completed_at": None,
+            "created": 1662367553,
+            "current_phase": {
+                "end_date": customer_company_renewed_at,
+                "start_date": 1662367552,
             },
-            "billing_cycle_anchor": "automatic",
-            "billing_thresholds": None,
-            "collection_method": "charge_automatically",
-            "default_payment_method": None,
-            "default_source": None,
-            "description": "和光純薬株式会社",
-            "invoice_settings": None,
-            "transfer_data": None
-        },
-        "end_behavior": "release",
-        "livemode": False,
-        "metadata": {
-            "company_id": "0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b"
-        },
-        "phases": [
-            {
-            "add_invoice_items": [
-            ],
-            "application_fee_percent": None,
-            "billing_cycle_anchor": None,
-            "billing_thresholds": None,
-            "collection_method": None,
-            "coupon": "YHIwe5T6",
-            "currency": "jpy",
-            "default_payment_method": None,
-            "default_tax_rates": [
-            ],
-            "description": None,
-            "end_date": 1662453952,
-            "invoice_settings": None,
-            "items": [
-                {
+            "customer": "cus_MNHsM45xfNaSCr",
+            "default_settings": {
+                "application_fee_percent": None,
+                "automatic_tax": {"enabled": False},
+                "billing_cycle_anchor": "automatic",
                 "billing_thresholds": None,
-                "plan": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
-                "price": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
-                "quantity": 1,
-                "tax_rates": [
-                ]
+                "collection_method": "charge_automatically",
+                "default_payment_method": None,
+                "default_source": None,
+                "description": "和光純薬株式会社",
+                "invoice_settings": None,
+                "transfer_data": None,
+            },
+            "end_behavior": "release",
+            "livemode": False,
+            "metadata": {"company_id": "0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b"},
+            "phases": [
+                {
+                    "add_invoice_items": [],
+                    "application_fee_percent": None,
+                    "billing_cycle_anchor": None,
+                    "billing_thresholds": None,
+                    "collection_method": None,
+                    "coupon": "YHIwe5T6",
+                    "currency": "jpy",
+                    "default_payment_method": None,
+                    "default_tax_rates": [],
+                    "description": None,
+                    "end_date": 1662453952,
+                    "invoice_settings": None,
+                    "items": [
+                        {
+                            "billing_thresholds": None,
+                            "plan": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
+                            "price": "price_1LbwXcFfyrzQ8SuGjspcnKsq",
+                            "quantity": 1,
+                            "tax_rates": [],
+                        }
+                    ],
+                    "metadata": {},
+                    "proration_behavior": "create_prorations",
+                    "start_date": 1662367552,
+                    "transfer_data": None,
+                    "trial_end": None,
                 }
             ],
-            "metadata": {
-            },
-            "proration_behavior": "create_prorations",
-            "start_date": 1662367552,
-            "transfer_data": None,
-            "trial_end": None
-            }
-        ],
-        "released_at": None,
-        "released_subscription": None,
-        "renewal_interval": None,
-        "status": "active",
-        "subscription": customer_company_subscription_id,
-        "test_clock": None
-        })
+            "released_at": None,
+            "released_subscription": None,
+            "renewal_interval": None,
+            "status": "active",
+            "subscription": customer_company_subscription_id,
+            "test_clock": None,
+        },
+    )
     yield
 
 
@@ -1124,103 +1141,98 @@ def mock_stripe_subscription_schedule_create_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_schedule_update_success(mocker):
-    mocker.patch("stripe.SubscriptionSchedule.modify", return_value={
-        "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
-        "object": "subscription_schedule",
-        "application": None,
-        "canceled_at": 1661489192,
-        "completed_at": None,
-        "created": 1661414979,
-        "current_phase": {
-            "start_date": 1662528218,
-            "end_date": customer_company_renewed_at
-        },
-        "customer": customer_company_customer_id,
-        "default_settings": {
-            "application_fee_percent": None,
-            "automatic_tax": {
-            "enabled": False
+    mocker.patch(
+        "stripe.SubscriptionSchedule.modify",
+        return_value={
+            "id": "sub_sched_1Lab8BFfyrzQ8SuGZdiuuuJb",
+            "object": "subscription_schedule",
+            "application": None,
+            "canceled_at": 1661489192,
+            "completed_at": None,
+            "created": 1661414979,
+            "current_phase": {
+                "start_date": 1662528218,
+                "end_date": customer_company_renewed_at,
             },
-            "billing_cycle_anchor": "automatic",
-            "billing_thresholds": None,
-            "collection_method": "charge_automatically",
-            "default_payment_method": None,
-            "description": None,
-            "invoice_settings": {
-            "days_until_due": None
-            },
-            "transfer_data": None
-        },
-        "end_behavior": "release",
-        "livemode": False,
-        "metadata": {
-            "company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"
-        },
-        "phases": [
-            {
-            "add_invoice_items": [],
-            "application_fee_percent": None,
-            "billing_cycle_anchor": None,
-            "billing_thresholds": None,
-            "collection_method": None,
-            "coupon": None,
-            "currency": "jpy",
-            "default_payment_method": None,
-            "default_tax_rates": [],
-            "description": None,
-            "end_date": customer_company_renewed_at,
-            "invoice_settings": None,
-            "items": [
-                {
+            "customer": customer_company_customer_id,
+            "default_settings": {
+                "application_fee_percent": None,
+                "automatic_tax": {"enabled": False},
+                "billing_cycle_anchor": "automatic",
                 "billing_thresholds": None,
-                "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
-                "quantity": 1,
-                "tax_rates": []
-                }
-            ],
-            "metadata": {},
-            "proration_behavior": "create_prorations",
-            "start_date": 1661414977,
-            "transfer_data": None,
-            "trial_end": None
+                "collection_method": "charge_automatically",
+                "default_payment_method": None,
+                "description": None,
+                "invoice_settings": {"days_until_due": None},
+                "transfer_data": None,
             },
-            {
-            "add_invoice_items": [],
-            "application_fee_percent": None,
-            "automatic_tax": {
-                "enabled": False
-            },
-            "billing_cycle_anchor": None,
-            "billing_thresholds": None,
-            "collection_method": None,
-            "coupon": None,
-            "currency": "jpy",
-            "default_payment_method": None,
-            "default_tax_rates": [],
-            "description": None,
-            "end_date": 1692950977,
-            "invoice_settings": None,
-            "items": [
+            "end_behavior": "release",
+            "livemode": False,
+            "metadata": {"company_id": "69dc5637-0191-3220-effa-4f3ed9d7e68e"},
+            "phases": [
                 {
-                "billing_thresholds": None,
-                "price": "price_1Laq35FfyrzQ8SuGhS9oNiA1",
-                "quantity": 1,
-                "tax_rates": []
-                }
+                    "add_invoice_items": [],
+                    "application_fee_percent": None,
+                    "billing_cycle_anchor": None,
+                    "billing_thresholds": None,
+                    "collection_method": None,
+                    "coupon": None,
+                    "currency": "jpy",
+                    "default_payment_method": None,
+                    "default_tax_rates": [],
+                    "description": None,
+                    "end_date": customer_company_renewed_at,
+                    "invoice_settings": None,
+                    "items": [
+                        {
+                            "billing_thresholds": None,
+                            "price": "price_1LWtQpFfyrzQ8SuGeU1VN2Zf",
+                            "quantity": 1,
+                            "tax_rates": [],
+                        }
+                    ],
+                    "metadata": {},
+                    "proration_behavior": "create_prorations",
+                    "start_date": 1661414977,
+                    "transfer_data": None,
+                    "trial_end": None,
+                },
+                {
+                    "add_invoice_items": [],
+                    "application_fee_percent": None,
+                    "automatic_tax": {"enabled": False},
+                    "billing_cycle_anchor": None,
+                    "billing_thresholds": None,
+                    "collection_method": None,
+                    "coupon": None,
+                    "currency": "jpy",
+                    "default_payment_method": None,
+                    "default_tax_rates": [],
+                    "description": None,
+                    "end_date": 1692950977,
+                    "invoice_settings": None,
+                    "items": [
+                        {
+                            "billing_thresholds": None,
+                            "price": "price_1Laq35FfyrzQ8SuGhS9oNiA1",
+                            "quantity": 1,
+                            "tax_rates": [],
+                        }
+                    ],
+                    "metadata": {},
+                    "proration_behavior": "create_prorations",
+                    "start_date": 1661488089,
+                    "transfer_data": None,
+                    "trial_end": None,
+                },
             ],
-            "metadata": {},
-            "proration_behavior": "create_prorations",
-            "start_date": 1661488089,
-            "transfer_data": None,
-            "trial_end": None
-            }
-        ],
-        "released_at": None,
-        "released_subscription": None,
-        "status": "canceled",
-        "subscription": customer_company_subscription_id,
-        "test_clock": None
-    })
+            "released_at": None,
+            "released_subscription": None,
+            "status": "canceled",
+            "subscription": customer_company_subscription_id,
+            "test_clock": None,
+        },
+    )
     yield
 
 
@@ -1232,188 +1244,184 @@ def mock_stripe_subscription_schedule_update_fail(mocker):
 
 @pytest.fixture(scope="function")
 def mock_webhook_payment_intent_succeed(mocker):
-    mocker.patch("stripe.Webhook.construct_event", return_value={
-        "id": "evt_1Lf3esFfyrzQ8SuGYCWj23ZE",
-        "object": "event",
-        "api_version": "2020-08-27",
-        "created": 1662477950,
-        "data": {
-            "object": {
-            "id": "in_1Lf27RFfyrzQ8SuGmrbjXT2l",
-            "object": "invoice",
-            "account_country": "JP",
-            "account_name": "Good Moneyger",
-            "account_tax_ids": None,
-            "amount_due": 50000,
-            "amount_paid": 50000,
-            "amount_remaining": 0,
-            "application": None,
-            "application_fee_amount": None,
-            "attempt_count": 1,
-            "attempted": True,
-            "auto_advance": False,
-            "automatic_tax": {
-                "enabled": False,
-                "status": None
-            },
-            "billing_reason": "subscription_create",
-            "charge": "ch_3Lf3eqFfyrzQ8SuG1FsWacji",
-            "collection_method": "charge_automatically",
-            "created": 1662472033,
-            "currency": "jpy",
-            "custom_fields": None,
-            "customer": customer_company_customer_id,
-            "customer_address": None,
-            "customer_email": "f-oda+nissan@good-mgr.com",
-            "customer_name": "株式会社日産",
-            "customer_phone": None,
-            "customer_shipping": None,
-            "customer_tax_exempt": "none",
-            "customer_tax_ids": [],
-            "default_payment_method": None,
-            "default_source": None,
-            "default_tax_rates": [],
-            "description": None,
-            "discount": None,
-            "discounts": [],
-            "due_date": None,
-            "ending_balance": 0,
-            "footer": None,
-            "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA?s=ap",
-            "invoice_pdf": "https://pay.stripe.com/invoice/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA/pdf?s=ap",
-            "last_finalization_error": None,
-            "lines": {
-                "object": "list",
-                "data": [
-                {
-                    "id": "il_1Lf27RFfyrzQ8SuGlLIMCVX8",
-                    "object": "line_item",
-                    "amount": 50000,
-                    "amount_excluding_tax": 50000,
+    mocker.patch(
+        "stripe.Webhook.construct_event",
+        return_value={
+            "id": "evt_1Lf3esFfyrzQ8SuGYCWj23ZE",
+            "object": "event",
+            "api_version": "2020-08-27",
+            "created": 1662477950,
+            "data": {
+                "object": {
+                    "id": "in_1Lf27RFfyrzQ8SuGmrbjXT2l",
+                    "object": "invoice",
+                    "account_country": "JP",
+                    "account_name": "Good Moneyger",
+                    "account_tax_ids": None,
+                    "amount_due": 50000,
+                    "amount_paid": 50000,
+                    "amount_remaining": 0,
+                    "application": None,
+                    "application_fee_amount": None,
+                    "attempt_count": 1,
+                    "attempted": True,
+                    "auto_advance": False,
+                    "automatic_tax": {"enabled": False, "status": None},
+                    "billing_reason": "subscription_create",
+                    "charge": "ch_3Lf3eqFfyrzQ8SuG1FsWacji",
+                    "collection_method": "charge_automatically",
+                    "created": 1662472033,
                     "currency": "jpy",
-                    "description": "1 × SDS_500枚プラン (at ¥50,000 / month)",
-                    "discount_amounts": [],
-                    "discountable": True,
+                    "custom_fields": None,
+                    "customer": customer_company_customer_id,
+                    "customer_address": None,
+                    "customer_email": "f-oda+nissan@good-mgr.com",
+                    "customer_name": "株式会社日産",
+                    "customer_phone": None,
+                    "customer_shipping": None,
+                    "customer_tax_exempt": "none",
+                    "customer_tax_ids": [],
+                    "default_payment_method": None,
+                    "default_source": None,
+                    "default_tax_rates": [],
+                    "description": None,
+                    "discount": None,
                     "discounts": [],
+                    "due_date": None,
+                    "ending_balance": 0,
+                    "footer": None,
+                    "hosted_invoice_url": "https://invoice.stripe.com/i/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA?s=ap",  # noqa
+                    "invoice_pdf": "https://pay.stripe.com/invoice/acct_1LNpH1FfyrzQ8SuG/test_YWNjdF8xTE5wSDFGZnlyelE4U3VHLF9NTm5pQ1NxYmZCampvVWYydXVCdnByQlBoaVRadFpsLDUzMDE4NzUw0200oJd8bEOA/pdf?s=ap",  # noqa
+                    "last_finalization_error": None,
+                    "lines": {
+                        "object": "list",
+                        "data": [
+                            {
+                                "id": "il_1Lf27RFfyrzQ8SuGlLIMCVX8",
+                                "object": "line_item",
+                                "amount": 50000,
+                                "amount_excluding_tax": 50000,
+                                "currency": "jpy",
+                                "description": """
+                                    1 × SDS_500枚プラン (at ¥50,000 / month)
+                                """,
+                                "discount_amounts": [],
+                                "discountable": True,
+                                "discounts": [],
+                                "livemode": False,
+                                "metadata": {},
+                                "period": {"end": 1665064032, "start": 1662472032,},
+                                "plan": {
+                                    "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
+                                    "object": "plan",
+                                    "active": True,
+                                    "aggregate_usage": None,
+                                    "amount": 50000,
+                                    "amount_decimal": "50000",
+                                    "billing_scheme": "per_unit",
+                                    "created": 1662452238,
+                                    "currency": "jpy",
+                                    "interval": "month",
+                                    "interval_count": 1,
+                                    "livemode": False,
+                                    "metadata": {},
+                                    "nickname": None,
+                                    "product": "prod_MNiOaL7AlGiXUf",
+                                    "tiers_mode": None,
+                                    "transform_usage": None,
+                                    "trial_period_days": None,
+                                    "usage_type": "licensed",
+                                },
+                                "price": {
+                                    "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
+                                    "object": "price",
+                                    "active": True,
+                                    "billing_scheme": "per_unit",
+                                    "created": 1662452238,
+                                    "currency": "jpy",
+                                    "custom_unit_amount": None,
+                                    "livemode": False,
+                                    "lookup_key": None,
+                                    "metadata": {},
+                                    "nickname": None,
+                                    "product": "prod_MNiOaL7AlGiXUf",
+                                    "recurring": {
+                                        "aggregate_usage": None,
+                                        "interval": "month",
+                                        "interval_count": 1,
+                                        "trial_period_days": None,
+                                        "usage_type": "licensed",
+                                    },
+                                    "tax_behavior": "exclusive",
+                                    "tiers_mode": None,
+                                    "transform_quantity": None,
+                                    "type": "recurring",
+                                    "unit_amount": 50000,
+                                    "unit_amount_decimal": "50000",
+                                },
+                                "proration": False,
+                                "proration_details": {"credited_items": None},
+                                "quantity": 1,
+                                "subscription": "sub_1Lf27QFfyrzQ8SuGUGaz1D7Y",
+                                "subscription_item": "si_MNniqKqJ2X6yZY",
+                                "tax_amounts": [],
+                                "tax_rates": [],
+                                "type": "subscription",
+                                "unit_amount_excluding_tax": "50000",
+                            }
+                        ],
+                        "has_more": False,
+                        "total_count": 1,
+                        "url": """
+                            /v1/invoices/in_1Lf27RFfyrzQ8SuGmrbjXT2l/lines
+                        """,
+                    },
                     "livemode": False,
                     "metadata": {},
-                    "period": {
-                    "end": 1665064032,
-                    "start": 1662472032
+                    "next_payment_attempt": None,
+                    "number": "E34E6D2B-0002",
+                    "on_behalf_of": None,
+                    "paid": True,
+                    "paid_out_of_band": False,
+                    "payment_intent": "pi_3Lf3eqFfyrzQ8SuG1Cr5Kvdm",
+                    "payment_settings": {
+                        "default_mandate": None,
+                        "payment_method_options": None,
+                        "payment_method_types": None,
                     },
-                    "plan": {
-                    "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
-                    "object": "plan",
-                    "active": True,
-                    "aggregate_usage": None,
-                    "amount": 50000,
-                    "amount_decimal": "50000",
-                    "billing_scheme": "per_unit",
-                    "created": 1662452238,
-                    "currency": "jpy",
-                    "interval": "month",
-                    "interval_count": 1,
-                    "livemode": False,
-                    "metadata": {},
-                    "nickname": None,
-                    "product": "prod_MNiOaL7AlGiXUf",
-                    "tiers_mode": None,
-                    "transform_usage": None,
-                    "trial_period_days": None,
-                    "usage_type": "licensed"
+                    "period_end": 1662472032,
+                    "period_start": 1662472032,
+                    "post_payment_credit_notes_amount": 0,
+                    "pre_payment_credit_notes_amount": 0,
+                    "quote": None,
+                    "receipt_number": None,
+                    "rendering_options": None,
+                    "starting_balance": 0,
+                    "statement_descriptor": None,
+                    "status": "paid",
+                    "status_transitions": {
+                        "finalized_at": 1662477947,
+                        "marked_uncollectible_at": None,
+                        "paid_at": 1662477947,
+                        "voided_at": None,
                     },
-                    "price": {
-                    "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
-                    "object": "price",
-                    "active": True,
-                    "billing_scheme": "per_unit",
-                    "created": 1662452238,
-                    "currency": "jpy",
-                    "custom_unit_amount": None,
-                    "livemode": False,
-                    "lookup_key": None,
-                    "metadata": {},
-                    "nickname": None,
-                    "product": "prod_MNiOaL7AlGiXUf",
-                    "recurring": {
-                        "aggregate_usage": None,
-                        "interval": "month",
-                        "interval_count": 1,
-                        "trial_period_days": None,
-                        "usage_type": "licensed"
-                    },
-                    "tax_behavior": "exclusive",
-                    "tiers_mode": None,
-                    "transform_quantity": None,
-                    "type": "recurring",
-                    "unit_amount": 50000,
-                    "unit_amount_decimal": "50000"
-                    },
-                    "proration": False,
-                    "proration_details": {
-                    "credited_items": None
-                    },
-                    "quantity": 1,
-                    "subscription": "sub_1Lf27QFfyrzQ8SuGUGaz1D7Y",
-                    "subscription_item": "si_MNniqKqJ2X6yZY",
-                    "tax_amounts": [],
-                    "tax_rates": [],
-                    "type": "subscription",
-                    "unit_amount_excluding_tax": "50000"
+                    "subscription": customer_company_subscription_id,
+                    "subtotal": 50000,
+                    "subtotal_excluding_tax": 50000,
+                    "tax": None,
+                    "test_clock": None,
+                    "total": 50000,
+                    "total_discount_amounts": [],
+                    "total_excluding_tax": 50000,
+                    "total_tax_amounts": [],
+                    "transfer_data": None,
+                    "webhooks_delivered_at": 1662472033,
                 }
-                ],
-                "has_more": False,
-                "total_count": 1,
-                "url": "/v1/invoices/in_1Lf27RFfyrzQ8SuGmrbjXT2l/lines"
             },
             "livemode": False,
-            "metadata": {},
-            "next_payment_attempt": None,
-            "number": "E34E6D2B-0002",
-            "on_behalf_of": None,
-            "paid": True,
-            "paid_out_of_band": False,
-            "payment_intent": "pi_3Lf3eqFfyrzQ8SuG1Cr5Kvdm",
-            "payment_settings": {
-                "default_mandate": None,
-                "payment_method_options": None,
-                "payment_method_types": None
-            },
-            "period_end": 1662472032,
-            "period_start": 1662472032,
-            "post_payment_credit_notes_amount": 0,
-            "pre_payment_credit_notes_amount": 0,
-            "quote": None,
-            "receipt_number": None,
-            "rendering_options": None,
-            "starting_balance": 0,
-            "statement_descriptor": None,
-            "status": "paid",
-            "status_transitions": {
-                "finalized_at": 1662477947,
-                "marked_uncollectible_at": None,
-                "paid_at": 1662477947,
-                "voided_at": None
-            },
-            "subscription": customer_company_subscription_id,
-            "subtotal": 50000,
-            "subtotal_excluding_tax": 50000,
-            "tax": None,
-            "test_clock": None,
-            "total": 50000,
-            "total_discount_amounts": [],
-            "total_excluding_tax": 50000,
-            "total_tax_amounts": [],
-            "transfer_data": None,
-            "webhooks_delivered_at": 1662472033
-            }
+            "pending_webhooks": 2,
+            "request": {"id": None, "idempotency_key": None},
+            "type": "invoice.payment_succeeded",
         },
-        "livemode": False,
-        "pending_webhooks": 2,
-        "request": {
-            "id": None,
-            "idempotency_key": None
-        },
-        "type": "invoice.payment_succeeded"
-    })
+    )
     yield
