@@ -14,6 +14,7 @@ export interface ICompany {
     subscription_id: string;
     next_paid_at?: Date;
     plan_id: number;
+    renewed_at?: Date;
 }
 
 export interface IUserProfile {
