@@ -13,6 +13,10 @@
       <span v-if="hasSubscription && isPaidPlan">
         次回支払日: {{ nextDatePayment }}
       </span>
+      <br />
+      <span v-if="hasSubscription && isPaidPlan">
+        次回更新日: {{ nextDateRenewal }}
+      </span>
       <PriceForm
         :planId.sync="planId"
         :couponCode.sync="couponCode"
@@ -81,6 +85,11 @@ export default class Dashboard extends Vue {
   get nextDatePayment(): string {
     const nextPaidAt = readCompany(this.$store)['next_paid_at'];
     return DateTime.fromISO(nextPaidAt).toFormat('yyyy年MM月dd日');
+  }
+
+  get nextDateRenewal(): string {
+    const renewedAt = readCompany(this.$store)['renewed_at'];
+    return DateTime.fromISO(renewedAt).toFormat('yyyy年MM月dd日');
   }
 }
 </script>
