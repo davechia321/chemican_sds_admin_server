@@ -1131,7 +1131,10 @@ def mock_stripe_subscription_schedule_update_success(mocker):
         "canceled_at": 1661489192,
         "completed_at": None,
         "created": 1661414979,
-        "current_phase": None,
+        "current_phase": {
+            "start_date": 1662528218,
+            "end_date": customer_company_renewed_at
+        },
         "customer": customer_company_customer_id,
         "default_settings": {
             "application_fee_percent": None,
