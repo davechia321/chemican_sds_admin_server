@@ -1,5 +1,5 @@
-from typing import Union, List
 import time
+from typing import List, Union
 
 import stripe
 

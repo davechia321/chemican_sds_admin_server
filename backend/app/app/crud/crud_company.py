@@ -1,11 +1,11 @@
 from typing import Any, Dict, Optional, Union
 
-from sqlalchemy.orm import Session
 from sqlalchemy import Column, String
+from sqlalchemy.orm import Session
 
 from app.core.security import get_password_hash
-from app.enum.enum import PlanId
 from app.crud.base import CRUDBase
+from app.enum.enum import PlanId
 from app.models.company import Company
 from app.models.user import User
 from app.schemas.company import CompanyCreate, CompanyUpdate

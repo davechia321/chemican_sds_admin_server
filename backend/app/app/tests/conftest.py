@@ -5,22 +5,21 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-
 from app import crud, schemas
 from app.core.config import settings
 from app.db.session import SessionLocal
+from app.enum.enum import PlanId
 from app.main import app
-from app.models.user import User
 from app.models.company import Company
-from app.tests.utils.user import authentication_token_from_email
-from app.tests.utils.utils import get_superuser_token_headers
+from app.models.user import User
 from app.tests.constant.seed import (
     customer_company_customer_id,
-    customer_company_subscription_id,
     customer_company_renewed_at,
+    customer_company_subscription_id,
     customer_company_subscription_schedule_id,
 )
-from app.enum.enum import PlanId
+from app.tests.utils.user import authentication_token_from_email
+from app.tests.utils.utils import get_superuser_token_headers
 
 
 @pytest.fixture(scope="function")

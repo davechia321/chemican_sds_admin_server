@@ -1,5 +1,5 @@
-from re import M
 import time
+from re import M
 from typing import Dict
 
 from fastapi.testclient import TestClient
@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.core.config import settings
 from app.models.user import User
-from app.schemas.user import UserCreate, UserUpdate
 from app.schemas.company import CompanyCreate
+from app.schemas.user import UserCreate, UserUpdate
 from app.tests.utils.utils import random_email, random_lower_string
 
 

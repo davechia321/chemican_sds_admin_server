@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.api_v1.endpoints import signup, login, users, utils, stripe, company
+from app.api.api_v1.endpoints import company, login, signup, stripe, users, utils
 
 api_router = APIRouter()
 api_router.include_router(signup.router, prefix="/signup", tags=["signup"])

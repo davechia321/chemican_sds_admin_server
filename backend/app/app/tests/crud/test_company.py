@@ -1,10 +1,11 @@
 import time
+
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.enum.enum import PlanId
 from app.models.company import Company
+from app.schemas.company import CompanyCreate, CompanyUpdate
 
 
 def test_create_company(db: Session, create_superuser, teardown) -> None:

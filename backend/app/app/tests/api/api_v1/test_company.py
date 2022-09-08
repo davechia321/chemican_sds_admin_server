@@ -9,11 +9,11 @@ from app import crud
 from app.core.config import settings
 from app.enum.enum import PlanId
 from app.schemas.company import CompanyUpdate
-from app.tests.utils.utils import random_email, random_lower_string
 from app.tests.constant.seed import (
-    customer_company_subscription_id,
     customer_company_renewed_at,
+    customer_company_subscription_id,
 )
+from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_create_company_with_user_success(

@@ -2,6 +2,7 @@ from enum import IntEnum
 
 from app.core.config import settings
 
+
 class PlanId(IntEnum):
     NOT_SUBSCRIBED = 0
     FREE = 1000
