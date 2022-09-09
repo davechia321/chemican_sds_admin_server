@@ -38,6 +38,7 @@ def test_signup_success(
     assert created_company["name"] == company_name
     assert created_company["subscription_id"] == ""
     assert created_company["next_paid_at"] is None
+    assert created_company["deleted_at"] is None
     assert len(created_company["users"]) == 1
 
     for user in created_company["users"]:
@@ -46,6 +47,7 @@ def test_signup_success(
         assert user["name"] == username
         assert user["is_active"] is True
         assert user["is_superuser"] is False
+        assert user["deleted_at"] is None
 
     user = crud.user.get_by_email(db, email=email)
 

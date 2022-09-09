@@ -16,10 +16,11 @@ def test_create_company(db: Session, create_superuser, teardown) -> None:
         subscription_id="",
     )
     company = crud.company.create(db, obj_in=company_in)
-    assert company.name == company_in.name
     assert company.uuid == company_in.uuid
     assert company.customer_id == company_in.customer_id
     assert company.subscription_id == company_in.subscription_id
+    assert company.name == company_in.name
+    assert company.deleted_at is None
 
 
 def test_update_company(
@@ -51,3 +52,50 @@ def test_update_company(
     assert next_company.plan_id == company_in.plan_id
     assert next_company.next_paid_at == company_in.next_paid_at
     assert next_company.subscription_id == company_in.subscription_id
+    assert next_company.deleted_at is None
+
+
+def test_get_by_uuid_success(db: Session, create_company, teardown) -> None:
+    company = crud.company.get_by_uuid(db, uuid=create_company.uuid)
+
+    assert company is not None
+    assert company.uuid == create_company.uuid
+    assert company.customer_id == create_company.customer_id
+    assert company.subscription_id == create_company.subscription_id
+    assert company.name == create_company.name
+    assert company.next_paid_at == create_company.next_paid_at
+    assert company.renewed_at == create_company.renewed_at
+    assert company.deleted_at is None
+
+
+def test_get_by_uuid_fail_when_company_deleted(
+    db: Session, create_deleted_company, teardown
+) -> None:
+    company = crud.company.get_by_uuid(db, uuid=create_deleted_company.uuid)
+
+    assert company is None
+
+
+def test_get_by_customer_id_success(db: Session, create_company, teardown) -> None:
+    company = crud.company.get_by_customer_id(
+        db, customer_id=create_company.customer_id
+    )
+
+    assert company is not None
+    assert company.uuid == create_company.uuid
+    assert company.name == create_company.name
+    assert company.customer_id == create_company.customer_id
+    assert company.subscription_id == create_company.subscription_id
+    assert company.next_paid_at == create_company.next_paid_at
+    assert company.renewed_at == create_company.renewed_at
+    assert company.deleted_at is None
+
+
+def test_get_by_customer_id_fail_when_company_deleted(
+    db: Session, create_deleted_company, teardown
+) -> None:
+    company = crud.company.get_by_customer_id(
+        db, customer_id=create_deleted_company.customer_id
+    )
+
+    assert company is None

@@ -84,3 +84,25 @@ def test_update_user(
     assert next_user
     assert next_user.email == prev_user.email
     assert verify_password(new_password, next_user.hashed_password)
+
+
+def test_get_by_email_success(
+    db: Session, create_company, create_user, create_superuser, teardown
+) -> None:
+    user = crud.user.get_by_email(db, email=create_user.email)
+
+    assert user is not None
+    assert user.email == create_user.email
+    assert user.name == create_user.name
+    assert user.company_id == create_user.company_id
+    assert user.is_active == create_user.is_active
+    assert user.is_superuser == create_user.is_superuser
+    assert user.deleted_at is None
+
+
+def test_get_by_email_fail_when_user_is_deleted(
+    db: Session, create_company, create_deleted_user, create_superuser, teardown
+) -> None:
+    user = crud.user.get_by_email(db, email=create_deleted_user.email)
+
+    assert user is None

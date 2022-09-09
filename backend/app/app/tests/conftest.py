@@ -17,6 +17,7 @@ from app.tests.constant.seed import (
     customer_company_renewed_at,
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
+    customer_company_uuid,
 )
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
@@ -108,6 +109,24 @@ def create_subscribed_company():
 
 
 @pytest.fixture(scope="function")
+def create_deleted_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.NOT_SUBSCRIBED,
+        next_paid_at=None,
+        subscription_id="",
+        renewed_at=None,
+        deleted_at=datetime.datetime.fromtimestamp(0),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+
+    return company
+
+
+@pytest.fixture(scope="function")
 def create_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
@@ -116,6 +135,22 @@ def create_user():
         email="f-oda+beforecompany@good-mgr.com",
         company_id="0226ac9f-f2e7-791c-24ec-879737f336cf",
         is_active=True,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+
+    return user
+
+
+@pytest.fixture(scope="function")
+def create_deleted_user():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        name="緑谷出久",
+        password="password",
+        email="f-oda+beforecompany@good-mgr.com",
+        company_id="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        is_active=True,
+        deleted_at=datetime.datetime.fromtimestamp(0),
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
