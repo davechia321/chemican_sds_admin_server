@@ -12,12 +12,22 @@ from app.schemas.user import UserCreate
 
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
-        return db.query(Company).filter(Company.uuid == uuid).first()
+        return (
+            db.query(Company)
+            .filter(Company.uuid == uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
 
     def get_by_customer_id(
         self, db: Session, *, customer_id: str,
     ) -> Optional[Company]:
-        return db.query(Company).filter(Company.customer_id == customer_id).first()
+        return (
+            db.query(Company)
+            .filter(Company.customer_id == customer_id)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
 
     def create(self, db: Session, *, obj_in: CompanyCreate) -> Company:
         db_obj = Company(
@@ -28,6 +38,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             plan_id=obj_in.plan_id,
             next_paid_at=obj_in.next_paid_at,
             renewed_at=obj_in.renewed_at,
+            deleted_at=obj_in.deleted_at,
         )
         db.add(db_obj)
         db.commit()
@@ -45,6 +56,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             next_paid_at=obj_in_company.next_paid_at,
             plan_id=obj_in_company.plan_id,
             renewed_at=obj_in_company.renewed_at,
+            deleted_at=obj_in_company.deleted_at,
         )
         db_obj_user = User(
             name=obj_in_user.name,
@@ -71,7 +83,12 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db_obj: Company,
         obj_in: Union[CompanyUpdate, Dict[str, Any]],
     ) -> Company:
-        company = db.query(Company).filter(Company.uuid == db_obj.uuid).first()
+        company = (
+            db.query(Company)
+            .filter(Company.uuid == db_obj.uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
         if company is None:
             raise Exception
 
@@ -82,6 +99,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
         company.renewed_at = obj_in.renewed_at
+        company.deleted_at = obj_in.deleted_at
 
         db.commit()
         db.refresh(company)

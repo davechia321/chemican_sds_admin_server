@@ -11,7 +11,12 @@ from app.schemas.user import UserCreate, UserUpdate
 
 class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
-        return db.query(User).filter(User.email == email).first()
+        return (
+            db.query(User)
+            .filter(User.email == email)
+            .filter(User.deleted_at.is_(None))
+            .first()
+        )
 
     def create(self, db: Session, *, obj_in: UserCreate) -> User:
         db_obj = User(
@@ -20,6 +25,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             name=obj_in.name,
             company_id=obj_in.company_id,
             is_superuser=obj_in.is_superuser,
+            deleted_at=obj_in.deleted_at,
         )
         db.add(db_obj)
         db.commit()

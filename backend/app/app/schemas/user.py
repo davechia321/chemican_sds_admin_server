@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, EmailStr
@@ -10,6 +11,7 @@ class UserBase(BaseModel):
     is_superuser: bool = False
     name: Optional[str] = None
     company_id: Optional[str] = None
+    deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on creation
@@ -19,6 +21,7 @@ class UserCreate(UserBase):
     company_id: str
     name: str
     is_active: Optional[bool] = True
+    deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on update

@@ -39,6 +39,7 @@ def test_create_company_with_user_success(
     assert created_company["name"] == company_name
     assert created_company["next_paid_at"] is None
     assert created_company["renewed_at"] is None
+    assert created_company["deleted_at"] is None
     assert created_company["plan_id"] == PlanId.NOT_SUBSCRIBED
     assert created_company["subscription_id"] == ""
     assert len(created_company["users"]) == 1
@@ -47,6 +48,7 @@ def test_create_company_with_user_success(
         assert re.search(pattern_uuid, user["company_id"]) is not None
         assert user["email"] == email
         assert user["name"] == username
+        assert user["deleted_at"] is None
         assert user["is_active"] is True
         assert user["is_superuser"] is False
 
@@ -104,6 +106,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
         updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
     ) == datetime.datetime.fromtimestamp(1664005847)
     assert updated_company["plan_id"] == PlanId.FREE
+    assert updated_company["deleted_at"] is None
     assert updated_company["subscription_id"] == customer_company_subscription_id
     assert datetime.datetime.strptime(
         updated_company["renewed_at"], "%Y-%m-%dT%H:%M:%S"
@@ -143,6 +146,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
         updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
     ) == datetime.datetime.fromtimestamp(1664005847)
     assert updated_company["plan_id"] == PlanId.FREE
+    assert updated_company["deleted_at"] is None
     assert updated_company["subscription_id"] == customer_company_subscription_id
     assert datetime.datetime.strptime(
         updated_company["renewed_at"], "%Y-%m-%dT%H:%M:%S"
@@ -293,6 +297,7 @@ def test_update_company_next_paid_at_success(
         updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
     ) == datetime.datetime.fromtimestamp(1664005847)
     assert updated_company["plan_id"] == PlanId.FREE
+    assert updated_company["deleted_at"] is None
     assert updated_company["subscription_id"] == customer_company_subscription_id
     assert datetime.datetime.strptime(
         updated_company["renewed_at"], "%Y-%m-%dT%H:%M:%S"
@@ -331,6 +336,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
     assert res_company["plan_id"] == company.plan_id
     assert res_company["subscription_id"] == company.subscription_id
     assert res_company["renewed_at"] == company.renewed_at
+    assert res_company["deleted_at"] is None
 
 
 def test_update_company_subscription_schedule_success_with_downgrade(
@@ -381,6 +387,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert res_company["plan_id"] == company.plan_id
     assert res_company["subscription_id"] == company.subscription_id
     assert res_company["renewed_at"] == company.renewed_at
+    assert res_company["deleted_at"] is None
 
 
 def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_subscribed(  # noqa
