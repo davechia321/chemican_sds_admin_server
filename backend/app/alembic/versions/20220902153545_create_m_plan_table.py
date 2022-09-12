@@ -9,7 +9,7 @@ from datetime import date, datetime
 from alembic import op
 import sqlalchemy as sa
 
-from app.enum.enum import PlanId
+from app.constant.enum import PlanId
 
 
 # revision identifiers, used by Alembic.

@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.enum.enum import PlanId
+from app.constant.enum import PlanId
 from app.models.company import Company
 from app.schemas.company import CompanyCreate, CompanyUpdate
 

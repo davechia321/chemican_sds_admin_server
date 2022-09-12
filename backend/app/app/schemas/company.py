@@ -3,7 +3,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from app.enum.enum import PlanId
+from app.constant.enum import PlanId
 
 
 # Shared properties

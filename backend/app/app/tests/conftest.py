@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.core.config import settings
 from app.db.session import SessionLocal
-from app.enum.enum import PlanId
+from app.constant.enum import PlanId
 from app.main import app
 from app.models.company import Company
 from app.models.user import User

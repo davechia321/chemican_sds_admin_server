@@ -8,7 +8,7 @@ Create Date: 2022-09-02 16:45:05.261146
 from alembic import op
 import sqlalchemy as sa
 
-from app.enum.enum import PlanId
+from app.constant.enum import PlanId
 
 # revision identifiers, used by Alembic.
 revision = 'd1e5391baa24'

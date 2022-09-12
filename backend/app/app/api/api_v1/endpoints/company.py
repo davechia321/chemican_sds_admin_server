@@ -21,7 +21,7 @@ from app.core.stripe import (
     stripe_subscription_show,
     stripe_webhook_show,
 )
-from app.enum.enum import PlanId
+from app.constant.enum import PlanId
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
 

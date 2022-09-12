@@ -5,7 +5,7 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
-from app.enum.enum import PlanId
+from app.constant.enum import PlanId
 from app.models.m_plan import MPlan  # noqa
 
 if TYPE_CHECKING:
