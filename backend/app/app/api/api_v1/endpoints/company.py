@@ -11,17 +11,20 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
+from app.constant.enum import PlanId
 from app.core.config import settings
 from app.core.stripe import (
     stripe_customer_create,
+    stripe_payment_method_delete,
+    stripe_payment_method_index,
     stripe_promotion_index,
+    stripe_subscription_delete,
     stripe_subscription_schedule_create,
     stripe_subscription_schedule_show,
     stripe_subscription_schedule_update,
     stripe_subscription_show,
     stripe_webhook_show,
 )
-from app.constant.enum import PlanId
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
 
@@ -406,4 +409,73 @@ async def check_trigger(
         print(e)
         raise HTTPException(
             status_code=500, detail="Server error",
+        )
+
+
+@router.delete(
+    "/{company_id}", response_model=schemas.Stripe,
+)
+def delete_company(
+    *, db: Session = Depends(deps.get_db), company_id: str = Path(...),
+) -> Any:
+    """
+    Args: company_id(str): companyテーブルのuuid。
+
+    Returns: None
+
+    Note:
+        無料プランのみ削除を受け付ける
+        stripe上の顧客データ(cus_xxxxxxx)は残しておくが、クレジットカード情報は削除する
+    """
+    try:
+        # DB上の企業データと照合する
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+        # DBに存在しなければエラー
+        if prev_company is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+        # 有料アカウントならエラー
+        if prev_company.plan_id >= PlanId.STANDARD:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        if prev_company.subscription_id != "":
+            stripe_subscription_delete(subscription_id=prev_company.subscription_id,)
+
+        payments = stripe_payment_method_index(customer_id=prev_company.customer_id)
+
+        for payment in payments["data"]:
+            payment_id = payment["id"]
+
+            stripe_payment_method_delete(payment_method_id=payment_id)
+
+        # companyテーブルのplan_idをNOT_SUBSCRIBEDにして、deleted_atにフラグを立てる
+        obj_in_company = CompanyUpdate(
+            uuid=prev_company.uuid,
+            name=prev_company.name,
+            customer_id=prev_company.customer_id,
+            plan_id=PlanId.NOT_SUBSCRIBED,
+            next_paid_at=None,
+            renewed_at=None,
+            subscription_id="",
+            deleted_at=datetime.datetime.now(),
+        )
+
+        # DBのアップデート: 企業に属するuserにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
+        crud.user.delete_company_users(
+            db, company_id=prev_company.uuid,
+        )
+        next_company = crud.company.update(
+            db, db_obj=prev_company, obj_in=obj_in_company,
+        )
+
+        res = jsonable_encoder(next_company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
         )

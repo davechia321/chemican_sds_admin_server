@@ -22,6 +22,7 @@ import {
     commitSetUserProfile,
 } from './mutations';
 import { AppNotification, MainState } from './state';
+import { PlanId } from '@/lib/enum';
 
 type MainContext = ActionContext<MainState, State>;
 
@@ -82,6 +83,22 @@ export const actions = {
             const response = await api.getCompany(context.state.token, payload.companyId);
             if (response.data) {
                 commitSetCompany(context, response.data);
+            }
+        } catch (error) {
+            await dispatchCheckApiError(context, error);
+        }
+    },
+    async actionDeleteCompany(context: MainContext, payload: { companyId: string }) {
+        try {
+            const response = await api.deleteCompany(context.state.token, payload.companyId);
+            if (response.data) {
+                commitSetCompany(context, {
+                    uuid: '',
+                    name: '',
+                    customer_id: '',
+                    subscription_id: '',
+                    plan_id: PlanId.NOT_SUBSCRIBED,
+                });
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
@@ -275,6 +292,7 @@ const { dispatch } = getStoreAccessors<MainState | any, State>('');
 export const dispatchCheckApiError = dispatch(actions.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actions.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actions.actionGetCompany);
+export const dispatchDeleteCompany = dispatch(actions.actionDeleteCompany);
 export const dispatchGetPaymentMethods = dispatch(actions.actionGetPaymentMethods);
 export const dispatchGetUserProfile = dispatch(actions.actionGetUserProfile);
 export const dispatchSignUp = dispatch(actions.actionSignUp);

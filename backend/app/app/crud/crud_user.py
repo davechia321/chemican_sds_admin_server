@@ -1,3 +1,4 @@
+import datetime
 from typing import Any, Dict, Optional, Union
 
 from fastapi.encoders import jsonable_encoder
@@ -54,6 +55,17 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             del update_data["password"]
             update_data["hashed_password"] = hashed_password
         return super().update(db, db_obj=db_obj, obj_in=update_data)
+
+    def delete_company_users(self, db: Session, *, company_id: str) -> User:
+        users = db.query(User).filter(User.company_id == company_id).all()
+        for user in users:
+            user.deleted_at = datetime.datetime.now()
+
+        db.commit()
+        for user in users:
+            db.flush(user)
+
+        return users
 
     def authenticate(self, db: Session, *, email: str, password: str) -> Optional[User]:
         user = self.get_by_email(db, email=email)

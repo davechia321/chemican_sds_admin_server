@@ -33,6 +33,9 @@ export const api = {
   async getCompany(token: string, companyId: string) {
     return axios.get<ICompany>(`${apiUrl}/api/v1/companies/${companyId}`, authHeaders(token));
   },
+  async deleteCompany(token: string, companyId: string) {
+    return axios.delete(`${apiUrl}/api/v1/companies/${companyId}`, authHeaders(token));
+  },
   async getMe(token: string) {
     return axios.get<IUserProfile>(`${apiUrl}/api/v1/users/me`, authHeaders(token));
   },

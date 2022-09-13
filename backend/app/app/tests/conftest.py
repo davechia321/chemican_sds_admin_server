@@ -6,14 +6,15 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
+from app.constant.enum import PlanId
 from app.core.config import settings
 from app.db.session import SessionLocal
-from app.constant.enum import PlanId
 from app.main import app
 from app.models.company import Company
 from app.models.user import User
 from app.tests.constant.seed import (
     customer_company_customer_id,
+    customer_company_payment_method_id,
     customer_company_renewed_at,
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
@@ -92,13 +93,47 @@ def create_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_company():
+def create_subscribed_free_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
         uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
         plan_id=PlanId.FREE,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+
+    return company
+
+
+@pytest.fixture(scope="function")
+def create_subscribed_standard_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        customer_id=customer_company_customer_id,
+        uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        plan_id=PlanId.STANDARD,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+
+    return company
+
+
+@pytest.fixture(scope="function")
+def create_subscribed_special_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        customer_id=customer_company_customer_id,
+        uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        plan_id=PlanId.SPECIAL,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
@@ -347,8 +382,79 @@ def mock_stripe_payment_methods_index_success(mocker):
 
 
 @pytest.fixture(scope="function")
+def mock_stripe_payment_methods_index_success_empty(mocker):
+    mocker.patch(
+        "stripe.Customer.list_payment_methods",
+        return_value={
+            "object": "list",
+            "data": [],
+            "has_more": False,
+            "url": f"""
+                /v1/customers/{customer_company_customer_id}/payment_methods
+            """,
+        },
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
 def mock_stripe_payment_methods_index_fail(mocker):
     mocker.patch("stripe.Customer.list_payment_methods", side_effect=Exception)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_stripe_payment_methods_delete_success(mocker):
+    mocker.patch(
+        "stripe.PaymentMethod.detach",
+        return_value={
+            "object": "list",
+            "url": f"/v1/customers/{customer_company_customer_id}/payment_methods",
+            "has_more": False,
+            "data": [
+                {
+                    "id": customer_company_payment_method_id,
+                    "object": "payment_method",
+                    "billing_details": {
+                        "address": {
+                            "city": None,
+                            "country": None,
+                            "line1": None,
+                            "line2": None,
+                            "postal_code": None,
+                            "state": None,
+                        },
+                        "email": None,
+                        "name": None,
+                        "phone": None,
+                    },
+                    "card": {
+                        "brand": "visa",
+                        "checks": {
+                            "address_line1_check": None,
+                            "address_postal_code_check": None,
+                            "cvc_check": None,
+                        },
+                        "country": "US",
+                        "exp_month": 8,
+                        "exp_year": 2020,
+                        "fingerprint": "ToHYmf7a2XsdFcWd",
+                        "funding": "credit",
+                        "generated_from": None,
+                        "last4": "4242",
+                        "networks": {"available": ["visa"], "preferred": None},
+                        "three_d_secure_usage": {"supported": True},
+                        "wallet": None,
+                    },
+                    "created": 1556596978,
+                    "customer": None,
+                    "livemode": False,
+                    "metadata": {},
+                    "type": "card",
+                },
+            ],
+        },
+    )
     yield
 
 
@@ -634,7 +740,7 @@ def mock_stripe_subscription_show_success(mocker):
             "current_period_start": 1661327447,
             "customer": customer_company_customer_id,
             "days_until_due": None,
-            "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
+            "default_payment_method": customer_company_payment_method_id,
             "default_source": None,
             "default_tax_rates": [],
             "description": None,
@@ -738,7 +844,7 @@ def mock_stripe_subscription_create_success(mocker):
             "current_period_start": 1661327447,
             "customer": customer_company_customer_id,
             "days_until_due": None,
-            "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
+            "default_payment_method": customer_company_payment_method_id,
             "default_source": None,
             "default_tax_rates": [],
             "description": None,
@@ -842,7 +948,7 @@ def mock_stripe_subscription_update_success(mocker):
             "current_period_start": 1661327447,
             "customer": customer_company_customer_id,
             "days_until_due": None,
-            "default_payment_method": "pm_1LaEMMFfyrzQ8SuGzLTdHp4w",
+            "default_payment_method": customer_company_payment_method_id,
             "default_source": None,
             "default_tax_rates": [],
             "description": None,
@@ -921,6 +1027,110 @@ def mock_stripe_subscription_update_success(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_update_fail(mocker):
     mocker.patch("stripe.Subscription.modify", side_effect=Exception)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_stripe_subscription_delete_success(mocker):
+    mocker.patch(
+        "stripe.Subscription.delete",
+        return_value={
+            "id": customer_company_subscription_id,
+            "object": "subscription",
+            "application": None,
+            "application_fee_percent": None,
+            "automatic_tax": {"enabled": True},
+            "billing_cycle_anchor": 1662442520,
+            "billing_thresholds": None,
+            "cancel_at": None,
+            "cancel_at_period_end": False,
+            "canceled_at": 1663028320,
+            "collection_method": "charge_automatically",
+            "created": 1662442520,
+            "currency": "jpy",
+            "current_period_end": 1665034520,
+            "current_period_start": 1662442520,
+            "customer": "cus_MJ6hEExPZcvXnV",
+            "days_until_due": None,
+            "default_payment_method": customer_company_payment_method_id,
+            "default_source": None,
+            "default_tax_rates": [],
+            "description": None,
+            "discount": None,
+            "ended_at": None,
+            "items": {
+                "object": "list",
+                "data": [
+                    {
+                        "id": "si_MNfnRT3T9DRdKI",
+                        "object": "subscription_item",
+                        "billing_thresholds": None,
+                        "created": 1662442521,
+                        "metadata": {},
+                        "price": {
+                            "id": "price_1Ld5nNFfyrzQ8SuG7ySEWUCW",
+                            "object": "price",
+                            "active": True,
+                            "billing_scheme": "per_unit",
+                            "created": 1662009509,
+                            "currency": "jpy",
+                            "custom_unit_amount": None,
+                            "livemode": False,
+                            "lookup_key": None,
+                            "metadata": {},
+                            "nickname": None,
+                            "product": "prod_MLnOoN0d1NZFjC",
+                            "recurring": {
+                                "aggregate_usage": None,
+                                "interval": "month",
+                                "interval_count": 1,
+                                "usage_type": "licensed",
+                            },
+                            "tax_behavior": "exclusive",
+                            "tiers_mode": None,
+                            "transform_quantity": None,
+                            "type": "recurring",
+                            "unit_amount": 12000,
+                            "unit_amount_decimal": "12000",
+                        },
+                        "quantity": 1,
+                        "subscription": customer_company_subscription_id,
+                        "tax_rates": [],
+                    }
+                ],
+                "has_more": False,
+                "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",
+            },
+            "latest_invoice": "in_1LeuRQFfyrzQ8SuGO5FpfHw5",
+            "livemode": False,
+            "metadata": {},
+            "next_pending_invoice_item_invoice": None,
+            "pause_collection": None,
+            "payment_settings": {
+                "payment_method_options": None,
+                "payment_method_types": None,
+                "save_default_payment_method": "off",
+            },
+            "pending_invoice_item_interval": None,
+            "pending_setup_intent": None,
+            "pending_update": None,
+            "schedule": None,
+            "start_date": 1662442520,
+            "status": "canceled",
+            "test_clock": None,
+            "transfer_data": None,
+            "trial_end": None,
+            "trial_start": None,
+        },
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_stripe_subscription_delete_fail(mocker):
+    mocker.patch(
+        "stripe.Subscription.delete", side_effect=Exception,
+    )
     yield
 
 
