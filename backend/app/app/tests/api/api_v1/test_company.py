@@ -12,6 +12,7 @@ from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
     customer_company_renewed_at,
     customer_company_subscription_id,
+    customer_company_uuid,
 )
 from app.tests.utils.utils import random_email, random_lower_string
 
@@ -78,6 +79,8 @@ def test_create_company_with_user_fail_create_stripe_account(
 def test_create_company_subscription_schedule_success_without_coupon(
     client: TestClient,
     create_company,
+    create_user,
+    normal_user_token_headers,
     mock_stripe_promotion_index_empty,
     mock_stripe_subscription_schedule_create_success_without_coupon,
     mock_stripe_subscription_show_success,
@@ -93,6 +96,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
 
     r = client.post(
         f"{settings.API_V1_STR}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        headers=normal_user_token_headers,
         json=data,
     )
     updated_company = r.json()
@@ -116,6 +120,8 @@ def test_create_company_subscription_schedule_success_without_coupon(
 def test_create_company_subscription_schedule_success_with_coupon(
     client: TestClient,
     create_company,
+    create_user,
+    normal_user_token_headers,
     mock_stripe_promotion_index_success,
     mock_stripe_subscription_schedule_create_success_with_coupon,
     mock_stripe_subscription_show_success,
@@ -131,6 +137,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
 
     r = client.post(
         f"{settings.API_V1_STR}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        headers=normal_user_token_headers,
         json=data,
     )
     updated_company = r.json()
@@ -154,7 +161,12 @@ def test_create_company_subscription_schedule_success_with_coupon(
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_free(
-    client: TestClient, create_company, db: Session, teardown,
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
 ) -> None:
     # 初期データを修正(plan_idをFREEに変更)
     obj_in_company = CompanyUpdate(
@@ -178,6 +190,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_free(
 
     r = client.post(
         f"{settings.API_V1_STR}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        headers=normal_user_token_headers,
         json=data,
     )
     r.json()
@@ -186,7 +199,12 @@ def test_create_company_subscription_schedule_fail_with_current_plan_free(
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_standard(
-    client: TestClient, create_company, db: Session, teardown,
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
 ) -> None:
     # 初期データを修正(plan_idをSTANDARDに変更)
     obj_in_company = CompanyUpdate(
@@ -210,6 +228,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
 
     r = client.post(
         f"{settings.API_V1_STR}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        headers=normal_user_token_headers,
         json=data,
     )
     r.json()
@@ -218,7 +237,12 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_special(
-    client: TestClient, create_company, db: Session, teardown,
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
 ) -> None:
     # 初期データを修正(plan_idをSPECIALに変更)
     obj_in_company = CompanyUpdate(
@@ -242,6 +266,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
 
     r = client.post(
         f"{settings.API_V1_STR}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        headers=normal_user_token_headers,
         json=data,
     )
     r.json()
@@ -252,6 +277,8 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
 def test_create_company_subscription_schedule_fail_while_create_schedule(
     client: TestClient,
     create_company,
+    create_user,
+    normal_user_token_headers,
     mock_stripe_promotion_index_success,
     mock_stripe_subscription_schedule_create_fail,
     db: Session,
@@ -266,6 +293,7 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
 
     r = client.post(
         f"{settings.API_V1_STR}/companies/{create_company.uuid}/subscription/schedule",
+        headers=normal_user_token_headers,
         json=data,
     )
     r.json()
@@ -276,6 +304,8 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
 def test_update_company_next_paid_at_success(
     client: TestClient,
     create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
     mock_webhook_payment_intent_succeed,
     mock_stripe_customer_show_success,
     mock_stripe_subscription_show_success,
@@ -284,7 +314,9 @@ def test_update_company_next_paid_at_success(
     teardown,
 ) -> None:
     r = client.post(
-        f"{settings.API_V1_STR}/companies/subscription/schedule/next_paid_at", json={},
+        f"{settings.API_V1_STR}/companies/{customer_company_uuid}/subscription/schedule/next_paid_at",
+        headers=normal_user_token_headers,
+        json={},
     )
     updated_company = r.json()
 
@@ -307,6 +339,8 @@ def test_update_company_next_paid_at_success(
 def test_update_company_subscription_schedule_success_with_upgrade(
     client: TestClient,
     create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
@@ -317,6 +351,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
     r = client.put(
         f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        headers=normal_user_token_headers,
         json=data,
     )
     res_company = r.json()
@@ -342,6 +377,8 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 def test_update_company_subscription_schedule_success_with_downgrade(
     client: TestClient,
     create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
@@ -366,6 +403,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 
     r = client.put(
         f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        headers=normal_user_token_headers,
         json=data,
     )
     res_company = r.json()
@@ -393,6 +431,8 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_subscribed(  # noqa
     client: TestClient,
     create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
@@ -417,6 +457,7 @@ def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_su
 
     r = client.put(
         f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        headers=normal_user_token_headers,
         json=data,
     )
     r.json()
@@ -428,6 +469,7 @@ def test_delete_company_success(
     client: TestClient,
     create_subscribed_free_company,
     create_user,
+    normal_user_token_headers,
     mock_stripe_payment_methods_delete_success,
     mock_stripe_payment_methods_index_success,
     mock_stripe_subscription_delete_success,
@@ -436,6 +478,7 @@ def test_delete_company_success(
 ) -> None:
     r = client.delete(
         f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}",
+        headers=normal_user_token_headers,
         json={},
     )
     updated_company = r.json()
@@ -458,6 +501,7 @@ def test_delete_company_success_with_payment_is_already_empty(
     client: TestClient,
     create_subscribed_free_company,
     create_user,
+    normal_user_token_headers,
     mock_stripe_payment_methods_delete_success,
     mock_stripe_payment_methods_index_success_empty,
     mock_stripe_subscription_delete_success,
@@ -466,6 +510,7 @@ def test_delete_company_success_with_payment_is_already_empty(
 ) -> None:
     r = client.delete(
         f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}",
+        headers=normal_user_token_headers,
         json={},
     )
     updated_company = r.json()
@@ -488,6 +533,7 @@ def test_delete_company_fail_with_subscribed_special_company(
     client: TestClient,
     create_subscribed_special_company,
     create_user,
+    normal_user_token_headers,
     mock_stripe_payment_methods_delete_success,
     mock_stripe_payment_methods_index_success,
     mock_stripe_subscription_delete_success,
@@ -496,6 +542,7 @@ def test_delete_company_fail_with_subscribed_special_company(
 ) -> None:
     r = client.delete(
         f"{settings.API_V1_STR}/companies/{create_subscribed_special_company.uuid}",
+        headers=normal_user_token_headers,
         json={},
     )
     r.json()
@@ -507,6 +554,7 @@ def test_delete_company_fail_when_subscription_delete_fail(
     client: TestClient,
     create_subscribed_free_company,
     create_user,
+    normal_user_token_headers,
     mock_stripe_payment_methods_delete_success,
     mock_stripe_payment_methods_index_success,
     mock_stripe_subscription_delete_fail,
@@ -515,6 +563,7 @@ def test_delete_company_fail_when_subscription_delete_fail(
 ) -> None:
     r = client.delete(
         f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}",
+        headers=normal_user_token_headers,
         json={},
     )
     r.json()
