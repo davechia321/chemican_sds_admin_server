@@ -5,8 +5,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.core.config import settings
 from app.constant.enum import PlanId
+from app.core.config import settings
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
@@ -275,7 +275,7 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
 
 def test_update_company_next_paid_at_success(
     client: TestClient,
-    create_subscribed_company,
+    create_subscribed_free_company,
     mock_webhook_payment_intent_succeed,
     mock_stripe_customer_show_success,
     mock_stripe_subscription_show_success,
@@ -292,7 +292,7 @@ def test_update_company_next_paid_at_success(
 
     assert re.search(pattern_uuid, updated_company["uuid"],) is not None
     assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
-    assert updated_company["name"] == create_subscribed_company.name
+    assert updated_company["name"] == create_subscribed_free_company.name
     assert datetime.datetime.strptime(
         updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
     ) == datetime.datetime.fromtimestamp(1664005847)
@@ -306,7 +306,7 @@ def test_update_company_next_paid_at_success(
 
 def test_update_company_subscription_schedule_success_with_upgrade(
     client: TestClient,
-    create_subscribed_company,
+    create_subscribed_free_company,
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
@@ -316,19 +316,19 @@ def test_update_company_subscription_schedule_success_with_upgrade(
     data = {"plan_id": PlanId.STANDARD}
 
     r = client.put(
-        f"{settings.API_V1_STR}/companies/{create_subscribed_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
         json=data,
     )
     res_company = r.json()
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_company.uuid,)
+    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
     assert company is not None
 
     assert re.search(pattern_uuid, res_company["uuid"],) is not None
     assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
-    assert res_company["name"] == create_subscribed_company.name
+    assert res_company["name"] == create_subscribed_free_company.name
     assert (
         datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S",)
         == company.next_paid_at
@@ -341,7 +341,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
 def test_update_company_subscription_schedule_success_with_downgrade(
     client: TestClient,
-    create_subscribed_company,
+    create_subscribed_free_company,
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
@@ -350,34 +350,34 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 ) -> None:
     # 初期データを修正(plan_idをFREEに変更)
     obj_in_company = CompanyUpdate(
-        uuid=create_subscribed_company.uuid,
-        name=create_subscribed_company.name,
-        customer_id=create_subscribed_company.customer_id,
+        uuid=create_subscribed_free_company.uuid,
+        name=create_subscribed_free_company.name,
+        customer_id=create_subscribed_free_company.customer_id,
         plan_id=PlanId.STANDARD,
-        next_paid_at=create_subscribed_company.next_paid_at,
-        subscription_id=create_subscribed_company.subscription_id,
-        renewed_at=create_subscribed_company.renewed_at,
+        next_paid_at=create_subscribed_free_company.next_paid_at,
+        subscription_id=create_subscribed_free_company.subscription_id,
+        renewed_at=create_subscribed_free_company.renewed_at,
     )
     crud.company.update(
-        db, db_obj=create_subscribed_company, obj_in=obj_in_company,
+        db, db_obj=create_subscribed_free_company, obj_in=obj_in_company,
     )
 
     data = {"plan_id": PlanId.FREE}
 
     r = client.put(
-        f"{settings.API_V1_STR}/companies/{create_subscribed_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
         json=data,
     )
     res_company = r.json()
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_company.uuid,)
+    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
     assert company is not None
 
     assert re.search(pattern_uuid, res_company["uuid"]) is not None
     assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
-    assert res_company["name"] == create_subscribed_company.name
+    assert res_company["name"] == create_subscribed_free_company.name
     assert (
         datetime.datetime.strptime(
             res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
@@ -392,7 +392,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 
 def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_subscribed(  # noqa
     client: TestClient,
-    create_subscribed_company,
+    create_subscribed_free_company,
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
@@ -401,24 +401,122 @@ def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_su
 ) -> None:
     # 初期データを修正(plan_idをSTANDARDに変更)
     obj_in_company = CompanyUpdate(
-        uuid=create_subscribed_company.uuid,
-        name=create_subscribed_company.name,
-        customer_id=create_subscribed_company.customer_id,
+        uuid=create_subscribed_free_company.uuid,
+        name=create_subscribed_free_company.name,
+        customer_id=create_subscribed_free_company.customer_id,
         plan_id=PlanId.STANDARD,
-        next_paid_at=create_subscribed_company.next_paid_at,
-        subscription_id=create_subscribed_company.subscription_id,
-        renewed_at=create_subscribed_company.renewed_at,
+        next_paid_at=create_subscribed_free_company.next_paid_at,
+        subscription_id=create_subscribed_free_company.subscription_id,
+        renewed_at=create_subscribed_free_company.renewed_at,
     )
     crud.company.update(
-        db, db_obj=create_subscribed_company, obj_in=obj_in_company,
+        db, db_obj=create_subscribed_free_company, obj_in=obj_in_company,
     )
 
     data = {"plan_id": PlanId.NOT_SUBSCRIBED}
 
     r = client.put(
-        f"{settings.API_V1_STR}/companies/{create_subscribed_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
         json=data,
     )
     r.json()
 
     assert r.status_code == 422
+
+
+def test_delete_company_success(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    mock_stripe_payment_methods_delete_success,
+    mock_stripe_payment_methods_index_success,
+    mock_stripe_subscription_delete_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}",
+        json={},
+    )
+    updated_company = r.json()
+
+    assert 200 == r.status_code
+
+    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
+    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
+    assert updated_company["name"] == create_subscribed_free_company.name
+    assert updated_company["uuid"] == create_subscribed_free_company.uuid
+    assert updated_company["customer_id"] == create_subscribed_free_company.customer_id
+    assert updated_company["plan_id"] == PlanId.NOT_SUBSCRIBED
+    assert updated_company["subscription_id"] == ""
+    assert updated_company["next_paid_at"] is None
+    assert updated_company["renewed_at"] is None
+    assert updated_company["deleted_at"] is not None
+
+
+def test_delete_company_success_with_payment_is_already_empty(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    mock_stripe_payment_methods_delete_success,
+    mock_stripe_payment_methods_index_success_empty,
+    mock_stripe_subscription_delete_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}",
+        json={},
+    )
+    updated_company = r.json()
+
+    assert 200 == r.status_code
+
+    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
+    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
+    assert updated_company["name"] == create_subscribed_free_company.name
+    assert updated_company["uuid"] == create_subscribed_free_company.uuid
+    assert updated_company["customer_id"] == create_subscribed_free_company.customer_id
+    assert updated_company["plan_id"] == PlanId.NOT_SUBSCRIBED
+    assert updated_company["subscription_id"] == ""
+    assert updated_company["next_paid_at"] is None
+    assert updated_company["renewed_at"] is None
+    assert updated_company["deleted_at"] is not None
+
+
+def test_delete_company_fail_with_subscribed_special_company(
+    client: TestClient,
+    create_subscribed_special_company,
+    create_user,
+    mock_stripe_payment_methods_delete_success,
+    mock_stripe_payment_methods_index_success,
+    mock_stripe_subscription_delete_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_special_company.uuid}",
+        json={},
+    )
+    r.json()
+
+    assert 400 == r.status_code
+
+
+def test_delete_company_fail_when_subscription_delete_fail(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    mock_stripe_payment_methods_delete_success,
+    mock_stripe_payment_methods_index_success,
+    mock_stripe_subscription_delete_fail,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}",
+        json={},
+    )
+    r.json()
+
+    assert 400 == r.status_code
