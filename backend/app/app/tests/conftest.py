@@ -14,6 +14,7 @@ from app.models.company import Company
 from app.models.user import User
 from app.tests.constant.seed import (
     customer_company_customer_id,
+    customer_company_user_email,
     customer_company_payment_method_id,
     customer_company_renewed_at,
     customer_company_subscription_id,
@@ -167,7 +168,7 @@ def create_user():
     user_in = schemas.UserCreate(
         name="緑谷出久",
         password="password",
-        email="f-oda+beforecompany@good-mgr.com",
+        email=customer_company_user_email,
         company_id=customer_company_uuid,
         is_active=True,
     )
@@ -182,7 +183,7 @@ def create_deleted_user():
     user_in = schemas.UserCreate(
         name="緑谷出久",
         password="password",
-        email="f-oda+beforecompany@good-mgr.com",
+        email=customer_company_user_email,
         company_id=customer_company_uuid,
         is_active=True,
         deleted_at=datetime.datetime.fromtimestamp(0),
