@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app import schemas
 from app.core.config import settings
-from app.core.stripe import (
+from app.crud.crud_stripe import (
     stripe_checkout_session_create,
     stripe_customer_create,
     stripe_customer_show,

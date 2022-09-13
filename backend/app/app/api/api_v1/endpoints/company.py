@@ -13,7 +13,7 @@ from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId
 from app.core.config import settings
-from app.core.stripe import (
+from app.crud.crud_stripe import (
     stripe_customer_create,
     stripe_payment_method_delete,
     stripe_payment_method_index,
