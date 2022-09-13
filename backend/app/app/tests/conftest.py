@@ -168,7 +168,7 @@ def create_user():
         name="緑谷出久",
         password="password",
         email="f-oda+beforecompany@good-mgr.com",
-        company_id="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        company_id=customer_company_uuid,
         is_active=True,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
@@ -183,7 +183,7 @@ def create_deleted_user():
         name="緑谷出久",
         password="password",
         email="f-oda+beforecompany@good-mgr.com",
-        company_id="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        company_id=customer_company_uuid,
         is_active=True,
         deleted_at=datetime.datetime.fromtimestamp(0),
     )
