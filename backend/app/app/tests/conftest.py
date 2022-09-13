@@ -20,6 +20,11 @@ from app.tests.constant.seed import (
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
     customer_company_uuid,
+    other_customer_company_uuid,
+    other_customer_company_customer_id,
+    other_customer_company_subscription_id,
+    other_customer_company_user_email,
+    other_customer_company_renewed_at,
 )
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
@@ -45,6 +50,16 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=customer_company_user_email, db=db
+    )
+
+
+@pytest.fixture(scope="function")
+def other_company_user_token_headers(
+    client: TestClient,
+    db: Session,
+) -> Dict[str, str]:
+    return authentication_token_from_email(
+        client=client, email=other_customer_company_user_email, db=db
     )
 
 
@@ -163,6 +178,23 @@ def create_deleted_company():
 
 
 @pytest.fixture(scope="function")
+def create_subscribed_free_other_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社別の企業です",
+        customer_id=other_customer_company_customer_id,
+        uuid=other_customer_company_uuid,
+        plan_id=PlanId.FREE,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=other_customer_company_subscription_id,
+        renewed_at=datetime.datetime.fromtimestamp(other_customer_company_renewed_at),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+
+    return company
+
+
+@pytest.fixture(scope="function")
 def create_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
@@ -170,6 +202,21 @@ def create_user():
         password="password",
         email=customer_company_user_email,
         company_id=customer_company_uuid,
+        is_active=True,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+
+    return user
+
+
+@pytest.fixture(scope="function")
+def create_other_company_user():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        name="緑谷出久",
+        password="password",
+        email=other_customer_company_user_email,
+        company_id=other_customer_company_uuid,
         is_active=True,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841

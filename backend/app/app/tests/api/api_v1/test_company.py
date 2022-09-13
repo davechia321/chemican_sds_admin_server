@@ -301,6 +301,35 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
     assert r.status_code == 400
 
 
+def test_create_company_subscription_schedule_fail_request_from_other_company(
+    client: TestClient,
+    create_subscribed_free_other_company,
+    create_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    mock_stripe_promotion_index_empty,
+    mock_stripe_subscription_schedule_create_success_without_coupon,
+    mock_stripe_subscription_show_success,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "plan_id": PlanId.FREE,
+        "customer_id": create_company.uuid,
+        "description": create_company.name,
+        "coupon_code": "",
+    }
+
+    r = client.post(
+        f"{settings.API_V1_STR}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        headers=other_company_user_token_headers,
+        json=data,
+    )
+    r.json()
+
+    assert 403 == r.status_code
+
+
 def test_update_company_next_paid_at_success(
     client: TestClient,
     create_subscribed_free_company,
@@ -334,6 +363,31 @@ def test_update_company_next_paid_at_success(
     assert datetime.datetime.strptime(
         updated_company["renewed_at"], "%Y-%m-%dT%H:%M:%S"
     ) == datetime.datetime.fromtimestamp(customer_company_renewed_at)
+
+
+def test_update_company_next_paid_at_fail_from_other_company(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    normal_user_token_headers,
+    mock_webhook_payment_intent_succeed,
+    mock_stripe_customer_show_success,
+    mock_stripe_subscription_show_success,
+    mock_stripe_subscription_schedule_show_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_V1_STR}/companies/{customer_company_uuid}/subscription/schedule/next_paid_at",
+        headers=other_company_user_token_headers,
+        json={},
+    )
+    r.json()
+
+    assert 403 == r.status_code
 
 
 def test_update_company_subscription_schedule_success_with_upgrade(
@@ -465,6 +519,32 @@ def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_su
     assert r.status_code == 422
 
 
+def test_update_company_subscription_schedule_fail_from_other_company(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    mock_stripe_subscription_show_success,
+    mock_stripe_subscription_schedule_show_success,
+    mock_stripe_subscription_schedule_update_success,
+    db: Session,
+    teardown,
+) -> None:
+    data = {"plan_id": PlanId.STANDARD}
+
+    r = client.put(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        headers=other_company_user_token_headers,
+        json=data,
+    )
+    r.json()
+
+    assert r.status_code == 403
+
+
 def test_delete_company_success(
     client: TestClient,
     create_subscribed_free_company,
@@ -569,3 +649,26 @@ def test_delete_company_fail_when_subscription_delete_fail(
     r.json()
 
     assert 400 == r.status_code
+
+
+def test_delete_company_fail_from_other_company(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    mock_stripe_payment_methods_delete_success,
+    mock_stripe_payment_methods_index_success,
+    mock_stripe_subscription_delete_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_V1_STR}/companies/{create_subscribed_free_company.uuid}",
+        headers=other_company_user_token_headers,
+        json={},
+    )
+
+    assert 403 == r.status_code
