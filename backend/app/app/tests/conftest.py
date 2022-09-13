@@ -44,7 +44,7 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 @pytest.fixture(scope="function")
 def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
-        client=client, email=settings.EMAIL_TEST_USER, db=db
+        client=client, email=customer_company_user_email, db=db
     )
 
 
@@ -82,7 +82,7 @@ def create_company():
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
-        uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        uuid=customer_company_uuid,
         plan_id=PlanId.NOT_SUBSCRIBED,
         next_paid_at=None,
         subscription_id="",
@@ -99,7 +99,7 @@ def create_subscribed_free_company():
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
-        uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        uuid=customer_company_uuid,
         plan_id=PlanId.FREE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
@@ -116,7 +116,7 @@ def create_subscribed_standard_company():
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
-        uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        uuid=customer_company_uuid,
         plan_id=PlanId.STANDARD,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
@@ -133,7 +133,7 @@ def create_subscribed_special_company():
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
-        uuid="0226ac9f-f2e7-791c-24ec-879737f336cf",
+        uuid=customer_company_uuid,
         plan_id=PlanId.SPECIAL,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
