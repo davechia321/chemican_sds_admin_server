@@ -39,6 +39,14 @@ def stripe_payment_method_index(customer_id: str = "",) -> stripe.PaymentMethod:
     return methods
 
 
+def stripe_payment_method_delete(payment_method_id: str = "",) -> stripe.PaymentMethod:
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+
+    method = stripe.PaymentMethod.detach(payment_method_id)
+
+    return method
+
+
 def stripe_price_show(price_id: str = "",) -> stripe.Price:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -165,6 +173,22 @@ def stripe_subscription_update(
         proration_date=proration_date,
         proration_behavior=proration_behavior,
     )
+
+    return subscription
+
+
+def stripe_subscription_delete(subscription_id: str = "",) -> stripe.Subscription:
+    """
+    Args:
+        subscriptoin_id(str):
+            stripeのサブスクリプションデータに割り振られているsub_xxxxxという表記のid。デフォルトは空文字。
+
+    Returns:
+        stripe.Subscription : subscription Object
+    """
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+
+    subscription = stripe.Subscription.delete(subscription_id)
 
     return subscription
 
