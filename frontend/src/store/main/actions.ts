@@ -251,7 +251,11 @@ export const actions = {
             const loadingNotification = { content: 'サブスクリプション作成中', showProgress: true };
             commitAddNotification(context, loadingNotification);
             const response = (await Promise.all([
-                api.createSubscriptionSchedule(payload.payload, payload.companyId),
+                api.createSubscriptionSchedule(
+                    context.state.token,
+                    payload.payload,
+                    payload.companyId
+                ),
                 await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
 
             ]))[0];
@@ -273,8 +277,9 @@ export const actions = {
             commitAddNotification(context, loadingNotification);
             const response = (await Promise.all([
                 api.updateSubscriptionSchedule(
-                  payload.payload,
-                  payload.companyId,
+                    context.state.token,
+                    payload.payload,
+                    payload.companyId,
                 ),
                 await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
 

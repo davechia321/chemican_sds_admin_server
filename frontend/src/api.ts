@@ -69,16 +69,22 @@ export const api = {
       authHeaders(token)
     );
   },
-  async createSubscriptionSchedule(data: ISubscriptionSchedule, companyId: string) {
-    return axios.post(`${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`, data);
+  async createSubscriptionSchedule(token: string, data: ISubscriptionSchedule, companyId: string) {
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`,
+      data,
+      authHeaders(token)
+    );
   },
   async updateSubscriptionSchedule(
+    token: string,
     data: ISubscriptionScheduleUpdateRequestBody,
     companyId: string,
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`,
-      data
+      data,
+      authHeaders(token)
     );
   },
 };

@@ -59,3 +59,18 @@ def get_current_active_superuser(
             status_code=400, detail="The user doesn't have enough privileges"
         )
     return current_user
+
+
+def is_company_user(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    company_id: str = '',
+) -> models.Company:
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=current_user.company_id,
+    )
+
+    if company.uuid != company_id:
+        raise HTTPException(status_code=403, detail="Not Company User")
+    return company
