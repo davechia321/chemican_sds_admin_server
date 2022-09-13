@@ -12,6 +12,7 @@
         <v-btn to="/main/profile/edit">Edit Profile</v-btn>
         <v-btn to="/main/profile/password">Change Password</v-btn>
         <v-btn :href="url">支払情報</v-btn>
+        <v-btn @click="updateCompanyCancel">退会する</v-btn>
       </v-card-actions>
     </v-card>
   </v-container>
@@ -19,7 +20,9 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { readUserProfile } from '@/store/main/getters';
+
+import { readUserProfile, readCompany } from '@/store/main/getters';
+import { dispatchDeleteCompany } from '@/store/main/actions';
 
 @Component
 export default class Dashboard extends Vue {
@@ -34,6 +37,13 @@ export default class Dashboard extends Vue {
         return userProfile.email;
       }
     }
+  }
+
+  public async updateCompanyCancel(): Promise<void> {
+    await dispatchDeleteCompany(
+      this.$store,
+      { companyId: readCompany(this.$store)['uuid']}
+    );
   }
 }
 </script>
