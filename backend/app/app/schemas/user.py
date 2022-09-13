@@ -29,6 +29,10 @@ class UserUpdate(UserBase):
     password: Optional[str] = None
 
 
+class UserDelete(UserBase):
+    password: Optional[str] = None
+
+
 class UserInDBBase(UserBase):
     id: Optional[int] = None
 
