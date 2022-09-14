@@ -1718,3 +1718,232 @@ def mock_webhook_payment_intent_succeed(mocker):
         },
     )
     yield
+
+
+@pytest.fixture(scope="function")
+def mock_webhook_customer_subscription_updated_special_plan(mocker):
+    mocker.patch(
+        "stripe.Webhook.construct_event",
+        return_value={
+            "id": "evt_1LhnllFfyrzQ8SuGnOl6MbIV",
+            "object": "event",
+            "api_version": "2020-08-27",
+            "created": 1663131857,
+            "data": {
+                "object": {
+                    "id": "sub_1LhnlCFfyrzQ8SuGd2Ifq9zB",
+                    "object": "subscription",
+                    "application": None,
+                    "application_fee_percent": None,
+                    "automatic_tax": {
+                        "enabled": False
+                    },
+                    "billing_cycle_anchor": 1663131822,
+                    "billing_thresholds": None,
+                    "cancel_at": None,
+                    "cancel_at_period_end": False,
+                    "canceled_at": None,
+                    "collection_method": "charge_automatically",
+                    "created": 1663131822,
+                    "currency": "jpy",
+                    "current_period_end": 1663218222,
+                    "current_period_start": 1663131822,
+                    "customer": customer_company_customer_id,
+                    "days_until_due": None,
+                    "default_payment_method": None,
+                    "default_source": None,
+                    "default_tax_rates": [],
+                    "description": "株式会社みずほ銀行",
+                    "discount": None,
+                    "ended_at": None,
+                    "items": {
+                        "object": "list",
+                        "data": [
+                            {
+                                "id": "si_MQf5aLR53a0qzZ",
+                                "object": "subscription_item",
+                                "billing_thresholds": None,
+                                "created": 1663131857,
+                                "metadata": {},
+                                "plan": {
+                                    "id": settings.STRIPE_PRICE_SPECIAL,
+                                    "object": "plan",
+                                    "active": True,
+                                    "aggregate_usage": None,
+                                    "amount": 100000,
+                                    "amount_decimal": "100000",
+                                    "billing_scheme": "per_unit",
+                                    "created": 1661735608,
+                                    "currency": "jpy",
+                                    "interval": "day",
+                                    "interval_count": 1,
+                                    "livemode": False,
+                                    "metadata": {},
+                                    "nickname": None,
+                                    "product": "prod_MKblHmJPXIj8xo",
+                                    "tiers_mode": None,
+                                    "transform_usage": None,
+                                    "trial_period_days": None,
+                                    "usage_type": "licensed"
+                                },
+                                "price": {
+                                    "id": settings.STRIPE_PRICE_SPECIAL,
+                                    "object": "price",
+                                    "active": True,
+                                    "billing_scheme": "per_unit",
+                                    "created": 1661735608,
+                                    "currency": "jpy",
+                                    "custom_unit_amount": None,
+                                    "livemode": False,
+                                    "lookup_key": None,
+                                    "metadata": {},
+                                    "nickname": None,
+                                    "product": "prod_MKblHmJPXIj8xo",
+                                    "recurring": {
+                                        "aggregate_usage": None,
+                                        "interval": "day",
+                                        "interval_count": 1,
+                                        "trial_period_days": None,
+                                        "usage_type": "licensed"
+                                    },
+                                    "tax_behavior": "inclusive",
+                                    "tiers_mode": None,
+                                    "transform_quantity": None,
+                                    "type": "recurring",
+                                    "unit_amount": 100000,
+                                    "unit_amount_decimal": "100000"
+                                },
+                                "quantity": 1,
+                                "subscription": customer_company_subscription_id,
+                                "tax_rates": []
+                            }
+                        ],
+                        "has_more": False,
+                        "total_count": 1,
+                        "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}"
+                    },
+                    "latest_invoice": "in_1LhnlCFfyrzQ8SuGOaIqgUwe",
+                    "livemode": False,
+                    "metadata": {},
+                    "next_pending_invoice_item_invoice": None,
+                    "pause_collection": None,
+                    "payment_settings": {
+                        "payment_method_options": None,
+                        "payment_method_types": None,
+                        "save_default_payment_method": None
+                    },
+                    "pending_invoice_item_interval": None,
+                    "pending_setup_intent": None,
+                    "pending_update": None,
+                    "plan": {
+                        "id": settings.STRIPE_PRICE_SPECIAL,
+                        "object": "plan",
+                        "active": True,
+                        "aggregate_usage": None,
+                        "amount": 100000,
+                        "amount_decimal": "100000",
+                        "billing_scheme": "per_unit",
+                        "created": 1661735608,
+                        "currency": "jpy",
+                        "interval": "day",
+                        "interval_count": 1,
+                        "livemode": False,
+                        "metadata": {},
+                        "nickname": None,
+                        "product": "prod_MKblHmJPXIj8xo",
+                        "tiers_mode": None,
+                        "transform_usage": None,
+                        "trial_period_days": None,
+                        "usage_type": "licensed"
+                    },
+                    "quantity": 1,
+                    "schedule": customer_company_subscription_schedule_id,
+                    "start_date": 1663131821,
+                    "status": "active",
+                    "test_clock": None,
+                    "transfer_data": None,
+                    "trial_end": None,
+                    "trial_start": None
+                },
+                "previous_attributes": {
+                    "items": {
+                        "data": [
+                            {
+                                "id": "si_MQf5iEqlyaoC2e",
+                                "object": "subscription_item",
+                                "billing_thresholds": None,
+                                "created": 1663131822,
+                                "metadata": {},
+                                "plan": {
+                                    "id": settings.STRIPE_PRICE_FREE,
+                                    "object": "plan",
+                                    "active": True,
+                                    "aggregate_usage": None,
+                                    "amount": 10000,
+                                    "amount_decimal": "10000",
+                                    "billing_scheme": "per_unit",
+                                    "created": 1661736293,
+                                    "currency": "jpy",
+                                    "interval": "day",
+                                    "interval_count": 1,
+                                    "livemode": False,
+                                    "metadata": {},
+                                    "nickname": None,
+                                    "product": "prod_MKbwEtyQTohjLr",
+                                    "tiers_mode": None,
+                                    "transform_usage": None,
+                                    "trial_period_days": None,
+                                    "usage_type": "licensed"
+                                },
+                                "price": {
+                                    "id": settings.STRIPE_PRICE_FREE,
+                                    "object": "price",
+                                    "active": True,
+                                    "billing_scheme": "per_unit",
+                                    "created": 1661736293,
+                                    "currency": "jpy",
+                                    "custom_unit_amount": None,
+                                    "livemode": False,
+                                    "lookup_key": None,
+                                    "metadata": {},
+                                    "nickname": None,
+                                    "product": "prod_MKbwEtyQTohjLr",
+                                    "recurring": {
+                                        "aggregate_usage": None,
+                                        "interval": "day",
+                                        "interval_count": 1,
+                                        "trial_period_days": None,
+                                        "usage_type": "licensed"
+                                    },
+                                    "tax_behavior": "inclusive",
+                                    "tiers_mode": None,
+                                    "transform_quantity": None,
+                                    "type": "recurring",
+                                    "unit_amount": 10000,
+                                    "unit_amount_decimal": "10000"
+                                },
+                                "quantity": 1,
+                                "subscription": customer_company_subscription_id,
+                                "tax_rates": []
+                            }
+                        ]
+                    },
+                    "plan": {
+                        "id": settings.STRIPE_PRICE_FREE,
+                        "amount": 10000,
+                        "amount_decimal": "10000",
+                        "created": 1661736293,
+                        "product": "prod_MKbwEtyQTohjLr"
+                    }
+                }
+            },
+            "livemode": False,
+            "pending_webhooks": 2,
+            "request": {
+                "id": "req_bEJwi2qwpq76dy",
+                "idempotency_key": "4e80070f-2c1b-4f44-aa8f-6592a9682fe3"
+            },
+            "type": "customer.subscription.updated"
+        },
+    )
+    yield
