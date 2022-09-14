@@ -12,7 +12,6 @@ from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
     customer_company_renewed_at,
     customer_company_subscription_id,
-    customer_company_uuid,
 )
 from app.tests.utils.utils import random_email, random_lower_string
 
@@ -324,66 +323,6 @@ def test_create_company_subscription_schedule_fail_request_from_other_company(
         f"{settings.API_V1_STR}/companies/{create_company.uuid}/subscription/schedule",  # noqa
         headers=other_company_user_token_headers,
         json=data,
-    )
-    r.json()
-
-    assert 403 == r.status_code
-
-
-def test_update_company_next_paid_at_success(
-    client: TestClient,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    mock_webhook_payment_intent_succeed,
-    mock_stripe_customer_show_success,
-    mock_stripe_subscription_show_success,
-    mock_stripe_subscription_schedule_show_success,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.post(
-        f"{settings.API_V1_STR}/companies/{customer_company_uuid}/subscription/schedule/next_paid_at",
-        headers=normal_user_token_headers,
-        json={},
-    )
-    updated_company = r.json()
-
-    assert 200 == r.status_code
-
-    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
-    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
-    assert updated_company["name"] == create_subscribed_free_company.name
-    assert datetime.datetime.strptime(
-        updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
-    ) == datetime.datetime.fromtimestamp(1664005847)
-    assert updated_company["plan_id"] == PlanId.FREE
-    assert updated_company["deleted_at"] is None
-    assert updated_company["subscription_id"] == customer_company_subscription_id
-    assert datetime.datetime.strptime(
-        updated_company["renewed_at"], "%Y-%m-%dT%H:%M:%S"
-    ) == datetime.datetime.fromtimestamp(customer_company_renewed_at)
-
-
-def test_update_company_next_paid_at_fail_from_other_company(
-    client: TestClient,
-    create_subscribed_free_company,
-    create_user,
-    create_subscribed_free_other_company,
-    create_other_company_user,
-    other_company_user_token_headers,
-    normal_user_token_headers,
-    mock_webhook_payment_intent_succeed,
-    mock_stripe_customer_show_success,
-    mock_stripe_subscription_show_success,
-    mock_stripe_subscription_schedule_show_success,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.post(
-        f"{settings.API_V1_STR}/companies/{customer_company_uuid}/subscription/schedule/next_paid_at",
-        headers=other_company_user_token_headers,
-        json={},
     )
     r.json()
 

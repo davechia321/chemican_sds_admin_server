@@ -251,6 +251,8 @@ def teardown():
     session.query(Company).delete()
 
     session.commit()
+    # アップデートしたらsession.close_all_sessions()に変更
+    session.close_all()
 
 
 @pytest.fixture(scope="function")
