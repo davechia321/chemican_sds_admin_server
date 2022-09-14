@@ -470,15 +470,10 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert re.search(pattern_uuid, res_company["uuid"]) is not None
     assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
     assert res_company["name"] == create_subscribed_free_company.name
-    assert (
-        datetime.datetime.strptime(
-            res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
-        )  # noqa
-        == company.next_paid_at
-    )
+    assert datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S") == company.next_paid_at # noqa
     assert res_company["plan_id"] == company.plan_id
     assert res_company["subscription_id"] == company.subscription_id
-    assert res_company["renewed_at"] == company.renewed_at
+    assert datetime.datetime.strptime(res_company["renewed_at"], "%Y-%m-%dT%H:%M:%S") == company.renewed_at # noqa
     assert res_company["deleted_at"] is None
 
 
