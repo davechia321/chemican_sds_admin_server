@@ -18,3 +18,13 @@ class PlanId(IntEnum):
             return settings.STRIPE_PRICE_STANDARD
         if self is self.SPECIAL:
             return settings.STRIPE_PRICE_SPECIAL
+
+    def from_price_id(price_id: str):
+        if price_id == "":
+            return PlanId.NOT_SUBSCRIBED
+        if price_id == settings.STRIPE_PRICE_FREE:
+            return PlanId.FREE
+        if price_id == settings.STRIPE_PRICE_STANDARD:
+            return PlanId.STANDARD
+        if price_id == settings.STRIPE_PRICE_SPECIAL:
+            return PlanId.SPECIAL
