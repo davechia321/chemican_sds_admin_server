@@ -306,6 +306,21 @@ def update_company_subscription_schedule(
                     ],
                 ),
             )
+
+            # companyテーブルのplan_idのみをアップデート
+            obj_in_company = CompanyUpdate(
+                uuid=prev_company.uuid,
+                name=prev_company.name,
+                customer_id=prev_company.customer_id,
+                plan_id=plan_id,
+                next_paid_at=prev_company.next_paid_at,
+                subscription_id=prev_company.subscription_id,
+            )
+
+            # DBのアップデート
+            next_company = crud.company.update(
+                db, db_obj=prev_company, obj_in=obj_in_company,
+            )
         else:
             # ダウングレード
             stripe_subscription_schedule_update(
@@ -331,21 +346,8 @@ def update_company_subscription_schedule(
                     ],
                 ),
             )
-
-        # companyテーブルのplan_idのみをアップデート
-        obj_in_company = CompanyUpdate(
-            uuid=prev_company.uuid,
-            name=prev_company.name,
-            customer_id=prev_company.customer_id,
-            plan_id=plan_id,
-            next_paid_at=prev_company.next_paid_at,
-            subscription_id=prev_company.subscription_id,
-        )
-
-        # DBのアップデート
-        next_company = crud.company.update(
-            db, db_obj=prev_company, obj_in=obj_in_company,
-        )
+            # DBはアップデートしないが、返却する値を一定にするために、fetchする
+            next_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(next_company)
         return JSONResponse(content=res)
