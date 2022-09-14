@@ -3,7 +3,7 @@ import time
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Request
+from fastapi import APIRouter, Body, Depends, HTTPException, Path
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
@@ -23,7 +23,6 @@ from app.crud.crud_stripe import (
     stripe_subscription_schedule_show,
     stripe_subscription_schedule_update,
     stripe_subscription_show,
-    stripe_webhook_show,
 )
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
@@ -357,74 +356,6 @@ def update_company_subscription_schedule(
         print(e)
         raise HTTPException(
             status_code=400, detail="Bad Request",
-        )
-
-
-@router.post(
-    "/{company_id}/subscription/schedule/next_paid_at",
-    response_model=schemas.Stripe,
-)
-async def check_trigger(
-    *,
-    db: Session = Depends(deps.get_db),
-    request: Request,
-    company_id: str = Path(...),
-    stripe_signature: str = Header(str),
-    company=Depends(deps.is_company_user)
-):
-    try:
-        payload = await request.body()
-        event = stripe_webhook_show(
-            payload=payload,
-            header=stripe_signature,
-            secret=settings.STRIPE_WEBHOOK_SECRET_KEY,
-        )
-        if event["type"] != "invoice.payment_succeeded":
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
-        subscription_id = event["data"]["object"]["subscription"]
-        customer_id = event["data"]["object"]["customer"]
-
-        subscription = stripe_subscription_show(subscription_id=subscription_id,)
-
-        subscription_schedule = stripe_subscription_schedule_show(
-            subscription_schedule_id=subscription["schedule"]
-        )
-
-        prev_company = crud.company.get_by_customer_id(db=db, customer_id=customer_id,)
-
-        if prev_company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
-
-        # companyテーブルのnext_paid_at, renewed_atのみをアップデート
-        obj_in_company = CompanyUpdate(
-            uuid=prev_company.uuid,
-            name=prev_company.name,
-            customer_id=prev_company.customer_id,
-            subscription_id=prev_company.subscription_id,
-            plan_id=prev_company.plan_id,
-            next_paid_at=datetime.datetime.fromtimestamp(
-                subscription["current_period_end"]
-            ),
-            renewed_at=datetime.datetime.fromtimestamp(
-                subscription_schedule["current_phase"]["end_date"]
-            ),
-        )
-
-        # DBのアップデート
-        next_company = crud.company.update(
-            db, db_obj=prev_company, obj_in=obj_in_company,
-        )
-
-        res = jsonable_encoder(next_company)
-        return JSONResponse(content=res)
-    except Exception as e:
-        print(e)
-        raise HTTPException(
-            status_code=500, detail="Server error",
         )
 
 
