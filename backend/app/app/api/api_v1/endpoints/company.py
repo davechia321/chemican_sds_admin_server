@@ -314,6 +314,7 @@ def update_company_subscription_schedule(
                 customer_id=prev_company.customer_id,
                 plan_id=plan_id,
                 next_paid_at=prev_company.next_paid_at,
+                renewed_at=prev_company.renewed_at,
                 subscription_id=prev_company.subscription_id,
             )
 
