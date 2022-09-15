@@ -1,16 +1,15 @@
 import { api } from '@/api';
 import router from '@/router';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import {
-    ISessionCreate,
-    ISubscriptionSchedule,
-    ISubscriptionScheduleUpdateRequestBody,
- } from '@/interfaces';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
-import { readUserProfile } from '@/store/main/getters';
+import {
+    CompanySubscriptionScheduleCreateRequestBody,
+    CompanySubscriptionScheduleUpdateRequestBody,
+} from '@/interfaces/api/company';
+import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import {
     commitAddNotification,
     commitRemoveNotification,
@@ -46,6 +45,8 @@ export const actions = {
                 commitSetLoggedIn(context, true);
                 commitSetLogInError(context, false);
                 await dispatchGetUserProfile(context);
+                await dispatchGetCompany(context, {companyId: context.state.userProfile?.company_id ?? ""});
+                await dispatchGetPaymentMethods(context, {customerId: context.state.company?.customer_id ?? ""});
                 await dispatchRouteLoggedIn(context);
                 commitAddNotification(context, { content: 'Logged in', color: 'success' });
             } else {
@@ -100,13 +101,7 @@ export const actions = {
         try {
             const response = await api.deleteCompany(context.state.token, payload.companyId);
             if (response.data) {
-                commitSetCompany(context, {
-                    uuid: '',
-                    name: '',
-                    customer_id: '',
-                    subscription_id: '',
-                    plan_id: PlanId.NOT_SUBSCRIBED,
-                });
+                await dispatchLogOut(context);
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
@@ -222,7 +217,11 @@ export const actions = {
         }
     },
     actionRouteLoggedIn(context: MainContext) {
-        if (router.currentRoute.path === '/login' || router.currentRoute.path === '/') {
+        if (
+            router.currentRoute.path === '/login' ||
+            router.currentRoute.path === '/signup' ||
+            router.currentRoute.path === '/'
+        ) {
             router.push('/main/dashboard');
         }
     },
@@ -290,7 +289,7 @@ export const actions = {
         context: MainContext,
         payload: {
             companyId: string,
-            payload: ISubscriptionSchedule
+            payload: CompanySubscriptionScheduleCreateRequestBody
         }
     ) {
         try {
@@ -314,7 +313,7 @@ export const actions = {
     async actionUpdateSubscriptionSchedule(
         context: MainContext,
         payload: {
-            payload: ISubscriptionScheduleUpdateRequestBody
+            payload: CompanySubscriptionScheduleUpdateRequestBody
             companyId: string,
         }
     ) {
