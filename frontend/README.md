@@ -59,10 +59,14 @@ npm run build:prod
     - `single/` [Single instance](https://vuejs.org/v2/style-guide/#Single-instance-component-names-strongly-recommended) に該当するコンポーネントを格納
     - `views/` /src/views/以下のファイルコンポーネントから import されるコンポーネントを格納
   - `lib/` 汎用的な関数
+    - `constructor/` 各種データの初期値を定義。値はスプレッド構文を使って、シャローコピーをする
+    - `enum.ts` サービス共通のenumを定義
+    - `formItem.ts` 選択フォームの値を定義
+    - `rule.ts` フォームのバリデーションルールを定義
   - `plugins/` ライブラリのラッパー
   - `router/` vue router のルーティング
   - `store/` vuex
-  - `interfaces/` サーバーからのレスポンス/サーバーへのリクエストをバインドする型
+  - `interfaces/` APIのリクエストボディ・レスポンスやvuexなどの型を定義する
   - `views/` url と 1:1 対応するコンポーネント
 
 ### 参考
