@@ -10,6 +10,9 @@ import {
     CompanySubscriptionScheduleUpdateRequestBody,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
+import { NewUser } from '@/lib/constructor/vuex/user';
+import { NewCompany } from '@/lib/constructor/vuex/company';
+import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import {
     commitAddNotification,
     commitRemoveNotification,
@@ -180,23 +183,9 @@ export const actions = {
         removeLocalToken();
         commitSetToken(context, '');
         commitSetLoggedIn(context, false);
-        commitSetUserProfile(context, {
-            id: 0,
-            name: '',
-            email: '',
-            company_id: '',
-            is_active: false,
-            is_superuser: false,
-        });
-        commitSetCompany(context, {
-            name: '',
-            uuid: '',
-            plan_id: PlanId.NOT_SUBSCRIBED,
-            customer_id: '',
-            subscription_id: '',
-            next_paid_at: null,
-            renewed_at: null,
-        });
+        commitSetUserProfile(context, { ...NewUser });
+        commitSetCompany(context, { ...NewCompany });
+        commitSetPaymentMethods(context, [...NewPaymentMethod]);
     },
     async actionLogOut(context: MainContext) {
         await dispatchRemoveLogIn(context);
