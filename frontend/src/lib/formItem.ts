@@ -1,4 +1,4 @@
-import { FormItem } from '@/lib/model';
+import { FormItem } from '@/interfaces/lib/model';
 import { PlanId } from '@/lib/enum';
 
 export const prices: Array<FormItem> = [
