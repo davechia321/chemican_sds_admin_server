@@ -82,7 +82,15 @@ export const actions = {
         try {
             const response = await api.getCompany(context.state.token, payload.companyId);
             if (response.data) {
-                commitSetCompany(context, response.data);
+                commitSetCompany(context, {
+                    name: response.data.name,
+                    uuid: response.data.uuid,
+                    plan_id: response.data.plan_id,
+                    customer_id: response.data.customer_id,
+                    subscription_id: response.data.subscription_id,
+                    next_paid_at: response.data.next_paid_at,
+                    renewed_at: response.data.renewed_at,
+                });
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
@@ -108,7 +116,14 @@ export const actions = {
         try {
             const response = await api.getMe(context.state.token);
             if (response.data) {
-                commitSetUserProfile(context, response.data);
+                commitSetUserProfile(context, {
+                    id: response.data.id,
+                    name: response.data.name,
+                    email: response.data.email,
+                    company_id: response.data.company_id,
+                    is_active: response.data.is_active,
+                    is_superuser: response.data.is_superuser,
+                });
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
@@ -122,7 +137,14 @@ export const actions = {
                 api.updateMe(context.state.token, payload),
                 await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
             ]))[0];
-            commitSetUserProfile(context, response.data);
+            commitSetUserProfile(context, {
+                id: response.data.id,
+                name: response.data.name,
+                email: response.data.email,
+                company_id: response.data.company_id,
+                is_active: response.data.is_active,
+                is_superuser: response.data.is_superuser,
+            });
             commitRemoveNotification(context, loadingNotification);
             commitAddNotification(context, { content: 'Profile successfully updated', color: 'success' });
         } catch (error) {
@@ -143,7 +165,14 @@ export const actions = {
                 try {
                     const response = await api.getMe(token);
                     commitSetLoggedIn(context, true);
-                    commitSetUserProfile(context, response.data);
+                    commitSetUserProfile(context, {
+                        id: response.data.id,
+                        name: response.data.name,
+                        email: response.data.email,
+                        company_id: response.data.company_id,
+                        is_active: response.data.is_active,
+                        is_superuser: response.data.is_superuser,
+                    });
                 } catch (error) {
                     await dispatchRemoveLogIn(context);
                 }
@@ -156,6 +185,23 @@ export const actions = {
         removeLocalToken();
         commitSetToken(context, '');
         commitSetLoggedIn(context, false);
+        commitSetUserProfile(context, {
+            id: 0,
+            name: '',
+            email: '',
+            company_id: '',
+            is_active: false,
+            is_superuser: false,
+        });
+        commitSetCompany(context, {
+            name: '',
+            uuid: '',
+            plan_id: PlanId.NOT_SUBSCRIBED,
+            customer_id: '',
+            subscription_id: '',
+            next_paid_at: null,
+            renewed_at: null,
+        });
     },
     async actionLogOut(context: MainContext) {
         await dispatchRemoveLogIn(context);
@@ -223,8 +269,8 @@ export const actions = {
     async actionGetPaymentMethods(context: MainContext, payload: { customerId: string }) {
         try {
             const response = await api.getPaymentMethods(context.state.token, payload.customerId);
-            if (response.data) {
-                commitSetPaymentMethods(context, response.data.data);
+            if (response.data as Array<StripePaymentMethodResponseUnit>) {
+                commitSetPaymentMethods(context, [...response.data.data]);
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
