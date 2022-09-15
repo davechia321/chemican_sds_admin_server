@@ -20,7 +20,9 @@ from app.schemas.company import CompanyUpdate
 router = APIRouter()
 
 
-@router.post("/subscription", response_model=schemas.Company,)
+@router.post(
+    "/subscription", response_model=schemas.Company,
+)
 async def update_company_subscription_phase(
     *,
     db: Session = Depends(deps.get_db),
@@ -77,7 +79,9 @@ async def update_company_subscription_phase(
                         {
                             "items": [
                                 {
-                                    "price": prev_subscription_schedule["phases"][0]["items"][0]["price"],
+                                    "price": prev_subscription_schedule["phases"][0][
+                                        "items"
+                                    ][0]["price"],
                                     "quantity": 1,
                                 },
                             ],

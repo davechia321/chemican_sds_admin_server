@@ -35,7 +35,7 @@ def get_company(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    company=Depends(deps.is_company_user)
+    company=Depends(deps.is_company_user),
 ) -> Any:
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -140,7 +140,7 @@ def create_company_subscription_schedule(
     customer_id: str = Body(default=""),
     description: str = Body(default=""),
     coupon_code: str = Body(default=""),
-    company=Depends(deps.is_company_user)
+    company=Depends(deps.is_company_user),
 ) -> Any:
     """
     Args:
@@ -239,7 +239,7 @@ def update_company_subscription_schedule(
     db: Session = Depends(deps.get_db),
     company_id: str = Path(...),
     plan_id: int = Body(default=PlanId.FREE, embed=True, ge=1000),
-    company=Depends(deps.is_company_user)
+    company=Depends(deps.is_company_user),
 ) -> Any:
     """
     Args:
@@ -366,7 +366,7 @@ def delete_company(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = Path(...),
-    company=Depends(deps.is_company_user)
+    company=Depends(deps.is_company_user),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。

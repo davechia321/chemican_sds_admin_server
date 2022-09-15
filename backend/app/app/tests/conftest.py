@@ -14,17 +14,17 @@ from app.models.company import Company
 from app.models.user import User
 from app.tests.constant.seed import (
     customer_company_customer_id,
-    customer_company_user_email,
     customer_company_payment_method_id,
     customer_company_renewed_at,
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
+    customer_company_user_email,
     customer_company_uuid,
-    other_customer_company_uuid,
     other_customer_company_customer_id,
+    other_customer_company_renewed_at,
     other_customer_company_subscription_id,
     other_customer_company_user_email,
-    other_customer_company_renewed_at,
+    other_customer_company_uuid,
 )
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
@@ -55,8 +55,7 @@ def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient,
-    db: Session,
+    client: TestClient, db: Session,
 ) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=other_customer_company_user_email, db=db
@@ -1149,7 +1148,7 @@ def mock_stripe_subscription_delete_success(mocker):
                     }
                 ],
                 "has_more": False,
-                "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",
+                "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",  # noqa
             },
             "latest_invoice": "in_1LeuRQFfyrzQ8SuGO5FpfHw5",
             "livemode": False,
@@ -1737,9 +1736,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                     "object": "subscription",
                     "application": None,
                     "application_fee_percent": None,
-                    "automatic_tax": {
-                        "enabled": False
-                    },
+                    "automatic_tax": {"enabled": False},
                     "billing_cycle_anchor": 1663131822,
                     "billing_thresholds": None,
                     "cancel_at": None,
@@ -1786,7 +1783,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                                     "tiers_mode": None,
                                     "transform_usage": None,
                                     "trial_period_days": None,
-                                    "usage_type": "licensed"
+                                    "usage_type": "licensed",
                                 },
                                 "price": {
                                     "id": settings.STRIPE_PRICE_SPECIAL,
@@ -1806,23 +1803,23 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                                         "interval": "day",
                                         "interval_count": 1,
                                         "trial_period_days": None,
-                                        "usage_type": "licensed"
+                                        "usage_type": "licensed",
                                     },
                                     "tax_behavior": "inclusive",
                                     "tiers_mode": None,
                                     "transform_quantity": None,
                                     "type": "recurring",
                                     "unit_amount": 100000,
-                                    "unit_amount_decimal": "100000"
+                                    "unit_amount_decimal": "100000",
                                 },
                                 "quantity": 1,
                                 "subscription": customer_company_subscription_id,
-                                "tax_rates": []
+                                "tax_rates": [],
                             }
                         ],
                         "has_more": False,
                         "total_count": 1,
-                        "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}"
+                        "url": f"/v1/subscription_items?subscription={customer_company_subscription_id}",  # noqa
                     },
                     "latest_invoice": "in_1LhnlCFfyrzQ8SuGOaIqgUwe",
                     "livemode": False,
@@ -1832,7 +1829,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                     "payment_settings": {
                         "payment_method_options": None,
                         "payment_method_types": None,
-                        "save_default_payment_method": None
+                        "save_default_payment_method": None,
                     },
                     "pending_invoice_item_interval": None,
                     "pending_setup_intent": None,
@@ -1856,7 +1853,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                         "tiers_mode": None,
                         "transform_usage": None,
                         "trial_period_days": None,
-                        "usage_type": "licensed"
+                        "usage_type": "licensed",
                     },
                     "quantity": 1,
                     "schedule": customer_company_subscription_schedule_id,
@@ -1865,7 +1862,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                     "test_clock": None,
                     "transfer_data": None,
                     "trial_end": None,
-                    "trial_start": None
+                    "trial_start": None,
                 },
                 "previous_attributes": {
                     "items": {
@@ -1895,7 +1892,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                                     "tiers_mode": None,
                                     "transform_usage": None,
                                     "trial_period_days": None,
-                                    "usage_type": "licensed"
+                                    "usage_type": "licensed",
                                 },
                                 "price": {
                                     "id": settings.STRIPE_PRICE_FREE,
@@ -1915,18 +1912,18 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                                         "interval": "day",
                                         "interval_count": 1,
                                         "trial_period_days": None,
-                                        "usage_type": "licensed"
+                                        "usage_type": "licensed",
                                     },
                                     "tax_behavior": "inclusive",
                                     "tiers_mode": None,
                                     "transform_quantity": None,
                                     "type": "recurring",
                                     "unit_amount": 10000,
-                                    "unit_amount_decimal": "10000"
+                                    "unit_amount_decimal": "10000",
                                 },
                                 "quantity": 1,
                                 "subscription": customer_company_subscription_id,
-                                "tax_rates": []
+                                "tax_rates": [],
                             }
                         ]
                     },
@@ -1935,17 +1932,17 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                         "amount": 10000,
                         "amount_decimal": "10000",
                         "created": 1661736293,
-                        "product": "prod_MKbwEtyQTohjLr"
-                    }
-                }
+                        "product": "prod_MKbwEtyQTohjLr",
+                    },
+                },
             },
             "livemode": False,
             "pending_webhooks": 2,
             "request": {
                 "id": "req_bEJwi2qwpq76dy",
-                "idempotency_key": "4e80070f-2c1b-4f44-aa8f-6592a9682fe3"
+                "idempotency_key": "4e80070f-2c1b-4f44-aa8f-6592a9682fe3",
             },
-            "type": "customer.subscription.updated"
+            "type": "customer.subscription.updated",
         },
     )
     yield

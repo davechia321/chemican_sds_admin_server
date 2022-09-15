@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.core.config import settings
-from app.tests.utils.utils import random_email, random_lower_string
 from app.tests.constant.seed import customer_company_user_email
+from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_get_users_superuser_me(
