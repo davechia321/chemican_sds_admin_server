@@ -1,4 +1,6 @@
-import { IUserProfile, ICompany, IPaymentMethodData } from '@/interfaces';
+import { PaymentMethod } from '@/interfaces/vuex/paymentMethod';
+import { User } from '@/interfaces/vuex/user';
+import { Company } from '@/interfaces/vuex/company';
 import { MainState, AppNotification } from './state';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
@@ -14,13 +16,13 @@ export const mutations = {
     setLogInError(state: MainState, payload: boolean) {
         state.logInError = payload;
     },
-    setCompany(state: MainState, payload: ICompany) {
+    setCompany(state: MainState, payload: Company) {
         state.company = payload;
     },
-    setPaymentMethods(state: MainState, payload: Array<IPaymentMethodData>) {
+    setPaymentMethods(state: MainState, payload: Array<PaymentMethod>) {
         state.paymentMethods = payload;
     },
-    setUserProfile(state: MainState, payload: IUserProfile) {
+    setUserProfile(state: MainState, payload: User) {
         state.userProfile = payload;
     },
     setDashboardMiniDrawer(state: MainState, payload: boolean) {

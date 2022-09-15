@@ -1,6 +1,6 @@
 import { api } from '@/api';
 import { ActionContext } from 'vuex';
-import { IUserProfileCreate, IUserProfileUpdate } from '@/interfaces';
+import { UserCreateResponse, UserUpdateResponse } from '@/interfaces/api/user';
 import { State } from '../state';
 import { AdminState } from './state';
 import { getStoreAccessors } from 'typesafe-vuex';
@@ -21,7 +21,7 @@ export const actions = {
             await dispatchCheckApiError(context, error);
         }
     },
-    async actionUpdateUser(context: MainContext, payload: { id: number, user: IUserProfileUpdate }) {
+    async actionUpdateUser(context: MainContext, payload: { id: number, user: UserUpdateResponse }) {
         try {
             const loadingNotification = { content: 'saving', showProgress: true };
             commitAddNotification(context, loadingNotification);
@@ -29,14 +29,21 @@ export const actions = {
                 api.updateUser(context.rootState.main.token, payload.id, payload.user),
                 await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
             ]))[0];
-            commitSetUser(context, response.data);
+            commitSetUser(context, {
+                id: response.data.id,
+                name: response.data.name,
+                email: response.data.email,
+                company_id: response.data.company_id,
+                is_active: response.data.is_active,
+                is_superuser: response.data.is_superuser,
+            });
             commitRemoveNotification(context, loadingNotification);
             commitAddNotification(context, { content: 'User successfully updated', color: 'success' });
         } catch (error) {
             await dispatchCheckApiError(context, error);
         }
     },
-    async actionCreateUser(context: MainContext, payload: IUserProfileCreate) {
+    async actionCreateUser(context: MainContext, payload: UserCreateResponse) {
         try {
             const loadingNotification = { content: 'saving', showProgress: true };
             commitAddNotification(context, loadingNotification);
@@ -44,7 +51,14 @@ export const actions = {
                 api.createUser(context.rootState.main.token, payload),
                 await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
             ]))[0];
-            commitSetUser(context, response.data);
+            commitSetUser(context, {
+                id: response.data.id,
+                name: response.data.name,
+                email: response.data.email,
+                company_id: response.data.company_id,
+                is_active: response.data.is_active,
+                is_superuser: response.data.is_superuser,
+            });
             commitRemoveNotification(context, loadingNotification);
             commitAddNotification(context, { content: 'User successfully created', color: 'success' });
         } catch (error) {

@@ -1,16 +1,18 @@
 import { api } from '@/api';
 import router from '@/router';
 import { getLocalToken, removeLocalToken, saveLocalToken } from '@/utils';
-import {
-    ISessionCreate,
-    ISubscriptionSchedule,
-    ISubscriptionScheduleUpdateRequestBody,
- } from '@/interfaces';
 import { AxiosError } from 'axios';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
-import { readUserProfile } from '@/store/main/getters';
+import {
+    CompanySubscriptionScheduleCreateRequestBody,
+    CompanySubscriptionScheduleUpdateRequestBody,
+} from '@/interfaces/api/company';
+import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
+import { NewUser } from '@/lib/constructor/vuex/user';
+import { NewCompany } from '@/lib/constructor/vuex/company';
+import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import {
     commitAddNotification,
     commitRemoveNotification,
@@ -46,6 +48,8 @@ export const actions = {
                 commitSetLoggedIn(context, true);
                 commitSetLogInError(context, false);
                 await dispatchGetUserProfile(context);
+                await dispatchGetCompany(context, {companyId: context.state.userProfile?.company_id ?? ""});
+                await dispatchGetPaymentMethods(context, {customerId: context.state.company?.customer_id ?? ""});
                 await dispatchRouteLoggedIn(context);
                 commitAddNotification(context, { content: 'Logged in', color: 'success' });
             } else {
@@ -82,7 +86,15 @@ export const actions = {
         try {
             const response = await api.getCompany(context.state.token, payload.companyId);
             if (response.data) {
-                commitSetCompany(context, response.data);
+                commitSetCompany(context, {
+                    name: response.data.name,
+                    uuid: response.data.uuid,
+                    plan_id: response.data.plan_id,
+                    customer_id: response.data.customer_id,
+                    subscription_id: response.data.subscription_id,
+                    next_paid_at: response.data.next_paid_at,
+                    renewed_at: response.data.renewed_at,
+                });
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
@@ -92,13 +104,7 @@ export const actions = {
         try {
             const response = await api.deleteCompany(context.state.token, payload.companyId);
             if (response.data) {
-                commitSetCompany(context, {
-                    uuid: '',
-                    name: '',
-                    customer_id: '',
-                    subscription_id: '',
-                    plan_id: PlanId.NOT_SUBSCRIBED,
-                });
+                await dispatchLogOut(context);
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
@@ -108,7 +114,14 @@ export const actions = {
         try {
             const response = await api.getMe(context.state.token);
             if (response.data) {
-                commitSetUserProfile(context, response.data);
+                commitSetUserProfile(context, {
+                    id: response.data.id,
+                    name: response.data.name,
+                    email: response.data.email,
+                    company_id: response.data.company_id,
+                    is_active: response.data.is_active,
+                    is_superuser: response.data.is_superuser,
+                });
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
@@ -122,7 +135,14 @@ export const actions = {
                 api.updateMe(context.state.token, payload),
                 await new Promise((resolve, reject) => setTimeout(() => resolve(), 500)),
             ]))[0];
-            commitSetUserProfile(context, response.data);
+            commitSetUserProfile(context, {
+                id: response.data.id,
+                name: response.data.name,
+                email: response.data.email,
+                company_id: response.data.company_id,
+                is_active: response.data.is_active,
+                is_superuser: response.data.is_superuser,
+            });
             commitRemoveNotification(context, loadingNotification);
             commitAddNotification(context, { content: 'Profile successfully updated', color: 'success' });
         } catch (error) {
@@ -143,7 +163,14 @@ export const actions = {
                 try {
                     const response = await api.getMe(token);
                     commitSetLoggedIn(context, true);
-                    commitSetUserProfile(context, response.data);
+                    commitSetUserProfile(context, {
+                        id: response.data.id,
+                        name: response.data.name,
+                        email: response.data.email,
+                        company_id: response.data.company_id,
+                        is_active: response.data.is_active,
+                        is_superuser: response.data.is_superuser,
+                    });
                 } catch (error) {
                     await dispatchRemoveLogIn(context);
                 }
@@ -156,6 +183,9 @@ export const actions = {
         removeLocalToken();
         commitSetToken(context, '');
         commitSetLoggedIn(context, false);
+        commitSetUserProfile(context, { ...NewUser });
+        commitSetCompany(context, { ...NewCompany });
+        commitSetPaymentMethods(context, [...NewPaymentMethod]);
     },
     async actionLogOut(context: MainContext) {
         await dispatchRemoveLogIn(context);
@@ -176,7 +206,11 @@ export const actions = {
         }
     },
     actionRouteLoggedIn(context: MainContext) {
-        if (router.currentRoute.path === '/login' || router.currentRoute.path === '/') {
+        if (
+            router.currentRoute.path === '/login' ||
+            router.currentRoute.path === '/signup' ||
+            router.currentRoute.path === '/'
+        ) {
             router.push('/main/dashboard');
         }
     },
@@ -223,8 +257,8 @@ export const actions = {
     async actionGetPaymentMethods(context: MainContext, payload: { customerId: string }) {
         try {
             const response = await api.getPaymentMethods(context.state.token, payload.customerId);
-            if (response.data) {
-                commitSetPaymentMethods(context, response.data.data);
+            if (response.data as Array<StripePaymentMethodResponseUnit>) {
+                commitSetPaymentMethods(context, [...response.data.data]);
             }
         } catch (error) {
             await dispatchCheckApiError(context, error);
@@ -244,7 +278,7 @@ export const actions = {
         context: MainContext,
         payload: {
             companyId: string,
-            payload: ISubscriptionSchedule
+            payload: CompanySubscriptionScheduleCreateRequestBody
         }
     ) {
         try {
@@ -268,7 +302,7 @@ export const actions = {
     async actionUpdateSubscriptionSchedule(
         context: MainContext,
         payload: {
-            payload: ISubscriptionScheduleUpdateRequestBody
+            payload: CompanySubscriptionScheduleUpdateRequestBody
             companyId: string,
         }
     ) {
