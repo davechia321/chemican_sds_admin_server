@@ -12,8 +12,7 @@
 2. `server/config/env.dev.sh`のCHEMICAN_DB_...を参考にPostgreSQLにrootユーザーを作成する
 3. Cloud SDKの[インストール](https://cloud.google.com/sdk/docs/install?hl=JA)。インストール後はgcloud、gsutil、bqがコマンドライン上で使用可能になる
 4. 自身のアカウントがプロジェクトのプリンシパルに追加されていることを確認し、ターミナルで`gcloud auth login`コマンドを実行し、ログインする。
-5. `gcloud config set project chemican-prod`を実行し、production環境と接続できるようにする
-6. `gcloud config set project chemican-stg`を実行し、staging環境と接続できるようにする
+5. `gcloud config set project sds-scan`を実行し、production環境と接続できるようにする
 7. `gcloud config configurations list`で、現在のプロジェクトのデプロイ先を確認可能
 8. デプロイ先を変更する場合は`gcloud config set project <プロジェクト名>`を実行する
 9. [poetory](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
@@ -65,7 +64,7 @@ cd /backend/app/scripts
 1. テストのパッケージには[pytest](https://docs.pytest.org/en/latest/)を使用
 2. ローカルのpostgreSQLを起動。`brew services start postgresql`等
 3. `/server/config/env.sh`のDBの環境変数をローカルのPostgreSQLに接続できるように設定
-4. postgreSQLに`chemican_test`のデータベースを作成しておく
+4. postgreSQLに`app_test`のデータベースを作成しておく
 5. `poetry shell`で仮想環境を起動
 6. テスト起動用のシェルスクリプトを実行すると、テストが自動的に実行される
 ```terminal:sh
