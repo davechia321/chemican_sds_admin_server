@@ -6,7 +6,7 @@ from app.api.api_v1.api import api_router
 from app.core.config import settings
 
 app = FastAPI(
-    title=settings.PROJECT_NAME, openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    title=settings.PROJECT_NAME, openapi_url=f"{settings.API_PATH_PREFIX}/openapi.json",
 )
 
 # Set all CORS enabled origins
@@ -19,6 +19,6 @@ if settings.BACKEND_CORS_ORIGINS:
         allow_headers=["*"],
     )
 
-app.include_router(api_router, prefix=settings.API_V1_STR)
+app.include_router(api_router, prefix=settings.API_PATH_PREFIX)
 # 静的ファイルを読み込むので、フロントを変えた時はビルドを行う
 app.mount("/", StaticFiles(directory="app/dist", html=True), name="html")

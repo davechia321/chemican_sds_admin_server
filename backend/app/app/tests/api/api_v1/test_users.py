@@ -15,7 +15,9 @@ def test_get_users_superuser_me(
     superuser_token_headers: Dict[str, str],
     teardown,
 ) -> None:
-    r = client.get(f"{settings.API_V1_STR}/users/me", headers=superuser_token_headers)
+    r = client.get(
+        f"{settings.API_PATH_PREFIX}/users/me", headers=superuser_token_headers
+    )
     current_user = r.json()
     assert current_user
     assert current_user["is_active"] is True
@@ -29,7 +31,9 @@ def test_get_users_normal_user_me(
     normal_user_token_headers: Dict[str, str],
     teardown,
 ) -> None:
-    r = client.get(f"{settings.API_V1_STR}/users/me", headers=normal_user_token_headers)
+    r = client.get(
+        f"{settings.API_PATH_PREFIX}/users/me", headers=normal_user_token_headers
+    )
     current_user = r.json()
     assert current_user
     assert current_user["is_active"] is True
@@ -54,7 +58,9 @@ def test_create_user_new_email(
         "company_id": create_company.uuid,
     }
     r = client.post(
-        f"{settings.API_V1_STR}/users/", headers=superuser_token_headers, json=data,
+        f"{settings.API_PATH_PREFIX}/users/",
+        headers=superuser_token_headers,
+        json=data,
     )
     assert 200 <= r.status_code < 300
     created_user = r.json()
@@ -73,7 +79,7 @@ def test_get_existing_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_V1_STR}/users/{create_user.id}",
+        f"{settings.API_PATH_PREFIX}/users/{create_user.id}",
         headers=superuser_token_headers,
     )
     assert 200 <= r.status_code < 300
@@ -99,7 +105,9 @@ def test_create_user_existing_username(
         "password": "password",
     }
     r = client.post(
-        f"{settings.API_V1_STR}/users/", headers=superuser_token_headers, json=data,
+        f"{settings.API_PATH_PREFIX}/users/",
+        headers=superuser_token_headers,
+        json=data,
     )
     created_user = r.json()
     assert r.status_code == 400
@@ -113,6 +121,8 @@ def test_create_user_by_normal_user(
     password = random_lower_string()
     data = {"email": username, "password": password}
     r = client.post(
-        f"{settings.API_V1_STR}/users/", headers=normal_user_token_headers, json=data,
+        f"{settings.API_PATH_PREFIX}/users/",
+        headers=normal_user_token_headers,
+        json=data,
     )
     assert r.status_code == 400

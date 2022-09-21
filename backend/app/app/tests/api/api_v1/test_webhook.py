@@ -20,7 +20,7 @@ def test_webhook_customer_subscription_updated_success(
     mock_stripe_subscription_schedule_update_success,
     teardown,
 ) -> None:
-    r = client.post(f"{settings.API_V1_STR}/webhooks/subscription", json={},)
+    r = client.post(f"{settings.API_PATH_PREFIX}/webhooks/subscription", json={},)
     updated_company = r.json()
 
     database_company = crud.company.get_by_uuid(

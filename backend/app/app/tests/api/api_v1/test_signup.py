@@ -22,7 +22,7 @@ def test_signup_success(
         "password": password,
         "company_name": company_name,
     }
-    r = client.post(f"{settings.API_V1_STR}/signup/", json=data)
+    r = client.post(f"{settings.API_PATH_PREFIX}/signup/", json=data)
     created_company = r.json()
 
     assert 200 == r.status_code
@@ -65,7 +65,7 @@ def test_signup_fail_create_stripe_account(
         "password": password,
         "company_name": company_name,
     }
-    r = client.post(f"{settings.API_V1_STR}/signup/", json=data)
+    r = client.post(f"{settings.API_PATH_PREFIX}/signup/", json=data)
     response = r.json()
 
     assert 400 == r.status_code

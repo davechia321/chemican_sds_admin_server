@@ -10,7 +10,7 @@ def test_get_access_token(client: TestClient, create_superuser, teardown) -> Non
         "username": settings.FIRST_SUPERUSER,
         "password": settings.FIRST_SUPERUSER_PASSWORD,
     }
-    r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
+    r = client.post(f"{settings.API_PATH_PREFIX}/login/access-token", data=login_data)
     tokens = r.json()
     assert r.status_code == 200
     assert "access_token" in tokens
@@ -24,7 +24,7 @@ def test_use_access_token(
     teardown,
 ) -> None:
     r = client.post(
-        f"{settings.API_V1_STR}/login/test-token", headers=superuser_token_headers,
+        f"{settings.API_PATH_PREFIX}/login/test-token", headers=superuser_token_headers,
     )
     result = r.json()
     assert r.status_code == 200
