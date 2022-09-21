@@ -5,7 +5,7 @@ cd ..
 source ./config/env.sh
 source ./config/env.dev.sh
 
-cd ../app/app
+cd ../app
 set -e
 
 # Start Gunicorn
