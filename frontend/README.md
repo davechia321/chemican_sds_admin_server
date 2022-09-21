@@ -37,7 +37,7 @@ npm run build:prod
 
 ### リリース
 
-ルートディレクトリのREADME.mdを参照。
+ルートディレクトリの[README.md](/README.md)を参照。
 
 
 ## スタイルガイド
