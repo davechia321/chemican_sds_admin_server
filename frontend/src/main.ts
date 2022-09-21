@@ -8,7 +8,9 @@ import App from './App.vue';
 import router from './router';
 import store from '@/store';
 import './registerServiceWorker';
-import 'vuetify/dist/vuetify.min.css';
+import vuetify from '@/plugins/vuetify'
+
+require("./styles/styles.scss"); 
 
 Vue.config.productionTip = false;
 
@@ -16,4 +18,5 @@ new Vue({
   router,
   store,
   render: (h) => h(App),
+  vuetify,
 }).$mount('#app');
