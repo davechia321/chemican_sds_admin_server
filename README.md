@@ -47,7 +47,7 @@
 ---
 
 ## リリース
-1. `/frontend`ディレクトリに移動し、`npm run build:<buildする環境を指定>`でフロントのコードを`/frontend/dist`にビルドする
+1. `/frontend`ディレクトリに移動し、`npm run build:<buildする環境を指定>`でフロントのコードを`/backend/app/dist`にビルドする
 2. ルートディレクトリに戻り、gcloudコマンドでデプロイする
 3. gcloudに`gcloud auth login`でログインをして、`gcloud config set project <project_name>`でデプロイ先を指定する
 4. Cloud SQLが起動していることを確認
