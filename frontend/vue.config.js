@@ -32,4 +32,5 @@ module.exports = {
         }
       }));
   },
+  outputDir: '../backend/app/app/dist',
 }
