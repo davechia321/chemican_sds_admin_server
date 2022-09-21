@@ -16,7 +16,7 @@ def test_get_users_superuser_me(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_PATH_PREFIX}/users/me", headers=superuser_token_headers
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me", headers=superuser_token_headers
     )
     current_user = r.json()
     assert current_user
@@ -32,7 +32,7 @@ def test_get_users_normal_user_me(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_PATH_PREFIX}/users/me", headers=normal_user_token_headers
+        f"{settings.API_SERVER_PATH_PREFIX}/users/me", headers=normal_user_token_headers
     )
     current_user = r.json()
     assert current_user
@@ -58,7 +58,7 @@ def test_create_user_new_email(
         "company_id": create_company.uuid,
     }
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/users/",
+        f"{settings.API_SERVER_PATH_PREFIX}/users/",
         headers=superuser_token_headers,
         json=data,
     )
@@ -79,7 +79,7 @@ def test_get_existing_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_PATH_PREFIX}/users/{create_user.id}",
+        f"{settings.API_SERVER_PATH_PREFIX}/users/{create_user.id}",
         headers=superuser_token_headers,
     )
     assert 200 <= r.status_code < 300
@@ -105,7 +105,7 @@ def test_create_user_existing_username(
         "password": "password",
     }
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/users/",
+        f"{settings.API_SERVER_PATH_PREFIX}/users/",
         headers=superuser_token_headers,
         json=data,
     )
@@ -121,7 +121,7 @@ def test_create_user_by_normal_user(
     password = random_lower_string()
     data = {"email": username, "password": password}
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/users/",
+        f"{settings.API_SERVER_PATH_PREFIX}/users/",
         headers=normal_user_token_headers,
         json=data,
     )

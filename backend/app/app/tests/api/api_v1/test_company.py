@@ -29,7 +29,7 @@ def test_create_company_with_user_success(
         "password": password,
         "company_name": company_name,
     }
-    r = client.post(f"{settings.API_PATH_PREFIX}/companies/", json=data)
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/companies/", json=data)
     created_company = r.json()
 
     assert 200 == r.status_code
@@ -68,7 +68,7 @@ def test_create_company_with_user_fail_create_stripe_account(
         "password": password,
         "company_name": company_name,
     }
-    r = client.post(f"{settings.API_PATH_PREFIX}/companies/", json=data)
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/companies/", json=data)
     response = r.json()
 
     assert 400 == r.status_code
@@ -94,7 +94,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     }
 
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -135,7 +135,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
     }
 
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -188,7 +188,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_free(
     }
 
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -226,7 +226,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
     }
 
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -264,7 +264,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
     }
 
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -291,7 +291,7 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
     }
 
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -320,7 +320,7 @@ def test_create_company_subscription_schedule_fail_request_from_other_company(
     }
 
     r = client.post(
-        f"{settings.API_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
         headers=other_company_user_token_headers,
         json=data,
     )
@@ -343,7 +343,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
     data = {"plan_id": PlanId.STANDARD}
 
     r = client.put(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -398,7 +398,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     data = {"plan_id": PlanId.FREE}
 
     r = client.put(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -453,7 +453,7 @@ def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_su
     data = {"plan_id": PlanId.NOT_SUBSCRIBED}
 
     r = client.put(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -479,7 +479,7 @@ def test_update_company_subscription_schedule_fail_from_other_company(
     data = {"plan_id": PlanId.STANDARD}
 
     r = client.put(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
         headers=other_company_user_token_headers,
         json=data,
     )
@@ -500,7 +500,7 @@ def test_delete_company_success(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
         headers=normal_user_token_headers,
         json={},
     )
@@ -532,7 +532,7 @@ def test_delete_company_success_with_payment_is_already_empty(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
         headers=normal_user_token_headers,
         json={},
     )
@@ -564,7 +564,7 @@ def test_delete_company_fail_with_subscribed_special_company(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}",  # noqa
         headers=normal_user_token_headers,
         json={},
     )
@@ -585,7 +585,7 @@ def test_delete_company_fail_when_subscription_delete_fail(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
         headers=normal_user_token_headers,
         json={},
     )
@@ -609,7 +609,7 @@ def test_delete_company_fail_from_other_company(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
         headers=other_company_user_token_headers,
         json={},
     )
