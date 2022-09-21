@@ -31,10 +31,10 @@ target_metadata = Base.metadata
 
 
 def get_url():
-    user = os.getenv("POSTGRES_USER", "postgres")
-    password = os.getenv("POSTGRES_PASSWORD", "")
-    server = os.getenv("POSTGRES_SERVER", "db")
-    db = os.getenv("POSTGRES_DB", "app")
+    user = os.getenv("SDS_SCAN_DB_USER_NAME", "postgres")
+    password = os.getenv("SDS_SCAN_DB_PASSWORD", "")
+    server = os.getenv("SDS_SCAN_DB_HOST", "db")
+    db = os.getenv("SDS_SCAN_DB_DATABASE", "app")
     return f"postgresql://{user}:{password}@{server}/{db}"
 
 
