@@ -49,23 +49,25 @@
 ## リリース(準備中)
 1. `/frontend`ディレクトリに移動し、`npm run build:<buildする環境を指定>`でフロントのコードを`/frontend/dist`にビルドする
 2. ルートディレクトリに戻り、gcloudコマンドでデプロイする
-- Cloud SQLが起動していることを確認すること
-- staging, productionでgcloudのプロジェクトを切り替えること。
+3. gcloudに`gcloud auth login`でログインをして、`gcloud config set project <project_name>`でデプロイ先を指定する
+4. Cloud SQLが起動していることを確認
 
 ```terminal:sh
 # ステージング環境(staging)へのデプロイ
 cd /frontend
 npm run build:stg
-cd ..
+gcloud auth login
+gcloud config set project sds-scan-stg
 
-gcloud config set project chemican-stg
-gcloud app deploy app.stg.yaml
+cd ../backend/app/scripts
+./deploy.stg.sh
 
 # 本番環境(production)へのデプロイ
 cd /frontend
 npm run build:prod
-cd ..
+gcloud auth login
+gcloud config set project sds-scan-stg
 
-gcloud config set project chemican-prod
-gcloud app deploy app.yaml
+cd ../backend/app/scripts
+./deploy.sh
 ```
