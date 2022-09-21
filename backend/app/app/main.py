@@ -20,6 +20,5 @@ if settings.BACKEND_CORS_ORIGINS:
     )
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
-
 # 静的ファイルを読み込むので、フロントを変えた時はビルドを行う
-app.mount("/", StaticFiles(directory="../../../frontend/dist", html=True), name="html")
+app.mount("/", StaticFiles(directory="app/dist", html=True), name="html")
