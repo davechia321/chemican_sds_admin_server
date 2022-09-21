@@ -500,7 +500,7 @@ def test_delete_company_success(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",  # noqa
         headers=normal_user_token_headers,
         json={},
     )
@@ -532,7 +532,7 @@ def test_delete_company_success_with_payment_is_already_empty(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",  # noqa
         headers=normal_user_token_headers,
         json={},
     )
@@ -585,7 +585,7 @@ def test_delete_company_fail_when_subscription_delete_fail(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",  # noqa
         headers=normal_user_token_headers,
         json={},
     )
@@ -609,7 +609,7 @@ def test_delete_company_fail_from_other_company(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}",  # noqa
         headers=other_company_user_token_headers,
         json={},
     )
