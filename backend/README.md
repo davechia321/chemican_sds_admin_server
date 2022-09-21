@@ -92,10 +92,11 @@ stripe listen --forward-to localhost/api/v1/api_url
 # 別のタブで以下のコマンドを起動
 # stripe trigger <トリガー>
 stripe trigger payment_intent.succeeded
+```
 
 ### リリース手順
 
-ルートディレクトリのREADME.mdを参照。
+ルートディレクトリの[README.md](/README.md)を参照。
 
 ---
 

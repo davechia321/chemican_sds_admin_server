@@ -46,7 +46,7 @@
 
 ---
 
-## リリース(準備中)
+## リリース
 1. `/frontend`ディレクトリに移動し、`npm run build:<buildする環境を指定>`でフロントのコードを`/frontend/dist`にビルドする
 2. ルートディレクトリに戻り、gcloudコマンドでデプロイする
 3. gcloudに`gcloud auth login`でログインをして、`gcloud config set project <project_name>`でデプロイ先を指定する
