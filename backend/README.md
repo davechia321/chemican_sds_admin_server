@@ -5,21 +5,16 @@
     1. env.sh: 環境毎に共通の環境変数を配置
     2. env.dev.sh: development環境用の環境変数
     3. env.test.sh: test環境用の環境変数
-2. ~~`/`(プロジェクトのルートディレクトリ)に`app.stg.yaml`及び`app.yaml`を配置(準備中)~~
+2. `/backend/app`に`app.stg.yaml`及び`app.yaml`を配置
 
 ### 環境構築(mac)
 1. `brew install postgresql`でPostgreSQLをインストールする
 2. `server/config/env.dev.sh`のCHEMICAN_DB_...を参考にPostgreSQLにrootユーザーを作成する
 3. Cloud SDKの[インストール](https://cloud.google.com/sdk/docs/install?hl=JA)。インストール後はgcloud、gsutil、bqがコマンドライン上で使用可能になる
-4. ~~自身のアカウントがプロジェクトのプリンシパルに追加されていることを確認し、ターミナルで`gcloud auth login`コマンドを実行し、ログインする。(未整備)~~
-5. ~~`gcloud config set project chemican-prod`を実行し、production環境と接続できるようにする(未整備)~~
-6. ~~`gcloud config set project chemican-stg`を実行し、staging環境と接続できるようにする(未整備)~~
-7. ~~`gcloud config configurations list`で、現在のプロジェクトのデプロイ先を確認可能(未整備)~~
-
-    |NAME|IS_ACTIVE|ACCOUNT|PROJECT|COMPUTE_DEFAULT_ZONE|COMPUTE_DEFAULT_REGION|
-    | ---- | ---- |---- |---- |---- |---- |
-    |chemican|  True|アドレス@good-mgr.com|chemican-stg|||
-
+4. 自身のアカウントがプロジェクトのプリンシパルに追加されていることを確認し、ターミナルで`gcloud auth login`コマンドを実行し、ログインする。
+5. `gcloud config set project chemican-prod`を実行し、production環境と接続できるようにする
+6. `gcloud config set project chemican-stg`を実行し、staging環境と接続できるようにする
+7. `gcloud config configurations list`で、現在のプロジェクトのデプロイ先を確認可能
 8. デプロイ先を変更する場合は`gcloud config set project <プロジェクト名>`を実行する
 9. [poetory](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
 
