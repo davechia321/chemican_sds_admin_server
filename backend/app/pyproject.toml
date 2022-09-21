@@ -27,6 +27,8 @@ python-jose = {extras = ["cryptography"], version = "^3.1.0"}
 aiofiles = "^0.8.0"
 stripe = "^4.1.0"
 pytest-mock = "^3.8.2"
+cloud-sql-python-connector = "^0.8.1"
+pg8000 = "^1.29.1"
 
 [tool.poetry.dev-dependencies]
 mypy = "^0.770"

@@ -5,9 +5,9 @@ cd ..
 source ./config/env.sh
 source ./config/env.test.sh
 
-cd ../app/app
+cd ../app
 
 set -e
 set -x
 
-pytest -s --cov=app --cov-report=term-missing tests "${@}"
+pytest -s --cov=app --cov-report=term-missing app/tests "${@}"

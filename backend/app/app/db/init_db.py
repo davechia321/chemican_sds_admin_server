@@ -21,9 +21,11 @@ def init_db(db: Session) -> None:
         company_in = schemas.CompanyCreate(
             name="株式会社GoodMoneyger",
             customer_id="",
+            subscription_id="",
             uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
             next_paid_at=None,
-            plan_id=PlanId.FREE,
+            renewed_at=None,
+            plan_id=PlanId.NOT_SUBSCRIBED,
         )
         company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     user = crud.user.get_by_email(db, email=settings.FIRST_SUPERUSER)

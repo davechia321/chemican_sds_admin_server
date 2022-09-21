@@ -9,3 +9,6 @@ alembic upgrade head
 
 # データベースの状態を1つ前のスキーマに戻すときはこっちをコメントイン
 # alembic downgrade -1
+
+# データベースを初期化した時にだけ使う(不要になったら削除予定)
+## python app/initial_data.py
