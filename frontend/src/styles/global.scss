@@ -31,9 +31,7 @@
         background-color: $color-primary  !important;
     }
 
-
     .top-menu-tabs {
-
         .v-tabs-bar {
             border-left-width: 1px !important;
             height: 64px !important;
@@ -62,23 +60,17 @@
         .tips.theme--light.v-chip:hover:before {
             opacity: 0 !important
         }
-
-
     }
 }
-
 
 .side-space {
     width: 100px !important;
 }
 
-
-
 .status-bar {
     height: 66px !important;
     background-color: $color-primary-bg-color  !important;
     margin: 0 12px 0 12px !important;
-
 
     .status {
         background-color: $color-primary-reverse  !important;
@@ -98,6 +90,17 @@
     }
 }
 
+.pdf-display-selector {
+    width: 260px !important;
+}
+
+.pdf-app .toolbar {
+    z-index: 5 !important;
+}
+
+.pdf-app #sidebarContainer {
+    z-index: 3 !important;
+}
 
 .pdf-display-selector {
     width: 260px !important;
@@ -115,7 +118,6 @@
 .wrap-container {
     padding: 0 50px 0 50px !important;
 }
-
 
 .global-message-container {
     height: 40px;
@@ -160,14 +162,11 @@
     }
 }
 
-
 .v-input.form-item {
 
     display: block !important;
 
 }
-
-
 
 .custom-form-item {
 
@@ -187,16 +186,9 @@
     }
 }
 
-
 .v-btn.custom-form-item {
     border-color: $color-divide-line  !important;
     color: $color-primary;
     background-color: $color-primary-bg-color  !important;
     font-weight: bold;
-}
-
-
-
-.pdf-display-selector {
-    width: 260px !important;
 }
