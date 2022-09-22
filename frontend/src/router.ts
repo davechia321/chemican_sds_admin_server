@@ -9,6 +9,18 @@ export default new Router({
   mode: 'history',
   base: process.env.BASE_URL,
   routes: [
+
+    // Temporarily created `Router` for visual design
+    {
+      path: '/dashboard',
+      component: () => import('./views/client/Dashboard.vue'),
+      children: [
+        {
+          path: 'sds-list',
+          component: () => import(/* webpackChunkName: "sds-list" */ './views/client/SdsList.vue'),
+        },
+      ]
+    },
     {
       path: '/',
       component: () => import(/* webpackChunkName: "start" */ './views/main/Start.vue'),

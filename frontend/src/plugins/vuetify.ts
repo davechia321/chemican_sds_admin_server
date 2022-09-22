@@ -1,6 +1,22 @@
-import Vue from 'vue';
-import Vuetify from 'vuetify';
+import Vue from 'vue'
+import '@mdi/font/css/materialdesignicons.css'
+import Vuetify from 'vuetify'
+import 'vuetify/dist/vuetify.min.css'
 
-Vue.use(Vuetify, {
-  iconfont: 'md',
-});
+Vue.use(Vuetify)
+
+export default new Vuetify({
+  icons: {
+    iconfont: 'mdi',
+  },
+
+  theme: {
+    themes: {
+      light: {
+        primary: '#057857',
+        secondary: '#D9F2E9',
+        accent: '#F2D9D8'
+      },
+    },
+  },
+})
