@@ -73,9 +73,11 @@
 }
 
 
+
 .status-bar {
     height: 66px !important;
     background-color: $color-primary-bg-color  !important;
+    margin: 0 12px 0 12px !important;
 
 
     .status {
@@ -119,6 +121,10 @@
     height: 40px;
     color: $color-primary-font-color;
     background-color: $color-primary  !important;
+
+    .global-message {
+        margin: 0 12px 0 12px !important;
+    }
 }
 
 .v-btn.form-item {
@@ -187,4 +193,10 @@
     color: $color-primary;
     background-color: $color-primary-bg-color  !important;
     font-weight: bold;
+}
+
+
+
+.pdf-display-selector {
+    width: 260px !important;
 }

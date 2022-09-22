@@ -7,20 +7,7 @@
         </div>
 
         <div class="global-message-container wrap-container d-flex align-center">
-            <div>2022/6/5 システムメンテナンスのお知らせ</div>
+            <div class="global-message">2022/6/5 システムメンテナンスのお知らせ</div>
         </div>
     </div>
 </template>
-
-
-
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
-
-@Component
-export default class StatusBar extends Vue {
-
-}
-</script>
-        
-    

@@ -1,58 +1,57 @@
 <template>
-    <div>
-        <div class="pt-5">
-            <div class="d-block">
-                <div class="d-flex align-center">
-                    <v-text-field class="custom-form-item" label="◯◯◯で検索" prepend-inner-icon="mdi-magnify" single-line
-                        outlined hide-details>
-                    </v-text-field>
-                    <v-btn class="ml-5 custom-form-item" x-large outlined>
-                        <v-icon left>
-                            mdi-filter-outline
-                        </v-icon>
-                        詳細検索
-                    </v-btn>
-                    <v-spacer></v-spacer>
-                </div>
+    <div class="d-flex flex-column pt-5 col-12">
+        <div class="d-flex flex-row align-center">
+            <v-text-field class="custom-form-item" label="◯◯◯で検索" prepend-inner-icon="mdi-magnify" single-line outlined
+                hide-details dense>
+            </v-text-field>
+            <v-btn class="ml-5 custom-form-item" outlined>
+                <v-icon left>
+                    mdi-filter-outline
+                </v-icon>
+                詳細検索
+            </v-btn>
+            <v-spacer></v-spacer>
+            <div class="d-flex flex-row align-center text-center pdf-display-selector">
+                <v-subheader>PDFの表示</v-subheader>
+                <v-select class="custom-form-item " :value="'なし'" :items="['なし', '標準', '縮小']" hide-details dense
+                    outlined label=""></v-select>
             </div>
-            <div class="d-block">
-                <v-simple-table class="table-content">
-                    <thead>
-                        <tr>
-                            <th class="text-left">
-                                詳細
-                            </th>
-                            <th class="text-left">
-                                PDF名
-                            </th>
-                            <th class="text-left">
-                                製品名
-                            </th>
-                            <th class="text-left">
-                                発行企業
-                            </th>
-                            <th class="text-left">
-                                最終更新日
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="item in safetyDataSheets" :key="item.id">
-                            <td>
-                                <v-icon>mdi-file-document-outline</v-icon>
-                            </td>
-                            <td>{{ item.pdfName }}</td>
-                            <td>{{ item.productName }}</td>
-                            <td>{{ item.companyName }}</td>
-                            <td>{{ formatDate(item.updatedAt) }}
-                                <v-chip label class="date-orber-chip">{{overageWarning(item.updatedAt)}}</v-chip>
-                            </td>
-                        </tr>
-                    </tbody>
-                </v-simple-table>
-            </div>
-            <div class="d-block">
-            </div>
+        </div>
+        <div class="d-flex flex-column">
+            <v-simple-table class="table-content">
+                <thead>
+                    <tr>
+                        <th class="text-left">
+                            詳細
+                        </th>
+                        <th class="text-left">
+                            PDF名
+                        </th>
+                        <th class="text-left">
+                            製品名
+                        </th>
+                        <th class="text-left">
+                            発行企業
+                        </th>
+                        <th class="text-left">
+                            最終更新日
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in safetyDataSheets" :key="item.id">
+                        <td>
+                            <v-icon>mdi-file-document-outline</v-icon>
+                        </td>
+                        <td>{{ item.pdfName }}</td>
+                        <td>{{ item.productName }}</td>
+                        <td>{{ item.companyName }}</td>
+                        <td>{{ formatDate(item.updatedAt) }}
+                            <v-chip label class="date-orber-chip">{{overageWarning(item.updatedAt)}}</v-chip>
+                        </td>
+                    </tr>
+                </tbody>
+            </v-simple-table>
         </div>
     </div>
 </template>
