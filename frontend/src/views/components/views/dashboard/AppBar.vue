@@ -1,8 +1,11 @@
 <template>
-    <v-app-bar flat  class="top-bar wrap-container" >
+    <v-app-bar flat class="top-bar wrap-container">
 
         <div class="d-flex justify-start align-center">
-            <div class="pr-md-9"><b>LOGO</b></div>
+            <div class="pr-md-9">
+                <!-- TODO SVGに余白がある気がする。余白削除すればもう少し大きく表示できそうな気がする。-->
+                <img height="193" src="/img/logo_h.svg"/>
+            </div>
             <v-tabs class="top-menu-tabs" color="#057857">
                 <v-tab to="/dashboard/sds-list">SDS一覧</v-tab>
                 <v-tab>処理中SDS
