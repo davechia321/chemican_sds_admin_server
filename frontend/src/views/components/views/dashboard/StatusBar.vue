@@ -1,7 +1,7 @@
 <template>
     <div class="">
         <div class="status-bar wrap-container d-flex align-center">
-            <v-chip  label class="status"><span class="accent-font">ライトプラン</span>を利用中</v-chip>
+            <v-chip label class="status"><span class="accent-font">ライトプラン</span>を利用中</v-chip>
             <v-spacer></v-spacer>
             <v-chip label class="status">登録SDS件数<span class="pl-3 accent-font">515/1,000件</span></v-chip>
         </div>

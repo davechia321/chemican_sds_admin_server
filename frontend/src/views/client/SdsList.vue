@@ -1,14 +1,11 @@
 <template>
     <div>
-
         <div class="pt-5">
-            <div class="d-block ">
-
+            <div class="d-block">
                 <div class="d-flex align-center">
                     <v-text-field class="custom-form-item" label="◯◯◯で検索" prepend-inner-icon="mdi-magnify" single-line
-                        outlined hide-details >
+                        outlined hide-details>
                     </v-text-field>
-                    
                     <v-btn class="ml-5 custom-form-item" x-large outlined>
                         <v-icon left>
                             mdi-filter-outline
@@ -16,13 +13,9 @@
                         詳細検索
                     </v-btn>
                     <v-spacer></v-spacer>
-
                 </div>
-
-
             </div>
-
-            <div class="d-block ">
+            <div class="d-block">
                 <v-simple-table class="table-content">
                     <thead>
                         <tr>
@@ -51,41 +44,30 @@
                             <td>{{ item.pdfName }}</td>
                             <td>{{ item.productName }}</td>
                             <td>{{ item.companyName }}</td>
-                            <td>{{ formatDate(item.updateDate) }}
-                                <v-chip v-if="new Date().getTime() - item.updateDate > (157680000 * 1000)" label
-                                    class="date-orber-chip">5年経過</v-chip>
+                            <td>{{ formatDate(item.updatedAt) }}
+                                <v-chip label class="date-orber-chip">{{overageWarning(item.updatedAt)}}</v-chip>
                             </td>
                         </tr>
                     </tbody>
                 </v-simple-table>
             </div>
-
-
-
-
-            <div class="d-block ">
-
-
+            <div class="d-block">
             </div>
-
-
         </div>
-
-
     </div>
 </template>
   
 <script setup lang="ts">
-
-
+import NotificationsManager from '@/components/NotificationsManager.vue';
 
 interface SafetyDataSheet {
     id: string;
     pdfName: string;
     productName: string;
     companyName: string;
-    updateDate: number;
+    updatedAt: number;
 }
+
 const safetyDataSheets: SafetyDataSheet[] =
     [
         {
@@ -93,45 +75,48 @@ const safetyDataSheets: SafetyDataSheet[] =
             pdfName: 'dagawie3ahrop',
             productName: '高純度アンモニアガス',
             companyName: '◯◯◯株式会社',
-            updateDate: new Date().getTime()
+            updatedAt: new Date().getTime()
         },
         {
             id: 'id0002',
             pdfName: 'boimawrbd',
             productName: 'ポリクロロロビフェニル',
             companyName: '◯◯◯株式会社',
-            updateDate: new Date().getTime() - 100000000000
+            updatedAt: new Date().getTime() - 100000000000
         },
         {
             id: 'id0003',
             pdfName: 'wepojsdagmaorg',
             productName: 'PBC129とPBC8122の混合',
             companyName: '◯◯◯株式会社',
-            updateDate: new Date().getTime() - 200000000000
+            updatedAt: new Date().getTime() - 200000000000
         },
         {
             id: 'id0004',
             pdfName: 'oe3hoir49',
             productName: 'PBC129とPBC8122の混合',
             companyName: '◯◯◯株式会社',
-            updateDate: new Date().getTime() - 205000000000
+            updatedAt: new Date().getTime() - 205000000000
         },
         {
             id: 'id0005',
             pdfName: 'wepojsdagmaorg',
             productName: 'PBC129とPBC8122の混合',
             companyName: '◯◯◯株式会社',
-            updateDate: new Date().getTime() - 300000000000
+            updatedAt: new Date().getTime() - 300000000000
         }
-    ]
-    ;
+    ];
 
-const formatDate = (dateTime: number) => {
-    const date = new Date(dateTime);
-    return new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "numeric", day: "numeric" }).format(date);
+const formatDate = (dateTime: number): string => {
+    return new Intl.DateTimeFormat("ja-JP",
+        { year: "numeric", month: "numeric", day: "numeric" })
+        .format(new Date(dateTime));
 }
 
-
+const overageWarning = (updatedAt: number): string => {
+    return new Date().getTime() - updatedAt > (157680000 * 1000) ?
+        '5年経過' : '';
+}
 
 </script>
         
