@@ -12,7 +12,7 @@
             </v-btn>
             <v-spacer></v-spacer>
             <div class="d-flex flex-row align-center text-center pdf-display-selector">
-                <v-subheader>PDFの表示</v-subheader>
+                <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
                 <v-select class="custom-form-item " :value="'なし'" :items="['なし', '標準', '縮小']" hide-details dense
                     outlined label=""></v-select>
             </div>
