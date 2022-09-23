@@ -1,4 +1,21 @@
 # SDSスキャン(仮): サーバーサイド
+
+## ステータスコード
+ステータスコードは[Mdn Web Docs](https://developer.mozilla.org/ja/docs/Web/HTTP/Status#%E6%88%90%E5%8A%9F%E3%83%AC%E3%82%B9%E3%83%9D%E3%83%B3%E3%82%B9)を参考に以下の規則で可能な限り実装する。
+
+
+|  ステータスコード  | Content  | 内容  |
+| ---- | ---- | ---- |
+| 200 | OK |リクエストの成功。基本的にはこちら |
+| 201 | Created |DBにデータを挿入する処理(Create)が成功した時 |
+| 202 | Accepted |未定義。SDSスキャンの非同期処理のリクエストの時に使うかも |
+| 204 | No Content | PUTなどでDBが更新されて、フロントのデータの更新が必要な時など |
+| 400 | Bad Request |基本的なエラー |
+| 401 | Unauthorized |ログインが必要な処理に対して発生。未ログイン時にこのエラーを発生させる |
+| 403 | Forbidden | Admin専用のAPIなど、ログイン済みでも一般ユーザーには使えないAPIを使おうとした時など |
+| 404 | Not Found | API自体が存在しない時 |
+| 415 | Unsupported Media Type | 送信したSDSが.pdfでないなど、ファイル形式が合わない時 |
+
 ## 開発手順
 ### 環境変数ファイル
 1. `/backend/app/config`配下に`env.**<各環境ファイル>.sh`を配置
