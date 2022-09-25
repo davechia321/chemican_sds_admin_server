@@ -22,7 +22,11 @@
 import { Component, Vue } from 'vue-property-decorator';
 
 import { readUserProfile, readCompany } from '@/store/main/getters';
-import { dispatchDeleteCompany, dispatchGetPaymentMethods } from '@/store/main/actions';
+import {
+  dispatchGetCompany,
+  dispatchDeleteCompany,
+  dispatchGetPaymentMethods,
+} from '@/store/main/actions';
 
 @Component
 export default class Dashboard extends Vue {
@@ -46,6 +50,13 @@ export default class Dashboard extends Vue {
     );
   }
 
+  public async getCompany(): Promise<void> {
+    await dispatchGetCompany(
+      this.$store,
+      { companyId: readUserProfile(this.$store)['company_id']}
+    );
+  }
+
   public async getPaymentMethods(): Promise<void> {
     await dispatchGetPaymentMethods(
       this.$store,
@@ -54,7 +65,8 @@ export default class Dashboard extends Vue {
   }
 
   async mounted() {
-    await this.getPaymentMethods()
+    await this.getCompany();
+    await this.getPaymentMethods();
   }
 }
 </script>
