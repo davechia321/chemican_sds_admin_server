@@ -5,9 +5,12 @@ cd ..
 source ./config/env.sh
 source ./config/env.dev.sh
 
-cd ../app
+cd ../../frontend
+npm run build:dev
+
+cd ../backend/app
+
 set -e
 
 # Start Gunicorn
-pwd
 exec gunicorn --reload -k "$WORKER_CLASS" -c "$GUNICORN_CONF" "$APP_MODULE"
