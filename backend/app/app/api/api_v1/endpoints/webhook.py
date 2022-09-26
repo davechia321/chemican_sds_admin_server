@@ -52,9 +52,6 @@ async def update_company_subscription_phase(
         next_paid_at = datetime.datetime.fromtimestamp(
             event["data"]["object"]["current_period_end"]
         )
-        renewed_at = datetime.datetime.fromtimestamp(
-            event["data"]["object"]["current_period_end"]
-        )
         plan_id = PlanId.from_price_id(
             event["data"]["object"]["items"]["data"][0]["price"]["id"]
         )
@@ -64,6 +61,9 @@ async def update_company_subscription_phase(
         subscription = stripe_subscription_show(subscription_id=subscription_id,)
         prev_subscription_schedule = stripe_subscription_schedule_show(
             subscription_schedule_id=subscription["schedule"]
+        )
+        renewed_at = datetime.datetime.fromtimestamp(
+            prev_subscription_schedule['current_phase']['end_date']
         )
 
         if len(prev_subscription_schedule["phases"]) == 1:
