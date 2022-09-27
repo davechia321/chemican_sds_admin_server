@@ -5,7 +5,7 @@
         <v-flex xs12 sm8 md4>
           <v-card class="elevation-12">
             <v-toolbar dark color="primary">
-              <v-toolbar-title>{{appName}}</v-toolbar-title>
+              <v-toolbar-title>{{ appName }}</v-toolbar-title>
               <v-spacer></v-spacer>
             </v-toolbar>
             <v-card-text>
@@ -17,7 +17,11 @@
                 @update:isValidForm="isValidForm = $event"
               />
               <div v-if="loginError">
-                <v-alert :value="loginError" transition="fade-transition" type="error">
+                <v-alert
+                  :value="loginError"
+                  transition="fade-transition"
+                  type="error"
+                >
                   Incorrect email or password
                 </v-alert>
               </div>
@@ -51,7 +55,6 @@ import { dispatchSignUp } from '@/store/main/actions';
     SignUpForm,
   },
 })
-
 export default class Login extends Vue {
   public isValidForm: boolean = false;
   public userName: string = '';
@@ -64,17 +67,16 @@ export default class Login extends Vue {
     return readLoginError(this.$store);
   }
 
-  public async submit (): Promise<void> {
+  public async submit(): Promise<void> {
     const data: SignUpFormData = {
-        name: this.userName,
-        email: this.email,
-        password: this.password,
-        company_name: this.companyName,
-    }
+      name: this.userName,
+      email: this.email,
+      password: this.password,
+      company_name: this.companyName,
+    };
     await dispatchSignUp(this.$store, data);
   }
 }
 </script>
 
-<style>
-</style>
+<style></style>

@@ -8,23 +8,28 @@
         <template>
           <div class="my-3">
             <div class="subheading secondary--text text--lighten-2">User</div>
-            <div class="title primary--text text--darken-2" v-if="userProfile.name">{{userProfile.name}}</div>
-            <div class="title primary--text text--darken-2" v-else>{{userProfile.email}}</div>
+            <div
+              class="title primary--text text--darken-2"
+              v-if="userProfile.name"
+            >
+              {{ userProfile.name }}
+            </div>
+            <div class="title primary--text text--darken-2" v-else>
+              {{ userProfile.email }}
+            </div>
           </div>
-            <UserProfileEditPasswordForm
-              :password.sync="password"
-              :passwordComfirmation.sync="passwordComfirmation"
-              @update:isValidForm="isValidForm = $event"
-            />
+          <UserProfileEditPasswordForm
+            :password.sync="password"
+            :passwordComfirmation.sync="passwordComfirmation"
+            @update:isValidForm="isValidForm = $event"
+          />
         </template>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn @click="cancel">Cancel</v-btn>
         <v-btn @click="reset">Reset</v-btn>
-        <v-btn @click="submit" :disabled="!isValidForm">
-          Save
-        </v-btn>
+        <v-btn @click="submit" :disabled="!isValidForm"> Save </v-btn>
       </v-card-actions>
     </v-card>
   </v-container>
@@ -42,7 +47,6 @@ import UserProfileEditPasswordForm from '@/views/components/views/main/profile/U
     UserProfileEditPasswordForm,
   },
 })
-
 export default class UserProfileEditPassword extends Vue {
   public isValidForm: boolean = false;
   public password = '';

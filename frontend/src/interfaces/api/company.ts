@@ -1,41 +1,41 @@
 export interface CompanyShowResponse {
-    uuid: string;
-    name: string;
-    customer_id: string;
-    subscription_id: string;
-    plan_id: number;
-    next_paid_at: Date | null;
-    renewed_at: Date | null;
-    created_at: Date | null;
-    updated_at: Date | null;
-    deleted_at: Date | null;
+  uuid: string;
+  name: string;
+  customer_id: string;
+  subscription_id: string;
+  plan_id: number;
+  next_paid_at: Date | null;
+  renewed_at: Date | null;
+  created_at: Date | null;
+  updated_at: Date | null;
+  deleted_at: Date | null;
 }
 
 export interface CompanyDeleteResponse {
-    uuid: string;
-    name: string;
-    customer_id: string;
-    subscription_id: string;
-    plan_id: number;
-    next_paid_at: Date | null;
-    renewed_at: Date | null;
-    created_at: Date | null;
-    updated_at: Date | null;
-    deleted_at: Date | null;
+  uuid: string;
+  name: string;
+  customer_id: string;
+  subscription_id: string;
+  plan_id: number;
+  next_paid_at: Date | null;
+  renewed_at: Date | null;
+  created_at: Date | null;
+  updated_at: Date | null;
+  deleted_at: Date | null;
 }
 
 export interface ISessionCreate {
-    customer_id: string;
-    price_id: string;
+  customer_id: string;
+  price_id: string;
 }
 
 export interface CompanySubscriptionScheduleCreateRequestBody {
-    plan_id: number;
-    customer_id: string;
-    company_id: string;
-    coupon_code: string;
+  plan_id: number;
+  customer_id: string;
+  company_id: string;
+  coupon_code: string;
 }
 
 export interface CompanySubscriptionScheduleUpdateRequestBody {
-    plan_id: number;
+  plan_id: number;
 }

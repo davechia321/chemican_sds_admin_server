@@ -1,25 +1,28 @@
-import { MainState } from './state';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
+import { MainState } from './state';
 
 export const getters = {
-    hasAdminAccess: (state: MainState) => {
-        return (
-            state.userProfile &&
-            state.userProfile.is_superuser && state.userProfile.is_active);
-    },
-    loginError: (state: MainState) => state.logInError,
-    dashboardShowDrawer: (state: MainState) => state.dashboardShowDrawer,
-    dashboardMiniDrawer: (state: MainState) => state.dashboardMiniDrawer,
-    userProfile: (state: MainState) => state.userProfile,
-    company: (state: MainState) => state.company,
-    paymentMethods: (state: MainState) => state.paymentMethods,
-    token: (state: MainState) => state.token,
-    isLoggedIn: (state: MainState) => state.isLoggedIn,
-    firstNotification: (state: MainState) => state.notifications.length > 0 && state.notifications[0],
+  hasAdminAccess: (state: MainState) => {
+    return (
+      state.userProfile &&
+      state.userProfile.is_superuser &&
+      state.userProfile.is_active
+    );
+  },
+  loginError: (state: MainState) => state.logInError,
+  dashboardShowDrawer: (state: MainState) => state.dashboardShowDrawer,
+  dashboardMiniDrawer: (state: MainState) => state.dashboardMiniDrawer,
+  userProfile: (state: MainState) => state.userProfile,
+  company: (state: MainState) => state.company,
+  paymentMethods: (state: MainState) => state.paymentMethods,
+  token: (state: MainState) => state.token,
+  isLoggedIn: (state: MainState) => state.isLoggedIn,
+  firstNotification: (state: MainState) =>
+    state.notifications.length > 0 && state.notifications[0],
 };
 
-const {read} = getStoreAccessors<MainState, State>('');
+const { read } = getStoreAccessors<MainState, State>('');
 
 export const readDashboardMiniDrawer = read(getters.dashboardMiniDrawer);
 export const readDashboardShowDrawer = read(getters.dashboardShowDrawer);

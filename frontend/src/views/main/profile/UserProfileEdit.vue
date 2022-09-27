@@ -17,12 +17,7 @@
         <v-spacer></v-spacer>
         <v-btn @click="cancel">Cancel</v-btn>
         <v-btn @click="reset">Reset</v-btn>
-        <v-btn
-          @click="submit"
-          :disabled="!isValidForm"
-        >
-          Save
-        </v-btn>
+        <v-btn @click="submit" :disabled="!isValidForm"> Save </v-btn>
       </v-card-actions>
     </v-card>
   </v-container>
@@ -41,7 +36,6 @@ import UserProfileEditForm from '@/views/components/views/main/profile/UserProfi
     UserProfileEditForm,
   },
 })
-
 export default class UserProfileEdit extends Vue {
   public isValidForm = true;
   public name: string = '';

@@ -1,9 +1,5 @@
 <template>
-  <v-form
-    v-model="isValidForm"
-    ref="form"
-    lazy-validation
-  >
+  <v-form v-model="isValidForm" ref="form" lazy-validation>
     <v-select
       :items="prices"
       :value="planId"
@@ -19,7 +15,7 @@ import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
 import { prices } from '@/lib/formItem';
 
 export interface PriceFormData {
-    planId: number;
+  planId: number;
 }
 
 @Component
@@ -32,7 +28,7 @@ export default class PriceForm extends Vue {
 
   public isValidForm: boolean = false;
   public prices = prices;
-  
+
   @Watch('isValidForm')
   onChange() {
     this.$emit('update:isValidForm', this.isValidForm);
@@ -40,5 +36,4 @@ export default class PriceForm extends Vue {
 }
 </script>
 
-<style>
-</style>
+<style></style>

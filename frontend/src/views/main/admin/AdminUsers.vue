@@ -1,9 +1,7 @@
 <template>
   <div>
     <v-toolbar light>
-      <v-toolbar-title>
-        Manage Users
-      </v-toolbar-title>
+      <v-toolbar-title> Manage Users </v-toolbar-title>
       <v-spacer></v-spacer>
       <v-btn color="primary" to="/main/admin/users/create">Create User</v-btn>
     </v-toolbar>
@@ -17,7 +15,14 @@
         <td class="justify-center layout px-0">
           <v-tooltip top>
             <span>Edit</span>
-            <v-btn slot="activator" flat :to="{name: 'main-admin-users-edit', params: {id: props.item.id}}">
+            <v-btn
+              slot="activator"
+              flat
+              :to="{
+                name: 'main-admin-users-edit',
+                params: { id: props.item.id },
+              }"
+            >
               <v-icon>edit</v-icon>
             </v-btn>
           </v-tooltip>

@@ -1,9 +1,9 @@
 export interface Company {
-    name: string;
-    uuid: string;
-    plan_id: number;
-    customer_id: string;
-    subscription_id: string;
-    next_paid_at: Date | null;
-    renewed_at: Date | null;
+  name: string;
+  uuid: string;
+  plan_id: number;
+  customer_id: string;
+  subscription_id: string;
+  next_paid_at: Date | null;
+  renewed_at: Date | null;
 }

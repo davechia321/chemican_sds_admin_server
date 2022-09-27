@@ -5,10 +5,14 @@
         <v-flex xs12 sm8 md4>
           <v-card class="elevation-12">
             <v-toolbar dark color="primary">
-              <v-toolbar-title>{{appName}} - Password Recovery</v-toolbar-title>
+              <v-toolbar-title
+                >{{ appName }} - Password Recovery</v-toolbar-title
+              >
             </v-toolbar>
             <v-card-text>
-              <p class="subheading">A password recovery email will be sent to the registered account</p>
+              <p class="subheading">
+                A password recovery email will be sent to the registered account
+              </p>
               <PasswordRecoveryForm
                 :email.sync="email"
                 @update:isValidForm="isValidForm = $event"
@@ -39,7 +43,6 @@ import PasswordRecoveryForm from '@/views/components/views/passwordRecovery/Pass
     PasswordRecoveryForm,
   },
 })
-
 export default class Login extends Vue {
   public isValidForm: boolean = false;
   public email: string = '';
@@ -56,5 +59,4 @@ export default class Login extends Vue {
 }
 </script>
 
-<style>
-</style>
+<style></style>

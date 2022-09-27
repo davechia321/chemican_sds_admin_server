@@ -15,10 +15,7 @@
       :value="password"
       @input="$emit('update:password', $event)"
       :error-messages="errors.first('password')"
-      :rules="[
-        rules.required(password),
-        rules.isRightLengthPassword(password),
-      ]"
+      :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
     />
     <v-text-field
       type="password"
@@ -33,7 +30,7 @@
           password,
           passwordComfirmation,
           'パスワードが一致しません'
-        )
+        ),
       ]"
     />
   </v-form>
@@ -57,13 +54,13 @@ export default class ResetPasswordForm extends Vue {
   public passwordComfirmation: string = '';
 
   public isValidForm: boolean = false;
-  
+
   public rules = {
     required: required,
     isComfirmed: isComfirmed,
     isRightLengthPassword: isRightLengthPassword,
   };
-  
+
   @Watch('isValidForm')
   onChange() {
     this.$emit('update:isValidForm', this.isValidForm);
@@ -71,5 +68,4 @@ export default class ResetPasswordForm extends Vue {
 }
 </script>
 
-<style>
-</style>
+<style></style>
