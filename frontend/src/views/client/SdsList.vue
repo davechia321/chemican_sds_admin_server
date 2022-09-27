@@ -41,7 +41,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="item in safetyDataSheets" :key="item.id">
+                        <tr v-for="item in safetyDataSheets" :key="item.id" v-on:click="selectRow(item)">
                             <td>
                                 <v-icon>mdi-file-document-outline</v-icon>
                             </td>
@@ -57,9 +57,9 @@
             </div>
             <div
                 v-bind:class="{'d-none': selectedPdfDisplayOption ==='none', 'col-6': selectedPdfDisplayOption ==='default', 'col-4': selectedPdfDisplayOption === 'min', 'col-8': selectedPdfDisplayOption === 'max'}">
-                <link rel="resource" type="application/l10n" href="/pdfviewer.properties" />
-                <vue-pdf-app v-if="selectedPdfDisplayOption != 'none'" style="height: 70vh;" :config="pdfConfig"
-                    @open="openPdfHandler" @pages-rendered="pdfPagesRenderedHandler" :pdf="pdfBlob.data"></vue-pdf-app>
+                <PdfViewer ref="pdfViewer" v-if="selectedPdfDisplayOption != 'none'" :pdf="pdfBlob.data"
+                    :fileName="pdfFileName">
+                </PdfViewer>
             </div>
         </div>
     </div>
@@ -67,9 +67,8 @@
   
 <script setup lang="ts">
 import { ref, reactive, watch } from "vue";
-import "vue-pdf-app/dist/icons/main.css";
-import VuePdfApp from "vue-pdf-app";
 import axios from 'axios';
+import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 
 const pdfDisplayOptions: Array<Object> =
     [{ value: 'none', name: 'なし' },
@@ -78,97 +77,32 @@ const pdfDisplayOptions: Array<Object> =
     { value: 'min', name: '縮小' }
     ];
 
-// [ vue-pdf-app ] VUEjs v2 PDF viewer based on Mozilla's PDFJS.
-// https://github.com/sandanat/vue-pdf-app
-
-let _pdfApp: any;
+const pdfViewer = ref<InstanceType<typeof PdfViewer> | null>(null)
 
 const selectedPdfDisplayOption = ref<string>('none');
-watch(
-    selectedPdfDisplayOption,
-    (selectedPdfDisplayOption, prevObj) => {
-        if (_pdfApp) {
-            setTimeout(() => {
-                if (selectedPdfDisplayOption == 'max') {
-                    _pdfApp.pdfViewer.currentScaleValue = "page-width"
-                    // _pdfApp.pdfViewer.currentScaleValue = "auto"
-                } else {
-                    _pdfApp.pdfViewer.currentScaleValue = "page-fit"
-
-                }
-                // _pdfApp.pdfViewer.currentScaleValue = 1; // 100%;
-                // _pdfApp.pdfViewer.currentScaleValue = 0.2 // 20%;
-                // _pdfApp.pdfViewer.currentScaleValue = "page-actual"
-                // _pdfApp.pdfViewer.currentScaleValue = "page-height"
-            });
-        }
+watch(selectedPdfDisplayOption, (selectedPdfDisplayOption, prevObj) => {
+    if (selectedPdfDisplayOption == 'max') {
+        pdfViewer.value?.changePageScale("page-width");
+    } else {
+        pdfViewer.value?.changePageScale("page-fit");
     }
-);
+});
 
 const pdfBlob = reactive({
     data: null
 });
 
-
-const pdfConfig = {
-    sidebar: {
-        viewThumbnail: true,
-        viewOutline: false,
-        viewAttachments: false,
-    },
-    secondaryToolbar: {
-        secondaryPresentationMode: false,
-        secondaryOpenFile: false,
-        secondaryPrint: true,
-        secondaryDownload: true,
-        secondaryViewBookmark: false,
-        firstPage: true,
-        lastPage: true,
-        pageRotateCw: true,
-        pageRotateCcw: true,
-        cursorSelectTool: true,
-        cursorHandTool: true,
-        scrollVertical: true,
-        scrollHorizontal: false,
-        scrollWrapped: false,
-        spreadNone: true,
-        spreadOdd: false,
-        spreadEven: false,
-        documentProperties: false,
-    },
-    toolbar: {
-        toolbarViewerLeft: {
-            findbar: true,
-            previous: true,
-            next: true,
-            pageNumber: true,
-        },
-        toolbarViewerRight: {
-            presentationMode: true,
-            openFile: false,
-            print: true,
-            download: true,
-            viewBookmark: false,
-        },
-        toolbarViewerMiddle: {
-            zoomOut: true,
-            zoomIn: true,
-            scaleSelectContainer: true,
-        },
-    },
-    errorWrapper: true,
+const pdfFileName = ref<string>();
+const getPdf = (fileName?: string) => {
+    if (fileName) {
+        pdfFileName.value = fileName;
+        axios({
+            url: fileName, method: 'GET', responseType: 'arraybuffer',
+        }).then((response) => pdfBlob.data = response.data);
+    }
 };
 
-const openPdfHandler = (pdfApp: any) => {
-    console.log(pdfApp);
-    _pdfApp = pdfApp;
-}
-
-const pdfPagesRenderedHandler = (pdfApp: any) => {
-    setTimeout(() => {
-        // handl page renderd
-    });
-}
+const selectRow = (item: SafetyDataSheet) => getPdf(item.fileName);
 
 interface SafetyDataSheet {
     id: string;
@@ -176,16 +110,8 @@ interface SafetyDataSheet {
     productName: string;
     companyName: string;
     updatedAt: number;
+    fileName?: string;
 }
-
-
-// load sample pdf
-const getPdf = () => {
-    axios({
-        url: '/sample_edit.pdf', method: 'GET', responseType: 'arraybuffer',
-    }).then((response) => pdfBlob.data = response.data);
-};
-getPdf()
 
 const safetyDataSheets: SafetyDataSheet[] =
     [
@@ -194,35 +120,40 @@ const safetyDataSheets: SafetyDataSheet[] =
             pdfName: 'dagawie3ahrop',
             productName: '高純度アンモニアガス',
             companyName: '◯◯◯株式会社',
-            updatedAt: new Date().getTime()
+            updatedAt: new Date().getTime(),
+            fileName: '/sample_edit.pdf'
         },
         {
             id: 'id0002',
             pdfName: 'boimawrbd',
             productName: 'ポリクロロロビフェニル',
             companyName: '◯◯◯株式会社',
-            updatedAt: new Date().getTime() - 100000000000
+            updatedAt: new Date().getTime() - 100000000000,
+            fileName: '/sample2.pdf'
         },
         {
             id: 'id0003',
             pdfName: 'wepojsdagmaorg',
             productName: 'PBC129とPBC8122の混合',
             companyName: '◯◯◯株式会社',
-            updatedAt: new Date().getTime() - 200000000000
+            updatedAt: new Date().getTime() - 200000000000,
+            fileName: '/sample_edit.pdf'
         },
         {
             id: 'id0004',
             pdfName: 'oe3hoir49',
             productName: 'PBC129とPBC8122の混合',
             companyName: '◯◯◯株式会社',
-            updatedAt: new Date().getTime() - 205000000000
+            updatedAt: new Date().getTime() - 205000000000,
+            fileName: '/sample2.pdf'
         },
         {
             id: 'id0005',
             pdfName: 'wepojsdagmaorg',
             productName: 'PBC129とPBC8122の混合',
             companyName: '◯◯◯株式会社',
-            updatedAt: new Date().getTime() - 300000000000
+            updatedAt: new Date().getTime() - 300000000000,
+            fileName: '/sample_edit.pdf'
         }
     ];
 
