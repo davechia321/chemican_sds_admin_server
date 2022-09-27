@@ -5,7 +5,7 @@
         <v-flex xs12 sm8 md4>
           <v-card class="elevation-12">
             <v-toolbar dark color="primary">
-              <v-toolbar-title>{{appName}}</v-toolbar-title>
+              <v-toolbar-title>{{ appName }}</v-toolbar-title>
               <v-spacer></v-spacer>
             </v-toolbar>
             <v-card-text>
@@ -15,7 +15,11 @@
                 @update:isValidForm="isValidForm = $event"
               />
               <div v-if="loginError">
-                <v-alert :value="loginError" transition="fade-transition" type="error">
+                <v-alert
+                  :value="loginError"
+                  transition="fade-transition"
+                  type="error"
+                >
                   Incorrect email or password
                 </v-alert>
               </div>
@@ -25,10 +29,7 @@
             </v-card-text>
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn
-                @click.prevent="submit"
-                :disabled="!isValidForm"
-              >
+              <v-btn @click.prevent="submit" :disabled="!isValidForm">
                 ログイン
               </v-btn>
             </v-card-actions>
@@ -41,9 +42,10 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+
 import { appName } from '@/env';
-import { readLoginError } from '@/store/main/getters';
 import { dispatchLogIn } from '@/store/main/actions';
+import { readLoginError } from '@/store/main/getters';
 import LoginForm from '@/views/components/views/login/LoginForm.vue';
 
 @Component({
@@ -51,7 +53,6 @@ import LoginForm from '@/views/components/views/login/LoginForm.vue';
     LoginForm,
   },
 })
-
 export default class Login extends Vue {
   public isValidForm: boolean = false;
   public email: string = '';
@@ -65,12 +66,11 @@ export default class Login extends Vue {
   public submit() {
     const data = {
       username: this.email,
-      password: this.password,      
-    }
+      password: this.password,
+    };
     dispatchLogIn(this.$store, data);
   }
 }
 </script>
 
-<style>
-</style>
+<style></style>

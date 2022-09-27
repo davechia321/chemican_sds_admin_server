@@ -1,9 +1,5 @@
 <template>
-  <v-form
-    v-model="isValidForm"
-    ref="form"
-    lazy-validation
-  >
+  <v-form v-model="isValidForm" ref="form" lazy-validation>
     <v-text-field
       :value="name"
       @input="$emit('update:name', $event)"
@@ -30,22 +26,22 @@ import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
 import { required } from '@/lib/rule';
 
 export interface UserProfileEditFormData {
-    email: string;
-    name: string;
+  email: string;
+  name: string;
 }
 
 @Component
 export default class UserProfileEditForm extends Vue {
   @Prop({ type: String, required: true })
-  public name: string;
+  public name!: string;
 
   @Prop({ type: String, required: true })
-  public email: string;
+  public email!: string;
 
   public isValidForm: boolean = false;
-  
+
   public rules = { required: required };
-  
+
   @Watch('isValidForm')
   onChange() {
     this.$emit('update:isValidForm', this.isValidForm);
@@ -53,5 +49,4 @@ export default class UserProfileEditForm extends Vue {
 }
 </script>
 
-<style>
-</style>
+<style></style>

@@ -5,7 +5,7 @@
         <v-flex xs12 sm8 md4>
           <v-card class="elevation-12">
             <v-toolbar dark color="primary">
-              <v-toolbar-title>{{appName}} - Reset Password</v-toolbar-title>
+              <v-toolbar-title>{{ appName }} - Reset Password</v-toolbar-title>
             </v-toolbar>
             <v-card-text>
               <p class="subheading">Enter your new password below</p>
@@ -19,9 +19,7 @@
               <v-spacer></v-spacer>
               <v-btn @click="cancel">Cancel</v-btn>
               <v-btn @click="reset">Clear</v-btn>
-              <v-btn @click="submit" :disabled="!isValidForm">
-                Save
-              </v-btn>
+              <v-btn @click="submit" :disabled="!isValidForm"> Save </v-btn>
             </v-card-actions>
           </v-card>
         </v-flex>
@@ -32,9 +30,10 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+
 import { appName } from '@/env';
-import { commitAddNotification } from '@/store/main/mutations';
 import { dispatchResetPassword } from '@/store/main/actions';
+import { commitAddNotification } from '@/store/main/mutations';
 import UserProfileEditPasswordForm from '@/views/components/views/main/profile/UserProfileEditPasswordForm.vue';
 
 @Component({
@@ -42,7 +41,6 @@ import UserProfileEditPasswordForm from '@/views/components/views/main/profile/U
     UserProfileEditPasswordForm,
   },
 })
-
 export default class ResetPassword extends Vue {
   public isValidForm: boolean = false;
   public appName = appName;
@@ -67,7 +65,7 @@ export default class ResetPassword extends Vue {
 
   public checkToken() {
     // @ts-ignore
-    const token = (this.$router.currentRoute.query.token as string);
+    const token = this.$router.currentRoute.query.token as string;
     if (!token) {
       commitAddNotification(this.$store, {
         content: 'No token provided in the URL, start a new password recovery',
@@ -87,7 +85,7 @@ export default class ResetPassword extends Vue {
       if (token) {
         await dispatchResetPassword(this.$store, {
           token,
-          password: this.password
+          password: this.password,
         });
         // @ts-ignore
         this.$router.push('/');

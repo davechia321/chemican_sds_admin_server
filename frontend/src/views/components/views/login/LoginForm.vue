@@ -1,7 +1,6 @@
 <template>
-  <v-form @keyup.enter="submit" v-model="isValidForm">
+  <v-form v-model="isValidForm">
     <v-text-field
-      @keyup.enter="submit"
       @input="$emit('update:email', $event)"
       :rules="[rules.required]"
       prepend-icon="person"
@@ -10,7 +9,6 @@
       type="text"
     />
     <v-text-field
-      @keyup.enter="submit"
       @input="$emit('update:password', $event)"
       :rules="[rules.required(password)]"
       prepend-icon="lock"
@@ -27,22 +25,22 @@ import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
 import { required } from '@/lib/rule';
 
 export interface LoginFormData {
-    email: string;
-    password: string;
+  email: string;
+  password: string;
 }
 
 @Component
 export default class LoginForm extends Vue {
   @Prop({ type: String, required: true })
-  public email: string = '';
-  
+  public email!: string;
+
   @Prop({ type: String, required: true })
-  public password: string = '';
+  public password!: string;
 
   public isValidForm: boolean = false;
-  
+
   public rules = { required: required };
-  
+
   @Watch('isValidForm')
   onChange() {
     this.$emit('update:isValidForm', this.isValidForm);
@@ -50,5 +48,4 @@ export default class LoginForm extends Vue {
 }
 </script>
 
-<style>
-</style>
+<style></style>

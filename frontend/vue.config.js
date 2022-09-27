@@ -14,23 +14,25 @@ module.exports = {
           mangle: {
             keep_fnames: true,
           },
-        },
+        }
       );
     }
   },
-  chainWebpack: config => {
+  chainWebpack: (config) => {
     config.module
       .rule('vue')
       .use('vue-loader')
       .loader('vue-loader')
-      .tap(options => Object.assign(options, {
-        transformAssetUrls: {
-          'v-img': ['src', 'lazy-src'],
-          'v-card': 'src',
-          'v-card-media': 'src',
-          'v-responsive': 'src',
-        }
-      }));
+      .tap((options) =>
+        Object.assign(options, {
+          transformAssetUrls: {
+            'v-img': ['src', 'lazy-src'],
+            'v-card': 'src',
+            'v-card-media': 'src',
+            'v-responsive': 'src',
+          },
+        })
+      );
   },
   outputDir: '../backend/app/app/dist',
-}
+};

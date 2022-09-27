@@ -1,19 +1,19 @@
-import axios from 'axios';
 import { apiUrl } from '@/env';
-import {
-  CompanySubscriptionScheduleUpdateRequestBody,
-  CompanySubscriptionScheduleCreateRequestBody,
-} from './interfaces/api/company';
+import { CompanyShowResponse } from '@/interfaces/api/company';
+import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
   UserCreateRequestBody,
   UserCreateResponse,
   UserIndexResponseUnit,
   UserShowResponse,
   UserUpdateRequestBody,
-  UserUpdateResponse
-} from '@/interfaces/api/user'
-import { CompanyShowResponse } from '@/interfaces/api/company'
-import { SignUpRequestBody } from '@/interfaces/api/signIn'
+  UserUpdateResponse,
+} from '@/interfaces/api/user';
+import axios from 'axios';
+import {
+  CompanySubscriptionScheduleCreateRequestBody,
+  CompanySubscriptionScheduleUpdateRequestBody,
+} from './interfaces/api/company';
 
 function authHeaders(token: string) {
   return {
@@ -35,25 +35,49 @@ export const api = {
     return axios.post(`${apiUrl}/api/v1/login/access-token`, params);
   },
   async getCompany(token: string, companyId: string) {
-    return axios.get<CompanyShowResponse>(`${apiUrl}/api/v1/companies/${companyId}`, authHeaders(token));
+    return axios.get<CompanyShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}`,
+      authHeaders(token)
+    );
   },
   async deleteCompany(token: string, companyId: string) {
-    return axios.delete(`${apiUrl}/api/v1/companies/${companyId}`, authHeaders(token));
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}`,
+      authHeaders(token)
+    );
   },
   async getMe(token: string) {
-    return axios.get<UserShowResponse>(`${apiUrl}/api/v1/users/me`, authHeaders(token));
+    return axios.get<UserShowResponse>(
+      `${apiUrl}/api/v1/users/me`,
+      authHeaders(token)
+    );
   },
   async updateMe(token: string, data: UserUpdateRequestBody) {
-    return axios.put<UserUpdateResponse>(`${apiUrl}/api/v1/users/me`, data, authHeaders(token));
+    return axios.put<UserUpdateResponse>(
+      `${apiUrl}/api/v1/users/me`,
+      data,
+      authHeaders(token)
+    );
   },
   async getUsers(token: string) {
-    return axios.get<UserIndexResponseUnit[]>(`${apiUrl}/api/v1/users/`, authHeaders(token));
+    return axios.get<UserIndexResponseUnit[]>(
+      `${apiUrl}/api/v1/users/`,
+      authHeaders(token)
+    );
   },
   async updateUser(token: string, userId: number, data: UserUpdateRequestBody) {
-    return axios.put<UserUpdateResponse>(`${apiUrl}/api/v1/users/${userId}`, data, authHeaders(token));
+    return axios.put<UserUpdateResponse>(
+      `${apiUrl}/api/v1/users/${userId}`,
+      data,
+      authHeaders(token)
+    );
   },
   async createUser(token: string, data: UserCreateRequestBody) {
-    return axios.post<UserCreateResponse>(`${apiUrl}/api/v1/users/`, data, authHeaders(token));
+    return axios.post<UserCreateResponse>(
+      `${apiUrl}/api/v1/users/`,
+      data,
+      authHeaders(token)
+    );
   },
   async passwordRecovery(email: string) {
     return axios.post(`${apiUrl}/api/v1/password-recovery/${email}`);
@@ -65,7 +89,10 @@ export const api = {
     });
   },
   async getPaymentMethods(token: string, customerId: string) {
-    return axios.get(`${apiUrl}/api/v1/stripe/customer/${customerId}/payment/method`, authHeaders(token));
+    return axios.get(
+      `${apiUrl}/api/v1/stripe/customer/${customerId}/payment/method`,
+      authHeaders(token)
+    );
   },
   async getSubscription(token: string, companyId: string) {
     return axios.get(
@@ -87,7 +114,7 @@ export const api = {
   async updateSubscriptionSchedule(
     token: string,
     data: CompanySubscriptionScheduleUpdateRequestBody,
-    companyId: string,
+    companyId: string
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`,

@@ -6,13 +6,25 @@
       </v-card-title>
       <v-card-text>
         <div class="my-4">
-          <div class="subheading secondary--text text--lighten-3">Full Name</div>
-          <div class="title primary--text text--darken-2" v-if="userProfile && userProfile.name">{{userProfile.name}}</div>
+          <div class="subheading secondary--text text--lighten-3">
+            Full Name
+          </div>
+          <div
+            class="title primary--text text--darken-2"
+            v-if="userProfile && userProfile.name"
+          >
+            {{ userProfile.name }}
+          </div>
           <div class="title primary--text text--darken-2" v-else>-----</div>
         </div>
         <div class="my-3">
           <div class="subheading secondary--text text--lighten-3">Email</div>
-          <div class="title primary--text text--darken-2" v-if="userProfile && userProfile.email">{{userProfile.email}}</div>
+          <div
+            class="title primary--text text--darken-2"
+            v-if="userProfile && userProfile.email"
+          >
+            {{ userProfile.email }}
+          </div>
           <div class="title primary--text text--darken-2" v-else>-----</div>
         </div>
       </v-card-text>
@@ -26,7 +38,7 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { Store } from 'vuex';
+
 import { readUserProfile } from '@/store/main/getters';
 
 @Component

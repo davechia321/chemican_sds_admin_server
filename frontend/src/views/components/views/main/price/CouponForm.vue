@@ -1,8 +1,5 @@
 <template>
-  <v-form
-    ref="form"
-    v-model="isValidForm"
-  >
+  <v-form ref="form" v-model="isValidForm">
     <v-text-field
       :value="couponCode"
       @input="$emit('update:couponCode', $event)"
@@ -20,20 +17,19 @@
 import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
 
 export interface PriceFormData {
-    couponCode: string;
+  couponCode: string;
 }
 
 @Component
 export default class PriceForm extends Vue {
   @Prop({ type: String, required: true })
-  public couponCode: string;
+  public couponCode!: string;
 
   @Prop({ type: Boolean, required: true })
-  public disabled: boolean;
-
+  public disabled!: boolean;
 
   public isValidForm: boolean = false;
-  
+
   @Watch('isValidForm')
   onChange() {
     this.$emit('update:isValidForm', this.isValidForm);
@@ -41,5 +37,4 @@ export default class PriceForm extends Vue {
 }
 </script>
 
-<style>
-</style>
+<style></style>
