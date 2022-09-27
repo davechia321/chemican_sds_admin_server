@@ -23,7 +23,7 @@ export interface ResetPasswordFormData {
 @Component
 export default class ResetPasswordForm extends Vue {
   @Prop({ type: String, required: true })
-  public email: string;
+  public email!: string;
 
   public isValidForm: boolean = false;
 

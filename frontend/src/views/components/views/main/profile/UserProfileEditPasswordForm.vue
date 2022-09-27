@@ -1,11 +1,5 @@
 <template>
-  <v-form
-    @keyup.enter="submit"
-    v-model="isValidForm"
-    ref="form"
-    @submit.prevent=""
-    lazy-validation
-  >
+  <v-form v-model="isValidForm" ref="form" @submit.prevent="" lazy-validation>
     <v-text-field
       prepend-icon="lock"
       name="password"
@@ -37,8 +31,9 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
-import { required, isComfirmed, isRightLengthPassword } from '@/lib/rule';
+import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+
+import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
 
 export interface ResetPasswordFormData {
   password: string;
@@ -48,10 +43,10 @@ export interface ResetPasswordFormData {
 @Component
 export default class ResetPasswordForm extends Vue {
   @Prop({ type: String, required: true })
-  public password: string = '';
+  public password!: string;
 
   @Prop({ type: String, required: true })
-  public passwordComfirmation: string = '';
+  public passwordComfirmation!: string;
 
   public isValidForm: boolean = false;
 

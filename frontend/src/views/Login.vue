@@ -42,9 +42,10 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+
 import { appName } from '@/env';
-import { readLoginError } from '@/store/main/getters';
 import { dispatchLogIn } from '@/store/main/actions';
+import { readLoginError } from '@/store/main/getters';
 import LoginForm from '@/views/components/views/login/LoginForm.vue';
 
 @Component({

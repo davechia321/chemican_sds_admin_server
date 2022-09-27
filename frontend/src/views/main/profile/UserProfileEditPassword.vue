@@ -37,7 +37,6 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { IUserProfileUpdate } from '@/interfaces';
 import { readUserProfile } from '@/store/main/getters';
 import { dispatchUpdateUserProfile } from '@/store/main/actions';
 import UserProfileEditPasswordForm from '@/views/components/views/main/profile/UserProfileEditPasswordForm.vue';
@@ -71,7 +70,7 @@ export default class UserProfileEditPassword extends Vue {
   public async submit() {
     // @ts-ignore
     if (await this.$validator.validateAll()) {
-      const updatedProfile: IUserProfileUpdate = {};
+      const updatedProfile = { password: '' };
       updatedProfile.password = this.password;
       await dispatchUpdateUserProfile(this.$store, updatedProfile);
       // @ts-ignore

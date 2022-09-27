@@ -12,8 +12,8 @@ export interface MainState {
   token: string;
   isLoggedIn: boolean | null;
   logInError: boolean;
-  userProfile: User | null;
-  company: Company | null;
+  userProfile: User;
+  company: Company;
   paymentMethods: Array<PaymentMethod>;
   dashboardMiniDrawer: boolean;
   dashboardShowDrawer: boolean;

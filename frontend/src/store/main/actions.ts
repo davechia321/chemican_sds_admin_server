@@ -119,6 +119,7 @@ export const actions = {
         });
       }
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -135,6 +136,7 @@ export const actions = {
         await dispatchLogOut(context);
       }
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -152,6 +154,7 @@ export const actions = {
         });
       }
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -163,6 +166,7 @@ export const actions = {
         await Promise.all([
           api.updateMe(context.state.token, payload),
           await new Promise((resolve, reject) =>
+            // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
         ])
@@ -181,6 +185,7 @@ export const actions = {
         color: 'success',
       });
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -271,6 +276,7 @@ export const actions = {
         await Promise.all([
           api.passwordRecovery(payload.username),
           await new Promise((resolve, reject) =>
+            // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
         ])
@@ -303,6 +309,7 @@ export const actions = {
         await Promise.all([
           api.resetPassword(payload.password, payload.token),
           await new Promise((resolve, reject) =>
+            // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
         ])
@@ -334,6 +341,7 @@ export const actions = {
         commitSetPaymentMethods(context, [...response.data.data]);
       }
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -347,6 +355,7 @@ export const actions = {
         console.log(response.data);
       }
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -371,6 +380,7 @@ export const actions = {
             payload.companyId
           ),
           await new Promise((resolve, reject) =>
+            // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
         ])
@@ -381,6 +391,7 @@ export const actions = {
         color: 'success',
       });
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -405,6 +416,7 @@ export const actions = {
             payload.companyId
           ),
           await new Promise((resolve, reject) =>
+            // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
         ])
@@ -415,6 +427,7 @@ export const actions = {
         color: 'success',
       });
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },

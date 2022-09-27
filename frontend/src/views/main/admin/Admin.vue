@@ -4,6 +4,7 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+
 import { store } from '@/store';
 import { readHasAdminAccess } from '@/store/main/getters';
 

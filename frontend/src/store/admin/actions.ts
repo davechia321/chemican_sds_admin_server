@@ -21,6 +21,7 @@ export const actions = {
         commitSetUsers(context, response.data);
       }
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -39,6 +40,7 @@ export const actions = {
             payload.user
           ),
           await new Promise((resolve, reject) =>
+            // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
         ])
@@ -57,6 +59,7 @@ export const actions = {
         color: 'success',
       });
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },
@@ -68,6 +71,7 @@ export const actions = {
         await Promise.all([
           api.createUser(context.rootState.main.token, payload),
           await new Promise((resolve, reject) =>
+            // @ts-ignore
             setTimeout(() => resolve(), 500)
           ),
         ])
@@ -86,6 +90,7 @@ export const actions = {
         color: 'success',
       });
     } catch (error) {
+      // @ts-ignore
       await dispatchCheckApiError(context, error);
     }
   },

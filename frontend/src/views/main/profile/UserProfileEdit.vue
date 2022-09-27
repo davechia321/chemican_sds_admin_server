@@ -25,11 +25,10 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import { Store } from 'vuex';
-import { IUserProfileUpdate } from '@/interfaces';
+
 import { readUserProfile } from '@/store/main/getters';
 import { dispatchUpdateUserProfile } from '@/store/main/actions';
-import UserProfileEditForm from '@/views/components/views/main/profile/UserProfileEditForm';
+import UserProfileEditForm from '@/views/components/views/main/profile/UserProfileEditForm.vue';
 
 @Component({
   components: {
@@ -67,13 +66,11 @@ export default class UserProfileEdit extends Vue {
   }
 
   public async submit() {
-    const updatedProfile: IUserProfileUpdate = {};
-    if (this.name) {
-      updatedProfile.name = this.name;
-    }
-    if (this.email) {
-      updatedProfile.email = this.email;
-    }
+    const updatedProfile = {
+      name: this.name,
+      email: this.email,
+    };
+
     await dispatchUpdateUserProfile(this.$store, updatedProfile);
     // @ts-ignore
     this.$router.push('/main/profile');

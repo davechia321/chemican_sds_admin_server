@@ -44,11 +44,11 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
-import { SignUpFormData } from '@/views/components/views/signup/SignUpForm';
+
 import { appName } from '@/env';
-import { readLoginError } from '@/store/main/getters';
 import { dispatchSignUp } from '@/store/main/actions';
+import { readLoginError } from '@/store/main/getters';
+import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
 
 @Component({
   components: {
@@ -68,7 +68,7 @@ export default class Login extends Vue {
   }
 
   public async submit(): Promise<void> {
-    const data: SignUpFormData = {
+    const data = {
       name: this.userName,
       email: this.email,
       password: this.password,

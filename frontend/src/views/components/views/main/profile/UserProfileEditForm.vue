@@ -33,10 +33,10 @@ export interface UserProfileEditFormData {
 @Component
 export default class UserProfileEditForm extends Vue {
   @Prop({ type: String, required: true })
-  public name: string;
+  public name!: string;
 
   @Prop({ type: String, required: true })
-  public email: string;
+  public email!: string;
 
   public isValidForm: boolean = false;
 

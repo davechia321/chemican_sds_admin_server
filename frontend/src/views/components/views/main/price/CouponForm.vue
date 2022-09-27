@@ -23,10 +23,10 @@ export interface PriceFormData {
 @Component
 export default class PriceForm extends Vue {
   @Prop({ type: String, required: true })
-  public couponCode: string;
+  public couponCode!: string;
 
   @Prop({ type: Boolean, required: true })
-  public disabled: boolean;
+  public disabled!: boolean;
 
   public isValidForm: boolean = false;
 

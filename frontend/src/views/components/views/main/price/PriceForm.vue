@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
 
 import { prices } from '@/lib/formItem';
 
@@ -21,10 +21,10 @@ export interface PriceFormData {
 @Component
 export default class PriceForm extends Vue {
   @Prop({ type: Number, required: true })
-  public planId: number;
+  public planId!: number;
 
   @Prop({ type: Boolean, required: true })
-  public disabled: boolean;
+  public disabled!: boolean;
 
   public isValidForm: boolean = false;
   public prices = prices;

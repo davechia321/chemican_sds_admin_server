@@ -1,5 +1,5 @@
 <template>
-  <v-form @keyup.enter="submit" v-model="isValidForm">
+  <v-form v-model="isValidForm">
     <v-text-field
       :value="email"
       @input="$emit('update:email', $event)"
@@ -70,16 +70,16 @@ export interface SignUpFormData {
 @Component
 export default class SignUpForm extends Vue {
   @Prop({ type: String, required: true })
-  public userName: string = '';
+  public userName!: string;
 
   @Prop({ type: String, required: true })
-  public companyName: string = '';
+  public companyName!: string;
 
   @Prop({ type: String, required: true })
-  public email: string = '';
+  public email!: string;
 
   @Prop({ type: String, required: true })
-  public password: string = '';
+  public password!: string;
 
   public passwordComfirmation: string = '';
 

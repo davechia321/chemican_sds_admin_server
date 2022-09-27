@@ -73,11 +73,7 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
-import {
-  IUserProfile,
-  IUserProfileUpdate,
-  IUserProfileCreate,
-} from '@/interfaces';
+
 import { dispatchGetUsers, dispatchCreateUser } from '@/store/admin/actions';
 
 @Component
@@ -112,18 +108,18 @@ export default class CreateUser extends Vue {
 
   public async submit() {
     if (await this.$validator.validateAll()) {
-      const updatedProfile: IUserProfileCreate = {
+      const updatedProfile = {
         email: this.email,
+        name: this.fullName,
+        password: this.password1,
+        is_active: this.isActive,
+        is_superuser: this.isSuperuser,
       };
-      if (this.fullName) {
-        updatedProfile.name = this.fullName;
-      }
-      if (this.email) {
-        updatedProfile.email = this.email;
-      }
+
       updatedProfile.is_active = this.isActive;
       updatedProfile.is_superuser = this.isSuperuser;
       updatedProfile.password = this.password1;
+      // @ts-ignore
       await dispatchCreateUser(this.$store, updatedProfile);
       this.$router.push('/main/admin/users');
     }

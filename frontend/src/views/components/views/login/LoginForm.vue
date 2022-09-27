@@ -1,7 +1,6 @@
 <template>
-  <v-form @keyup.enter="submit" v-model="isValidForm">
+  <v-form v-model="isValidForm">
     <v-text-field
-      @keyup.enter="submit"
       @input="$emit('update:email', $event)"
       :rules="[rules.required]"
       prepend-icon="person"
@@ -10,7 +9,6 @@
       type="text"
     />
     <v-text-field
-      @keyup.enter="submit"
       @input="$emit('update:password', $event)"
       :rules="[rules.required(password)]"
       prepend-icon="lock"
@@ -34,10 +32,10 @@ export interface LoginFormData {
 @Component
 export default class LoginForm extends Vue {
   @Prop({ type: String, required: true })
-  public email: string = '';
+  public email!: string;
 
   @Prop({ type: String, required: true })
-  public password: string = '';
+  public password!: string;
 
   public isValidForm: boolean = false;
 

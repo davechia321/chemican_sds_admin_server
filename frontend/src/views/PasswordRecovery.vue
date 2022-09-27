@@ -34,6 +34,7 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+
 import { appName } from '@/env';
 import { dispatchPasswordRecovery } from '@/store/main/actions';
 import PasswordRecoveryForm from '@/views/components/views/passwordRecovery/PasswordRecoveryForm.vue';

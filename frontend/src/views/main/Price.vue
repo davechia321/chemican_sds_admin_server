@@ -36,19 +36,19 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
 import { DateTime } from 'luxon';
+import { Component, Vue } from 'vue-property-decorator';
 
 import { PlanId } from '@/lib/enum';
-import { readPaymentMethods, readCompany } from '@/store/main/getters';
 import {
-  dispatchGetCompany,
   dispatchCreateSubscriptionSchedule,
-  dispatchUpdateSubscriptionSchedule,
+  dispatchGetCompany,
   dispatchGetSubscription,
+  dispatchUpdateSubscriptionSchedule,
 } from '@/store/main/actions';
-import PriceForm from '@/views/components/views/main/price/PriceForm.vue';
+import { readCompany, readPaymentMethods } from '@/store/main/getters';
 import CouponForm from '@/views/components/views/main/price/CouponForm.vue';
+import PriceForm from '@/views/components/views/main/price/PriceForm.vue';
 
 @Component({
   components: {
@@ -60,7 +60,7 @@ export default class Dashboard extends Vue {
   public isValidForm: boolean = false;
   public planId = readCompany(this.$store)['plan_id'];
   public couponCode = '';
-  public nextPaidAt: Date;
+  public nextPaidAt: Date = new Date();
 
   // @ts-ignore
   public url: string = process.env.VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL;
@@ -71,6 +71,7 @@ export default class Dashboard extends Vue {
       customer_id: readCompany(this.$store)['customer_id'],
       description: readCompany(this.$store)['name'],
       coupon_code: this.couponCode,
+      company_id: readCompany(this.$store)['uuid'],
     };
     await dispatchCreateSubscriptionSchedule(this.$store, {
       payload: form,
