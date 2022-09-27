@@ -18,6 +18,49 @@ from app.tests.constant.seed import (
 from app.tests.utils.utils import random_email, random_lower_string
 
 
+def test_get_company_user_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+
+    for user in response:
+        assert re.search(pattern_uuid, user["company_id"]) is not None
+        assert user["email"] == create_user.email
+        assert user["name"] == create_user.name
+        assert user["deleted_at"] is None
+        assert user["is_active"] is True
+        assert user["is_superuser"] is False
+
+
+def test_get_company_user_fail_request_from_other_company(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}/users",  # noqa
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
 def test_create_company_with_user_success(
     db: Session, client: TestClient, mock_stripe_customer_create_success, teardown,
 ) -> None:

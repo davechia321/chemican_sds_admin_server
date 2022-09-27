@@ -19,6 +19,14 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .first()
         )
 
+    def get_company_users(self, db: Session, *, company_id: str) -> Optional[Company]:
+        return (
+            db.query(User)
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .all()
+        )
+
     def get_by_customer_id(
         self, db: Session, *, customer_id: str,
     ) -> Optional[Company]:

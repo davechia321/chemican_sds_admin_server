@@ -51,6 +51,26 @@ def get_company(
         )
 
 
+@router.get("/{company_id}/users", response_model=schemas.User)
+def get_company_users(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        users = crud.company.get_company_users(db=db, company_id=company_id)
+
+        res = jsonable_encoder(users)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
 @router.get("/{company_id}/subscription", response_model=schemas.Company)
 def get_company_subscription(
     *,
