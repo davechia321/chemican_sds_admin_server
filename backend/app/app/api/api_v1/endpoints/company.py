@@ -184,6 +184,39 @@ def create_company_user(
         )
 
 
+@router.delete("/{company_id}/users/{email}", response_model=schemas.User)
+def delete_company_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    email: str = "",
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        email(str): 削除するユーザーのemail
+    Returns:
+        None
+    """
+    try:
+        user = crud.user.get_by_email(db, email=email)
+        if user is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
+        user = crud.user.delete(db, email=email)
+        return user
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
 @router.post("/{company_id}/subscription/schedule", response_model=schemas.Company)
 def create_company_subscription_schedule(
     *,
