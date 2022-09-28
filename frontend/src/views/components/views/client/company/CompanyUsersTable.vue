@@ -72,52 +72,24 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+import { Component, Vue, Prop } from 'vue-property-decorator';
+import { DateTime } from 'luxon';
 
 import { readUserProfile } from '@/store/main/getters';
 
-interface User {
+export interface User {
   name: string;
   email: string;
-  createdAt: number;
+  createdAt: string;
 }
 
 @Component
 export default class CompanyUsersTable extends Vue {
-  public users: User[] = [
-    {
-      name: '柳葉敏郎',
-      email: 'f-oda+yanagiba@good-mgr.com',
-      createdAt: new Date().getTime(),
-    },
-    {
-      name: '糸柳としお',
-      email: 'f-oda+itoyanagi@good-mgr.com',
-      createdAt: new Date().getTime(),
-    },
-    {
-      name: '志村けん',
-      email: 'f-oda+shimura@good-mgr.com',
-      createdAt: new Date().getTime(),
-    },
-    {
-      name: 'いかりや長介',
-      email: 'f-oda+ikariya@good-mgr.com',
-      createdAt: new Date().getTime(),
-    },
-    {
-      name: '高木ブー',
-      email: 'f-oda+takagi@good-mgr.com',
-      createdAt: new Date().getTime(),
-    },
-  ];
+  @Prop({ type: Array, required: true })
+  public users!: Array<User>;
 
-  public formatDate = (dateTime: number): string => {
-    return new Intl.DateTimeFormat('ja-JP', {
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    }).format(new Date(dateTime));
+  public formatDate = (dateTime: string): string => {
+    return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
   };
 
   public dialog = false;

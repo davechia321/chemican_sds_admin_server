@@ -50,7 +50,10 @@
       </v-dialog>
     </div>
     <div class="d-flex flex-column">
-      <CompanyUsersTable @deleteCompanyUser="deleteCompanyUser" />
+      <CompanyUsersTable
+        @deleteCompanyUser="deleteCompanyUser"
+        :users="users"
+      />
     </div>
   </div>
 </template>
@@ -59,12 +62,14 @@
 import { Component, Vue } from 'vue-property-decorator';
 
 import {
+  dispatchGetCompanyUser,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
 } from '@/store/main/actions';
 import { readCompany } from '@/store/main/getters';
 
 import CompanyUsersTable from '@/views/components/views/client/company/CompanyUsersTable.vue';
+import { User } from '@/views/components/views/client/company/CompanyUsersTable.vue';
 import CompanyUserForm from '@/views/components/views/client/company/CompanyUserForm.vue';
 import { CompanyUserCreateRequestBody } from '@/interfaces/api/company';
 
@@ -80,6 +85,26 @@ export default class Login extends Vue {
   public name: string = '';
   public email: string = '';
   public password: string = '';
+  public users: Array<User> = [];
+
+  public getCompanyUser = async (): Promise<void> => {
+    this.users.splice(0);
+
+    const response = await dispatchGetCompanyUser(this.$store, {
+      companyId: readCompany(this.$store)['uuid'],
+    });
+    if (response) {
+      this.users.push(
+        ...response.data.map((x) => {
+          return {
+            name: x.name,
+            email: x.email,
+            createdAt: x.created_at,
+          };
+        })
+      );
+    }
+  };
 
   public createCompanyUser = async (): Promise<void> => {
     this.dialog = false;
@@ -104,5 +129,9 @@ export default class Login extends Vue {
       email: email,
     });
   };
+
+  async mounted() {
+    await this.getCompanyUser();
+  }
 }
 </script>
