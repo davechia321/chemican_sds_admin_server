@@ -1,5 +1,6 @@
 import { api } from '@/api';
 import {
+  CompanyUserCreateRequestBody,
   CompanySubscriptionScheduleCreateRequestBody,
   CompanySubscriptionScheduleUpdateRequestBody,
 } from '@/interfaces/api/company';
@@ -431,6 +432,30 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionCreateCompanyUser(
+    context: MainContext,
+    payload: {
+      payload: CompanyUserCreateRequestBody;
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await api.createCompanyUser(
+        context.state.token,
+        payload.companyId,
+        payload.payload
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'ユーザーを招待しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -463,3 +488,6 @@ export const dispatchUpdateSubscriptionSchedule = dispatch(
   actions.actionUpdateSubscriptionSchedule
 );
 export const dispatchGetSubscription = dispatch(actions.actionGetSubscription);
+export const dispatchCreateCompanyUser = dispatch(
+  actions.actionCreateCompanyUser
+);

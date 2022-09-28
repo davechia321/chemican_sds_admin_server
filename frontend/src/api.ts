@@ -1,5 +1,9 @@
 import { apiUrl } from '@/env';
-import { CompanyShowResponse } from '@/interfaces/api/company';
+import {
+  CompanyShowResponse,
+  CompanyUserCreateRequestBody,
+  CompanyUserCreateResponse,
+} from '@/interfaces/api/company';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
   UserCreateRequestBody,
@@ -118,6 +122,18 @@ export const api = {
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/subscription/schedule`,
+      data,
+      authHeaders(token)
+    );
+  },
+
+  async createCompanyUser(
+    token: string,
+    companyId: string,
+    data: CompanyUserCreateRequestBody
+  ) {
+    return axios.post<CompanyUserCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/users`,
       data,
       authHeaders(token)
     );
