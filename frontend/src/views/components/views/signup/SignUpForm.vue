@@ -1,42 +1,47 @@
 <template>
   <v-form v-model="isValidForm">
+    <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
       @input="$emit('update:email', $event)"
       :rules="[rules.required]"
-      prepend-icon="person"
       name="email"
-      label="メールアドレス"
       type="text"
+      outlined
+      dense
     />
+    <p class="mb-0">ユーザー名</p>
     <v-text-field
       :value="userName"
       @input="$emit('update:userName', $event)"
       :rules="[rules.required(userName)]"
-      prepend-icon="person"
       name="userName"
-      label="ユーザー名"
       type="text"
+      outlined
+      dense
     />
+    <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
       @input="$emit('update:companyName', $event)"
       :rules="[rules.required(companyName)]"
-      prepend-icon="person"
       name="companyName"
-      label="企業名"
       type="text"
+      outlined
+      dense
     />
+    <p class="mb-0">パスワード</p>
     <v-text-field
       :value="password"
       @input="$emit('update:password', $event)"
       :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
-      prepend-icon="lock"
       name="password"
-      label="パスワード"
       id="password"
       type="password"
+      outlined
+      dense
     />
+    <p class="mb-0">パスワード(確認用)</p>
     <v-text-field
       v-model="passwordComfirmation"
       :rules="[
@@ -46,11 +51,11 @@
           'パスワードが一致しません'
         ),
       ]"
-      prepend-icon="lock"
       name="passwordComfirmation"
-      label="パスワード(確認用)"
       id="passwordComfirmation"
       type="password"
+      outlined
+      dense
     />
   </v-form>
 </template>
