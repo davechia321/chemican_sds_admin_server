@@ -41,6 +41,13 @@ export default new Router({
         import(/* webpackChunkName: "start" */ './views/main/Start.vue'),
       children: [
         {
+          path: 'privacypolicy',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/client/PrivacyPolicy.vue'
+            ),
+        },
+        {
           path: 'login',
           // route level code-splitting
           // this generates a separate chunk (about.[hash].js) for this route
