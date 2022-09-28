@@ -11,6 +11,18 @@ export interface CompanyShowResponse {
   deleted_at: Date | null;
 }
 
+export interface CompanyUserResponseUnit {
+  email: string;
+  is_active: boolean;
+  is_superuser: boolean;
+  name: string;
+  company_id: string;
+  id: number;
+  created_at: Date | null;
+  updated_at: Date | null;
+  deleted_at: Date | null;
+}
+
 export interface CompanyDeleteResponse {
   uuid: string;
   name: string;
