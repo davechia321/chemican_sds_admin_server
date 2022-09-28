@@ -56,7 +56,7 @@ export const actions = {
         });
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
-          content: 'Logged in',
+          content: '新規登録に成功しました。引き続き機能をお使いください。',
           color: 'success',
         });
       } else {
@@ -64,6 +64,11 @@ export const actions = {
       }
     } catch (err) {
       commitSetLogInError(context, true);
+      commitAddNotification(context, {
+        content:
+          '新規登録に失敗しました。このアドレスは登録済みの可能性があります。',
+        color: 'error',
+      });
       await dispatchLogOut(context);
     }
   },
