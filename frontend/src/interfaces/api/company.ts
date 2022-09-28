@@ -24,6 +24,24 @@ export interface CompanyDeleteResponse {
   deleted_at: Date | null;
 }
 
+export interface CompanyUserCreateRequestBody {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface CompanyUserCreateResponse {
+  id: number;
+  name: string;
+  email: string;
+  company_id: string;
+  is_active: boolean;
+  is_superuser: boolean;
+  created_at: Date | null;
+  updated_at: Date | null;
+  deleted_at: Date | null;
+}
+
 export interface ISessionCreate {
   customer_id: string;
   price_id: string;
