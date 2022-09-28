@@ -27,9 +27,10 @@
                       @update:isValidForm="isValidForm = $event"
                     />
                     <div class="text-body-1 text-center">
-                      <router-link to="#"> プライバシーポリシー </router-link
+                      <router-link to="/privacypolicy">
+                        プライバシーポリシー </router-link
                       >及び
-                      <router-link to="#"> 利用規約 </router-link
+                      <router-link to="/terms"> 利用規約 </router-link
                       >に同意して、<br />「SDS
                       OCRを無料で使う」をクリックして進んでください。
                     </div>
