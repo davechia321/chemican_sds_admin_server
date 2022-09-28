@@ -48,6 +48,13 @@ export default new Router({
             ),
         },
         {
+          path: 'terms',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/client/TermsOfUse.vue'
+            ),
+        },
+        {
           path: 'login',
           // route level code-splitting
           // this generates a separate chunk (about.[hash].js) for this route
