@@ -50,7 +50,7 @@
       </v-dialog>
     </div>
     <div class="d-flex flex-column">
-      <CompanyUsersTable />
+      <CompanyUsersTable @deleteCompanyUser="deleteCompanyUser" />
     </div>
   </div>
 </template>
@@ -58,7 +58,10 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 
-import { dispatchCreateCompanyUser } from '@/store/main/actions';
+import {
+  dispatchCreateCompanyUser,
+  dispatchDeleteCompanyUser,
+} from '@/store/main/actions';
 import { readCompany } from '@/store/main/getters';
 
 import CompanyUsersTable from '@/views/components/views/client/company/CompanyUsersTable.vue';
@@ -90,6 +93,15 @@ export default class Login extends Vue {
     await dispatchCreateCompanyUser(this.$store, {
       payload: form,
       companyId: readCompany(this.$store)['uuid'],
+    });
+  };
+
+  public deleteCompanyUser = async (email: string): Promise<void> => {
+    this.dialog = false;
+
+    await dispatchDeleteCompanyUser(this.$store, {
+      companyId: readCompany(this.$store)['uuid'],
+      email: email,
     });
   };
 }

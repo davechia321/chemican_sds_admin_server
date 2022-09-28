@@ -51,7 +51,11 @@
               <v-divider></v-divider>
 
               <v-card-actions>
-                <v-btn color="error" text @click="dialog = false">
+                <v-btn
+                  color="error"
+                  text
+                  @click="deleteCompanyUser(user.email)"
+                >
                   削除する
                 </v-btn>
                 <v-spacer></v-spacer>
@@ -121,5 +125,10 @@ export default class CompanyUsersTable extends Vue {
     const myEmail = readUserProfile(this.$store)['email'];
     return myEmail == email;
   };
+
+  deleteCompanyUser(email: string) {
+    this.dialog = false;
+    this.$emit('deleteCompanyUser', email);
+  }
 }
 </script>
