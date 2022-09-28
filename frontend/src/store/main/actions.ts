@@ -98,6 +98,11 @@ export const actions = {
         await dispatchLogOut(context);
       }
     } catch (err) {
+      commitAddNotification(context, {
+        content:
+          'ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。',
+        color: 'error',
+      });
       commitSetLogInError(context, true);
       await dispatchLogOut(context);
     }
