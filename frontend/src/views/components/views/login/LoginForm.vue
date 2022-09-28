@@ -1,28 +1,30 @@
 <template>
   <v-form v-model="isValidForm">
+    <p class="mb-0">メールアドレス</p>
     <v-text-field
       @input="$emit('update:email', $event)"
       :rules="[rules.required]"
-      prepend-icon="person"
       name="login"
-      label="Login"
       type="text"
+      outlined
+      dense
     />
+    <p class="mb-0">パスワード</p>
     <v-text-field
       @input="$emit('update:password', $event)"
-      :rules="[rules.required(password)]"
-      prepend-icon="lock"
+      :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
       name="password"
-      label="Password"
       id="password"
       type="password"
+      outlined
+      dense
     />
   </v-form>
 </template>
 
 <script lang="ts">
 import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
-import { required } from '@/lib/rule';
+import { required, isRightLengthPassword } from '@/lib/rule';
 
 export interface LoginFormData {
   email: string;
@@ -39,7 +41,10 @@ export default class LoginForm extends Vue {
 
   public isValidForm: boolean = false;
 
-  public rules = { required: required };
+  public rules = {
+    required: required,
+    isRightLengthPassword: isRightLengthPassword,
+  };
 
   @Watch('isValidForm')
   onChange() {
