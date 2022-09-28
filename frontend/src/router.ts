@@ -28,6 +28,11 @@ export default new Router({
               /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
             ),
         },
+        {
+          path: 'user',
+          component: () =>
+            import(/* webpackChunkName: "user" */ './views/client/User.vue'),
+        },
       ],
     },
     {
