@@ -21,6 +21,13 @@ export default new Router({
               /* webpackChunkName: "sds-list" */ './views/client/SdsList.vue'
             ),
         },
+        {
+          path: 'company',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
+            ),
+        },
       ],
     },
     {
