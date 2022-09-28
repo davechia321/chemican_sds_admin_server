@@ -432,6 +432,20 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionGetCompanyUser(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      return await api.getCompanyUser(context.state.token, payload.companyId);
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionCreateCompanyUser(
     context: MainContext,
     payload: {
@@ -513,6 +527,7 @@ export const dispatchUpdateSubscriptionSchedule = dispatch(
   actions.actionUpdateSubscriptionSchedule
 );
 export const dispatchGetSubscription = dispatch(actions.actionGetSubscription);
+export const dispatchGetCompanyUser = dispatch(actions.actionGetCompanyUser);
 export const dispatchCreateCompanyUser = dispatch(
   actions.actionCreateCompanyUser
 );

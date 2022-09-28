@@ -127,6 +127,13 @@ export const api = {
     );
   },
 
+  async getCompanyUser(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/users`,
+      authHeaders(token)
+    );
+  },
+
   async createCompanyUser(
     token: string,
     companyId: string,
