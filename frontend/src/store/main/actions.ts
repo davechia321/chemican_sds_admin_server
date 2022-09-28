@@ -456,6 +456,31 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+
+  async actionDeleteCompanyUser(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      email: string;
+    }
+  ) {
+    try {
+      const response = await api.deleteCompanyUser(
+        context.state.token,
+        payload.companyId,
+        payload.email
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'ユーザーを削除しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -490,4 +515,7 @@ export const dispatchUpdateSubscriptionSchedule = dispatch(
 export const dispatchGetSubscription = dispatch(actions.actionGetSubscription);
 export const dispatchCreateCompanyUser = dispatch(
   actions.actionCreateCompanyUser
+);
+export const dispatchDeleteCompanyUser = dispatch(
+  actions.actionDeleteCompanyUser
 );

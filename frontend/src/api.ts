@@ -138,4 +138,11 @@ export const api = {
       authHeaders(token)
     );
   },
+
+  async deleteCompanyUser(token: string, companyId: string, email: string) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/users/${email}`,
+      authHeaders(token)
+    );
+  },
 };
