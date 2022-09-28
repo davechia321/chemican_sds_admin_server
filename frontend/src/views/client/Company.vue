@@ -31,6 +31,7 @@
               :email.sync="email"
               :name.sync="name"
               :password.sync="password"
+              :passwordComfirmation.sync="passwordComfirmation"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>
@@ -79,15 +80,23 @@ import { CompanyUserCreateRequestBody } from '@/interfaces/api/company';
     CompanyUserForm,
   },
 })
-export default class Login extends Vue {
+export default class Company extends Vue {
   public dialog = false;
   public isValidForm: boolean = false;
   public name: string = '';
   public email: string = '';
   public password: string = '';
+  public passwordComfirmation: string = '';
   public users: Array<User> = [];
 
-  public getCompanyUser = async (): Promise<void> => {
+  resetForm() {
+    this.name = '';
+    this.email = '';
+    this.password = '';
+    this.passwordComfirmation = '';
+  }
+
+  async getCompanyUser() {
     this.users.splice(0);
 
     const response = await dispatchGetCompanyUser(this.$store, {
@@ -104,9 +113,9 @@ export default class Login extends Vue {
         })
       );
     }
-  };
+  }
 
-  public createCompanyUser = async (): Promise<void> => {
+  async createCompanyUser() {
     this.dialog = false;
 
     const form: CompanyUserCreateRequestBody = {
@@ -119,16 +128,19 @@ export default class Login extends Vue {
       payload: form,
       companyId: readCompany(this.$store)['uuid'],
     });
-  };
+    await this.getCompanyUser();
+    this.resetForm();
+  }
 
-  public deleteCompanyUser = async (email: string): Promise<void> => {
+  async deleteCompanyUser(email: string) {
     this.dialog = false;
 
     await dispatchDeleteCompanyUser(this.$store, {
       companyId: readCompany(this.$store)['uuid'],
       email: email,
     });
-  };
+    await this.getCompanyUser();
+  }
 
   async mounted() {
     await this.getCompanyUser();

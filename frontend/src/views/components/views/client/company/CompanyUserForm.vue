@@ -29,7 +29,8 @@
       type="password"
     />
     <v-text-field
-      v-model="passwordComfirmation"
+      :value="passwordComfirmation"
+      @input="$emit('update:passwordComfirmation', $event)"
       :rules="[
         rules.isComfirmed(
           password,
@@ -50,10 +51,9 @@
 import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
 import { required, isComfirmed, isRightLengthPassword } from '@/lib/rule';
 
-export interface SignUpFormData {
+export interface CompanyUserFormData {
   email: string;
-  userName: string;
-  companyName: string;
+  name: string;
   password: string;
   passwordComfirmation: string;
 }
@@ -69,7 +69,8 @@ export default class CompanyUserForm extends Vue {
   @Prop({ type: String, required: true })
   public password!: string;
 
-  public passwordComfirmation: string = '';
+  @Prop({ type: String, required: true })
+  public passwordComfirmation!: string;
 
   public isValidForm: boolean = false;
 
