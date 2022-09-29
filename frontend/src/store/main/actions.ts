@@ -247,8 +247,8 @@ export const actions = {
     commitAddNotification(context, { content: 'Logged out', color: 'success' });
   },
   actionRouteLogOut(context: MainContext) {
-    if (router.currentRoute.path !== '/login') {
-      router.push('/login');
+    if (router.currentRoute.path !== '/landing/login') {
+      router.push('/landing/login');
     }
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError) {
@@ -258,8 +258,8 @@ export const actions = {
   },
   actionRouteLoggedIn(context: MainContext) {
     if (
-      router.currentRoute.path === '/login' ||
-      router.currentRoute.path === '/signup' ||
+      router.currentRoute.path === '/landing/login' ||
+      router.currentRoute.path === '/landing/signup' ||
       router.currentRoute.path === '/'
     ) {
       router.push('/main/dashboard');

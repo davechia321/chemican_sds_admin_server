@@ -39,7 +39,7 @@
           <BaseButtonSubmit
             class="px-2"
             text="新規登録(無料)"
-            @click="$router.push('/signup')"
+            @click="$router.push('/landing/signup')"
           />
         </v-flex>
       </v-layout>

@@ -27,10 +27,10 @@
                       @update:isValidForm="isValidForm = $event"
                     />
                     <div class="text-body-1 text-center">
-                      <router-link to="/privacypolicy">
+                      <router-link to="/landing/privacypolicy">
                         プライバシーポリシー </router-link
                       >及び
-                      <router-link to="/terms"> 利用規約 </router-link
+                      <router-link to="/landing/terms"> 利用規約 </router-link
                       >に同意して、<br />「ケミカンSDS-OCRを無料で使う」をクリックして進んでください。
                     </div>
                   </v-card-text>
