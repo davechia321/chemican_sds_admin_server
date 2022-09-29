@@ -41,33 +41,6 @@ export default new Router({
         import(/* webpackChunkName: "start" */ './views/main/Start.vue'),
       children: [
         {
-          path: 'privacypolicy',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/client/PrivacyPolicy.vue'
-            ),
-        },
-        {
-          path: 'terms',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/client/TermsOfUse.vue'
-            ),
-        },
-        {
-          path: 'login',
-          // route level code-splitting
-          // this generates a separate chunk (about.[hash].js) for this route
-          // which is lazy-loaded when the route is visited.
-          component: () =>
-            import(/* webpackChunkName: "login" */ './views/Login.vue'),
-        },
-        {
-          path: 'signup',
-          component: () =>
-            import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
-        },
-        {
           path: 'recover-password',
           component: () =>
             import(
@@ -166,6 +139,40 @@ export default new Router({
                 ),
             },
           ],
+        },
+      ],
+    },
+    // Temporarily created `Router` for visual design
+    {
+      path: '/landing',
+      component: () => import('./views/LP.vue'),
+      children: [
+        {
+          path: 'privacypolicy',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/client/PrivacyPolicy.vue'
+            ),
+        },
+        {
+          path: 'terms',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/client/TermsOfUse.vue'
+            ),
+        },
+        {
+          path: 'login',
+          // route level code-splitting
+          // this generates a separate chunk (about.[hash].js) for this route
+          // which is lazy-loaded when the route is visited.
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/Login.vue'),
+        },
+        {
+          path: 'signup',
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
         },
       ],
     },
