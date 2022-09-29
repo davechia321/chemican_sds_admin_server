@@ -39,7 +39,7 @@
           <BaseButtonSubmit
             class="px-2"
             text="新規登録(無料)"
-            @click="$router.push('/landing/signup')"
+            @click="$router.push('/signup')"
           />
         </v-flex>
       </v-layout>
@@ -53,10 +53,10 @@ import { Component, Vue } from 'vue-property-decorator';
 import { appName } from '@/env';
 import { dispatchLogIn } from '@/store/main/actions';
 import { readLoginError } from '@/store/main/getters';
-import LoginForm from '@/views/components/views/login/LoginForm.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import LoginForm from '@/views/components/views/login/LoginForm.vue';
 
 @Component({
   components: {

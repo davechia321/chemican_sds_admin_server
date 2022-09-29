@@ -27,10 +27,10 @@
                       @update:isValidForm="isValidForm = $event"
                     />
                     <div class="text-body-1 text-center">
-                      <router-link to="/landing/privacypolicy">
+                      <router-link to="/privacypolicy">
                         プライバシーポリシー </router-link
                       >及び
-                      <router-link to="/landing/terms"> 利用規約 </router-link
+                      <router-link to="/terms"> 利用規約 </router-link
                       >に同意して、<br />「ケミカンSDS-OCRを無料で使う」をクリックして進んでください。
                     </div>
                   </v-card-text>
@@ -61,10 +61,10 @@ import { Component, Vue } from 'vue-property-decorator';
 import { appName } from '@/env';
 import { dispatchSignUp } from '@/store/main/actions';
 import { readLoginError } from '@/store/main/getters';
-import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
 
 @Component({
   components: {

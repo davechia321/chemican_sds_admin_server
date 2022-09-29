@@ -47,13 +47,13 @@
           <v-col cols="5" sm="3">
             <div class="text-body2 mb-3 font-weight-bold">ヘルプ</div>
             <router-link
-              to="/landing/terms"
+              to="/terms"
               style="text-decoration: none; color: #4b5768"
             >
               <div class="text-body2 mb-3">利用規約</div>
             </router-link>
             <router-link
-              to="/landing/privacypolicy"
+              to="/privacypolicy"
               style="text-decoration: none; color: #4b5768"
             >
               <div class="text-body2 mb-3">個人情報保護方針</div>

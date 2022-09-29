@@ -9,6 +9,45 @@ export default new Router({
   mode: 'hash',
   base: process.env.BASE_URL,
   routes: [
+    {
+      path: '/',
+      component: () => import('./views/components/common/LP.vue'),
+      children: [
+        {
+          path: '',
+          name: 'top',
+          component: () =>
+            import(/* webpackChunkName: "user" */ './views/Top.vue'),
+        },
+        {
+          path: 'privacypolicy',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/client/PrivacyPolicy.vue'
+            ),
+        },
+        {
+          path: 'terms',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/client/TermsOfUse.vue'
+            ),
+        },
+        {
+          path: 'login',
+          // route level code-splitting
+          // this generates a separate chunk (about.[hash].js) for this route
+          // which is lazy-loaded when the route is visited.
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/Login.vue'),
+        },
+        {
+          path: 'signup',
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
+        },
+      ],
+    },
     // Temporarily created `Router` for visual design
     {
       path: '/dashboard',
@@ -139,40 +178,6 @@ export default new Router({
                 ),
             },
           ],
-        },
-      ],
-    },
-    // Temporarily created `Router` for visual design
-    {
-      path: '/landing',
-      component: () => import('./views/LP.vue'),
-      children: [
-        {
-          path: 'privacypolicy',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/client/PrivacyPolicy.vue'
-            ),
-        },
-        {
-          path: 'terms',
-          component: () =>
-            import(
-              /* webpackChunkName: "user" */ './views/client/TermsOfUse.vue'
-            ),
-        },
-        {
-          path: 'login',
-          // route level code-splitting
-          // this generates a separate chunk (about.[hash].js) for this route
-          // which is lazy-loaded when the route is visited.
-          component: () =>
-            import(/* webpackChunkName: "login" */ './views/Login.vue'),
-        },
-        {
-          path: 'signup',
-          component: () =>
-            import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
         },
       ],
     },
