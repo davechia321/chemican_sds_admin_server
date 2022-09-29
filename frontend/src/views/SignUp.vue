@@ -61,10 +61,10 @@ import { Component, Vue } from 'vue-property-decorator';
 import { appName } from '@/env';
 import { dispatchSignUp } from '@/store/main/actions';
 import { readLoginError } from '@/store/main/getters';
-import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
 
 @Component({
   components: {

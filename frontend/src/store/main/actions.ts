@@ -1,8 +1,8 @@
 import { api } from '@/api';
 import {
-  CompanyUserCreateRequestBody,
   CompanySubscriptionScheduleCreateRequestBody,
   CompanySubscriptionScheduleUpdateRequestBody,
+  CompanyUserCreateRequestBody,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { NewCompany } from '@/lib/constructor/vuex/company';
