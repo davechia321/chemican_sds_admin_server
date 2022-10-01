@@ -64,7 +64,7 @@
         </div>
     </div>
 </template>
-  
+
 <script setup lang="ts">
 import { ref, reactive, watch } from "vue";
 import axios from 'axios';
@@ -158,16 +158,14 @@ const safetyDataSheets: SafetyDataSheet[] =
     ];
 
 const formatDate = (dateTime: number): string => {
-    return new Intl.DateTimeFormat("ja-JP",
-        { year: "numeric", month: "numeric", day: "numeric" })
-        .format(new Date(dateTime));
-}
+    return new Intl.DateTimeFormat('ja-JP', {
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+    }).format(new Date(dateTime));
+};
 
 const overageWarning = (updatedAt: number): string => {
-    return new Date().getTime() - updatedAt > (157680000 * 1000) ?
-        '5年経過' : '';
-}
-
+    return new Date().getTime() - updatedAt > 157680000 * 1000 ? '5年経過' : '';
+};
 </script>
-        
-    

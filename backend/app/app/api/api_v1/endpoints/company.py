@@ -26,6 +26,7 @@ from app.crud.crud_stripe import (
 )
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
+from app.utils import send_new_account_email
 
 router = APIRouter()
 
@@ -41,6 +42,26 @@ def get_company(
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.get("/{company_id}/users", response_model=schemas.User)
+def get_company_users(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        users = crud.company.get_company_users(db=db, company_id=company_id)
+
+        res = jsonable_encoder(users)
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -123,6 +144,91 @@ def create_company_with_user(
 
         res = jsonable_encoder(company)
         return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.post("/{company_id}/users", response_model=schemas.User)
+def create_company_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    name: str = Body(""),
+    email: EmailStr = Body(None),
+    password: str = Body(""),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        name(str): 招待したユーザーの氏名
+        email(str): 招待したユーザーのemail
+        password(str): 招待したユーザーのpassword
+    Returns:
+        None
+    """
+    try:
+        user = crud.user.get_by_email(db, email=email)
+        if user:
+            raise HTTPException(
+                status_code=400,
+                detail="The user with this username already exists in the system.",
+            )
+
+        user_in = UserCreate(
+            name=name,
+            email=email,
+            company_id=company_id,
+            password=password,
+            is_active=True,
+            is_superuser=False,
+        )
+        user = crud.user.create(db, obj_in=user_in)
+
+        if settings.EMAILS_ENABLED and user_in.email:
+            send_new_account_email(
+                email_to=user_in.email,
+                username=user_in.email,
+                password=user_in.password,
+            )
+        return user
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.delete("/{company_id}/users/{email}", response_model=schemas.User)
+def delete_company_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    email: str = "",
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        email(str): 削除するユーザーのemail
+    Returns:
+        None
+    """
+    try:
+        user = crud.user.get_by_email(db, email=email)
+        if user is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
+        user = crud.user.delete(db, email=email)
+        return user
 
     except Exception as e:
         print(e)

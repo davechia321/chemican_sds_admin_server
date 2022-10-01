@@ -19,6 +19,14 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .first()
         )
 
+    def get_company_users(self, db: Session, *, company_id: str) -> Optional[Company]:
+        return (
+            db.query(User)
+            .filter(User.company_id == company_id)
+            .filter(User.deleted_at.is_(None))
+            .all()
+        )
+
     def get_by_customer_id(
         self, db: Session, *, customer_id: str,
     ) -> Optional[Company]:
@@ -95,7 +103,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.uuid = obj_in.uuid
         company.name = obj_in.name
         company.customer_id = obj_in.customer_id
-        company.subscription_id = (obj_in.subscription_id,)
+        company.subscription_id = obj_in.subscription_id
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
         company.renewed_at = obj_in.renewed_at

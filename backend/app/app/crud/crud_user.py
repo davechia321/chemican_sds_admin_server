@@ -56,6 +56,15 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             update_data["hashed_password"] = hashed_password
         return super().update(db, db_obj=db_obj, obj_in=update_data)
 
+    def delete(self, db: Session, *, email: str) -> User:
+        user = db.query(User).filter(User.email == email).one()
+        user.deleted_at = datetime.datetime.now()
+
+        db.commit()
+        db.flush(user)
+
+        return user
+
     def delete_company_users(self, db: Session, *, company_id: str) -> User:
         users = db.query(User).filter(User.company_id == company_id).all()
         for user in users:

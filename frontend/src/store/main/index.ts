@@ -1,10 +1,10 @@
-import { mutations } from './mutations';
-import { getters } from './getters';
-import { actions } from './actions';
-import { MainState } from './state';
-import { NewUser } from '@/lib/constructor/vuex/user';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
+import { NewUser } from '@/lib/constructor/vuex/user';
+import { actions } from './actions';
+import { getters } from './getters';
+import { mutations } from './mutations';
+import { MainState } from './state';
 
 const defaultState: MainState = {
   isLoggedIn: null,

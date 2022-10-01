@@ -1,9 +1,5 @@
 <template>
-  <v-form
-    v-model="isValidForm"
-    ref="form"
-    lazy-validation
-  >
+  <v-form v-model="isValidForm" ref="form" lazy-validation>
     <v-text-field
       label="メールアドレス"
       type="text"
@@ -27,12 +23,12 @@ export interface ResetPasswordFormData {
 @Component
 export default class ResetPasswordForm extends Vue {
   @Prop({ type: String, required: true })
-  public email: string;
+  public email!: string;
 
   public isValidForm: boolean = false;
-  
+
   public rules = { required: required };
-  
+
   @Watch('isValidForm')
   onChange() {
     this.$emit('update:isValidForm', this.isValidForm);
@@ -40,5 +36,4 @@ export default class ResetPasswordForm extends Vue {
 }
 </script>
 
-<style>
-</style>
+<style></style>

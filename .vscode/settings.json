@@ -13,5 +13,17 @@
     "python.linting.mypyEnabled": false,
     "python.formatting.provider": "black",
     "python.linting.pylintEnabled": false,
-    "python.linting.pylintUseMinimalCheckers": false
+    "python.linting.pylintUseMinimalCheckers": false,
+    "editor.formatOnSave": true,
+    "prettier.semi": true,
+    "prettier.singleQuote": true,
+    "[vue]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+    },
+    "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+    }
 }

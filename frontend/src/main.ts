@@ -1,16 +1,16 @@
 import '@babel/polyfill';
 // Import Component hooks before component definitions
-import './component-hooks';
-import Vue from 'vue';
-import './plugins/vuetify';
-import './plugins/vee-validate';
-import App from './App.vue';
-import router from './router';
+import vuetify from '@/plugins/vuetify';
 import store from '@/store';
+import Vue from 'vue';
+import App from './App.vue';
+import './component-hooks';
+import './plugins/vee-validate';
+import './plugins/vuetify';
 import './registerServiceWorker';
-import vuetify from '@/plugins/vuetify'
+import router from './router';
 
-require("./styles/styles.scss"); 
+require('./styles/styles.scss');
 
 Vue.config.productionTip = false;
 

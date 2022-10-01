@@ -10,10 +10,55 @@ from app.core.config import settings
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
+    customer_company_other_user_email,
+    customer_company_other_user_name,
     customer_company_renewed_at,
     customer_company_subscription_id,
 )
 from app.tests.utils.utils import random_email, random_lower_string
+
+
+def test_get_company_user_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+
+    for user in response:
+        assert re.search(pattern_uuid, user["company_id"]) is not None
+        assert user["email"] == create_user.email
+        assert user["name"] == create_user.name
+        assert user["deleted_at"] is None
+        assert user["is_active"] is True
+        assert user["is_superuser"] is False
+
+
+def test_get_company_user_fail_request_from_other_company(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}/users",  # noqa
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 403
 
 
 def test_create_company_with_user_success(
@@ -75,6 +120,68 @@ def test_create_company_with_user_fail_create_stripe_account(
     assert response["detail"] == "Bad Request"
 
 
+def test_delete_company_user_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users/{create_user.email}",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+
+    assert response['email'] == create_user.email
+    assert response['company_id'] == create_user.company_id
+    assert response['name'] == create_user.name
+    assert response['deleted_at'] is not None
+
+
+def test_delete_company_user_fail_user_is_already_deleted(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_company_other_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    crud.user.delete(
+        db, email=create_company_other_user.email,
+    )
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users/{create_company_other_user.email}",  # noqa
+        headers=normal_user_token_headers,
+    )
+    r.json()
+
+    assert r.status_code == 400
+
+
+def test_delete_company_user_fail_request_from_other_company_user(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}/users/{create_other_company_user.email}",  # noqa
+        headers=normal_user_token_headers,
+    )
+    r.json()
+
+    assert r.status_code == 403
+
+
 def test_create_company_subscription_schedule_success_without_coupon(
     client: TestClient,
     create_company,
@@ -114,6 +221,62 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert datetime.datetime.strptime(
         updated_company["renewed_at"], "%Y-%m-%dT%H:%M:%S"
     ) == datetime.datetime.fromtimestamp(customer_company_renewed_at)
+
+
+def test_create_company_user_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": customer_company_other_user_name,
+        "email": customer_company_other_user_email,
+        "password": "password",
+    }
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users",  # noqa
+        headers=normal_user_token_headers,
+        json=data,
+    )
+    user = r.json()
+
+    assert 200 == r.status_code
+
+    assert re.search(pattern_uuid, user["company_id"]) is not None
+    assert user["email"] == customer_company_other_user_email
+    assert user["name"] == customer_company_other_user_name
+    assert user["deleted_at"] is None
+    assert user["is_active"] is True
+    assert user["is_superuser"] is False
+
+
+def test_create_company_user_fail_when_other_company_user_try(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": customer_company_other_user_name,
+        "email": customer_company_other_user_email,
+        "password": "password",
+    }
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users",  # noqa
+        headers=other_company_user_token_headers,
+        json=data,
+    )
+
+    assert r.status_code == 403
 
 
 def test_create_company_subscription_schedule_success_with_coupon(

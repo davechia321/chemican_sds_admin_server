@@ -99,3 +99,13 @@ def test_get_by_customer_id_fail_when_company_deleted(
     )
 
     assert company is None
+
+
+def test_get_company_users_success(db: Session, create_company, create_user, teardown) -> None:
+    users = crud.company.get_company_users(db, company_id=create_company.uuid)
+
+    for user in users:
+        assert user.email == create_user.email
+        assert user.name == create_user.name
+        assert user.company_id == create_user.company_id
+        assert user.deleted_at is None
