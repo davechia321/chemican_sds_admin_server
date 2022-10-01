@@ -11,6 +11,18 @@ export interface CompanyShowResponse {
   deleted_at: Date | null;
 }
 
+export interface CompanyUserResponseUnit {
+  email: string;
+  is_active: boolean;
+  is_superuser: boolean;
+  name: string;
+  company_id: string;
+  id: number;
+  created_at: Date | null;
+  updated_at: Date | null;
+  deleted_at: Date | null;
+}
+
 export interface CompanyDeleteResponse {
   uuid: string;
   name: string;
@@ -19,6 +31,24 @@ export interface CompanyDeleteResponse {
   plan_id: number;
   next_paid_at: Date | null;
   renewed_at: Date | null;
+  created_at: Date | null;
+  updated_at: Date | null;
+  deleted_at: Date | null;
+}
+
+export interface CompanyUserCreateRequestBody {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface CompanyUserCreateResponse {
+  id: number;
+  name: string;
+  email: string;
+  company_id: string;
+  is_active: boolean;
+  is_superuser: boolean;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;

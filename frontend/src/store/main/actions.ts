@@ -2,6 +2,7 @@ import { api } from '@/api';
 import {
   CompanySubscriptionScheduleCreateRequestBody,
   CompanySubscriptionScheduleUpdateRequestBody,
+  CompanyUserCreateRequestBody,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { NewCompany } from '@/lib/constructor/vuex/company';
@@ -55,7 +56,7 @@ export const actions = {
         });
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
-          content: 'Logged in',
+          content: '新規登録に成功しました。引き続き機能をお使いください。',
           color: 'success',
         });
       } else {
@@ -63,6 +64,11 @@ export const actions = {
       }
     } catch (err) {
       commitSetLogInError(context, true);
+      commitAddNotification(context, {
+        content:
+          '新規登録に失敗しました。このアドレスは登録済みの可能性があります。',
+        color: 'error',
+      });
       await dispatchLogOut(context);
     }
   },
@@ -97,6 +103,11 @@ export const actions = {
         await dispatchLogOut(context);
       }
     } catch (err) {
+      commitAddNotification(context, {
+        content:
+          'ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。',
+        color: 'error',
+      });
       commitSetLogInError(context, true);
       await dispatchLogOut(context);
     }
@@ -431,6 +442,69 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionGetCompanyUser(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      return await api.getCompanyUser(context.state.token, payload.companyId);
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionCreateCompanyUser(
+    context: MainContext,
+    payload: {
+      payload: CompanyUserCreateRequestBody;
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await api.createCompanyUser(
+        context.state.token,
+        payload.companyId,
+        payload.payload
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'ユーザーを招待しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionDeleteCompanyUser(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      email: string;
+    }
+  ) {
+    try {
+      const response = await api.deleteCompanyUser(
+        context.state.token,
+        payload.companyId,
+        payload.email
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'ユーザーを削除しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -463,3 +537,10 @@ export const dispatchUpdateSubscriptionSchedule = dispatch(
   actions.actionUpdateSubscriptionSchedule
 );
 export const dispatchGetSubscription = dispatch(actions.actionGetSubscription);
+export const dispatchGetCompanyUser = dispatch(actions.actionGetCompanyUser);
+export const dispatchCreateCompanyUser = dispatch(
+  actions.actionCreateCompanyUser
+);
+export const dispatchDeleteCompanyUser = dispatch(
+  actions.actionDeleteCompanyUser
+);

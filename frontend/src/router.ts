@@ -9,25 +9,30 @@ export default new Router({
   mode: 'hash',
   base: process.env.BASE_URL,
   routes: [
-    // Temporarily created `Router` for visual design
-    {
-      path: '/dashboard',
-      component: () => import('./views/client/Dashboard.vue'),
-      children: [
-        {
-          path: 'sds-list',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/client/SdsList.vue'
-            ),
-        },
-      ],
-    },
     {
       path: '/',
-      component: () =>
-        import(/* webpackChunkName: "start" */ './views/main/Start.vue'),
+      component: () => import('./views/components/common/LP.vue'),
       children: [
+        {
+          path: '',
+          name: 'top',
+          component: () =>
+            import(/* webpackChunkName: "user" */ './views/Top.vue'),
+        },
+        {
+          path: 'privacypolicy',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/client/PrivacyPolicy.vue'
+            ),
+        },
+        {
+          path: 'terms',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/client/TermsOfUse.vue'
+            ),
+        },
         {
           path: 'login',
           // route level code-splitting
@@ -41,6 +46,39 @@ export default new Router({
           component: () =>
             import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
         },
+      ],
+    },
+    // Temporarily created `Router` for visual design
+    {
+      path: '/dashboard',
+      component: () => import('./views/client/Dashboard.vue'),
+      children: [
+        {
+          path: 'sds-list',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/client/SdsList.vue'
+            ),
+        },
+        {
+          path: 'company',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
+            ),
+        },
+        {
+          path: 'user',
+          component: () =>
+            import(/* webpackChunkName: "user" */ './views/client/User.vue'),
+        },
+      ],
+    },
+    {
+      path: '/',
+      component: () =>
+        import(/* webpackChunkName: "start" */ './views/main/Start.vue'),
+      children: [
         {
           path: 'recover-password',
           component: () =>

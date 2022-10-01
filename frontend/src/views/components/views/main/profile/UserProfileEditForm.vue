@@ -13,7 +13,7 @@
       :value="email"
       @input="$emit('update:email', $event)"
       :rules="[rules.required]"
-      prepend-icon="person"
+      prepend-icon="mdi-email-outline"
       name="email"
       label="メールアドレス"
       type="text"

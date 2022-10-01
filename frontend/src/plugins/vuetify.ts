@@ -16,6 +16,8 @@ export default new Vuetify({
         primary: '#057857',
         secondary: '#D9F2E9',
         accent: '#F2D9D8',
+        error: '#FF5252',
+        cancel: '#9E9E9E',
       },
     },
   },
