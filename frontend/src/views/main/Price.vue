@@ -105,7 +105,7 @@ export default class Dashboard extends Vue {
   }
 
   get isPaidPlan(): boolean {
-    return readCompany(this.$store)['plan_id'] >= PlanId.STANDARD;
+    return readCompany(this.$store)['plan_id'] >= PlanId.STARTER;
   }
 
   get hasSubscription(): boolean {
