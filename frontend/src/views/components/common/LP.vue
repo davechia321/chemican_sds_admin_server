@@ -1,11 +1,7 @@
 <template>
   <v-main>
     <HeaderLP />
-    <div class="main-lp-container pb-10">
-      <div class="wrap-container">
-        <router-view></router-view>
-      </div>
-    </div>
+    <router-view></router-view>
     <FooterLP />
   </v-main>
 </template>
