@@ -3,7 +3,7 @@
     <AppBar></AppBar>
     <div class="main-container">
       <StatusBar></StatusBar>
-      <div class="wrap-container">
+      <div class=" fill-height">
         <router-view></router-view>
       </div>
     </div>

@@ -112,7 +112,7 @@
 
 .main-container {
     height: 100%;
-    background-color: $color-main-background;
+    background-color: $color-main-background !important;
 }
 
 .main-lp-container {
@@ -121,6 +121,9 @@
 
 .wrap-container {
     padding: 0 50px 0 50px !important;
+}
+.sds-list-table {
+    padding: 0 !important;
 }
 
 .global-message-container {
@@ -170,6 +173,15 @@
 
     display: block !important;
 
+}
+
+.content-title {
+    font-size: 28px;
+    font-weight: 600;
+}
+.content-subtitle {
+    font-size: 22px;
+    font-weight: 600;
 }
 
 .custom-form-item {
