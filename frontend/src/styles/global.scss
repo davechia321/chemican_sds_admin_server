@@ -112,7 +112,7 @@
 
 .main-container {
     height: 100%;
-    background-color: $color-main-background !important;
+    background-color: $color-main-background  !important;
 }
 
 .main-lp-container {
@@ -122,6 +122,7 @@
 .wrap-container {
     padding: 0 50px 0 50px !important;
 }
+
 .sds-list-table {
     padding: 0 !important;
 }
@@ -176,11 +177,17 @@
 }
 
 .content-title {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 600;
 }
+
 .content-subtitle {
     font-size: 22px;
+    font-weight: 600;
+    color: initial !important;
+}
+
+.content-item-title {
     font-weight: 600;
 }
 
@@ -207,4 +214,25 @@
     color: $color-primary;
     background-color: $color-primary-bg-color  !important;
     font-weight: bold;
+}
+
+
+.sds-detail-table {
+    border: 2px solid #eee !important;
+
+    .v-data-table td {
+        background: #eee !important;
+    }
+
+    .v-data-table tr:nth-child(odd) td {
+        background: #fff !important;
+    }
+
+    .v-data-table tr:first-child td {
+        border-top: 1px solid #eee !important;
+    }
+
+    .v-data-table tr:last-child td {
+        border-bottom: 1px solid #eee !important;
+    }
 }

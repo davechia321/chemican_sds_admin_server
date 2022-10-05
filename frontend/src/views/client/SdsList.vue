@@ -64,68 +64,81 @@
                 </div>
             </div>
         </div>
-        <v-navigation-drawer v-model="sdsDetailView" absolute right width="50%">
-            <v-list-item>
-                <v-list-item-icon>
-                    <v-btn icon @click="closeSdsDetail">
-                        <v-icon>mdi-close</v-icon>
-                    </v-btn>
-                </v-list-item-icon>
-                <v-list-item-content>
-                    <v-list-item-title class="content-title">SDS詳細</v-list-item-title>
-                </v-list-item-content>
-            </v-list-item>
-
+        <v-navigation-drawer v-model="sdsDetailView" absolute right width="70%">
+            <v-toolbar elevation="0">
+                <v-btn icon @click="closeSdsDetail">
+                    <v-icon>mdi-close</v-icon>
+                </v-btn>
+                <v-toolbar-title class="content-title">SDS詳細</v-toolbar-title>
+                <v-btn icon>
+                    <v-icon>mdi-chevron-left</v-icon>
+                </v-btn>
+                <v-btn icon>
+                    <v-icon>mdi-chevron-right</v-icon>
+                </v-btn>
+                <v-spacer></v-spacer>
+                <div>最終更新日時: 2022/6/25 16:52</div>
+                <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
+                <v-btn elevation="0" color="primary" class="ml-3">編集</v-btn>
+            </v-toolbar>
             <v-divider></v-divider>
 
-
-            <div v-if="sdsDetailItem" class="main-container  d-flex flex-column pt-5 sds-detail-attach fill-height">
-
+            <div v-if="sdsDetailItem" class="main-container d-flex flex-column pt-3 sds-detail-attach fill-height">
                 <div class="d-flex flex-row align-center wrap-container pb-5">
                     <div class="content-subtitle">SDS名：{{sdsDetailItem.sdsName}}</div>
                     <v-spacer></v-spacer>
                     <div class="d-flex flex-row align-center text-center pdf-display-selector">
                         <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
                         <v-select class="custom-form-item overflow-visible" :items="pdfDisplayOptions" item-text="name"
-                            item-value="value" v-model="selectedPdfDisplayOption" hide-details dense outlined label="">
+                            item-value="value" v-model="selectedPdfDisplayDetailViewOption" hide-details dense outlined
+                            label="">
                         </v-select>
                     </div>
                 </div>
-                <div class="wrap-container">
-                    <v-card elevation="1" class="mx-auto">
-
-
-                        <v-card-text>
-                            <div class="content-subtitle">SDS名：{{sdsDetailItem.sdsName}}</div>
-                        </v-card-text>
-
-
-                    </v-card>
+                <div class="wrap-container d-flex flex-row  ">
+                    <div class="row">
+                        <div class="col">
+                            <template v-for="(detail, index) in sdsDetailItem.details">
+                                <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+                                    <v-card-text>
+                                        <div class="content-subtitle">{{detail.title}}</div>
+                                    </v-card-text>
+                                    <v-simple-table class=" pl-5 pr-5 pb-5">
+                                        <tbody>
+                                            <tr v-for="(item, index) in detail.items">
+                                                <td class="content-item-title">
+                                                    {{ item.title }}
+                                                </td>
+                                                <td>
+                                                    {{ item.text }}
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </v-simple-table>
+                                </v-card>
+                            </template>
+                        </div>
+                        <div
+                            v-bind:class="{'d-none': selectedPdfDisplayDetailViewOption ==='none', 'col-6': selectedPdfDisplayDetailViewOption ==='default', 'col-4': selectedPdfDisplayDetailViewOption === 'min', 'col-8': selectedPdfDisplayDetailViewOption === 'max'}">
+                            <PdfViewer ref="pdfViewerDetailView" v-if="selectedPdfDisplayDetailViewOption != 'none'"
+                                :pdf="pdfDetailBlob.data" :fileName="pdfDetailFileName">
+                            </PdfViewer>
+                        </div>
+                    </div>
                 </div>
+
             </div>
+
         </v-navigation-drawer>
     </v-main>
 </template>
 
-        
-<style>
-.v-dialog:not(.v-dialog--fullscreen) {
-    bottom: 0 !important;
-    right: 0 !important;
-    position: absolute !important;
-}
-
-.sds-detail {
-    margin: 0 !important;
-}
-</style>
 <script setup lang="ts">
 import { ref, reactive, watch } from "vue";
 import axios from 'axios';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import SdsDetail from '@/views/components/views/dashboard/SdsDetail.vue';
 
-let sdsDetailView = ref<boolean>(true);
+let sdsDetailView = ref<boolean>(false);
 let sdsDetailItem = ref<SafetyDataSheet>();
 
 const viewSdsDetail = (item) => {
@@ -134,6 +147,7 @@ const viewSdsDetail = (item) => {
     console.log(sdsDetailView);
     sdsDetailView.value = true;
     sdsDetailItem.value = item;
+    getDetailPdf(item.fileName);
     console.log(sdsDetailView);
 }
 const closeSdsDetail = (item) => {
@@ -147,6 +161,7 @@ const pdfDisplayOptions: Array<Object> =
     { value: 'min', name: '縮小' }
     ];
 
+// -------------
 const pdfViewer = ref<InstanceType<typeof PdfViewer> | null>(null)
 
 const selectedPdfDisplayOption = ref<string>('none');
@@ -171,6 +186,32 @@ const getPdf = (fileName?: string) => {
         }).then((response) => pdfBlob.data = response.data);
     }
 };
+// -------------
+
+// -------------
+const pdfViewerDetailView = ref<InstanceType<typeof PdfViewer> | null>(null)
+const selectedPdfDisplayDetailViewOption = ref<string>('none');
+watch(selectedPdfDisplayDetailViewOption, (selectedPdfDisplayDetailViewOption, prevObj) => {
+    if (selectedPdfDisplayDetailViewOption == 'max') {
+        pdfViewerDetailView.value?.changePageScale("page-width");
+    } else {
+        pdfViewerDetailView.value?.changePageScale("page-fit");
+    }
+});
+const pdfDetailBlob = reactive({
+    data: null
+});
+
+const pdfDetailFileName = ref<string>();
+const getDetailPdf = (fileName?: string) => {
+    if (fileName) {
+        pdfDetailFileName.value = fileName;
+        axios({
+            url: fileName, method: 'GET', responseType: 'arraybuffer',
+        }).then((response) => pdfDetailBlob.data = response.data);
+    }
+};
+// ----------------
 
 const selectRow = (item: SafetyDataSheet) => getPdf(item.fileName);
 
@@ -182,6 +223,16 @@ interface SafetyDataSheet {
     companyName: string;
     updatedAt: number;
     fileName?: string;
+    details?: Array<SafetyDataSheetDatail>;
+}
+
+interface SafetyDataSheetDatail {
+    title: string;
+    items?: Array<SafetyDataSheetDatailItem>;
+}
+interface SafetyDataSheetDatailItem {
+    title: string;
+    text: string;
 }
 
 const safetyDataSheets: SafetyDataSheet[] =
@@ -193,7 +244,25 @@ const safetyDataSheets: SafetyDataSheet[] =
             productName: '高純度アンモニアガス',
             companyName: '◯◯◯株式会社',
             updatedAt: new Date().getTime(),
-            fileName: '/sample_edit.pdf'
+            fileName: '/sample_edit.pdf',
+            details: [
+                {
+                    title: '1.化学物質等及び会社情報',
+                    items: [
+                        { title: '商品名・製品名', text: 'XXXXX商品' },
+                        { title: '製造会社名', text: '◯◯◯◯◯会社' },
+                        { title: '製造会社住所', text: 'じゅうしょ住所じゅうしょ' },
+                        { title: '製造会社連絡先', text: '12345678901' }
+                    ]
+                },
+                {
+                    title: '2.危険有害性の要約',
+                    items: [
+                        { title: 'GHS分類', text: 'XXXXX' },
+                        { title: 'GHSラベル', text: '◯◯◯◯◯' }
+                    ]
+                },
+            ]
         },
         {
             id: 'id0002',
@@ -202,7 +271,25 @@ const safetyDataSheets: SafetyDataSheet[] =
             productName: 'ポリクロロロビフェニル',
             companyName: '◯◯◯株式会社',
             updatedAt: new Date().getTime() - 100000000000,
-            fileName: '/sample2.pdf'
+            fileName: '/sample2.pdf',
+            details: [
+                {
+                    title: '1.化学物質等及び会社情報',
+                    items: [
+                        { title: '2商品名・製品名', text: '2XXXXX商品' },
+                        { title: '2製造会社名', text: '2◯◯◯◯◯会社' },
+                        { title: '2製造会社住所', text: '2じゅうしょ住所じゅうしょ' },
+                        { title: '2製造会社連絡先', text: '92345678901' }
+                    ]
+                },
+                {
+                    title: '2.危険有害性の要約',
+                    items: [
+                        { title: '2GHS分類', text: 'XXXXX' },
+                        { title: '2GHSラベル', text: '◯◯◯◯◯' }
+                    ]
+                },
+            ]
         },
         {
             id: 'id0003',
@@ -245,3 +332,5 @@ const overageWarning = (updatedAt: number): string => {
     return new Date().getTime() - updatedAt > 157680000 * 1000 ? '5年経過' : '';
 };
 </script>
+
+
