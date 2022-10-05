@@ -1,6 +1,6 @@
 <template>
   <v-main>
-    <AppBar></AppBar>
+    <AppBar @logout="logout"></AppBar>
     <div class="main-container">
       <StatusBar></StatusBar>
       <div class="wrap-container">
@@ -12,6 +12,9 @@
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
+
+import { dispatchUserLogOut } from '@/store/main/actions';
+
 import AppBar from '@/views/components/views/dashboard/AppBar.vue';
 import StatusBar from '@/views/components/views/dashboard/StatusBar.vue';
 
@@ -21,7 +24,11 @@ import StatusBar from '@/views/components/views/dashboard/StatusBar.vue';
     StatusBar,
   },
 })
-export default class Dashboard extends Vue {}
+export default class Dashboard extends Vue {
+  public async logout() {
+    await dispatchUserLogOut(this.$store);
+  }
+}
 </script>
 
 <style lang="scss" scoped></style>

@@ -23,15 +23,19 @@
       </v-badge>
     </v-btn>
 
-    <v-btn icon>
-      <v-icon>mdi-cog-outline</v-icon>
-    </v-btn>
+    <DashboardMenu v-on:logout="$emit('logout')" />
   </v-app-bar>
 </template>
 
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 
-@Component
+import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
+
+@Component({
+  components: {
+    DashboardMenu,
+  },
+})
 export default class AppBar extends Vue {}
 </script>
