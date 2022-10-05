@@ -12,7 +12,7 @@ class CompanyBase(BaseModel):
     name: Optional[str] = ""
     customer_id: Optional[str] = ""
     subscription_id: str
-    plan_id: Optional[int] = PlanId.NOT_SUBSCRIBED
+    plan_id: Optional[int] = PlanId.FREE
     next_paid_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime] = None
@@ -23,7 +23,7 @@ class CompanyCreate(CompanyBase):
     name: Optional[str] = ""
     customer_id: Optional[str] = ""
     subscription_id: str
-    plan_id: Optional[int] = PlanId.NOT_SUBSCRIBED
+    plan_id: Optional[int] = PlanId.FREE
     next_paid_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime] = None

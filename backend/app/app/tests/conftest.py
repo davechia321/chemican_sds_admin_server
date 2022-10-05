@@ -49,7 +49,10 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+def normal_user_token_headers(
+    client: TestClient,
+    db: Session,
+) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=customer_company_user_email, db=db
     )
@@ -57,7 +60,8 @@ def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient, db: Session,
+    client: TestClient,
+    db: Session,
 ) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=other_customer_company_user_email, db=db
@@ -99,7 +103,7 @@ def create_company():
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.NOT_SUBSCRIBED,
+        plan_id=PlanId.FREE,
         next_paid_at=None,
         subscription_id="",
         renewed_at=None,
@@ -119,7 +123,9 @@ def create_subscribed_free_company():
         plan_id=PlanId.FREE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,
+        ),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -133,10 +139,12 @@ def create_subscribed_standard_company():
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.STANDARD,
+        plan_id=PlanId.STARTER,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,
+        ),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -150,10 +158,12 @@ def create_subscribed_special_company():
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.SPECIAL,
+        plan_id=PlanId.BUSINESS,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,
+        ),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -167,7 +177,7 @@ def create_deleted_company():
         name="株式会社Before Test",
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.NOT_SUBSCRIBED,
+        plan_id=PlanId.FREE,
         next_paid_at=None,
         subscription_id="",
         renewed_at=None,
@@ -1195,7 +1205,8 @@ def mock_stripe_subscription_delete_success(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_delete_fail(mocker):
     mocker.patch(
-        "stripe.Subscription.delete", side_effect=Exception,
+        "stripe.Subscription.delete",
+        side_effect=Exception,
     )
     yield
 
@@ -1621,7 +1632,10 @@ def mock_webhook_payment_intent_succeed(mocker):
                                 "discounts": [],
                                 "livemode": False,
                                 "metadata": {},
-                                "period": {"end": 1665064032, "start": 1662472032,},
+                                "period": {
+                                    "end": 1665064032,
+                                    "start": 1662472032,
+                                },
                                 "plan": {
                                     "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
                                     "object": "plan",
@@ -1782,7 +1796,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                                 "created": 1663131857,
                                 "metadata": {},
                                 "plan": {
-                                    "id": settings.STRIPE_PRICE_SPECIAL,
+                                    "id": settings.STRIPE_PRICE_ENTERPRISE,
                                     "object": "plan",
                                     "active": True,
                                     "aggregate_usage": None,
@@ -1803,7 +1817,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                                     "usage_type": "licensed",
                                 },
                                 "price": {
-                                    "id": settings.STRIPE_PRICE_SPECIAL,
+                                    "id": settings.STRIPE_PRICE_ENTERPRISE,
                                     "object": "price",
                                     "active": True,
                                     "billing_scheme": "per_unit",
@@ -1852,7 +1866,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                     "pending_setup_intent": None,
                     "pending_update": None,
                     "plan": {
-                        "id": settings.STRIPE_PRICE_SPECIAL,
+                        "id": settings.STRIPE_PRICE_ENTERPRISE,
                         "object": "plan",
                         "active": True,
                         "aggregate_usage": None,

@@ -25,7 +25,7 @@ def init_db(db: Session) -> None:
             uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
             next_paid_at=None,
             renewed_at=None,
-            plan_id=PlanId.NOT_SUBSCRIBED,
+            plan_id=PlanId.FREE,
         )
         company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     user = crud.user.get_by_email(db, email=settings.FIRST_SUPERUSER)
