@@ -93,6 +93,7 @@ def test_create_company_with_user_success(
     assert created_company["name"] == company_name
     assert created_company["next_paid_at"] is None
     assert created_company["renewed_at"] is None
+    assert created_company["subscribed_at"] is None
     assert created_company["deleted_at"] is None
     assert created_company["plan_id"] == PlanId.FREE
     assert created_company["subscription_id"] == ""
@@ -577,12 +578,16 @@ def test_update_company_subscription_schedule_success_with_upgrade(
         datetime.datetime.strptime(res_company["renewed_at"], "%Y-%m-%dT%H:%M:%S")
         == company.renewed_at
     )
+    assert (
+        datetime.datetime.strptime(res_company["subscribed_at"], "%Y-%m-%dT%H:%M:%S")
+        == company.subscribed_at
+    )
     assert res_company["deleted_at"] is None
 
 
 def test_update_company_subscription_schedule_success_with_downgrade(
     client: TestClient,
-    create_subscribed_free_company,
+    create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
     mock_stripe_subscription_show_success,
@@ -593,24 +598,25 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 ) -> None:
     # 初期データを修正(plan_idをSTARTERに変更)
     obj_in_company = CompanyUpdate(
-        uuid=create_subscribed_free_company.uuid,
-        name=create_subscribed_free_company.name,
-        customer_id=create_subscribed_free_company.customer_id,
+        uuid=create_subscribed_standard_company.uuid,
+        name=create_subscribed_standard_company.name,
+        customer_id=create_subscribed_standard_company.customer_id,
         plan_id=PlanId.STARTER,
-        next_paid_at=create_subscribed_free_company.next_paid_at,
-        subscription_id=create_subscribed_free_company.subscription_id,
-        renewed_at=create_subscribed_free_company.renewed_at,
+        next_paid_at=create_subscribed_standard_company.next_paid_at,
+        subscription_id=create_subscribed_standard_company.subscription_id,
+        renewed_at=create_subscribed_standard_company.renewed_at,
+        subscribed_at=create_subscribed_standard_company.subscribed_at,
     )
     crud.company.update(
         db,
-        db_obj=create_subscribed_free_company,
+        db_obj=create_subscribed_standard_company,
         obj_in=obj_in_company,
     )
 
     data = {"plan_id": PlanId.FREE}
 
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -620,7 +626,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 
     company = crud.company.get_by_uuid(
         db=db,
-        uuid=create_subscribed_free_company.uuid,
+        uuid=create_subscribed_standard_company.uuid,
     )
     assert company is not None
 
@@ -632,7 +638,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
         )
         is not None
     )
-    assert res_company["name"] == create_subscribed_free_company.name
+    assert res_company["name"] == create_subscribed_standard_company.name
     assert (
         datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S")
         == company.next_paid_at

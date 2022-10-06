@@ -16,7 +16,10 @@ class Company(Base):
     __tablename__ = "company"
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=datetime.now(), nullable=False,
+        DateTime,
+        default=datetime.now(),
+        onupdate=datetime.now(),
+        nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
     uuid = Column(String, primary_key=True, index=True)
@@ -24,6 +27,7 @@ class Company(Base):
     customer_id = Column(String, index=True)
     next_paid_at = Column(DateTime)
     renewed_at = Column(DateTime, default=None)
+    subscribed_at = Column(DateTime, default=None)
     plan_id = Column(
         "plan_id", Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}"
     )

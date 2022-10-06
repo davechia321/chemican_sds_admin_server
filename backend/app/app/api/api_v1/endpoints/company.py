@@ -142,6 +142,7 @@ def create_company_with_user(
             next_paid_at=None,
             company_id=PlanId.FREE,
             renewed_at=None,
+            subscribed_at=None,
         )
         obj_in_user = UserCreate(
             name=name,
@@ -352,6 +353,9 @@ def create_company_subscription_schedule(
             renewed_at=datetime.datetime.fromtimestamp(
                 schedule["current_phase"]["end_date"]
             ),
+            subscribed_at=datetime.datetime.fromtimestamp(
+                schedule["current_phase"]["start_date"]
+            ),
         )
 
         # DBのアップデート
@@ -461,7 +465,12 @@ def update_company_subscription_schedule(
                 customer_id=prev_company.customer_id,
                 plan_id=plan_id,
                 next_paid_at=prev_company.next_paid_at,
-                renewed_at=prev_company.renewed_at,
+                subscribed_at=datetime.datetime.fromtimestamp(
+                    prev_subscription_schedule["phases"][0]["start_date"]
+                ),
+                renewed_at=datetime.datetime.fromtimestamp(
+                    prev_subscription_schedule["phases"][0]["end_date"],
+                ),
                 subscription_id=prev_company.subscription_id,
             )
 
@@ -570,6 +579,7 @@ def delete_company(
             customer_id=prev_company.customer_id,
             plan_id=PlanId.FREE,
             next_paid_at=None,
+            subscribed_at=None,
             renewed_at=None,
             subscription_id="",
             deleted_at=datetime.datetime.now(),

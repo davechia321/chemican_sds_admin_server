@@ -64,6 +64,7 @@ def test_get_by_uuid_success(db: Session, create_company, teardown) -> None:
     assert company.subscription_id == create_company.subscription_id
     assert company.name == create_company.name
     assert company.next_paid_at == create_company.next_paid_at
+    assert company.subscribed_at == create_company.subscribed_at
     assert company.renewed_at == create_company.renewed_at
     assert company.deleted_at is None
 
@@ -87,6 +88,7 @@ def test_get_by_customer_id_success(db: Session, create_company, teardown) -> No
     assert company.customer_id == create_company.customer_id
     assert company.subscription_id == create_company.subscription_id
     assert company.next_paid_at == create_company.next_paid_at
+    assert company.subscribed_at == create_company.subscribed_at
     assert company.renewed_at == create_company.renewed_at
     assert company.deleted_at is None
 
@@ -101,7 +103,9 @@ def test_get_by_customer_id_fail_when_company_deleted(
     assert company is None
 
 
-def test_get_company_users_success(db: Session, create_company, create_user, teardown) -> None:
+def test_get_company_users_success(
+    db: Session, create_company, create_user, teardown
+) -> None:
     users = crud.company.get_company_users(db, company_id=create_company.uuid)
 
     for user in users:
