@@ -14,6 +14,7 @@ class CompanyBase(BaseModel):
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
     next_paid_at: Optional[datetime]
+    subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime] = None
 
@@ -25,6 +26,7 @@ class CompanyCreate(CompanyBase):
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
     next_paid_at: Optional[datetime]
+    subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime] = None
 
@@ -37,6 +39,7 @@ class CompanyUpdate(CompanyBase):
     subscription_id: str
     plan_id: int
     next_paid_at: Optional[datetime]
+    subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime]
 
