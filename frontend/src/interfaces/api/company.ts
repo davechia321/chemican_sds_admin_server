@@ -6,6 +6,7 @@ export interface CompanyShowResponse {
   plan_id: number;
   next_paid_at: Date | null;
   renewed_at: Date | null;
+  subscribed_at: Date | null;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;
@@ -31,6 +32,7 @@ export interface CompanyDeleteResponse {
   plan_id: number;
   next_paid_at: Date | null;
   renewed_at: Date | null;
+  subscribed_at: Date | null;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;

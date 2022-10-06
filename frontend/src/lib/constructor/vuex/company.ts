@@ -9,4 +9,5 @@ export const NewCompany = <Company>{
   subscription_id: '',
   next_paid_at: null,
   renewed_at: null,
+  subscribed_at: null,
 };
