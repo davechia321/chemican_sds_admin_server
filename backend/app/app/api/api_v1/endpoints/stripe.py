@@ -410,9 +410,7 @@ def cancel_subscription_schedule(subscription_schedule_id: str,):
 
 
 @router.post("/portal/config", response_model=schemas.Stripe)
-def create_billing_portal_config(
-    url: str = Form(default=None),
-):
+def create_billing_portal_config(url: str = Form(default=None),):
     """
     Args:
         url(str): ポータルから戻るときのURL
@@ -451,6 +449,5 @@ def create_billing_portal_config(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=500,
-            detail="Server error",
+            status_code=500, detail="Server error",
         )
