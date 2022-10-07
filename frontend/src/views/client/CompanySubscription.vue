@@ -126,7 +126,7 @@ export default class CompanySubscription extends Vue {
   // public renewedAt = DateTime.now().plus({ year: 1 }).toISO();
   public renewedAt =
     this.company.renewed_at ?? DateTime.now().plus({ year: 1 }).toISO();
-  public planId = PlanId.FREE;
+  public planId = PlanId.FREE.value;
 
   public customerPortalUrl = '';
 
