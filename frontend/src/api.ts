@@ -2,6 +2,7 @@ import { apiUrl } from '@/env';
 import {
   CompanyShowResponse,
   CompanyUserCreateRequestBody,
+  CreateBillingPortalSessionRequestBody,
   CompanyUserCreateResponse,
 } from '@/interfaces/api/company';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
@@ -149,6 +150,18 @@ export const api = {
   async deleteCompanyUser(token: string, companyId: string, email: string) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}/users/${email}`,
+      authHeaders(token)
+    );
+  },
+
+  async createBillingPortalSession(
+    token: string,
+    companyId: string,
+    data: CreateBillingPortalSessionRequestBody
+  ) {
+    return axios.post<CompanyUserCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/portal`,
+      data,
       authHeaders(token)
     );
   },
