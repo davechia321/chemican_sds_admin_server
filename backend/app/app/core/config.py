@@ -127,6 +127,7 @@ class Settings(BaseSettings):
     STRIPE_PRICE_BUSINESS: str
     STRIPE_PRICE_ENTERPRISE: str
     STRIPE_WEBHOOK_SECRET_KEY: str
+    STRIPE_CUSTOMER_PORTAL_CONFIG: str
 
     class Config:
         case_sensitive = True

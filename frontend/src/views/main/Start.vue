@@ -18,7 +18,7 @@ const startRouteGuard = async (to, from, next) => {
       next();
     }
   } else if (readIsLoggedIn(store) === false) {
-    if ((to.path as string).startsWith('/main')) {
+    if ((to.path as string).startsWith('/dashboard')) {
       next('/login');
     } else {
       next();

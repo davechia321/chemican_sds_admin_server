@@ -16,10 +16,7 @@ class Company(Base):
     __tablename__ = "company"
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
-        DateTime,
-        default=datetime.now(),
-        onupdate=datetime.now(),
-        nullable=False,
+        DateTime, default=datetime.now(), onupdate=datetime.now(), nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
     uuid = Column(String, primary_key=True, index=True)

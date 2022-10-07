@@ -71,3 +71,7 @@ export interface CompanySubscriptionScheduleCreateRequestBody {
 export interface CompanySubscriptionScheduleUpdateRequestBody {
   plan_id: number;
 }
+
+export interface CreateBillingPortalSessionRequestBody {
+  url: string;
+}

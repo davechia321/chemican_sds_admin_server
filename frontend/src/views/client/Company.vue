@@ -1,60 +1,99 @@
 <template>
   <div class="d-flex flex-column pt-5 col-12">
-    <div class="d-flex flex-row align-center">
-      <v-dialog v-model="dialog" width="500" :retain-focus="false">
-        <template v-slot:activator="dialogActivator">
-          <v-tooltip bottom>
-            <template v-slot:activator="tooltipActivator">
-              <v-btn
-                class="ml-5 custom-form-item"
-                outlined
-                v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
-                v-bind="{
-                  ...tooltipActivator.attrs,
-                  ...dialogActivator.attrs,
-                }"
-              >
-                <v-icon left>mdi-plus</v-icon>
-                メンバーを追加する
-              </v-btn>
-            </template>
-            <span>同じ企業のメンバーを招待します</span>
-          </v-tooltip>
-        </template>
-
-        <v-card>
-          <v-card-title class="text-h5 lighten-2">
-            ユーザーを招待
-          </v-card-title>
-          <v-card-text>
-            <CompanyUserForm
-              :email.sync="email"
-              :name.sync="name"
-              :password.sync="password"
-              :passwordComfirmation.sync="passwordComfirmation"
-              @update:isValidForm="isValidForm = $event"
-            />
-          </v-card-text>
-
-          <v-divider></v-divider>
-
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="cancel" text @click="dialog = false">
-              キャンセル
-            </v-btn>
-            <v-btn color="primary" text @click="createCompanyUser">
-              作成する
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-    </div>
     <div class="d-flex flex-column">
-      <CompanyUsersTable
-        @deleteCompanyUser="deleteCompanyUser"
-        :users="users"
-      />
+      <v-card outlined>
+        <v-card-text>
+          <CompanyPlanTable
+            :showAutoRenewal="company.plan_id >= PlanId.STARTER"
+            :isAutoRenew="isAutoRenew"
+            :subscribedAt="company.subscribed_at"
+            :renewedAt="company.renewed_at"
+            :maxScanAmount="MaximumUpload.fromPlanId(company.plan_id).text"
+            :currentScanAmount="currentScanAmount"
+            :planId="company.plan_id"
+          />
+        </v-card-text>
+      </v-card>
+      <!-- 料金プラン  -->
+      <v-container
+        fluid
+        style="height: 100%"
+        class="d-flex flex-column align-center py-10"
+        id="top_price"
+      >
+        <v-flex>
+          <v-row class="d-flex justify-center my-5">
+            <!-- フリープラン -->
+            <v-col cols="10" sm="6" md="3" align="center" class="px-1">
+              <PlanCard
+                planName="フリープラン"
+                planDescription="まずは試してみたい方へ"
+                price="無料"
+                :maxScanAmount="MaximumUpload.fromPlanId(PlanId.FREE).text"
+                note="*会員登録直後は一律フリープランとなっており、お客様ご自身で有料プランへ変更されない限りは請求が発生することはありません。"
+                :planId="PlanId.FREE"
+                :isUpgradable="PlanId.FREE > company.plan_id"
+                :isDowngradable="PlanId.FREE < company.plan_id"
+                :isCurrentPlan="PlanId.FREE == company.plan_id"
+                @selectPlan="selectPlan"
+              />
+            </v-col>
+
+            <!-- スタータープラン -->
+            <v-col cols="10" sm="6" md="3" align="center" class="px-1">
+              <PlanCard
+                planName="スタータープラン"
+                planDescription="中小規模の組織やチームのプラン"
+                price="15,000円"
+                :maxScanAmount="MaximumUpload.fromPlanId(PlanId.STARTER).text"
+                note="* 料金は税別です* SDSは5年に1回、記載内容に変更がないかを確認する義務があります"
+                :planId="PlanId.STARTER"
+                :isUpgradable="PlanId.STARTER > company.plan_id"
+                :isDowngradable="PlanId.STARTER < company.plan_id"
+                :isCurrentPlan="PlanId.STARTER == company.plan_id"
+                @selectPlan="selectPlan"
+                isPrimaryColor
+              />
+            </v-col>
+
+            <!-- ビジネスプラン -->
+            <v-col cols="10" sm="6" md="3" align="center" class="px-1">
+              <PlanCard
+                planName="ビジネスプラン"
+                planDescription="本格的にSDS管理を行うプラン"
+                price="40,000円"
+                :maxScanAmount="MaximumUpload.fromPlanId(PlanId.BUSINESS).text"
+                note="* 料金は税別です* SDSは5年に1回、記載内容に変更がないかを確認する義務があります"
+                :planId="PlanId.BUSINESS"
+                :isUpgradable="PlanId.BUSINESS > company.plan_id"
+                :isDowngradable="PlanId.BUSINESS < company.plan_id"
+                :isCurrentPlan="PlanId.BUSINESS == company.plan_id"
+                @selectPlan="selectPlan"
+                isPrimaryColor
+              />
+            </v-col>
+
+            <!-- エンタープライズプラン -->
+            <v-col cols="10" sm="6" md="3" align="center" class="px-1">
+              <PlanCard
+                planName="エンタープライズプラン"
+                planDescription="アップロード件数上限なしのプラン"
+                price="100,000円"
+                :maxScanAmount="
+                  MaximumUpload.fromPlanId(PlanId.ENTERPRISE).text
+                "
+                note="* 料金は税別です* SDSは5年に1回、記載内容に変更がないかを確認する義務があります"
+                :planId="PlanId.ENTERPRISE"
+                :isUpgradable="PlanId.ENTERPRISE > company.plan_id"
+                :isDowngradable="PlanId.ENTERPRISE < company.plan_id"
+                :isCurrentPlan="PlanId.ENTERPRISE == company.plan_id"
+                @selectPlan="selectPlan"
+                isPrimaryColor
+              />
+            </v-col>
+          </v-row>
+        </v-flex>
+      </v-container>
     </div>
   </div>
 </template>
@@ -62,88 +101,39 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 
-import {
-  dispatchGetCompanyUser,
-  dispatchCreateCompanyUser,
-  dispatchDeleteCompanyUser,
-} from '@/store/main/actions';
-import { readCompany } from '@/store/main/getters';
+import { readUserProfile, readCompany } from '@/store/main/getters';
+import { PlanId, MaximumUpload } from '@/lib/enum';
 
-import CompanyUsersTable from '@/views/components/views/client/company/CompanyUsersTable.vue';
-import { User } from '@/views/components/views/client/company/CompanyUsersTable.vue';
+import CompanyPlanTable from '@/views/components/views/client/company/CompanyPlanTable.vue';
 import CompanyUserForm from '@/views/components/views/client/company/CompanyUserForm.vue';
-import { CompanyUserCreateRequestBody } from '@/interfaces/api/company';
+import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import PlanCard from '@/views/components/views/client/company/PlanCard.vue';
 
 @Component({
   components: {
-    CompanyUsersTable,
+    CompanyPlanTable,
     CompanyUserForm,
+    BaseButtonSubmit,
+    PlanCard,
   },
 })
 export default class Company extends Vue {
-  public dialog = false;
-  public isValidForm: boolean = false;
-  public name: string = '';
-  public email: string = '';
-  public password: string = '';
-  public passwordComfirmation: string = '';
-  public users: Array<User> = [];
+  public isAutoRenew = false;
+  public currentScanAmount = 0;
+  public maxScanAmount = 0;
+  public PlanId = PlanId;
+  public MaximumUpload = MaximumUpload;
+  public company = readCompany(this.$store);
+  public user = readUserProfile(this.$store);
 
-  resetForm() {
-    this.name = '';
-    this.email = '';
-    this.password = '';
-    this.passwordComfirmation = '';
-  }
-
-  async getCompanyUser() {
-    this.users.splice(0);
-
-    const response = await dispatchGetCompanyUser(this.$store, {
-      companyId: readCompany(this.$store)['uuid'],
+  selectPlan(planId: PlanId) {
+    this.$router.push({
+      name: 'companySubscription',
+      query: {
+        // @ts-ignore
+        planId: planId,
+      },
     });
-    if (response) {
-      this.users.push(
-        ...response.data.map((x) => {
-          return {
-            name: x.name,
-            email: x.email,
-            createdAt: x.created_at,
-          };
-        })
-      );
-    }
-  }
-
-  async createCompanyUser() {
-    this.dialog = false;
-
-    const form: CompanyUserCreateRequestBody = {
-      name: this.name,
-      email: this.email,
-      password: this.password,
-    };
-
-    await dispatchCreateCompanyUser(this.$store, {
-      payload: form,
-      companyId: readCompany(this.$store)['uuid'],
-    });
-    await this.getCompanyUser();
-    this.resetForm();
-  }
-
-  async deleteCompanyUser(email: string) {
-    this.dialog = false;
-
-    await dispatchDeleteCompanyUser(this.$store, {
-      companyId: readCompany(this.$store)['uuid'],
-      email: email,
-    });
-    await this.getCompanyUser();
-  }
-
-  async mounted() {
-    await this.getCompanyUser();
   }
 }
 </script>

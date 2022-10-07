@@ -239,3 +239,17 @@ def stripe_subscription_schedule_update(
     )
 
     return schedule
+
+
+def stripe_billing_portal_session_create(
+    customer_id: str = "", return_url: str = "", locale: str = "ja",
+) -> stripe.billing_portal.Session:
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+
+    session = stripe.billing_portal.Session.create(
+        customer=customer_id,
+        configuration=settings.STRIPE_CUSTOMER_PORTAL_CONFIG,
+        return_url=return_url,
+        locale=locale,
+    )
+    return session
