@@ -14,6 +14,7 @@ from app.api import deps
 from app.constant.enum import PlanId
 from app.core.config import settings
 from app.crud.crud_stripe import (
+    stripe_billing_portal_session_create,
     stripe_customer_create,
     stripe_payment_method_delete,
     stripe_payment_method_index,
@@ -45,6 +46,35 @@ def get_company(
         )
 
         res = jsonable_encoder(company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.post("/{company_id}/portal", response_model=schemas.Company)
+def get_company_customer_portal(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    url: str = Body(default="", embed=True),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        company = crud.company.get_by_uuid(
+            db=db,
+            uuid=company_id,
+        )
+
+        session = stripe_billing_portal_session_create(
+            customer_id=company.customer_id, return_url=url
+        )
+
+        res = jsonable_encoder(session)
         return JSONResponse(content=res)
 
     except Exception as e:
