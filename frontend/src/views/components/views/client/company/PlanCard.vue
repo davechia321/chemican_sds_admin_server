@@ -9,7 +9,7 @@
         class="text-h6 text-left font-weight-bold"
         :class="isPrimaryColor ? 'primary--text' : ''"
       >
-        {{ planName }}
+        {{ PlanId.fromPlanId(planId).text }}
       </div>
       <div
         class="text-body2 text-left"
@@ -19,8 +19,10 @@
       </div>
       <br />
       <div class="text-left" :class="isPrimaryColor ? 'primary--text' : ''">
-        <span class="text-h4 text-left font-weight-medium">{{ price }}</span
-        >/月
+        <span class="text-h4 text-left font-weight-medium">{{
+          PlanId.fromPlanId(planId).price
+        }}</span
+        ><span v-if="planId >= PlanId.STARTER.value">/月</span>
       </div>
       <br />
       <slot name="button">
@@ -51,7 +53,11 @@
               :class="isPrimaryColor ? 'primary--text' : ''"
             >
               SDSアップロード上限件数<br />
-              計<span class="text-h4">{{ maxScanAmount }}</span>
+              <span v-if="planId <= PlanId.BUSINESS.value">計</span>
+              <span class="text-h4">{{
+                PlanId.fromPlanId(planId).maxUploadText
+              }}</span
+              ><span v-if="planId <= PlanId.BUSINESS.value">件</span>
             </div>
           </v-col>
         </v-row>
@@ -108,6 +114,7 @@
 import { Component, Vue, Prop } from 'vue-property-decorator';
 
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import { PlanId } from '@/lib/enum';
 
 @Component({
   components: {
@@ -119,16 +126,7 @@ export default class Company extends Vue {
   public planId!: number;
 
   @Prop({ type: String, required: true })
-  public planName!: string;
-
-  @Prop({ type: String, required: true })
   public planDescription!: string;
-
-  @Prop({ type: String, required: true })
-  public price!: string;
-
-  @Prop({ type: String, required: true })
-  public maxScanAmount!: string;
 
   @Prop({ type: String, required: true })
   public note!: string;
@@ -144,6 +142,8 @@ export default class Company extends Vue {
 
   @Prop({ type: Boolean, required: false, default: false })
   public isPrimaryColor!: boolean;
+
+  public PlanId = PlanId;
 
   public selectPlan(planId: number) {
     this.$emit('selectPlan', planId);

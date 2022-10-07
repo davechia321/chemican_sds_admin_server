@@ -1,36 +1,49 @@
-export enum PlanId {
-  FREE = 0,
-  STARTER = 1000,
-  BUSINESS = 2000,
-  ENTERPRISE = 3000,
-}
+export class PlanId {
+  private static readonly _values: PlanId[] = [];
 
-export class MaximumUpload {
-  private static readonly _values: MaximumUpload[] = [];
-
-  static readonly FREE = new MaximumUpload(0, 10, '10件');
-  static readonly STARTER = new MaximumUpload(1000, 1000, '1,000件');
-  static readonly BUSINESS = new MaximumUpload(2000, 4000, '4,000件');
-  static readonly ENTERPRISE = new MaximumUpload(3000, Infinity, '上限なし');
+  static readonly FREE = new PlanId(0, 'フリープラン', '無料', 10, '10件');
+  static readonly STARTER = new PlanId(
+    1000,
+    'スタータープラン',
+    '15,000円',
+    1000,
+    '1,000件'
+  );
+  static readonly BUSINESS = new PlanId(
+    2000,
+    'ビジネスプラン',
+    '40,000円',
+    4000,
+    '4,000件'
+  );
+  static readonly ENTERPRISE = new PlanId(
+    3000,
+    'エンタープライズプラン',
+    '100,000円',
+    Infinity,
+    '上限なし'
+  );
 
   private constructor(
-    readonly planId: PlanId,
     readonly value: number,
-    readonly text: string
+    readonly text: string,
+    readonly price: string,
+    readonly maxUpload: number,
+    readonly maxUploadText: string
   ) {
-    MaximumUpload._values.push(this);
+    PlanId._values.push(this);
   }
 
-  static fromPlanId(value: PlanId): MaximumUpload {
-    const res = MaximumUpload._values.find((x) => x.planId === value);
+  static fromPlanId(value: number): PlanId {
+    const res = PlanId._values.find((x) => x.value === value);
     if (res) {
       return res;
     } else {
-      return MaximumUpload.FREE;
+      return PlanId.FREE;
     }
   }
 
-  static values(): MaximumUpload[] {
-    return MaximumUpload._values;
+  static values(): PlanId[] {
+    return PlanId._values;
   }
 }

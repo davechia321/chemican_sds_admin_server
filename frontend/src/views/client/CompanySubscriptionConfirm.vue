@@ -112,11 +112,11 @@ export default class Company extends Vue {
   public subscribedAt = DateTime.now().toISO();
   public renewedAt = DateTime.now().plus({ year: 1 }).toISO();
   public window = window;
-  public planId: PlanId = PlanId.FREE;
+  public planId: number = PlanId.FREE.value;
   public couponCode: string = '';
 
   get hasSubscription(): boolean {
-    return readCompany(this.$store)['plan_id'] >= PlanId.STARTER;
+    return readCompany(this.$store)['plan_id'] >= PlanId.STARTER.value;
   }
 
   public async createSubscriptionSchedule(): Promise<void> {

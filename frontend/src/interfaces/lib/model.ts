@@ -4,5 +4,4 @@ export interface FormItem {
   tooltip?: string;
   header?: string;
   disabled?: boolean;
-  price?: string;
 }

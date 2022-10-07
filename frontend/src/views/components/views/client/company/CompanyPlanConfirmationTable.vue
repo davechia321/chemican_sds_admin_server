@@ -3,13 +3,14 @@
     <tbody>
       <tr>
         <td><b>プラン名</b></td>
-        <td>{{ getPlan.text }}</td>
+        <td>{{ PlanId.fromPlanId(planId).text }}</td>
       </tr>
 
       <tr style="background-color: #f7f8f9">
         <td><b>月額利用料</b></td>
         <td>
-          {{ getPlan.price }}<span v-if="planId != PlanId.FREE">(税別)</span>
+          {{ PlanId.fromPlanId(planId).price
+          }}<span v-if="planId != PlanId.FREE.value">(税別)</span>
         </td>
       </tr>
 
@@ -25,7 +26,7 @@
 
           <!-- ダウングレードは現在の契機満了時から -->
           <span v-else>
-            {{ formatToDateTime(renewedAt) }} 以降無料プランに自動変更
+            {{ formatToDateTime(renewedAt) }} 以降フリープランに自動変更
           </span>
         </td>
       </tr>
@@ -56,7 +57,6 @@ import { DateTime } from 'luxon';
 
 import { readCompany } from '@/store/main/getters';
 import { PlanId } from '@/lib/enum';
-import { prices } from '@/lib/formItem';
 
 @Component
 export default class CompanyTable extends Vue {
@@ -68,7 +68,7 @@ export default class CompanyTable extends Vue {
   public subscribedAt!: string;
   @Prop({ type: String, default: '2023-10-04T06:40:48.580289' })
   public renewedAt!: string;
-  @Prop({ type: Number, default: PlanId.FREE })
+  @Prop({ type: Number, default: PlanId.FREE.value })
   public planId!: number;
 
   public PlanId = PlanId;
@@ -77,17 +77,5 @@ export default class CompanyTable extends Vue {
   public formatToDateTime = (dateTime: string): string => {
     return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
   };
-
-  get getPlan() {
-    const plan = prices.find((x) => x.value == this.planId);
-    return (
-      plan ?? {
-        value: PlanId.FREE,
-        text: '無料プラン',
-        disabled: true,
-        price: '無料',
-      }
-    );
-  }
 }
 </script>

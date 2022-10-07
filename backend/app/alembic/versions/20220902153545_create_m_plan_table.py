@@ -13,8 +13,8 @@ from app.constant.enum import PlanId
 
 
 # revision identifiers, used by Alembic.
-revision = 'b12df6b415cf'
-down_revision = 'd4867f3a4c0a'
+revision = "b12df6b415cf"
+down_revision = "d4867f3a4c0a"
 branch_labels = None
 depends_on = None
 
@@ -38,32 +38,35 @@ def upgrade():
         ),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.bulk_insert(m_plans_table, [
-        {
-            'id': PlanId.FREE,
-            'name': '無料プラン',
-            'created_at': date(2022, 9, 1),
-            'updated_at': date(2022, 9, 1),
-        },
-        {
-            'id': PlanId.STARTER,
-            'name': 'スタータープラン',
-            'created_at': date(2022, 9, 1),
-            'updated_at': date(2022, 9, 1),
-        },
-        {
-            'id': PlanId.BUSINESS,
-            'name': 'ビジネスプラン',
-            'created_at': date(2022, 9, 1),
-            'updated_at': date(2022, 9, 1),
-        },
-        {
-            'id': PlanId.ENTERPRISE,
-            'name': 'エンタープライズプラン',
-            'created_at': date(2022, 9, 1),
-            'updated_at': date(2022, 9, 1),
-        },
-    ])
+    op.bulk_insert(
+        m_plans_table,
+        [
+            {
+                "id": PlanId.FREE,
+                "name": "フリープラン",
+                "created_at": date(2022, 9, 1),
+                "updated_at": date(2022, 9, 1),
+            },
+            {
+                "id": PlanId.STARTER,
+                "name": "スタータープラン",
+                "created_at": date(2022, 9, 1),
+                "updated_at": date(2022, 9, 1),
+            },
+            {
+                "id": PlanId.BUSINESS,
+                "name": "ビジネスプラン",
+                "created_at": date(2022, 9, 1),
+                "updated_at": date(2022, 9, 1),
+            },
+            {
+                "id": PlanId.ENTERPRISE,
+                "name": "エンタープライズプラン",
+                "created_at": date(2022, 9, 1),
+                "updated_at": date(2022, 9, 1),
+            },
+        ],
+    )
 
     # ### end Alembic commands ###
 

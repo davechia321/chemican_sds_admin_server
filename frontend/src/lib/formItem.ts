@@ -3,16 +3,14 @@ import { PlanId } from '@/lib/enum';
 
 export const prices: Array<FormItem> = [
   {
-    value: PlanId.FREE,
-    text: '無料プラン',
+    value: PlanId.FREE.value,
+    text: 'フリープラン',
     disabled: true,
-    price: '無料',
   },
-  { value: PlanId.STARTER, text: 'スタータープラン', price: '15,000円/月' },
-  { value: PlanId.BUSINESS, text: 'ビジネスプラン', price: '40,000円/月' },
+  { value: PlanId.STARTER.value, text: 'スタータープラン' },
+  { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },
   {
-    value: PlanId.ENTERPRISE,
+    value: PlanId.ENTERPRISE.value,
     text: 'エンタープライズプラン',
-    price: '100,000円/月',
   },
 ];
