@@ -10,6 +10,7 @@ from app.constant.enum import PlanId
 class CompanyBase(BaseModel):
     uuid: Optional[str] = None
     name: Optional[str] = ""
+    phone: Optional[str] = ""
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
@@ -22,6 +23,7 @@ class CompanyBase(BaseModel):
 # Properties to receive via API on creation
 class CompanyCreate(CompanyBase):
     name: Optional[str] = ""
+    phone: Optional[str] = ""
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
@@ -35,6 +37,7 @@ class CompanyCreate(CompanyBase):
 class CompanyUpdate(CompanyBase):
     uuid: str
     name: str
+    phone: str
     customer_id: str
     subscription_id: str
     plan_id: int

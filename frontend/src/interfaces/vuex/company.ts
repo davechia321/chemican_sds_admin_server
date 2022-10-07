@@ -1,6 +1,7 @@
 export interface Company {
   name: string;
   uuid: string;
+  phone: string;
   plan_id: number;
   customer_id: string;
   subscription_id: string;

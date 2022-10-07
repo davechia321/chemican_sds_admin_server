@@ -28,7 +28,10 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         )
 
     def get_by_customer_id(
-        self, db: Session, *, customer_id: str,
+        self,
+        db: Session,
+        *,
+        customer_id: str,
     ) -> Optional[Company]:
         return (
             db.query(Company)
@@ -41,6 +44,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db_obj = Company(
             uuid=obj_in.uuid,
             name=obj_in.name,
+            phone=obj_in.phone,
             customer_id=obj_in.customer_id,
             subscription_id=obj_in.subscription_id,
             plan_id=obj_in.plan_id,
@@ -60,6 +64,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db_obj_company = Company(
             uuid=obj_in_company.uuid,
             name=obj_in_company.name,
+            phone=obj_in_company.phone,
             customer_id=obj_in_company.customer_id,
             subscription_id=obj_in_company.subscription_id,
             next_paid_at=obj_in_company.next_paid_at,
@@ -104,6 +109,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
 
         company.uuid = obj_in.uuid
         company.name = obj_in.name
+        company.phone = obj_in.phone
         company.customer_id = obj_in.customer_id
         company.subscription_id = obj_in.subscription_id
         company.next_paid_at = obj_in.next_paid_at

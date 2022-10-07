@@ -1,6 +1,7 @@
 export interface CompanyShowResponse {
   uuid: string;
   name: string;
+  phone: string;
   customer_id: string;
   subscription_id: string;
   plan_id: number;
@@ -27,6 +28,7 @@ export interface CompanyUserResponseUnit {
 export interface CompanyDeleteResponse {
   uuid: string;
   name: string;
+  phone: string;
   customer_id: string;
   subscription_id: string;
   plan_id: number;

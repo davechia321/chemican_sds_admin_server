@@ -19,7 +19,7 @@
             :companyName="company.name"
             :userName="user.name"
             :email="user.email"
-            phone="0120-123-4567"
+            :phone="company.phone"
           />
         </v-card-text>
       </v-card>
