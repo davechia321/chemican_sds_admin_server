@@ -127,6 +127,7 @@ export const actions = {
           customer_id: response.data.customer_id,
           subscription_id: response.data.subscription_id,
           next_paid_at: response.data.next_paid_at,
+          subscribed_at: response.data.subscribed_at,
           renewed_at: response.data.renewed_at,
         });
       }
@@ -214,14 +215,20 @@ export const actions = {
       if (token) {
         try {
           const response = await api.getMe(token);
-          commitSetLoggedIn(context, true);
-          commitSetUserProfile(context, {
+          await commitSetLoggedIn(context, true);
+          await commitSetUserProfile(context, {
             id: response.data.id,
             name: response.data.name,
             email: response.data.email,
             company_id: response.data.company_id,
             is_active: response.data.is_active,
             is_superuser: response.data.is_superuser,
+          });
+          await dispatchGetCompany(context, {
+            companyId: context.state.userProfile?.company_id ?? '',
+          });
+          await dispatchGetPaymentMethods(context, {
+            customerId: context.state.company?.customer_id ?? '',
           });
         } catch (error) {
           await dispatchRemoveLogIn(context);
@@ -396,6 +403,9 @@ export const actions = {
           ),
         ])
       )[0];
+      await dispatchGetCompany(context, {
+        companyId: context.state.userProfile?.company_id ?? '',
+      });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         content: 'セッション作成完了',
@@ -432,6 +442,9 @@ export const actions = {
           ),
         ])
       )[0];
+      await dispatchGetCompany(context, {
+        companyId: context.state.userProfile?.company_id ?? '',
+      });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         content: 'セッション作成完了',
