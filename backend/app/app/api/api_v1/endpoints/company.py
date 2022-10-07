@@ -514,7 +514,7 @@ def delete_company(
     Returns: None
 
     Note:
-        無料プランのみ削除を受け付ける
+        フリープランのみ削除を受け付ける
         stripe上の顧客データ(cus_xxxxxxx)は残しておくが、クレジットカード情報は削除する
     """
     try:

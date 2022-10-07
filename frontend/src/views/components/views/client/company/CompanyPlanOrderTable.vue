@@ -23,7 +23,7 @@
 
           <!-- ダウングレードは現在の契機満了時から -->
           <span v-else>
-            {{ formatToDateTime(renewedAt) }}以降無料プランに自動変更
+            {{ formatToDateTime(renewedAt) }}以降フリープランに自動変更
           </span>
         </td>
       </tr>

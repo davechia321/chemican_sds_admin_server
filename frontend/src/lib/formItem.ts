@@ -4,7 +4,7 @@ import { PlanId } from '@/lib/enum';
 export const prices: Array<FormItem> = [
   {
     value: PlanId.FREE,
-    text: '無料プラン',
+    text: 'フリープラン',
     disabled: true,
     price: '無料',
   },
