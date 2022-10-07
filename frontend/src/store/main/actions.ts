@@ -260,10 +260,9 @@ export const actions = {
   actionRouteLoggedIn(context: MainContext) {
     if (
       router.currentRoute.path === '/login' ||
-      router.currentRoute.path === '/signup' ||
-      router.currentRoute.path === '/'
+      router.currentRoute.path === '/signup'
     ) {
-      router.push('/main/dashboard');
+      router.push('/dashboard');
     }
   },
   async removeNotification(
