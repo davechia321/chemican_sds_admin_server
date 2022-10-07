@@ -1,8 +1,6 @@
 import Vue from 'vue';
 import Router from 'vue-router';
 
-import RouterComponent from './components/RouterComponent.vue';
-
 Vue.use(Router);
 
 export default new Router({
@@ -62,14 +60,6 @@ export default new Router({
             ),
         },
         {
-          path: 'company/users',
-          name: 'testcompanyUsers',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
-            ),
-        },
-        {
           path: 'company/subscription/confirm',
           name: 'testcompanySubscriptionConfirm',
           component: () =>
@@ -86,11 +76,19 @@ export default new Router({
             ),
         },
         {
-          path: 'company',
+          path: 'company/plan',
           name: 'testcompany',
           component: () =>
             import(
-              /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
+              /* webpackChunkName: "sds-list" */ './views/client/CompanyPlan.vue'
+            ),
+        },
+        {
+          path: 'company/users',
+          name: 'testcompanyUsers',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/client/CompanyUsers.vue'
             ),
         },
         {
@@ -142,11 +140,11 @@ export default new Router({
                 ),
             },
             {
-              path: 'company',
-              name: 'company',
+              path: 'company/plan',
+              name: 'companyPlan',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
+                  /* webpackChunkName: "sds-list" */ './views/client/CompanyPlan.vue'
                 ),
             },
             {

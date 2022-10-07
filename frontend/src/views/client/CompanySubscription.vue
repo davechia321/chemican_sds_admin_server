@@ -43,7 +43,7 @@
             <BaseButtonOutlined
               class="px-2"
               text="戻る"
-              @click="$router.push({ name: 'company' })"
+              @click="$router.push({ name: 'companyPlan' })"
             />
           </v-col>
           <v-col cols="10" sm="4">
