@@ -50,7 +50,8 @@ export default new Router({
     },
     // Temporarily created `Router` for visual design
     {
-      path: '/dashboard',
+      path: '/test/dashboard',
+      name: 'testDashboard',
       component: () => import('./views/client/Dashboard.vue'),
       children: [
         {
@@ -61,7 +62,32 @@ export default new Router({
             ),
         },
         {
+          path: 'company/users',
+          name: 'testcompanyUsers',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
+            ),
+        },
+        {
+          path: 'company/subscription/confirm',
+          name: 'testcompanySubscriptionConfirm',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/client/CompanySubscriptionConfirm.vue'
+            ),
+        },
+        {
+          path: 'company/subscription',
+          name: 'testcompanySubscription',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/client/CompanySubscription.vue'
+            ),
+        },
+        {
           path: 'company',
+          name: 'testcompany',
           component: () =>
             import(
               /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
@@ -80,101 +106,54 @@ export default new Router({
         import(/* webpackChunkName: "start" */ './views/main/Start.vue'),
       children: [
         {
-          path: 'recover-password',
-          component: () =>
-            import(
-              /* webpackChunkName: "recover-password" */ './views/PasswordRecovery.vue'
-            ),
-        },
-        {
-          path: 'reset-password',
-          component: () =>
-            import(
-              /* webpackChunkName: "reset-password" */ './views/ResetPassword.vue'
-            ),
-        },
-        {
-          path: 'main',
-          component: () =>
-            import(/* webpackChunkName: "main" */ './views/main/Main.vue'),
+          path: '/dashboard',
+          name: 'dashboard',
+          component: () => import('./views/client/Dashboard.vue'),
           children: [
             {
-              path: 'dashboard',
+              path: 'sds-list',
               component: () =>
                 import(
-                  /* webpackChunkName: "main-dashboard" */ './views/main/Dashboard.vue'
+                  /* webpackChunkName: "sds-list" */ './views/client/SdsList.vue'
                 ),
             },
             {
-              path: 'profile',
-              component: RouterComponent,
-              redirect: 'profile/view',
-              children: [
-                {
-                  path: 'view',
-                  component: () =>
-                    import(
-                      /* webpackChunkName: "main-profile" */ './views/main/profile/UserProfile.vue'
-                    ),
-                },
-                {
-                  path: 'edit',
-                  component: () =>
-                    import(
-                      /* webpackChunkName: "main-profile-edit" */ './views/main/profile/UserProfileEdit.vue'
-                    ),
-                },
-                {
-                  path: 'password',
-                  component: () =>
-                    import(
-                      /* webpackChunkName: "main-profile-password" */ './views/main/profile/UserProfileEditPassword.vue'
-                    ),
-                },
-              ],
-            },
-            {
-              path: 'admin',
+              path: 'company/users',
+              name: 'companyUsers',
               component: () =>
                 import(
-                  /* webpackChunkName: "main-admin" */ './views/main/admin/Admin.vue'
+                  /* webpackChunkName: "sds-list" */ './views/client/CompanyUsers.vue'
                 ),
-              redirect: 'admin/users/all',
-              children: [
-                {
-                  path: 'users',
-                  redirect: 'users/all',
-                },
-                {
-                  path: 'users/all',
-                  component: () =>
-                    import(
-                      /* webpackChunkName: "main-admin-users" */ './views/main/admin/AdminUsers.vue'
-                    ),
-                },
-                {
-                  path: 'users/edit/:id',
-                  name: 'main-admin-users-edit',
-                  component: () =>
-                    import(
-                      /* webpackChunkName: "main-admin-users-edit" */ './views/main/admin/EditUser.vue'
-                    ),
-                },
-                {
-                  path: 'users/create',
-                  name: 'main-admin-users-create',
-                  component: () =>
-                    import(
-                      /* webpackChunkName: "main-admin-users-create" */ './views/main/admin/CreateUser.vue'
-                    ),
-                },
-              ],
             },
             {
-              path: 'prices',
+              path: 'company/subscription/confirm',
+              name: 'companySubscriptionConfirm',
               component: () =>
                 import(
-                  /* webpackChunkName: "main-prices" */ './views/main/Price.vue'
+                  /* webpackChunkName: "sds-list" */ './views/client/CompanySubscriptionConfirm.vue'
+                ),
+            },
+            {
+              path: 'company/subscription',
+              name: 'companySubscription',
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/client/CompanySubscription.vue'
+                ),
+            },
+            {
+              path: 'company',
+              name: 'company',
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
+                ),
+            },
+            {
+              path: 'user',
+              component: () =>
+                import(
+                  /* webpackChunkName: "user" */ './views/client/User.vue'
                 ),
             },
           ],
