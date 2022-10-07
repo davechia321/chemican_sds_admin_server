@@ -123,6 +123,7 @@ export const actions = {
         commitSetCompany(context, {
           name: response.data.name,
           uuid: response.data.uuid,
+          phone: response.data.phone,
           plan_id: response.data.plan_id,
           customer_id: response.data.customer_id,
           subscription_id: response.data.subscription_id,
