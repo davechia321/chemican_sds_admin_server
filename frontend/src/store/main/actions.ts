@@ -2,6 +2,7 @@ import { api } from '@/api';
 import {
   CompanySubscriptionScheduleCreateRequestBody,
   CompanySubscriptionScheduleUpdateRequestBody,
+  CreateBillingPortalSessionRequestBody,
   CompanyUserCreateRequestBody,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
@@ -505,6 +506,29 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+
+  async actionCreateBillingPortalSession(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      payload: CreateBillingPortalSessionRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.createBillingPortalSession(
+        context.state.token,
+        payload.companyId,
+        payload.payload
+      );
+      if (response) {
+        console.log(response);
+        return response;
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -543,4 +567,7 @@ export const dispatchCreateCompanyUser = dispatch(
 );
 export const dispatchDeleteCompanyUser = dispatch(
   actions.actionDeleteCompanyUser
+);
+export const dispatchCreateBillingPortalSession = dispatch(
+  actions.actionCreateBillingPortalSession
 );
