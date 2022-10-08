@@ -28,10 +28,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         )
 
     def get_by_customer_id(
-        self,
-        db: Session,
-        *,
-        customer_id: str,
+        self, db: Session, *, customer_id: str,
     ) -> Optional[Company]:
         return (
             db.query(Company)

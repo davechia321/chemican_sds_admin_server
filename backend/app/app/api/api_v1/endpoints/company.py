@@ -40,10 +40,7 @@ def get_company(
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(company)
         return JSONResponse(content=res)
@@ -51,8 +48,7 @@ def get_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -65,10 +61,7 @@ def get_company_customer_portal(
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         session = stripe_billing_portal_session_create(
             customer_id=company.customer_id, return_url=url
@@ -80,8 +73,7 @@ def get_company_customer_portal(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -101,8 +93,7 @@ def get_company_users(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -114,14 +105,10 @@ def get_company_subscription(
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # サブスクリプションデータを取得
@@ -135,8 +122,7 @@ def get_company_subscription(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -153,15 +139,12 @@ def create_company_with_user(
         user = crud.user.get_by_email(db, email=email)
         if user:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         company_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id,
-            company_name=company_name,
-            email=email,
+            company_id=company_id, company_name=company_name, email=email,
         )
 
         obj_in_company = CompanyCreate(
@@ -184,9 +167,7 @@ def create_company_with_user(
             is_superuser=False,
         )
         company = crud.company.create_with_user(
-            db,
-            obj_in_company=obj_in_company,
-            obj_in_user=obj_in_user,
+            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
         )
 
         res = jsonable_encoder(company)
@@ -195,8 +176,7 @@ def create_company_with_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -248,14 +228,12 @@ def create_company_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.put(
-    "/{company_id}",
-    response_model=schemas.Company,
+    "/{company_id}", response_model=schemas.Company,
 )
 def update_company(
     *,
@@ -278,15 +256,11 @@ def update_company(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         obj_in_company = CompanyUpdate(
@@ -304,9 +278,7 @@ def update_company(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
         res = jsonable_encoder(next_company)
         return JSONResponse(content=res)
@@ -314,8 +286,7 @@ def update_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -338,8 +309,7 @@ def delete_company_user(
         user = crud.user.get_by_email(db, email=email)
         if user is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         user = crud.user.delete(db, email=email)
@@ -348,8 +318,7 @@ def delete_company_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -379,19 +348,14 @@ def create_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         if prev_company.plan_id != PlanId.FREE:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         obj_in_subscription_schedule = dict(
@@ -401,20 +365,13 @@ def create_company_subscription_schedule(
             phases=[
                 {
                     "items": [
-                        {
-                            "price": PlanId(plan_id).to_price_id(),
-                            "quantity": 1,
-                        },
+                        {"price": PlanId(plan_id).to_price_id(), "quantity": 1,},
                     ],
                     "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
                 },
             ],
-            metadata={
-                "company_id": company_id,
-            },
-            default_settings={
-                "description": description,
-            },
+            metadata={"company_id": company_id,},
+            default_settings={"description": description,},
         )
 
         # クーポンのID(promo_xxxxxx)を取得
@@ -428,9 +385,7 @@ def create_company_subscription_schedule(
                 ]  # type: ignore
 
         # サブスクリプションのスケジュールを作成
-        schedule = stripe_subscription_schedule_create(
-            obj_in_subscription_schedule,
-        )
+        schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule,)
 
         # 作成したサブスクリプションのデータを取得し、current_period_end(次の支払日)を取得する
         subscription = stripe_subscription_show(
@@ -458,9 +413,7 @@ def create_company_subscription_schedule(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         res = jsonable_encoder(next_company)
@@ -469,14 +422,12 @@ def create_company_subscription_schedule(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.put(
-    "/{company_id}/subscription/schedule",
-    response_model=schemas.Company,
+    "/{company_id}/subscription/schedule", response_model=schemas.Company,
 )
 def update_company_subscription_schedule(
     *,
@@ -498,27 +449,21 @@ def update_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 購読してなければエラー
         if prev_company.subscription_id == "":
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 同じプランでリクエストをしようとするとエラーにする
         if prev_company.plan_id == plan_id:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # 更新前のサブスクリプションデータを取得
@@ -575,9 +520,7 @@ def update_company_subscription_schedule(
 
             # DBのアップデート
             next_company = crud.company.update(
-                db,
-                db_obj=prev_company,
-                obj_in=obj_in_company,
+                db, db_obj=prev_company, obj_in=obj_in_company,
             )
         else:
             # ダウングレード
@@ -605,10 +548,7 @@ def update_company_subscription_schedule(
                 ),
             )
             # DBはアップデートしないが、返却する値を一定にするために、fetchする
-            next_company = crud.company.get_by_uuid(
-                db=db,
-                uuid=company_id,
-            )
+            next_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(next_company)
         return JSONResponse(content=res)
@@ -616,14 +556,12 @@ def update_company_subscription_schedule(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.delete(
-    "/{company_id}",
-    response_model=schemas.Stripe,
+    "/{company_id}", response_model=schemas.Stripe,
 )
 def delete_company(
     *,
@@ -642,27 +580,20 @@ def delete_company(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 有料アカウントならエラー
         if prev_company.plan_id >= PlanId.STARTER:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         if prev_company.subscription_id != "":
-            stripe_subscription_delete(
-                subscription_id=prev_company.subscription_id,
-            )
+            stripe_subscription_delete(subscription_id=prev_company.subscription_id,)
 
         payments = stripe_payment_method_index(customer_id=prev_company.customer_id)
 
@@ -687,13 +618,10 @@ def delete_company(
 
         # DBのアップデート: 企業に属するuserにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
         crud.user.delete_company_users(
-            db,
-            company_id=prev_company.uuid,
+            db, company_id=prev_company.uuid,
         )
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         res = jsonable_encoder(next_company)
@@ -702,6 +630,5 @@ def delete_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )

@@ -51,10 +51,7 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=customer_company_user_email, db=db
     )
@@ -62,8 +59,7 @@ def normal_user_token_headers(
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient,
-    db: Session,
+    client: TestClient, db: Session,
 ) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=other_customer_company_user_email, db=db
@@ -149,12 +145,8 @@ def create_subscribed_standard_company():
         plan_id=PlanId.STARTER,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -172,12 +164,8 @@ def create_subscribed_special_company():
         plan_id=PlanId.BUSINESS,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -1223,8 +1211,7 @@ def mock_stripe_subscription_delete_success(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_delete_fail(mocker):
     mocker.patch(
-        "stripe.Subscription.delete",
-        side_effect=Exception,
+        "stripe.Subscription.delete", side_effect=Exception,
     )
     yield
 
@@ -1650,10 +1637,7 @@ def mock_webhook_payment_intent_succeed(mocker):
                                 "discounts": [],
                                 "livemode": False,
                                 "metadata": {},
-                                "period": {
-                                    "end": 1665064032,
-                                    "start": 1662472032,
-                                },
+                                "period": {"end": 1665064032, "start": 1662472032,},
                                 "plan": {
                                     "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
                                     "object": "plan",

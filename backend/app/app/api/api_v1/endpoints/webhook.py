@@ -21,8 +21,7 @@ router = APIRouter()
 
 
 @router.post(
-    "/subscription",
-    response_model=schemas.Company,
+    "/subscription", response_model=schemas.Company,
 )
 async def update_company_subscription_phase(
     *,
@@ -46,8 +45,7 @@ async def update_company_subscription_phase(
         )
         if event["type"] != "customer.subscription.updated":
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         customer_id = event["data"]["object"]["customer"]
@@ -60,9 +58,7 @@ async def update_company_subscription_phase(
 
         # phaseを確認して、現在のphase終了後にプランが設定されてなかったら、自動で追加する
         subscription_id = event["data"]["object"]["id"]
-        subscription = stripe_subscription_show(
-            subscription_id=subscription_id,
-        )
+        subscription = stripe_subscription_show(subscription_id=subscription_id,)
         prev_subscription_schedule = stripe_subscription_schedule_show(
             subscription_schedule_id=subscription["schedule"]
         )
@@ -98,14 +94,10 @@ async def update_company_subscription_phase(
                 ),
             )
 
-        prev_company = crud.company.get_by_customer_id(
-            db=db,
-            customer_id=customer_id,
-        )
+        prev_company = crud.company.get_by_customer_id(db=db, customer_id=customer_id,)
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # companyテーブルのplan_id, next_paid_at, renewed_atのみをアップデート
@@ -122,9 +114,7 @@ async def update_company_subscription_phase(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         res = jsonable_encoder(next_company)
@@ -132,6 +122,5 @@ async def update_company_subscription_phase(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=500,
-            detail="Server error",
+            status_code=500, detail="Server error",
         )
