@@ -4,6 +4,8 @@ import {
   CompanyUserCreateRequestBody,
   CreateBillingPortalSessionRequestBody,
   CompanyUserCreateResponse,
+  CompanyUpdateRequestBody,
+  CompanyUpdateRequestParams,
 } from '@/interfaces/api/company';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
@@ -42,6 +44,17 @@ export const api = {
   async getCompany(token: string, companyId: string) {
     return axios.get<CompanyShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}`,
+      authHeaders(token)
+    );
+  },
+  async updateCompany(
+    token: string,
+    params: CompanyUpdateRequestParams,
+    payload: CompanyUpdateRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${params.companyId}`,
+      payload,
       authHeaders(token)
     );
   },

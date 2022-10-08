@@ -25,6 +25,30 @@ export interface CompanyUserResponseUnit {
   deleted_at: Date | null;
 }
 
+export interface CompanyUpdateRequestParams {
+  companyId: string;
+}
+
+export interface CompanyUpdateRequestBody {
+  name: string;
+  phone: string;
+}
+
+export interface CompanyUpdateResponse {
+  uuid: string;
+  name: string;
+  phone: string;
+  customer_id: string;
+  subscription_id: string;
+  plan_id: number;
+  next_paid_at: Date | null;
+  renewed_at: Date | null;
+  subscribed_at: Date | null;
+  created_at: Date | null;
+  updated_at: Date | null;
+  deleted_at: Date | null;
+}
+
 export interface CompanyDeleteResponse {
   uuid: string;
   name: string;
