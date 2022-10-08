@@ -134,6 +134,106 @@ def test_create_company_with_user_fail_create_stripe_account(
     assert response["detail"] == "Bad Request"
 
 
+def test_update_company_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": "株式会社ABC",
+        "phone": "+81309876543",
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    updated_company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_company.uuid,
+    )
+
+    assert r.status_code == 200
+    assert updated_company.name == data["name"]
+    assert updated_company.phone == data["phone"]
+    assert updated_company.customer_id == create_company.customer_id
+    assert updated_company.subscription_id == create_company.subscription_id
+    assert updated_company.subscribed_at == create_company.subscribed_at
+    assert updated_company.next_paid_at == create_company.next_paid_at
+    assert updated_company.renewed_at == create_company.renewed_at
+    assert updated_company.plan_id == create_company.plan_id
+    assert updated_company.deleted_at == create_company.deleted_at
+
+
+def test_update_company_fail_with_name_empty(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": "",
+        "phone": "+81309876543",
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 422
+
+
+def test_update_company_fail_with_phone_empty(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": "株式会社ABC",
+        "phone": "",
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 422
+
+
+def test_update_company_fail_when_other_company_user_request(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": "株式会社ABC",
+        "phone": "+81309876543",
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
 def test_delete_company_user_success(
     client: TestClient,
     create_company,
