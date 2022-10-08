@@ -253,6 +253,72 @@ def create_company_user(
         )
 
 
+@router.put(
+    "/{company_id}",
+    response_model=schemas.Company,
+)
+def update_company(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = Path(...),
+    name: str = Body(..., min_length=1),
+    phone: str = Body(..., min_length=1),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        name(str): companyテーブルのname。
+        phone(str): companyテーブルのphone。フォーマットは+81312345678
+
+    Returns:
+        schemas.Company : schemas.Company Object
+
+    Note:
+        企業の基本情報をアップデート
+    """
+    try:
+        # DB上の企業データと照合する
+        prev_company = crud.company.get_by_uuid(
+            db=db,
+            uuid=company_id,
+        )
+        # DBに存在しなければエラー
+        if prev_company is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
+        obj_in_company = CompanyUpdate(
+            name=name,
+            phone=phone,
+            uuid=prev_company.uuid,
+            customer_id=prev_company.customer_id,
+            plan_id=prev_company.plan_id,
+            subscription_id=prev_company.subscription_id,
+            next_paid_at=prev_company.next_paid_at,
+            subscribed_at=prev_company.subscribed_at,
+            renewed_at=prev_company.renewed_at,
+            deleted_at=prev_company.deleted_at,
+        )
+
+        # DBのアップデート
+        next_company = crud.company.update(
+            db,
+            db_obj=prev_company,
+            obj_in=obj_in_company,
+        )
+        res = jsonable_encoder(next_company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
 @router.delete("/{company_id}/users/{email}", response_model=schemas.User)
 def delete_company_user(
     *,
