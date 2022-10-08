@@ -4,6 +4,8 @@ import {
   CompanySubscriptionScheduleUpdateRequestBody,
   CreateBillingPortalSessionRequestBody,
   CompanyUserCreateRequestBody,
+  CompanyUpdateRequestBody,
+  CompanyUpdateRequestParams,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { NewCompany } from '@/lib/constructor/vuex/company';
@@ -120,6 +122,42 @@ export const actions = {
         payload.companyId
       );
       if (response.data) {
+        commitSetCompany(context, {
+          name: response.data.name,
+          uuid: response.data.uuid,
+          phone: response.data.phone,
+          plan_id: response.data.plan_id,
+          customer_id: response.data.customer_id,
+          subscription_id: response.data.subscription_id,
+          next_paid_at: response.data.next_paid_at,
+          subscribed_at: response.data.subscribed_at,
+          renewed_at: response.data.renewed_at,
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionUpdateCompany(
+    context: MainContext,
+    payload: {
+      params: CompanyUpdateRequestParams;
+      payload: CompanyUpdateRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.updateCompany(
+        context.state.token,
+        payload.params,
+        payload.payload
+      );
+      if (response.data) {
+        commitAddNotification(context, {
+          content: '企業情報の更新が完了しました',
+          color: 'success',
+        });
         commitSetCompany(context, {
           name: response.data.name,
           uuid: response.data.uuid,
@@ -549,6 +587,7 @@ const { dispatch } = getStoreAccessors<MainState | any, State>('');
 export const dispatchCheckApiError = dispatch(actions.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actions.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actions.actionGetCompany);
+export const dispatchUpdateCompany = dispatch(actions.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actions.actionDeleteCompany);
 export const dispatchGetPaymentMethods = dispatch(
   actions.actionGetPaymentMethods
