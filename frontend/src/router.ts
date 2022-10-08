@@ -92,6 +92,14 @@ export default new Router({
             ),
         },
         {
+          path: 'company',
+          name: 'testcompany',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
+            ),
+        },
+        {
           path: 'user',
           component: () =>
             import(/* webpackChunkName: "user" */ './views/client/User.vue'),
@@ -145,6 +153,14 @@ export default new Router({
               component: () =>
                 import(
                   /* webpackChunkName: "sds-list" */ './views/client/CompanyPlan.vue'
+                ),
+            },
+            {
+              path: 'company',
+              name: 'company',
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
                 ),
             },
             {
