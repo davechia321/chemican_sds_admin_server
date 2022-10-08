@@ -1,3 +1,5 @@
+import { parsePhoneNumberFromString } from 'libphonenumber-js';
+
 const pattern = /\w{8,}/g;
 export const required = (value: any): boolean | string => !!value || '必須';
 export const isRightLengthPassword = (value: any): boolean | string =>
@@ -7,3 +9,13 @@ export const isComfirmed = (
   inputComfirmation: any,
   text: string
 ): boolean | string => input == inputComfirmation || text;
+
+// eslint-disable-next-line
+export const phoneNumber = (value: any): boolean | string => {
+  // 空文字の場合は許可
+  if (!value) {
+    return false;
+  }
+  const phoneNumber = parsePhoneNumberFromString(value, 'JP');
+  return (phoneNumber && phoneNumber.isValid()) || `電話番号を入力してください`;
+};
