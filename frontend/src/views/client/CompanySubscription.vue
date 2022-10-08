@@ -9,7 +9,10 @@
           >
             お客様情報
           </div>
-          (変更がある場合は<router-link to="#" style="text-decoration: none">
+          (変更がある場合は<router-link
+            :to="{ name: 'company' }"
+            style="text-decoration: none"
+          >
             <span class="text-body2 mb-3" style="text-decoration: underline"
               >こちら</span
             ></router-link
