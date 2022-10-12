@@ -1,4 +1,5 @@
 from .crud_company import company
+from .crud_file import file  # noqa
 from .crud_user import user
 
 # For a new basic set of CRUD operations you could just do
