@@ -129,6 +129,9 @@ class Settings(BaseSettings):
     STRIPE_WEBHOOK_SECRET_KEY: str
     STRIPE_CUSTOMER_PORTAL_CONFIG: str
 
+    GOOGLE_APPLICATION_CREDENTIALS: str
+    GOOGLE_STORAGE_BUCKET: str
+
     class Config:
         case_sensitive = True
 
