@@ -10,6 +10,7 @@ from app.models.m_plan import MPlan  # noqa
 
 if TYPE_CHECKING:
     from .user import User  # noqa: F401
+    from .file import File  # noqa: F401
 
 
 class Company(Base):
@@ -31,3 +32,4 @@ class Company(Base):
     )
     subscription_id = Column("subscription_id", String, default="")
     users = relationship("User", back_populates="company")
+    files = relationship("File", back_populates="company")
