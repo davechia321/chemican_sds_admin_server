@@ -11,6 +11,7 @@ from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
 from app.models.company import Company
+from app.models.file import File
 from app.models.user import User
 from app.tests.constant.seed import (
     customer_company_customer_id,
@@ -279,6 +280,11 @@ def teardown():
 
     session.query(User).delete()
     session.commit()
+
+    session = SessionLocal()
+    session.query(File).delete()
+    session.commit()
+
     session = SessionLocal()
     session.query(Company).delete()
 
@@ -1978,4 +1984,16 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
             "type": "customer.subscription.updated",
         },
     )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_google_storage_upload_success(mocker):
+    mocker.patch("blob.upload_from_file", return_value=None)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_google_storage_upload_fail(mocker):
+    mocker.patch("blob.upload_from_file", side_effect=Exception)
     yield

@@ -857,3 +857,22 @@ def test_delete_company_fail_from_other_company(
     )
 
     assert 403 == r.status_code
+
+
+def test_upload_sds_list_to_storage_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+        )
+
+    files = crud.file.get_company_files(db=db, company_id=create_company.uuid)
+
+    assert r.status_code == 200

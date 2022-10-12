@@ -1,0 +1,40 @@
+import datetime
+from io import BytesIO
+
+from google.cloud import storage
+
+from app.core.config import settings
+
+
+def upload(
+    filebytes: bytes,
+    path: str = "path/to/file.pdf",
+    metadata={},
+    content_type="application/pdf",
+) -> None:
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
+
+    blob = bucket.blob(path)
+    blob.metadata = metadata
+
+    blob.upload_from_file(BytesIO(filebytes), content_type=content_type)
+
+    return
+
+
+def get_signed_url(
+    filepath: str = "path/to/file.pdf", filename: str = "timestamp.filename.pdf"
+) -> str:
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
+
+    # Cloud Storageから署名付きURLを取得
+    blob = bucket.blob(filepath)
+    url = blob.generate_signed_url(
+        version="v4",
+        expiration=datetime.timedelta(minutes=3),
+        method="GET",
+        response_type=f"content-disposition=attachment; filename={filename}",
+    )
+    return url
