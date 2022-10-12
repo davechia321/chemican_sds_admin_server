@@ -2,7 +2,10 @@ import { apiUrl } from '@/env';
 import {
   CompanyShowResponse,
   CompanyUserCreateRequestBody,
+  CreateBillingPortalSessionRequestBody,
   CompanyUserCreateResponse,
+  CompanyUpdateRequestBody,
+  CompanyUpdateRequestParams,
 } from '@/interfaces/api/company';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
@@ -41,6 +44,17 @@ export const api = {
   async getCompany(token: string, companyId: string) {
     return axios.get<CompanyShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}`,
+      authHeaders(token)
+    );
+  },
+  async updateCompany(
+    token: string,
+    params: CompanyUpdateRequestParams,
+    payload: CompanyUpdateRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${params.companyId}`,
+      payload,
       authHeaders(token)
     );
   },
@@ -149,6 +163,18 @@ export const api = {
   async deleteCompanyUser(token: string, companyId: string, email: string) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}/users/${email}`,
+      authHeaders(token)
+    );
+  },
+
+  async createBillingPortalSession(
+    token: string,
+    companyId: string,
+    data: CreateBillingPortalSessionRequestBody
+  ) {
+    return axios.post<CompanyUserCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/portal`,
+      data,
       authHeaders(token)
     );
   },

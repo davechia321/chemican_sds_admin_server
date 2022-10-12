@@ -17,10 +17,16 @@
           </v-col>
           <v-col cols="5" sm="3">
             <div class="text-body2 font-weight-bold mb-3">サービス紹介</div>
-            <router-link to="#" style="text-decoration: none; color: #4b5768">
+            <router-link
+              to="/#top_feature"
+              style="text-decoration: none; color: #4b5768"
+            >
               <div class="text-body2 mb-3">特徴</div>
             </router-link>
-            <router-link to="#" style="text-decoration: none; color: #4b5768">
+            <router-link
+              to="/#top_price"
+              style="text-decoration: none; color: #4b5768"
+            >
               <div class="text-body2 mb-3">料金</div>
             </router-link>
             <router-link to="#" style="text-decoration: none; color: #4b5768">

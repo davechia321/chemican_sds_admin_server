@@ -24,7 +24,7 @@ def upgrade():
             'plan_id',
             sa.INTEGER,
             sa.ForeignKey('m_plan.id'),
-            server_default=f"{PlanId.NOT_SUBSCRIBED}",
+            server_default=f"{PlanId.FREE}",
         )
     )
     pass

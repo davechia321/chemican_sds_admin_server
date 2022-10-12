@@ -407,3 +407,47 @@ def cancel_subscription_schedule(subscription_schedule_id: str,):
         raise HTTPException(
             status_code=500, detail="Server error",
         )
+
+
+@router.post("/portal/config", response_model=schemas.Stripe)
+def create_billing_portal_config(url: str = Form(default=None),):
+    """
+    Args:
+        url(str): ポータルから戻るときのURL
+    Returns:
+        stripe.billing_portal.Configuration : stripe.billing_portal.Configuration Object
+    """
+    try:
+        stripe.api_key = settings.STRIPE_SECRET_KEY
+
+        configuration = stripe.billing_portal.Configuration.create(
+            features={
+                "customer_update": {
+                    "enabled": True,
+                    "allowed_updates": [
+                        "email",
+                        "address",
+                        "shipping",
+                        "phone",
+                        "tax_id",
+                    ],
+                },
+                "invoice_history": {"enabled": True},
+                "payment_method_update": {"enabled": True},
+                "subscription_cancel": {"enabled": False},
+                "subscription_pause": {"enabled": False},
+            },
+            default_return_url=url,
+            business_profile={
+                "privacy_policy_url": "https://sdsocr.com/#/privacypolicy",
+                "terms_of_service_url": "https://sdsocr.com/#/terms",
+            },
+        )
+
+        res = jsonable_encoder(configuration)
+        return JSONResponse(content=res)
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=500, detail="Server error",
+        )

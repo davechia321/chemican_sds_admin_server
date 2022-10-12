@@ -2,7 +2,10 @@ import { api } from '@/api';
 import {
   CompanySubscriptionScheduleCreateRequestBody,
   CompanySubscriptionScheduleUpdateRequestBody,
+  CreateBillingPortalSessionRequestBody,
   CompanyUserCreateRequestBody,
+  CompanyUpdateRequestBody,
+  CompanyUpdateRequestParams,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { NewCompany } from '@/lib/constructor/vuex/company';
@@ -122,10 +125,48 @@ export const actions = {
         commitSetCompany(context, {
           name: response.data.name,
           uuid: response.data.uuid,
+          phone: response.data.phone,
           plan_id: response.data.plan_id,
           customer_id: response.data.customer_id,
           subscription_id: response.data.subscription_id,
           next_paid_at: response.data.next_paid_at,
+          subscribed_at: response.data.subscribed_at,
+          renewed_at: response.data.renewed_at,
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionUpdateCompany(
+    context: MainContext,
+    payload: {
+      params: CompanyUpdateRequestParams;
+      payload: CompanyUpdateRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.updateCompany(
+        context.state.token,
+        payload.params,
+        payload.payload
+      );
+      if (response.data) {
+        commitAddNotification(context, {
+          content: '企業情報の更新が完了しました',
+          color: 'success',
+        });
+        commitSetCompany(context, {
+          name: response.data.name,
+          uuid: response.data.uuid,
+          phone: response.data.phone,
+          plan_id: response.data.plan_id,
+          customer_id: response.data.customer_id,
+          subscription_id: response.data.subscription_id,
+          next_paid_at: response.data.next_paid_at,
+          subscribed_at: response.data.subscribed_at,
           renewed_at: response.data.renewed_at,
         });
       }
@@ -213,14 +254,20 @@ export const actions = {
       if (token) {
         try {
           const response = await api.getMe(token);
-          commitSetLoggedIn(context, true);
-          commitSetUserProfile(context, {
+          await commitSetLoggedIn(context, true);
+          await commitSetUserProfile(context, {
             id: response.data.id,
             name: response.data.name,
             email: response.data.email,
             company_id: response.data.company_id,
             is_active: response.data.is_active,
             is_superuser: response.data.is_superuser,
+          });
+          await dispatchGetCompany(context, {
+            companyId: context.state.userProfile?.company_id ?? '',
+          });
+          await dispatchGetPaymentMethods(context, {
+            customerId: context.state.company?.customer_id ?? '',
           });
         } catch (error) {
           await dispatchRemoveLogIn(context);
@@ -259,10 +306,9 @@ export const actions = {
   actionRouteLoggedIn(context: MainContext) {
     if (
       router.currentRoute.path === '/login' ||
-      router.currentRoute.path === '/signup' ||
-      router.currentRoute.path === '/'
+      router.currentRoute.path === '/signup'
     ) {
-      router.push('/main/dashboard');
+      router.push('/dashboard');
     }
   },
   async removeNotification(
@@ -396,6 +442,9 @@ export const actions = {
           ),
         ])
       )[0];
+      await dispatchGetCompany(context, {
+        companyId: context.state.userProfile?.company_id ?? '',
+      });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         content: 'セッション作成完了',
@@ -432,6 +481,9 @@ export const actions = {
           ),
         ])
       )[0];
+      await dispatchGetCompany(context, {
+        companyId: context.state.userProfile?.company_id ?? '',
+      });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         content: 'セッション作成完了',
@@ -505,6 +557,29 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+
+  async actionCreateBillingPortalSession(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      payload: CreateBillingPortalSessionRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.createBillingPortalSession(
+        context.state.token,
+        payload.companyId,
+        payload.payload
+      );
+      if (response) {
+        console.log(response);
+        return response;
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -512,6 +587,7 @@ const { dispatch } = getStoreAccessors<MainState | any, State>('');
 export const dispatchCheckApiError = dispatch(actions.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actions.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actions.actionGetCompany);
+export const dispatchUpdateCompany = dispatch(actions.actionUpdateCompany);
 export const dispatchDeleteCompany = dispatch(actions.actionDeleteCompany);
 export const dispatchGetPaymentMethods = dispatch(
   actions.actionGetPaymentMethods
@@ -543,4 +619,7 @@ export const dispatchCreateCompanyUser = dispatch(
 );
 export const dispatchDeleteCompanyUser = dispatch(
   actions.actionDeleteCompanyUser
+);
+export const dispatchCreateBillingPortalSession = dispatch(
+  actions.actionCreateBillingPortalSession
 );

@@ -37,6 +37,7 @@ def test_update_company(
     company_in = CompanyUpdate(
         name="株式会社AFTER",
         uuid=create_company.uuid,
+        phone=create_company.phone,
         customer_id=create_company.customer_id,
         plan_id=PlanId.FREE,
         next_paid_at=None,
@@ -48,6 +49,7 @@ def test_update_company(
 
     assert next_company.name == company_in.name
     assert next_company.uuid == company_in.uuid
+    assert next_company.phone == company_in.phone
     assert next_company.customer_id == company_in.customer_id
     assert next_company.plan_id == company_in.plan_id
     assert next_company.next_paid_at == company_in.next_paid_at
@@ -63,7 +65,9 @@ def test_get_by_uuid_success(db: Session, create_company, teardown) -> None:
     assert company.customer_id == create_company.customer_id
     assert company.subscription_id == create_company.subscription_id
     assert company.name == create_company.name
+    assert company.phone == create_company.phone
     assert company.next_paid_at == create_company.next_paid_at
+    assert company.subscribed_at == create_company.subscribed_at
     assert company.renewed_at == create_company.renewed_at
     assert company.deleted_at is None
 
@@ -84,9 +88,11 @@ def test_get_by_customer_id_success(db: Session, create_company, teardown) -> No
     assert company is not None
     assert company.uuid == create_company.uuid
     assert company.name == create_company.name
+    assert company.phone == create_company.phone
     assert company.customer_id == create_company.customer_id
     assert company.subscription_id == create_company.subscription_id
     assert company.next_paid_at == create_company.next_paid_at
+    assert company.subscribed_at == create_company.subscribed_at
     assert company.renewed_at == create_company.renewed_at
     assert company.deleted_at is None
 
@@ -101,7 +107,9 @@ def test_get_by_customer_id_fail_when_company_deleted(
     assert company is None
 
 
-def test_get_company_users_success(db: Session, create_company, create_user, teardown) -> None:
+def test_get_company_users_success(
+    db: Session, create_company, create_user, teardown
+) -> None:
     users = crud.company.get_company_users(db, company_id=create_company.uuid)
 
     for user in users:

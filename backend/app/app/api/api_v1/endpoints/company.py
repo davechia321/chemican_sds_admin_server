@@ -14,6 +14,7 @@ from app.api import deps
 from app.constant.enum import PlanId
 from app.core.config import settings
 from app.crud.crud_stripe import (
+    stripe_billing_portal_session_create,
     stripe_customer_create,
     stripe_payment_method_delete,
     stripe_payment_method_index,
@@ -42,6 +43,31 @@ def get_company(
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.post("/{company_id}/portal", response_model=schemas.Company)
+def get_company_customer_portal(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    url: str = Body(default="", embed=True),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+
+        session = stripe_billing_portal_session_create(
+            customer_id=company.customer_id, return_url=url
+        )
+
+        res = jsonable_encoder(session)
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -124,11 +150,13 @@ def create_company_with_user(
         obj_in_company = CompanyCreate(
             uuid=company_id,
             name=company_name,
+            phone="",
             customer_id=customer["id"],
             subscription_id="",
             next_paid_at=None,
-            company_id=PlanId.NOT_SUBSCRIBED,
+            company_id=PlanId.FREE,
             renewed_at=None,
+            subscribed_at=None,
         )
         obj_in_user = UserCreate(
             name=name,
@@ -204,6 +232,64 @@ def create_company_user(
         )
 
 
+@router.put(
+    "/{company_id}", response_model=schemas.Company,
+)
+def update_company(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = Path(...),
+    name: str = Body(..., min_length=1),
+    phone: str = Body(..., min_length=1),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        name(str): companyテーブルのname。
+        phone(str): companyテーブルのphone。フォーマットは+81312345678
+
+    Returns:
+        schemas.Company : schemas.Company Object
+
+    Note:
+        企業の基本情報をアップデート
+    """
+    try:
+        # DB上の企業データと照合する
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+        # DBに存在しなければエラー
+        if prev_company is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        obj_in_company = CompanyUpdate(
+            name=name,
+            phone=phone,
+            uuid=prev_company.uuid,
+            customer_id=prev_company.customer_id,
+            plan_id=prev_company.plan_id,
+            subscription_id=prev_company.subscription_id,
+            next_paid_at=prev_company.next_paid_at,
+            subscribed_at=prev_company.subscribed_at,
+            renewed_at=prev_company.renewed_at,
+            deleted_at=prev_company.deleted_at,
+        )
+
+        # DBのアップデート
+        next_company = crud.company.update(
+            db, db_obj=prev_company, obj_in=obj_in_company,
+        )
+        res = jsonable_encoder(next_company)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
 @router.delete("/{company_id}/users/{email}", response_model=schemas.User)
 def delete_company_user(
     *,
@@ -223,8 +309,7 @@ def delete_company_user(
         user = crud.user.get_by_email(db, email=email)
         if user is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         user = crud.user.delete(db, email=email)
@@ -242,7 +327,7 @@ def create_company_subscription_schedule(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    plan_id: int = Body(default=PlanId.NOT_SUBSCRIBED),
+    plan_id: int = Body(default=PlanId.FREE),
     customer_id: str = Body(default=""),
     description: str = Body(default=""),
     coupon_code: str = Body(default=""),
@@ -268,7 +353,7 @@ def create_company_subscription_schedule(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
-        if prev_company.plan_id != PlanId.NOT_SUBSCRIBED:
+        if prev_company.plan_id != PlanId.FREE:
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
@@ -311,6 +396,7 @@ def create_company_subscription_schedule(
         obj_in_company = CompanyUpdate(
             uuid=prev_company.uuid,
             name=prev_company.name,
+            phone=prev_company.phone,
             customer_id=prev_company.customer_id,
             subscription_id=schedule["subscription"],
             plan_id=plan_id,
@@ -319,6 +405,9 @@ def create_company_subscription_schedule(
             ),
             renewed_at=datetime.datetime.fromtimestamp(
                 schedule["current_phase"]["end_date"]
+            ),
+            subscribed_at=datetime.datetime.fromtimestamp(
+                schedule["current_phase"]["start_date"]
             ),
         )
 
@@ -344,7 +433,7 @@ def update_company_subscription_schedule(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = Path(...),
-    plan_id: int = Body(default=PlanId.FREE, embed=True, ge=1000),
+    plan_id: int = Body(default=PlanId.FREE, embed=True),
     company=Depends(deps.is_company_user),
 ) -> Any:
     """
@@ -416,10 +505,16 @@ def update_company_subscription_schedule(
             obj_in_company = CompanyUpdate(
                 uuid=prev_company.uuid,
                 name=prev_company.name,
+                phone=prev_company.phone,
                 customer_id=prev_company.customer_id,
                 plan_id=plan_id,
                 next_paid_at=prev_company.next_paid_at,
-                renewed_at=prev_company.renewed_at,
+                subscribed_at=datetime.datetime.fromtimestamp(
+                    prev_subscription_schedule["phases"][0]["start_date"]
+                ),
+                renewed_at=datetime.datetime.fromtimestamp(
+                    prev_subscription_schedule["phases"][0]["end_date"],
+                ),
                 subscription_id=prev_company.subscription_id,
             )
 
@@ -480,7 +575,7 @@ def delete_company(
     Returns: None
 
     Note:
-        無料プランのみ削除を受け付ける
+        フリープランのみ削除を受け付ける
         stripe上の顧客データ(cus_xxxxxxx)は残しておくが、クレジットカード情報は削除する
     """
     try:
@@ -492,7 +587,7 @@ def delete_company(
                 status_code=400, detail="Bad Request",
             )
         # 有料アカウントならエラー
-        if prev_company.plan_id >= PlanId.STANDARD:
+        if prev_company.plan_id >= PlanId.STARTER:
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
@@ -507,13 +602,15 @@ def delete_company(
 
             stripe_payment_method_delete(payment_method_id=payment_id)
 
-        # companyテーブルのplan_idをNOT_SUBSCRIBEDにして、deleted_atにフラグを立てる
+        # companyテーブルのplan_idをFREEにして、deleted_atにフラグを立てる
         obj_in_company = CompanyUpdate(
             uuid=prev_company.uuid,
             name=prev_company.name,
+            phone=prev_company.phone,
             customer_id=prev_company.customer_id,
-            plan_id=PlanId.NOT_SUBSCRIBED,
+            plan_id=PlanId.FREE,
             next_paid_at=None,
+            subscribed_at=None,
             renewed_at=None,
             subscription_id="",
             deleted_at=datetime.datetime.now(),

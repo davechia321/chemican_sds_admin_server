@@ -21,9 +21,11 @@ class Company(Base):
     deleted_at = Column(DateTime, default=None, nullable=True)
     uuid = Column(String, primary_key=True, index=True)
     name = Column(String, index=True)
+    phone = Column(String, default=None)
     customer_id = Column(String, index=True)
     next_paid_at = Column(DateTime)
     renewed_at = Column(DateTime, default=None)
+    subscribed_at = Column(DateTime, default=None)
     plan_id = Column(
         "plan_id", Integer, ForeignKey("m_plan.id"), default=f"{PlanId.FREE}"
     )

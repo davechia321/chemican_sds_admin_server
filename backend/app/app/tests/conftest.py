@@ -17,13 +17,15 @@ from app.tests.constant.seed import (
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_payment_method_id,
+    customer_company_phone,
     customer_company_renewed_at,
+    customer_company_subscribed_at,
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
     customer_company_user_email,
     customer_company_uuid,
     other_customer_company_customer_id,
-    other_customer_company_renewed_at,
+    other_customer_company_phone,
     other_customer_company_subscription_id,
     other_customer_company_user_email,
     other_customer_company_uuid,
@@ -70,11 +72,13 @@ def create_superuser():
     company_in = schemas.CompanyCreate(
         name="株式会社GoodMoneyger",
         customer_id="",
+        phone=customer_company_phone,
         uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
         next_paid_at=None,
         plan_id=PlanId.FREE,
         subscription_id="",
         renewed_at=None,
+        subscribed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -97,12 +101,14 @@ def create_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
+        phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.NOT_SUBSCRIBED,
+        plan_id=PlanId.FREE,
         next_paid_at=None,
         subscription_id="",
         renewed_at=None,
+        subscribed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -114,12 +120,14 @@ def create_subscribed_free_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
+        phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
         plan_id=PlanId.FREE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+        subscribed_at=None,
+        renewed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -131,11 +139,13 @@ def create_subscribed_standard_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
+        phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.STANDARD,
+        plan_id=PlanId.STARTER,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
         renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
@@ -148,11 +158,13 @@ def create_subscribed_special_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
+        phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.SPECIAL,
+        plan_id=PlanId.BUSINESS,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
         renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
@@ -165,11 +177,13 @@ def create_deleted_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
+        phone=customer_company_phone,
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
-        plan_id=PlanId.NOT_SUBSCRIBED,
+        plan_id=PlanId.FREE,
         next_paid_at=None,
         subscription_id="",
+        subscribed=None,
         renewed_at=None,
         deleted_at=datetime.datetime.fromtimestamp(0),
     )
@@ -183,12 +197,14 @@ def create_subscribed_free_other_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社別の企業です",
+        phone=other_customer_company_phone,
         customer_id=other_customer_company_customer_id,
         uuid=other_customer_company_uuid,
         plan_id=PlanId.FREE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=other_customer_company_subscription_id,
-        renewed_at=datetime.datetime.fromtimestamp(other_customer_company_renewed_at),
+        subscribed_at=None,
+        renewed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -1212,7 +1228,7 @@ def mock_stripe_subscription_schedule_show_success(mocker):
             "completed_at": None,
             "created": 1661414979,
             "current_phase": {
-                "start_date": 1662528218,
+                "start_date": customer_company_subscribed_at,
                 "end_date": customer_company_renewed_at,
             },
             "customer": customer_company_customer_id,
@@ -1315,7 +1331,7 @@ def mock_stripe_subscription_schedule_create_success_without_coupon(mocker):
             "completed_at": None,
             "created": 1661925797,
             "current_phase": {
-                "start_date": 1662528218,
+                "start_date": customer_company_subscribed_at,
                 "end_date": customer_company_renewed_at,
             },
             "customer": customer_company_customer_id,
@@ -1357,7 +1373,7 @@ def mock_stripe_subscription_schedule_create_success_without_coupon(mocker):
                     ],
                     "metadata": {},
                     "proration_behavior": "create_prorations",
-                    "start_date": 1662528218,
+                    "start_date": customer_company_subscribed_at,
                     "transfer_data": None,
                     "trial_end": None,
                 }
@@ -1385,7 +1401,7 @@ def mock_stripe_subscription_schedule_create_success_with_coupon(mocker):
             "created": 1662367553,
             "current_phase": {
                 "end_date": customer_company_renewed_at,
-                "start_date": 1662367552,
+                "start_date": customer_company_subscribed_at,
             },
             "customer": "cus_MNHsM45xfNaSCr",
             "default_settings": {
@@ -1462,7 +1478,7 @@ def mock_stripe_subscription_schedule_update_success(mocker):
             "completed_at": None,
             "created": 1661414979,
             "current_phase": {
-                "start_date": 1662528218,
+                "start_date": customer_company_subscribed_at,
                 "end_date": customer_company_renewed_at,
             },
             "customer": customer_company_customer_id,
@@ -1504,7 +1520,7 @@ def mock_stripe_subscription_schedule_update_success(mocker):
                     ],
                     "metadata": {},
                     "proration_behavior": "create_prorations",
-                    "start_date": 1661414977,
+                    "start_date": customer_company_subscribed_at,
                     "transfer_data": None,
                     "trial_end": None,
                 },
@@ -1782,7 +1798,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                                 "created": 1663131857,
                                 "metadata": {},
                                 "plan": {
-                                    "id": settings.STRIPE_PRICE_SPECIAL,
+                                    "id": settings.STRIPE_PRICE_ENTERPRISE,
                                     "object": "plan",
                                     "active": True,
                                     "aggregate_usage": None,
@@ -1803,7 +1819,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                                     "usage_type": "licensed",
                                 },
                                 "price": {
-                                    "id": settings.STRIPE_PRICE_SPECIAL,
+                                    "id": settings.STRIPE_PRICE_ENTERPRISE,
                                     "object": "price",
                                     "active": True,
                                     "billing_scheme": "per_unit",
@@ -1852,7 +1868,7 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
                     "pending_setup_intent": None,
                     "pending_update": None,
                     "plan": {
-                        "id": settings.STRIPE_PRICE_SPECIAL,
+                        "id": settings.STRIPE_PRICE_ENTERPRISE,
                         "object": "plan",
                         "active": True,
                         "aggregate_usage": None,

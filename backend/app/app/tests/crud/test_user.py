@@ -108,10 +108,12 @@ def test_get_by_email_fail_when_user_is_deleted(
     assert user is None
 
 
-def test_delete_user_success(db: Session, create_company, create_user, teardown,) -> None:
+def test_delete_user_success(
+    db: Session, create_company, create_user, teardown,
+) -> None:
     response = crud.user.delete(db, email=create_user.email)
 
     updated_user = crud.user.get_by_email(db, email=create_user.email)
- 
+
     assert response.deleted_at is not None
     assert updated_user is None

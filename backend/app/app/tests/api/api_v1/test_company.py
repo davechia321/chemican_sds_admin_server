@@ -82,10 +82,12 @@ def test_create_company_with_user_success(
     assert re.search(pattern_uuid, created_company["uuid"]) is not None
     assert re.search(pattern_customer_id, created_company["customer_id"],) is not None
     assert created_company["name"] == company_name
+    assert created_company["phone"] == ""
     assert created_company["next_paid_at"] is None
     assert created_company["renewed_at"] is None
+    assert created_company["subscribed_at"] is None
     assert created_company["deleted_at"] is None
-    assert created_company["plan_id"] == PlanId.NOT_SUBSCRIBED
+    assert created_company["plan_id"] == PlanId.FREE
     assert created_company["subscription_id"] == ""
     assert len(created_company["users"]) == 1
 
@@ -120,6 +122,103 @@ def test_create_company_with_user_fail_create_stripe_account(
     assert response["detail"] == "Bad Request"
 
 
+def test_update_company_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": "株式会社ABC",
+        "phone": "+81309876543",
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    updated_company = crud.company.get_by_uuid(db=db, uuid=create_company.uuid,)
+
+    assert r.status_code == 200
+    assert updated_company.name == data["name"]
+    assert updated_company.phone == data["phone"]
+    assert updated_company.customer_id == create_company.customer_id
+    assert updated_company.subscription_id == create_company.subscription_id
+    assert updated_company.subscribed_at == create_company.subscribed_at
+    assert updated_company.next_paid_at == create_company.next_paid_at
+    assert updated_company.renewed_at == create_company.renewed_at
+    assert updated_company.plan_id == create_company.plan_id
+    assert updated_company.deleted_at == create_company.deleted_at
+
+
+def test_update_company_fail_with_name_empty(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": "",
+        "phone": "+81309876543",
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 422
+
+
+def test_update_company_fail_with_phone_empty(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": "株式会社ABC",
+        "phone": "",
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 422
+
+
+def test_update_company_fail_when_other_company_user_request(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "name": "株式会社ABC",
+        "phone": "+81309876543",
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
 def test_delete_company_user_success(
     client: TestClient,
     create_company,
@@ -136,10 +235,10 @@ def test_delete_company_user_success(
 
     assert r.status_code == 200
 
-    assert response['email'] == create_user.email
-    assert response['company_id'] == create_user.company_id
-    assert response['name'] == create_user.name
-    assert response['deleted_at'] is not None
+    assert response["email"] == create_user.email
+    assert response["company_id"] == create_user.company_id
+    assert response["name"] == create_user.name
+    assert response["deleted_at"] is not None
 
 
 def test_delete_company_user_fail_user_is_already_deleted(
@@ -212,6 +311,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None
     assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_company.name
+    assert updated_company["phone"] == create_company.phone
     assert datetime.datetime.strptime(
         updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
     ) == datetime.datetime.fromtimestamp(1664005847)
@@ -311,6 +411,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
         re.search(r"cus_[0-9a-zA-Z]{13}", updated_company["customer_id"],) is not None
     )
     assert updated_company["name"] == create_company.name
+    assert updated_company["phone"] == create_company.phone
     assert datetime.datetime.strptime(
         updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
     ) == datetime.datetime.fromtimestamp(1664005847)
@@ -334,6 +435,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_free(
     obj_in_company = CompanyUpdate(
         uuid=create_company.uuid,
         name=create_company.name,
+        phone=create_company.phone,
         customer_id=create_company.customer_id,
         plan_id=PlanId.FREE,
         next_paid_at=create_company.next_paid_at,
@@ -368,12 +470,13 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
     db: Session,
     teardown,
 ) -> None:
-    # 初期データを修正(plan_idをSTANDARDに変更)
+    # 初期データを修正(plan_idをSTARTERに変更)
     obj_in_company = CompanyUpdate(
         uuid=create_company.uuid,
         name=create_company.name,
+        phone=create_company.phone,
         customer_id=create_company.customer_id,
-        plan_id=PlanId.STANDARD,
+        plan_id=PlanId.STARTER,
         next_paid_at=create_company.next_paid_at,
         subscription_id="",
     )
@@ -410,8 +513,9 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
     obj_in_company = CompanyUpdate(
         uuid=create_company.uuid,
         name=create_company.name,
+        phone=create_company.phone,
         customer_id=create_company.customer_id,
-        plan_id=PlanId.SPECIAL,
+        plan_id=PlanId.BUSINESS,
         next_paid_at=create_company.next_paid_at,
         subscription_id="",
     )
@@ -503,7 +607,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
     db: Session,
     teardown,
 ) -> None:
-    data = {"plan_id": PlanId.STANDARD}
+    data = {"plan_id": PlanId.STARTER}
 
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
@@ -520,6 +624,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
     assert re.search(pattern_uuid, res_company["uuid"],) is not None
     assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
     assert res_company["name"] == create_subscribed_free_company.name
+    assert res_company["phone"] == create_subscribed_free_company.phone
     assert (
         datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S",)
         == company.next_paid_at
@@ -530,12 +635,16 @@ def test_update_company_subscription_schedule_success_with_upgrade(
         datetime.datetime.strptime(res_company["renewed_at"], "%Y-%m-%dT%H:%M:%S")
         == company.renewed_at
     )
+    assert (
+        datetime.datetime.strptime(res_company["subscribed_at"], "%Y-%m-%dT%H:%M:%S")
+        == company.subscribed_at
+    )
     assert res_company["deleted_at"] is None
 
 
 def test_update_company_subscription_schedule_success_with_downgrade(
     client: TestClient,
-    create_subscribed_free_company,
+    create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
     mock_stripe_subscription_show_success,
@@ -544,24 +653,26 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     db: Session,
     teardown,
 ) -> None:
-    # 初期データを修正(plan_idをFREEに変更)
+    # 初期データを修正(plan_idをSTARTERに変更)
     obj_in_company = CompanyUpdate(
-        uuid=create_subscribed_free_company.uuid,
-        name=create_subscribed_free_company.name,
-        customer_id=create_subscribed_free_company.customer_id,
-        plan_id=PlanId.STANDARD,
-        next_paid_at=create_subscribed_free_company.next_paid_at,
-        subscription_id=create_subscribed_free_company.subscription_id,
-        renewed_at=create_subscribed_free_company.renewed_at,
+        uuid=create_subscribed_standard_company.uuid,
+        name=create_subscribed_standard_company.name,
+        phone=create_subscribed_standard_company.phone,
+        customer_id=create_subscribed_standard_company.customer_id,
+        plan_id=PlanId.STARTER,
+        next_paid_at=create_subscribed_standard_company.next_paid_at,
+        subscription_id=create_subscribed_standard_company.subscription_id,
+        renewed_at=create_subscribed_standard_company.renewed_at,
+        subscribed_at=create_subscribed_standard_company.subscribed_at,
     )
     crud.company.update(
-        db, db_obj=create_subscribed_free_company, obj_in=obj_in_company,
+        db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
     )
 
     data = {"plan_id": PlanId.FREE}
 
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -569,12 +680,15 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
+    company = crud.company.get_by_uuid(
+        db=db, uuid=create_subscribed_standard_company.uuid,
+    )
     assert company is not None
 
     assert re.search(pattern_uuid, res_company["uuid"]) is not None
     assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
-    assert res_company["name"] == create_subscribed_free_company.name
+    assert res_company["name"] == create_subscribed_standard_company.name
+    assert res_company["phone"] == create_subscribed_standard_company.phone
     assert (
         datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S")
         == company.next_paid_at
@@ -586,43 +700,6 @@ def test_update_company_subscription_schedule_success_with_downgrade(
         == company.renewed_at
     )  # noqa
     assert res_company["deleted_at"] is None
-
-
-def test_update_company_subscription_schedule_fail_with_downgrade_plan_id_not_subscribed(  # noqa
-    client: TestClient,
-    create_subscribed_free_company,
-    create_user,
-    normal_user_token_headers,
-    mock_stripe_subscription_show_success,
-    mock_stripe_subscription_schedule_show_success,
-    mock_stripe_subscription_schedule_update_success,
-    db: Session,
-    teardown,
-) -> None:
-    # 初期データを修正(plan_idをSTANDARDに変更)
-    obj_in_company = CompanyUpdate(
-        uuid=create_subscribed_free_company.uuid,
-        name=create_subscribed_free_company.name,
-        customer_id=create_subscribed_free_company.customer_id,
-        plan_id=PlanId.STANDARD,
-        next_paid_at=create_subscribed_free_company.next_paid_at,
-        subscription_id=create_subscribed_free_company.subscription_id,
-        renewed_at=create_subscribed_free_company.renewed_at,
-    )
-    crud.company.update(
-        db, db_obj=create_subscribed_free_company, obj_in=obj_in_company,
-    )
-
-    data = {"plan_id": PlanId.NOT_SUBSCRIBED}
-
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
-        headers=normal_user_token_headers,
-        json=data,
-    )
-    r.json()
-
-    assert r.status_code == 422
 
 
 def test_update_company_subscription_schedule_fail_from_other_company(
@@ -639,7 +716,7 @@ def test_update_company_subscription_schedule_fail_from_other_company(
     db: Session,
     teardown,
 ) -> None:
-    data = {"plan_id": PlanId.STANDARD}
+    data = {"plan_id": PlanId.STARTER}
 
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/subscription/schedule",  # noqa
@@ -674,9 +751,10 @@ def test_delete_company_success(
     assert re.search(pattern_uuid, updated_company["uuid"],) is not None
     assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_subscribed_free_company.name
+    assert updated_company["phone"] == create_subscribed_free_company.phone
     assert updated_company["uuid"] == create_subscribed_free_company.uuid
     assert updated_company["customer_id"] == create_subscribed_free_company.customer_id
-    assert updated_company["plan_id"] == PlanId.NOT_SUBSCRIBED
+    assert updated_company["plan_id"] == PlanId.FREE
     assert updated_company["subscription_id"] == ""
     assert updated_company["next_paid_at"] is None
     assert updated_company["renewed_at"] is None
@@ -706,9 +784,10 @@ def test_delete_company_success_with_payment_is_already_empty(
     assert re.search(pattern_uuid, updated_company["uuid"],) is not None
     assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_subscribed_free_company.name
+    assert updated_company["phone"] == create_subscribed_free_company.phone
     assert updated_company["uuid"] == create_subscribed_free_company.uuid
     assert updated_company["customer_id"] == create_subscribed_free_company.customer_id
-    assert updated_company["plan_id"] == PlanId.NOT_SUBSCRIBED
+    assert updated_company["plan_id"] == PlanId.FREE
     assert updated_company["subscription_id"] == ""
     assert updated_company["next_paid_at"] is None
     assert updated_company["renewed_at"] is None

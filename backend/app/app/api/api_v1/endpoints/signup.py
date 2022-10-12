@@ -42,9 +42,10 @@ def create_company_with_user(
         obj_in_company = CompanyCreate(
             uuid=company_id,
             name=company_name,
+            phone="",
             customer_id=customer["id"],
             next_paid_at=None,
-            plan_id=PlanId.NOT_SUBSCRIBED,
+            plan_id=PlanId.FREE,
             subscription_id="",
         )
         obj_in_user = UserCreate(

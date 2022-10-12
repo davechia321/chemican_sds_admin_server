@@ -4,7 +4,7 @@
     @click="$emit('click')"
     color="primary"
     :loading="isLoading"
-    width="100%"
+    :width="width"
     :disabled="disabled"
   >
     {{ text }}
@@ -22,5 +22,7 @@ export default class User extends Vue {
   public isLoading!: boolean;
   @Prop({ type: Boolean, default: false })
   public disabled!: boolean;
+  @Prop({ type: String, default: '100%' })
+  public width!: string;
 }
 </script>

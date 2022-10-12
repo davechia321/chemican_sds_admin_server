@@ -41,11 +41,13 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db_obj = Company(
             uuid=obj_in.uuid,
             name=obj_in.name,
+            phone=obj_in.phone,
             customer_id=obj_in.customer_id,
             subscription_id=obj_in.subscription_id,
             plan_id=obj_in.plan_id,
             next_paid_at=obj_in.next_paid_at,
             renewed_at=obj_in.renewed_at,
+            subscribed_at=obj_in.subscribed_at,
             deleted_at=obj_in.deleted_at,
         )
         db.add(db_obj)
@@ -59,11 +61,13 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db_obj_company = Company(
             uuid=obj_in_company.uuid,
             name=obj_in_company.name,
+            phone=obj_in_company.phone,
             customer_id=obj_in_company.customer_id,
             subscription_id=obj_in_company.subscription_id,
             next_paid_at=obj_in_company.next_paid_at,
             plan_id=obj_in_company.plan_id,
             renewed_at=obj_in_company.renewed_at,
+            subscribed_at=obj_in_company.subscribed_at,
             deleted_at=obj_in_company.deleted_at,
         )
         db_obj_user = User(
@@ -102,10 +106,12 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
 
         company.uuid = obj_in.uuid
         company.name = obj_in.name
+        company.phone = obj_in.phone
         company.customer_id = obj_in.customer_id
         company.subscription_id = obj_in.subscription_id
         company.next_paid_at = obj_in.next_paid_at
         company.plan_id = obj_in.plan_id
+        company.subscribed_at = obj_in.subscribed_at
         company.renewed_at = obj_in.renewed_at
         company.deleted_at = obj_in.deleted_at
 

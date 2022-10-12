@@ -63,7 +63,7 @@ async def update_company_subscription_phase(
             subscription_schedule_id=subscription["schedule"]
         )
         renewed_at = datetime.datetime.fromtimestamp(
-            prev_subscription_schedule['current_phase']['end_date']
+            prev_subscription_schedule["current_phase"]["end_date"]
         )
 
         if len(prev_subscription_schedule["phases"]) == 1:
@@ -104,6 +104,7 @@ async def update_company_subscription_phase(
         obj_in_company = CompanyUpdate(
             uuid=prev_company.uuid,
             name=prev_company.name,
+            phone=prev_company.phone,
             customer_id=prev_company.customer_id,
             subscription_id=prev_company.subscription_id,
             plan_id=plan_id,

@@ -123,9 +123,11 @@ class Settings(BaseSettings):
     STRIPE_SECRET_KEY: str
     STRIPE_SUBSCRIPTION_ITERATION: int
     STRIPE_PRICE_FREE: str
-    STRIPE_PRICE_STANDARD: str
-    STRIPE_PRICE_SPECIAL: str
+    STRIPE_PRICE_STARTER: str
+    STRIPE_PRICE_BUSINESS: str
+    STRIPE_PRICE_ENTERPRISE: str
     STRIPE_WEBHOOK_SECRET_KEY: str
+    STRIPE_CUSTOMER_PORTAL_CONFIG: str
 
     class Config:
         case_sensitive = True
