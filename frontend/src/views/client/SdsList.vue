@@ -175,7 +175,7 @@ const checkRow = (item?: SafetyDataSheet) => {
     sdsSelectedBottomSheetCheckedSum.value = safetyDataSheets.value.filter((row) => row.check === true).length;
     sdsSelectedBottomSheet.value = sdsSelectedBottomSheetCheckedSum.value > 0;
     allSdsCheck.value = sdsSelectedBottomSheetCheckedSum.value == safetyDataSheets.value.length;
-    allSdsCheckIndeterminate.value = sdsSelectedBottomSheetCheckedSum.value > 0 && sdsSelectedBottomSheetCheckedSum.value < safetyDataSheets.length;
+    allSdsCheckIndeterminate.value = sdsSelectedBottomSheetCheckedSum.value > 0 && sdsSelectedBottomSheetCheckedSum.value < safetyDataSheets.value.length;
 };
 
 const changeAllSdsCheckIndeterminate = () => {
