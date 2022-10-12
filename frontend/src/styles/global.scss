@@ -236,3 +236,19 @@
         border-bottom: 1px solid #eee !important;
     }
 }
+
+.sds-list-checkbox{
+    width: 60px !important;
+}
+
+.sds-selected-bottom-sheet .sds-selected-bottom-sheet-child {
+    //height: 100px !important;
+    background-color: $color-primary  !important;
+    padding-top: 10px;
+    padding-bottom: 10px;
+
+    .sds-selected-bottom-sheet-message {
+        color: $color-primary-font-color !important;
+        margin: 0 12px 0 12px !important;
+    }
+}

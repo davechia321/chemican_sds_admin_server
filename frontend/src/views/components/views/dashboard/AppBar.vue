@@ -8,7 +8,7 @@
             </div>
             <v-tabs class="top-menu-tabs" color="#057857">
                 <v-tab to="/dashboard/sds-list">SDS一覧</v-tab>
-                <v-tab>処理中SDS
+                <v-tab to="/dashboard/processing-sds">処理中SDS
                     <v-chip class="tips">1756</v-chip>
                 </v-tab>
                 <v-tab>データダウンロード</v-tab>

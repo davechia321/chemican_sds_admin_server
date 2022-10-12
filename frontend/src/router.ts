@@ -61,6 +61,14 @@ export default new Router({
             ),
         },
         {
+          path: 'processing-sds',
+          component: () =>
+            import(
+              /* webpackChunkName: "processing-sds" */ './views/client/SdsList.vue'
+            ),
+          props: { selectable: true }
+        },
+        {
           path: 'company',
           component: () =>
             import(

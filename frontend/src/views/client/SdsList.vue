@@ -1,9 +1,9 @@
 <template>
     <v-main class="d-flex flex-row fill-height ">
-        <div class="d-flex flex-column pt-5 col-12 sds-detail-attach fill-height wrap-container">
+        <div class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container">
             <div class="d-flex flex-row align-center">
                 <v-text-field class="custom-form-item" label="◯◯◯で検索" prepend-inner-icon="mdi-magnify" single-line
-                    outlined hide-details dense>
+                    outlined hide-details dense autocomplete="off">
                 </v-text-field>
                 <v-btn class="ml-5 custom-form-item" outlined>
                     <v-icon left>
@@ -24,6 +24,11 @@
                     <v-simple-table class="table-content ">
                         <thead>
                             <tr>
+                                <th v-if="selectable == true" class="text-left sds-list-checkbox">
+                                    <v-checkbox @change="changeAllSdsCheckIndeterminate()"
+                                        :indeterminate="allSdsCheckIndeterminate" v-model="allSdsCheck">
+                                    </v-checkbox>
+                                </th>
                                 <th class="text-left">
                                     詳細
                                 </th>
@@ -42,7 +47,11 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="item in safetyDataSheets" :key="item.id" @click="selectRow(item)">
+                            <tr v-for="item in safetyDataSheets" :key="item.id" @click="detailRow(item)">
+                                <td v-if="selectable == true">
+                                    <v-checkbox @change="checkRow(item)">
+                                    </v-checkbox>
+                                </td>
                                 <td>
                                     <v-icon @click="viewSdsDetail(item)">mdi-file-document-outline</v-icon>
                                 </td>
@@ -126,10 +135,19 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-
         </v-navigation-drawer>
+
+        <v-bottom-sheet v-model="sdsSelectedBottomSheet" persistent hide-overlay
+            content-class="sds-selected-bottom-sheet">
+            <v-sheet class="sds-selected-bottom-sheet-child text-center">
+                <div class="wrap-container d-flex align-center">
+                    <div class="sds-selected-bottom-sheet-message">{{sdsSelectedBottomSheetCheckedSum}}件選択中</div>
+                    <v-btn elevation="0" class="ml-3">一括操作</v-btn>
+                    <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
+                </div>
+            </v-sheet>
+        </v-bottom-sheet>
     </v-main>
 </template>
 
@@ -138,20 +156,47 @@ import { ref, reactive, watch } from "vue";
 import axios from 'axios';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 
+const props = defineProps({
+    selectable: {
+        type: Boolean,
+        default: false,
+    },
+})
+
+let allSdsCheck = ref<boolean>(false);
+let allSdsCheckIndeterminate = ref<boolean>(false);
+let sdsSelectedBottomSheet = ref<boolean>(false);
+let sdsSelectedBottomSheetCheckedSum = ref<number>(0);
+    
+const checkRow = (item?: SafetyDataSheet) => {
+    if (item) {
+        item.check = !item.check;
+    }
+    sdsSelectedBottomSheetCheckedSum.value = safetyDataSheets.value.filter((row) => row.check === true).length;
+    sdsSelectedBottomSheet.value = sdsSelectedBottomSheetCheckedSum.value > 0;
+    allSdsCheck.value = sdsSelectedBottomSheetCheckedSum.value == safetyDataSheets.value.length;
+    allSdsCheckIndeterminate.value = sdsSelectedBottomSheetCheckedSum.value > 0 && sdsSelectedBottomSheetCheckedSum.value < safetyDataSheets.length;
+};
+
+const changeAllSdsCheckIndeterminate = () => {
+    console.log(allSdsCheck.value)
+    if (allSdsCheck.value === true) {
+        safetyDataSheets.value.forEach((row => row.check = true));
+    }
+}
+
 let sdsDetailView = ref<boolean>(false);
 let sdsDetailItem = ref<SafetyDataSheet>();
 
 const viewSdsDetail = (item) => {
     selectedPdfDisplayOption.value = "none";
-    console.log(item);
-    console.log(sdsDetailView);
     sdsDetailView.value = true;
     sdsDetailItem.value = item;
     getDetailPdf(item.fileName);
-    console.log(sdsDetailView);
 }
 const closeSdsDetail = (item) => {
     sdsDetailView.value = false;
+    checkRow();
 }
 
 const pdfDisplayOptions: Array<Object> =
@@ -213,9 +258,10 @@ const getDetailPdf = (fileName?: string) => {
 };
 // ----------------
 
-const selectRow = (item: SafetyDataSheet) => getPdf(item.fileName);
+const detailRow = (item: SafetyDataSheet) => getPdf(item.fileName);
 
 interface SafetyDataSheet {
+    check?: boolean,
     id: string;
     sdsName: string;
     pdfName: string;
@@ -235,7 +281,7 @@ interface SafetyDataSheetDatailItem {
     text: string;
 }
 
-const safetyDataSheets: SafetyDataSheet[] =
+let safetyDataSheets = ref<SafetyDataSheet[]>(
     [
         {
             id: 'id0001',
@@ -318,7 +364,7 @@ const safetyDataSheets: SafetyDataSheet[] =
             updatedAt: new Date().getTime() - 300000000000,
             fileName: '/sample_edit.pdf'
         }
-    ];
+    ]);
 
 const formatDate = (dateTime: number): string => {
     return new Intl.DateTimeFormat('ja-JP', {

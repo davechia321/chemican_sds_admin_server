@@ -14,14 +14,13 @@ import VuePdfApp from "vue-pdf-app";
 // [ vue-pdf-app ] VUEjs v2 PDF viewer based on Mozilla's PDFJS.
 // https://github.com/sandanat/vue-pdf-app
 
-interface Props {
-    pdf?: ArrayBuffer,
-    fileName?: string
-}
-const {
-    pdf,
-    fileName = "document.pdf"
-} = defineProps<Props>()
+const props = defineProps({
+    pdf: ArrayBuffer,
+    fileName: {
+        type: String,
+        default: "document.pdf",
+    },
+})
 
 // "page-width"
 // "auto"
