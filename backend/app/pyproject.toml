@@ -29,6 +29,8 @@ stripe = "^4.1.0"
 pytest-mock = "^3.8.2"
 cloud-sql-python-connector = "^0.8.1"
 pg8000 = "^1.29.1"
+pip = "^22.2.2"
+google-cloud-storage = "^2.5.0"
 
 [tool.poetry.dev-dependencies]
 mypy = "^0.770"
