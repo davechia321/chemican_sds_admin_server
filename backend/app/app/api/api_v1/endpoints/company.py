@@ -3,17 +3,7 @@ import time
 import uuid
 from typing import Any
 
-
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    HTTPException,
-    Path,
-    Form,
-    File,
-    UploadFile,
-)
+from fastapi import APIRouter, Body, Depends, File, HTTPException, Path, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
@@ -23,6 +13,8 @@ from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId
 from app.core.config import settings
+from app.crud.crud_storage import get_signed_url as storage_get_signed_url
+from app.crud.crud_storage import upload as storage_upload
 from app.crud.crud_stripe import (
     stripe_billing_portal_session_create,
     stripe_customer_create,
@@ -34,10 +26,6 @@ from app.crud.crud_stripe import (
     stripe_subscription_schedule_show,
     stripe_subscription_schedule_update,
     stripe_subscription_show,
-)
-from app.crud.crud_storage import (
-    upload as storage_upload,
-    get_signed_url as storage_get_signed_url,
 )
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate
@@ -710,8 +698,7 @@ def upload_sds_list_to_storage(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -725,26 +712,18 @@ def get_signed_url(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        file = crud.file.get_file(
-            db,
-            uuid=uuid,
-        )
+        file = crud.file.get_file(db, uuid=uuid,)
         filepath = f"sds/{company_id}/{file.timestamp}.{file.name}"
         filename = f"{file.timestamp}.{file.name}"
 
         # Cloud Storageから署名付きURLを取得
         url = storage_get_signed_url(filepath=filepath, filename=filename)
 
-        res = jsonable_encoder(
-            {
-                "url": url,
-            }
-        )
+        res = jsonable_encoder({"url": url,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )

@@ -1,4 +1,4 @@
-from typing import Any, Dict, Optional, Union, List
+from typing import Any, Dict, List, Optional, Union
 
 from sqlalchemy.orm import Session
 
@@ -60,11 +60,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         return list_db_obj
 
     def update(
-        self,
-        db: Session,
-        *,
-        db_obj: File,
-        obj_in: Union[FileUpdate, Dict[str, Any]],
+        self, db: Session, *, db_obj: File, obj_in: Union[FileUpdate, Dict[str, Any]],
     ) -> File:
         file = (
             db.query(File)
