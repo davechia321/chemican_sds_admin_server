@@ -7,7 +7,7 @@
         <v-tab to="/test/dashboard/processing-sds">処理中SDS
           <v-chip class="tips">1756</v-chip>
         </v-tab>
-        <v-tab>データダウンロード</v-tab>
+        <v-tab to="/test/dashboard/sds-download">データダウンロード</v-tab>
         <v-tab>SDS登録</v-tab>
         <v-tab>使い方ガイド</v-tab>
         <v-tab class="v-tab-end">ヘルプ</v-tab>

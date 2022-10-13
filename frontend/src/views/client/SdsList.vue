@@ -19,6 +19,9 @@
                     </v-select>
                 </div>
             </div>
+            <div v-if="csvDownload == true" class="d-flex flex-row text-body-2 pt-3">
+                チェックボックスを選択後に表示されるCSVダウンロードボタンをクリックすると、 SDSデータをCSVダウンロードできます。
+            </div>
             <div class="d-flex flex-row fill-height">
                 <div class="col sds-list-table">
                     <v-simple-table class="table-content ">
@@ -143,6 +146,7 @@
             <v-sheet class="sds-selected-bottom-sheet-child text-center">
                 <div class="wrap-container d-flex align-center">
                     <div class="sds-selected-bottom-sheet-message">{{sdsSelectedBottomSheetCheckedSum}}件選択中</div>
+                    <v-btn v-if="csvDownload == true" elevation="0" class="ml-3">CSVダウンロード</v-btn>
                     <v-btn elevation="0" class="ml-3">一括操作</v-btn>
                     <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
                 </div>
@@ -161,13 +165,17 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
+    csvDownload: {
+        type: Boolean,
+        default: false,
+    },
 })
 
 let allSdsCheck = ref<boolean>(false);
 let allSdsCheckIndeterminate = ref<boolean>(false);
 let sdsSelectedBottomSheet = ref<boolean>(false);
 let sdsSelectedBottomSheetCheckedSum = ref<number>(0);
-    
+
 const checkRow = (item?: SafetyDataSheet) => {
     if (item) {
         item.check = !item.check;

@@ -68,6 +68,14 @@ export default new Router({
           props: { selectable: true }
         },
         {
+          path: 'sds-download',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-download" */ './views/client/SdsList.vue'
+            ),
+          props: { selectable: true, csvDownload: true }
+        },
+        {
           path: 'company/subscription/confirm',
           name: 'testcompanySubscriptionConfirm',
           component: () =>
