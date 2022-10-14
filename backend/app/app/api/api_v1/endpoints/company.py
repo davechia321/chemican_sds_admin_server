@@ -1,9 +1,9 @@
+import base64
 import datetime
 import json
 import time
 import uuid
 from typing import Any
-import base64
 
 from fastapi import APIRouter, Body, Depends, File, HTTPException, Path, UploadFile
 from fastapi.encoders import jsonable_encoder
@@ -15,6 +15,7 @@ from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId
 from app.core.config import settings
+from app.crud.crud_sds import get_scan_data
 from app.crud.crud_stripe import (
     stripe_billing_portal_session_create,
     stripe_customer_create,
@@ -27,7 +28,6 @@ from app.crud.crud_stripe import (
     stripe_subscription_schedule_update,
     stripe_subscription_show,
 )
-from app.crud.crud_sds import get_scan_data
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate
 from app.schemas.sds import SdsCreate
@@ -716,8 +716,7 @@ def get_sds_result(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -731,14 +730,10 @@ def get_signed_url(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        file = crud.file.get_file(
-            db,
-            uuid=uuid,
-        )
+        file = crud.file.get_file(db, uuid=uuid,)
         if file is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         filepath = f"sds/{company_id}/{file.timestamp}.{file.name}"
@@ -747,16 +742,11 @@ def get_signed_url(
         # Cloud Storageから署名付きURLを取得
         url = crud.crud_storage.get_signed_url(filepath=filepath, filename=filename)
 
-        res = jsonable_encoder(
-            {
-                "url": url,
-            }
-        )
+        res = jsonable_encoder({"url": url,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )

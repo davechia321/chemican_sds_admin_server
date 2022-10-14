@@ -13,18 +13,21 @@ from app.db.session import SessionLocal
 from app.main import app
 from app.models.company import Company
 from app.models.file import File
-from app.models.user import User
 from app.models.sds import Sds
-from app.tests.plugin.response import MockResponse
+from app.models.user import User
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
     customer_company_customer_id,
+    customer_company_file_name,
+    customer_company_file_timestamp,
+    customer_company_file_url,
+    customer_company_file_uuid,
     customer_company_other_user_email,
     customer_company_other_user_name,
-    customer_company_file_url,
     customer_company_payment_method_id,
     customer_company_phone,
     customer_company_renewed_at,
+    customer_company_sds_uuid,
     customer_company_subscribed_at,
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
@@ -35,11 +38,8 @@ from app.tests.constant.seed import (
     other_customer_company_subscription_id,
     other_customer_company_user_email,
     other_customer_company_uuid,
-    customer_company_file_uuid,
-    customer_company_file_name,
-    customer_company_file_timestamp,
-    customer_company_sds_uuid,
 )
+from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
 
@@ -61,10 +61,7 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=customer_company_user_email, db=db
     )
@@ -72,8 +69,7 @@ def normal_user_token_headers(
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient,
-    db: Session,
+    client: TestClient, db: Session,
 ) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=other_customer_company_user_email, db=db
@@ -159,12 +155,8 @@ def create_subscribed_standard_company():
         plan_id=PlanId.STARTER,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -182,12 +174,8 @@ def create_subscribed_special_company():
         plan_id=PlanId.BUSINESS,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -1264,8 +1252,7 @@ def mock_stripe_subscription_delete_success(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_delete_fail(mocker):
     mocker.patch(
-        "stripe.Subscription.delete",
-        side_effect=Exception,
+        "stripe.Subscription.delete", side_effect=Exception,
     )
     yield
 
@@ -1691,10 +1678,7 @@ def mock_webhook_payment_intent_succeed(mocker):
                                 "discounts": [],
                                 "livemode": False,
                                 "metadata": {},
-                                "period": {
-                                    "end": 1665064032,
-                                    "start": 1662472032,
-                                },
+                                "period": {"end": 1665064032, "start": 1662472032,},
                                 "plan": {
                                     "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
                                     "object": "plan",
@@ -2067,8 +2051,7 @@ def mock_get_scan_data_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_get_signed_url_success(mocker):
     mocker.patch(
-        "app.crud.crud_storage.get_signed_url",
-        return_value=customer_company_file_url,
+        "app.crud.crud_storage.get_signed_url", return_value=customer_company_file_url,
     )
     yield
 

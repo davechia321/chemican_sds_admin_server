@@ -10,12 +10,12 @@ from app.core.config import settings
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
+    customer_company_file_url,
+    customer_company_file_uuid,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_renewed_at,
     customer_company_subscription_id,
-    customer_company_file_uuid,
-    customer_company_file_url,
 )
 from app.tests.utils.utils import random_email, random_lower_string
 

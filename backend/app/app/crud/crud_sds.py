@@ -4,8 +4,7 @@ from app.core.config import settings
 
 
 def get_scan_data(
-    json_data,
-    headers,
+    json_data, headers,
 ):
     """
     Args:

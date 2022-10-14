@@ -5,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.crud.base import CRUDBase
 from app.models import File, Sds
 from app.schemas.file import FileCreate, FileUpdate
-from app.schemas.sds import SdsCreate
 
 
 class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
@@ -77,11 +76,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         return list_db_obj
 
     def update(
-        self,
-        db: Session,
-        *,
-        db_obj: File,
-        obj_in: Union[FileUpdate, Dict[str, Any]],
+        self, db: Session, *, db_obj: File, obj_in: Union[FileUpdate, Dict[str, Any]],
     ) -> File:
         file = (
             db.query(File)

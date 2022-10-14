@@ -3,7 +3,7 @@ from typing import Optional
 
 from pydantic import BaseModel
 
-from app.schemas.sds import SdsCreate, SdsBase, SdsUpdate
+from app.schemas.sds import SdsBase, SdsCreate, SdsUpdate
 
 
 # Shared properties
