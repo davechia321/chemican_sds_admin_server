@@ -3,6 +3,8 @@ from typing import Optional
 
 from pydantic import BaseModel
 
+from app.schemas.sds import SdsCreate, SdsBase, SdsUpdate
+
 
 # Shared properties
 class FileBase(BaseModel):
@@ -10,6 +12,7 @@ class FileBase(BaseModel):
     name: str
     timestamp: int
     company_id: str
+    sds: Optional[SdsBase] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
 
@@ -20,6 +23,7 @@ class FileCreate(FileBase):
     name: str
     timestamp: int
     company_id: str
+    sds: Optional[SdsCreate] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
 
@@ -30,6 +34,7 @@ class FileUpdate(FileBase):
     name: str
     timestamp: int
     company_id: str
+    sds: Optional[SdsUpdate] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
 
