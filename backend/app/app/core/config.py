@@ -120,6 +120,8 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER_COMPANY_UUID: str
     USERS_OPEN_REGISTRATION: bool = False
 
+    SDS_SCAN_API: str
+
     STRIPE_SECRET_KEY: str
     STRIPE_SUBSCRIPTION_ITERATION: int
     STRIPE_PRICE_FREE: str
