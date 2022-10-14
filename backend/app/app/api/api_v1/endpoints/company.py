@@ -1,7 +1,9 @@
 import datetime
+import json
 import time
 import uuid
 from typing import Any
+import base64
 
 from fastapi import APIRouter, Body, Depends, File, HTTPException, Path, UploadFile
 from fastapi.encoders import jsonable_encoder
@@ -13,8 +15,6 @@ from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId
 from app.core.config import settings
-from app.crud.crud_storage import get_signed_url as storage_get_signed_url
-from app.crud.crud_storage import upload as storage_upload
 from app.crud.crud_stripe import (
     stripe_billing_portal_session_create,
     stripe_customer_create,
@@ -27,8 +27,10 @@ from app.crud.crud_stripe import (
     stripe_subscription_schedule_update,
     stripe_subscription_show,
 )
+from app.crud.crud_sds import get_scan_data
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate
+from app.schemas.sds import SdsCreate
 from app.schemas.user import UserCreate
 from app.utils import send_new_account_email
 
@@ -637,39 +639,50 @@ def delete_company(
         )
 
 
-@router.post("/{company_id}/files", response_model=schemas.Company)
-def upload_sds_list_to_storage(
+@router.post("/{company_id}/analisys", response_model=schemas.Company)
+def get_sds_result(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     sds_list: list[UploadFile] = File(...),
-    # company=Depends(deps.is_company_user),
+    company=Depends(deps.is_company_user),
 ) -> Any:
+    """
+    Args: company_id(str): companyテーブルのuuid。
+    Form: sds_list(list[UploadFile]): スキャンするファイルのデータ
+
+    Returns: None
+
+    Note:
+        Cloud Storageに読み取るSDSをアップロードする
+        Task: multiprocessで並列処理を行う
+    """
     try:
-        """
-        Args: company_id(str): companyテーブルのuuid。
-
-        Returns: None
-
-        Note:
-            Cloud Storageに読み取るSDSをアップロードする
-            Task: multiprocessで並列処理を行う
-        """
-        print(sds_list)
-        # storage clientを初期化
         list_obj_in: list[FileCreate] = []
+
         for file in sds_list:
+            pdf_bytes = file.file.read()
+            filename: str = file.filename
+
+            # sdsをスキャンするAPIにPOST
+            response = get_scan_data(
+                json_data={"data": base64.b64encode(pdf_bytes).decode("ascii")},
+                headers={},
+            )
+
+            # # 結果をパース
+            res = response.json()
+
             # アップロードするデータを初期化
             file_uuid: str = str(uuid.uuid4())
+            sds_uuid: str = str(uuid.uuid4())
             timestamp: int = int(datetime.datetime.now().timestamp())
-            filename: str = file.filename
-            contents: bytes = file.file.read()
             upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
             file_path = f"sds/{company_id}/{upload_filename}"
 
             # ファイルをstorageにアップロード
-            storage_upload(
-                filebytes=contents,
+            crud.crud_storage.upload(
+                filebytes=pdf_bytes,
                 path=file_path,
                 metadata={
                     "uuid": file_uuid,
@@ -686,19 +699,25 @@ def upload_sds_list_to_storage(
                 timestamp=timestamp,
                 company_id=company_id,
                 published_at=None,
+                sds=SdsCreate(
+                    uuid=sds_uuid,
+                    company_id=company_id,
+                    file_id=file_uuid,
+                    data=json.dumps(res),
+                    deleted_at=None,
+                ),
             )
             list_obj_in.append(obj_in)
 
         # DBに保存
         crud.file.create_bulk(db=db, list_obj_in=list_obj_in)
-
-        res = jsonable_encoder({"result": "success"})
-        return JSONResponse(content=res)
+        return JSONResponse(content=jsonable_encoder({}))
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -712,18 +731,32 @@ def get_signed_url(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        file = crud.file.get_file(db, uuid=uuid,)
+        file = crud.file.get_file(
+            db,
+            uuid=uuid,
+        )
+        if file is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
         filepath = f"sds/{company_id}/{file.timestamp}.{file.name}"
         filename = f"{file.timestamp}.{file.name}"
 
         # Cloud Storageから署名付きURLを取得
-        url = storage_get_signed_url(filepath=filepath, filename=filename)
+        url = crud.crud_storage.get_signed_url(filepath=filepath, filename=filename)
 
-        res = jsonable_encoder({"url": url,})
+        res = jsonable_encoder(
+            {
+                "url": url,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
