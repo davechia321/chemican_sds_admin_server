@@ -3,8 +3,9 @@ from typing import Any, Dict, List, Optional, Union
 from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
-from app.models.file import File
+from app.models import File, Sds
 from app.schemas.file import FileCreate, FileUpdate
+from app.schemas.sds import SdsCreate
 
 
 class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
@@ -34,10 +35,19 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             timestamp=obj_in.timestamp,
             published_at=obj_in.published_at,
             deleted_at=obj_in.deleted_at,
+            sds=Sds(
+                uuid=obj_in.sds.uuid,
+                company_id=obj_in.sds.company_id,
+                file_id=obj_in.sds.file_id,
+                data=obj_in.sds.data,
+                deleted_at=obj_in.sds.deleted_at,
+            ),
         )
         db.add(db_obj)
         db.commit()
         db.refresh(db_obj)
+
+        db_obj.sds
         return db_obj
 
     def create_bulk(
@@ -51,6 +61,13 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
                 timestamp=obj.timestamp,
                 published_at=obj.published_at,
                 deleted_at=obj.deleted_at,
+                sds=Sds(
+                    uuid=obj.sds.uuid,
+                    company_id=obj.sds.company_id,
+                    file_id=obj.sds.file_id,
+                    data=obj.sds.data,
+                    deleted_at=obj.sds.deleted_at,
+                ),
             )
             for obj in list_obj_in
         ]
@@ -60,7 +77,11 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         return list_db_obj
 
     def update(
-        self, db: Session, *, db_obj: File, obj_in: Union[FileUpdate, Dict[str, Any]],
+        self,
+        db: Session,
+        *,
+        db_obj: File,
+        obj_in: Union[FileUpdate, Dict[str, Any]],
     ) -> File:
         file = (
             db.query(File)
