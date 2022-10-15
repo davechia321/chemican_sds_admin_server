@@ -10,21 +10,21 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'ff759ebb210f'
-down_revision = 'd1e5391baa24'
+revision = "ff759ebb210f"
+down_revision = "d1e5391baa24"
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
     op.add_column(
-        'company',
+        "company",
         sa.Column(
-            'subscription_id',
+            "subscription_id",
             sa.String(45),
             server_default="",
             nullable=False,
-        )
+        ),
     )
     op.create_index(
         op.f("ix_company_subscription_id"),
@@ -37,5 +37,5 @@ def upgrade():
 
 def downgrade():
     op.drop_index(op.f("ix_company_subscription_id"), table_name="company")
-    op.drop_column('company', 'subscription_id')
+    op.drop_column("company", "subscription_id")
     pass

@@ -11,25 +11,25 @@ import sqlalchemy as sa
 from app.constant.enum import PlanId
 
 # revision identifiers, used by Alembic.
-revision = 'd1e5391baa24'
-down_revision = 'b12df6b415cf'
+revision = "d1e5391baa24"
+down_revision = "b12df6b415cf"
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
     op.add_column(
-        'company',
+        "company",
         sa.Column(
-            'plan_id',
+            "plan_id",
             sa.INTEGER,
-            sa.ForeignKey('m_plan.id'),
+            sa.ForeignKey("m_plan.id"),
             server_default=f"{PlanId.FREE}",
-        )
+        ),
     )
     pass
 
 
 def downgrade():
-    op.drop_column('company', 'plan_id')
+    op.drop_column("company", "plan_id")
     pass

@@ -21,17 +21,25 @@ def test_webhook_customer_subscription_updated_success(
     teardown,
 ) -> None:
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/webhooks/subscription", json={},
+        f"{settings.API_SERVER_PATH_PREFIX}/webhooks/subscription",
+        json={},
     )
     updated_company = r.json()
 
     database_company = crud.company.get_by_uuid(
-        db=db, uuid=create_subscribed_free_company.uuid,
+        db=db,
+        uuid=create_subscribed_free_company.uuid,
     )
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None
-    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company["customer_id"],
+        )
+        is not None
+    )
     assert updated_company["name"] == database_company.name
     assert (
         datetime.datetime.strptime(updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S")

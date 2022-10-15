@@ -20,6 +20,9 @@ class Sds(Base):
     file = relationship("File", back_populates="sds", uselist=False)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=datetime.now(), nullable=False,
+        DateTime,
+        default=datetime.now(),
+        onupdate=datetime.now(),
+        nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)

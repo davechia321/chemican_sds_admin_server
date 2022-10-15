@@ -10,7 +10,10 @@ from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_signup_success(
-    client: TestClient, mock_stripe_customer_create_success, db: Session, teardown,
+    client: TestClient,
+    mock_stripe_customer_create_success,
+    db: Session,
+    teardown,
 ) -> None:
     email = random_email()
     password = random_lower_string()
@@ -42,7 +45,13 @@ def test_signup_success(
     assert len(created_company["users"]) == 1
 
     for user in created_company["users"]:
-        assert re.search(pattern_uuid, user["company_id"],) is not None
+        assert (
+            re.search(
+                pattern_uuid,
+                user["company_id"],
+            )
+            is not None
+        )
         assert user["email"] == email
         assert user["name"] == username
         assert user["is_active"] is True
@@ -53,7 +62,10 @@ def test_signup_success(
 
 
 def test_signup_fail_create_stripe_account(
-    client: TestClient, mock_stripe_customer_create_fail, db: Session, teardown,
+    client: TestClient,
+    mock_stripe_customer_create_fail,
+    db: Session,
+    teardown,
 ) -> None:
     email = random_email()
     password = random_lower_string()

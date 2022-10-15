@@ -5,17 +5,25 @@ import stripe
 from app.core.config import settings
 
 
-def stripe_webhook_show(payload, header, secret,) -> stripe.PromotionCode:
+def stripe_webhook_show(
+    payload,
+    header,
+    secret,
+) -> stripe.PromotionCode:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     price = stripe.Webhook.construct_event(
-        payload=payload, sig_header=header, secret=secret,
+        payload=payload,
+        sig_header=header,
+        secret=secret,
     )
 
     return price
 
 
-def stripe_promotion_show(coupon_code: str = "",) -> stripe.PromotionCode:
+def stripe_promotion_show(
+    coupon_code: str = "",
+) -> stripe.PromotionCode:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     price = stripe.PromotionCode.retrieve(coupon_code)
@@ -23,7 +31,9 @@ def stripe_promotion_show(coupon_code: str = "",) -> stripe.PromotionCode:
     return price
 
 
-def stripe_promotion_index(coupon_code: str = "",) -> List[stripe.PromotionCode]:
+def stripe_promotion_index(
+    coupon_code: str = "",
+) -> List[stripe.PromotionCode]:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     promotions = stripe.PromotionCode.list(code=coupon_code)
@@ -31,15 +41,22 @@ def stripe_promotion_index(coupon_code: str = "",) -> List[stripe.PromotionCode]
     return promotions
 
 
-def stripe_payment_method_index(customer_id: str = "",) -> stripe.PaymentMethod:
+def stripe_payment_method_index(
+    customer_id: str = "",
+) -> stripe.PaymentMethod:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
-    methods = stripe.Customer.list_payment_methods(customer_id, type="card",)
+    methods = stripe.Customer.list_payment_methods(
+        customer_id,
+        type="card",
+    )
 
     return methods
 
 
-def stripe_payment_method_delete(payment_method_id: str = "",) -> stripe.PaymentMethod:
+def stripe_payment_method_delete(
+    payment_method_id: str = "",
+) -> stripe.PaymentMethod:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     method = stripe.PaymentMethod.detach(payment_method_id)
@@ -47,7 +64,9 @@ def stripe_payment_method_delete(payment_method_id: str = "",) -> stripe.Payment
     return method
 
 
-def stripe_price_show(price_id: str = "",) -> stripe.Price:
+def stripe_price_show(
+    price_id: str = "",
+) -> stripe.Price:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     price = stripe.Price.retrieve(price_id)
@@ -56,7 +75,8 @@ def stripe_price_show(price_id: str = "",) -> stripe.Price:
 
 
 def stripe_checkout_session_create(
-    price_id: str = "", customer_id: str = "",
+    price_id: str = "",
+    customer_id: str = "",
 ) -> stripe.checkout.Session:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -74,7 +94,9 @@ def stripe_checkout_session_create(
     return checkout_session
 
 
-def stripe_customer_show(customer_id: str = "",) -> stripe.Customer:
+def stripe_customer_show(
+    customer_id: str = "",
+) -> stripe.Customer:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     price = stripe.Customer.retrieve(customer_id)
@@ -83,7 +105,9 @@ def stripe_customer_show(customer_id: str = "",) -> stripe.Customer:
 
 
 def stripe_customer_create(
-    company_name: str = "", email: str = "", company_id: str = "",
+    company_name: str = "",
+    email: str = "",
+    company_id: str = "",
 ) -> stripe.Customer:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -97,12 +121,17 @@ def stripe_customer_create(
 
 
 def stripe_customer_update(
-    customer_id: str = "", company_name: str = "", email: str = "",
+    customer_id: str = "",
+    company_name: str = "",
+    email: str = "",
 ) -> stripe.Customer:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     customer = stripe.Customer.modify(
-        customer_id, description=company_name, email=email, name=company_name,
+        customer_id,
+        description=company_name,
+        email=email,
+        name=company_name,
     )
     return customer
 
@@ -138,7 +167,9 @@ def stripe_subscription_create(
     return subscription
 
 
-def stripe_subscription_show(subscription_id: str = "",) -> stripe.Subscription:
+def stripe_subscription_show(
+    subscription_id: str = "",
+) -> stripe.Subscription:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     schedule = stripe.Subscription.retrieve(subscription_id)
@@ -177,7 +208,9 @@ def stripe_subscription_update(
     return subscription
 
 
-def stripe_subscription_delete(subscription_id: str = "",) -> stripe.Subscription:
+def stripe_subscription_delete(
+    subscription_id: str = "",
+) -> stripe.Subscription:
     """
     Args:
         subscriptoin_id(str):
@@ -235,14 +268,17 @@ def stripe_subscription_schedule_update(
     stripe.api_key = settings.STRIPE_SECRET_KEY
 
     schedule = stripe.SubscriptionSchedule.modify(
-        subscription_schedule_id, **subscription_schedule,
+        subscription_schedule_id,
+        **subscription_schedule,
     )
 
     return schedule
 
 
 def stripe_billing_portal_session_create(
-    customer_id: str = "", return_url: str = "", locale: str = "ja",
+    customer_id: str = "",
+    return_url: str = "",
+    locale: str = "ja",
 ) -> stripe.billing_portal.Session:
     stripe.api_key = settings.STRIPE_SECRET_KEY
 

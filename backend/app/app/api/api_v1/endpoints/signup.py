@@ -36,7 +36,9 @@ def create_company_with_user(
 
         company_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id, company_name=company_name, email=email,
+            company_id=company_id,
+            company_name=company_name,
+            email=email,
         )
 
         obj_in_company = CompanyCreate(
@@ -57,7 +59,9 @@ def create_company_with_user(
             is_superuser=False,
         )
         company = crud.company.create_with_user(
-            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
+            db,
+            obj_in_company=obj_in_company,
+            obj_in_user=obj_in_user,
         )
 
         res = jsonable_encoder(company)
@@ -66,5 +70,6 @@ def create_company_with_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )

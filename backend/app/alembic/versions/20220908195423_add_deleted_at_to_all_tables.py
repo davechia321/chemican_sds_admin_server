@@ -10,35 +10,35 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = '17194fcdb997'
-down_revision = 'dc5ad6042e02'
+revision = "17194fcdb997"
+down_revision = "dc5ad6042e02"
 branch_labels = None
 depends_on = None
 
 
 def upgrade():
     op.add_column(
-        'company',
+        "company",
         sa.Column(
-            'deleted_at',
+            "deleted_at",
             sa.DateTime(),
             nullable=True,
             default=None,
         ),
     )
     op.add_column(
-        'user',
+        "user",
         sa.Column(
-            'deleted_at',
+            "deleted_at",
             sa.DateTime(),
             nullable=True,
             default=None,
         ),
     )
     op.add_column(
-        'm_plan',
+        "m_plan",
         sa.Column(
-            'deleted_at',
+            "deleted_at",
             sa.DateTime(),
             nullable=True,
             default=None,
@@ -48,7 +48,7 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_column('company', 'deleted_at')
-    op.drop_column('user', 'deleted_at')
-    op.drop_column('m_plan', 'deleted_at')
+    op.drop_column("company", "deleted_at")
+    op.drop_column("user", "deleted_at")
+    op.drop_column("m_plan", "deleted_at")
     pass
