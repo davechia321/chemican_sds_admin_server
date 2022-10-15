@@ -10,6 +10,8 @@ from app.core.config import settings
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
+    customer_company_file_url,
+    customer_company_file_uuid,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_renewed_at,
@@ -859,20 +861,170 @@ def test_delete_company_fail_from_other_company(
     assert 403 == r.status_code
 
 
-def test_upload_sds_list_to_storage_success(
+def test_analyze_sds_success(
     client: TestClient,
     create_company,
     create_user,
     normal_user_token_headers,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
             files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
         )
 
     files = crud.file.get_company_files(db=db, company_id=create_company.uuid)
 
     assert r.status_code == 200
+    for file in files:
+        assert file.uuid != ""
+        assert file.name == "test.pdf"
+        assert file.timestamp > 0
+        assert file.company_id == create_company.uuid
+        assert file.deleted_at is None
+        assert file.published_at is None
+
+        assert file.sds.uuid != ""
+        assert file.sds.company_id == create_company.uuid
+        assert file.sds.file_id != ""
+        assert file.sds.data != ""
+        assert file.sds.deleted_at is None
+
+
+def test_analyze_sds_fail_with_request_from_other_company(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=other_company_user_token_headers,
+        )
+
+    files = crud.file.get_company_files(
+        db=db, company_id=create_subscribed_free_company.uuid
+    )
+
+    assert r.status_code == 403
+    assert len(files) == 0
+
+
+def test_analyze_sds_fail_with_scan_api(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    mock_get_scan_data_fail,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    files = crud.file.get_company_files(db=db, company_id=create_company.uuid)
+
+    assert r.status_code == 400
+    assert len(files) == 0
+
+
+def test_analyze_sds_fail_with_storage_api(
+    client: TestClient,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    mock_get_scan_data,
+    mock_google_storage_upload_fail,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    files = crud.file.get_company_files(db=db, company_id=create_company.uuid)
+
+    assert r.status_code == 400
+    assert len(files) == 0
+
+
+def test_get_signed_url_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file,
+    normal_user_token_headers,
+    mock_get_signed_url_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/{customer_company_file_uuid}",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert response["url"] == customer_company_file_url
+
+
+def test_get_signed_url_fail_with_wrong_uuid(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file,
+    normal_user_token_headers,
+    mock_get_signed_url_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/wrong_uuid",  # noqa
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+def test_get_signed_url_fail_with_request_from_other_company(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file,
+    normal_user_token_headers,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    mock_get_signed_url_success,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/{customer_company_file_uuid}",  # noqa
+        headers=other_company_user_token_headers,
+    )
+    r.json()
+
+    assert r.status_code == 403

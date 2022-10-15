@@ -10,6 +10,15 @@ customer_company_other_user_name = "木下藤吉郎"
 customer_company_subscribed_at = 1800000000
 customer_company_renewed_at = 1860000000
 
+customer_company_file_uuid = "3b2972b5-93df-43da-9020-d4796f3d4928"
+customer_company_file_name = "test.pdf"
+customer_company_file_timestamp = 1865400000
+customer_company_file_published_at = "2018-10-02"
+customer_company_file_url = "https://via.placeholder.com/150"
+
+customer_company_sds_uuid = "9245dffb-14a0-4be9-9dce-2e4cd787f1ad"
+
+
 other_customer_company_uuid = "0c56e102-9d3e-4fde-ecca-74d5f6d9bf46"
 other_customer_company_phone = "08087654321"
 other_customer_company_customer_id = "cus_h1IewsUsAngo5C"

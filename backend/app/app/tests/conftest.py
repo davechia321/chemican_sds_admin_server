@@ -1,4 +1,5 @@
 import datetime
+import json
 from typing import Dict, Generator
 
 import pytest
@@ -12,14 +13,21 @@ from app.db.session import SessionLocal
 from app.main import app
 from app.models.company import Company
 from app.models.file import File
+from app.models.sds import Sds
 from app.models.user import User
+from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
     customer_company_customer_id,
+    customer_company_file_name,
+    customer_company_file_timestamp,
+    customer_company_file_url,
+    customer_company_file_uuid,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_payment_method_id,
     customer_company_phone,
     customer_company_renewed_at,
+    customer_company_sds_uuid,
     customer_company_subscribed_at,
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
@@ -31,6 +39,7 @@ from app.tests.constant.seed import (
     other_customer_company_user_email,
     other_customer_company_uuid,
 )
+from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
 
@@ -274,11 +283,37 @@ def create_deleted_user():
 
 
 @pytest.fixture(scope="function")
+def create_file():
+    session = SessionLocal()
+    file_in = schemas.file.FileCreate(
+        uuid=customer_company_file_uuid,
+        name=customer_company_file_name,
+        timestamp=customer_company_file_timestamp,
+        company_id=customer_company_uuid,
+        published_at=None,
+        sds=schemas.sds.SdsCreate(
+            uuid=customer_company_sds_uuid,
+            company_id=customer_company_uuid,
+            file_id=customer_company_file_uuid,
+            data=json.dumps(sds_data),
+            deleted_at=None,
+        ),
+    )
+    file = crud.file.create(session, obj_in=file_in)  # noqa: F841
+
+    return file
+
+
+@pytest.fixture(scope="function")
 def teardown():
     yield
     session = SessionLocal()
 
     session.query(User).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(Sds).delete()
     session.commit()
 
     session = SessionLocal()
@@ -1989,11 +2024,39 @@ def mock_webhook_customer_subscription_updated_special_plan(mocker):
 
 @pytest.fixture(scope="function")
 def mock_google_storage_upload_success(mocker):
-    mocker.patch("blob.upload_from_file", return_value=None)
+    mocker.patch("app.crud.crud_storage.upload", return_value=None)
     yield
 
 
 @pytest.fixture(scope="function")
 def mock_google_storage_upload_fail(mocker):
-    mocker.patch("blob.upload_from_file", side_effect=Exception)
+    mocker.patch("app.crud.crud_storage.upload", side_effect=Exception)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_get_scan_data(mocker):
+    response = MockResponse(json_data=sds_data, status_code=200)
+
+    mocker.patch("requests.post", return_value=response)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_get_scan_data_fail(mocker):
+    mocker.patch("requests.post", side_effect=Exception)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_get_signed_url_success(mocker):
+    mocker.patch(
+        "app.crud.crud_storage.get_signed_url", return_value=customer_company_file_url,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_get_signed_url_fail(mocker):
+    mocker.patch("app.crud.crud_storage.get_signed_url", side_effect=Exception)
     yield

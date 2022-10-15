@@ -167,3 +167,5 @@ env.**.sh
 app.yaml
 app.**.yaml
 app/serviceAccount/*.json
+images
+app/font/
