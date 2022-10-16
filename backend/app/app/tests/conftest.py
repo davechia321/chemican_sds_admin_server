@@ -195,6 +195,29 @@ def create_subscribed_special_company():
 
 
 @pytest.fixture(scope="function")
+def create_subscribed_enterprise_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        phone=customer_company_phone,
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.ENTERPRISE,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,
+        ),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,
+        ),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+
+    return company
+
+
+@pytest.fixture(scope="function")
 def create_deleted_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
@@ -2076,4 +2099,67 @@ def mock_get_signed_url_success(mocker):
 @pytest.fixture(scope="function")
 def mock_get_signed_url_fail(mocker):
     mocker.patch("app.crud.crud_storage.get_signed_url", side_effect=Exception)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_files_free_can_upload(mocker):
+    mocker.patch(
+        "app.crud.file.count_company_files",
+        return_value=9,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_files_free_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.file.count_company_files",
+        return_value=10,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_files_starter_can_upload(mocker):
+    mocker.patch(
+        "app.crud.file.count_company_files",
+        return_value=999,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_files_starter_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.file.count_company_files",
+        return_value=1000,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_files_business_can_upload(mocker):
+    mocker.patch(
+        "app.crud.file.count_company_files",
+        return_value=3999,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_files_business_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.file.count_company_files",
+        return_value=4000,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_files_enterprise_can_upload(mocker):
+    mocker.patch(
+        "app.crud.file.count_company_files",
+        return_value=10000000,
+    )
     yield
