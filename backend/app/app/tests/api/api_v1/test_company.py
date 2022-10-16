@@ -1053,6 +1053,153 @@ def test_analyze_sds_fail_with_storage_api(
     assert len(files) == 0
 
 
+def test_analyze_sds_success_with_free_and_pass_maximum(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_files_free_can_upload,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    assert r.status_code == 200
+
+
+def test_analyze_sds_fail_with_free_and_over_maximum(
+    client: TestClient,
+    create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_files_free_cannot_upload,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    assert r.status_code == 400
+
+
+def test_analyze_sds_success_with_starter_and_pass_maximum(
+    client: TestClient,
+    create_subscribed_standard_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_files_starter_can_upload,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    assert r.status_code == 200
+
+
+def test_analyze_sds_fail_with_starter_and_over_maximum(
+    client: TestClient,
+    create_subscribed_standard_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_files_starter_cannot_upload,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    assert r.status_code == 400
+
+
+def test_analyze_sds_success_with_business_and_pass_maximum(
+    client: TestClient,
+    create_subscribed_special_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_files_business_can_upload,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    assert r.status_code == 200
+
+
+def test_analyze_sds_fail_with_business_and_over_maximum(
+    client: TestClient,
+    create_subscribed_special_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_files_business_cannot_upload,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    assert r.status_code == 400
+
+
+def test_analyze_sds_success_with_enterprise_and_pass_maximum(
+    client: TestClient,
+    create_subscribed_enterprise_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_files_enterprise_can_upload,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/analisys",  # noqa
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
+            headers=normal_user_token_headers,
+        )
+
+    assert r.status_code == 200
+
+
 def test_get_signed_url_success(
     client: TestClient,
     create_company,
