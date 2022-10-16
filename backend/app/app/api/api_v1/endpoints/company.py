@@ -727,10 +727,20 @@ def get_sds_result(
     Returns: None
 
     Note:
+        スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
         Cloud Storageに読み取るSDSをアップロードする
         Task: multiprocessで並列処理を行う
     """
     try:
+        # ファイルの数をカウントする
+        count_files = crud.file.count_company_files(db=db, company_id=company_id)
+        # プランごとに設定されたファイル数を超えていたらエラー
+        if count_files + len(sds_list) > PlanId(company.plan_id).to_max_upload():
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
         list_obj_in: list[FileCreate] = []
 
         for file in sds_list:
