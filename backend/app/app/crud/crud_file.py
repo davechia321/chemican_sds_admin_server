@@ -1,6 +1,7 @@
 from typing import Any, Dict, List, Optional, Union
 
 from sqlalchemy.orm import Session
+from sqlalchemy import and_, func
 
 from app.crud.base import CRUDBase
 from app.models import File, Sds
@@ -16,6 +17,14 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             .filter(File.company_id == company_id)
             .filter(File.deleted_at.is_(None))
             .all()
+        )
+
+    def count_company_files(self, db: Session, *, company_id: str) -> Optional[int]:
+        return (
+            db.query(File)
+            .filter(File.company_id == company_id)
+            .filter(File.deleted_at.is_(None))
+            .count()
         )
 
     def get_file(self, db: Session, *, uuid: str) -> File:
