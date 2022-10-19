@@ -1,19 +1,46 @@
-import requests
+from typing import Any, Dict, Union
 
-from app.core.config import settings
+from sqlalchemy.orm import Session
+
+from app.crud.base import CRUDBase
+from app.models import Sds
+from app.schemas.file import SdsUpdate, SdsCreate
 
 
-def get_scan_data(
-    json_data,
-    headers,
-):
-    """
-    Args:
-        json_data(Dict): {"data": base64.b64encode(pdf_bytes).decode("ascii")}
-        headers(Dict): {}空のDict
-    Returns:
-        None
-    """
-    response = requests.post(settings.SDS_SCAN_API, headers=headers, json=json_data)
+class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
+    def get_sds(self, db: Session, *, uuid: str) -> Sds:
+        return (
+            db.query(Sds)
+            .filter(Sds.uuid == uuid)
+            .filter(Sds.deleted_at.is_(None))
+            .first()
+        )
 
-    return response
+    def update(
+        self,
+        db: Session,
+        *,
+        db_obj: Sds,
+        obj_in: Union[SdsUpdate, Dict[str, Any]],
+    ) -> Sds:
+        sds: Sds = (
+            db.query(Sds)
+            .filter(Sds.uuid == db_obj.uuid)
+            .filter(Sds.deleted_at.is_(None))
+            .first()
+        )
+        if sds is None:
+            raise Exception
+
+        sds.uuid = obj_in.uuid
+        sds.company_id = obj_in.company_id
+        sds.data = obj_in.data
+        sds.file_id = obj_in.file_id
+
+        db.commit()
+        db.refresh(sds)
+
+        return sds
+
+
+sds = CRUDSds(Sds)

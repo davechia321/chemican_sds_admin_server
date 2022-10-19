@@ -1,21 +1,25 @@
-import base64
 import datetime
-import json
 import time
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, File, HTTPException, Path, UploadFile
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    HTTPException,
+    Path,
+    UploadFile,
+)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
-
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId
 from app.core.config import settings
-from app.crud.crud_sds import get_scan_data
 from app.crud.crud_stripe import (
     stripe_billing_portal_session_create,
     stripe_customer_create,
@@ -713,7 +717,7 @@ def delete_company(
 
 
 @router.post("/{company_id}/analisys", response_model=schemas.Company)
-def get_sds_result(
+async def get_sds_result(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -740,21 +744,10 @@ def get_sds_result(
                 status_code=400,
                 detail="Bad Request",
             )
-
-        list_obj_in: list[FileCreate] = []
-
+        obj_in_list: list[FileCreate] = []
         for file in sds_list:
+            filename = file.filename
             pdf_bytes = file.file.read()
-            filename: str = file.filename
-
-            # sdsをスキャンするAPIにPOST
-            response = get_scan_data(
-                json_data={"data": base64.b64encode(pdf_bytes).decode("ascii")},
-                headers={},
-            )
-
-            # # 結果をパース
-            res = response.json()
 
             # アップロードするデータを初期化
             file_uuid: str = str(uuid.uuid4())
@@ -768,14 +761,17 @@ def get_sds_result(
                 filebytes=pdf_bytes,
                 path=file_path,
                 metadata={
-                    "uuid": file_uuid,
-                    "name": filename,
+                    "file_uuid": file_uuid,
+                    "sds_uuid": sds_uuid,
+                    "filename": filename,
+                    "upload_filename": upload_filename,
                     "timestamp": timestamp,
                     "company_id": company_id,
                 },
                 content_type=file.content_type,
             )
 
+            # DBに保存
             obj_in = FileCreate(
                 uuid=file_uuid,
                 name=filename,
@@ -786,14 +782,13 @@ def get_sds_result(
                     uuid=sds_uuid,
                     company_id=company_id,
                     file_id=file_uuid,
-                    data=json.dumps(res),
+                    data=None,
                     deleted_at=None,
                 ),
             )
-            list_obj_in.append(obj_in)
+            obj_in_list.append(obj_in)
+        crud.file.create_bulk(db=db, list_obj_in=obj_in_list)
 
-        # DBに保存
-        crud.file.create_bulk(db=db, list_obj_in=list_obj_in)
         return JSONResponse(content=jsonable_encoder({}))
 
     except Exception as e:
