@@ -18,7 +18,7 @@ from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, StatusId
 from app.core.config import settings
 from app.crud.crud_stripe import (
     stripe_billing_portal_session_create,
@@ -778,6 +778,7 @@ async def get_sds_result(
                 timestamp=timestamp,
                 company_id=company_id,
                 published_at=None,
+                status_id=StatusId.PROCESSING,
                 sds=SdsCreate(
                     uuid=sds_uuid,
                     company_id=company_id,
