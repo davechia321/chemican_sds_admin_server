@@ -25,7 +25,7 @@ def sds_scan(cloud_event):
         bucket = data["bucket"]
         filepath = data["name"]
         metadata = data["metadata"]
-        sds_uuid = metadata["sds_uuid"]
+        file_uuid = metadata["file_uuid"]
 
         # クライアントをインスタンス化
         client = storage.Client()
@@ -46,7 +46,7 @@ def sds_scan(cloud_event):
             if response.status_code != 200:
                 raise Exception(response.status_code, "SDS SCAN API", url)
 
-        url = f"{os.environ.get('DOMAIN_URL')}/api/v1/sds/{sds_uuid}/data"
+        url = f"{os.environ.get('DOMAIN_URL')}/api/v1/files/{file_uuid}/cloud-functions"
         response = requests.put(
             url,
             data={"result": response.content},

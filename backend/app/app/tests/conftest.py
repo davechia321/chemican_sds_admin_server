@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, StatusId
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
@@ -326,6 +326,7 @@ def create_file():
         timestamp=customer_company_file_timestamp,
         company_id=customer_company_uuid,
         published_at=None,
+        status_id=StatusId.PROCESSING,
         sds=schemas.sds.SdsCreate(
             uuid=customer_company_sds_uuid,
             company_id=customer_company_uuid,
