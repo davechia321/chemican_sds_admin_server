@@ -39,3 +39,11 @@ class PlanId(IntEnum):
         if self is self.ENTERPRISE:
             # 上限無しを表したいが、JavascriptのInfinityがpythonには存在しないため、事実上無限の値を入力しておく
             return 1000000000
+
+
+class StatusId(IntEnum):
+    DEFAULT = 0
+    PROCESSING = 10000
+    PROCESSED = 20000
+    CHECK_COMPLETED = 30000
+    ERROR = 90000
