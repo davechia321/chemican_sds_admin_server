@@ -975,7 +975,7 @@ def test_analyze_sds_success(
         assert file.sds.uuid != ""
         assert file.sds.company_id == create_company.uuid
         assert file.sds.file_id != ""
-        assert file.sds.data != ""
+        assert file.sds.data is None
         assert file.sds.deleted_at is None
 
 
@@ -1004,29 +1004,6 @@ def test_analyze_sds_fail_with_request_from_other_company(
     )
 
     assert r.status_code == 403
-    assert len(files) == 0
-
-
-def test_analyze_sds_fail_with_scan_api(
-    client: TestClient,
-    create_company,
-    create_user,
-    normal_user_token_headers,
-    mock_get_scan_data_fail,
-    mock_google_storage_upload_success,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
-            headers=normal_user_token_headers,
-        )
-
-    files = crud.file.get_company_files(db=db, company_id=create_company.uuid)
-
-    assert r.status_code == 400
     assert len(files) == 0
 
 
