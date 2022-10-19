@@ -12,6 +12,7 @@ class FileBase(BaseModel):
     name: str
     timestamp: int
     company_id: str
+    status_id: int
     sds: Optional[SdsBase] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -23,6 +24,7 @@ class FileCreate(FileBase):
     name: str
     timestamp: int
     company_id: str
+    status_id: int
     sds: Optional[SdsCreate] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -34,6 +36,7 @@ class FileUpdate(FileBase):
     name: str
     timestamp: int
     company_id: str
+    status_id: int
     sds: Optional[SdsUpdate] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
