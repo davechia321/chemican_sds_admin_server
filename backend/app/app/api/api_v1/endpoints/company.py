@@ -758,6 +758,7 @@ async def get_sds_result(
 
             # ファイルをstorageにアップロード
             crud.crud_storage.upload(
+                bucket=settings.GOOGLE_STORAGE_BUCKET,
                 filebytes=pdf_bytes,
                 path=file_path,
                 metadata={

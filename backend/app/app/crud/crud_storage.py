@@ -8,12 +8,13 @@ from app.core.config import settings
 
 def upload(
     filebytes: bytes,
+    bucket: str = "sds-scan-dev",
     path: str = "path/to/file.pdf",
     metadata={},
     content_type="application/pdf",
 ) -> None:
     storage_client = storage.Client()
-    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
+    bucket = storage_client.bucket(bucket)
 
     blob = bucket.blob(path)
     blob.metadata = metadata
