@@ -7,6 +7,7 @@ import {
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
 } from '@/interfaces/api/company';
+import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/file';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
   UserCreateRequestBody,
@@ -177,5 +178,11 @@ export const api = {
       data,
       authHeaders(token)
     );
+  },
+
+  async postDemo(data: DemoRequestBody) {
+    const form = new FormData();
+    form.append('file', data.file);
+    return axios.post<DemoResponseBody>(`${apiUrl}/api/v1/files/demo`, form);
   },
 };

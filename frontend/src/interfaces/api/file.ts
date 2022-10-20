@@ -3,5 +3,13 @@ export interface DemoRequestBody {
 }
 
 export interface DemoResponseBody {
-  data: string;
+  data: Array<DemoResponseBodyUnit>;
+}
+
+export interface DemoResponseBodyUnit {
+  bbox?: Array<number>;
+  char_range?: Array<number>;
+  label?: string;
+  text?: string;
+  section?: number;
 }
