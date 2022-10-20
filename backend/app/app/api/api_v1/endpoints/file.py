@@ -121,7 +121,13 @@ async def post_sds_for_demonstration(
                 detail="Bad Request",
             )
 
-        return JSONResponse(content=jsonable_encoder(response.json()))
+        return JSONResponse(
+            content=jsonable_encoder(
+                {
+                    "data": response.json(),
+                }
+            )
+        )
 
     except Exception as e:
         print(e)

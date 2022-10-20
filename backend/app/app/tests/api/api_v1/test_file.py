@@ -98,9 +98,10 @@ def test_upload_sds_demo_success(
             f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
             files={"file": ("test.pdf", f, "application/pdf")},
         )
+    resData = r.json()
 
     assert r.status_code == 200
-    assert r.json() == sds_data
+    assert resData["data"] == sds_data
 
 
 def test_upload_sds_demo_fail_with_request_error_at_sds_scan_api(
