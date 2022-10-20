@@ -6,7 +6,7 @@
           <div class="text-h4 text-center my-2">無料登録</div>
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="5">
-              <v-img src="/img/mock.jpeg" aspect-ratio="1.4" contain />
+              <v-img src="/img/mock.png" aspect-ratio="1.4" contain />
               <div class="text-body-1 text-center">
                 フリープランでは、SDSスキャン機能を10枚までお試しいただけます
               </div>

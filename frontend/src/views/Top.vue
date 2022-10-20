@@ -11,7 +11,7 @@
       <v-flex>
         <v-row class="d-flex justify-center">
           <v-col cols="10" sm="10" md="5" v-if="!$vuetify.breakpoint.mdAndUp">
-            <v-img src="/img/mock.jpeg" aspect-ratio="1.4" contain />
+            <v-img src="/img/mock.png" aspect-ratio="1.4" contain />
           </v-col>
           <v-col cols="10" sm="10" md="5">
             <div
@@ -47,7 +47,7 @@
             />
           </v-col>
           <v-col cols="10" sm="10" md="5" v-if="$vuetify.breakpoint.mdAndUp">
-            <v-img src="/img/mock.jpeg" aspect-ratio="1.4" contain />
+            <v-img src="/img/mock.png" aspect-ratio="1.4" contain />
           </v-col>
         </v-row>
       </v-flex>
@@ -66,12 +66,7 @@
               AI-OCRがSDSをデータ化します
             </div>
             <v-sheet color="black" height="2" width="30%" class="my-5" />
-            <v-img
-              src="/img/mock.jpeg"
-              aspect-ratio="1.4"
-              contain
-              width="80%"
-            />
+            <v-img src="/img/mock.png" aspect-ratio="1.4" contain width="80%" />
             <div class="text-body1 text-center my-2">
               AIなので、読み取り範囲や精度、対応言語は今後も向上し続けます。<br />
               無料でケミカンSDS-OCRをお試しください。

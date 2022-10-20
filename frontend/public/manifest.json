@@ -3,12 +3,12 @@
   "short_name": "frontend",
   "icons": [
     {
-      "src": "/img/mock.jpeg",
+      "src": "/img/mock.png",
       "sizes": "192x192",
       "type": "image/jpg"
     },
     {
-      "src": "/img/mock.jpeg",
+      "src": "/img/mock.png",
       "sizes": "512x512",
       "type": "image/jpg"
     }
