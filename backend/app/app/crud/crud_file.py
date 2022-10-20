@@ -43,6 +43,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             published_at=obj_in.published_at,
             status_id=obj_in.status_id,
             deleted_at=obj_in.deleted_at,
+            country=obj_in.country,
             sds=Sds(
                 uuid=obj_in.sds.uuid,
                 company_id=obj_in.sds.company_id,
@@ -70,6 +71,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
                 published_at=obj.published_at,
                 status_id=obj.status_id,
                 deleted_at=obj.deleted_at,
+                country=obj.country,
                 sds=Sds(
                     uuid=obj.sds.uuid,
                     company_id=obj.sds.company_id,
@@ -108,6 +110,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         file.published_at = obj_in.published_at
         file.status_id = obj_in.status_id
         file.deleted_at = obj_in.deleted_at
+        file.country = obj_in.country
 
         db.commit()
         db.refresh(file)

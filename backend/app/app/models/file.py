@@ -24,6 +24,7 @@ class File(Base):
     status_id = Column(
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"
     )
+    country = Column(String, nullable=True, default=None)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
         DateTime,

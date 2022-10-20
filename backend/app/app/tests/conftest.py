@@ -327,6 +327,7 @@ def create_file():
         company_id=customer_company_uuid,
         published_at=None,
         status_id=StatusId.PROCESSING,
+        country=None,
         sds=schemas.sds.SdsCreate(
             uuid=customer_company_sds_uuid,
             company_id=customer_company_uuid,
