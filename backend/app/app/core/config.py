@@ -7,6 +7,7 @@ from sqlalchemy import engine
 
 
 class Settings(BaseSettings):
+    ENV: str
     ORIGIN_URL: str
     API_SERVER_PATH_PREFIX: str = "/api/v1"
     API_SERVER_HOST: AnyHttpUrl
