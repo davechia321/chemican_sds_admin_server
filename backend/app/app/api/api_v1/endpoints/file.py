@@ -71,7 +71,6 @@ def update_from_cloud_function(
 async def post_sds_for_demonstration(
     *,
     db: Session = Depends(deps.get_db),
-    company_id: str = "",
     file: UploadFile = File(...),
 ) -> Any:
     """
@@ -122,7 +121,13 @@ async def post_sds_for_demonstration(
                 detail="Bad Request",
             )
 
-        return JSONResponse(content=jsonable_encoder(response.json()))
+        return JSONResponse(
+            content=jsonable_encoder(
+                {
+                    "data": response.json(),
+                }
+            )
+        )
 
     except Exception as e:
         print(e)

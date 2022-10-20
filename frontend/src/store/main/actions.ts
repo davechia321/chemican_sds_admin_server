@@ -8,6 +8,7 @@ import {
   CompanyUpdateRequestParams,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
+import { DemoRequestBody } from '@/interfaces/api/file';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
@@ -580,6 +581,27 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+
+  async actionPostDemo(
+    context: MainContext,
+    payload: {
+      payload: DemoRequestBody;
+    }
+  ) {
+    try {
+      commitAddNotification(context, {
+        content: 'Processing the sds file. Please wait for a few minutes.',
+        color: 'success',
+      });
+      const response = await api.postDemo(payload.payload);
+      if (response) {
+        return response;
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -623,3 +645,4 @@ export const dispatchDeleteCompanyUser = dispatch(
 export const dispatchCreateBillingPortalSession = dispatch(
   actions.actionCreateBillingPortalSession
 );
+export const dispatchPostDemo = dispatch(actions.actionPostDemo);
