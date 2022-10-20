@@ -2083,6 +2083,14 @@ def mock_get_scan_data(mocker):
 
 
 @pytest.fixture(scope="function")
+def mock_get_scan_data_bad_request(mocker):
+    response = MockResponse(json_data="Bad Request", status_code=400)
+
+    mocker.patch("requests.post", return_value=response)
+    yield
+
+
+@pytest.fixture(scope="function")
 def mock_get_scan_data_fail(mocker):
     mocker.patch("requests.post", side_effect=Exception)
     yield

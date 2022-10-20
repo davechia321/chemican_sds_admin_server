@@ -4,9 +4,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.crud import crud_file
+from app.tests.constant.sds import sds_data
 from app.constant.enum import StatusId
 from app.core.config import settings
-from app.tests.constant.sds import sds_data
 
 
 def test_update_file_from_cloud_functions_success(
@@ -82,5 +82,54 @@ def test_update_file_from_cloud_functions_fail_wrong_data_format(
         f"{settings.API_SERVER_PATH_PREFIX}/files/{create_file.uuid}/cloud-functions",  # noqa
         data=data,
     )
+
+    assert r.status_code == 400
+
+
+def test_upload_sds_demo_success(
+    client: TestClient,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            files={"file": ("test.pdf", f, "application/pdf")},
+        )
+
+    assert r.status_code == 200
+    assert r.json() == sds_data
+
+
+def test_upload_sds_demo_fail_with_request_error_at_sds_scan_api(
+    client: TestClient,
+    mock_get_scan_data_bad_request,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            files={"file": ("test.pdf", f, "application/pdf")},
+        )
+
+    assert r.status_code == 400
+
+
+def test_upload_sds_demo_fail_with_request_error_at_storage_api(
+    client: TestClient,
+    mock_get_scan_data,
+    mock_google_storage_upload_fail,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            files={"file": ("test.pdf", f, "application/pdf")},
+        )
 
     assert r.status_code == 400
