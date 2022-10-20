@@ -44,6 +44,11 @@ export default new Router({
           component: () =>
             import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
         },
+        {
+          path: 'demo',
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/Demo.vue'),
+        },
       ],
     },
     // Temporarily created `Router` for visual design
