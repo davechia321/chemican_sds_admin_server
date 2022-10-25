@@ -1,11 +1,20 @@
+super_company_name = "株式会社GoodMoneyger"
+super_company_uuid = "031da705-6889-4d26-ab57-d750d022d472"
+super_company_phone = "09012345678"
+super_user_uuid = "0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b"
+super_user_email = "f-oda+superuser@good-mgr.com"
+
 customer_company_uuid = "0226ac9f-f2e7-791c-24ec-879737f336cf"
 customer_company_phone = "08012345678"
 customer_company_customer_id = "cus_CyV1LMON4mT6nK"
 customer_company_payment_method_id = "pm_KDG8feyCkHFReen2IwyGJdNf"
 customer_company_subscription_id = "sub_EmFQMlhBjYkDi6NTnRY5VF8c"
 customer_company_subscription_schedule_id = "sub_sched_C6tdJCprnqDGD7o75Q4uIjJl"
+customer_company_user_uuid = "f4c19ffc-7f3a-4594-8c86-d62e71fa6b3c"
+customer_company_second_user_uuid = "fede5d36-0d41-45ef-bcc9-2021b49a7954"
 customer_company_user_email = "f-oda+beforecompany@good-mgr.com"
 customer_company_other_user_email = "t-shimizu+beforecompany@good-mgr.com"
+customer_company_other_user_uuid = "f15faa10-d9cd-48e6-ad57-55cb8885b436"
 customer_company_other_user_name = "木下藤吉郎"
 customer_company_subscribed_at = 1800000000
 customer_company_renewed_at = 1860000000
@@ -26,5 +35,6 @@ other_customer_company_payment_method_id = "pm_fvsM2fmIaeD6phTQQuiiiaF4"
 other_customer_company_subscription_id = "sub_qsebbNgGDgpEI3WeAhTnvMBc"
 other_customer_company_subscription_schedule_id = "sub_sched_lSkAslNGGn1biW3MCo0hTgJX"
 other_customer_company_user_email = "f-oda+othercompany@good-mgr.com"
+other_customer_company_user_uuid = "da08c0cd-236d-4bc7-b8c6-6cb68b941a3d"
 other_customer_company_subscribed_at = 1800000000
 other_customer_company_renewed_at = 1860000000

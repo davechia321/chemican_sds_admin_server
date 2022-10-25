@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.core.security import verify_password
 from app.schemas.user import UserCreate, UserUpdate
+from app.tests.constant.seed import customer_company_second_user_uuid
 from app.tests.utils.utils import random_email, random_lower_string
 
 
@@ -16,6 +17,7 @@ def test_create_user(
     email = random_email()
     password = random_lower_string()
     user_in = UserCreate(
+        uuid=customer_company_second_user_uuid,
         name="緑谷出久",
         company_id=create_company.uuid,
         email=email,
@@ -32,6 +34,7 @@ def test_authenticate_user(
     email = random_email()
     password = random_lower_string()
     user_in = UserCreate(
+        uuid=customer_company_second_user_uuid,
         name="緑谷出久",
         company_id=create_company.uuid,
         email=email,
@@ -88,7 +91,7 @@ def test_check_if_user_is_superuser_normal_user(
 
 
 def test_get_user(db: Session, create_company, create_user, teardown) -> None:
-    user = crud.user.get(db, id=create_user.id)
+    user = crud.user.get(db, uuid=create_user.uuid)
     assert user
     assert user.email == create_user.email
 
@@ -103,7 +106,7 @@ def test_update_user(
     user_in_update = UserUpdate(password=new_password, is_superuser=True)
 
     crud.user.update(db, db_obj=prev_user, obj_in=user_in_update)
-    next_user = crud.user.get(db, id=prev_user.id)
+    next_user = crud.user.get(db, uuid=prev_user.uuid)
     assert next_user
     assert next_user.email == prev_user.email
     assert verify_password(new_password, next_user.hashed_password)

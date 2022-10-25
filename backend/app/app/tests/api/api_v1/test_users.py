@@ -79,7 +79,7 @@ def test_get_existing_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/users/{create_user.id}",
+        f"{settings.API_SERVER_PATH_PREFIX}/users/{create_user.uuid}",
         headers=superuser_token_headers,
     )
     assert 200 <= r.status_code < 300
