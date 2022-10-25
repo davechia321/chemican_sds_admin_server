@@ -27,7 +27,7 @@ export const actions = {
   },
   async actionUpdateUser(
     context: MainContext,
-    payload: { id: number; user: UserUpdateResponse }
+    payload: { uuid: string; user: UserUpdateResponse }
   ) {
     try {
       const loadingNotification = { content: 'saving', showProgress: true };
@@ -36,7 +36,7 @@ export const actions = {
         await Promise.all([
           api.updateUser(
             context.rootState.main.token,
-            payload.id,
+            payload.uuid,
             payload.user
           ),
           await new Promise((resolve, reject) =>
@@ -46,7 +46,7 @@ export const actions = {
         ])
       )[0];
       commitSetUser(context, {
-        id: response.data.id,
+        uuid: response.data.uuid,
         name: response.data.name,
         email: response.data.email,
         company_id: response.data.company_id,
@@ -77,7 +77,7 @@ export const actions = {
         ])
       )[0];
       commitSetUser(context, {
-        id: response.data.id,
+        uuid: response.data.uuid,
         name: response.data.name,
         email: response.data.email,
         company_id: response.data.company_id,

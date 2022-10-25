@@ -8,7 +8,9 @@ export const mutations = {
     state.users = payload;
   },
   setUser(state: AdminState, payload: User) {
-    const users = state.users.filter((user: User) => user.id !== payload.id);
+    const users = state.users.filter(
+      (user: User) => user.uuid !== payload.uuid
+    );
     users.push(payload);
     state.users = users;
   },

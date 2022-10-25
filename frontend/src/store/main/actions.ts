@@ -198,7 +198,7 @@ export const actions = {
       const response = await api.getMe(context.state.token);
       if (response.data) {
         commitSetUserProfile(context, {
-          id: response.data.id,
+          uuid: response.data.uuid,
           name: response.data.name,
           email: response.data.email,
           company_id: response.data.company_id,
@@ -225,7 +225,7 @@ export const actions = {
         ])
       )[0];
       commitSetUserProfile(context, {
-        id: response.data.id,
+        uuid: response.data.uuid,
         name: response.data.name,
         email: response.data.email,
         company_id: response.data.company_id,
@@ -257,7 +257,7 @@ export const actions = {
           const response = await api.getMe(token);
           await commitSetLoggedIn(context, true);
           await commitSetUserProfile(context, {
-            id: response.data.id,
+            uuid: response.data.uuid,
             name: response.data.name,
             email: response.data.email,
             company_id: response.data.company_id,

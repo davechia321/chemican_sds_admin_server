@@ -139,7 +139,7 @@ export default class EditUser extends Vue {
         updatedProfile.password = this.password1;
       }
       await dispatchUpdateUser(this.$store, {
-        id: this.user!.id,
+        uuid: this.user!.uuid,
         user: updatedProfile,
       });
       this.$router.push('/main/admin/users');
@@ -147,7 +147,7 @@ export default class EditUser extends Vue {
   }
 
   get user() {
-    return readAdminOneUser(this.$store)(+this.$router.currentRoute.params.id);
+    return readAdminOneUser(this.$store)(this.$router.currentRoute.params.id);
   }
 }
 </script>
