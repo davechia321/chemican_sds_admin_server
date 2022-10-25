@@ -34,6 +34,7 @@ def test_update_file_from_cloud_functions_success(
     assert updated_file.timestamp == create_file.timestamp
     assert updated_file.published_at == create_file.published_at
     assert updated_file.company_id == create_file.company_id
+    assert updated_file.user_id == create_file.user_id
     # status_idはPRCESSEDに変更されているはず
     assert updated_file.status_id == StatusId.PROCESSED
     assert updated_file.deleted_at == create_file.deleted_at

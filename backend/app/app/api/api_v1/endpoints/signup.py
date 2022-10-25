@@ -35,6 +35,7 @@ def create_company_with_user(
             )
 
         company_id = str(uuid.uuid4())
+        user_id = str(uuid.uuid4())
         customer = stripe_customer_create(
             company_id=company_id,
             company_name=company_name,
@@ -51,6 +52,7 @@ def create_company_with_user(
             subscription_id="",
         )
         obj_in_user = UserCreate(
+            uuid=user_id,
             name=name,
             email=email,
             company_id=company_id,

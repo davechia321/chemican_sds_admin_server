@@ -969,6 +969,7 @@ def test_analyze_sds_success(
         assert file.name == "test.pdf"
         assert file.timestamp > 0
         assert file.company_id == create_company.uuid
+        assert file.user_id == create_user.uuid
         assert file.deleted_at is None
         assert file.published_at is None
 

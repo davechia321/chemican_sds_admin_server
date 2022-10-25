@@ -74,6 +74,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             deleted_at=obj_in_company.deleted_at,
         )
         db_obj_user = User(
+            uuid=obj_in_user.uuid,
             name=obj_in_user.name,
             email=obj_in_user.email,
             company_id=obj_in_company.uuid,

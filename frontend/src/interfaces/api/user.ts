@@ -4,14 +4,14 @@ export interface UserIndexResponseUnit {
   is_superuser: boolean;
   name: string;
   company_id: string;
-  id: number;
+  uuid: string;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;
 }
 
 export interface UserShowResponse {
-  id: number;
+  uuid: string;
   name: string;
   email: string;
   company_id: string;
@@ -23,7 +23,7 @@ export interface UserShowResponse {
 }
 
 export interface UserUpdateRequestBody {
-  id: number;
+  uuid: string;
   name: string;
   email: string;
   company_id: string;
@@ -35,7 +35,7 @@ export interface UserUpdateRequestBody {
 }
 
 export interface UserUpdateResponse {
-  id: number;
+  uuid: string;
   name: string;
   email: string;
   company_id: string;
@@ -55,7 +55,7 @@ export interface UserCreateRequestBody {
 }
 
 export interface UserCreateResponse {
-  id: number;
+  uuid: string;
   name: string;
   email: string;
   company_id: string;

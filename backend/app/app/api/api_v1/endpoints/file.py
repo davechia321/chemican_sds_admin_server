@@ -45,6 +45,7 @@ def update_from_cloud_function(
             name=file.name,
             timestamp=file.timestamp,
             company_id=file.company_id,
+            user_id=file.user_id,
             published_at=file.published_at,
             status_id=StatusId.PROCESSED,
             country=None,

@@ -24,6 +24,7 @@ from app.tests.constant.seed import (
     customer_company_file_uuid,
     customer_company_other_user_email,
     customer_company_other_user_name,
+    customer_company_other_user_uuid,
     customer_company_payment_method_id,
     customer_company_phone,
     customer_company_renewed_at,
@@ -32,12 +33,17 @@ from app.tests.constant.seed import (
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
     customer_company_user_email,
+    customer_company_user_uuid,
     customer_company_uuid,
     other_customer_company_customer_id,
     other_customer_company_phone,
     other_customer_company_subscription_id,
     other_customer_company_user_email,
+    other_customer_company_user_uuid,
     other_customer_company_uuid,
+    super_company_name,
+    super_company_phone,
+    super_user_uuid,
 )
 from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
@@ -84,9 +90,9 @@ def other_company_user_token_headers(
 def create_superuser():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
-        name="株式会社GoodMoneyger",
+        name=super_company_name,
         customer_id="",
-        phone=customer_company_phone,
+        phone=super_company_phone,
         uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
         next_paid_at=None,
         plan_id=PlanId.FREE,
@@ -97,6 +103,7 @@ def create_superuser():
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
     user_in = schemas.UserCreate(
+        uuid=super_user_uuid,
         name="",
         email=settings.FIRST_SUPERUSER,
         password=settings.FIRST_SUPERUSER_PASSWORD,
@@ -260,6 +267,7 @@ def create_subscribed_free_other_company():
 def create_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
+        uuid=customer_company_user_uuid,
         name="緑谷出久",
         password="password",
         email=customer_company_user_email,
@@ -275,6 +283,7 @@ def create_user():
 def create_company_other_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
+        uuid=customer_company_other_user_uuid,
         name=customer_company_other_user_name,
         password="password",
         email=customer_company_other_user_email,
@@ -290,6 +299,7 @@ def create_company_other_user():
 def create_other_company_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
+        uuid=other_customer_company_user_uuid,
         name="緑谷出久",
         password="password",
         email=other_customer_company_user_email,
@@ -305,6 +315,7 @@ def create_other_company_user():
 def create_deleted_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
+        uuid=customer_company_user_uuid,
         name="緑谷出久",
         password="password",
         email=customer_company_user_email,
@@ -325,6 +336,7 @@ def create_file():
         name=customer_company_file_name,
         timestamp=customer_company_file_timestamp,
         company_id=customer_company_uuid,
+        user_id=customer_company_user_uuid,
         published_at=None,
         status_id=StatusId.PROCESSING,
         country=None,
@@ -344,10 +356,6 @@ def create_file():
 @pytest.fixture(scope="function")
 def teardown():
     yield
-    session = SessionLocal()
-
-    session.query(User).delete()
-    session.commit()
 
     session = SessionLocal()
     session.query(Sds).delete()
@@ -355,6 +363,10 @@ def teardown():
 
     session = SessionLocal()
     session.query(File).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(User).delete()
     session.commit()
 
     session = SessionLocal()

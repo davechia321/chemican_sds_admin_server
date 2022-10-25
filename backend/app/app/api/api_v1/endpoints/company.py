@@ -32,6 +32,7 @@ from app.crud.crud_stripe import (
     stripe_subscription_schedule_update,
     stripe_subscription_show,
 )
+from app.models.user import User
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate
 from app.schemas.sds import SdsCreate
@@ -167,6 +168,7 @@ def create_company_with_user(
             )
 
         company_id = str(uuid.uuid4())
+        user_id = str(uuid.uuid4())
         customer = stripe_customer_create(
             company_id=company_id,
             company_name=company_name,
@@ -185,6 +187,7 @@ def create_company_with_user(
             subscribed_at=None,
         )
         obj_in_user = UserCreate(
+            uuid=user_id,
             name=name,
             email=email,
             company_id=company_id,
@@ -235,8 +238,9 @@ def create_company_user(
                 status_code=400,
                 detail="The user with this username already exists in the system.",
             )
-
+        user_id = str(uuid.uuid4())
         user_in = UserCreate(
+            uuid=user_id,
             name=name,
             email=email,
             company_id=company_id,
@@ -723,6 +727,7 @@ async def get_sds_result(
     company_id: str = "",
     sds_list: list[UploadFile] = File(...),
     company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -778,6 +783,7 @@ async def get_sds_result(
                 name=filename,
                 timestamp=timestamp,
                 company_id=company_id,
+                user_id=current_user.uuid,
                 published_at=None,
                 status_id=StatusId.PROCESSING,
                 sds=SdsCreate(

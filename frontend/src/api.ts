@@ -84,9 +84,13 @@ export const api = {
       authHeaders(token)
     );
   },
-  async updateUser(token: string, userId: number, data: UserUpdateRequestBody) {
+  async updateUser(
+    token: string,
+    userUuid: string,
+    data: UserUpdateRequestBody
+  ) {
     return axios.put<UserUpdateResponse>(
-      `${apiUrl}/api/v1/users/${userId}`,
+      `${apiUrl}/api/v1/users/${userUuid}`,
       data,
       authHeaders(token)
     );

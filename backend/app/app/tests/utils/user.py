@@ -9,6 +9,7 @@ from app.core.config import settings
 from app.models.user import User
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
+from app.tests.constant.seed import customer_company_user_uuid
 from app.tests.utils.utils import random_email, random_lower_string
 
 
@@ -54,7 +55,11 @@ def authentication_token_from_email(
 
         crud.company.create(db, obj_in=company_in_create)
         user_in_create = UserCreate(
-            name="緑谷出久", company_id=company_id, email=email, password=password
+            uuid=customer_company_user_uuid,
+            name="緑谷出久",
+            company_id=company_id,
+            email=email,
+            password=password,
         )
         user = crud.user.create(db, obj_in=user_in_create)
     else:
