@@ -39,6 +39,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             uuid=obj_in.uuid,
             name=obj_in.name,
             company_id=obj_in.company_id,
+            user_id=obj_in.user_id,
             timestamp=obj_in.timestamp,
             published_at=obj_in.published_at,
             status_id=obj_in.status_id,
@@ -67,6 +68,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
                 uuid=obj.uuid,
                 name=obj.name,
                 company_id=obj.company_id,
+                user_id=obj.user_id,
                 timestamp=obj.timestamp,
                 published_at=obj.published_at,
                 status_id=obj.status_id,
@@ -106,6 +108,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         file.uuid = obj_in.uuid
         file.name = obj_in.name
         file.company_id = obj_in.company_id
+        file.user_id = obj_in.user_id
         file.timestamp = obj_in.timestamp
         file.published_at = obj_in.published_at
         file.status_id = obj_in.status_id
