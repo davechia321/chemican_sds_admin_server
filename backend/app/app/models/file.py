@@ -8,6 +8,7 @@ from app.db.base_class import Base
 from app.constant.enum import StatusId
 
 if TYPE_CHECKING:
+    from .user import User  # noqa: F401
     from .company import Company  # noqa: F401
     from .sds import Sds  # noqa: F401
     from .m_status import MStatus  # noqa: F401
@@ -18,8 +19,10 @@ class File(Base):
     name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
     company_id = Column(String, ForeignKey("company.uuid"))
+    user_id = Column(String, ForeignKey("user.uuid"))
     company = relationship("Company", back_populates="files")
     sds = relationship("Sds", back_populates="file", uselist=False)
+    user = relationship("User", back_populates="files", uselist=False)
     published_at = Column(Date, default=None, nullable=True)
     status_id = Column(
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"

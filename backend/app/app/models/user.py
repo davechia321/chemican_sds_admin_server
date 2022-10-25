@@ -1,13 +1,13 @@
 from datetime import datetime
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String
 from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
 
 
 class User(Base):
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    uuid = Column(String, primary_key=True, index=True)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -23,3 +23,4 @@ class User(Base):
     is_superuser = Column(Boolean(), default=False)
     company_id = Column(String, ForeignKey("company.uuid"))
     company = relationship("Company", back_populates="users")
+    files = relationship("File", back_populates="user")
