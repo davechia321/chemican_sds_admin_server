@@ -73,7 +73,9 @@ export default class Login extends Vue {
 
           // @ts-ignore
           res.data.data.forEach((row) => {
-            let rowData = `${row.label},${row.text},${row?.section ?? ''}`;
+            let rowData = `"${row.label}","${row.text}","${
+              row?.section ?? ''
+            }"`;
             csvContent += rowData + '\r\n';
           });
           var blob = new Blob([csvContent], { type: 'text/csv' }); //配列に上記の文字列(str)を設定
