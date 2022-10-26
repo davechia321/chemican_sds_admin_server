@@ -1,7 +1,7 @@
 import datetime
 import time
 import uuid
-from typing import Any
+from typing import Any, Optional
 
 from fastapi import (
     APIRouter,
@@ -11,6 +11,7 @@ from fastapi import (
     Form,
     HTTPException,
     Path,
+    Query,
     UploadFile,
 )
 from fastapi.encoders import jsonable_encoder
@@ -34,6 +35,7 @@ from app.crud.crud_stripe import (
     stripe_subscription_show,
 )
 from app.models.user import User
+from app.libs.query import generateRegexQuery
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate
 from app.schemas.sds import SdsCreate
@@ -842,6 +844,37 @@ def get_signed_url(
                 "url": url,
             }
         )
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.get("/{company_id}/files", response_model=schemas.Company)
+def get_company_files(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    keyword: Optional[list[str]] = Query(default=None),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        if keyword is not None and len(keyword) > 0:
+            regexQuery = generateRegexQuery(keyword)
+        else:
+            regexQuery = "(.*.*)"
+
+        files = crud.file.get_company_files(
+            db,
+            company_id=company_id,
+            query=regexQuery,
+        )
+
+        res = jsonable_encoder(files)
         return JSONResponse(content=res)
 
     except Exception as e:

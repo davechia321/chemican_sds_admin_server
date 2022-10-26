@@ -331,7 +331,34 @@ def create_deleted_user():
 
 
 @pytest.fixture(scope="function")
-def create_file():
+def create_file_analisys_completed():
+    session = SessionLocal()
+    file_in = schemas.file.FileCreate(
+        uuid=customer_company_file_uuid,
+        name=customer_company_file_name,
+        timestamp=customer_company_file_timestamp,
+        company_id=customer_company_uuid,
+        user_id=customer_company_user_uuid,
+        published_at=None,
+        status_id=StatusId.PROCESSED,
+        country=None,
+        note=customer_company_file_note,
+        sds=schemas.sds.SdsCreate(
+            uuid=customer_company_sds_uuid,
+            company_id=customer_company_uuid,
+            file_id=customer_company_file_uuid,
+            data=json.dumps(sds_data),
+            deleted_at=None,
+            whole_text=customer_company_file_whole_text,
+        ),
+    )
+    file = crud.file.create(session, obj_in=file_in)  # noqa: F841
+
+    return file
+
+
+@pytest.fixture(scope="function")
+def create_file_analisys_not_completed():
     session = SessionLocal()
     file_in = schemas.file.FileCreate(
         uuid=customer_company_file_uuid,
@@ -343,13 +370,13 @@ def create_file():
         status_id=StatusId.PROCESSING,
         country=None,
         note=customer_company_file_note,
-        whole_text=customer_company_file_whole_text,
         sds=schemas.sds.SdsCreate(
             uuid=customer_company_sds_uuid,
             company_id=customer_company_uuid,
             file_id=customer_company_file_uuid,
-            data=json.dumps(sds_data),
+            data=None,
             deleted_at=None,
+            whole_text="",
         ),
     )
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841

@@ -9,19 +9,25 @@ from app.schemas.file import FileCreate, FileUpdate
 
 class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
     def get_company_files(
-        self, db: Session, *, company_id: str
+        self, db: Session, *, company_id: str, query: str = "(.*.*)"
     ) -> Optional[List[File]]:
         return (
             db.query(File)
             .filter(File.company_id == company_id)
+            .filter(File.uuid == Sds.file_id)
+            .filter(Sds.whole_text.regexp_match(query))
             .filter(File.deleted_at.is_(None))
             .all()
         )
 
-    def count_company_files(self, db: Session, *, company_id: str) -> Optional[int]:
+    def count_company_files(
+        self, db: Session, *, company_id: str, query: str = "(.*.*)"
+    ) -> Optional[int]:
         return (
             db.query(File)
             .filter(File.company_id == company_id)
+            .filter(File.uuid == Sds.file_id)
+            .filter(Sds.whole_text.regexp_match(query))
             .filter(File.deleted_at.is_(None))
             .count()
         )
