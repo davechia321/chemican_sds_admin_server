@@ -8,6 +8,7 @@ from fastapi import (
     Body,
     Depends,
     File,
+    Form,
     HTTPException,
     Path,
     UploadFile,
@@ -726,6 +727,7 @@ async def get_sds_result(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     sds_list: list[UploadFile] = File(...),
+    note: str = Form(default=""),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
@@ -786,6 +788,7 @@ async def get_sds_result(
                 user_id=current_user.uuid,
                 published_at=None,
                 status_id=StatusId.PROCESSING,
+                note=note,
                 sds=SdsCreate(
                     uuid=sds_uuid,
                     company_id=company_id,
