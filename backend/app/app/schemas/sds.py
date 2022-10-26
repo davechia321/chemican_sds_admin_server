@@ -10,6 +10,7 @@ class SdsBase(BaseModel):
     company_id: str
     file_id: str
     data: Optional[Json] = None
+    whole_text: str = ""
     deleted_at: Optional[datetime] = None
 
 
@@ -19,6 +20,7 @@ class SdsCreate(SdsBase):
     company_id: str
     file_id: str
     data: Optional[Json] = None
+    whole_text: str = ""
     deleted_at: Optional[datetime] = None
 
 
@@ -28,6 +30,7 @@ class SdsUpdate(SdsBase):
     company_id: str
     file_id: str
     data: Optional[Json] = None
+    whole_text: str = ""
     deleted_at: Optional[datetime] = None
 
 
