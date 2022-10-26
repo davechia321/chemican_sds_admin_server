@@ -7,8 +7,9 @@
       show-size
       counter
       accept=".pdf"
-      label="File input"
+      label="Please put your sds file here to try."
       name="file"
+      hint="Only accept .pdf file extension"
       dense
     />
   </v-form>
