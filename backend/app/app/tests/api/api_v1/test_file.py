@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.crud import crud_file
 from app.tests.constant.sds import sds_data
+from app.tests.constant.seed import customer_company_file_whole_text
 from app.constant.enum import StatusId
 from app.core.config import settings
 
@@ -19,6 +20,7 @@ def test_update_file_from_cloud_functions_success(
 ) -> None:
     data = {
         "result": json.dumps(sds_data),
+        "whole_text": customer_company_file_whole_text,
     }
 
     r = client.put(
@@ -47,6 +49,7 @@ def test_update_file_from_cloud_functions_success(
     # sds_dataに変更されているはず
     assert updated_file.sds.data == sds_data
     assert updated_file.sds.deleted_at == create_file.sds.deleted_at
+    assert updated_file.sds.whole_text == customer_company_file_whole_text
 
 
 def test_update_file_from_cloud_functions_fail_wrong_uuid(

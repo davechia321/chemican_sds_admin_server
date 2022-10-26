@@ -981,6 +981,7 @@ def test_analyze_sds_success(
         assert file.sds.file_id != ""
         assert file.sds.data is None
         assert file.sds.deleted_at is None
+        assert file.sds.whole_text == ""
 
 
 def test_analyze_sds_fail_with_request_from_other_company(

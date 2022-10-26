@@ -25,6 +25,7 @@ customer_company_file_timestamp = 1865400000
 customer_company_file_published_at = "2018-10-02"
 customer_company_file_url = "https://via.placeholder.com/150"
 customer_company_file_note = "備考欄です"
+customer_company_file_whole_text = "SDSの全文検索用のデータです。製品及び会社情報商品名セラテック"
 
 customer_company_sds_uuid = "9245dffb-14a0-4be9-9dce-2e4cd787f1ad"
 

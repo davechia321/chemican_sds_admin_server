@@ -23,6 +23,7 @@ from app.tests.constant.seed import (
     customer_company_file_timestamp,
     customer_company_file_url,
     customer_company_file_uuid,
+    customer_company_file_whole_text,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_other_user_uuid,
@@ -342,6 +343,7 @@ def create_file():
         status_id=StatusId.PROCESSING,
         country=None,
         note=customer_company_file_note,
+        whole_text=customer_company_file_whole_text,
         sds=schemas.sds.SdsCreate(
             uuid=customer_company_sds_uuid,
             company_id=customer_company_uuid,
