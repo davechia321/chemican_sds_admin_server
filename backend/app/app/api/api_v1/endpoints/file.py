@@ -25,6 +25,7 @@ def update_from_cloud_function(
     db: Session = Depends(deps.get_db),
     file_uuid: str = Path(...),
     result: str = Form(default=""),
+    whole_text: str = Form(default=""),
 ) -> Any:
     """
     Args: sds_uuid(str): sdsテーブルのuuid。
@@ -56,6 +57,7 @@ def update_from_cloud_function(
                 file_id=file.sds.file_id,
                 data=json.dumps(data),
                 deleted_at=file.sds.deleted_at,
+                whole_text=whole_text,
             ),
         )
         crud_file.file.update(db=db, db_obj=file, obj_in=obj_in)

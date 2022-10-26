@@ -52,6 +52,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
                 file_id=obj_in.sds.file_id,
                 data=obj_in.sds.data,
                 deleted_at=obj_in.sds.deleted_at,
+                whole_text=obj_in.sds.whole_text,
             ),
         )
         db.add(db_obj)
@@ -82,6 +83,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
                     file_id=obj.sds.file_id,
                     data=obj.sds.data,
                     deleted_at=obj.sds.deleted_at,
+                    whole_text=obj.sds.whole_text,
                 ),
             )
             for obj in list_obj_in
@@ -117,6 +119,13 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         file.deleted_at = obj_in.deleted_at
         file.country = obj_in.country
         file.note = obj_in.note
+
+        file.sds.uuid = obj_in.sds.uuid
+        file.sds.company_id = obj_in.sds.company_id
+        file.sds.file_id = obj_in.sds.file_id
+        file.sds.data = obj_in.sds.data
+        file.sds.deleted_at = obj_in.sds.deleted_at
+        file.sds.whole_text = obj_in.sds.whole_text
 
         db.commit()
         db.refresh(file)

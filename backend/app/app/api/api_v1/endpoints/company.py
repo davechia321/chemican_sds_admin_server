@@ -795,6 +795,7 @@ async def get_sds_result(
                     file_id=file_uuid,
                     data=None,
                     deleted_at=None,
+                    whole_text="",
                 ),
             )
             obj_in_list.append(obj_in)
