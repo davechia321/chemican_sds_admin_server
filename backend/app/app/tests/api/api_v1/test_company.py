@@ -1186,7 +1186,7 @@ def test_get_signed_url_success(
     client: TestClient,
     create_company,
     create_user,
-    create_file,
+    create_file_analisys_completed,
     normal_user_token_headers,
     mock_get_signed_url_success,
     db: Session,
@@ -1206,7 +1206,7 @@ def test_get_signed_url_fail_with_wrong_uuid(
     client: TestClient,
     create_company,
     create_user,
-    create_file,
+    create_file_analisys_completed,
     normal_user_token_headers,
     mock_get_signed_url_success,
     db: Session,
@@ -1224,7 +1224,7 @@ def test_get_signed_url_fail_with_request_from_other_company(
     client: TestClient,
     create_company,
     create_user,
-    create_file,
+    create_file_analisys_completed,
     normal_user_token_headers,
     create_subscribed_free_other_company,
     create_other_company_user,
@@ -1238,5 +1238,152 @@ def test_get_signed_url_fail_with_request_from_other_company(
         headers=other_company_user_token_headers,
     )
     r.json()
+
+    assert r.status_code == 403
+
+
+def test_get_company_files_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response) == 1
+
+    for file in response:
+        assert file["name"] == create_file_analisys_completed.name
+        assert file["timestamp"] == create_file_analisys_completed.timestamp
+        assert file["company_id"] == create_file_analisys_completed.company_id
+        assert file["published_at"] == create_file_analisys_completed.published_at
+        assert file["country"] == create_file_analisys_completed.country
+        assert file["uuid"] == create_file_analisys_completed.uuid
+        assert file["user_id"] == create_file_analisys_completed.user_id
+        assert file["status_id"] == create_file_analisys_completed.status_id
+        assert file["note"] == create_file_analisys_completed.note
+
+
+def test_get_company_files_success_hit_keyword(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files?keyword=SDS",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response) == 1
+
+    for file in response:
+        assert file["name"] == create_file_analisys_completed.name
+        assert file["timestamp"] == create_file_analisys_completed.timestamp
+        assert file["company_id"] == create_file_analisys_completed.company_id
+        assert file["published_at"] == create_file_analisys_completed.published_at
+        assert file["country"] == create_file_analisys_completed.country
+        assert file["uuid"] == create_file_analisys_completed.uuid
+        assert file["user_id"] == create_file_analisys_completed.user_id
+        assert file["status_id"] == create_file_analisys_completed.status_id
+        assert file["note"] == create_file_analisys_completed.note
+
+
+def test_get_company_files_success_hit_multiple_keyword(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files?keyword=SDS&keyword=セラテック",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response) == 1
+
+    for file in response:
+        assert file["name"] == create_file_analisys_completed.name
+        assert file["timestamp"] == create_file_analisys_completed.timestamp
+        assert file["company_id"] == create_file_analisys_completed.company_id
+        assert file["published_at"] == create_file_analisys_completed.published_at
+        assert file["country"] == create_file_analisys_completed.country
+        assert file["uuid"] == create_file_analisys_completed.uuid
+        assert file["user_id"] == create_file_analisys_completed.user_id
+        assert file["status_id"] == create_file_analisys_completed.status_id
+        assert file["note"] == create_file_analisys_completed.note
+
+
+def test_get_company_files_success_not_hit_keyword(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files?keyword=nothing",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response) == 0
+
+
+def test_get_company_files_success_not_hit_keyword_multiple_keyword(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files?keyword=SDS&keyword=nothing",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response) == 0
+
+
+def test_get_company_files_fail_with_request_from_other_company(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        headers=other_company_user_token_headers,
+    )
 
     assert r.status_code == 403
