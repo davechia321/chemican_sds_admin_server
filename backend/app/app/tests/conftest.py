@@ -19,6 +19,7 @@ from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
     customer_company_customer_id,
     customer_company_file_name,
+    customer_company_file_note,
     customer_company_file_timestamp,
     customer_company_file_url,
     customer_company_file_uuid,
@@ -340,6 +341,7 @@ def create_file():
         published_at=None,
         status_id=StatusId.PROCESSING,
         country=None,
+        note=customer_company_file_note,
         sds=schemas.sds.SdsCreate(
             uuid=customer_company_sds_uuid,
             company_id=customer_company_uuid,

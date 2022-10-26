@@ -39,6 +39,7 @@ def test_update_file_from_cloud_functions_success(
     assert updated_file.status_id == StatusId.PROCESSED
     assert updated_file.deleted_at == create_file.deleted_at
     assert updated_file.country == create_file.country
+    assert updated_file.note == create_file.note
 
     assert updated_file.sds.uuid == create_file.sds.uuid
     assert updated_file.sds.company_id == create_file.sds.company_id
