@@ -3,11 +3,11 @@ import json
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.constant.enum import StatusId
+from app.core.config import settings
 from app.crud import crud_file
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import customer_company_file_whole_text
-from app.constant.enum import StatusId
-from app.core.config import settings
 
 
 def test_update_file_from_cloud_functions_success(

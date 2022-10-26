@@ -1,20 +1,20 @@
 import base64
 import datetime
 import json
-import requests
-from typing import Any
 import uuid
+from typing import Any
 
-from fastapi import APIRouter, File, Form, Depends, HTTPException, Path, UploadFile
+import requests
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
+from app.constant.enum import StatusId
 from app.core.config import settings
 from app.crud import crud_file
-from app.constant.enum import StatusId
 
 router = APIRouter()
 

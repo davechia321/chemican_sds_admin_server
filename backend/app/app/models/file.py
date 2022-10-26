@@ -4,8 +4,8 @@ from typing import TYPE_CHECKING
 from sqlalchemy import Column, Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
 
-from app.db.base_class import Base
 from app.constant.enum import StatusId
+from app.db.base_class import Base
 
 if TYPE_CHECKING:
     from .user import User  # noqa: F401
