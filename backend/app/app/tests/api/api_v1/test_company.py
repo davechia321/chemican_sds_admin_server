@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
+    customer_company_file_note,
     customer_company_file_url,
     customer_company_file_uuid,
     customer_company_other_user_email,
@@ -958,6 +959,7 @@ def test_analyze_sds_success(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
             files={"sds_list": ("test.pdf", f, "application/pdf")},
+            data={"note": customer_company_file_note},
             headers=normal_user_token_headers,
         )
 
@@ -972,6 +974,7 @@ def test_analyze_sds_success(
         assert file.user_id == create_user.uuid
         assert file.deleted_at is None
         assert file.published_at is None
+        assert file.note == customer_company_file_note
 
         assert file.sds.uuid != ""
         assert file.sds.company_id == create_company.uuid

@@ -18,6 +18,7 @@ class FileBase(BaseModel):
     sds: Optional[SdsBase] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
+    note: str
 
 
 # Properties to receive via API on creation
@@ -32,6 +33,7 @@ class FileCreate(FileBase):
     sds: Optional[SdsCreate] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
+    note: str
 
 
 # Properties to receive via API on update
@@ -46,6 +48,7 @@ class FileUpdate(FileBase):
     sds: Optional[SdsUpdate] = None
     published_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
+    note: str
 
 
 class FileInDBBase(FileBase):
