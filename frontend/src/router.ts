@@ -8,6 +8,11 @@ export default new Router({
   base: process.env.BASE_URL,
   routes: [
     {
+      path: '/demo',
+      component: () =>
+        import(/* webpackChunkName: "login" */ './views/Demo.vue'),
+    },
+    {
       path: '/',
       component: () => import('./views/components/common/LP.vue'),
       children: [
