@@ -12,7 +12,13 @@
                       :file.sync="file"
                       :isValidForm.sync="isValidForm"
                     />
-                    <v-alert outlined type="info" class="mt-4" color="primary">
+                    <v-alert
+                      outlined
+                      v-if="isLoading"
+                      type="info"
+                      class="mt-4"
+                      color="primary"
+                    >
                       It takes a few minutes to complete analysis. Please wait
                       on this page.
                     </v-alert>
