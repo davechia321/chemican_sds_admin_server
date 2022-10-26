@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, DateTime, ForeignKey, String
+from sqlalchemy import Column, DateTime, ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 
@@ -17,6 +17,7 @@ class Sds(Base):
     company_id = Column(String, ForeignKey("company.uuid"))
     file_id = Column(String, ForeignKey("file.uuid"))
     data = Column(JSONB, nullable=True, default=None)
+    whole_text = Column(Text, nullable=False, default="")
     file = relationship("File", back_populates="sds", uselist=False)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
