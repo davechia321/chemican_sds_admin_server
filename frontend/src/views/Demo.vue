@@ -5,20 +5,24 @@
         <v-flex cols="10" xs="10">
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="10">
-              <BaseFormCard header="Demo Form">
+              <BaseFormCard header="Try Chemican SDS-OCR" class="mb-10">
                 <template v-slot:content>
                   <v-card-text>
                     <DemoForm
                       :file.sync="file"
                       :isValidForm.sync="isValidForm"
                     />
+                    <v-alert outlined type="info" class="mt-4" color="primary">
+                      It takes a few minutes to complete analysis. Please wait
+                      on this page.
+                    </v-alert>
                   </v-card-text>
                 </template>
                 <template v-slot:action>
                   <v-card-actions>
                     <BaseButtonSubmit
-                      class="px-2"
-                      text="スキャン開始"
+                      class="px-2 mb-4"
+                      text="Scan sds file"
                       @click="submit"
                       :disabled="!isValidForm"
                       :isLoading="isLoading"
@@ -81,7 +85,7 @@ export default class Login extends Vue {
           var blob = new Blob([csvContent], { type: 'text/csv' }); //配列に上記の文字列(str)を設定
           var link = document.createElement('a');
           link.href = URL.createObjectURL(blob);
-          link.download = 'tempdate.csv';
+          link.download = `${this.file.name.split('.')[0]}.csv`;
           link.click();
         }
       }
