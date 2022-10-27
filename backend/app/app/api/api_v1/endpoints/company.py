@@ -1,4 +1,5 @@
 import datetime
+import json
 import time
 import uuid
 from typing import Any, Optional
@@ -38,8 +39,8 @@ from app.crud.crud_stripe import (
 from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.schemas.company import CompanyCreate, CompanyUpdate
-from app.schemas.file import FileCreate
-from app.schemas.sds import SdsCreate
+from app.schemas.file import FileCreate, FileUpdate
+from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.user import UserCreate
 from app.utils import send_new_account_email
 
@@ -876,6 +877,65 @@ def get_company_files(
         )
 
         res = jsonable_encoder(files)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.delete("/{company_id}/files/{file_uuid}", response_model=schemas.File)
+def delete_company_file(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    file_uuid: str = "",
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        file_uuid(str): 削除するfileデータのuuid
+    Returns:
+        None
+    """
+    try:
+        # 指定したファイルがDBになければエラー
+        file = crud.file.get_file(
+            db,
+            uuid=file_uuid,
+        )
+        if file is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+        # deleted_atにだけフラグを立てる
+        obj_in = FileUpdate(
+            uuid=file.uuid,
+            name=file.name,
+            timestamp=file.timestamp,
+            company_id=file.company_id,
+            user_id=file.user_id,
+            published_at=file.published_at,
+            status_id=file.status_id,
+            note=file.note,
+            deleted_at=datetime.datetime.now(),
+            sds=SdsUpdate(
+                uuid=file.sds.uuid,
+                company_id=file.sds.company_id,
+                file_id=file.sds.file_id,
+                data=json.dumps(file.sds.data),
+                deleted_at=datetime.datetime.now(),
+                whole_text=file.sds.whole_text,
+            ),
+        )
+
+        file = crud.file.update(db=db, db_obj=file, obj_in=obj_in)
+        res = jsonable_encoder(file)
         return JSONResponse(content=res)
 
     except Exception as e:
