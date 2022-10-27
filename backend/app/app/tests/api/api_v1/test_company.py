@@ -454,47 +454,6 @@ def test_create_company_subscription_schedule_success_with_coupon(
     ) == datetime.datetime.fromtimestamp(customer_company_renewed_at)
 
 
-def test_create_company_subscription_schedule_fail_with_current_plan_free(
-    client: TestClient,
-    create_company,
-    create_user,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    # 初期データを修正(plan_idをFREEに変更)
-    obj_in_company = CompanyUpdate(
-        uuid=create_company.uuid,
-        name=create_company.name,
-        phone=create_company.phone,
-        customer_id=create_company.customer_id,
-        plan_id=PlanId.FREE,
-        next_paid_at=create_company.next_paid_at,
-        subscription_id="",
-    )
-    crud.company.update(
-        db,
-        db_obj=create_company,
-        obj_in=obj_in_company,
-    )
-
-    data = {
-        "plan_id": PlanId.FREE,
-        "customer_id": create_company.uuid,
-        "description": create_company.name,
-        "coupon_code": "SOMECOUPON",
-    }
-
-    r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/subscription/schedule",  # noqa
-        headers=normal_user_token_headers,
-        json=data,
-    )
-    r.json()
-
-    assert r.status_code == 400
-
-
 def test_create_company_subscription_schedule_fail_with_current_plan_standard(
     client: TestClient,
     create_company,
