@@ -944,3 +944,36 @@ def delete_company_file(
             status_code=400,
             detail="Bad Request",
         )
+
+
+@router.delete("/{company_id}/files", response_model=schemas.File)
+def delete_company_files(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    file_uuid_list: list[str] = Form(...),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        file_uuid_list(list[str]): 削除するfileデータのuuidのリスト
+    Returns:
+        None
+    """
+    try:
+        files = crud.file.updateDeletedAtBulk(
+            db=db,
+            uuid_list=file_uuid_list,
+            company_id=company_id,
+            deleted_at=datetime.datetime.now(),
+        )
+        res = jsonable_encoder(files)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
