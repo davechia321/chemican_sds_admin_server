@@ -40,3 +40,14 @@ other_customer_company_user_email = "f-oda+othercompany@good-mgr.com"
 other_customer_company_user_uuid = "da08c0cd-236d-4bc7-b8c6-6cb68b941a3d"
 other_customer_company_subscribed_at = 1800000000
 other_customer_company_renewed_at = 1860000000
+
+
+other_customer_company_file_uuid = "43556c63-efcf-45b5-b0ab-2a157033474e"
+other_customer_company_file_name = "test02.pdf"
+other_customer_company_file_timestamp = 1965400000
+other_customer_company_file_published_at = "2022-12-24"
+other_customer_company_file_url = "https://example.com"
+other_customer_company_file_note = "他の企業の備考欄です。"
+other_customer_company_file_whole_text = "SDSの全文検索用のデータです。製品及び会社情報商品名ラテックス"
+
+other_customer_company_sds_uuid = "96a136dd-5a7a-4d3c-8db5-01bf8c01d331"

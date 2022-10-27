@@ -38,7 +38,13 @@ from app.tests.constant.seed import (
     customer_company_user_uuid,
     customer_company_uuid,
     other_customer_company_customer_id,
+    other_customer_company_file_name,
+    other_customer_company_file_note,
+    other_customer_company_file_timestamp,
+    other_customer_company_file_uuid,
+    other_customer_company_file_whole_text,
     other_customer_company_phone,
+    other_customer_company_sds_uuid,
     other_customer_company_subscription_id,
     other_customer_company_user_email,
     other_customer_company_user_uuid,
@@ -377,6 +383,33 @@ def create_file_analisys_not_completed():
             data=None,
             deleted_at=None,
             whole_text="",
+        ),
+    )
+    file = crud.file.create(session, obj_in=file_in)  # noqa: F841
+
+    return file
+
+
+@pytest.fixture(scope="function")
+def create_other_company_file_analisys_completed():
+    session = SessionLocal()
+    file_in = schemas.file.FileCreate(
+        uuid=other_customer_company_file_uuid,
+        name=other_customer_company_file_name,
+        timestamp=other_customer_company_file_timestamp,
+        company_id=other_customer_company_uuid,
+        user_id=other_customer_company_user_uuid,
+        published_at=None,
+        status_id=StatusId.PROCESSED,
+        country=None,
+        note=other_customer_company_file_note,
+        sds=schemas.sds.SdsCreate(
+            uuid=other_customer_company_sds_uuid,
+            company_id=other_customer_company_uuid,
+            file_id=other_customer_company_file_uuid,
+            data=json.dumps(sds_data),
+            deleted_at=None,
+            whole_text=other_customer_company_file_whole_text,
         ),
     )
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841

@@ -1,3 +1,4 @@
+import datetime
 from typing import Any, Dict, List, Optional, Union
 
 from sqlalchemy.orm import Session
@@ -137,6 +138,30 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         db.refresh(file)
 
         return file
+
+    def updateDeletedAtBulk(
+        self,
+        db: Session,
+        *,
+        uuid_list: list[str],
+        company_id: str,
+        deleted_at: datetime.datetime,
+    ) -> File:
+        files = (
+            db.query(File)
+            .filter(File.uuid.in_(uuid_list))
+            .filter(File.company_id == company_id)
+            .filter(File.deleted_at.is_(None))
+            .all()
+        )
+
+        for file in files:
+            file.deleted_at = deleted_at
+            file.sds.deleted_at = deleted_at
+
+        db.commit()
+
+        return files
 
 
 file = CRUDFile(File)

@@ -1,7 +1,7 @@
 import datetime
-import pytest
 import re
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -1482,3 +1482,302 @@ def test_delete_company_file_fail_request_from_other_company(
     assert r.status_code == 403
     assert file.deleted_at is None
     assert file.sds.deleted_at is None
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_files_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        data={"file_uuid_list": [create_file_analisys_completed.uuid]},
+        headers=normal_user_token_headers,
+    )
+
+    files = db.query(File).filter(File.company_id == create_company.uuid).all()
+
+    now = datetime.datetime.now()
+    assert r.status_code == 200
+
+    for file in files:
+        assert file.uuid == create_file_analisys_completed.uuid
+        assert file.name == create_file_analisys_completed.name
+        assert file.timestamp == create_file_analisys_completed.timestamp
+        assert file.company_id == create_file_analisys_completed.company_id
+        assert file.user_id == create_file_analisys_completed.user_id
+        assert file.published_at == create_file_analisys_completed.published_at
+        assert file.note == create_file_analisys_completed.note
+
+        # deleted_atだけは更新されている
+        assert file.deleted_at == now
+
+        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
+        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
+        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
+        assert file.sds.data == create_file_analisys_completed.sds.data
+        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+
+        # deleted_atだけは更新されている
+        assert file.sds.deleted_at == now
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_files_success_no_effect_to_other_company_file(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    create_other_company_file_analisys_completed,
+    other_company_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        data={"file_uuid_list": [create_file_analisys_completed.uuid]},
+        headers=normal_user_token_headers,
+    )
+
+    own_files = db.query(File).filter(File.company_id == create_company.uuid).all()
+    other_company_files = (
+        db.query(File)
+        .filter(File.company_id == create_subscribed_free_other_company.uuid)
+        .all()
+    )
+
+    now = datetime.datetime.now()
+    assert r.status_code == 200
+
+    for file in own_files:
+        assert file.uuid == create_file_analisys_completed.uuid
+        assert file.name == create_file_analisys_completed.name
+        assert file.timestamp == create_file_analisys_completed.timestamp
+        assert file.company_id == create_file_analisys_completed.company_id
+        assert file.user_id == create_file_analisys_completed.user_id
+        assert file.published_at == create_file_analisys_completed.published_at
+        assert file.note == create_file_analisys_completed.note
+
+        # deleted_atだけは更新されている
+        assert file.deleted_at == now
+
+        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
+        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
+        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
+        assert file.sds.data == create_file_analisys_completed.sds.data
+        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+
+        # deleted_atだけは更新されている
+        assert file.sds.deleted_at == now
+
+    for file in other_company_files:
+        assert file.uuid == create_other_company_file_analisys_completed.uuid
+        assert file.name == create_other_company_file_analisys_completed.name
+        assert file.timestamp == create_other_company_file_analisys_completed.timestamp
+        assert (
+            file.company_id == create_other_company_file_analisys_completed.company_id
+        )
+        assert file.user_id == create_other_company_file_analisys_completed.user_id
+        assert (
+            file.published_at
+            == create_other_company_file_analisys_completed.published_at
+        )
+        assert file.note == create_other_company_file_analisys_completed.note
+
+        # 他の企業のdeleted_atは更新されない
+        assert file.deleted_at is None
+
+        assert file.sds.uuid == create_other_company_file_analisys_completed.sds.uuid
+        assert (
+            file.sds.company_id
+            == create_other_company_file_analisys_completed.sds.company_id
+        )
+        assert (
+            file.sds.file_id == create_other_company_file_analisys_completed.sds.file_id
+        )
+        assert file.sds.data == create_other_company_file_analisys_completed.sds.data
+        assert (
+            file.sds.whole_text
+            == create_other_company_file_analisys_completed.sds.whole_text
+        )
+
+        # 他の企業のdeleted_atは更新されない
+        assert file.sds.deleted_at is None
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_files_fail_request_from_other_company(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    create_other_company_file_analisys_completed,
+    other_company_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        data={"file_uuid_list": [create_file_analisys_completed.uuid]},
+        headers=other_company_user_token_headers,
+    )
+
+    own_files = db.query(File).filter(File.company_id == create_company.uuid).all()
+    other_company_files = (
+        db.query(File)
+        .filter(File.company_id == create_subscribed_free_other_company.uuid)
+        .all()
+    )
+
+    assert r.status_code == 403
+
+    # DBに影響が起きてないことをチェック
+    for file in own_files:
+        assert file.uuid == create_file_analisys_completed.uuid
+        assert file.name == create_file_analisys_completed.name
+        assert file.timestamp == create_file_analisys_completed.timestamp
+        assert file.company_id == create_file_analisys_completed.company_id
+        assert file.user_id == create_file_analisys_completed.user_id
+        assert file.published_at == create_file_analisys_completed.published_at
+        assert file.note == create_file_analisys_completed.note
+
+        # deleted_atは更新されない
+        assert file.deleted_at is None
+
+        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
+        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
+        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
+        assert file.sds.data == create_file_analisys_completed.sds.data
+        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+
+        # deleted_atは更新されない
+        assert file.sds.deleted_at is None
+
+    for file in other_company_files:
+        assert file.uuid == create_other_company_file_analisys_completed.uuid
+        assert file.name == create_other_company_file_analisys_completed.name
+        assert file.timestamp == create_other_company_file_analisys_completed.timestamp
+        assert (
+            file.company_id == create_other_company_file_analisys_completed.company_id
+        )
+        assert file.user_id == create_other_company_file_analisys_completed.user_id
+        assert (
+            file.published_at
+            == create_other_company_file_analisys_completed.published_at
+        )
+        assert file.note == create_other_company_file_analisys_completed.note
+
+        # 他の企業のdeleted_atは更新されない
+        assert file.deleted_at is None
+
+        assert file.sds.uuid == create_other_company_file_analisys_completed.sds.uuid
+        assert (
+            file.sds.company_id
+            == create_other_company_file_analisys_completed.sds.company_id
+        )
+        assert (
+            file.sds.file_id == create_other_company_file_analisys_completed.sds.file_id
+        )
+        assert file.sds.data == create_other_company_file_analisys_completed.sds.data
+        assert (
+            file.sds.whole_text
+            == create_other_company_file_analisys_completed.sds.whole_text
+        )
+
+        # 他の企業のdeleted_atは更新されない
+        assert file.sds.deleted_at is None
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_files_success_request_file_uuid_list_is_empty(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        data={"file_uuid_list": []},
+        headers=normal_user_token_headers,
+    )
+
+    files = db.query(File).filter(File.company_id == create_company.uuid).all()
+    assert r.status_code == 422
+
+    # からの場合は何も変更を起こさないが、DBに影響が起きてないことをチェック
+    for file in files:
+        assert file.uuid == create_file_analisys_completed.uuid
+        assert file.name == create_file_analisys_completed.name
+        assert file.timestamp == create_file_analisys_completed.timestamp
+        assert file.company_id == create_file_analisys_completed.company_id
+        assert file.user_id == create_file_analisys_completed.user_id
+        assert file.published_at == create_file_analisys_completed.published_at
+        assert file.note == create_file_analisys_completed.note
+
+        # deleted_atは更新されない
+        assert file.deleted_at is None
+
+        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
+        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
+        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
+        assert file.sds.data == create_file_analisys_completed.sds.data
+        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+
+        # deleted_atは更新されない
+        assert file.sds.deleted_at is None
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_files_fail_request_file_uuid_list_is_None(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        data={"file_uuid_list": None},
+        headers=normal_user_token_headers,
+    )
+
+    files = db.query(File).filter(File.company_id == create_company.uuid).all()
+    assert r.status_code == 422
+
+    # DBに影響が起きてないことをチェック
+    for file in files:
+        assert file.uuid == create_file_analisys_completed.uuid
+        assert file.name == create_file_analisys_completed.name
+        assert file.timestamp == create_file_analisys_completed.timestamp
+        assert file.company_id == create_file_analisys_completed.company_id
+        assert file.user_id == create_file_analisys_completed.user_id
+        assert file.published_at == create_file_analisys_completed.published_at
+        assert file.note == create_file_analisys_completed.note
+
+        # deleted_atは更新されない
+        assert file.deleted_at is None
+
+        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
+        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
+        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
+        assert file.sds.data == create_file_analisys_completed.sds.data
+        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+
+        # deleted_atは更新されない
+        assert file.sds.deleted_at is None
