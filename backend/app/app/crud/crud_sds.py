@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.crud.base import CRUDBase
 from app.models import Sds
-from app.schemas.file import SdsUpdate, SdsCreate
+from app.schemas.file import SdsCreate, SdsUpdate
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):

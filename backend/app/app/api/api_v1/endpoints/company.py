@@ -18,6 +18,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, StatusId
@@ -34,8 +35,8 @@ from app.crud.crud_stripe import (
     stripe_subscription_schedule_update,
     stripe_subscription_show,
 )
-from app.models.user import User
 from app.libs.query import generateRegexQuery
+from app.models.user import User
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate
 from app.schemas.sds import SdsCreate
