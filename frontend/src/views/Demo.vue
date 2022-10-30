@@ -5,6 +5,37 @@
         <v-flex cols="10" xs="10">
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="10">
+              <BaseFormCard header="Try Chemican SDS-OCR" class="my-10">
+                <template v-slot:content>
+                  <v-card-text>
+                    <DemoForm
+                      :file.sync="file"
+                      :isValidForm.sync="isValidForm"
+                    />
+                    <v-alert
+                      outlined
+                      v-if="isLoading"
+                      type="info"
+                      class="mt-4"
+                      color="primary"
+                    >
+                      It takes a few minutes to complete analysis. Please wait
+                      on this page.
+                    </v-alert>
+                  </v-card-text>
+                </template>
+                <template v-slot:action>
+                  <v-card-actions>
+                    <BaseButtonSubmit
+                      class="px-2 mb-4"
+                      text="Scan sds file"
+                      @click="submit"
+                      :disabled="!isValidForm"
+                      :isLoading="isLoading"
+                    />
+                  </v-card-actions>
+                </template>
+              </BaseFormCard>
               <div
                 style="
                   position: relative;
@@ -38,38 +69,6 @@
                 >
                 </iframe>
               </div>
-
-              <BaseFormCard header="Try Chemican SDS-OCR" class="mb-10">
-                <template v-slot:content>
-                  <v-card-text>
-                    <DemoForm
-                      :file.sync="file"
-                      :isValidForm.sync="isValidForm"
-                    />
-                    <v-alert
-                      outlined
-                      v-if="isLoading"
-                      type="info"
-                      class="mt-4"
-                      color="primary"
-                    >
-                      It takes a few minutes to complete analysis. Please wait
-                      on this page.
-                    </v-alert>
-                  </v-card-text>
-                </template>
-                <template v-slot:action>
-                  <v-card-actions>
-                    <BaseButtonSubmit
-                      class="px-2 mb-4"
-                      text="Scan sds file"
-                      @click="submit"
-                      :disabled="!isValidForm"
-                      :isLoading="isLoading"
-                    />
-                  </v-card-actions>
-                </template>
-              </BaseFormCard>
             </v-col>
           </v-row>
         </v-flex>
