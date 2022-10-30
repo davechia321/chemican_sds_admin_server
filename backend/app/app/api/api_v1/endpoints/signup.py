@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId
+from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
+from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
 
@@ -64,6 +66,11 @@ def create_company_with_user(
             db,
             obj_in_company=obj_in_company,
             obj_in_user=obj_in_user,
+        )
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"新規ユーザーが登録されました\n企業名: {company_name}\nユーザー名: {name}\nEmail: {email}",
         )
 
         res = jsonable_encoder(company)
