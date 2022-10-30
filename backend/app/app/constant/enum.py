@@ -40,6 +40,16 @@ class PlanId(IntEnum):
             # 上限無しを表したいが、JavascriptのInfinityがpythonには存在しないため、事実上無限の値を入力しておく
             return 1000000000
 
+    def to_string(self) -> str:
+        if self is self.FREE:
+            return "無料プラン"
+        if self is self.STARTER:
+            return "スタータープラン"
+        if self is self.BUSINESS:
+            return "ビジネスプラン"
+        if self is self.ENTERPRISE:
+            return "エンタープライズプラン"
+
 
 class StatusId(IntEnum):
     DEFAULT = 0

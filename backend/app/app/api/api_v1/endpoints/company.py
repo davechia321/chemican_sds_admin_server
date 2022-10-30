@@ -38,6 +38,7 @@ from app.crud.crud_stripe import (
 )
 from app.libs.query import generateRegexQuery
 from app.models.user import User
+from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate, FileUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
@@ -261,6 +262,16 @@ def create_company_user(
                 username=user_in.email,
                 password=user_in.password,
             )
+
+        company = crud.company.get_by_uuid(
+            db=db,
+            uuid=company_id,
+        )
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"新規ユーザーが追加されました\n企業名: {company.name}\nユーザー名: {name}\nEmail: {email}",
+        )
         return user
 
     except Exception as e:
@@ -361,6 +372,16 @@ def delete_company_user(
             )
 
         user = crud.user.delete(db, email=email)
+
+        company = crud.company.get_by_uuid(
+            db=db,
+            uuid=company_id,
+        )
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"ユーザーが削除されました\n企業名: {company.name}\nユーザー名: {user.name}\nEmail: {user.email}",
+        )
         return user
 
     except Exception as e:
@@ -411,6 +432,7 @@ def create_company_subscription_schedule(
                 status_code=400,
                 detail="Bad Request",
             )
+        prev_plan_id = prev_company.plan_id
 
         obj_in_subscription_schedule = dict(
             customer=customer_id,
@@ -481,6 +503,11 @@ def create_company_subscription_schedule(
             obj_in=obj_in_company,
         )
 
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_PLAN,
+            text=f"契約プランが変更されました\n企業名: {next_company.name}\n元契約プラン: {PlanId(prev_plan_id).to_string()}\n新契約プラン: {PlanId(next_company.plan_id).to_string()}\n契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}\n更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}\nStripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
+        )
+
         res = jsonable_encoder(next_company)
         return JSONResponse(content=res)
 
@@ -538,6 +565,7 @@ def update_company_subscription_schedule(
                 status_code=400,
                 detail="Bad Request",
             )
+        prev_plan_id = prev_company.plan_id
 
         # 更新前のサブスクリプションデータを取得
         prev_subscription = stripe_subscription_show(
@@ -597,6 +625,11 @@ def update_company_subscription_schedule(
                 db_obj=prev_company,
                 obj_in=obj_in_company,
             )
+
+            sendSlackNotification(
+                url=settings.SLACK_WEBHOOK_URL_PLAN,
+                text=f"契約プランが変更されました\n企業名: {next_company.name}\n元契約プラン: {PlanId(prev_plan_id).to_string()}\n新契約プラン: {PlanId(next_company.plan_id).to_string()}\n契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}\n更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}\nStripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
+            )
         else:
             # ダウングレード
             stripe_subscription_schedule_update(
@@ -626,6 +659,11 @@ def update_company_subscription_schedule(
             next_company = crud.company.get_by_uuid(
                 db=db,
                 uuid=company_id,
+            )
+
+            sendSlackNotification(
+                url=settings.SLACK_WEBHOOK_URL_PLAN,
+                text=f"契約プランが変更されました(ダウングレード)\n企業名: {next_company.name}\n元契約プラン: {PlanId(prev_plan_id).to_string()}\n新契約プラン: {PlanId(next_company.plan_id).to_string()}\n契約日: {next_company.subscribed_at.strftime('%Y年%m月%d日 %H時%M分')}\n更新日: {next_company.renewed_at.strftime('%Y年%m月%d日 %H時%M分')}\nStripe: https://dashboard.stripe.com/{'' if settings.ENV=='prod' else 'test/'}customers/{next_company.customer_id}",  # noqa
             )
 
         res = jsonable_encoder(next_company)
