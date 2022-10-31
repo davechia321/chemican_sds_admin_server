@@ -5,7 +5,7 @@
         <v-flex cols="10" xs="10">
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="10">
-              <BaseFormCard header="Try Chemican SDS-OCR" class="mb-10">
+              <BaseFormCard header="Try Chemican SDS-OCR" class="my-10">
                 <template v-slot:content>
                   <v-card-text>
                     <DemoForm
@@ -36,6 +36,39 @@
                   </v-card-actions>
                 </template>
               </BaseFormCard>
+              <div
+                style="
+                  position: relative;
+                  width: 100%;
+                  height: 0;
+                  padding-top: 56.25%;
+                  padding-bottom: 0;
+                  box-shadow: 0 2px 8px 0 rgba(63, 69, 81, 0.16);
+                  margin-top: 1.6em;
+                  margin-bottom: 0.9em;
+                  overflow: hidden;
+                  border-radius: 8px;
+                  will-change: transform;
+                "
+              >
+                <iframe
+                  loading="lazy"
+                  style="
+                    position: absolute;
+                    width: 100%;
+                    height: 100%;
+                    top: 0;
+                    left: 0;
+                    border: none;
+                    padding: 0;
+                    margin: 0;
+                  "
+                  src="https://www.canva.com/design/DAFQgc0pxCo/view?embed"
+                  allowfullscreen="allowfullscreen"
+                  allow="fullscreen"
+                >
+                </iframe>
+              </div>
             </v-col>
           </v-row>
         </v-flex>
