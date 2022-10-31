@@ -81,7 +81,7 @@
                 <v-btn icon @click="closeSdsDetail">
                     <v-icon>mdi-close</v-icon>
                 </v-btn>
-                <v-toolbar-title class="content-title">SDS詳細</v-toolbar-title>
+                <v-toolbar-title class="content-title"><span v-if="sdsDetailViewEditable == false">SDS詳細</span><span v-else>SDS編集</span></v-toolbar-title>
                 <v-btn icon>
                     <v-icon>mdi-chevron-left</v-icon>
                 </v-btn>
@@ -90,8 +90,14 @@
                 </v-btn>
                 <v-spacer></v-spacer>
                 <div>最終更新日時: 2022/6/25 16:52</div>
-                <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
-                <v-btn elevation="0" color="primary" class="ml-3">編集</v-btn>
+                <div v-if="sdsDetailViewEditable == false">
+                    <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
+                    <v-btn elevation="0" color="primary" class="ml-3" @click="editSdsDetail">編集</v-btn>
+                </div>
+                <div v-else >
+                    <v-btn elevation="0" color="error" class="ml-3" @click="cancelSdsDetailUpdate">キャンセル</v-btn>
+                    <v-btn elevation="0" color="primary" class="ml-3" @click="sdsDetailUpdate">保存</v-btn>
+                </div>
             </v-toolbar>
             <v-divider></v-divider>
 
@@ -101,7 +107,7 @@
                     <v-spacer></v-spacer>
                     <div class="d-flex flex-row align-center text-center pdf-display-selector">
                         <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-                        <v-select class="custom-form-item overflow-visible" :items="pdfDisplayOptions" item-text="name"
+                        <v-select :disabled="sdsDetailViewEditable" class="custom-form-item overflow-visible" :items="pdfDisplayOptions" item-text="name"
                             item-value="value" v-model="selectedPdfDisplayDetailViewOption" hide-details dense outlined
                             label="">
                         </v-select>
@@ -118,11 +124,49 @@
                                     <v-simple-table class=" pl-5 pr-5 pb-5">
                                         <tbody>
                                             <tr v-for="(item, index) in detail.items">
-                                                <td class="content-item-title">
+                                                <td class="content-item-title col-4">
                                                     {{ item.title }}
                                                 </td>
                                                 <td>
-                                                    {{ item.text }}
+                                                    <div v-if="item.type ==='text'">
+                                                        <div v-if="sdsDetailViewEditable == false"  class="d-flex flex-row align-center mb-3 mt-3">
+                                                            <div>{{ item.text }}</div>
+                                                        </div>
+                                                        <div v-else >
+                                                            <div class="d-flex flex-row align-center mb-1 mt-1">
+                                                                <v-text-field
+                                                                    class="custom-form-item"
+                                                                    single-line
+                                                                    outlined
+                                                                    hide-details 
+                                                                    dense 
+                                                                    autocomplete="off"
+                                                                    v-model="item.text"
+                                                                    clear-icon="mdi-close"
+                                                                    clearable
+                                                                    type="text"
+                                                                    @click:clear="item.text = ''"
+                                                                ></v-text-field>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div  v-if="item.type ==='label'">
+                                                        <div v-if="sdsDetailViewEditable == false"  class="d-flex flex-row align-center mb-3 mt-3">
+                                                            <img style="max-width:120px" :src="item.text" />
+                                                        </div>
+                                                        <div v-else class="d-flex flex-row align-center mb-1 mt-1">
+                                                            <img style="max-width:120px" :src="item.text" />
+                                                            <v-btn v-if="item.text" elevation="0" color="error" class="ml-3" @click="item.text = ''">削除</v-btn>
+                                                            <v-btn elevation="0" color="primary" class="ml-3" @click="selectSdsDetailUpdateImage(item)">ファイルを選択して画像を変更</v-btn>
+                                                            <input
+                                                                ref="imageUploader"
+                                                                class="d-none"
+                                                                type="file"
+                                                                accept="image/*"
+                                                                @change="onImageFileChanged"
+                                                            />
+                                                        </div>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         </tbody>
@@ -187,24 +231,77 @@ const checkRow = (item?: SafetyDataSheet) => {
 };
 
 const changeAllSdsCheckIndeterminate = () => {
-    console.log(allSdsCheck.value)
     if (allSdsCheck.value === true) {
         safetyDataSheets.value.forEach((row => row.check = true));
     }
 }
 
 let sdsDetailView = ref<boolean>(false);
+let sdsDetailViewEditable = ref<boolean>(false);
 let sdsDetailItem = ref<SafetyDataSheet>();
+let sdsDetailItemOrg;
+
+const editSdsDetail = () => {
+    selectedPdfDisplayDetailViewOption.value = "none";
+    sdsDetailViewEditable.value = true;
+}
 
 const viewSdsDetail = (item) => {
     selectedPdfDisplayOption.value = "none";
+    sdsDetailItemOrg = JSON.parse(JSON.stringify(item));
     sdsDetailView.value = true;
     sdsDetailItem.value = item;
     getDetailPdf(item.fileName);
 }
-const closeSdsDetail = (item) => {
+const closeSdsDetail = () => {
+    if(sdsDetailItemOrg) {
+        sdsDetailItem.value = sdsDetailItemOrg;
+    }
+    sdsDetailViewEditable.value = false;
     sdsDetailView.value = false;
     checkRow();
+}
+
+const sdsDetailUpdate = () => {
+    // TODO update sdsDetailItem
+
+    sdsDetailViewEditable.value = false;
+    checkRow();
+}
+
+const cancelSdsDetailUpdate = () => {
+    if(sdsDetailItemOrg) {
+        sdsDetailItem.value = sdsDetailItemOrg;
+    }
+    getDetailPdf(sdsDetailItem.value?.fileName);
+    sdsDetailViewEditable.value = false;
+    checkRow();
+}
+
+const imageUploader = ref<InstanceType<any>>();
+let imageEditItem: SafetyDataSheetDatailItem;
+const selectSdsDetailUpdateImage = (item: SafetyDataSheetDatailItem) => {
+    imageEditItem = item;
+    imageUploader.value[0].click();
+}
+
+const toBase64 = (file: Blob)=>  new Promise<string>((resolve, reject)  => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+
+    reader.addEventListener("load", () => {
+      const { result } = reader;
+      if (typeof result !== "string") throw TypeError("Reader did not return string.");
+      resolve(result);
+    });
+    reader.onerror = error => reject(error);
+});
+
+const onImageFileChanged = (event) => {
+    if(event.target.files && event.target.files[0]) {
+        let base64Promise: Promise<string> = toBase64(event.target.files[0])
+        base64Promise.then((base64Image) => imageEditItem.text = base64Image)
+    }
 }
 
 const pdfDisplayOptions: Array<Object> =
@@ -257,6 +354,7 @@ const pdfDetailBlob = reactive({
 
 const pdfDetailFileName = ref<string>();
 const getDetailPdf = (fileName?: string) => {
+    console.log(fileName);
     if (fileName) {
         pdfDetailFileName.value = fileName;
         axios({
@@ -285,6 +383,7 @@ interface SafetyDataSheetDatail {
     items?: Array<SafetyDataSheetDatailItem>;
 }
 interface SafetyDataSheetDatailItem {
+    type: string;
     title: string;
     text: string;
 }
@@ -303,17 +402,18 @@ let safetyDataSheets = ref<SafetyDataSheet[]>(
                 {
                     title: '1.化学物質等及び会社情報',
                     items: [
-                        { title: '商品名・製品名', text: 'XXXXX商品' },
-                        { title: '製造会社名', text: '◯◯◯◯◯会社' },
-                        { title: '製造会社住所', text: 'じゅうしょ住所じゅうしょ' },
-                        { title: '製造会社連絡先', text: '12345678901' }
+                        { type: 'text', title: '商品名・製品名', text: 'XXXXX商品' },
+                        { type: 'text', title: '製造会社名', text: '◯◯◯◯◯会社' },
+                        { type: 'text', title: '製造会社住所', text: 'じゅうしょ住所じゅうしょ' },
+                        { type: 'label', title: 'GHSラベル', text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAApgAAAKYB3X3/OAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAANCSURBVEiJtZZPbBtFFMZ/M7ubXdtdb1xSFyeilBapySVU8h8OoFaooFSqiihIVIpQBKci6KEg9Q6H9kovIHoCIVQJJCKE1ENFjnAgcaSGC6rEnxBwA04Tx43t2FnvDAfjkNibxgHxnWb2e/u992bee7tCa00YFsffekFY+nUzFtjW0LrvjRXrCDIAaPLlW0nHL0SsZtVoaF98mLrx3pdhOqLtYPHChahZcYYO7KvPFxvRl5XPp1sN3adWiD1ZAqD6XYK1b/dvE5IWryTt2udLFedwc1+9kLp+vbbpoDh+6TklxBeAi9TL0taeWpdmZzQDry0AcO+jQ12RyohqqoYoo8RDwJrU+qXkjWtfi8Xxt58BdQuwQs9qC/afLwCw8tnQbqYAPsgxE1S6F3EAIXux2oQFKm0ihMsOF71dHYx+f3NND68ghCu1YIoePPQN1pGRABkJ6Bus96CutRZMydTl+TvuiRW1m3n0eDl0vRPcEysqdXn+jsQPsrHMquGeXEaY4Yk4wxWcY5V/9scqOMOVUFthatyTy8QyqwZ+kDURKoMWxNKr2EeqVKcTNOajqKoBgOE28U4tdQl5p5bwCw7BWquaZSzAPlwjlithJtp3pTImSqQRrb2Z8PHGigD4RZuNX6JYj6wj7O4TFLbCO/Mn/m8R+h6rYSUb3ekokRY6f/YukArN979jcW+V/S8g0eT/N3VN3kTqWbQ428m9/8k0P/1aIhF36PccEl6EhOcAUCrXKZXXWS3XKd2vc/TRBG9O5ELC17MmWubD2nKhUKZa26Ba2+D3P+4/MNCFwg59oWVeYhkzgN/JDR8deKBoD7Y+ljEjGZ0sosXVTvbc6RHirr2reNy1OXd6pJsQ+gqjk8VWFYmHrwBzW/n+uMPFiRwHB2I7ih8ciHFxIkd/3Omk5tCDV1t+2nNu5sxxpDFNx+huNhVT3/zMDz8usXC3ddaHBj1GHj/As08fwTS7Kt1HBTmyN29vdwAw+/wbwLVOJ3uAD1wi/dUH7Qei66PfyuRj4Ik9is+hglfbkbfR3cnZm7chlUWLdwmprtCohX4HUtlOcQjLYCu+fzGJH2QRKvP3UNz8bWk1qMxjGTOMThZ3kvgLI5AzFfo379UAAAAASUVORK5CYII=' }
                     ]
                 },
                 {
                     title: '2.危険有害性の要約',
                     items: [
-                        { title: 'GHS分類', text: 'XXXXX' },
-                        { title: 'GHSラベル', text: '◯◯◯◯◯' }
+                        { type: 'text', title: 'GHS分類', text: 'XXXXX' },
+                        { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
+                        { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' }
                     ]
                 },
             ]
@@ -330,17 +430,17 @@ let safetyDataSheets = ref<SafetyDataSheet[]>(
                 {
                     title: '1.化学物質等及び会社情報',
                     items: [
-                        { title: '2商品名・製品名', text: '2XXXXX商品' },
-                        { title: '2製造会社名', text: '2◯◯◯◯◯会社' },
-                        { title: '2製造会社住所', text: '2じゅうしょ住所じゅうしょ' },
-                        { title: '2製造会社連絡先', text: '92345678901' }
+                        { type: 'text', title: '2商品名・製品名', text: '2XXXXX商品' },
+                        { type: 'text', title: '2製造会社名', text: '2◯◯◯◯◯会社' },
+                        { type: 'text', title: '2製造会社住所', text: '2じゅうしょ住所じゅうしょ' },
+                        { type: 'text', title: '2製造会社連絡先', text: '92345678901' }
                     ]
                 },
                 {
                     title: '2.危険有害性の要約',
                     items: [
-                        { title: '2GHS分類', text: 'XXXXX' },
-                        { title: '2GHSラベル', text: '◯◯◯◯◯' }
+                        { type: 'text', title: '2GHS分類', text: 'XXXXX' },
+                        { type: 'text', title: '2GHSラベル', text: '◯◯◯◯◯' }
                     ]
                 },
             ]
