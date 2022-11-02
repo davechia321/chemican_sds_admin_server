@@ -54,6 +54,12 @@ export default new Router({
           component: () =>
             import(/* webpackChunkName: "login" */ './views/Inquiry.vue'),
         },
+        {
+          path: 'quotation',
+          name: 'quotation',
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/Quotation.vue'),
+        },
       ],
     },
     // Temporarily created `Router` for visual design
