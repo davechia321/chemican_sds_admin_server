@@ -5,6 +5,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
 from app import schemas
+from app.constant.enum import PlanId
 from app.core.config import settings
 from app.plugin.slack import sendSlackNotification
 from app.plugin.aws import send_email
@@ -76,6 +77,41 @@ def send_document(
 """,
         )
 
+        res = jsonable_encoder({"message": "success"})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.post("/quotation", response_model=schemas.Msg, status_code=201)
+def post_quotation(
+    user_name: str = Body(..., min_length=1),
+    company_name: str = Body(..., min_length=1),
+    email: str = Body(..., min_length=1),
+    phone: str = Body(..., min_length=1),
+    plan_id: int = Body(...),
+) -> Any:
+    """
+    Form:
+        user_name(str): お問い合わせした人の名前
+        company_name(str): お問い合わせした企業の名前
+        email(str): お問い合わせした人のemailアドレス
+        phone(str): お問い合わせした人の電話番号
+        plan_id(int): 見積のプラン(1000, 2000, 3000)
+
+    Returns: None
+    """
+
+    try:
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=f"見積書がダウンロードされました\n企業名: {company_name}\n氏名: {user_name}\nEmail: {email}\n連絡先: {phone}\nプラン: {PlanId(plan_id).to_string()}",
+        )
         res = jsonable_encoder({"message": "success"})
         return JSONResponse(content=res)
 
