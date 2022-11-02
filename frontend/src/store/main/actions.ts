@@ -9,7 +9,10 @@ import {
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { DemoRequestBody } from '@/interfaces/api/file';
-import { InquiryRequestBody } from '@/interfaces/api/info';
+import {
+  InquiryRequestBody,
+  QuotationRequestBody,
+} from '@/interfaces/api/info';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
@@ -46,6 +49,25 @@ export const actions = {
         commitAddNotification(context, {
           content:
             '入力されたメールアドレスに資料を送信しました。メールボックスをご確認ください。',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+  async actionPostQuoation(
+    context: MainContext,
+    payload: {
+      payload: QuotationRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.quotation(payload.payload);
+      if (response.data) {
+        commitAddNotification(context, {
+          content: 'お見積頂きありがとうございます。',
           color: 'success',
         });
       }
@@ -628,6 +650,7 @@ export const actions = {
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
 export const dispatchPostInquiry = dispatch(actions.actionPostInquiry);
+export const dispatchPostQuotation = dispatch(actions.actionPostQuoation);
 export const dispatchCheckApiError = dispatch(actions.actionCheckApiError);
 export const dispatchCheckLoggedIn = dispatch(actions.actionCheckLoggedIn);
 export const dispatchGetCompany = dispatch(actions.actionGetCompany);
