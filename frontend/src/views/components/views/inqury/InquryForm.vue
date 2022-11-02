@@ -30,14 +30,15 @@
       outlined
       dense
     />
+    <p class="mb-0">連絡先</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
       @input="$emit('update:phone', formatPhoneNumber($event, 'JP'))"
-      prepend-icon="call"
       name="phone"
-      label="連絡先"
       type="text"
       :rules="[rules.phoneNumber]"
+      outlined
+      dense
     />
   </v-form>
 </template>

@@ -7,7 +7,7 @@
             ケミカン SDS-OCR資料ダウンロード
           </div>
           <v-row class="d-flex justify-center">
-            <v-col cols="10" md="5">
+            <v-col cols="10" md="5" align-self="center">
               <v-img src="/img/mock.png" aspect-ratio="1.4" contain />
               <div class="text-body-1 text-center">
                 ケミカン SDS-OCRに関する疑問を解決！
