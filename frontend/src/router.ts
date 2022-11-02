@@ -50,9 +50,9 @@ export default new Router({
             import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
         },
         {
-          path: 'demo',
+          path: 'inquiry',
           component: () =>
-            import(/* webpackChunkName: "login" */ './views/Demo.vue'),
+            import(/* webpackChunkName: "login" */ './views/Inquiry.vue'),
         },
       ],
     },
