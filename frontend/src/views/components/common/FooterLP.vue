@@ -40,7 +40,10 @@
             <router-link to="#" style="text-decoration: none; color: #4b5768">
               <div class="text-body2 mb-3">よくある質問</div>
             </router-link>
-            <router-link to="#" style="text-decoration: none; color: #4b5768">
+            <router-link
+              to="/inquiry"
+              style="text-decoration: none; color: #4b5768"
+            >
               <div class="text-body2 mb-3">資料ダウンロード</div>
             </router-link>
             <router-link to="#" style="text-decoration: none; color: #4b5768">
