@@ -8,6 +8,7 @@ import {
   CompanyUpdateRequestParams,
 } from '@/interfaces/api/company';
 import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/file';
+import { InquiryRequestBody } from '@/interfaces/api/info';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
   UserCreateRequestBody,
@@ -32,6 +33,9 @@ function authHeaders(token: string) {
 }
 
 export const api = {
+  async inquiry(data: InquiryRequestBody) {
+    return axios.post(`${apiUrl}/api/v1/info/inquiry`, data);
+  },
   async signUp(data: SignUpRequestBody) {
     return axios.post(`${apiUrl}/api/v1/signup/`, data);
   },
