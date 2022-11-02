@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.api_v1.endpoints import (
     company,
     file,
+    info,
     login,
     signup,
     stripe,
@@ -13,6 +14,7 @@ from app.api.api_v1.endpoints import (
 
 api_router = APIRouter()
 api_router.include_router(signup.router, prefix="/signup", tags=["signup"])
+api_router.include_router(info.router, prefix="/info", tags=["info"])
 api_router.include_router(login.router, tags=["login"])
 api_router.include_router(users.router, prefix="/users", tags=["users"])
 api_router.include_router(utils.router, prefix="/utils", tags=["utils"])
