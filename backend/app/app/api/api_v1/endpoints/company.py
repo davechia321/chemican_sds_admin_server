@@ -39,11 +39,12 @@ from app.crud.crud_stripe import (
 from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.slack import sendSlackNotification
+from app.plugin.aws import send_email
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate, FileUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.user import UserCreate
-from app.utils import send_new_account_email
+from app.utils import generate_password_reset_token
 
 router = APIRouter()
 
@@ -225,8 +226,8 @@ def create_company_user(
     company_id: str = "",
     name: str = Body(""),
     email: EmailStr = Body(None),
-    password: str = Body(""),
     company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
     Args:
@@ -250,18 +251,36 @@ def create_company_user(
             name=name,
             email=email,
             company_id=company_id,
-            password=password,
+            password=str(uuid.uuid4()),
             is_active=True,
             is_superuser=False,
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        if settings.EMAILS_ENABLED and user_in.email:
-            send_new_account_email(
-                email_to=user_in.email,
-                username=user_in.email,
-                password=user_in.password,
-            )
+        password_reset_token = generate_password_reset_token(email=email)
+
+        send_email(
+            toList=[email],
+            subject=f"[ケミカンSDS-OCR]{current_user.name}様からケミカンSDS-OCRに招待されています",  # noqa
+            content=f"""
+お世話になります。
+ケミカンSDS-OCRです。
+
+ケミカンSDS-OCRは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
+
+下記URLからパスワードを変更の上ご利用ください。
+パスワード変更画面はこちらです。
+{settings.API_SERVER_HOST}/#/reset-password?token={password_reset_token}
+
+ぜひご利用ください。
+
+===================================
+株式会社Good Moneyger（グッドマネージャー）
+〒104-0045
+東京都中央区築地 3-7-1
+===================================
+            """,
+        )
 
         company = crud.company.get_by_uuid(
             db=db,
@@ -380,7 +399,7 @@ def delete_company_user(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"ユーザーが削除されました\n企業名: {company.name}\nユーザー名: {user.name}\nEmail: {user.email}", # noqa
+            text=f"ユーザーが削除されました\n企業名: {company.name}\nユーザー名: {user.name}\nEmail: {user.email}",  # noqa
         )
         return user
 
