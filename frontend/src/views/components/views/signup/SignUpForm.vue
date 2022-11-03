@@ -10,6 +10,7 @@
       outlined
       dense
     />
+
     <p class="mb-0">ユーザー名</p>
     <v-text-field
       :value="userName"
@@ -20,6 +21,7 @@
       outlined
       dense
     />
+
     <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
@@ -30,20 +32,27 @@
       outlined
       dense
     />
+
     <p class="mb-0">パスワード</p>
     <v-text-field
       :value="password"
       @input="$emit('update:password', $event)"
+      :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+      @click:append="showPassword = !showPassword"
+      :type="showPassword ? 'text' : 'password'"
       :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
       name="password"
       id="password"
-      type="password"
       outlined
       dense
     />
+
     <p class="mb-0">パスワード(確認用)</p>
     <v-text-field
       v-model="passwordComfirmation"
+      :append-icon="showPasswordConfirmation ? 'mdi-eye' : 'mdi-eye-off'"
+      @click:append="showPasswordConfirmation = !showPasswordConfirmation"
+      :type="showPasswordConfirmation ? 'text' : 'password'"
       :rules="[
         rules.isComfirmed(
           password,
@@ -53,7 +62,6 @@
       ]"
       name="passwordComfirmation"
       id="passwordComfirmation"
-      type="password"
       outlined
       dense
     />
@@ -89,6 +97,8 @@ export default class SignUpForm extends Vue {
   public passwordComfirmation: string = '';
 
   public isValidForm: boolean = false;
+  public showPassword: boolean = false;
+  public showPasswordConfirmation: boolean = false;
 
   public rules = {
     required: required,
