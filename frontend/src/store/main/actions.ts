@@ -338,9 +338,7 @@ export const actions = {
     commitAddNotification(context, { content: 'Logged out', color: 'success' });
   },
   actionRouteLogOut(context: MainContext) {
-    if (router.currentRoute.path !== '/login') {
-      router.push('/login');
-    }
+    router.push({ name: 'login' });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError) {
     if (payload.response!.status === 401) {
