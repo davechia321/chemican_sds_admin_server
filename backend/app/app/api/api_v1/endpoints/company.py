@@ -380,7 +380,7 @@ def delete_company_user(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"ユーザーが削除されました\n企業名: {company.name}\nユーザー名: {user.name}\nEmail: {user.email}",
+            text=f"ユーザーが削除されました\n企業名: {company.name}\nユーザー名: {user.name}\nEmail: {user.email}", # noqa
         )
         return user
 

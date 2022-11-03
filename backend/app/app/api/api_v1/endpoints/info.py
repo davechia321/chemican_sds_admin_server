@@ -1,6 +1,6 @@
-import requests
 from typing import Any
 
+import requests
 from fastapi import APIRouter, Body, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -8,8 +8,8 @@ from fastapi.responses import JSONResponse
 from app import schemas
 from app.constant.enum import PlanId
 from app.core.config import settings
-from app.plugin.slack import sendSlackNotification
 from app.plugin.aws import send_email
+from app.plugin.slack import sendSlackNotification
 
 router = APIRouter()
 
@@ -34,7 +34,7 @@ def send_document(
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {user_name}\nEmail: {email}\n連絡先: {phone}",
+            text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {user_name}\nEmail: {email}\n連絡先: {phone}",  # noqa
         )
         file: bytes = open("app/asset/overview.pdf", "rb").read()
         send_email(

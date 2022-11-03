@@ -12,11 +12,8 @@ from app.api import deps
 from app.core import security
 from app.core.config import settings
 from app.core.security import get_password_hash
-from app.utils import (
-    generate_password_reset_token,
-    verify_password_reset_token,
-)
 from app.plugin.aws import send_email
+from app.utils import generate_password_reset_token, verify_password_reset_token
 
 router = APIRouter()
 
