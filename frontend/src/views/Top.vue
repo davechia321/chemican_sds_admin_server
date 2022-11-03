@@ -611,6 +611,7 @@
               depressed
               outlined
               style="background-color: white"
+              :to="{ name: 'quotation' }"
             >
               <div
                 class="text-body1 text-center font-weight-medium black--text"

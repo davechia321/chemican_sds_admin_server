@@ -14,3 +14,12 @@ export const prices: Array<FormItem> = [
     text: 'エンタープライズプラン',
   },
 ];
+
+export const quotations: Array<FormItem> = [
+  { value: PlanId.STARTER.value, text: 'スタータープラン' },
+  { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },
+  {
+    value: PlanId.ENTERPRISE.value,
+    text: 'エンタープライズプラン',
+  },
+];

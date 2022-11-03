@@ -50,9 +50,29 @@ export default new Router({
             import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
         },
         {
-          path: 'demo',
+          path: 'inquiry',
           component: () =>
-            import(/* webpackChunkName: "login" */ './views/Demo.vue'),
+            import(/* webpackChunkName: "login" */ './views/Inquiry.vue'),
+        },
+        {
+          path: 'quotation',
+          name: 'quotation',
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/Quotation.vue'),
+        },
+        {
+          path: 'reset-password',
+          name: 'resetPassword',
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/ResetPassword.vue'),
+        },
+        {
+          path: 'password-recovery',
+          name: 'passwordRecovery',
+          component: () =>
+            import(
+              /* webpackChunkName: "login" */ './views/PasswordRecovery.vue'
+            ),
         },
       ],
     },
