@@ -67,7 +67,6 @@ export interface CompanyDeleteResponse {
 export interface CompanyUserCreateRequestBody {
   name: string;
   email: string;
-  password: string;
 }
 
 export interface CompanyUserCreateResponse {
