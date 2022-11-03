@@ -1,13 +1,14 @@
 <template>
   <v-form v-model="isValidForm" ref="form" lazy-validation>
+    <p class="mb-0">メールアドレス</p>
     <v-text-field
-      label="メールアドレス"
       type="text"
       name="email"
-      prepend-icon="person"
       :value="email"
       @input="$emit('update:email', $event)"
       :rules="[rules.required]"
+      outlined
+      dense
     />
   </v-form>
 </template>
