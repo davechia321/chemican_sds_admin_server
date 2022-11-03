@@ -13,6 +13,7 @@ from app.constant.enum import PlanId
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.plugin.slack import sendSlackNotification
+from app.plugin.aws import send_email
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
 
@@ -70,7 +71,48 @@ def create_company_with_user(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが登録されました\n企業名: {company_name}\nユーザー名: {name}\nEmail: {email}",
+            text=f"新規ユーザーが登録されました\n企業名: {company_name}\nユーザー名: {name}\nEmail: {email}",  # noqa
+        )
+        send_email(
+            toList=[email],
+            subject=f"[ケミカンSDS-OCR]アカウント作成完了 - {name}様",
+            content=f"""
+{name}様
+
+お世話になります。
+ケミカンSDS-OCRです。
+
+ご登録いただいた内容でアカウント作成が完了いたしました。
+ログインいただくと化学物質の検索ができます。
+
+ログイン画面はこちらです。
+https://sdsocr.com/#/login
+
+どうぞよろしくお願いいたします。
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+◆◇ケミカンSDS-OCRへの登録手順◇◆
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+登録から使用までは簡単3ステップ!!
+1. https://sdsocr.com/#/signup にアクセス
+2. 登録フォームに入力して、「登録してSDS OCRを無料で使う」をクリック
+3. 登録後、すぐにSDS-OCRを使用することができます！（無料プランは上限10件のみ）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+株式会社Good Moneyger： https://goodmoneyger.com/
+ケミカンSDS-OCR： https://sdsocr.com/
+お問い合わせ先：support@sdsocr.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+===================================
+株式会社Good Moneyger（グッドマネージャー）
+〒104-0045
+東京都中央区築地 3-7-1
+===================================
+""",
         )
 
         res = jsonable_encoder(company)
