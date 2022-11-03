@@ -85,15 +85,11 @@ export default class Company extends Vue {
   public isValidForm: boolean = false;
   public name: string = '';
   public email: string = '';
-  public password: string = '';
-  public passwordComfirmation: string = '';
   public users: Array<User> = [];
 
   resetForm() {
     this.name = '';
     this.email = '';
-    this.password = '';
-    this.passwordComfirmation = '';
   }
 
   async getCompanyUser() {
@@ -121,7 +117,6 @@ export default class Company extends Vue {
     const form: CompanyUserCreateRequestBody = {
       name: this.name,
       email: this.email,
-      password: this.password,
     };
 
     await dispatchCreateCompanyUser(this.$store, {
