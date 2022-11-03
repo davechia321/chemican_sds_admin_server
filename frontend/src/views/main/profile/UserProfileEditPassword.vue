@@ -18,7 +18,7 @@
               {{ userProfile.email }}
             </div>
           </div>
-          <UserProfileEditPasswordForm
+          <ResetPasswordForm
             :password.sync="password"
             :passwordComfirmation.sync="passwordComfirmation"
             @update:isValidForm="isValidForm = $event"
@@ -39,11 +39,11 @@
 import { Component, Vue } from 'vue-property-decorator';
 import { readUserProfile } from '@/store/main/getters';
 import { dispatchUpdateUserProfile } from '@/store/main/actions';
-import UserProfileEditPasswordForm from '@/views/components/views/main/profile/UserProfileEditPasswordForm.vue';
+import ResetPasswordForm from '@/views/components/views/resetPassword/ResetPasswordForm.vue';
 
 @Component({
   components: {
-    UserProfileEditPasswordForm,
+    ResetPasswordForm,
   },
 })
 export default class UserProfileEditPassword extends Vue {

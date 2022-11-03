@@ -1,21 +1,25 @@
 <template>
-  <v-form v-model="isValidForm" ref="form" @submit.prevent="" lazy-validation>
+  <v-form v-model="isValidForm" ref="form">
+    <p class="mb-0">パスワード</p>
     <v-text-field
-      prepend-icon="lock"
       name="password"
-      label="パスワード"
       id="password"
-      type="password"
+      :type="showPassword ? 'text' : 'password'"
       :value="password"
       @input="$emit('update:password', $event)"
+      :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+      @click:append="showPassword = !showPassword"
       :error-messages="errors.first('password')"
       :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
+      outlined
+      dense
     />
+    <p class="mb-0">パスワード(確認用)</p>
     <v-text-field
-      type="password"
-      prepend-icon="lock"
+      :type="showPasswordConfirmation ? 'text' : 'password'"
       name="passwordComfirmation"
-      label="パスワード(確認用)"
+      :append-icon="showPasswordConfirmation ? 'mdi-eye' : 'mdi-eye-off'"
+      @click:append="showPasswordConfirmation = !showPasswordConfirmation"
       id="passwordComfirmation"
       :value="passwordComfirmation"
       @input="$emit('update:passwordComfirmation', $event)"
@@ -26,6 +30,8 @@
           'パスワードが一致しません'
         ),
       ]"
+      outlined
+      dense
     />
   </v-form>
 </template>
@@ -49,6 +55,8 @@ export default class ResetPasswordForm extends Vue {
   public passwordComfirmation!: string;
 
   public isValidForm: boolean = false;
+  public showPassword: boolean = false;
+  public showPasswordConfirmation: boolean = false;
 
   public rules = {
     required: required,

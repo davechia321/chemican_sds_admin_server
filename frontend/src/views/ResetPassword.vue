@@ -3,25 +3,28 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
-          <v-card class="elevation-12">
-            <v-toolbar dark color="primary">
-              <v-toolbar-title>{{ appName }} - Reset Password</v-toolbar-title>
-            </v-toolbar>
-            <v-card-text>
-              <p class="subheading">Enter your new password below</p>
-              <UserProfileEditPasswordForm
-                :password.sync="password"
-                :passwordComfirmation.sync="passwordComfirmation"
-                @update:isValidForm="isValidForm = $event"
-              />
-            </v-card-text>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn @click="cancel">Cancel</v-btn>
-              <v-btn @click="reset">Clear</v-btn>
-              <v-btn @click="submit" :disabled="!isValidForm"> Save </v-btn>
-            </v-card-actions>
-          </v-card>
+          <BaseFormCard header="パスワードを変更">
+            <template v-slot:content>
+              <v-card-text>
+                <ResetPasswordForm
+                  :password.sync="password"
+                  :passwordComfirmation.sync="passwordComfirmation"
+                  @update:isValidForm="isValidForm = $event"
+                />
+              </v-card-text>
+            </template>
+            <template v-slot:action>
+              <v-card-actions>
+                <BaseButtonSubmit
+                  class="px-2 mb-2"
+                  text="パスワードを変更"
+                  @click="submit"
+                  :disabled="!isValidForm"
+                  :isLoading="isLoading"
+                />
+              </v-card-actions>
+            </template>
+          </BaseFormCard>
         </v-flex>
       </v-layout>
     </v-container>
@@ -34,15 +37,20 @@ import { Component, Vue } from 'vue-property-decorator';
 import { appName } from '@/env';
 import { dispatchResetPassword } from '@/store/main/actions';
 import { commitAddNotification } from '@/store/main/mutations';
-import UserProfileEditPasswordForm from '@/views/components/views/main/profile/UserProfileEditPasswordForm.vue';
+import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import ResetPasswordForm from '@/views/components/views/resetPassword/ResetPasswordForm.vue';
 
 @Component({
   components: {
-    UserProfileEditPasswordForm,
+    BaseButtonSubmit,
+    BaseFormCard,
+    ResetPasswordForm,
   },
 })
 export default class ResetPassword extends Vue {
   public isValidForm: boolean = false;
+  public isLoading: boolean = false;
   public appName = appName;
   public password = '';
   public passwordComfirmation = '';
