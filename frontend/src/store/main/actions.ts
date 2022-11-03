@@ -368,31 +368,26 @@ export const actions = {
   },
   async passwordRecovery(context: MainContext, payload: { username: string }) {
     const loadingNotification = {
-      content: 'Sending password recovery email',
+      content: '入力されたメールアドレスをチェックしています。',
       showProgress: true,
     };
+
     try {
       commitAddNotification(context, loadingNotification);
-      const response = (
-        await Promise.all([
-          api.passwordRecovery(payload.username),
-          await new Promise((resolve, reject) =>
-            // @ts-ignore
-            setTimeout(() => resolve(), 500)
-          ),
-        ])
-      )[0];
+      await api.passwordRecovery(payload.username);
       commitRemoveNotification(context, loadingNotification);
+
       commitAddNotification(context, {
-        content: 'Password recovery email sent',
+        content:
+          '入力されたメールアドレスにパスワード再発行のメールを送信しました。',
         color: 'success',
       });
+
       await dispatchLogOut(context);
     } catch (error) {
-      commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         color: 'error',
-        content: 'Incorrect username',
+        content: 'メールアドレスが正しくありません。',
       });
     }
   },
