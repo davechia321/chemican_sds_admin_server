@@ -1,3 +1,4 @@
+import requests
 from typing import Any
 
 from fastapi import APIRouter, Body, HTTPException
@@ -110,8 +111,52 @@ def post_quotation(
     try:
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"見積書がダウンロードされました\n企業名: {company_name}\n氏名: {user_name}\nEmail: {email}\n連絡先: {phone}\nプラン: {PlanId(plan_id).to_string()}",
+            text=f"見積書の問い合わせがありました\n企業名: {company_name}\n氏名: {user_name}\nEmail: {email}\n連絡先: {phone}\nプラン: {PlanId(plan_id).to_string()}",  # noqa
         )
+
+        # Google Driveに保存している見積書のSpread SheetをPDFとしてダウンロード
+        response = requests.get(PlanId(plan_id).to_quotation(), stream=True)
+
+        # リクエストが成功
+        send_email(
+            toList=[email],
+            subject=f"[ケミカンチェック]お見積書の送付 - {user_name}様",
+            files=[{"data": response.content, "name": "overview.pdf"}],
+            content=f"""
+{user_name}様
+
+お世話になります。
+ケミカンSDS-OCRに興味を持っていただき、大変ありがとうございます。
+
+見積書を送付いたしますので、ご査収ください。
+
+ケミカンSDS-OCRは、無料でトライアル利用ができます。
+トライアルでは、SDSを10ファイルまで無料でスキャンすることができます。
+ぜひご利用ください。
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+◆◇ケミカンSDS-OCRへの登録手順◇◆
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+登録から使用までは簡単3ステップ!!
+1. https://sdsocr.com/#/signup にアクセス
+2. 登録フォームに入力して、「登録してSDS OCRを無料で使う」をクリック
+3. 登録後、すぐにSDS-OCRを使用することができます！（無料プランは上限10件のみ）
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+株式会社Good Moneyger： https://goodmoneyger.com/
+ケミカンSDS-OCR： https://sdsocr.com/
+お問い合わせ先：support@sdsocr.com
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+===================================
+株式会社Good Moneyger（グッドマネージャー）
+〒104-0045
+東京都中央区築地 3-7-1
+===================================""",
+        )
+
         res = jsonable_encoder({"message": "success"})
         return JSONResponse(content=res)
 
