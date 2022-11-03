@@ -68,17 +68,25 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 
         send_email(
             toList=[email],
-            subject="【ケミカンSDS-OCR】パスワードの再発行",
+            subject=f"[ケミカンSDS-OCR]パスワードのリセット - {user.name}様",
             content=f"""
-※このメッセージは、システムより自動送信しております。
-　心当たりのない場合はお手数ですがsupport@sdsocr.comまでご連絡頂きますようお願い致します。
+お世話になります。
+ケミカンSDS-OCRです。
+
+下記URLよりパスワードの変更を行ってください。
+パスワード変更画面はこちらです。
+{settings.API_SERVER_HOST}/#/reset-password?token={password_reset_token}
+
+どうぞよろしくお願いいたします。
+
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-◆◇パスワード再発行手順◇◆
+◆◇ケミカンSDS-OCRへの登録手順◇◆
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. {settings.API_SERVER_HOST}/#/reset-password?token={password_reset_token} にアクセス
-2. パスワード設定画面でパスワードを再設定。
-3. 再設定したパスワードで再度ログイン。
+登録から使用までは簡単3ステップ!!
+1. https://sdsocr.com/#/signup にアクセス
+2. 登録フォームに入力して、「登録してSDS OCRを無料で使う」をクリック
+3. 登録後、すぐにSDS-OCRを使用することができます！（無料プランは上限10件のみ）
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -87,6 +95,12 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 お問い合わせ先：support@sdsocr.com
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+===================================
+株式会社Good Moneyger（グッドマネージャー）
+〒104-0045
+東京都中央区築地 3-7-1
+===================================
             """,
         )
 
