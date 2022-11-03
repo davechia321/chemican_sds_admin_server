@@ -54,6 +54,26 @@ export default new Router({
           component: () =>
             import(/* webpackChunkName: "login" */ './views/Inquiry.vue'),
         },
+        {
+          path: 'quotation',
+          name: 'quotation',
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/Quotation.vue'),
+        },
+        {
+          path: 'reset-password',
+          name: 'resetPassword',
+          component: () =>
+            import(/* webpackChunkName: "login" */ './views/ResetPassword.vue'),
+        },
+        {
+          path: 'password-recovery',
+          name: 'passwordRecovery',
+          component: () =>
+            import(
+              /* webpackChunkName: "login" */ './views/PasswordRecovery.vue'
+            ),
+        },
       ],
     },
     // Temporarily created `Router` for visual design

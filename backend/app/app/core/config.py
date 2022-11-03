@@ -151,6 +151,10 @@ class Settings(BaseSettings):
     GOOGLE_APPLICATION_CREDENTIALS: str
     GOOGLE_STORAGE_BUCKET: str
 
+    QUOTATION_STARTER: str
+    QUOTATION_BUSINESS: str
+    QUOTATION_ENTERPRISE: str
+
     class Config:
         case_sensitive = True
 

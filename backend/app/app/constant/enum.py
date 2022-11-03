@@ -50,6 +50,18 @@ class PlanId(IntEnum):
         if self is self.ENTERPRISE:
             return "エンタープライズプラン"
 
+    def to_quotation(self) -> str:
+        if self is self.FREE:
+            return ""
+        elif self is self.STARTER:
+            return settings.QUOTATION_STARTER
+        elif self is self.BUSINESS:
+            return settings.QUOTATION_BUSINESS
+        elif self is self.ENTERPRISE:
+            return settings.QUOTATION_ENTERPRISE
+        else:
+            return ""
+
 
 class StatusId(IntEnum):
     DEFAULT = 0
