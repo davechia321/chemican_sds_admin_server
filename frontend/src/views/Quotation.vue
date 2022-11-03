@@ -88,13 +88,6 @@ export default class Login extends Vue {
   public planId: number = PlanId.STARTER.value;
   public appName = appName;
 
-  downloadQuotaion(url: string) {
-    const link = document.createElement('a');
-    link.download = 'お見積書.pdf';
-    link.href = url;
-    link.click();
-  }
-
   async submit(): Promise<void> {
     this.isLoading = true;
     try {
@@ -105,20 +98,6 @@ export default class Login extends Vue {
         company_name: this.companyName,
         plan_id: this.planId,
       };
-
-      switch (this.planId) {
-        case PlanId.STARTER.value:
-          this.downloadQuotaion(process.env.VUE_APP_QUOTATION_STARTER);
-          break;
-        case PlanId.BUSINESS.value:
-          this.downloadQuotaion(process.env.VUE_APP_QUOTATION_BUSINESS);
-          break;
-        case PlanId.ENTERPRISE.value:
-          this.downloadQuotaion(process.env.VUE_APP_QUOTATION_ENTERPRISE);
-          break;
-        default:
-          this.downloadQuotaion(process.env.VUE_APP_QUOTATION_STARTER);
-      }
 
       await dispatchPostQuotation(this.$store, { payload: data });
     } catch (e) {
