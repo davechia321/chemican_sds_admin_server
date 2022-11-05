@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import StatusId
+from app.constant.constant import MAX_FILE_SIZE
 from app.core.config import settings
 from app.crud import crud_file
 
@@ -90,6 +91,11 @@ async def post_sds_for_demonstration(
     try:
         filename = file.filename
         pdf_bytes = file.file.read()
+        if len(pdf_bytes) > MAX_FILE_SIZE:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
 
         # アップロードするデータを初期化
         file_uuid: str = str(uuid.uuid4())
