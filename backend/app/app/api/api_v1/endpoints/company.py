@@ -783,7 +783,7 @@ def delete_company(
 
 
 @router.post("/{company_id}/analisys", response_model=schemas.Company)
-async def get_sds_result(
+async def post_sds_files(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -801,7 +801,7 @@ async def get_sds_result(
     Note:
         スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
         Cloud Storageに読み取るSDSをアップロードする
-        Task: multiprocessで並列処理を行う
+        Cloud Functionsでスキャン処理をする
     """
     try:
         # ファイルの数をカウントする
