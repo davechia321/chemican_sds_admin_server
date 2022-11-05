@@ -79,81 +79,6 @@ export default new Router({
     },
     // Temporarily created `Router` for visual design
     {
-      path: '/test/dashboard',
-      name: 'testDashboard',
-      component: () => import('./views/client/Dashboard.vue'),
-      children: [
-        {
-          path: 'sds-list',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/client/SdsList.vue'
-            ),
-        },
-        {
-          path: 'processing-sds',
-          component: () =>
-            import(
-              /* webpackChunkName: "processing-sds" */ './views/client/SdsList.vue'
-            ),
-          props: { selectable: true }
-        },
-        {
-          path: 'sds-download',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-download" */ './views/client/SdsList.vue'
-            ),
-          props: { selectable: true, csvDownload: true }
-        },
-        {
-          path: 'company/subscription/confirm',
-          name: 'testcompanySubscriptionConfirm',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/client/CompanySubscriptionConfirm.vue'
-            ),
-        },
-        {
-          path: 'company/subscription',
-          name: 'testcompanySubscription',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/client/CompanySubscription.vue'
-            ),
-        },
-        {
-          path: 'company/plan',
-          name: 'testcompany',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/client/CompanyPlan.vue'
-            ),
-        },
-        {
-          path: 'company/users',
-          name: 'testcompanyUsers',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/client/CompanyUsers.vue'
-            ),
-        },
-        {
-          path: 'company',
-          name: 'testcompany',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
-            ),
-        },
-        {
-          path: 'user',
-          component: () =>
-            import(/* webpackChunkName: "user" */ './views/client/User.vue'),
-        },
-      ],
-    },
-    {
       path: '/',
       component: () =>
         import(/* webpackChunkName: "start" */ './views/main/Start.vue'),
@@ -164,11 +89,30 @@ export default new Router({
           component: () => import('./views/client/Dashboard.vue'),
           children: [
             {
-              path: 'sds-list',
+              path: 'sds/index',
+              name: 'sdsList',
               component: () =>
                 import(
                   /* webpackChunkName: "sds-list" */ './views/client/SdsList.vue'
                 ),
+            },
+            {
+              path: 'sds/index/processing',
+              name: 'sdsProcessing',
+              component: () =>
+                import(
+                  /* webpackChunkName: "processing-sds" */ './views/client/SdsList.vue'
+                ),
+              props: { selectable: true },
+            },
+            {
+              path: 'sds/index/download',
+              name: 'sdsDownload',
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-download" */ './views/client/SdsList.vue'
+                ),
+              props: { selectable: true, csvDownload: true },
             },
             {
               path: 'company/users',
