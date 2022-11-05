@@ -10,7 +10,7 @@ export default new Router({
     {
       path: '/demo',
       component: () =>
-        import(/* webpackChunkName: "login" */ './views/Demo.vue'),
+        import(/* webpackChunkName: "login" */ './views/main/general/Demo.vue'),
     },
     {
       path: '/',
@@ -20,20 +20,22 @@ export default new Router({
           path: '',
           name: 'top',
           component: () =>
-            import(/* webpackChunkName: "user" */ './views/Top.vue'),
+            import(
+              /* webpackChunkName: "user" */ './views/main/general/Top.vue'
+            ),
         },
         {
           path: 'privacypolicy',
           component: () =>
             import(
-              /* webpackChunkName: "user" */ './views/client/PrivacyPolicy.vue'
+              /* webpackChunkName: "user" */ './views/main/general/PrivacyPolicy.vue'
             ),
         },
         {
           path: 'terms',
           component: () =>
             import(
-              /* webpackChunkName: "user" */ './views/client/TermsOfUse.vue'
+              /* webpackChunkName: "user" */ './views/main/general/TermsOfUse.vue'
             ),
         },
         {
@@ -43,36 +45,46 @@ export default new Router({
           // this generates a separate chunk (about.[hash].js) for this route
           // which is lazy-loaded when the route is visited.
           component: () =>
-            import(/* webpackChunkName: "login" */ './views/Login.vue'),
+            import(
+              /* webpackChunkName: "login" */ './views/main/general/Login.vue'
+            ),
         },
         {
           path: 'signup',
           component: () =>
-            import(/* webpackChunkName: "login" */ './views/SignUp.vue'),
+            import(
+              /* webpackChunkName: "login" */ './views/main/general/SignUp.vue'
+            ),
         },
         {
           path: 'inquiry',
           component: () =>
-            import(/* webpackChunkName: "login" */ './views/Inquiry.vue'),
+            import(
+              /* webpackChunkName: "login" */ './views/main/general/Inquiry.vue'
+            ),
         },
         {
           path: 'quotation',
           name: 'quotation',
           component: () =>
-            import(/* webpackChunkName: "login" */ './views/Quotation.vue'),
+            import(
+              /* webpackChunkName: "login" */ './views/main/general/Quotation.vue'
+            ),
         },
         {
           path: 'reset-password',
           name: 'resetPassword',
           component: () =>
-            import(/* webpackChunkName: "login" */ './views/ResetPassword.vue'),
+            import(
+              /* webpackChunkName: "login" */ './views/main/general/ResetPassword.vue'
+            ),
         },
         {
           path: 'password-recovery',
           name: 'passwordRecovery',
           component: () =>
             import(
-              /* webpackChunkName: "login" */ './views/PasswordRecovery.vue'
+              /* webpackChunkName: "login" */ './views/main/general/PasswordRecovery.vue'
             ),
         },
       ],
@@ -81,19 +93,21 @@ export default new Router({
     {
       path: '/',
       component: () =>
-        import(/* webpackChunkName: "start" */ './views/main/Start.vue'),
+        import(
+          /* webpackChunkName: "start" */ './views/main/general/Start.vue'
+        ),
       children: [
         {
           path: '/dashboard',
           name: 'dashboard',
-          component: () => import('./views/client/Dashboard.vue'),
+          component: () => import('./views/main/general/Dashboard.vue'),
           children: [
             {
               path: 'sds/index',
               name: 'sdsList',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-list" */ './views/client/SdsList.vue'
+                  /* webpackChunkName: "sds-list" */ './views/main/general/SdsList.vue'
                 ),
             },
             {
@@ -101,7 +115,7 @@ export default new Router({
               name: 'sdsProcessing',
               component: () =>
                 import(
-                  /* webpackChunkName: "processing-sds" */ './views/client/SdsList.vue'
+                  /* webpackChunkName: "processing-sds" */ './views/main/general/SdsList.vue'
                 ),
               props: { selectable: true },
             },
@@ -110,7 +124,7 @@ export default new Router({
               name: 'sdsDownload',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-download" */ './views/client/SdsList.vue'
+                  /* webpackChunkName: "sds-download" */ './views/main/general/SdsList.vue'
                 ),
               props: { selectable: true, csvDownload: true },
             },
@@ -119,7 +133,7 @@ export default new Router({
               name: 'companyUsers',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-list" */ './views/client/CompanyUsers.vue'
+                  /* webpackChunkName: "sds-list" */ './views/main/general/CompanyUsers.vue'
                 ),
             },
             {
@@ -127,7 +141,7 @@ export default new Router({
               name: 'companySubscriptionConfirm',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-list" */ './views/client/CompanySubscriptionConfirm.vue'
+                  /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscriptionConfirm.vue'
                 ),
             },
             {
@@ -135,7 +149,7 @@ export default new Router({
               name: 'companySubscription',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-list" */ './views/client/CompanySubscription.vue'
+                  /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscription.vue'
                 ),
             },
             {
@@ -143,7 +157,7 @@ export default new Router({
               name: 'companyPlan',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-list" */ './views/client/CompanyPlan.vue'
+                  /* webpackChunkName: "sds-list" */ './views/main/general/CompanyPlan.vue'
                 ),
             },
             {
@@ -151,14 +165,14 @@ export default new Router({
               name: 'company',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-list" */ './views/client/Company.vue'
+                  /* webpackChunkName: "sds-list" */ './views/main/general/Company.vue'
                 ),
             },
             {
               path: 'user',
               component: () =>
                 import(
-                  /* webpackChunkName: "user" */ './views/client/User.vue'
+                  /* webpackChunkName: "user" */ './views/main/general/User.vue'
                 ),
             },
           ],
