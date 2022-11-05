@@ -31,9 +31,7 @@
         background-color: $color-primary  !important;
     }
 
-
     .top-menu-tabs {
-
         .v-tabs-bar {
             border-left-width: 1px !important;
             height: 64px !important;
@@ -62,23 +60,17 @@
         .tips.theme--light.v-chip:hover:before {
             opacity: 0 !important
         }
-
-
     }
 }
-
 
 .side-space {
     width: 100px !important;
 }
 
-
-
 .status-bar {
     height: 66px !important;
     background-color: $color-primary-bg-color  !important;
     margin: 0 12px 0 12px !important;
-
 
     .status {
         background-color: $color-primary-reverse  !important;
@@ -98,6 +90,17 @@
     }
 }
 
+.pdf-display-selector {
+    width: 260px !important;
+}
+
+.pdf-app .toolbar {
+    z-index: 5 !important;
+}
+
+.pdf-app #sidebarContainer {
+    z-index: 3 !important;
+}
 
 .pdf-display-selector {
     width: 260px !important;
@@ -109,7 +112,7 @@
 
 .main-container {
     height: 100%;
-    background-color: $color-main-background;
+    background-color: $color-main-background  !important;
 }
 
 .main-lp-container {
@@ -120,6 +123,9 @@
     padding: 0 50px 0 50px !important;
 }
 
+.sds-list-table {
+    padding: 0 !important;
+}
 
 .global-message-container {
     height: 40px;
@@ -164,14 +170,26 @@
     }
 }
 
-
 .v-input.form-item {
 
     display: block !important;
 
 }
 
+.content-title {
+    font-size: 26px;
+    font-weight: 600;
+}
 
+.content-subtitle {
+    font-size: 22px;
+    font-weight: 600;
+    color: initial !important;
+}
+
+.content-item-title {
+    font-weight: 600;
+}
 
 .custom-form-item {
 
@@ -191,7 +209,6 @@
     }
 }
 
-
 .v-btn.custom-form-item {
     border-color: $color-divide-line  !important;
     color: $color-primary;
@@ -200,7 +217,38 @@
 }
 
 
+.sds-detail-table {
+    border: 2px solid #eee !important;
 
-.pdf-display-selector {
-    width: 260px !important;
+    .v-data-table td {
+        background: #eee !important;
+    }
+
+    .v-data-table tr:nth-child(odd) td {
+        background: #fff !important;
+    }
+
+    .v-data-table tr:first-child td {
+        border-top: 1px solid #eee !important;
+    }
+
+    .v-data-table tr:last-child td {
+        border-bottom: 1px solid #eee !important;
+    }
+}
+
+.sds-list-checkbox{
+    width: 60px !important;
+}
+
+.sds-selected-bottom-sheet .sds-selected-bottom-sheet-child {
+    //height: 100px !important;
+    background-color: $color-primary  !important;
+    padding-top: 10px;
+    padding-bottom: 10px;
+
+    .sds-selected-bottom-sheet-message {
+        color: $color-primary-font-color !important;
+        margin: 0 12px 0 12px !important;
+    }
 }
