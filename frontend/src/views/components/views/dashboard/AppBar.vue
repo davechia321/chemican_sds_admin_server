@@ -4,7 +4,8 @@
       <div class="pr-md-9"><b>LOGO</b></div>
       <v-tabs class="top-menu-tabs" color="#057857">
         <v-tab to="/test/dashboard/sds-list">SDS一覧</v-tab>
-        <v-tab to="/test/dashboard/processing-sds">処理中SDS
+        <v-tab to="/test/dashboard/processing-sds"
+          >処理中SDS
           <v-chip class="tips">1756</v-chip>
         </v-tab>
         <v-tab to="/test/dashboard/sds-download">データダウンロード</v-tab>

@@ -3,7 +3,7 @@
     <AppBar @logout="logout"></AppBar>
     <div class="main-container">
       <StatusBar></StatusBar>
-      <div class=" fill-height">
+      <div class="fill-height">
         <router-view></router-view>
       </div>
     </div>
