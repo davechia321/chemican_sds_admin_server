@@ -52,8 +52,8 @@
                   class="text-left sds-list-checkbox"
                 >
                   <v-checkbox
-                    @change="changeAllSdsCheckIndeterminate()"
-                    :indeterminate="allSdsCheckIndeterminate"
+                    @change="changeAllSdsCheckIndeterminate"
+                    :indeterminate="allSdsCheck"
                     v-model="allSdsCheck"
                   >
                   </v-checkbox>
@@ -72,7 +72,7 @@
                 @click="detailRow(item)"
               >
                 <td v-if="selectable == true">
-                  <v-checkbox @change="checkRow(item)"> </v-checkbox>
+                  <v-checkbox v-model="item.check"> </v-checkbox>
                 </td>
                 <td>
                   <v-icon @click="viewSdsDetail(item)"
@@ -289,7 +289,7 @@
     </v-navigation-drawer>
 
     <v-bottom-sheet
-      v-model="sdsSelectedBottomSheet"
+      :value="sdsSelectedBottomSheetCheckedSum > 0"
       persistent
       hide-overlay
       content-class="sds-selected-bottom-sheet"
@@ -313,7 +313,7 @@
 <script setup lang="ts">
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import axios from 'axios';
-import { reactive, ref, watch } from 'vue';
+import { reactive, ref, watch, computed } from 'vue';
 
 const props = defineProps({
   selectable: {
@@ -327,29 +327,19 @@ const props = defineProps({
 });
 
 let allSdsCheck = ref<boolean>(false);
-let allSdsCheckIndeterminate = ref<boolean>(false);
-let sdsSelectedBottomSheet = ref<boolean>(false);
-let sdsSelectedBottomSheetCheckedSum = ref<number>(0);
+
+const sdsSelectedBottomSheetCheckedSum = computed((): number => {
+  return safetyDataSheets.value.filter((row) => row.check === true).length;
+});
 
 const checkRow = (item?: SafetyDataSheet) => {
   if (item) {
     item.check = !item.check;
   }
-  sdsSelectedBottomSheetCheckedSum.value = safetyDataSheets.value.filter(
-    (row) => row.check === true
-  ).length;
-  sdsSelectedBottomSheet.value = sdsSelectedBottomSheetCheckedSum.value > 0;
-  allSdsCheck.value =
-    sdsSelectedBottomSheetCheckedSum.value == safetyDataSheets.value.length;
-  allSdsCheckIndeterminate.value =
-    sdsSelectedBottomSheetCheckedSum.value > 0 &&
-    sdsSelectedBottomSheetCheckedSum.value < safetyDataSheets.value.length;
 };
 
-const changeAllSdsCheckIndeterminate = () => {
-  if (allSdsCheck.value === true) {
-    safetyDataSheets.value.forEach((row) => (row.check = true));
-  }
+const changeAllSdsCheckIndeterminate = (): void => {
+  safetyDataSheets.value.forEach((row) => (row.check = allSdsCheck.value));
 };
 
 let sdsDetailView = ref<boolean>(false);
@@ -522,6 +512,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     companyName: '◯◯◯株式会社',
     updatedAt: new Date().getTime(),
     fileName: '/sample_edit.pdf',
+    check: false,
     details: [
       {
         title: '1.化学物質等及び会社情報',
@@ -558,6 +549,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     companyName: '◯◯◯株式会社',
     updatedAt: new Date().getTime() - 100000000000,
     fileName: '/sample2.pdf',
+    check: false,
     details: [
       {
         title: '1.化学物質等及び会社情報',
@@ -589,6 +581,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     companyName: '◯◯◯株式会社',
     updatedAt: new Date().getTime() - 200000000000,
     fileName: '/sample_edit.pdf',
+    check: false,
   },
   {
     id: 'id0004',
@@ -598,6 +591,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     companyName: '◯◯◯株式会社',
     updatedAt: new Date().getTime() - 205000000000,
     fileName: '/sample2.pdf',
+    check: false,
   },
   {
     id: 'id0005',
@@ -607,6 +601,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     companyName: '◯◯◯株式会社',
     updatedAt: new Date().getTime() - 300000000000,
     fileName: '/sample_edit.pdf',
+    check: false,
   },
 ]);
 
