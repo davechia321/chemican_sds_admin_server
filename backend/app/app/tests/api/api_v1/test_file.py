@@ -142,3 +142,37 @@ def test_upload_sds_demo_fail_with_request_error_at_storage_api(
         )
 
     assert r.status_code == 400
+
+
+def test_upload_sds_demo_success_maximum_size(
+    client: TestClient,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/5m.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            files={"file": ("test.pdf", f, "application/pdf")},
+        )
+    resData = r.json()
+
+    assert r.status_code == 200
+    assert resData["data"] == sds_data
+
+
+def test_upload_sds_demo_fail_over_maximum_size(
+    client: TestClient,
+    mock_get_scan_data,
+    mock_google_storage_upload_success,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/5_1m.pdf", "rb") as f:
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            files={"file": ("test.pdf", f, "application/pdf")},
+        )
+
+    assert r.status_code == 400
