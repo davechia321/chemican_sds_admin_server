@@ -3,8 +3,8 @@
     <v-file-input
       @change="$emit('update:file', $event)"
       :value="file"
-      :rules="[rules.required]"
-      show-size
+      :rules="[rules.required, rules.fileSize]"
+      :show-size="1024"
       counter
       accept=".pdf"
       label="Please put your sds file here to try."
@@ -17,7 +17,7 @@
 
 <script lang="ts">
 import { Component, Vue, Prop } from 'vue-property-decorator';
-import { required } from '@/lib/rule';
+import { fileSize, required } from '@/lib/rule';
 
 export interface DemoFormData {
   file: File | null;
@@ -32,6 +32,7 @@ export default class DemoForm extends Vue {
 
   public rules = {
     required: required,
+    fileSize: fileSize,
   };
 }
 </script>
