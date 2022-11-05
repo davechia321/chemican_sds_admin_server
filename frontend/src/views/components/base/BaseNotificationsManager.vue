@@ -19,7 +19,7 @@ import { readFirstNotification } from '@/store/main/getters';
 import { dispatchRemoveNotification } from '@/store/main/actions';
 
 @Component
-export default class NotificationsManager extends Vue {
+export default class BaseNotificationsManager extends Vue {
   public show: boolean = false;
   public text: string = '';
   public showProgress: boolean = false;

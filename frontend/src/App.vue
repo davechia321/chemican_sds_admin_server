@@ -18,7 +18,7 @@
         </v-container>
       </v-content>
       <router-view v-else />
-      <NotificationsManager></NotificationsManager>
+      <BaseNotificationsManager />
     </v-app>
   </div>
 </template>
@@ -26,14 +26,14 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 
-import NotificationsManager from '@/components/NotificationsManager.vue';
+import BaseNotificationsManager from '@/views/components/base/BaseNotificationsManager.vue';
 import { dispatchCheckLoggedIn } from '@/store/main/actions';
 import { readIsLoggedIn } from '@/store/main/getters';
 
 // eslint-disable-next-line
 @Component({
   components: {
-    NotificationsManager,
+    BaseNotificationsManager,
   },
 })
 export default class App extends Vue {
