@@ -38,26 +38,12 @@
           </v-select>
         </div>
       </div>
-      <div v-if="csvDownload == true" class="d-flex flex-row text-body-2 pt-3">
-        チェックボックスを選択後に表示されるCSVダウンロードボタンをクリックすると、
-        SDSデータをCSVダウンロードできます。
-      </div>
+
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
           <v-simple-table class="table-content">
             <thead>
               <tr>
-                <th
-                  v-if="selectable == true"
-                  class="text-left sds-list-checkbox"
-                >
-                  <v-checkbox
-                    @change="changeAllSdsCheckIndeterminate"
-                    :indeterminate="allSdsCheck"
-                    v-model="allSdsCheck"
-                  >
-                  </v-checkbox>
-                </th>
                 <th class="text-left">詳細</th>
                 <th class="text-left">PDF名</th>
                 <th class="text-left">製品名</th>
@@ -71,9 +57,6 @@
                 :key="item.id"
                 @click="detailRow(item)"
               >
-                <td v-if="selectable == true">
-                  <v-checkbox v-model="item.check"> </v-checkbox>
-                </td>
                 <td>
                   <v-icon @click="viewSdsDetail(item)"
                     >mdi-file-document-outline</v-icon
@@ -287,60 +270,13 @@
         </div>
       </div>
     </v-navigation-drawer>
-
-    <v-bottom-sheet
-      :value="sdsSelectedBottomSheetCheckedSum > 0"
-      persistent
-      hide-overlay
-      content-class="sds-selected-bottom-sheet"
-    >
-      <v-sheet class="sds-selected-bottom-sheet-child text-center">
-        <div class="wrap-container d-flex align-center">
-          <div class="sds-selected-bottom-sheet-message">
-            {{ sdsSelectedBottomSheetCheckedSum }}件選択中
-          </div>
-          <v-btn v-if="csvDownload == true" elevation="0" class="ml-3"
-            >CSVダウンロード</v-btn
-          >
-          <v-btn elevation="0" class="ml-3">一括操作</v-btn>
-          <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
-        </div>
-      </v-sheet>
-    </v-bottom-sheet>
   </v-main>
 </template>
 
 <script setup lang="ts">
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import axios from 'axios';
-import { reactive, ref, watch, computed } from 'vue';
-
-const props = defineProps({
-  selectable: {
-    type: Boolean,
-    default: false,
-  },
-  csvDownload: {
-    type: Boolean,
-    default: false,
-  },
-});
-
-let allSdsCheck = ref<boolean>(false);
-
-const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-  return safetyDataSheets.value.filter((row) => row.check === true).length;
-});
-
-const checkRow = (item?: SafetyDataSheet) => {
-  if (item) {
-    item.check = !item.check;
-  }
-};
-
-const changeAllSdsCheckIndeterminate = (): void => {
-  safetyDataSheets.value.forEach((row) => (row.check = allSdsCheck.value));
-};
+import { reactive, ref, watch } from 'vue';
 
 let sdsDetailView = ref<boolean>(false);
 let sdsDetailViewEditable = ref<boolean>(false);
@@ -365,14 +301,12 @@ const closeSdsDetail = () => {
   }
   sdsDetailViewEditable.value = false;
   sdsDetailView.value = false;
-  checkRow();
 };
 
 const sdsDetailUpdate = () => {
   // TODO update sdsDetailItem
 
   sdsDetailViewEditable.value = false;
-  checkRow();
 };
 
 const cancelSdsDetailUpdate = () => {
@@ -381,7 +315,6 @@ const cancelSdsDetailUpdate = () => {
   }
   getDetailPdf(sdsDetailItem.value?.fileName);
   sdsDetailViewEditable.value = false;
-  checkRow();
 };
 
 const imageUploader = ref<InstanceType<any>>();
