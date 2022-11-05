@@ -33,7 +33,7 @@ import {
   dispatchUpdateCompany,
 } from '@/store/main/actions';
 import { readCompany } from '@/store/main/getters';
-import CompanyEditForm from '@/views/components/views/client/company/CompanyEditForm.vue';
+import CompanyEditForm from '@/views/components/views/company/CompanyEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 
 @Component({

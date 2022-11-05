@@ -63,16 +63,17 @@
 import { Component, Vue } from 'vue-property-decorator';
 
 import {
-  dispatchGetCompanyUser,
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
+  dispatchGetCompanyUser,
 } from '@/store/main/actions';
 import { readCompany } from '@/store/main/getters';
 
-import CompanyUsersTable from '@/views/components/views/client/company/CompanyUsersTable.vue';
-import { User } from '@/views/components/views/client/company/CompanyUsersTable.vue';
-import CompanyUserForm from '@/views/components/views/client/company/CompanyUserForm.vue';
 import { CompanyUserCreateRequestBody } from '@/interfaces/api/company';
+import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
+import CompanyUsersTable, {
+  User,
+} from '@/views/components/views/company/CompanyUsersTable.vue';
 
 @Component({
   components: {

@@ -80,21 +80,21 @@ import { DateTime } from 'luxon';
 import { Component, Vue } from 'vue-property-decorator';
 
 import {
-  readCompany,
-  readUserProfile,
-  readPaymentMethods,
-} from '@/store/main/getters';
-import {
   dispatchCreateSubscriptionSchedule,
   dispatchUpdateSubscriptionSchedule,
 } from '@/store/main/actions';
+import {
+  readCompany,
+  readPaymentMethods,
+  readUserProfile,
+} from '@/store/main/getters';
 
-import CompanyPlanConfirmationTable from '@/views/components/views/client/company/CompanyPlanConfirmationTable.vue';
-import CompanyUserForm from '@/views/components/views/client/company/CompanyUserForm.vue';
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
-import PlanCard from '@/views/components/views/client/company/PlanCard.vue';
 import { PlanId } from '@/lib/enum';
+import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
+import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import CompanyPlanConfirmationTable from '@/views/components/views/company/CompanyPlanConfirmationTable.vue';
+import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
+import PlanCard from '@/views/components/views/company/PlanCard.vue';
 
 @Component({
   components: {

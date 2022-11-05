@@ -90,10 +90,10 @@ import { Component, Vue } from 'vue-property-decorator';
 import { readUserProfile, readCompany } from '@/store/main/getters';
 import { PlanId } from '@/lib/enum';
 
-import CompanyPlanTable from '@/views/components/views/client/company/CompanyPlanTable.vue';
-import CompanyUserForm from '@/views/components/views/client/company/CompanyUserForm.vue';
+import CompanyPlanTable from '@/views/components/views/company/CompanyPlanTable.vue';
+import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import PlanCard from '@/views/components/views/client/company/PlanCard.vue';
+import PlanCard from '@/views/components/views/company/PlanCard.vue';
 
 @Component({
   components: {
