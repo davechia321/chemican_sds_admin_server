@@ -268,6 +268,7 @@
 import axios from 'axios';
 import { reactive, ref, watch, computed } from 'vue';
 
+import { pdfDisplayOptions } from '@/lib/formItem';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsDataTable, {
   SafetyDataSheet,
@@ -349,13 +350,6 @@ const onImageFileChanged = (event) => {
     base64Promise.then((base64Image) => (imageEditItem.text = base64Image));
   }
 };
-
-const pdfDisplayOptions: Array<Object> = [
-  { value: 'none', name: 'なし' },
-  { value: 'default', name: '標準' },
-  { value: 'max', name: '拡大' },
-  { value: 'min', name: '縮小' },
-];
 
 // -------------
 const pdfViewer = ref<InstanceType<typeof PdfViewer> | null>(null);
