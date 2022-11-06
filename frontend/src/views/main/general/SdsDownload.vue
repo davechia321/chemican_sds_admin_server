@@ -149,80 +149,7 @@
                   <v-card-text>
                     <div class="content-subtitle">{{ detail.title }}</div>
                   </v-card-text>
-                  <v-simple-table class="pl-5 pr-5 pb-5">
-                    <tbody>
-                      <tr v-for="(item, index) in detail.items">
-                        <td class="content-item-title col-4">
-                          {{ item.title }}
-                        </td>
-                        <td>
-                          <div v-if="item.type === 'text'">
-                            <div
-                              v-if="sdsDetailViewEditable == false"
-                              class="d-flex flex-row align-center mb-3 mt-3"
-                            >
-                              <div>{{ item.text }}</div>
-                            </div>
-                            <div v-else>
-                              <div
-                                class="d-flex flex-row align-center mb-1 mt-1"
-                              >
-                                <v-text-field
-                                  class="custom-form-item"
-                                  single-line
-                                  outlined
-                                  hide-details
-                                  dense
-                                  autocomplete="off"
-                                  v-model="item.text"
-                                  clear-icon="mdi-close"
-                                  clearable
-                                  type="text"
-                                  @click:clear="item.text = ''"
-                                ></v-text-field>
-                              </div>
-                            </div>
-                          </div>
-                          <div v-if="item.type === 'label'">
-                            <div
-                              v-if="sdsDetailViewEditable == false"
-                              class="d-flex flex-row align-center mb-3 mt-3"
-                            >
-                              <img style="max-width: 120px" :src="item.text" />
-                            </div>
-                            <div
-                              v-else
-                              class="d-flex flex-row align-center mb-1 mt-1"
-                            >
-                              <img style="max-width: 120px" :src="item.text" />
-                              <v-btn
-                                v-if="item.text"
-                                elevation="0"
-                                color="error"
-                                class="ml-3"
-                                @click="item.text = ''"
-                                >削除</v-btn
-                              >
-                              <v-btn
-                                elevation="0"
-                                color="primary"
-                                class="ml-3"
-                                @click="selectSdsDetailUpdateImage(item)"
-                                >ファイルを選択して画像を変更</v-btn
-                              >
-                              <input
-                                ref="imageUploader"
-                                class="d-none"
-                                type="file"
-                                accept="image/*"
-                                @change="onImageFileChanged"
-                              />
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </v-simple-table>
+                  <SdsTable :data="detail.items" />
                 </v-card>
               </template>
             </div>
@@ -261,6 +188,7 @@ import CompanyFileTable, {
   CompanyFile,
   CompanyFileDatailItem,
 } from '@/views/components/views/dashboard/CompanyFileTable.vue';
+import SdsTable from '@/views/components/views/dashboard/SdsTable.vue';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 
 let allSdsCheck = ref<boolean>(false);
