@@ -44,50 +44,12 @@
       </div>
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <v-simple-table class="table-content">
-            <thead>
-              <tr>
-                <th class="text-left sds-list-checkbox">
-                  <v-checkbox
-                    @change="changeAllSdsCheckIndeterminate"
-                    :indeterminate="allSdsCheck"
-                    v-model="allSdsCheck"
-                  >
-                  </v-checkbox>
-                </th>
-                <th class="text-left">詳細</th>
-                <th class="text-left">PDF名</th>
-                <th class="text-left">製品名</th>
-                <th class="text-left">発行企業</th>
-                <th class="text-left">最終更新日</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="item in safetyDataSheets"
-                :key="item.id"
-                @click="detailRow(item)"
-              >
-                <td>
-                  <v-checkbox v-model="item.check"> </v-checkbox>
-                </td>
-                <td>
-                  <v-icon @click="viewSdsDetail(item)"
-                    >mdi-file-document-outline</v-icon
-                  >
-                </td>
-                <td>{{ item.pdfName }}</td>
-                <td>{{ item.productName }}</td>
-                <td>{{ item.companyName }}</td>
-                <td>
-                  {{ formatDate(item.updatedAt) }}
-                  <v-chip label class="date-orber-chip">{{
-                    overageWarning(item.updatedAt)
-                  }}</v-chip>
-                </td>
-              </tr>
-            </tbody>
-          </v-simple-table>
+          <SdsDataTable
+            :safetyDataSheets="safetyDataSheets"
+            :allSdsCheck.sync="allSdsCheck"
+            @getPdf="getDetailPdf"
+            @viewSdsDetail="viewSdsDetail"
+          />
         </div>
         <div
           v-bind:class="{
@@ -306,25 +268,23 @@
 </template>
 
 <script setup lang="ts">
-import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import axios from 'axios';
 import { reactive, ref, watch, computed } from 'vue';
 
+import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
+import SdsDataTable, {
+  SafetyDataSheet,
+  SafetyDataSheetDatailItem,
+} from '@/views/components/views/dashboard/SdsDataTable.vue';
+
 let allSdsCheck = ref<boolean>(false);
+watch(allSdsCheck, (next, prev) => {
+  safetyDataSheets.value.forEach((row) => (row.check = next));
+});
 
 const sdsSelectedBottomSheetCheckedSum = computed((): number => {
   return safetyDataSheets.value.filter((row) => row.check === true).length;
 });
-
-const checkRow = (item?: SafetyDataSheet) => {
-  if (item) {
-    item.check = !item.check;
-  }
-};
-
-const changeAllSdsCheckIndeterminate = (): void => {
-  safetyDataSheets.value.forEach((row) => (row.check = allSdsCheck.value));
-};
 
 let sdsDetailView = ref<boolean>(false);
 let sdsDetailViewEditable = ref<boolean>(false);
@@ -349,14 +309,12 @@ const closeSdsDetail = () => {
   }
   sdsDetailViewEditable.value = false;
   sdsDetailView.value = false;
-  checkRow();
 };
 
 const sdsDetailUpdate = () => {
   // TODO update sdsDetailItem
 
   sdsDetailViewEditable.value = false;
-  checkRow();
 };
 
 const cancelSdsDetailUpdate = () => {
@@ -365,7 +323,6 @@ const cancelSdsDetailUpdate = () => {
   }
   getDetailPdf(sdsDetailItem.value?.fileName);
   sdsDetailViewEditable.value = false;
-  checkRow();
 };
 
 const imageUploader = ref<InstanceType<any>>();
@@ -420,19 +377,7 @@ const pdfBlob = reactive({
 });
 
 const pdfFileName = ref<string>();
-const getPdf = (fileName?: string) => {
-  if (fileName) {
-    pdfFileName.value = fileName;
-    axios({
-      url: fileName,
-      method: 'GET',
-      responseType: 'arraybuffer',
-    }).then((response) => (pdfBlob.data = response.data));
-  }
-};
-// -------------
 
-// -------------
 const pdfViewerDetailView = ref<InstanceType<typeof PdfViewer> | null>(null);
 const selectedPdfDisplayDetailViewOption = ref<string>('none');
 watch(
@@ -451,7 +396,6 @@ const pdfDetailBlob = reactive({
 
 const pdfDetailFileName = ref<string>();
 const getDetailPdf = (fileName?: string) => {
-  console.log(fileName);
   if (fileName) {
     pdfDetailFileName.value = fileName;
     axios({
@@ -463,30 +407,6 @@ const getDetailPdf = (fileName?: string) => {
 };
 // ----------------
 
-const detailRow = (item: SafetyDataSheet) => getPdf(item.fileName);
-
-interface SafetyDataSheet {
-  check?: boolean;
-  id: string;
-  sdsName: string;
-  pdfName: string;
-  productName: string;
-  companyName: string;
-  updatedAt: number;
-  fileName?: string;
-  details?: Array<SafetyDataSheetDatail>;
-}
-
-interface SafetyDataSheetDatail {
-  title: string;
-  items?: Array<SafetyDataSheetDatailItem>;
-}
-interface SafetyDataSheetDatailItem {
-  type: string;
-  title: string;
-  text: string;
-}
-
 let safetyDataSheets = ref<SafetyDataSheet[]>([
   {
     id: 'id0001',
@@ -494,7 +414,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     pdfName: 'dagawie3ahrop',
     productName: '高純度アンモニアガス',
     companyName: '◯◯◯株式会社',
-    updatedAt: new Date().getTime(),
+    updatedAt: '2022-10-03T06:40:48.580289',
     fileName: '/sample_edit.pdf',
     check: false,
     details: [
@@ -531,7 +451,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     pdfName: 'boimawrbd',
     productName: 'ポリクロロロビフェニル',
     companyName: '◯◯◯株式会社',
-    updatedAt: new Date().getTime() - 100000000000,
+    updatedAt: '2002-10-03T06:40:48.580289',
     fileName: '/sample2.pdf',
     check: false,
     details: [
@@ -563,7 +483,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     pdfName: 'wepojsdagmaorg',
     productName: 'PBC129とPBC8122の混合',
     companyName: '◯◯◯株式会社',
-    updatedAt: new Date().getTime() - 200000000000,
+    updatedAt: '2002-10-03T06:40:48.580289',
     fileName: '/sample_edit.pdf',
     check: false,
   },
@@ -573,7 +493,7 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     pdfName: 'oe3hoir49',
     productName: 'PBC129とPBC8122の混合',
     companyName: '◯◯◯株式会社',
-    updatedAt: new Date().getTime() - 205000000000,
+    updatedAt: '2002-10-03T06:40:48.580289',
     fileName: '/sample2.pdf',
     check: false,
   },
@@ -583,21 +503,9 @@ let safetyDataSheets = ref<SafetyDataSheet[]>([
     pdfName: 'wepojsdagmaorg',
     productName: 'PBC129とPBC8122の混合',
     companyName: '◯◯◯株式会社',
-    updatedAt: new Date().getTime() - 300000000000,
+    updatedAt: '2002-10-03T06:40:48.580289',
     fileName: '/sample_edit.pdf',
     check: false,
   },
 ]);
-
-const formatDate = (dateTime: number): string => {
-  return new Intl.DateTimeFormat('ja-JP', {
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  }).format(new Date(dateTime));
-};
-
-const overageWarning = (updatedAt: number): string => {
-  return new Date().getTime() - updatedAt > 157680000 * 1000 ? '5年経過' : '';
-};
 </script>
