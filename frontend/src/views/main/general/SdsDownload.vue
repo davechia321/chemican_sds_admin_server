@@ -44,7 +44,7 @@
       </div>
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <SdsDataTable
+          <CompanyFileTable
             :safetyDataSheets="safetyDataSheets"
             :allSdsCheck.sync="allSdsCheck"
             @getPdf="getDetailPdf"
@@ -257,10 +257,10 @@ import { reactive, ref, watch, computed } from 'vue';
 
 import { pdfDisplayOptions } from '@/lib/formItem';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import SdsDataTable, {
-  SafetyDataSheet,
-  SafetyDataSheetDatailItem,
-} from '@/views/components/views/dashboard/SdsDataTable.vue';
+import CompanyFileTable, {
+  CompanyFile,
+  CompanyFileDatailItem,
+} from '@/views/components/views/dashboard/CompanyFileTable.vue';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 
 let allSdsCheck = ref<boolean>(false);
@@ -274,7 +274,7 @@ const sdsSelectedBottomSheetCheckedSum = computed((): number => {
 
 let sdsDetailView = ref<boolean>(false);
 let sdsDetailViewEditable = ref<boolean>(false);
-let sdsDetailItem = ref<SafetyDataSheet>();
+let sdsDetailItem = ref<CompanyFile>();
 let sdsDetailItemOrg;
 
 const editSdsDetail = () => {
@@ -312,8 +312,8 @@ const cancelSdsDetailUpdate = () => {
 };
 
 const imageUploader = ref<InstanceType<any>>();
-let imageEditItem: SafetyDataSheetDatailItem;
-const selectSdsDetailUpdateImage = (item: SafetyDataSheetDatailItem) => {
+let imageEditItem: CompanyFileDatailItem;
+const selectSdsDetailUpdateImage = (item: CompanyFileDatailItem) => {
   imageEditItem = item;
   imageUploader.value[0].click();
 };
@@ -386,7 +386,7 @@ const getDetailPdf = (fileName?: string) => {
 };
 // ----------------
 
-let safetyDataSheets = ref<SafetyDataSheet[]>([
+let safetyDataSheets = ref<CompanyFile[]>([
   {
     id: 'id0001',
     sdsName: '5146846548465',
