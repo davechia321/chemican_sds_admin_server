@@ -247,23 +247,7 @@
       </div>
     </v-navigation-drawer>
 
-    <v-bottom-sheet
-      :value="sdsSelectedBottomSheetCheckedSum > 0"
-      persistent
-      hide-overlay
-      content-class="sds-selected-bottom-sheet"
-    >
-      <v-sheet class="sds-selected-bottom-sheet-child text-center">
-        <div class="wrap-container d-flex align-center">
-          <div class="sds-selected-bottom-sheet-message">
-            {{ sdsSelectedBottomSheetCheckedSum }}件選択中
-          </div>
-          <v-btn elevation="0" class="ml-3">CSVダウンロード</v-btn>
-          <v-btn elevation="0" class="ml-3">一括操作</v-btn>
-          <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
-        </div>
-      </v-sheet>
-    </v-bottom-sheet>
+    <BottomSheet :selectedSds="sdsSelectedBottomSheetCheckedSum" />
   </v-main>
 </template>
 
@@ -277,6 +261,7 @@ import SdsDataTable, {
   SafetyDataSheet,
   SafetyDataSheetDatailItem,
 } from '@/views/components/views/dashboard/SdsDataTable.vue';
+import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 
 let allSdsCheck = ref<boolean>(false);
 watch(allSdsCheck, (next, prev) => {
