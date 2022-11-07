@@ -10,7 +10,7 @@
         <div class="sds-selected-bottom-sheet-message">
           {{ selectedSds }}件選択中
         </div>
-        <v-btn elevation="0" class="ml-3">一括操作</v-btn>
+        <v-btn elevation="0" class="ml-3">CSVダウンロード</v-btn>
         <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
       </div>
     </v-sheet>

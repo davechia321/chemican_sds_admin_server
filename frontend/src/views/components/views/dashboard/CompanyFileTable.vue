@@ -18,11 +18,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr
-        v-for="item in safetyDataSheets"
-        :key="item.id"
-        @click="$emit('showPdf', item)"
-      >
+      <tr v-for="item in safetyDataSheets" :key="item.id">
         <td>
           <v-checkbox v-model="item.check"> </v-checkbox>
         </td>
@@ -31,10 +27,10 @@
             >mdi-file-document-outline</v-icon
           >
         </td>
-        <td>{{ item.pdfName }}</td>
-        <td>{{ item.productName }}</td>
-        <td>{{ item.companyName }}</td>
-        <td>
+        <td @click="$emit('showPdf', item)">{{ item.pdfName }}</td>
+        <td @click="$emit('showPdf', item)">{{ item.productName }}</td>
+        <td @click="$emit('showPdf', item)">{{ item.companyName }}</td>
+        <td @click="$emit('showPdf', item)">
           {{ formatToDate(item.updatedAt) }}
           <v-chip label class="date-orber-chip">{{
             overageWarning(item.updatedAt)
