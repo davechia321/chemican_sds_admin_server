@@ -21,13 +21,13 @@
       <tr
         v-for="item in safetyDataSheets"
         :key="item.id"
-        @click="$emit('getPdf', item.fileName)"
+        @click="$emit('showPdf', item)"
       >
         <td>
           <v-checkbox v-model="item.check"> </v-checkbox>
         </td>
         <td>
-          <v-icon @click="$emit('viewSdsDetail', item)"
+          <v-icon @click.stop="$emit('showSdsDetail', item)"
             >mdi-file-document-outline</v-icon
           >
         </td>
@@ -46,8 +46,8 @@
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue';
 import { DateTime } from 'luxon';
+import { PropType } from 'vue';
 
 import { formatToDate } from '@/lib/formatter';
 
@@ -60,14 +60,14 @@ export interface CompanyFile {
   companyName: string;
   updatedAt: string;
   fileName?: string;
-  details?: Array<CompanyFileDatail>;
+  details?: Array<CompanyFileDetail>;
 }
 
-export interface CompanyFileDatail {
+export interface CompanyFileDetail {
   title: string;
-  items?: Array<CompanyFileDatailItem>;
+  items?: Array<CompanyFileDetailItem>;
 }
-export interface CompanyFileDatailItem {
+export interface CompanyFileDetailItem {
   type: string;
   title: string;
   text: string;

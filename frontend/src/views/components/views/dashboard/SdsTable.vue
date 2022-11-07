@@ -1,14 +1,14 @@
 <template>
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
-      <tr v-for="(item, index) in data">
+      <tr v-for="(item, index) in sdsDataDetailItems">
         <td class="content-item-title col-4">
           {{ item.title }}
         </td>
         <td>
           <div v-if="item.type === 'text'">
             <div
-              v-if="sdsDetailViewEditable == false"
+              v-if="!isEditing"
               class="d-flex flex-row align-center mb-3 mt-3"
             >
               <div>{{ item.text }}</div>
@@ -33,7 +33,7 @@
           </div>
           <div v-if="item.type === 'label'">
             <div
-              v-if="sdsDetailViewEditable == false"
+              v-if="!isEditing"
               class="d-flex flex-row align-center mb-3 mt-3"
             >
               <img style="max-width: 120px" :src="item.text" />
@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, PropType } from 'vue';
+import { PropType, ref } from 'vue';
 
 export interface SdsData {
   check?: boolean;
@@ -82,62 +82,53 @@ export interface SdsData {
   companyName: string;
   updatedAt: string;
   fileName?: string;
-  details?: Array<SdsDataDatail>;
+  details?: Array<SdsDataDetail>;
 }
 
-export interface SdsDataDatail {
+export interface SdsDataDetail {
   title: string;
-  items?: Array<SdsDataDatailItem>;
+  items?: Array<SdsDataDetailItem>;
 }
-export interface SdsDataDatailItem {
+export interface SdsDataDetailItem {
   type: string;
   title: string;
   text: string;
 }
 
-const props = defineProps({
-  data: {
-    type: Object as PropType<Array<SdsDataDatailItem>>,
+defineProps({
+  sdsDataDetailItems: {
+    type: Array as PropType<Array<SdsDataDetailItem>>,
+    required: true,
     default: [
+      { type: 'text', title: '商品名・製品名', text: 'XXXXX商品' },
+      { type: 'text', title: '製造会社名', text: '◯◯◯◯◯会社' },
       {
-        title: '1.化学物質等及び会社情報',
-        items: [
-          { type: 'text', title: '商品名・製品名', text: 'XXXXX商品' },
-          { type: 'text', title: '製造会社名', text: '◯◯◯◯◯会社' },
-          {
-            type: 'text',
-            title: '製造会社住所',
-            text: 'じゅうしょ住所じゅうしょ',
-          },
-          {
-            type: 'label',
-            title: 'GHSラベル',
-            text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAApgAAAKYB3X3/OAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAANCSURBVEiJtZZPbBtFFMZ/M7ubXdtdb1xSFyeilBapySVU8h8OoFaooFSqiihIVIpQBKci6KEg9Q6H9kovIHoCIVQJJCKE1ENFjnAgcaSGC6rEnxBwA04Tx43t2FnvDAfjkNibxgHxnWb2e/u992bee7tCa00YFsffekFY+nUzFtjW0LrvjRXrCDIAaPLlW0nHL0SsZtVoaF98mLrx3pdhOqLtYPHChahZcYYO7KvPFxvRl5XPp1sN3adWiD1ZAqD6XYK1b/dvE5IWryTt2udLFedwc1+9kLp+vbbpoDh+6TklxBeAi9TL0taeWpdmZzQDry0AcO+jQ12RyohqqoYoo8RDwJrU+qXkjWtfi8Xxt58BdQuwQs9qC/afLwCw8tnQbqYAPsgxE1S6F3EAIXux2oQFKm0ihMsOF71dHYx+f3NND68ghCu1YIoePPQN1pGRABkJ6Bus96CutRZMydTl+TvuiRW1m3n0eDl0vRPcEysqdXn+jsQPsrHMquGeXEaY4Yk4wxWcY5V/9scqOMOVUFthatyTy8QyqwZ+kDURKoMWxNKr2EeqVKcTNOajqKoBgOE28U4tdQl5p5bwCw7BWquaZSzAPlwjlithJtp3pTImSqQRrb2Z8PHGigD4RZuNX6JYj6wj7O4TFLbCO/Mn/m8R+h6rYSUb3ekokRY6f/YukArN979jcW+V/S8g0eT/N3VN3kTqWbQ428m9/8k0P/1aIhF36PccEl6EhOcAUCrXKZXXWS3XKd2vc/TRBG9O5ELC17MmWubD2nKhUKZa26Ba2+D3P+4/MNCFwg59oWVeYhkzgN/JDR8deKBoD7Y+ljEjGZ0sosXVTvbc6RHirr2reNy1OXd6pJsQ+gqjk8VWFYmHrwBzW/n+uMPFiRwHB2I7ih8ciHFxIkd/3Omk5tCDV1t+2nNu5sxxpDFNx+huNhVT3/zMDz8usXC3ddaHBj1GHj/As08fwTS7Kt1HBTmyN29vdwAw+/wbwLVOJ3uAD1wi/dUH7Qei66PfyuRj4Ik9is+hglfbkbfR3cnZm7chlUWLdwmprtCohX4HUtlOcQjLYCu+fzGJH2QRKvP3UNz8bWk1qMxjGTOMThZ3kvgLI5AzFfo379UAAAAASUVORK5CYII=',
-          },
-        ],
+        type: 'text',
+        title: '製造会社住所',
+        text: 'じゅうしょ住所じゅうしょ',
       },
       {
-        title: '2.危険有害性の要約',
-        items: [
-          { type: 'text', title: 'GHS分類', text: 'XXXXX' },
-          { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
-          { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
-        ],
+        type: 'label',
+        title: 'GHSラベル',
+        text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAApgAAAKYB3X3/OAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAANCSURBVEiJtZZPbBtFFMZ/M7ubXdtdb1xSFyeilBapySVU8h8OoFaooFSqiihIVIpQBKci6KEg9Q6H9kovIHoCIVQJJCKE1ENFjnAgcaSGC6rEnxBwA04Tx43t2FnvDAfjkNibxgHxnWb2e/u992bee7tCa00YFsffekFY+nUzFtjW0LrvjRXrCDIAaPLlW0nHL0SsZtVoaF98mLrx3pdhOqLtYPHChahZcYYO7KvPFxvRl5XPp1sN3adWiD1ZAqD6XYK1b/dvE5IWryTt2udLFedwc1+9kLp+vbbpoDh+6TklxBeAi9TL0taeWpdmZzQDry0AcO+jQ12RyohqqoYoo8RDwJrU+qXkjWtfi8Xxt58BdQuwQs9qC/afLwCw8tnQbqYAPsgxE1S6F3EAIXux2oQFKm0ihMsOF71dHYx+f3NND68ghCu1YIoePPQN1pGRABkJ6Bus96CutRZMydTl+TvuiRW1m3n0eDl0vRPcEysqdXn+jsQPsrHMquGeXEaY4Yk4wxWcY5V/9scqOMOVUFthatyTy8QyqwZ+kDURKoMWxNKr2EeqVKcTNOajqKoBgOE28U4tdQl5p5bwCw7BWquaZSzAPlwjlithJtp3pTImSqQRrb2Z8PHGigD4RZuNX6JYj6wj7O4TFLbCO/Mn/m8R+h6rYSUb3ekokRY6f/YukArN979jcW+V/S8g0eT/N3VN3kTqWbQ428m9/8k0P/1aIhF36PccEl6EhOcAUCrXKZXXWS3XKd2vc/TRBG9O5ELC17MmWubD2nKhUKZa26Ba2+D3P+4/MNCFwg59oWVeYhkzgN/JDR8deKBoD7Y+ljEjGZ0sosXVTvbc6RHirr2reNy1OXd6pJsQ+gqjk8VWFYmHrwBzW/n+uMPFiRwHB2I7ih8ciHFxIkd/3Omk5tCDV1t+2nNu5sxxpDFNx+huNhVT3/zMDz8usXC3ddaHBj1GHj/As08fwTS7Kt1HBTmyN29vdwAw+/wbwLVOJ3uAD1wi/dUH7Qei66PfyuRj4Ik9is+hglfbkbfR3cnZm7chlUWLdwmprtCohX4HUtlOcQjLYCu+fzGJH2QRKvP3UNz8bWk1qMxjGTOMThZ3kvgLI5AzFfo379UAAAAASUVORK5CYII=',
       },
     ],
+  },
+  isEditing: {
+    type: Boolean,
+    default: false,
   },
 });
 
 const imageUploader = ref<InstanceType<any>>();
-const sdsDetailViewEditable = ref<boolean>(false);
-let imageEditItem: SdsDataDatailItem;
+let imageEditItem = ref<SdsDataDetailItem>();
 
-const selectSdsDetailUpdateImage = (item: SdsDataDatailItem) => {
-  imageEditItem = item;
+const selectSdsDetailUpdateImage = (item: SdsDataDetailItem) => {
+  imageEditItem.value = item;
   imageUploader.value[0].click();
 };
 
-const toBase64 = (file: Blob) =>
+const toBase64 = async (file: Blob) => {
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.readAsDataURL(file);
@@ -150,10 +141,14 @@ const toBase64 = (file: Blob) =>
     });
     reader.onerror = (error) => reject(error);
   });
+};
 
-const onImageFileChanged = (event) => {
+const onImageFileChanged = async (event) => {
   if (event.target.files && event.target.files[0]) {
-    let base64Promise: Promise<string> = toBase64(event.target.files[0]);
-    base64Promise.then((base64Image) => (imageEditItem.text = base64Image));
+    let base64Promise: Promise<string> = await toBase64(event.target.files[0]);
+    base64Promise.then(
+      (base64Image) => (imageEditItem.value.text = base64Image)
+    );
   }
 };
+</script>

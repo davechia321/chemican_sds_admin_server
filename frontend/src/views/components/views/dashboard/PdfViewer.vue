@@ -25,6 +25,10 @@ const props = defineProps({
     type: String,
     default: 'document.pdf',
   },
+  pdpageScalefApp: {
+    type: String,
+    default: 'page-fit',
+  },
 });
 
 // "page-width"
