@@ -44,6 +44,9 @@
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
           <CompanyFileTable
+            class="mt-2"
+            :pageLength="1"
+            :page="1"
             :safetyDataSheets="safetyDataSheets"
             :allSdsCheck.sync="allSdsCheck"
             @showSdsDetail="showSdsDetail"

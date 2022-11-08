@@ -1,44 +1,52 @@
 <template>
-  <v-simple-table class="table-content">
-    <thead>
-      <tr>
-        <th class="text-left sds-list-checkbox">
-          <v-checkbox
-            @change="$emit('update:allSdsCheck', !!$event)"
-            :indeterminate="allSdsCheck"
-            :value="allSdsCheck"
-          >
-          </v-checkbox>
-        </th>
-        <th class="text-left">詳細</th>
-        <th class="text-left">PDF名</th>
-        <th class="text-left">製品名</th>
-        <th class="text-left">発行企業</th>
-        <th class="text-left">最終更新日</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="item in safetyDataSheets" :key="item.id">
-        <td>
-          <v-checkbox v-model="item.check"> </v-checkbox>
-        </td>
-        <td>
-          <v-icon @click.stop="$emit('showSdsDetail', item)"
-            >mdi-file-document-outline</v-icon
-          >
-        </td>
-        <td @click="$emit('showPdf', item)">{{ item.pdfName }}</td>
-        <td @click="$emit('showPdf', item)">{{ item.productName }}</td>
-        <td @click="$emit('showPdf', item)">{{ item.companyName }}</td>
-        <td @click="$emit('showPdf', item)">
-          {{ formatToDate(item.updatedAt) }}
-          <v-chip label class="date-orber-chip">{{
-            overageWarning(item.updatedAt)
-          }}</v-chip>
-        </td>
-      </tr>
-    </tbody>
-  </v-simple-table>
+  <div>
+    <v-pagination
+      :length="pageLength"
+      :value="page"
+      @input="$emit('update:page', $event)"
+    />
+
+    <v-simple-table class="table-content">
+      <thead>
+        <tr>
+          <th class="text-left sds-list-checkbox">
+            <v-checkbox
+              @change="$emit('update:allSdsCheck', !!$event)"
+              :indeterminate="allSdsCheck"
+              :value="allSdsCheck"
+            >
+            </v-checkbox>
+          </th>
+          <th class="text-left">詳細</th>
+          <th class="text-left">PDF名</th>
+          <th class="text-left">製品名</th>
+          <th class="text-left">発行企業</th>
+          <th class="text-left">最終更新日</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="item in safetyDataSheets" :key="item.id">
+          <td>
+            <v-checkbox v-model="item.check"> </v-checkbox>
+          </td>
+          <td>
+            <v-icon @click.stop="$emit('showSdsDetail', item)"
+              >mdi-file-document-outline</v-icon
+            >
+          </td>
+          <td @click="$emit('showPdf', item)">{{ item.pdfName }}</td>
+          <td @click="$emit('showPdf', item)">{{ item.productName }}</td>
+          <td @click="$emit('showPdf', item)">{{ item.companyName }}</td>
+          <td @click="$emit('showPdf', item)">
+            {{ formatToDate(item.updatedAt) }}
+            <v-chip label class="date-orber-chip">{{
+              overageWarning(item.updatedAt)
+            }}</v-chip>
+          </td>
+        </tr>
+      </tbody>
+    </v-simple-table>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -118,6 +126,14 @@ const props = defineProps({
   },
   pdfBlob: {
     default: null,
+  },
+  pageLength: {
+    type: Number,
+    default: 1,
+  },
+  page: {
+    type: Number,
+    default: 1,
   },
 });
 
