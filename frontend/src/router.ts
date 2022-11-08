@@ -119,14 +119,6 @@ export default new Router({
                 ),
             },
             {
-              path: 'sds/index/download',
-              name: 'sdsDownload',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-download" */ './views/main/general/SdsDownload.vue'
-                ),
-            },
-            {
               path: 'company/users',
               name: 'companyUsers',
               component: () =>
