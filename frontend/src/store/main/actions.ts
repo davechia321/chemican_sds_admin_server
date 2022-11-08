@@ -350,7 +350,7 @@ export const actions = {
       router.currentRoute.path === '/login' ||
       router.currentRoute.path === '/signup'
     ) {
-      router.push('/dashboard');
+      router.push({ name: 'sdsList' });
     }
   },
   async removeNotification(

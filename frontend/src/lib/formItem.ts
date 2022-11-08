@@ -23,3 +23,10 @@ export const quotations: Array<FormItem> = [
     text: 'エンタープライズプラン',
   },
 ];
+
+export const pdfDisplayOptions: Array<Object> = [
+  { value: 'none', name: 'なし' },
+  { value: 'default', name: '標準' },
+  { value: 'max', name: '拡大' },
+  { value: 'min', name: '縮小' },
+];

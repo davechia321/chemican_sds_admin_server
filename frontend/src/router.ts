@@ -115,18 +115,16 @@ export default new Router({
               name: 'sdsProcessing',
               component: () =>
                 import(
-                  /* webpackChunkName: "processing-sds" */ './views/main/general/SdsList.vue'
+                  /* webpackChunkName: "processing-sds" */ './views/main/general/SdsProcessing.vue'
                 ),
-              props: { selectable: true },
             },
             {
               path: 'sds/index/download',
               name: 'sdsDownload',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-download" */ './views/main/general/SdsList.vue'
+                  /* webpackChunkName: "sds-download" */ './views/main/general/SdsDownload.vue'
                 ),
-              props: { selectable: true, csvDownload: true },
             },
             {
               path: 'company/users',
