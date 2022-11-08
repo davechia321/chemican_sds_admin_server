@@ -857,6 +857,7 @@ async def post_sds_files(
                     data=None,
                     deleted_at=None,
                     whole_text="",
+                    company_name="",
                 ),
             )
             obj_in_list.append(obj_in)
@@ -988,6 +989,7 @@ def delete_company_file(
                 data=json.dumps(file.sds.data),
                 deleted_at=datetime.datetime.now(),
                 whole_text=file.sds.whole_text,
+                company_name=file.sds.company_name,
             ),
         )
 
