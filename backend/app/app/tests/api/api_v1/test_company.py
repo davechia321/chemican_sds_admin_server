@@ -1388,6 +1388,7 @@ def test_delete_company_file_success(
     assert file.sds.file_id == create_file_analisys_completed.sds.file_id
     assert file.sds.data == create_file_analisys_completed.sds.data
     assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+    assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
     # deleted_atだけは更新されている
     assert file.sds.deleted_at == now
@@ -1481,6 +1482,7 @@ def test_delete_company_files_success(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atだけは更新されている
         assert file.sds.deleted_at == now
@@ -1533,6 +1535,7 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atだけは更新されている
         assert file.sds.deleted_at == now
@@ -1566,6 +1569,10 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
         assert (
             file.sds.whole_text
             == create_other_company_file_analisys_completed.sds.whole_text
+        )
+        assert (
+            file.sds.company_name
+            == create_other_company_file_analisys_completed.sds.company_name
         )
 
         # 他の企業のdeleted_atは更新されない
@@ -1619,6 +1626,7 @@ def test_delete_company_files_fail_request_from_other_company(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない
         assert file.sds.deleted_at is None
@@ -1652,6 +1660,10 @@ def test_delete_company_files_fail_request_from_other_company(
         assert (
             file.sds.whole_text
             == create_other_company_file_analisys_completed.sds.whole_text
+        )
+        assert (
+            file.sds.company_name
+            == create_other_company_file_analisys_completed.sds.company_name
         )
 
         # 他の企業のdeleted_atは更新されない
@@ -1695,6 +1707,7 @@ def test_delete_company_files_success_request_file_uuid_list_is_empty(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない
         assert file.sds.deleted_at is None
@@ -1737,6 +1750,7 @@ def test_delete_company_files_fail_request_file_uuid_list_is_None(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない
         assert file.sds.deleted_at is None
