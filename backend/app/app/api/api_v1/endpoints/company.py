@@ -858,7 +858,6 @@ async def post_sds_files(
                     data=None,
                     deleted_at=None,
                     whole_text="",
-                    company_name="",
                 ),
             )
             obj_in_list.append(obj_in)
