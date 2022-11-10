@@ -1,8 +1,9 @@
 import datetime
 from typing import Any, Dict, List, Optional, Union
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
+from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
 from app.models import File, Sds
 from app.schemas.file import FileCreate, FileUpdate
@@ -10,7 +11,17 @@ from app.schemas.file import FileCreate, FileUpdate
 
 class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
     def get_company_files(
-        self, db: Session, *, company_id: str, query: str = "(.*.*)"
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        query: str = "(.*.*)",
+        status_id_list: list[int] = [
+            StatusId.PROCESSING,
+            StatusId.PROCESSED,
+            StatusId.CHECK_COMPLETED,
+            StatusId.ERROR,
+        ],
     ) -> Optional[List[File]]:
         return (
             db.query(File)
@@ -18,6 +29,8 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             .filter(File.uuid == Sds.file_id)
             .filter(Sds.whole_text.regexp_match(query))
             .filter(File.deleted_at.is_(None))
+            .filter(File.status_id.in_(status_id_list))
+            .options(joinedload(File.sds))
             .all()
         )
 

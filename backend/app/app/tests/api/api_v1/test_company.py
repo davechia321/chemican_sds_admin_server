@@ -1,3 +1,4 @@
+import base64
 import datetime
 import re
 
@@ -1143,13 +1144,14 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
     assert r.status_code == 200
 
 
-def test_get_signed_url_success(
+def test_get_company_file_data_success(
     client: TestClient,
     create_company,
     create_user,
     create_file_analisys_completed,
     normal_user_token_headers,
     mock_get_signed_url_success,
+    mock_get_file_success,
     db: Session,
     teardown,
 ) -> None:
@@ -1160,10 +1162,29 @@ def test_get_signed_url_success(
     response = r.json()
 
     assert r.status_code == 200
-    assert response["url"] == customer_company_file_url
+    assert f"b'{response['data']}'" == f"{base64.b64encode(b'success')}"
 
 
-def test_get_signed_url_fail_with_wrong_uuid(
+def test_get_company_file_data_fail_with_storage_error(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    mock_get_signed_url_success,
+    mock_get_file_fail,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/wrong_uuid",  # noqa
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+def test_get_company_file_data_fail_with_wrong_uuid(
     client: TestClient,
     create_company,
     create_user,
@@ -1181,7 +1202,7 @@ def test_get_signed_url_fail_with_wrong_uuid(
     assert r.status_code == 400
 
 
-def test_get_signed_url_fail_with_request_from_other_company(
+def test_get_company_file_data_fail_with_request_from_other_company(
     client: TestClient,
     create_company,
     create_user,
@@ -1388,6 +1409,7 @@ def test_delete_company_file_success(
     assert file.sds.file_id == create_file_analisys_completed.sds.file_id
     assert file.sds.data == create_file_analisys_completed.sds.data
     assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+    assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
     # deleted_atだけは更新されている
     assert file.sds.deleted_at == now
@@ -1481,6 +1503,7 @@ def test_delete_company_files_success(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atだけは更新されている
         assert file.sds.deleted_at == now
@@ -1533,6 +1556,7 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atだけは更新されている
         assert file.sds.deleted_at == now
@@ -1566,6 +1590,10 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
         assert (
             file.sds.whole_text
             == create_other_company_file_analisys_completed.sds.whole_text
+        )
+        assert (
+            file.sds.company_name
+            == create_other_company_file_analisys_completed.sds.company_name
         )
 
         # 他の企業のdeleted_atは更新されない
@@ -1619,6 +1647,7 @@ def test_delete_company_files_fail_request_from_other_company(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない
         assert file.sds.deleted_at is None
@@ -1652,6 +1681,10 @@ def test_delete_company_files_fail_request_from_other_company(
         assert (
             file.sds.whole_text
             == create_other_company_file_analisys_completed.sds.whole_text
+        )
+        assert (
+            file.sds.company_name
+            == create_other_company_file_analisys_completed.sds.company_name
         )
 
         # 他の企業のdeleted_atは更新されない
@@ -1695,6 +1728,7 @@ def test_delete_company_files_success_request_file_uuid_list_is_empty(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない
         assert file.sds.deleted_at is None
@@ -1737,6 +1771,7 @@ def test_delete_company_files_fail_request_file_uuid_list_is_None(
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
         assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
+        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない
         assert file.sds.deleted_at is None

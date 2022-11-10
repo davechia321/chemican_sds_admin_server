@@ -100,3 +100,35 @@ export interface CompanySubscriptionScheduleUpdateRequestBody {
 export interface CreateBillingPortalSessionRequestBody {
   url: string;
 }
+
+export interface CompanyFileIndexResponseUnit {
+  uuid: string;
+  country: string | null;
+  name: string;
+  note: string;
+  company_id: string;
+  status_id: number;
+  user_id: string;
+  sds: CompanyFileIndexResponseUnitSds;
+  timestamp: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  published_at: string;
+}
+
+export interface CompanyFileIndexResponseUnitSds {
+  uuid: string;
+  data: Array<any>;
+  whole_text: string;
+  company_name: string;
+  file_id: string;
+  company_id: string;
+  created_at: string;
+  deleted_at: string | null;
+  updated_at: string;
+}
+
+export interface CompanyFileDataResponse {
+  data: string;
+}

@@ -24,6 +24,7 @@ from app.tests.constant.seed import (
     customer_company_file_url,
     customer_company_file_uuid,
     customer_company_file_whole_text,
+    customer_company_file_company_name,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_other_user_uuid,
@@ -43,6 +44,7 @@ from app.tests.constant.seed import (
     other_customer_company_file_timestamp,
     other_customer_company_file_uuid,
     other_customer_company_file_whole_text,
+    other_customer_company_file_company_name,
     other_customer_company_phone,
     other_customer_company_sds_uuid,
     other_customer_company_subscription_id,
@@ -356,6 +358,7 @@ def create_file_analisys_completed():
             data=json.dumps(sds_data),
             deleted_at=None,
             whole_text=customer_company_file_whole_text,
+            company_name=customer_company_file_company_name,
         ),
     )
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841
@@ -383,6 +386,7 @@ def create_file_analisys_not_completed():
             data=None,
             deleted_at=None,
             whole_text="",
+            company_name="",
         ),
     )
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841
@@ -410,6 +414,7 @@ def create_other_company_file_analisys_completed():
             data=json.dumps(sds_data),
             deleted_at=None,
             whole_text=other_customer_company_file_whole_text,
+            company_name=other_customer_company_file_company_name,
         ),
     )
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841
@@ -2185,6 +2190,21 @@ def mock_get_signed_url_success(mocker):
 @pytest.fixture(scope="function")
 def mock_get_signed_url_fail(mocker):
     mocker.patch("app.crud.crud_storage.get_signed_url", side_effect=Exception)
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_get_file_success(mocker):
+    mocker.patch("app.crud.crud_storage.get_file", return_value=b"success")
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_get_file_fail(mocker):
+    mocker.patch(
+        "app.crud.crud_storage.get_file",
+        side_effect=Exception,
+    )
     yield
 
 

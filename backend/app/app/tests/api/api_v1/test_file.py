@@ -52,6 +52,9 @@ def test_update_file_from_cloud_functions_success(
     assert updated_file.sds.data == sds_data
     assert updated_file.sds.deleted_at == create_file_analisys_completed.sds.deleted_at
     assert updated_file.sds.whole_text == customer_company_file_whole_text
+    assert (
+        updated_file.sds.company_name == create_file_analisys_completed.sds.company_name
+    )
 
 
 def test_update_file_from_cloud_functions_fail_wrong_uuid(

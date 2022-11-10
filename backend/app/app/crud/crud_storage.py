@@ -36,6 +36,19 @@ def get_signed_url(
         version="v4",
         expiration=datetime.timedelta(minutes=3),
         method="GET",
-        response_type=f"content-disposition=attachment; filename={filename}",
+        response_type=f"content-disposition=inline;filename={filename}",
     )
     return url
+
+
+def get_file(
+    filepath: str = "path/to/file.pdf", filename: str = "timestamp.filename.pdf"
+) -> bytes:
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
+
+    # Cloud Storageからfileをbytes形式で取得
+    blob = bucket.blob(filepath)
+
+    content = blob.download_as_bytes()
+    return content

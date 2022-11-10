@@ -47,3 +47,30 @@ export class PlanId {
     return PlanId._values;
   }
 }
+
+export class StatusId {
+  private static readonly _values: StatusId[] = [];
+
+  static readonly DEFAULT = new StatusId(0, '');
+  static readonly PROCESSING = new StatusId(10000, '処理中');
+  static readonly PROCESSED = new StatusId(20000, '処理完了');
+  static readonly CHECK_COMPLETED = new StatusId(30000, '完了');
+  static readonly ERROR = new StatusId(90000, 'エラー発生');
+
+  private constructor(readonly value: number, readonly text: string) {
+    StatusId._values.push(this);
+  }
+
+  static fromStatusId(value: number): StatusId {
+    const res = StatusId._values.find((x) => x.value === value);
+    if (res) {
+      return res;
+    } else {
+      return StatusId.DEFAULT;
+    }
+  }
+
+  static values(): StatusId[] {
+    return StatusId._values;
+  }
+}

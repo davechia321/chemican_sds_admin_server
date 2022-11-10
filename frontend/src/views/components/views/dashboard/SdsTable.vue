@@ -3,10 +3,10 @@
     <tbody>
       <tr v-for="(item, index) in sdsDataDetailItems">
         <td class="content-item-title col-4">
-          {{ item.title }}
+          {{ item.label }}
         </td>
         <td>
-          <div v-if="item.type === 'text'">
+          <div v-if="item.label">
             <div
               v-if="!isEditing"
               class="d-flex flex-row align-center mb-3 mt-3"
@@ -90,9 +90,11 @@ export interface SdsDataDetail {
   items?: Array<SdsDataDetailItem>;
 }
 export interface SdsDataDetailItem {
-  type: string;
-  title: string;
   text: string;
+  label: string;
+  section?: number;
+  char_range?: Array<number>;
+  bbox?: Array<number>;
 }
 
 defineProps({

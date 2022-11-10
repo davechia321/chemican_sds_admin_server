@@ -1,8 +1,9 @@
+import base64
 import datetime
 import json
 import time
 import uuid
-from typing import Any, Optional
+from typing import Any, Optional, List
 
 from fastapi import (
     APIRouter,
@@ -38,8 +39,8 @@ from app.crud.crud_stripe import (
 )
 from app.libs.query import generateRegexQuery
 from app.models.user import User
-from app.plugin.slack import sendSlackNotification
 from app.plugin.aws import send_email
+from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.file import FileCreate, FileUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
@@ -873,7 +874,7 @@ async def post_sds_files(
 
 
 @router.get("/{company_id}/file/{uuid}", response_model=schemas.Company)
-def get_signed_url(
+def get_company_file_data(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -896,11 +897,11 @@ def get_signed_url(
         filename = f"{file.timestamp}.{file.name}"
 
         # Cloud Storageから署名付きURLを取得
-        url = crud.crud_storage.get_signed_url(filepath=filepath, filename=filename)
+        content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
 
         res = jsonable_encoder(
             {
-                "url": url,
+                "data": base64.b64encode(content),
             }
         )
         return JSONResponse(content=res)
@@ -919,9 +920,18 @@ def get_company_files(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     keyword: Optional[list[str]] = Query(default=None),
+    status_id_list: Optional[List[int]] = Query(None),
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
+        if status_id_list is None:
+            status_id_list = [
+                StatusId.PROCESSING,
+                StatusId.PROCESSED,
+                StatusId.CHECK_COMPLETED,
+                StatusId.ERROR,
+            ]
+
         if keyword is not None and len(keyword) > 0:
             regexQuery = generateRegexQuery(keyword)
         else:
@@ -931,6 +941,7 @@ def get_company_files(
             db,
             company_id=company_id,
             query=regexQuery,
+            status_id_list=status_id_list,
         )
 
         res = jsonable_encoder(files)
@@ -988,6 +999,7 @@ def delete_company_file(
                 data=json.dumps(file.sds.data),
                 deleted_at=datetime.datetime.now(),
                 whole_text=file.sds.whole_text,
+                company_name=file.sds.company_name,
             ),
         )
 

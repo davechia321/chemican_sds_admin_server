@@ -44,7 +44,7 @@
             class="mt-2"
             :pageLength="1"
             :page="1"
-            :safetyDataSheets="safetyDataSheets"
+            :safetyDataSheets="companyFiles"
             :allSdsCheck.sync="allSdsCheck"
             @showSdsDetail="showSdsDetail"
             @showPdf="showPdf"
@@ -61,7 +61,7 @@
           <PdfViewer
             v-if="selectedPdfDisplayOption != 'none'"
             :pdf="pdfBlob"
-            :fileName="sdsDetailItem.fileName"
+            :fileName="sdsDetailItem.name"
             :pdpageScalefApp="pdpageScalefApp"
           />
         </div>
@@ -71,16 +71,11 @@
     <SdsTableDrawer
       v-if="showSdsDetailView"
       :showSdsDetailView.sync="showSdsDetailView"
-      :pdfArrayBuffer="pdfBlob"
-      :id="sdsDetailItem.id"
-      :sdsName="sdsDetailItem.sdsName"
-      :pdfName="sdsDetailItem.pdfName"
-      :productName="sdsDetailItem.productName"
-      :companyName="sdsDetailItem.companyName"
-      :updatedAt="sdsDetailItem.updatedAt"
-      :fileName="sdsDetailItem.fileName"
+      :pdf="pdfBlob"
+      :publishedAt="sdsDetailItem.published_at"
+      :fileName="sdsDetailItem.name"
       :check="sdsDetailItem.check"
-      :details="sdsDetailItem.details"
+      :details="sdsDetailItem.sds.data"
     />
 
     <BottomSheet :selectedSds="sdsSelectedBottomSheetCheckedSum" />
@@ -88,9 +83,14 @@
 </template>
 
 <script setup lang="ts">
-import axios from 'axios';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch, onMounted } from 'vue';
 
+import {
+  dispatchGetCompanyFiles,
+  dispatchGetCompanyFileData,
+} from '@/store/main/actions';
+import { store } from '@/store/index';
+import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanyFileTable, {
@@ -102,42 +102,73 @@ import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vu
 const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
-const pdfBlob = ref(new ArrayBuffer(0));
+const pdfBlob = ref<string>('');
+const companyFiles = ref<CompanyFile[]>([]);
 
 watch(allSdsCheck, (next, prev) => {
-  safetyDataSheets.value.forEach((row) => (row.check = next));
+  companyFiles.value.forEach((row) => (row.check = next));
 });
 
 const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-  return safetyDataSheets.value.filter((row) => row.check === true).length;
+  return companyFiles.value.filter((row) => row.check === true).length;
 });
 
 const sdsDetailItem = reactive<CompanyFile>({
-  id: '',
-  sdsName: '',
-  pdfName: '',
-  productName: '',
-  companyName: '',
-  updatedAt: '',
-  fileName: '',
+  uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
+  country: null,
+  name: 'ethanol.pdf',
+  note: 'メモ',
+  company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
+  status_id: StatusId.PROCESSING.value,
+  user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
   check: false,
-  details: [],
+  timestamp: 1560000000,
+  published_at: '2022-10-03T06:40:48.580289',
+  created_at: '2022-10-03T06:40:48.580289',
+  updated_at: '2022-10-03T06:40:48.580289',
+  deleted_at: null,
+  sds: {
+    uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
+    whole_text: 'テキスト全体',
+    company_name: '株式会社架空',
+    file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
+    company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
+    created_at: '2022-10-03T06:40:48.580289',
+    updated_at: '2022-10-03T06:40:48.580289',
+    deleted_at: null,
+    data: [],
+  },
 });
 
 const bindSdsData = (item: any): void => {
-  sdsDetailItem.id = item.id;
-  sdsDetailItem.sdsName = item.sdsName;
-  sdsDetailItem.pdfName = item.pdfName;
-  sdsDetailItem.productName = item.productName;
-  sdsDetailItem.companyName = item.companyName;
-  sdsDetailItem.updatedAt = item.updatedAt;
-  sdsDetailItem.fileName = item.fileName;
+  sdsDetailItem.uuid = item.uuid;
+  sdsDetailItem.country = item.country;
+  sdsDetailItem.name = item.name;
+  sdsDetailItem.note = item.note;
+  sdsDetailItem.company_id = item.company_id;
+  sdsDetailItem.status_id = item.status_id;
+  sdsDetailItem.user_id = item.user_id;
   sdsDetailItem.check = item.check;
-  sdsDetailItem.details = item.details;
+  sdsDetailItem.timestamp = item.timestamp;
+  sdsDetailItem.published_at = item.published_at;
+  sdsDetailItem.created_at = item.created_at;
+  sdsDetailItem.updated_at = item.updated_at;
+  sdsDetailItem.deleted_at = item.deleted_at;
+  sdsDetailItem.check = item.check;
+
+  sdsDetailItem.sds.uuid = item.sds.uuid;
+  sdsDetailItem.sds.whole_text = item.sds.whole_text;
+  sdsDetailItem.sds.company_name = item.sds.company_name;
+  sdsDetailItem.sds.file_id = item.sds.file_id;
+  sdsDetailItem.sds.company_id = item.sds.company_id;
+  sdsDetailItem.sds.created_at = item.sds.created_at;
+  sdsDetailItem.sds.updated_at = item.sds.updated_at;
+  sdsDetailItem.sds.deleted_at = item.sds.deleted_at;
+  sdsDetailItem.sds.data = item.sds.data;
 };
 
 const showSdsDetail = async (item): Promise<void> => {
-  await fetchPdfData(item.fileName);
+  await fetchPdfData(item.uuid);
 
   bindSdsData(item);
   selectedPdfDisplayOption.value = 'none';
@@ -145,7 +176,7 @@ const showSdsDetail = async (item): Promise<void> => {
 };
 
 const showPdf = async (item): Promise<void> => {
-  await fetchPdfData(item.fileName);
+  await fetchPdfData(item.uuid);
 
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
@@ -155,120 +186,33 @@ const pdpageScalefApp = computed((): string => {
   return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
 });
 
-const fetchPdfData = async (fileName?: string): Promise<void> => {
-  if (fileName) {
-    const res = await axios({
-      url: fileName,
-      method: 'GET',
-      responseType: 'arraybuffer',
-    });
-    pdfBlob.value = res.data;
+const fetchPdfData = async (fileUuid: string): Promise<void> => {
+  const res = await dispatchGetCompanyFileData(store, {
+    companyId: store.state.main.company.uuid,
+    fileUuid: fileUuid,
+  });
+  if (res) {
+    pdfBlob.value = res.data.data;
   }
 };
-// ----------------
 
-const safetyDataSheets = ref<CompanyFile[]>([
-  {
-    id: 'id0001',
-    sdsName: '5146846548465',
-    pdfName: 'dagawie3ahrop',
-    productName: '高純度アンモニアガス',
-    companyName: '◯◯◯株式会社',
-    updatedAt: '2022-10-03T06:40:48.580289',
-    fileName: '/sample_edit.pdf',
-    check: false,
-    details: [
-      {
-        title: '1.化学物質等及び会社情報',
-        items: [
-          { type: 'text', title: '商品名・製品名', text: 'XXXXX商品' },
-          { type: 'text', title: '製造会社名', text: '◯◯◯◯◯会社' },
-          {
-            type: 'text',
-            title: '製造会社住所',
-            text: 'じゅうしょ住所じゅうしょ',
-          },
-          {
-            type: 'label',
-            title: 'GHSラベル',
-            text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAApgAAAKYB3X3/OAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAANCSURBVEiJtZZPbBtFFMZ/M7ubXdtdb1xSFyeilBapySVU8h8OoFaooFSqiihIVIpQBKci6KEg9Q6H9kovIHoCIVQJJCKE1ENFjnAgcaSGC6rEnxBwA04Tx43t2FnvDAfjkNibxgHxnWb2e/u992bee7tCa00YFsffekFY+nUzFtjW0LrvjRXrCDIAaPLlW0nHL0SsZtVoaF98mLrx3pdhOqLtYPHChahZcYYO7KvPFxvRl5XPp1sN3adWiD1ZAqD6XYK1b/dvE5IWryTt2udLFedwc1+9kLp+vbbpoDh+6TklxBeAi9TL0taeWpdmZzQDry0AcO+jQ12RyohqqoYoo8RDwJrU+qXkjWtfi8Xxt58BdQuwQs9qC/afLwCw8tnQbqYAPsgxE1S6F3EAIXux2oQFKm0ihMsOF71dHYx+f3NND68ghCu1YIoePPQN1pGRABkJ6Bus96CutRZMydTl+TvuiRW1m3n0eDl0vRPcEysqdXn+jsQPsrHMquGeXEaY4Yk4wxWcY5V/9scqOMOVUFthatyTy8QyqwZ+kDURKoMWxNKr2EeqVKcTNOajqKoBgOE28U4tdQl5p5bwCw7BWquaZSzAPlwjlithJtp3pTImSqQRrb2Z8PHGigD4RZuNX6JYj6wj7O4TFLbCO/Mn/m8R+h6rYSUb3ekokRY6f/YukArN979jcW+V/S8g0eT/N3VN3kTqWbQ428m9/8k0P/1aIhF36PccEl6EhOcAUCrXKZXXWS3XKd2vc/TRBG9O5ELC17MmWubD2nKhUKZa26Ba2+D3P+4/MNCFwg59oWVeYhkzgN/JDR8deKBoD7Y+ljEjGZ0sosXVTvbc6RHirr2reNy1OXd6pJsQ+gqjk8VWFYmHrwBzW/n+uMPFiRwHB2I7ih8ciHFxIkd/3Omk5tCDV1t+2nNu5sxxpDFNx+huNhVT3/zMDz8usXC3ddaHBj1GHj/As08fwTS7Kt1HBTmyN29vdwAw+/wbwLVOJ3uAD1wi/dUH7Qei66PfyuRj4Ik9is+hglfbkbfR3cnZm7chlUWLdwmprtCohX4HUtlOcQjLYCu+fzGJH2QRKvP3UNz8bWk1qMxjGTOMThZ3kvgLI5AzFfo379UAAAAASUVORK5CYII=',
-          },
-        ],
-      },
-      {
-        title: '2.危険有害性の要約',
-        items: [
-          { type: 'text', title: 'GHS分類', text: 'XXXXX' },
-          { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
-          { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'id0002',
-    sdsName: '6146821548465',
-    pdfName: 'boimawrbd',
-    productName: 'ポリクロロロビフェニル',
-    companyName: '◯◯◯株式会社',
-    updatedAt: '2002-10-03T06:40:48.580289',
-    fileName: '/sample2.pdf',
-    check: false,
-    details: [
-      {
-        title: '1.化学物質等及び会社情報',
-        items: [
-          { type: 'text', title: '2商品名・製品名', text: '2XXXXX商品' },
-          { type: 'text', title: '2製造会社名', text: '2◯◯◯◯◯会社' },
-          {
-            type: 'text',
-            title: '2製造会社住所',
-            text: '2じゅうしょ住所じゅうしょ',
-          },
-          { type: 'text', title: '2製造会社連絡先', text: '92345678901' },
-        ],
-      },
-      {
-        title: '2.危険有害性の要約',
-        items: [
-          { type: 'text', title: '2GHS分類', text: 'XXXXX' },
-          { type: 'text', title: '2GHSラベル', text: '◯◯◯◯◯' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'id0003',
-    sdsName: '91068000018461',
-    pdfName: 'wepojsdagmaorg',
-    productName: 'PBC129とPBC8122の混合',
-    companyName: '◯◯◯株式会社',
-    updatedAt: '2002-10-03T06:40:48.580289',
-    fileName: '/sample_edit.pdf',
-    check: false,
-    details: [],
-  },
-  {
-    id: 'id0004',
-    sdsName: '70168815484622',
-    pdfName: 'oe3hoir49',
-    productName: 'PBC129とPBC8122の混合',
-    companyName: '◯◯◯株式会社',
-    updatedAt: '2002-10-03T06:40:48.580289',
-    fileName: '/sample2.pdf',
-    check: false,
-    details: [],
-  },
-  {
-    id: 'id0005',
-    sdsName: '10168295709465',
-    pdfName: 'wepojsdagmaorg',
-    productName: 'PBC129とPBC8122の混合',
-    companyName: '◯◯◯株式会社',
-    updatedAt: '2002-10-03T06:40:48.580289',
-    fileName: '/sample_edit.pdf',
-    check: false,
-    details: [],
-  },
-]);
+const fetchCompanyFiles = async (): Promise<void> => {
+  companyFiles.value.splice(0);
+
+  const res = await dispatchGetCompanyFiles(store, {
+    companyId: store.state.main.company.uuid,
+    statusIdList: [StatusId.PROCESSING.value],
+  });
+  if (res) {
+    companyFiles.value.push(
+      ...res.data.map((x) => {
+        return { ...x, check: false };
+      })
+    );
+  }
+};
+
+onMounted(async (): Promise<void> => {
+  await fetchCompanyFiles();
+});
 </script>

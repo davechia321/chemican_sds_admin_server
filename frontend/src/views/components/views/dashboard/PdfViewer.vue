@@ -6,7 +6,7 @@
       :config="pdfConfig"
       @open="openPdfHandler"
       @pages-rendered="pdfPagesRenderedHandler"
-      :pdf="pdf"
+      :pdf="`data:application/pdf;base64,${pdf}`"
       :file-name="fileName"
     ></vue-pdf-app>
   </div>
@@ -20,7 +20,7 @@ import 'vue-pdf-app/dist/icons/main.css';
 // https://github.com/sandanat/vue-pdf-app
 
 const props = defineProps({
-  pdf: ArrayBuffer,
+  pdf: String,
   fileName: {
     type: String,
     default: 'document.pdf',

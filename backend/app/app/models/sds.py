@@ -18,6 +18,7 @@ class Sds(Base):
     file_id = Column(String, ForeignKey("file.uuid"))
     data = Column(JSONB, nullable=True, default=None)
     whole_text = Column(Text, nullable=False, default="")
+    company_name = Column(String, nullable=False, default="")
     file = relationship("File", back_populates="sds", uselist=False)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(

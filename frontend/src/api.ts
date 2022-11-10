@@ -1,3 +1,5 @@
+import * as qs from 'qs';
+
 import { apiUrl } from '@/env';
 import {
   CompanyShowResponse,
@@ -6,6 +8,8 @@ import {
   CompanyUserCreateResponse,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
+  CompanyFileIndexResponseUnit,
+  CompanyFileDataResponse,
 } from '@/interfaces/api/company';
 import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/file';
 import {
@@ -198,5 +202,28 @@ export const api = {
     const form = new FormData();
     form.append('file', data.file);
     return axios.post<DemoResponseBody>(`${apiUrl}/api/v1/files/demo`, form);
+  },
+
+  async getCompanyFiles(
+    token: string,
+    companyId: string,
+    statusIdList?: Array<number>
+  ) {
+    const query = qs.stringify(
+      { status_id_list: statusIdList },
+      { indices: false }
+    );
+
+    return axios.get<Array<CompanyFileIndexResponseUnit>>(
+      `${apiUrl}/api/v1/companies/${companyId}/files?${query}`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyFileData(token: string, companyId: string, fileUuid: string) {
+    return axios.get<CompanyFileDataResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/file/${fileUuid}`,
+      authHeaders(token)
+    );
   },
 };
