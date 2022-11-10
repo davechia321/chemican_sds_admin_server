@@ -2194,6 +2194,21 @@ def mock_get_signed_url_fail(mocker):
 
 
 @pytest.fixture(scope="function")
+def mock_get_file_success(mocker):
+    mocker.patch("app.crud.crud_storage.get_file", return_value=b"success")
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_get_file_fail(mocker):
+    mocker.patch(
+        "app.crud.crud_storage.get_file",
+        side_effect=Exception,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
 def mock_count_company_files_free_can_upload(mocker):
     mocker.patch(
         "app.crud.file.count_company_files",

@@ -1,3 +1,4 @@
+import base64
 import datetime
 import re
 
@@ -1143,13 +1144,14 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
     assert r.status_code == 200
 
 
-def test_get_signed_url_success(
+def test_get_company_file_data_success(
     client: TestClient,
     create_company,
     create_user,
     create_file_analisys_completed,
     normal_user_token_headers,
     mock_get_signed_url_success,
+    mock_get_file_success,
     db: Session,
     teardown,
 ) -> None:
@@ -1160,10 +1162,29 @@ def test_get_signed_url_success(
     response = r.json()
 
     assert r.status_code == 200
-    assert response["url"] == customer_company_file_url
+    assert f"b'{response['data']}'" == f"{base64.b64encode(b'success')}"
 
 
-def test_get_signed_url_fail_with_wrong_uuid(
+def test_get_company_file_data_fail_with_storage_error(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    mock_get_signed_url_success,
+    mock_get_file_fail,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/wrong_uuid",  # noqa
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+def test_get_company_file_data_fail_with_wrong_uuid(
     client: TestClient,
     create_company,
     create_user,
@@ -1181,7 +1202,7 @@ def test_get_signed_url_fail_with_wrong_uuid(
     assert r.status_code == 400
 
 
-def test_get_signed_url_fail_with_request_from_other_company(
+def test_get_company_file_data_fail_with_request_from_other_company(
     client: TestClient,
     create_company,
     create_user,
