@@ -1,3 +1,4 @@
+import base64
 import datetime
 import json
 import time
@@ -874,7 +875,7 @@ async def post_sds_files(
 
 
 @router.get("/{company_id}/file/{uuid}", response_model=schemas.Company)
-def get_signed_url(
+def get_company_file_data(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -897,11 +898,11 @@ def get_signed_url(
         filename = f"{file.timestamp}.{file.name}"
 
         # Cloud Storageから署名付きURLを取得
-        url = crud.crud_storage.get_signed_url(filepath=filepath, filename=filename)
+        content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
 
         res = jsonable_encoder(
             {
-                "url": url,
+                "data": base64.b64encode(content),
             }
         )
         return JSONResponse(content=res)
