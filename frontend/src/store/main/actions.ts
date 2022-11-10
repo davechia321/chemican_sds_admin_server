@@ -638,6 +638,48 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+
+  async actionGetCompanyFiles(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      statusIdList?: Array<number>;
+    }
+  ) {
+    try {
+      const response = await api.getCompanyFiles(
+        context.state.token,
+        payload.companyId,
+        payload.statusIdList
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionGetCompanyFileData(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      fileUuid: string;
+    }
+  ) {
+    try {
+      const response = await api.getCompanyFileData(
+        context.state.token,
+        payload.companyId,
+        payload.fileUuid
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -684,3 +726,7 @@ export const dispatchCreateBillingPortalSession = dispatch(
   actions.actionCreateBillingPortalSession
 );
 export const dispatchPostDemo = dispatch(actions.actionPostDemo);
+export const dispatchGetCompanyFiles = dispatch(actions.actionGetCompanyFiles);
+export const dispatchGetCompanyFileData = dispatch(
+  actions.actionGetCompanyFileData
+);
