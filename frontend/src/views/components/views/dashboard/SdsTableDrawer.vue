@@ -37,7 +37,7 @@
       class="main-container d-flex flex-column pt-3 sds-detail-attach fill-height"
     >
       <div class="d-flex flex-row align-center wrap-container pb-5">
-        <div class="content-subtitle">SDS名：{{ sdsName }}</div>
+        <div class="content-subtitle">SDS名：{{ fileName }}</div>
         <v-spacer></v-spacer>
         <div
           class="d-flex flex-row align-center text-center pdf-display-selector"
@@ -61,13 +61,13 @@
       <div class="wrap-container d-flex flex-row">
         <div class="row">
           <div class="col">
-            <template v-for="(detail, index) in details">
+            <template v-for="(detail, index) in details" v-if="details">
               <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
                 <v-card-text>
-                  <div class="content-subtitle">{{ detail.title }}</div>
+                  <div class="content-subtitle">{{ detail.label }}</div>
                 </v-card-text>
                 <SdsTable
-                  :sdsDataDetailItems="detail.items"
+                  :sdsDataDetailItems="details"
                   :isEditing="isEditing"
                 />
               </v-card>
@@ -83,7 +83,7 @@
           >
             <PdfViewer
               v-if="selectedPdfDisplayDetailViewOption != 'none'"
-              :pdf="pdfArrayBuffer"
+              :pdf="pdf"
               :pdpageScalefApp="pdpageScalefApp"
             >
             </PdfViewer>
@@ -100,7 +100,7 @@ import { ref, PropType, computed } from 'vue';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTable, {
-  SdsDataDetail,
+  SdsDataDetailItem,
 } from '@/views/components/views/dashboard/SdsTable.vue';
 
 defineProps({
@@ -108,36 +108,18 @@ defineProps({
     type: Boolean,
     defalt: false,
   },
-  pdfArrayBuffer: {
-    type: ArrayBuffer,
-    default: null,
-  },
-  id: {
+  pdf: {
     type: String,
-  },
-  sdsName: {
-    type: String,
-  },
-  pdfName: {
-    type: String,
-  },
-  productName: {
-    type: String,
-  },
-  companyName: {
-    type: String,
-  },
-  updatedAt: {
-    type: String,
+    default: '',
   },
   fileName: {
     type: String,
   },
-  check: {
-    type: Boolean,
+  publishedAt: {
+    type: String,
   },
   details: {
-    type: Array as PropType<Array<SdsDataDetail>>,
+    type: Array as PropType<Array<SdsDataDetailItem>>,
   },
 });
 
