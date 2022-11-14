@@ -6,7 +6,7 @@
       :config="pdfConfig"
       @open="openPdfHandler"
       @pages-rendered="pdfPagesRenderedHandler"
-      :pdf="`data:application/pdf;base64,${pdf}`"
+      :pdf="pdf"
       :file-name="fileName"
     ></vue-pdf-app>
   </div>

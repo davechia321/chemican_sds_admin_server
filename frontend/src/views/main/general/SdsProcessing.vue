@@ -192,7 +192,7 @@ const fetchPdfData = async (fileUuid: string): Promise<void> => {
     fileUuid: fileUuid,
   });
   if (res) {
-    pdfBlob.value = res.data.data;
+    pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
   }
 };
 
