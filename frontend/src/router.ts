@@ -103,6 +103,14 @@ export default new Router({
           component: () => import('./views/main/general/Dashboard.vue'),
           children: [
             {
+              path: 'sds/upload',
+              name: 'sdsUpload',
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/main/general/SdsUpload.vue'
+                ),
+            },
+            {
               path: 'sds/index',
               name: 'sdsList',
               component: () =>
