@@ -6,6 +6,7 @@ import {
   CompanyUserCreateRequestBody,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
+  CreateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { DemoRequestBody } from '@/interfaces/api/file';
@@ -680,6 +681,37 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+
+  async actionCreateCompanyFiles(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      form: CreateCompanyFileRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.createFiles(
+        context.state.token,
+        payload.companyId,
+        payload.form
+      );
+      commitAddNotification(context, {
+        content:
+          'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          'アップロードに失敗しました。アップロードの上限数が契約プラン上限数を超えていないかご確認ください。',
+        color: 'error',
+      });
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -729,4 +761,7 @@ export const dispatchPostDemo = dispatch(actions.actionPostDemo);
 export const dispatchGetCompanyFiles = dispatch(actions.actionGetCompanyFiles);
 export const dispatchGetCompanyFileData = dispatch(
   actions.actionGetCompanyFileData
+);
+export const dispatchCreateCompanyFiles = dispatch(
+  actions.actionCreateCompanyFiles
 );

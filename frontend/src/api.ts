@@ -10,6 +10,7 @@ import {
   CompanyUpdateRequestParams,
   CompanyFileIndexResponseUnit,
   CompanyFileDataResponse,
+  CreateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
 import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/file';
 import {
@@ -223,6 +224,23 @@ export const api = {
   async getCompanyFileData(token: string, companyId: string, fileUuid: string) {
     return axios.get<CompanyFileDataResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/file/${fileUuid}`,
+      authHeaders(token)
+    );
+  },
+
+  async createFiles(
+    token: string,
+    companyId: string,
+    formData: CreateCompanyFileRequestBody
+  ) {
+    const form = new FormData();
+    for (const file of formData.files) {
+      form.append('sds_list', file);
+    }
+    form.append('note', formData.note);
+    return axios.post(
+      `${apiUrl}/api/v1/companies/${companyId}/analisys`,
+      form,
       authHeaders(token)
     );
   },

@@ -132,3 +132,8 @@ export interface CompanyFileIndexResponseUnitSds {
 export interface CompanyFileDataResponse {
   data: string;
 }
+
+export interface CreateCompanyFileRequestBody {
+  files: Array<File>;
+  note: string;
+}
