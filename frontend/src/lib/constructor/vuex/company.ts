@@ -7,6 +7,7 @@ export const NewCompany = <Company>{
   phone: '',
   plan_id: PlanId.FREE.value,
   customer_id: '',
+  uploaded_file_number: 0,
   subscription_id: '',
   next_paid_at: null,
   renewed_at: null,
