@@ -1240,9 +1240,9 @@ def test_get_company_files_success(
     response = r.json()
 
     assert r.status_code == 200
-    assert len(response) == 1
+    assert len(response["files"]) == 1
 
-    for file in response:
+    for file in response["files"]:
         assert file["name"] == create_file_analisys_completed.name
         assert file["timestamp"] == create_file_analisys_completed.timestamp
         assert file["company_id"] == create_file_analisys_completed.company_id
@@ -1270,9 +1270,9 @@ def test_get_company_files_success_hit_keyword(
     response = r.json()
 
     assert r.status_code == 200
-    assert len(response) == 1
+    assert len(response["files"]) == 1
 
-    for file in response:
+    for file in response["files"]:
         assert file["name"] == create_file_analisys_completed.name
         assert file["timestamp"] == create_file_analisys_completed.timestamp
         assert file["company_id"] == create_file_analisys_completed.company_id
@@ -1300,9 +1300,9 @@ def test_get_company_files_success_hit_multiple_keyword(
     response = r.json()
 
     assert r.status_code == 200
-    assert len(response) == 1
+    assert len(response["files"]) == 1
 
-    for file in response:
+    for file in response["files"]:
         assert file["name"] == create_file_analisys_completed.name
         assert file["timestamp"] == create_file_analisys_completed.timestamp
         assert file["company_id"] == create_file_analisys_completed.company_id
@@ -1330,7 +1330,7 @@ def test_get_company_files_success_not_hit_keyword(
     response = r.json()
 
     assert r.status_code == 200
-    assert len(response) == 0
+    assert len(response["files"]) == 0
 
 
 def test_get_company_files_success_not_hit_keyword_multiple_keyword(
@@ -1349,7 +1349,102 @@ def test_get_company_files_success_not_hit_keyword_multiple_keyword(
     response = r.json()
 
     assert r.status_code == 200
-    assert len(response) == 0
+    assert len(response["files"]) == 0
+
+
+def test_get_company_files_count_success(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert response["total"] == 1
+
+
+def test_get_company_files_count_success_hit_keyword(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count?keyword=SDS",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert response["total"] == 1
+
+
+def test_get_company_files_count_success_hit_multiple_keyword(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count?keyword=SDS&keyword=セラテック",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert response["total"] == 1
+
+
+def test_get_company_files_count_success_not_hit_keyword(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count?keyword=nothing",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert response["total"] == 0
+
+
+def test_get_company_files_count_success_not_hit_keyword_multiple_keyword(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count?keyword=SDS&keyword=nothing",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert response["total"] == 0
 
 
 def test_get_company_files_fail_with_request_from_other_company(
