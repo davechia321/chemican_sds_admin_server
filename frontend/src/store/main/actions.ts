@@ -168,6 +168,7 @@ export const actions = {
       );
       if (response.data) {
         commitSetCompany(context, {
+          uploaded_file_number: context.state.company.uploaded_file_number,
           name: response.data.name,
           uuid: response.data.uuid,
           phone: response.data.phone,
@@ -204,6 +205,7 @@ export const actions = {
           color: 'success',
         });
         commitSetCompany(context, {
+          uploaded_file_number: context.state.company.uploaded_file_number,
           name: response.data.name,
           uuid: response.data.uuid,
           phone: response.data.phone,
@@ -661,6 +663,27 @@ export const actions = {
     }
   },
 
+  async actionGetCompanyFilesCount(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      statusIdList?: Array<number>;
+    }
+  ) {
+    try {
+      const response = await api.getCompanyFilesCount(
+        context.state.token,
+        payload.companyId,
+        payload.statusIdList
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionGetCompanyFileData(
     context: MainContext,
     payload: {
@@ -759,6 +782,9 @@ export const dispatchCreateBillingPortalSession = dispatch(
 );
 export const dispatchPostDemo = dispatch(actions.actionPostDemo);
 export const dispatchGetCompanyFiles = dispatch(actions.actionGetCompanyFiles);
+export const dispatchGetCompanyFilesCount = dispatch(
+  actions.actionGetCompanyFilesCount
+);
 export const dispatchGetCompanyFileData = dispatch(
   actions.actionGetCompanyFileData
 );

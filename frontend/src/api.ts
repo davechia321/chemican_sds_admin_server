@@ -8,7 +8,8 @@ import {
   CompanyUserCreateResponse,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
-  CompanyFileIndexResponseUnit,
+  CompanyFileIndexResponse,
+  CompanyFileCountResponse,
   CompanyFileDataResponse,
   CreateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
@@ -215,8 +216,24 @@ export const api = {
       { indices: false }
     );
 
-    return axios.get<Array<CompanyFileIndexResponseUnit>>(
+    return axios.get<CompanyFileIndexResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/files?${query}`,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyFilesCount(
+    token: string,
+    companyId: string,
+    statusIdList?: Array<number>
+  ) {
+    const query = qs.stringify(
+      { status_id_list: statusIdList },
+      { indices: false }
+    );
+
+    return axios.get<CompanyFileCountResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/files/count?${query}`,
       authHeaders(token)
     );
   },
