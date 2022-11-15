@@ -101,6 +101,9 @@ export interface CreateBillingPortalSessionRequestBody {
   url: string;
 }
 
+export interface CompanyFileIndexResponse {
+  files: Array<CompanyFileIndexResponseUnit>;
+}
 export interface CompanyFileIndexResponseUnit {
   uuid: string;
   country: string | null;
@@ -136,4 +139,8 @@ export interface CompanyFileDataResponse {
 export interface CreateCompanyFileRequestBody {
   files: Array<File>;
   note: string;
+}
+
+export interface CompanyFileCountResponse {
+  total: number;
 }

@@ -155,8 +155,12 @@
 <script setup lang="ts">
 import { computed, ref, reactive, onMounted } from 'vue';
 
-import { dispatchCreateCompanyFiles } from '@/store/main/actions';
+import {
+  dispatchCreateCompanyFiles,
+  dispatchGetCompanyFilesCount,
+} from '@/store/main/actions';
 import { store } from '@/store/index';
+import router from '@/router';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
@@ -246,7 +250,7 @@ const createFiles = async (): Promise<void> => {
     },
   });
   if (res?.status == 200) {
-    reset();
+    router.push({ name: 'sdsList' });
   }
 
   isUploading.value = false;

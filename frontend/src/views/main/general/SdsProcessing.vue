@@ -87,8 +87,11 @@ import { computed, reactive, ref, watch, onMounted } from 'vue';
 
 import {
   dispatchGetCompanyFiles,
+  dispatchGetCompanyFilesCount,
   dispatchGetCompanyFileData,
 } from '@/store/main/actions';
+import { commitSetCompany } from '@/store/main/mutations';
+import { readCompany } from '@/store/main/getters';
 import { store } from '@/store/index';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
@@ -205,14 +208,27 @@ const fetchCompanyFiles = async (): Promise<void> => {
   });
   if (res) {
     companyFiles.value.push(
-      ...res.data.map((x) => {
+      ...res.data.files.map((x) => {
         return { ...x, check: false };
       })
     );
   }
 };
 
+const fetchCompanyFilesCount = async (): Promise<void> => {
+  const res = await dispatchGetCompanyFilesCount(store, {
+    companyId: store.state.main.company.uuid,
+  });
+  if (res) {
+    commitSetCompany(store, {
+      ...readCompany(store),
+      uploaded_file_number: res.data.total,
+    });
+  }
+};
+
 onMounted(async (): Promise<void> => {
   await fetchCompanyFiles();
+  await fetchCompanyFilesCount();
 });
 </script>
