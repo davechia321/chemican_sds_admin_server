@@ -944,7 +944,56 @@ def get_company_files(
             status_id_list=status_id_list,
         )
 
-        res = jsonable_encoder(files)
+        res = jsonable_encoder(
+            {
+                "files": files,
+            }
+        )
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.get("/{company_id}/files/count", response_model=schemas.Company)
+def get_company_files_count(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    keyword: Optional[list[str]] = Query(default=None),
+    status_id_list: Optional[List[int]] = Query(None),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        if status_id_list is None:
+            status_id_list = [
+                StatusId.PROCESSING,
+                StatusId.PROCESSED,
+                StatusId.CHECK_COMPLETED,
+                StatusId.ERROR,
+            ]
+
+        if keyword is not None and len(keyword) > 0:
+            regexQuery = generateRegexQuery(keyword)
+        else:
+            regexQuery = "(.*.*)"
+
+        count = crud.file.count_company_files(
+            db,
+            company_id=company_id,
+            query=regexQuery,
+            status_id_list=status_id_list,
+        )
+
+        res = jsonable_encoder(
+            {
+                "total": count,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
