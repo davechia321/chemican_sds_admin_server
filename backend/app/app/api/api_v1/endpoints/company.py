@@ -1064,7 +1064,7 @@ def delete_company_file(
         )
 
 
-@router.delete("/{company_id}/files", response_model=schemas.File)
+@router.put("/{company_id}/files/delete", response_model=schemas.File)
 def delete_company_files(
     *,
     db: Session = Depends(deps.get_db),
