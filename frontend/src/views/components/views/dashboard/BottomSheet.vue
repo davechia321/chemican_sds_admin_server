@@ -26,28 +26,16 @@
           <BaseFormCard :header="`選択した${selectedSds}件を削除しますか?`">
             <template v-slot:content>
               <v-card-text class="mt-2">
-                「削除する」をクリックすると、選択されたSDSファイルが削除されます。操作は取り消すことはできません。
+                「実行する」をクリックすると、選択されたSDSファイルが削除されます。操作は取り消すことはできません。
               </v-card-text>
             </template>
             <template v-slot:action>
-              <v-card-actions>
-                <v-btn
-                  color="error"
-                  text
-                  @click="
-                    dialog = false;
-                    $emit('delete');
-                  "
-                >
-                  削除する
-                </v-btn>
-
-                <v-spacer />
-
-                <v-btn color="cancel" text @click="dialog = false">
-                  キャンセル
-                </v-btn>
-              </v-card-actions>
+              <BaseCardAction
+                isDeletable
+                valid
+                @delete="closeModal(), $emit('delete')"
+                @deactivate="closeModal()"
+              />
             </template>
           </BaseFormCard>
         </v-dialog>
@@ -60,6 +48,7 @@
 import { ref } from 'vue';
 
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 
 defineProps({
   selectedSds: {
@@ -69,4 +58,8 @@ defineProps({
 });
 
 const dialog = ref<boolean>(false);
+
+const closeModal = (): void => {
+  dialog.value = false;
+};
 </script>
