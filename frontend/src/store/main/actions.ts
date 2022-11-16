@@ -7,6 +7,7 @@ import {
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
   CreateCompanyFileRequestBody,
+  DeleteCompanyFilesRequestBody,
 } from '@/interfaces/api/company';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { DemoRequestBody } from '@/interfaces/api/file';
@@ -735,6 +736,37 @@ export const actions = {
       });
     }
   },
+
+  async actionDeleteCompanyFiles(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      form: DeleteCompanyFilesRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.deleteCompanyFiles(
+        context.state.token,
+        payload.companyId,
+        payload.form
+      );
+      commitAddNotification(context, {
+        content:
+          '選択したファイルを削除しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -790,4 +822,7 @@ export const dispatchGetCompanyFileData = dispatch(
 );
 export const dispatchCreateCompanyFiles = dispatch(
   actions.actionCreateCompanyFiles
+);
+export const dispatchDeleteCompanyFiles = dispatch(
+  actions.actionDeleteCompanyFiles
 );

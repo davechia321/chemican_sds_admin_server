@@ -144,3 +144,7 @@ export interface CreateCompanyFileRequestBody {
 export interface CompanyFileCountResponse {
   total: number;
 }
+
+export interface DeleteCompanyFilesRequestBody {
+  file_uuid_list: Array<string>;
+}

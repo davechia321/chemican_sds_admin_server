@@ -1570,8 +1570,8 @@ def test_delete_company_files_success(
     db: Session,
     teardown,
 ) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
         data={"file_uuid_list": [create_file_analisys_completed.uuid]},
         headers=normal_user_token_headers,
     )
@@ -1618,8 +1618,8 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
     db: Session,
     teardown,
 ) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
         data={"file_uuid_list": [create_file_analisys_completed.uuid]},
         headers=normal_user_token_headers,
     )
@@ -1709,8 +1709,8 @@ def test_delete_company_files_fail_request_from_other_company(
     db: Session,
     teardown,
 ) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
         data={"file_uuid_list": [create_file_analisys_completed.uuid]},
         headers=other_company_user_token_headers,
     )
@@ -1787,7 +1787,7 @@ def test_delete_company_files_fail_request_from_other_company(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_delete_company_files_success_request_file_uuid_list_is_empty(
+def test_delete_company_files_fail_request_file_uuid_list_is_empty(
     client: TestClient,
     create_company,
     create_user,
@@ -1796,8 +1796,8 @@ def test_delete_company_files_success_request_file_uuid_list_is_empty(
     db: Session,
     teardown,
 ) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
         data={"file_uuid_list": []},
         headers=normal_user_token_headers,
     )
@@ -1839,8 +1839,8 @@ def test_delete_company_files_fail_request_file_uuid_list_is_None(
     db: Session,
     teardown,
 ) -> None:
-    r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
         data={"file_uuid_list": None},
         headers=normal_user_token_headers,
     )
