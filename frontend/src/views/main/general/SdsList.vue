@@ -83,6 +83,7 @@
       :selectedSds="sdsSelectedBottomSheetCheckedSum"
       @delete="deleteCompanyFiles"
       @download="downloadSelectedData"
+      isDownloadable
     />
   </v-main>
 </template>

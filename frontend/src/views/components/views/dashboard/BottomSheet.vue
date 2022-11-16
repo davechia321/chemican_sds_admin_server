@@ -14,6 +14,7 @@
           elevation="0"
           class="ml-3"
           @click="$emit('download')"
+          v-if="isDownloadable"
           >CSVダウンロード</v-btn
         >
         <v-dialog v-model="dialog" width="500">
@@ -59,6 +60,11 @@ defineProps({
   selectedSds: {
     type: Number,
     default: 0,
+  },
+  isDownloadable: {
+    type: Boolean,
+    default: false,
+    required: false,
   },
 });
 
