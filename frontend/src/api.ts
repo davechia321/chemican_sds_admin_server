@@ -12,6 +12,7 @@ import {
   CompanyFileCountResponse,
   CompanyFileDataResponse,
   CreateCompanyFileRequestBody,
+  DeleteCompanyFilesRequestBody,
 } from '@/interfaces/api/company';
 import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/file';
 import {
@@ -257,6 +258,23 @@ export const api = {
     form.append('note', formData.note);
     return axios.post(
       `${apiUrl}/api/v1/companies/${companyId}/analisys`,
+      form,
+      authHeaders(token)
+    );
+  },
+
+  async deleteCompanyFiles(
+    token: string,
+    companyId: string,
+    formData: DeleteCompanyFilesRequestBody
+  ) {
+    const form = new FormData();
+    for (const uuid of formData.file_uuid_list) {
+      form.append('file_uuid_list', uuid);
+    }
+
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/files/delete`,
       form,
       authHeaders(token)
     );
