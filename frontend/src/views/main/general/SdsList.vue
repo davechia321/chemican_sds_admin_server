@@ -79,7 +79,10 @@
       :details="sdsDetailItem.sds.data"
     />
 
-    <BottomSheet :selectedSds="sdsSelectedBottomSheetCheckedSum" />
+    <BottomSheet
+      :selectedSds="sdsSelectedBottomSheetCheckedSum"
+      @delete="deleteCompanyFiles"
+    />
   </v-main>
 </template>
 
@@ -90,6 +93,7 @@ import {
   dispatchGetCompanyFiles,
   dispatchGetCompanyFilesCount,
   dispatchGetCompanyFileData,
+  dispatchDeleteCompanyFiles,
 } from '@/store/main/actions';
 import { commitSetCompany } from '@/store/main/mutations';
 import { readCompany } from '@/store/main/getters';
@@ -223,6 +227,23 @@ const fetchCompanyFilesCount = async (): Promise<void> => {
       ...readCompany(store),
       uploaded_file_number: res.data.total,
     });
+  }
+};
+
+const deleteCompanyFiles = async (): Promise<void> => {
+  const checkedFileList = companyFiles.value.filter(
+    (row) => row.check === true
+  );
+
+  const res = await dispatchDeleteCompanyFiles(store, {
+    companyId: store.state.main.company.uuid,
+    form: {
+      file_uuid_list: checkedFileList.map((x) => x.uuid),
+    },
+  });
+  if (res) {
+    await fetchCompanyFiles();
+    await fetchCompanyFilesCount();
   }
 };
 
