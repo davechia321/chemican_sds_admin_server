@@ -10,7 +10,13 @@
         <div class="sds-selected-bottom-sheet-message">
           {{ selectedSds }}件選択中
         </div>
-        <v-btn elevation="0" class="ml-3">CSVダウンロード</v-btn>
+        <v-btn
+          elevation="0"
+          class="ml-3"
+          @click="$emit('download')"
+          v-if="isDownloadable"
+          >CSVダウンロード</v-btn
+        >
         <v-dialog v-model="dialog" width="500">
           <template v-slot:activator="{ on, attrs }">
             <v-btn
@@ -54,6 +60,11 @@ defineProps({
   selectedSds: {
     type: Number,
     default: 0,
+  },
+  isDownloadable: {
+    type: Boolean,
+    default: false,
+    required: false,
   },
 });
 

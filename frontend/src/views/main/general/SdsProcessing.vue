@@ -78,7 +78,10 @@
       :details="sdsDetailItem.sds.data"
     />
 
-    <BottomSheet :selectedSds="sdsSelectedBottomSheetCheckedSum" />
+    <BottomSheet
+      :selectedSds="sdsSelectedBottomSheetCheckedSum"
+      :isDownloadable="false"
+    />
   </v-main>
 </template>
 
