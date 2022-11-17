@@ -27,6 +27,11 @@ def sds_scan(cloud_event):
         metadata = data["metadata"]
         file_uuid = metadata["file_uuid"]
 
+        scanApiUrl = os.environ.get("SDS_SCAN_URL", "")
+        serviceUrl = (
+            f"{os.environ.get('DOMAIN_URL')}/api/v1/files/{file_uuid}/cloud-functions"
+        )
+
         # クライアントをインスタンス化
         client = storage.Client()
         # バケットを取得
@@ -37,22 +42,26 @@ def sds_scan(cloud_event):
         with BytesIO() as stream:
             client.download_blob_to_file(blob, stream)
 
-            url = os.environ.get("SDS_SCAN_URL")
             response = requests.post(
-                url,
+                scanApiUrl,
                 headers={},
                 json={"data": base64.b64encode(stream.getvalue()).decode("ascii")},
             )
             if response.status_code != 200:
-                raise Exception(response.status_code, "SDS SCAN API", url)
 
-        url = f"{os.environ.get('DOMAIN_URL')}/api/v1/files/{file_uuid}/cloud-functions"
+                response = requests.put(
+                    serviceUrl,
+                    data={"result": None, "status_id": 90000},
+                )
+
+                raise Exception(response.status_code, "SDS SCAN API", scanApiUrl)
+
         response = requests.put(
-            url,
-            data={"result": response.content},
+            serviceUrl,
+            data={"result": response.content, "status_id": 20000},
         )
         if response.status_code != 200:
-            raise Exception(response.status_code, "CHEMICAN SDS SCAN", url)
+            raise Exception(response.status_code, "CHEMICAN SDS SCAN", serviceUrl)
 
     except Exception as e:
         status_code, api, error_url = e.args
