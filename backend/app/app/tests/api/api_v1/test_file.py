@@ -20,6 +20,7 @@ def test_update_file_from_cloud_functions_success(
 ) -> None:
     data = {
         "result": json.dumps(sds_data),
+        "status_id": 20000,
         "whole_text": customer_company_file_whole_text,
     }
 
@@ -67,6 +68,7 @@ def test_update_file_from_cloud_functions_fail_wrong_uuid(
 ) -> None:
     data = {
         "result": json.dumps(sds_data),
+        "status_id": 20000,
     }
 
     r = client.put(
@@ -87,6 +89,7 @@ def test_update_file_from_cloud_functions_fail_wrong_data_format(
 ) -> None:
     data = {
         "result": "this is not json dumps string",
+        "status_id": 20000,
     }
 
     r = client.put(

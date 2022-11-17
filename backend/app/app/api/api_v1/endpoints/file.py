@@ -25,7 +25,8 @@ def update_from_cloud_function(
     *,
     db: Session = Depends(deps.get_db),
     file_uuid: str = Path(...),
-    result: str = Form(default=""),
+    result: str = Form(default=None),
+    status_id: int = Form(default=90000),
     whole_text: str = Form(default=""),
 ) -> Any:
     """
@@ -35,7 +36,6 @@ def update_from_cloud_function(
     Returns: None
     """
     try:
-        data = json.loads(result)
         file = crud_file.file.get_file(db=db, uuid=file_uuid)
         if file is None:
             raise HTTPException(
@@ -49,14 +49,14 @@ def update_from_cloud_function(
             company_id=file.company_id,
             user_id=file.user_id,
             published_at=file.published_at,
-            status_id=StatusId.PROCESSED,
+            status_id=status_id,
             country=None,
             note=file.note,
             sds=schemas.sds.SdsUpdate(
                 uuid=file.sds.uuid,
                 company_id=file.sds.company_id,
                 file_id=file.sds.file_id,
-                data=json.dumps(data),
+                data=result,
                 deleted_at=file.sds.deleted_at,
                 whole_text=whole_text,
             ),
