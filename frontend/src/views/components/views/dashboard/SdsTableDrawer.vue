@@ -58,20 +58,43 @@
           </v-select>
         </div>
       </div>
-      <div class="wrap-container d-flex flex-row">
+      <div class="wrap-container d-flex flex-row" v-if="data">
         <div class="row">
           <div class="col">
-            <template v-for="(detail, index) in details" v-if="details">
-              <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
-                <v-card-text>
-                  <div class="content-subtitle">{{ detail.label }}</div>
-                </v-card-text>
-                <SdsTable
-                  :sdsDataDetailItems="details"
-                  :isEditing="isEditing"
-                />
-              </v-card>
-            </template>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">
+                  1. 化学物質等及び会社情報 化学物質等及び会社情報
+                </div>
+              </v-card-text>
+              <SdsTableSection1
+                :data="d"
+                :isEditing="isEditing"
+                v-for="(d, i) in data.section1"
+              />
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">2. 危険有害性の要約</div>
+              </v-card-text>
+              <SdsTableSection2 :data="data.section2" :isEditing="isEditing" />
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">3. 組成及び成分情報</div>
+              </v-card-text>
+              <SdsTableSection3
+                :data="d"
+                :isEditing="isEditing"
+                v-for="(d, i) in data.section3"
+              />
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">9. 物理的及び化学的性質</div>
+              </v-card-text>
+              <SdsTableSection9 :data="data.section9" :isEditing="isEditing" />
+            </v-card>
           </div>
           <div
             v-bind:class="{
@@ -95,13 +118,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, PropType, computed } from 'vue';
+import { ref, computed } from 'vue';
 
 import { pdfDisplayOptions } from '@/lib/formItem';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import SdsTable, {
-  SdsDataDetailItem,
-} from '@/views/components/views/dashboard/SdsTable.vue';
+import SdsTableSection1 from '@/views/components/views/dashboard/SdsTableSection1.vue';
+import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
+import SdsTableSection3 from '@/views/components/views/dashboard/SdsTableSection3.vue';
+import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
 
 defineProps({
   showSdsDetailView: {
@@ -118,8 +142,8 @@ defineProps({
   publishedAt: {
     type: String,
   },
-  details: {
-    type: Array as PropType<Array<SdsDataDetailItem>>,
+  data: {
+    type: Object,
   },
 });
 

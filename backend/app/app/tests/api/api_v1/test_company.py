@@ -1246,7 +1246,9 @@ def test_get_company_files_success(
         assert file["name"] == create_file_analisys_completed.name
         assert file["timestamp"] == create_file_analisys_completed.timestamp
         assert file["company_id"] == create_file_analisys_completed.company_id
-        assert file["published_at"] == create_file_analisys_completed.published_at
+        assert file[
+            "published_at"
+        ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
         assert file["country"] == create_file_analisys_completed.country
         assert file["uuid"] == create_file_analisys_completed.uuid
         assert file["user_id"] == create_file_analisys_completed.user_id
@@ -1276,7 +1278,9 @@ def test_get_company_files_success_hit_keyword(
         assert file["name"] == create_file_analisys_completed.name
         assert file["timestamp"] == create_file_analisys_completed.timestamp
         assert file["company_id"] == create_file_analisys_completed.company_id
-        assert file["published_at"] == create_file_analisys_completed.published_at
+        assert file[
+            "published_at"
+        ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
         assert file["country"] == create_file_analisys_completed.country
         assert file["uuid"] == create_file_analisys_completed.uuid
         assert file["user_id"] == create_file_analisys_completed.user_id
@@ -1306,7 +1310,9 @@ def test_get_company_files_success_hit_multiple_keyword(
         assert file["name"] == create_file_analisys_completed.name
         assert file["timestamp"] == create_file_analisys_completed.timestamp
         assert file["company_id"] == create_file_analisys_completed.company_id
-        assert file["published_at"] == create_file_analisys_completed.published_at
+        assert file[
+            "published_at"
+        ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
         assert file["country"] == create_file_analisys_completed.country
         assert file["uuid"] == create_file_analisys_completed.uuid
         assert file["user_id"] == create_file_analisys_completed.user_id

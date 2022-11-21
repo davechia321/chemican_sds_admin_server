@@ -42,9 +42,9 @@
             {{ StatusId.fromStatusId(item.status_id).text }}
           </td>
           <td @click="$emit('showPdf', item)">
-            {{ formatToDate(item.updated_at) }}
+            {{ publishedAt(item.published_at) }}
             <v-chip label class="date-orber-chip">{{
-              overageWarning(item.updated_at)
+              overageWarning(item.published_at)
             }}</v-chip>
           </td>
         </tr>
@@ -174,8 +174,20 @@ const props = defineProps({
   },
 });
 
-const overageWarning = (updatedAt: string): string => {
-  return new Date().getTime() - DateTime.fromISO(updatedAt) > 157680000 * 1000
+const publishedAt = (publishDate: string | undefined): string => {
+  if (!publishDate) {
+    return '';
+  }
+
+  return formatToDate(publishDate);
+};
+
+const overageWarning = (publishDate: string | undefined): string => {
+  if (!publishDate) {
+    return '';
+  }
+
+  return new Date().getTime() - DateTime.fromISO(publishDate) > 157680000 * 1000
     ? '5年経過'
     : '';
 };

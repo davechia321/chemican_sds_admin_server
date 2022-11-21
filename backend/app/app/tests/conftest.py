@@ -347,7 +347,7 @@ def create_file_analisys_completed():
         timestamp=customer_company_file_timestamp,
         company_id=customer_company_uuid,
         user_id=customer_company_user_uuid,
-        published_at=None,
+        published_at=datetime.date(2015, 4, 14),
         status_id=StatusId.PROCESSED,
         country=None,
         note=customer_company_file_note,

@@ -76,7 +76,7 @@
       :publishedAt="sdsDetailItem.published_at"
       :fileName="sdsDetailItem.name"
       :check="sdsDetailItem.check"
-      :details="sdsDetailItem.sds.data"
+      :data="sdsDetailItem.sds.data"
     />
 
     <BottomSheet
