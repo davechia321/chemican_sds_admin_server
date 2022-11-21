@@ -70,4 +70,4 @@ def sds_scan(cloud_event):
         print("api: ", api)
         print("url: ", error_url)
 
-        raise Exception(*e)
+        raise Exception(e)
