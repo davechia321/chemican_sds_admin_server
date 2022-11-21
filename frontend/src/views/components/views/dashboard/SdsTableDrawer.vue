@@ -118,8 +118,8 @@ defineProps({
   publishedAt: {
     type: String,
   },
-  details: {
-    type: Array as PropType<Array<SdsDataDetailItem>>,
+  data: {
+    type: Object,
   },
 });
 
