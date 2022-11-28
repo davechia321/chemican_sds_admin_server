@@ -8,24 +8,54 @@
         <span v-if="isEditing">SDS編集</span>
         <span v-else>SDS詳細</span>
       </v-toolbar-title>
-      <v-btn icon>
+      <v-btn icon :disabled="!hasPrevSds" @click="showPrevSds">
         <v-icon>mdi-chevron-left</v-icon>
       </v-btn>
-      <v-btn icon>
+      <v-btn icon :disabled="!hasNextSds" @click="showNextSds">
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
       <v-spacer></v-spacer>
-      <div>最終更新日時: 2022/6/25 16:52</div>
+      <div>最終更新日時: {{ formatToDateTime(updatedAt) }}</div>
       <div v-if="isEditing">
         <v-btn elevation="0" color="error" class="ml-3" @click="endEdit"
           >キャンセル</v-btn
         >
-        <v-btn elevation="0" color="primary" class="ml-3" @click="endEdit"
+        <v-btn
+          elevation="0"
+          color="primary"
+          class="ml-3"
+          @click="updateCompanyFile(), endEdit()"
           >保存</v-btn
         >
       </div>
       <div v-else>
-        <v-btn elevation="0" color="error" class="ml-3">削除</v-btn>
+        <v-dialog v-model="dialog" width="500">
+          <template v-slot:activator="{ on, attrs }">
+            <v-btn
+              elevation="0"
+              color="error"
+              class="ml-3"
+              v-bind="attrs"
+              v-on="on"
+              >削除</v-btn
+            >
+          </template>
+          <BaseFormCard header="表示中のSDSを削除しますか?">
+            <template v-slot:content>
+              <v-card-text class="mt-2">
+                「実行する」をクリックすると、表示しているSDSファイルが削除されます。操作は取り消すことはできません。
+              </v-card-text>
+            </template>
+            <template v-slot:action>
+              <BaseCardAction
+                isDeletable
+                valid
+                @delete="closeModal(), deleteCompanyFile(), closeSdsDetail()"
+                @deactivate="closeModal()"
+              />
+            </template>
+          </BaseFormCard>
+        </v-dialog>
         <v-btn elevation="0" color="primary" class="ml-3" @click="startEdit">
           編集
         </v-btn>
@@ -63,14 +93,35 @@
           <div class="col">
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
+                <div class="content-subtitle">0. 更新日</div>
+              </v-card-text>
+              <SdsTableSection0
+                :publishedAt="publishedAt"
+                :companyName="companyName"
+                :productName="productName"
+                :statusId="statusId"
+                :note="note"
+                :isEditing="isEditing"
+                @update:publishedAt="updatePublishedAt"
+                @update:statusId="updateStatusId"
+                @update:companyName="updateCompanyName"
+                @update:productName="updateProductName"
+                @update:note="updateNote"
+              />
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
                 <div class="content-subtitle">
                   1. 化学物質等及び会社情報 化学物質等及び会社情報
                 </div>
               </v-card-text>
               <SdsTableSection1
+                v-for="(d, index) in data.section1"
                 :data="d"
+                @update:name="updateSection1($event, '1', index)"
+                @update:address="updateSection1($event, '2', index)"
+                @update:phone="updateSection1($event, '3', index)"
                 :isEditing="isEditing"
-                v-for="(d, i) in data.section1"
               />
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -84,16 +135,78 @@
                 <div class="content-subtitle">3. 組成及び成分情報</div>
               </v-card-text>
               <SdsTableSection3
+                v-for="(d, index) in data.section3"
                 :data="d"
                 :isEditing="isEditing"
-                v-for="(d, i) in data.section3"
+                @update:name="updateSection3($event, '9', index)"
+                @update:cscl="updateSection3($event, '10', index)"
+                @update:cas="updateSection3($event, '11', index)"
+                @update:percentage="updateSection3($event, '12', index)"
               />
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">9. 物理的及び化学的性質</div>
               </v-card-text>
-              <SdsTableSection9 :data="data.section9" :isEditing="isEditing" />
+              <SdsTableSection9
+                :data="data.section9"
+                :isEditing="isEditing"
+                @update:condition="updateSection9($event, '19')"
+                @update:flashPoint="updateSection9($event, '20')"
+                @update:unNumber="updateSection9($event, '21')"
+                @update:measurementMethod="updateSection9($event, '25')"
+                @update:explosives="updateSection9($event, '27')"
+                @update:flammableGases="updateSection9($event, '28')"
+                @update:aerosols="updateSection9($event, '29')"
+                @update:oxidizingGases="updateSection9($event, '30')"
+                @update:gasesUnderPressure="updateSection9($event, '31')"
+                @update:flammableLiquids="updateSection9($event, '32')"
+                @update:flammableSolids="updateSection9($event, '33')"
+                @update:selfReactive="updateSection9($event, '34')"
+                @update:pyrophoricLiquids="updateSection9($event, '35')"
+                @update:pyrophoricSolids="updateSection9($event, '36')"
+                @update:selfHeating="updateSection9($event, '37')"
+                @update:substancesAndMixtures="updateSection9($event, '38')"
+                @update:oxidizingLiquids="updateSection9($event, '39')"
+                @update:oxidizingSolids="updateSection9($event, '40')"
+                @update:organicPeroxides="updateSection9($event, '41')"
+                @update:corrosiveToMetals="updateSection9($event, '42')"
+                @update:desensitizedExplosives="updateSection9($event, '43')"
+                @update:acuteToxicityOral="updateSection9($event, '44')"
+                @update:acuteToxicityDermal="updateSection9($event, '45')"
+                @update:acuteToxicityInhalationGases="
+                  updateSection9($event, '46')
+                "
+                @update:acuteToxicityInhalationVapours="
+                  updateSection9($event, '47')
+                "
+                @update:acuteToxicityInhalationDustsAndMists="
+                  updateSection9($event, '48')
+                "
+                @update:skinCorrosionIrritation="updateSection9($event, '49')"
+                @update:seriousEyeDamageIrritation="
+                  updateSection9($event, '50')
+                "
+                @update:respiratorySensitization="updateSection9($event, '51')"
+                @update:skinSensitization="updateSection9($event, '52')"
+                @update:germCellMutagenicity="updateSection9($event, '53')"
+                @update:carcinogenicity="updateSection9($event, '54')"
+                @update:reproductiveToxicity="updateSection9($event, '55')"
+                @update:specificTargetOrganToxicitySingleExposure="
+                  updateSection9($event, '56')
+                "
+                @update:specificTargetOrganToxicityRepeatedExposure="
+                  updateSection9($event, '57')
+                "
+                @update:aspirationHazard="updateSection9($event, '58')"
+                @update:hazardousToTheAquaticEnvironmentAcute="
+                  updateSection9($event, '59')
+                "
+                @update:hazardousToTheAquaticEnvironmentLongTerm="
+                  updateSection9($event, '60')
+                "
+                @update:hazardousToTheOzoneLayer="updateSection9($event, '61')"
+              />
             </v-card>
           </div>
           <div
@@ -121,13 +234,18 @@
 import { ref, computed } from 'vue';
 
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { formatToDateTime } from '@/lib/formatter';
+
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
+import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection1 from '@/views/components/views/dashboard/SdsTableSection1.vue';
 import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
 import SdsTableSection3 from '@/views/components/views/dashboard/SdsTableSection3.vue';
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
 
-defineProps({
+const props = defineProps({
   showSdsDetailView: {
     type: Boolean,
     defalt: false,
@@ -142,17 +260,59 @@ defineProps({
   publishedAt: {
     type: String,
   },
+  companyName: {
+    type: String,
+    required: true,
+  },
+  productName: {
+    type: String,
+    required: true,
+  },
+  updatedAt: {
+    type: String,
+    required: true,
+  },
+  statusId: {
+    type: Number,
+    required: true,
+  },
+  note: {
+    type: String,
+    required: true,
+  },
   data: {
     type: Object,
+  },
+  hasPrevSds: {
+    type: Boolean,
+  },
+  hasNextSds: {
+    type: Boolean,
   },
 });
 
 const emits = defineEmits<{
+  (e: 'showPrevSds'): void;
+  (e: 'showNextSds'): void;
   (e: 'update:showSdsDetailView', bool: boolean): void;
+  (e: 'update:data', d: Object): void;
+  (e: 'update:publishedAt', d: Object): void;
+  (e: 'update:companyName', d: Object): void;
+  (e: 'update:productName', d: Object): void;
+  (e: 'update:productName', d: Object): void;
+  (e: 'update:statusId', d: Object): void;
+  (e: 'update:note', d: Object): void;
+  (e: 'updateCompanyFile'): void;
+  (e: 'deleteCompanyFile'): void;
 }>();
 
+const dialog = ref<boolean>(false);
 let isEditing = ref<boolean>(false);
 const selectedPdfDisplayDetailViewOption = ref<string>('none');
+
+const closeModal = (): void => {
+  dialog.value = false;
+};
 
 const startEdit = () => {
   selectedPdfDisplayDetailViewOption.value = 'none';
@@ -164,9 +324,66 @@ const endEdit = () => {
   isEditing.value = false;
 };
 
+const showPrevSds = () => {
+  emits('showPrevSds');
+};
+
+const showNextSds = () => {
+  emits('showNextSds');
+};
+
 const closeSdsDetail = () => {
   emits('update:showSdsDetailView', false);
   isEditing.value = false;
+};
+
+const updateSection1 = (e: Object, key: string, index: number) => {
+  const updatedData = { ...props.data };
+  updatedData['section1'][index][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection3 = (e: Object, key: string, index: number) => {
+  const updatedData = { ...props.data };
+  updatedData['section3'][index][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection9 = (e: Object, key: string) => {
+  const updatedData = { ...props.data };
+  updatedData['section9'][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateCompanyFile = () => {
+  emits('updateCompanyFile');
+};
+
+const deleteCompanyFile = () => {
+  emits('deleteCompanyFile');
+};
+
+const updatePublishedAt = (e: Object) => {
+  emits('update:publishedAt', e);
+};
+
+const updateCompanyName = (e: Object) => {
+  emits('update:companyName', e);
+};
+
+const updateProductName = (e: Object) => {
+  emits('update:productName', e);
+};
+
+const updateStatusId = (e: Object) => {
+  emits('update:statusId', e);
+};
+
+const updateNote = (e: Object) => {
+  emits('update:note', e);
 };
 
 const pdpageScalefApp = computed((): string => {
