@@ -1,5 +1,5 @@
 import { FormItem } from '@/interfaces/lib/model';
-import { PlanId } from '@/lib/enum';
+import { PlanId, StatusId } from '@/lib/enum';
 
 export const prices: Array<FormItem> = [
   {
@@ -22,6 +22,13 @@ export const quotations: Array<FormItem> = [
     value: PlanId.ENTERPRISE.value,
     text: 'エンタープライズプラン',
   },
+];
+
+export const statusList: Array<FormItem> = [
+  { value: StatusId.PROCESSING.value, text: '処理中' },
+  { value: StatusId.PROCESSED.value, text: '処理完了' },
+  { value: StatusId.CHECK_COMPLETED.value, text: '完了' },
+  { value: StatusId.ERROR.value, text: 'エラー発生' },
 ];
 
 export const pdfDisplayOptions: Array<Object> = [
