@@ -6,7 +6,16 @@ from sqlalchemy.orm import Session
 from app.constant.enum import StatusId
 from app.core.config import settings
 from app.crud import crud_file
-from app.tests.constant.sds import sds_data
+from app.tests.constant.sds import (
+    sds_data,
+    sds_data_sample_1,
+    sds_data_sample_2,
+    sds_data_sample_3,
+    sds_data_sample_4,
+    sds_data_sample_5,
+    sds_data_sample_6,
+    sds_data_sample_7,
+)
 from app.tests.constant.seed import customer_company_file_whole_text
 
 
@@ -50,157 +59,6 @@ def test_update_file_from_cloud_functions_success(
     assert updated_file.sds.company_id == create_file_analisys_completed.sds.company_id
     assert updated_file.sds.file_id == create_file_analisys_completed.sds.file_id
     # sds_dataに変更されているはず
-    assert updated_file.sds.data == {
-        "section1": [
-            {
-                "1": {
-                    "text": "",
-                    "label": "1_Manufacturer_Supplier_name",
-                    "section": 1,
-                    "bbox": [0, 0, 0, 0],
-                },
-                "2": {
-                    "label": "2_Manufacturer_Supplier_address",
-                    "text": "5289 Spring Grove Avenue Cincinnati, Ohio 45217-1087 USA",
-                    "char_range": [
-                        0.36409805646908827,
-                        0.47186812969169234,
-                        0.5571625404108584,
-                        0.48493485498909994,
-                    ],
-                    "section": 1,
-                },
-                "3": {
-                    "text": "",
-                    "label": "3_Manufacturer_Supplier_phone_number",
-                    "section": 1,
-                    "bbox": [0, 0, 0, 0],
-                },
-            },
-            {
-                "1": {
-                    "text": "",
-                    "label": "1_Manufacturer_Supplier_name",
-                    "section": 1,
-                    "bbox": [0, 0, 0, 0],
-                },
-                "2": {
-                    "label": "2_Manufacturer_Supplier_address",
-                    "text": "Ivorydale",
-                    "char_range": [
-                        0.3734758913127425,
-                        0.45880140439428463,
-                        0.3734758913127425,
-                        0.45880140439428463,
-                    ],
-                    "section": 1,
-                },
-                "3": {
-                    "text": "",
-                    "label": "3_Manufacturer_Supplier_phone_number",
-                    "section": 1,
-                    "bbox": [0, 0, 0, 0],
-                },
-            },
-        ],
-        "section2": {
-            "22": {
-                "text": "",
-                "section": 2,
-                "bbox": [
-                    0.9033208610185612,
-                    0.05197806310172037,
-                    0.9033208610185612,
-                    0.05197806310172037,
-                ],
-                "page": 1,
-                "label": "22_Update_date",
-            }
-        },
-        "section3": [
-            {
-                "9": {
-                    "label": "9_Chemical_name",
-                    "text": "",
-                    "char_range": [
-                        1.2587003770217398,
-                        1.4100694945364287,
-                        1.2587003770217398,
-                        1.4100694945364287,
-                    ],
-                    "section": 3,
-                },
-                "10": {
-                    "text": "",
-                    "label": "10_CSCL_number",
-                    "section": 3,
-                    "bbox": [0, 0, 0, 0],
-                },
-                "11": {
-                    "text": "",
-                    "label": "11_CAS_number",
-                    "section": 3,
-                    "bbox": [0, 0, 0, 0],
-                },
-                "12": {
-                    "label": "12_Content_percentage",
-                    "text": "15 - 20",
-                    "char_range": [
-                        1.8535832423789829,
-                        1.4100694945364287,
-                        1.8829725178238612,
-                        1.4100694945364287,
-                    ],
-                    "section": 3,
-                },
-            },
-            {
-                "9": {
-                    "label": "9_Chemical_name",
-                    "text": "C10-16-alkyldimethyl -",
-                    "char_range": [
-                        1.2628691305522044,
-                        1.43809665333141,
-                        1.425521152471405,
-                        1.43809665333141,
-                    ],
-                    "section": 3,
-                },
-                "10": {
-                    "text": "",
-                    "label": "10_CSCL_number",
-                    "section": 3,
-                    "bbox": [0, 0, 0, 0],
-                },
-                "11": {
-                    "text": "",
-                    "label": "11_CAS_number",
-                    "section": 3,
-                    "bbox": [0, 0, 0, 0],
-                },
-                "12": {
-                    "text": "",
-                    "label": "12_Content_percentage",
-                    "section": 3,
-                    "bbox": [0, 0, 0, 0],
-                },
-            },
-        ],
-        "section9": {
-            "19": {
-                "text": "liquid",
-                "section": 9,
-                "bbox": [
-                    0.36082278980928306,
-                    0.5632088979085283,
-                    0.36082278980928306,
-                    0.5632088979085283,
-                ],
-                "page": 3,
-                "label": "19_Appearance_or_Physical_condition",
-            }
-        },
-    }
     assert updated_file.sds.deleted_at == create_file_analisys_completed.sds.deleted_at
     assert updated_file.sds.whole_text == customer_company_file_whole_text
     assert (
@@ -332,3 +190,228 @@ def test_upload_sds_demo_fail_over_maximum_size(
         )
 
     assert r.status_code == 400
+
+
+def test_update_file_from_cloud_functions_success_type1(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    db: Session,
+    teardown,
+) -> None:
+    res = None
+    with open("app/tests/files/analyze_1.json") as f:
+        res = f.read()
+    data = {
+        "result": res,
+        "status_id": 20000,
+        "whole_text": customer_company_file_whole_text,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/files/{create_file_analisys_completed.uuid}/cloud-functions",  # noqa
+        data=data,
+    )
+    updated_file = crud_file.file.get_file(
+        db=db, uuid=create_file_analisys_completed.uuid
+    )
+
+    assert r.status_code == 200
+
+    assert updated_file.sds.data["section1"] == sds_data_sample_1["section1"]
+    assert updated_file.sds.data["section2"] == sds_data_sample_1["section2"]
+    assert updated_file.sds.data["section3"] == sds_data_sample_1["section3"]
+    assert updated_file.sds.data["section9"] == sds_data_sample_1["section9"]
+
+
+def test_update_file_from_cloud_functions_success_type2(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    db: Session,
+    teardown,
+) -> None:
+    res = None
+    with open("app/tests/files/analyze_2.json") as f:
+        res = f.read()
+    data = {
+        "result": res,
+        "status_id": 20000,
+        "whole_text": customer_company_file_whole_text,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/files/{create_file_analisys_completed.uuid}/cloud-functions",  # noqa
+        data=data,
+    )
+
+    assert r.status_code == 200
+    updated_file = crud_file.file.get_file(
+        db=db, uuid=create_file_analisys_completed.uuid
+    )
+    assert updated_file.sds.data["section1"] == sds_data_sample_2["section1"]
+    assert updated_file.sds.data["section2"] == sds_data_sample_2["section2"]
+    assert updated_file.sds.data["section3"] == sds_data_sample_2["section3"]
+    assert updated_file.sds.data["section9"] == sds_data_sample_2["section9"]
+
+
+def test_update_file_from_cloud_functions_success_type3(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    db: Session,
+    teardown,
+) -> None:
+    res = None
+    with open("app/tests/files/analyze_3.json") as f:
+        res = f.read()
+    data = {
+        "result": res,
+        "status_id": 20000,
+        "whole_text": customer_company_file_whole_text,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/files/{create_file_analisys_completed.uuid}/cloud-functions",  # noqa
+        data=data,
+    )
+
+    assert r.status_code == 200
+    updated_file = crud_file.file.get_file(
+        db=db, uuid=create_file_analisys_completed.uuid
+    )
+    assert updated_file.sds.data["section1"] == sds_data_sample_3["section1"]
+    assert updated_file.sds.data["section2"] == sds_data_sample_3["section2"]
+    assert updated_file.sds.data["section3"] == sds_data_sample_3["section3"]
+    assert updated_file.sds.data["section9"] == sds_data_sample_3["section9"]
+
+
+def test_update_file_from_cloud_functions_success_type4(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    db: Session,
+    teardown,
+) -> None:
+    res = None
+    with open("app/tests/files/analyze_4.json") as f:
+        res = f.read()
+    data = {
+        "result": res,
+        "status_id": 20000,
+        "whole_text": customer_company_file_whole_text,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/files/{create_file_analisys_completed.uuid}/cloud-functions",  # noqa
+        data=data,
+    )
+
+    assert r.status_code == 200
+    updated_file = crud_file.file.get_file(
+        db=db, uuid=create_file_analisys_completed.uuid
+    )
+    assert updated_file.sds.data["section1"] == sds_data_sample_4["section1"]
+    assert updated_file.sds.data["section2"] == sds_data_sample_4["section2"]
+    assert updated_file.sds.data["section3"] == sds_data_sample_4["section3"]
+    assert updated_file.sds.data["section9"] == sds_data_sample_4["section9"]
+
+
+def test_update_file_from_cloud_functions_success_type5(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    db: Session,
+    teardown,
+) -> None:
+    res = None
+    with open("app/tests/files/analyze_5.json") as f:
+        res = f.read()
+    data = {
+        "result": res,
+        "status_id": 20000,
+        "whole_text": customer_company_file_whole_text,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/files/{create_file_analisys_completed.uuid}/cloud-functions",  # noqa
+        data=data,
+    )
+
+    assert r.status_code == 200
+    updated_file = crud_file.file.get_file(
+        db=db, uuid=create_file_analisys_completed.uuid
+    )
+    assert updated_file.sds.data["section1"] == sds_data_sample_5["section1"]
+    assert updated_file.sds.data["section2"] == sds_data_sample_5["section2"]
+    assert updated_file.sds.data["section3"] == sds_data_sample_5["section3"]
+    assert updated_file.sds.data["section9"] == sds_data_sample_5["section9"]
+
+
+def test_update_file_from_cloud_functions_success_type6(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    db: Session,
+    teardown,
+) -> None:
+    res = None
+    with open("app/tests/files/analyze_6.json") as f:
+        res = f.read()
+    data = {
+        "result": res,
+        "status_id": 20000,
+        "whole_text": customer_company_file_whole_text,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/files/{create_file_analisys_completed.uuid}/cloud-functions",  # noqa
+        data=data,
+    )
+
+    assert r.status_code == 200
+    updated_file = crud_file.file.get_file(
+        db=db, uuid=create_file_analisys_completed.uuid
+    )
+    assert updated_file.sds.data["section1"] == sds_data_sample_6["section1"]
+    assert updated_file.sds.data["section2"] == sds_data_sample_6["section2"]
+    assert updated_file.sds.data["section3"] == sds_data_sample_6["section3"]
+    assert updated_file.sds.data["section9"] == sds_data_sample_6["section9"]
+
+
+def test_update_file_from_cloud_functions_success_type7(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    db: Session,
+    teardown,
+) -> None:
+    res = None
+    with open("app/tests/files/analyze_7.json") as f:
+        res = f.read()
+    data = {
+        "result": res,
+        "status_id": 20000,
+        "whole_text": customer_company_file_whole_text,
+    }
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/files/{create_file_analisys_completed.uuid}/cloud-functions",  # noqa
+        data=data,
+    )
+
+    assert r.status_code == 200
+    updated_file = crud_file.file.get_file(
+        db=db, uuid=create_file_analisys_completed.uuid
+    )
+    assert updated_file.sds.data["section1"] == sds_data_sample_7["section1"]
+    assert updated_file.sds.data["section2"] == sds_data_sample_7["section2"]
+    assert updated_file.sds.data["section3"] == sds_data_sample_7["section3"]
+    assert updated_file.sds.data["section9"] == sds_data_sample_7["section9"]
