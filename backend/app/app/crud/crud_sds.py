@@ -38,6 +38,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.file_id = obj_in.file_id
         sds.whole_text = obj_in.whole_text
         sds.company_name = obj_in.company_name
+        sds.product_name = obj_in.product_name
 
         db.commit()
         db.refresh(sds)
