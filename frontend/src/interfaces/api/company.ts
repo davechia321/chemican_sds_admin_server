@@ -148,3 +148,25 @@ export interface CompanyFileCountResponse {
 export interface DeleteCompanyFilesRequestBody {
   file_uuid_list: Array<string>;
 }
+
+export interface UpdateCompanyFileSdsRequestBody {
+  uuid: string;
+  company_id: string;
+  company_name: string;
+  product_name: string;
+  file_id: string;
+  data: string;
+  whole_text: string;
+}
+
+export interface UpdateCompanyFileRequestBody {
+  country: string | null;
+  name: string;
+  note: string;
+  status_id: number;
+  company_name: string;
+  product_name: string;
+  data: string;
+  whole_text: string;
+  published_at: string;
+}
