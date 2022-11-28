@@ -1,0 +1,184 @@
+[
+    {
+        "bbox": [
+            0.058823529411764705,
+            0.15871545040246213,
+            0.36046430799696183,
+            0.17136699021464646
+        ],
+        "label": "section_1",
+        "text": "Section One: Identification"
+    },
+    {
+        "label": "1_Manufacturer_Supplier_name",
+        "text": "Newell Rubbermaid, Inc.",
+        "char_range": [
+            0.1313496072307911,
+            0.18598302205403647,
+            0.24363027834424783,
+            0.18598302205403647
+        ],
+        "section": 1
+    },
+    {
+        "label": "2_Manufacturer_Supplier_address",
+        "text": "",
+        "char_range": [
+            0.3252818288366779,
+            0.18598302205403647,
+            0.3252818288366779,
+            0.18598302205403647
+        ],
+        "section": 1
+    },
+    {
+        "label": "2_Manufacturer_Supplier_address",
+        "text": "2707 Butterfield Road Oak Brook, IL 60523 USA",
+        "char_range": [
+            0.12626431658377055,
+            0.1975701457322246,
+            0.25580891129238154,
+            0.2091572694104127
+        ],
+        "section": 1
+    },
+    {
+        "label": "3_Manufacturer_Supplier_phone_number",
+        "text": "",
+        "char_range": [
+            0.25580891129238154,
+            0.2091572694104127,
+            0.25580891129238154,
+            0.2091572694104127
+        ],
+        "section": 1
+    },
+    {
+        "label": "3_Manufacturer_Supplier_phone_number",
+        "text": "800-323-0749",
+        "char_range": [
+            0.15239177030675552,
+            0.22083147607668482,
+            0.15239177030675552,
+            0.22083147607668482
+        ],
+        "section": 1
+    },
+    {
+        "label": "3_Manufacturer_Supplier_phone_number",
+        "text": "or",
+        "char_range": [
+            0.20249181635239544,
+            0.22083147607668482,
+            0.20249181635239544,
+            0.22083147607668482
+        ],
+        "section": 1
+    },
+    {
+        "label": "3_Manufacturer_Supplier_phone_number",
+        "text": "630-481-2000",
+        "char_range": [
+            0.2526779798121234,
+            0.22083147607668482,
+            0.2526779798121234,
+            0.22083147607668482
+        ],
+        "section": 1
+    },
+    {
+        "label": "3_Manufacturer_Supplier_phone_number",
+        "text": "",
+        "char_range": [
+            0.7794526293386821,
+            0.2091572694104127,
+            0.7794526293386821,
+            0.2091572694104127
+        ],
+        "section": 1
+    },
+    {
+        "label": "1_Manufacturer_Supplier_name",
+        "text": "NewellRubbermaid, Inc",
+        "char_range": [
+            0.1688112807429694,
+            0.32386174828115133,
+            0.23817989872951134,
+            0.32386174828115133
+        ],
+        "section": 1
+    },
+    {
+        "bbox": [
+            0.058823529411764705,
+            0.39348821929006866,
+            0.41958558325674017,
+            0.4061397205699574
+        ],
+        "label": "section_2",
+        "text": "Section Two: Hazard Identification"
+    },
+    {
+        "bbox": [
+            1.0588235294117647,
+            1.1560639660767835,
+            1.5213468963024663,
+            1.1687155058889678
+        ],
+        "label": "section_9",
+        "text": "Section Nine: Physical and Chemical Properties"
+    },
+    {
+        "bbox": [
+            1.0588235294117647,
+            1.5650791206745187,
+            1.4294909807591656,
+            1.5777306219544074
+        ],
+        "label": "section_14",
+        "text": "Section Fourteen: Transport Information"
+    },
+    {
+        "bbox": [
+            1.0588235294117647,
+            1.6775791283809778,
+            1.3970238430048125,
+            1.6902306489270142
+        ],
+        "label": "section_16",
+        "text": "Section Sixteen: Other Information"
+    },
+    {
+        "label": "22_Update_date",
+        "text": "April 2, 2014",
+        "char_range": [
+            1.0718888239143722,
+            1.9380284535764445,
+            1.1176173546734978,
+            1.9380284535764445
+        ],
+        "section": 16
+    },
+    {
+        "label": "22_Update_date",
+        "text": "2009",
+        "char_range": [
+            1.8453165191450929,
+            1.7598401175604925,
+            1.8453165191450929,
+            1.7598401175604925
+        ],
+        "section": 16
+    },
+    {
+        "label": "22_Update_date",
+        "text": "June 1, 2009.",
+        "char_range": [
+            1.4440348008099724,
+            1.7830949744792899,
+            1.492736267887689,
+            1.7830949744792899
+        ],
+        "section": 16
+    }
+]

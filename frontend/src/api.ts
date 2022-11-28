@@ -13,6 +13,7 @@ import {
   CompanyFileDataResponse,
   CreateCompanyFileRequestBody,
   DeleteCompanyFilesRequestBody,
+  UpdateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
 import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/file';
 import {
@@ -276,6 +277,19 @@ export const api = {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/files/delete`,
       form,
+      authHeaders(token)
+    );
+  },
+
+  async updateCompanyFile(
+    token: string,
+    companyId: string,
+    fileId: string,
+    formData: UpdateCompanyFileRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/companies/${companyId}/files/${fileId}`,
+      formData,
       authHeaders(token)
     );
   },

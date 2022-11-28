@@ -1,12 +1,38 @@
 <template>
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
-      <tr v-for="(value, key) in data">
+      <tr v-for="(value, key, index) in data">
         <td class="content-item-title col-4">
           {{ LABEL_DICT[value.label] }}
         </td>
-        <td>
+        <td v-if="!isEditing">
           <div>{{ value.text }}</div>
+        </td>
+        <td v-else>
+          <v-text-field
+            v-if="key == '1'"
+            :value="value.text"
+            @input="updateName($event)"
+            name="name"
+            :label="LABEL_DICT[value.label]"
+            type="text"
+          />
+          <v-text-field
+            v-if="key == '2'"
+            :value="value.text"
+            @input="updateAddress($event)"
+            name="name"
+            :label="LABEL_DICT[value.label]"
+            type="text"
+          />
+          <v-text-field
+            v-if="key == '3'"
+            :value="value.text"
+            @input="updatePhone($event)"
+            name="name"
+            :label="LABEL_DICT[value.label]"
+            type="text"
+          />
         </td>
       </tr>
     </tbody>
@@ -28,17 +54,34 @@ defineProps({
     type: Object,
     required: true,
     default: [
-      { type: 'text', title: '商品名・製品名', text: 'XXXXX商品' },
-      { type: 'text', title: '製造会社名', text: '◯◯◯◯◯会社' },
       {
-        type: 'text',
-        title: '製造会社住所',
-        text: 'じゅうしょ住所じゅうしょ',
-      },
-      {
-        type: 'label',
-        title: 'GHSラベル',
-        text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAApgAAAKYB3X3/OAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAANCSURBVEiJtZZPbBtFFMZ/M7ubXdtdb1xSFyeilBapySVU8h8OoFaooFSqiihIVIpQBKci6KEg9Q6H9kovIHoCIVQJJCKE1ENFjnAgcaSGC6rEnxBwA04Tx43t2FnvDAfjkNibxgHxnWb2e/u992bee7tCa00YFsffekFY+nUzFtjW0LrvjRXrCDIAaPLlW0nHL0SsZtVoaF98mLrx3pdhOqLtYPHChahZcYYO7KvPFxvRl5XPp1sN3adWiD1ZAqD6XYK1b/dvE5IWryTt2udLFedwc1+9kLp+vbbpoDh+6TklxBeAi9TL0taeWpdmZzQDry0AcO+jQ12RyohqqoYoo8RDwJrU+qXkjWtfi8Xxt58BdQuwQs9qC/afLwCw8tnQbqYAPsgxE1S6F3EAIXux2oQFKm0ihMsOF71dHYx+f3NND68ghCu1YIoePPQN1pGRABkJ6Bus96CutRZMydTl+TvuiRW1m3n0eDl0vRPcEysqdXn+jsQPsrHMquGeXEaY4Yk4wxWcY5V/9scqOMOVUFthatyTy8QyqwZ+kDURKoMWxNKr2EeqVKcTNOajqKoBgOE28U4tdQl5p5bwCw7BWquaZSzAPlwjlithJtp3pTImSqQRrb2Z8PHGigD4RZuNX6JYj6wj7O4TFLbCO/Mn/m8R+h6rYSUb3ekokRY6f/YukArN979jcW+V/S8g0eT/N3VN3kTqWbQ428m9/8k0P/1aIhF36PccEl6EhOcAUCrXKZXXWS3XKd2vc/TRBG9O5ELC17MmWubD2nKhUKZa26Ba2+D3P+4/MNCFwg59oWVeYhkzgN/JDR8deKBoD7Y+ljEjGZ0sosXVTvbc6RHirr2reNy1OXd6pJsQ+gqjk8VWFYmHrwBzW/n+uMPFiRwHB2I7ih8ciHFxIkd/3Omk5tCDV1t+2nNu5sxxpDFNx+huNhVT3/zMDz8usXC3ddaHBj1GHj/As08fwTS7Kt1HBTmyN29vdwAw+/wbwLVOJ3uAD1wi/dUH7Qei66PfyuRj4Ik9is+hglfbkbfR3cnZm7chlUWLdwmprtCohX4HUtlOcQjLYCu+fzGJH2QRKvP3UNz8bWk1qMxjGTOMThZ3kvgLI5AzFfo379UAAAAASUVORK5CYII=',
+        '1': {
+          text: 'Bocchi Laboratories',
+          label: '1_Manufacturer_Supplier_name',
+          section: 1,
+          char_range: [
+            0.250164206511055, 0.23072922831833964, 0.3169289133907144,
+            0.23072922831833964,
+          ],
+        },
+        '2': {
+          text: '26421 Ruether Avenue Santa Clarita, CA 91350',
+          label: '2_Manufacturer_Supplier_address',
+          section: 1,
+          char_range: [
+            0.24859803642322814, 0.24875956833964646, 0.36588257434321386,
+            0.26179365678267047,
+          ],
+        },
+        '3': {
+          text: '661-252-3807',
+          label: '3_Manufacturer_Supplier_phone_number',
+          section: 1,
+          char_range: [
+            0.2736985325034148, 0.27845656269728536, 0.2736985325034148,
+            0.27845656269728536,
+          ],
+        },
       },
     ],
   },
@@ -47,4 +90,20 @@ defineProps({
     default: false,
   },
 });
+
+const emits = defineEmits<{
+  (e: 'update:name', data: Object): void;
+  (e: 'update:address', data: Object): void;
+  (e: 'update:phone', data: Object): void;
+}>();
+
+const updateName = (e: string) => {
+  emits('update:name', e);
+};
+const updateAddress = (e: string) => {
+  emits('update:address', e);
+};
+const updatePhone = (e: string) => {
+  emits('update:phone', e);
+};
 </script>

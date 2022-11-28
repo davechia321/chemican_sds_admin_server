@@ -73,10 +73,21 @@
       v-if="showSdsDetailView"
       :showSdsDetailView.sync="showSdsDetailView"
       :pdf="pdfBlob"
-      :publishedAt="sdsDetailItem.published_at"
-      :fileName="sdsDetailItem.name"
+      :statusId.sync="sdsDetailItem.status_id"
+      :publishedAt.sync="sdsDetailItem.published_at"
+      :updatedAt="sdsDetailItem.updated_at"
+      :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
-      :data="sdsDetailItem.sds.data"
+      :data.sync="sdsDetailItem.sds.data"
+      :companyName.sync="sdsDetailItem.sds.company_name"
+      :productName.sync="sdsDetailItem.sds.product_name"
+      :note.sync="sdsDetailItem.note"
+      :hasPrevSds="hasPrevSds"
+      :hasNextSds="hasNextSds"
+      @showPrevSds="showPrevSds"
+      @showNextSds="showNextSds"
+      @updateCompanyFile="updateCompanyFile(sdsDetailItem.uuid, sdsDetailItem)"
+      @deleteCompanyFile="deleteCompanyFile(sdsDetailItem.uuid)"
     />
 
     <BottomSheet
@@ -96,6 +107,7 @@ import {
   dispatchGetCompanyFilesCount,
   dispatchGetCompanyFileData,
   dispatchDeleteCompanyFiles,
+  dispatchUpdateCompanyFile,
 } from '@/store/main/actions';
 import { commitSetCompany } from '@/store/main/mutations';
 import { readCompany } from '@/store/main/getters';
@@ -170,18 +182,41 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.sds.company_name = item.sds.company_name;
   sdsDetailItem.sds.file_id = item.sds.file_id;
   sdsDetailItem.sds.company_id = item.sds.company_id;
+  sdsDetailItem.sds.product_name = item.sds.product_name;
   sdsDetailItem.sds.created_at = item.sds.created_at;
   sdsDetailItem.sds.updated_at = item.sds.updated_at;
   sdsDetailItem.sds.deleted_at = item.sds.deleted_at;
   sdsDetailItem.sds.data = item.sds.data;
 };
 
-const showSdsDetail = async (item): Promise<void> => {
+const currentIndex = ref(0);
+const hasPrevSds = computed((): boolean => {
+  return currentIndex.value > 0;
+});
+
+const hasNextSds = computed((): boolean => {
+  return currentIndex.value < companyFiles.value.length - 1;
+});
+
+const showPrevSds = async (): Promise<void> => {
+  const index = currentIndex.value - 1;
+
+  showSdsDetail(companyFiles.value[index], index);
+};
+
+const showNextSds = async (): Promise<void> => {
+  const index = currentIndex.value + 1;
+
+  showSdsDetail(companyFiles.value[index], index);
+};
+
+const showSdsDetail = async (item: any, index: number): Promise<void> => {
   await fetchPdfData(item.uuid);
 
   bindSdsData(item);
   selectedPdfDisplayOption.value = 'none';
   showSdsDetailView.value = true;
+  currentIndex.value = index;
 };
 
 const showPdf = async (item): Promise<void> => {
@@ -232,6 +267,19 @@ const fetchCompanyFilesCount = async (): Promise<void> => {
   }
 };
 
+const deleteCompanyFile = async (fileUuid: string): Promise<void> => {
+  const res = await dispatchDeleteCompanyFiles(store, {
+    companyId: store.state.main.company.uuid,
+    form: {
+      file_uuid_list: [fileUuid],
+    },
+  });
+  if (res) {
+    await fetchCompanyFiles();
+    await fetchCompanyFilesCount();
+  }
+};
+
 const deleteCompanyFiles = async (): Promise<void> => {
   const checkedFileList = companyFiles.value.filter(
     (row) => row.check === true
@@ -241,6 +289,31 @@ const deleteCompanyFiles = async (): Promise<void> => {
     companyId: store.state.main.company.uuid,
     form: {
       file_uuid_list: checkedFileList.map((x) => x.uuid),
+    },
+  });
+  if (res) {
+    await fetchCompanyFiles();
+    await fetchCompanyFilesCount();
+  }
+};
+
+const updateCompanyFile = async (
+  fileId: string,
+  data: CompanyFile
+): Promise<void> => {
+  const res = await dispatchUpdateCompanyFile(store, {
+    companyId: store.state.main.company.uuid,
+    fileId: fileId,
+    form: {
+      country: data.country,
+      name: data.name,
+      note: data.note,
+      status_id: data.status_id,
+      company_name: data.sds.company_name,
+      product_name: data.sds.product_name,
+      data: JSON.stringify(data.sds.data),
+      whole_text: data.sds.whole_text,
+      published_at: data.published_at,
     },
   });
   if (res) {

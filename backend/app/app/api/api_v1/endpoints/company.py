@@ -1,6 +1,5 @@
 import base64
 import datetime
-import json
 import time
 import uuid
 from typing import Any, Optional, List
@@ -858,10 +857,112 @@ async def post_sds_files(
                     data=None,
                     deleted_at=None,
                     whole_text="",
+                    product_name="",
                 ),
             )
             obj_in_list.append(obj_in)
         crud.file.create_bulk(db=db, list_obj_in=obj_in_list)
+
+        return JSONResponse(content=jsonable_encoder({}))
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.put("/{company_id}/files/delete", response_model=schemas.File)
+def delete_company_files(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    file_uuid_list: list[str] = Form(...),
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        file_uuid_list(list[str]): 削除するfileデータのuuidのリスト
+    Returns:
+        None
+    """
+    try:
+        files = crud.file.updateDeletedAtBulk(
+            db=db,
+            uuid_list=file_uuid_list,
+            company_id=company_id,
+            deleted_at=datetime.datetime.now(),
+        )
+        res = jsonable_encoder(files)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.put("/{company_id}/files/{file_id}", response_model=schemas.Company)
+async def update_sds_files(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    file_id: str = "",
+    note: str = Body(default=""),
+    status_id: str = Body(default=""),
+    company_name: str = Body(default=""),
+    product_name: str = Body(default=""),
+    data: str = Body(default=""),
+    published_at: str = Body(default=None),
+    company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+) -> Any:
+    """
+    Args: company_id(str): companyテーブルのuuid。
+    Form: sds_list(list[UploadFile]): スキャンするファイルのデータ
+
+    Returns: None
+
+    Note:
+        スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
+        Cloud Storageに読み取るSDSをアップロードする
+        Cloud Functionsでスキャン処理をする
+    """
+    try:
+        prev_file = crud.file.get_file(db=db, uuid=file_id)
+        if prev_file is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
+        # DBに保存
+        obj_in = FileUpdate(
+            uuid=prev_file.uuid,
+            name=prev_file.name,
+            timestamp=prev_file.timestamp,
+            company_id=prev_file.company_id,
+            user_id=prev_file.user_id,
+            published_at=published_at,
+            status_id=status_id,
+            note=note,
+            sds=SdsUpdate(
+                uuid=prev_file.sds.uuid,
+                company_id=prev_file.sds.company_id,
+                file_id=prev_file.sds.file_id,
+                data=data,
+                deleted_at=None,
+                whole_text=prev_file.sds.whole_text,
+                company_name=company_name,
+                product_name=product_name,
+            ),
+        )
+
+        crud.file.update(db=db, db_obj=prev_file, obj_in=obj_in)
 
         return JSONResponse(content=jsonable_encoder({}))
 
@@ -994,99 +1095,6 @@ def get_company_files_count(
                 "total": count,
             }
         )
-        return JSONResponse(content=res)
-
-    except Exception as e:
-        print(e)
-        raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
-        )
-
-
-@router.delete("/{company_id}/files/{file_uuid}", response_model=schemas.File)
-def delete_company_file(
-    *,
-    db: Session = Depends(deps.get_db),
-    company_id: str = "",
-    file_uuid: str = "",
-    company=Depends(deps.is_company_user),
-) -> Any:
-    """
-    Args:
-        company_id(str): companyテーブルのuuid。
-        file_uuid(str): 削除するfileデータのuuid
-    Returns:
-        None
-    """
-    try:
-        # 指定したファイルがDBになければエラー
-        file = crud.file.get_file(
-            db,
-            uuid=file_uuid,
-        )
-        if file is None:
-            raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
-            )
-        # deleted_atにだけフラグを立てる
-        obj_in = FileUpdate(
-            uuid=file.uuid,
-            name=file.name,
-            timestamp=file.timestamp,
-            company_id=file.company_id,
-            user_id=file.user_id,
-            published_at=file.published_at,
-            status_id=file.status_id,
-            note=file.note,
-            deleted_at=datetime.datetime.now(),
-            sds=SdsUpdate(
-                uuid=file.sds.uuid,
-                company_id=file.sds.company_id,
-                file_id=file.sds.file_id,
-                data=json.dumps(file.sds.data),
-                deleted_at=datetime.datetime.now(),
-                whole_text=file.sds.whole_text,
-                company_name=file.sds.company_name,
-            ),
-        )
-
-        file = crud.file.update(db=db, db_obj=file, obj_in=obj_in)
-        res = jsonable_encoder(file)
-        return JSONResponse(content=res)
-
-    except Exception as e:
-        print(e)
-        raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
-        )
-
-
-@router.put("/{company_id}/files/delete", response_model=schemas.File)
-def delete_company_files(
-    *,
-    db: Session = Depends(deps.get_db),
-    company_id: str = "",
-    file_uuid_list: list[str] = Form(...),
-    company=Depends(deps.is_company_user),
-) -> Any:
-    """
-    Args:
-        company_id(str): companyテーブルのuuid。
-        file_uuid_list(list[str]): 削除するfileデータのuuidのリスト
-    Returns:
-        None
-    """
-    try:
-        files = crud.file.updateDeletedAtBulk(
-            db=db,
-            uuid_list=file_uuid_list,
-            company_id=company_id,
-            deleted_at=datetime.datetime.now(),
-        )
-        res = jsonable_encoder(files)
         return JSONResponse(content=res)
 
     except Exception as e:

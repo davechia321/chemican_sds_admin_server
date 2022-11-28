@@ -12,6 +12,7 @@ class SdsBase(BaseModel):
     data: Optional[Json] = None
     whole_text: str = ""
     company_name: str = ""
+    product_name: str = ""
     deleted_at: Optional[datetime] = None
 
 
@@ -23,6 +24,7 @@ class SdsCreate(SdsBase):
     data: Optional[Json] = None
     whole_text: str = ""
     company_name: str = ""
+    product_name: str = ""
     deleted_at: Optional[datetime] = None
 
 
@@ -34,6 +36,7 @@ class SdsUpdate(SdsBase):
     data: Optional[Json] = None
     whole_text: str = ""
     company_name: str = ""
+    product_name: str = ""
     deleted_at: Optional[datetime] = None
 
 

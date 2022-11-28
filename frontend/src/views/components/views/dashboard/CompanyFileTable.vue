@@ -26,12 +26,12 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="item in safetyDataSheets" :key="item.uuid">
+        <tr v-for="(item, index) in safetyDataSheets" :key="item.uuid">
           <td>
             <v-checkbox v-model="item.check"> </v-checkbox>
           </td>
           <td>
-            <v-icon @click.stop="$emit('showSdsDetail', item)"
+            <v-icon @click.stop="$emit('showSdsDetail', item, index)"
               >mdi-file-document-outline</v-icon
             >
           </td>
@@ -65,6 +65,7 @@ export interface CompanyFileSds {
   data: Array<any>;
   whole_text: string;
   company_name: string;
+  product_name: string;
   file_id: string;
   company_id: string;
   created_at: string;
