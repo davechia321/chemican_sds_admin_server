@@ -7,6 +7,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
+from app.constant.enum import RoleId
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
@@ -59,6 +60,22 @@ def get_current_active_superuser(
             status_code=400, detail="The user doesn't have enough privileges"
         )
     return current_user
+
+
+def is_assistant_and_more(
+    db: Session = Depends(get_db),
+    token: str = Depends(reusable_oauth2),
+    current_user: models.User = Depends(get_current_user),
+) -> models.User:
+    payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[security.ALGORITHM])
+    token_data = schemas.TokenPayload(**payload)
+    user = crud.user.get(db, uuid=token_data.sub)
+    if user is None:
+        raise HTTPException(status_code=403, detail="Not Authorized")
+
+    if user.role_id < RoleId.ASSISTANT:
+        raise HTTPException(status_code=403, detail="Not Authorized Role")
+    return user
 
 
 def is_company_user(
