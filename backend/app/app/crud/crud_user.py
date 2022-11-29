@@ -1,5 +1,5 @@
 import datetime
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, Optional, Union, List
 
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
@@ -67,7 +67,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         return user
 
-    def delete_company_users(self, db: Session, *, company_id: str) -> User:
+    def delete_company_users(self, db: Session, *, company_id: str) -> List[User]:
         users = db.query(User).filter(User.company_id == company_id).all()
         for user in users:
             user.deleted_at = datetime.datetime.now()

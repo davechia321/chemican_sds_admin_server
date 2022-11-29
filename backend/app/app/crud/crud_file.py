@@ -1,5 +1,5 @@
 import datetime
-from typing import Any, Dict, List, Optional, Union
+from typing import List, Optional
 
 from sqlalchemy.orm import Session, joinedload
 
@@ -22,7 +22,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             StatusId.CHECK_COMPLETED,
             StatusId.ERROR,
         ],
-    ) -> Optional[List[File]]:
+    ) -> List[File]:
         return (
             db.query(File)
             .filter(File.company_id == company_id)
@@ -47,7 +47,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             StatusId.CHECK_COMPLETED,
             StatusId.ERROR,
         ],
-    ) -> Optional[int]:
+    ) -> int:
         return (
             db.query(File)
             .filter(File.company_id == company_id)
@@ -58,7 +58,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             .count()
         )
 
-    def get_file(self, db: Session, *, uuid: str) -> File:
+    def get_file(self, db: Session, *, uuid: str) -> Optional[File]:
         return (
             db.query(File)
             .filter(File.uuid == uuid)
@@ -132,7 +132,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         db: Session,
         *,
         db_obj: File,
-        obj_in: Union[FileUpdate, Dict[str, Any]],
+        obj_in: FileUpdate,
     ) -> File:
         file = (
             db.query(File)
@@ -175,7 +175,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         uuid_list: list[str],
         company_id: str,
         deleted_at: datetime.datetime,
-    ) -> File:
+    ) -> List[File]:
         files = (
             db.query(File)
             .filter(File.uuid.in_(uuid_list))

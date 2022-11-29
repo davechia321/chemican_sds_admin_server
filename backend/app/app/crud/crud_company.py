@@ -1,4 +1,4 @@
-from typing import Any, Dict, Optional, Union
+from typing import Any, Dict, Optional, Union, List
 
 from sqlalchemy.orm import Session
 
@@ -19,7 +19,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .first()
         )
 
-    def get_company_users(self, db: Session, *, company_id: str) -> Optional[Company]:
+    def get_company_users(self, db: Session, *, company_id: str) -> List[Company]:
         return (
             db.query(User)
             .filter(User.company_id == company_id)
@@ -96,7 +96,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         db: Session,
         *,
         db_obj: Company,
-        obj_in: Union[CompanyUpdate, Dict[str, Any]],
+        obj_in: CompanyUpdate,
     ) -> Company:
         company = (
             db.query(Company)
