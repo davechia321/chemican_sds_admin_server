@@ -19,15 +19,16 @@ class PlanId(IntEnum):
         if self is self.ENTERPRISE:
             return settings.STRIPE_PRICE_ENTERPRISE
 
-    def from_price_id(price_id: str):
+    @classmethod
+    def from_price_id(cls, price_id):
         if price_id == settings.STRIPE_PRICE_FREE:
-            return PlanId.FREE
+            return cls.FREE
         if price_id == settings.STRIPE_PRICE_STARTER:
-            return PlanId.STARTER
+            return cls.STARTER
         if price_id == settings.STRIPE_PRICE_BUSINESS:
-            return PlanId.BUSINESS
+            return cls.BUSINESS
         if price_id == settings.STRIPE_PRICE_ENTERPRISE:
-            return PlanId.ENTERPRISE
+            return cls.ENTERPRISE
 
     def to_max_upload(self):
         if self is self.FREE:
