@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
-from app.constant.enum import PlanId, StatusId
+from app.constant.enum import PlanId, StatusId, RoleId
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
@@ -119,6 +119,7 @@ def create_superuser():
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         is_superuser=True,
+        role_id=RoleId.ADMIN,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
     return {
@@ -283,6 +284,7 @@ def create_user():
         email=customer_company_user_email,
         company_id=customer_company_uuid,
         is_active=True,
+        role_id=RoleId.DEFAULT,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
@@ -299,6 +301,7 @@ def create_company_other_user():
         email=customer_company_other_user_email,
         company_id=customer_company_uuid,
         is_active=True,
+        role_id=RoleId.DEFAULT,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
@@ -315,6 +318,7 @@ def create_other_company_user():
         email=other_customer_company_user_email,
         company_id=other_customer_company_uuid,
         is_active=True,
+        role_id=RoleId.DEFAULT,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
@@ -332,6 +336,7 @@ def create_deleted_user():
         company_id=customer_company_uuid,
         is_active=True,
         deleted_at=datetime.datetime.fromtimestamp(0),
+        role_id=RoleId.DEFAULT,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
