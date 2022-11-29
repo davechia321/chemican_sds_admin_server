@@ -28,6 +28,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             company_id=obj_in.company_id,
             is_superuser=obj_in.is_superuser,
             deleted_at=obj_in.deleted_at,
+            role_id=obj_in.role_id,
         )
         db.add(db_obj)
         db.commit()
