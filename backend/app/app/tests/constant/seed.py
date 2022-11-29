@@ -4,6 +4,10 @@ super_company_phone = "09012345678"
 super_user_uuid = "0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b"
 super_user_email = "f-oda+superuser@good-mgr.com"
 
+assistant_user_uuid = "a1ce2027-6e9f-4fd4-b9a8-a9853996a98e"
+assistant_user_name = "アシスタント太郎"
+assistant_user_email = "f-oda+assistant@good-mgr.com"
+
 customer_company_uuid = "0226ac9f-f2e7-791c-24ec-879737f336cf"
 customer_company_phone = "08012345678"
 customer_company_customer_id = "cus_CyV1LMON4mT6nK"

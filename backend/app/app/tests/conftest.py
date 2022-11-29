@@ -54,6 +54,9 @@ from app.tests.constant.seed import (
     super_company_name,
     super_company_phone,
     super_user_uuid,
+    assistant_user_uuid,
+    assistant_user_name,
+    assistant_user_email,
 )
 from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
@@ -118,7 +121,6 @@ def create_superuser():
         email=settings.FIRST_SUPERUSER,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-        is_superuser=True,
         role_id=RoleId.ADMIN,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
@@ -126,6 +128,39 @@ def create_superuser():
         "user": user,
         "company": company,
     }
+
+
+@pytest.fixture(scope="function")
+def create_admin_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name=super_company_name,
+        customer_id="",
+        phone=super_company_phone,
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    return company
+
+
+@pytest.fixture(scope="function")
+def create_assistant_user():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        uuid=assistant_user_uuid,
+        name=assistant_user_name,
+        email=assistant_user_email,
+        password="password",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.ASSISTANT,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    return user
 
 
 @pytest.fixture(scope="function")
