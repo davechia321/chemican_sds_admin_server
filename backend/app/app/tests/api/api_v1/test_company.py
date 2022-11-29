@@ -162,6 +162,8 @@ def test_update_company_success(
         db=db,
         uuid=create_company.uuid,
     )
+    if updated_company is None:
+        raise Exception
 
     assert r.status_code == 200
     assert updated_company.name == data["name"]

@@ -40,6 +40,8 @@ def test_update_file_from_cloud_functions_success(
     updated_file = crud_file.file.get_file(
         db=db, uuid=create_file_analisys_completed.uuid
     )
+    if updated_file is None:
+        raise Exception
 
     assert r.status_code == 200
 
@@ -216,6 +218,8 @@ def test_update_file_from_cloud_functions_success_type1(
     updated_file = crud_file.file.get_file(
         db=db, uuid=create_file_analisys_completed.uuid
     )
+    if updated_file is None:
+        raise Exception
 
     assert r.status_code == 200
 
@@ -251,6 +255,9 @@ def test_update_file_from_cloud_functions_success_type2(
     updated_file = crud_file.file.get_file(
         db=db, uuid=create_file_analisys_completed.uuid
     )
+    if updated_file is None:
+        raise Exception
+
     assert updated_file.sds.data["section1"] == sds_data_sample_2["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_2["section2"]
     assert updated_file.sds.data["section3"] == sds_data_sample_2["section3"]
@@ -283,6 +290,9 @@ def test_update_file_from_cloud_functions_success_type3(
     updated_file = crud_file.file.get_file(
         db=db, uuid=create_file_analisys_completed.uuid
     )
+    if updated_file is None:
+        raise Exception
+
     assert updated_file.sds.data["section1"] == sds_data_sample_3["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_3["section2"]
     assert updated_file.sds.data["section3"] == sds_data_sample_3["section3"]
@@ -315,6 +325,9 @@ def test_update_file_from_cloud_functions_success_type4(
     updated_file = crud_file.file.get_file(
         db=db, uuid=create_file_analisys_completed.uuid
     )
+    if updated_file is None:
+        raise Exception
+
     assert updated_file.sds.data["section1"] == sds_data_sample_4["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_4["section2"]
     assert updated_file.sds.data["section3"] == sds_data_sample_4["section3"]
@@ -347,6 +360,9 @@ def test_update_file_from_cloud_functions_success_type5(
     updated_file = crud_file.file.get_file(
         db=db, uuid=create_file_analisys_completed.uuid
     )
+    if updated_file is None:
+        raise Exception
+
     assert updated_file.sds.data["section1"] == sds_data_sample_5["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_5["section2"]
     assert updated_file.sds.data["section3"] == sds_data_sample_5["section3"]
@@ -379,6 +395,9 @@ def test_update_file_from_cloud_functions_success_type6(
     updated_file = crud_file.file.get_file(
         db=db, uuid=create_file_analisys_completed.uuid
     )
+    if updated_file is None:
+        raise Exception
+
     assert updated_file.sds.data["section1"] == sds_data_sample_6["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_6["section2"]
     assert updated_file.sds.data["section3"] == sds_data_sample_6["section3"]
@@ -411,6 +430,9 @@ def test_update_file_from_cloud_functions_success_type7(
     updated_file = crud_file.file.get_file(
         db=db, uuid=create_file_analisys_completed.uuid
     )
+    if updated_file is None:
+        raise Exception
+
     assert updated_file.sds.data["section1"] == sds_data_sample_7["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_7["section2"]
     assert updated_file.sds.data["section3"] == sds_data_sample_7["section3"]

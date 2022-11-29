@@ -30,6 +30,9 @@ def test_webhook_customer_subscription_updated_success(
         db=db,
         uuid=create_subscribed_free_company.uuid,
     )
+    if database_company is None:
+        raise Exception
+
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None

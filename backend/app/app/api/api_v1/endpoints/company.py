@@ -86,6 +86,11 @@ def get_company_customer_portal(
             db=db,
             uuid=company_id,
         )
+        if company is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
 
         session = stripe_billing_portal_session_create(
             customer_id=company.customer_id, return_url=url

@@ -46,6 +46,8 @@ def test_update_company(
     crud.company.update(db, db_obj=prev_company, obj_in=company_in)
 
     next_company = db.query(Company).filter(Company.uuid == create_company.uuid).first()
+    if next_company is None:
+        raise Exception
 
     assert next_company.name == company_in.name
     assert next_company.uuid == company_in.uuid
