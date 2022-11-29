@@ -5,6 +5,7 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
 
 from app.core.security import get_password_hash, verify_password
+from app.constant.enum import RoleId
 from app.crud.base import CRUDBase
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate
@@ -26,7 +27,6 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             hashed_password=get_password_hash(obj_in.password),
             name=obj_in.name,
             company_id=obj_in.company_id,
-            is_superuser=obj_in.is_superuser,
             deleted_at=obj_in.deleted_at,
             role_id=obj_in.role_id,
         )
@@ -90,7 +90,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return user.is_active
 
     def is_superuser(self, user: User) -> bool:
-        return user.is_superuser
+        return user.role_id == RoleId.ADMIN
 
 
 user = CRUDUser(User)

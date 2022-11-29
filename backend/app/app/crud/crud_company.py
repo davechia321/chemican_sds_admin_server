@@ -80,7 +80,6 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             company_id=obj_in_company.uuid,
             hashed_password=get_password_hash(obj_in_user.password),
             is_active=obj_in_user.is_active,
-            is_superuser=obj_in_user.is_superuser,
         )
         db_obj_company.users = [db_obj_user]
         db.add(db_obj_company)
