@@ -8,5 +8,4 @@ export const NewUser = <User>{
   company_id: '',
   role_id: RoleId.DEFAULT.value,
   is_active: false,
-  is_superuser: false,
 };

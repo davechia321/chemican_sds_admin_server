@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.models import File
 from app.schemas.company import CompanyUpdate
@@ -46,7 +46,7 @@ def test_get_company_user_success(
         assert user["name"] == create_user.name
         assert user["deleted_at"] is None
         assert user["is_active"] is True
-        assert user["is_superuser"] is False
+        assert user["role_id"] == RoleId.DEFAULT
 
 
 def test_get_company_user_fail_request_from_other_company(
@@ -112,7 +112,7 @@ def test_create_company_with_user_success(
         assert user["name"] == username
         assert user["deleted_at"] is None
         assert user["is_active"] is True
-        assert user["is_superuser"] is False
+        assert user["role_id"] == RoleId.DEFAULT
 
     user = crud.user.get_by_email(db, email=email)
 
@@ -379,7 +379,6 @@ def test_create_company_user_success(
     assert user["name"] == customer_company_other_user_name
     assert user["deleted_at"] is None
     assert user["is_active"] is True
-    assert user["is_superuser"] is False
 
 
 def test_create_company_user_fail_when_other_company_user_try(

@@ -1,3 +1,4 @@
+import { RoleId } from '@/lib/enum';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { State } from '../state';
 import { MainState } from './state';
@@ -6,7 +7,7 @@ export const getters = {
   hasAdminAccess: (state: MainState) => {
     return (
       state.userProfile &&
-      state.userProfile.is_superuser &&
+      state.userProfile.role_id == RoleId.ADMIN.value &&
       state.userProfile.is_active
     );
   },

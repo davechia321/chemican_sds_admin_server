@@ -9,7 +9,6 @@ class UserBase(BaseModel):
     uuid: Optional[str]
     email: Optional[EmailStr] = None
     is_active: Optional[bool] = True
-    is_superuser: bool = False
     role_id: Optional[int] = 0
     name: Optional[str] = None
     company_id: Optional[str] = None

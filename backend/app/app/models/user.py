@@ -25,7 +25,6 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     is_active = Column(Boolean(), default=True)
-    is_superuser = Column(Boolean(), default=False)
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.DEFAULT}")
     company = relationship("Company", back_populates="users")

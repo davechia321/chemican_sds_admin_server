@@ -16,7 +16,7 @@ export interface CompanyShowResponse {
 export interface CompanyUserResponseUnit {
   email: string;
   is_active: boolean;
-  is_superuser: boolean;
+  role_id: number;
   name: string;
   company_id: string;
   id: number;
@@ -75,7 +75,7 @@ export interface CompanyUserCreateResponse {
   email: string;
   company_id: string;
   is_active: boolean;
-  is_superuser: boolean;
+  role_id: number;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;

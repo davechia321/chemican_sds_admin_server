@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.db import base  # noqa: F401
 
@@ -35,6 +35,6 @@ def init_db(db: Session) -> None:
             email=settings.FIRST_SUPERUSER,
             password=settings.FIRST_SUPERUSER_PASSWORD,
             company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
-            is_superuser=True,
+            role_id=RoleId.ADMIN,
         )
         user = crud.user.create(db, obj_in=user_in)  # noqa: F841

@@ -113,11 +113,9 @@ export default class CreateUser extends Vue {
         name: this.fullName,
         password: this.password1,
         is_active: this.isActive,
-        is_superuser: this.isSuperuser,
       };
 
       updatedProfile.is_active = this.isActive;
-      updatedProfile.is_superuser = this.isSuperuser;
       updatedProfile.password = this.password1;
       // @ts-ignore
       await dispatchCreateUser(this.$store, updatedProfile);
