@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.core.config import settings
+from app.constant.enum import RoleId
 from app.tests.constant.regex import pattern_uuid
 from app.tests.utils.utils import random_email, random_lower_string
 
@@ -55,7 +56,7 @@ def test_signup_success(
         assert user["email"] == email
         assert user["name"] == username
         assert user["is_active"] is True
-        assert user["is_superuser"] is False
+        assert user["role_id"] == RoleId.DEFAULT
         assert user["deleted_at"] is None
 
     user = crud.user.get_by_email(db, email=email)

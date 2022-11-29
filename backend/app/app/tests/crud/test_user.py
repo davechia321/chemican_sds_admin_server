@@ -106,7 +106,7 @@ def test_update_user(
     prev_user = crud.user.get_by_email(db, email=create_user.email)
     if prev_user is None:
         pytest.fail(f"Fail When gettting prev_user (got: {prev_user})")
-    user_in_update = UserUpdate(password=new_password, is_superuser=True)
+    user_in_update = UserUpdate(password=new_password)
 
     crud.user.update(db, db_obj=prev_user, obj_in=user_in_update)
     next_user = crud.user.get(db, uuid=prev_user.uuid)
@@ -125,7 +125,7 @@ def test_get_by_email_success(
     assert user.name == create_user.name
     assert user.company_id == create_user.company_id
     assert user.is_active == create_user.is_active
-    assert user.is_superuser == create_user.is_superuser
+    assert user.role_id == create_user.role_id
     assert user.deleted_at is None
 
 

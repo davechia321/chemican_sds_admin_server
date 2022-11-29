@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.core.config import settings
+from app.constant.enum import RoleId
 from app.tests.constant.seed import customer_company_user_email
 from app.tests.utils.utils import random_email, random_lower_string
 
@@ -21,7 +22,7 @@ def test_get_users_superuser_me(
     current_user = r.json()
     assert current_user
     assert current_user["is_active"] is True
-    assert current_user["is_superuser"]
+    assert current_user["role_id"] == RoleId.ADMIN
     assert current_user["email"] == settings.FIRST_SUPERUSER
 
 
@@ -37,7 +38,7 @@ def test_get_users_normal_user_me(
     current_user = r.json()
     assert current_user
     assert current_user["is_active"] is True
-    assert current_user["is_superuser"] is False
+    assert current_user["role_id"] == RoleId.DEFAULT
     assert current_user["email"] == customer_company_user_email
 
 
@@ -67,6 +68,7 @@ def test_create_user_new_email(
     user = crud.user.get_by_email(db, email=username)
     assert user
     assert user.email == created_user["email"]
+    assert user.role_id == RoleId.DEFAULT
 
 
 def test_get_existing_user(
