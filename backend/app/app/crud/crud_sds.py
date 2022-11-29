@@ -1,4 +1,4 @@
-from typing import Any, Dict, Union
+from typing import Any, Dict, Union, Optional
 
 from sqlalchemy.orm import Session
 
@@ -8,7 +8,7 @@ from app.schemas.file import SdsCreate, SdsUpdate
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
-    def get_sds(self, db: Session, *, uuid: str) -> Sds:
+    def get_sds(self, db: Session, *, uuid: str) -> Optional[Sds]:
         return (
             db.query(Sds)
             .filter(Sds.uuid == uuid)
@@ -21,9 +21,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db: Session,
         *,
         db_obj: Sds,
-        obj_in: Union[SdsUpdate, Dict[str, Any]],
+        obj_in: SdsUpdate,
     ) -> Sds:
-        sds: Sds = (
+        sds: Optional[Sds] = (
             db.query(Sds)
             .filter(Sds.uuid == db_obj.uuid)
             .filter(Sds.deleted_at.is_(None))

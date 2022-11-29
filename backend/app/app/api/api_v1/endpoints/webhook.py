@@ -55,7 +55,7 @@ async def update_company_subscription_phase(
             event["data"]["object"]["current_period_end"]
         )
         plan_id = PlanId.from_price_id(
-            event["data"]["object"]["items"]["data"][0]["price"]["id"]
+            price_id=event["data"]["object"]["items"]["data"][0]["price"]["id"],
         )
 
         # phaseを確認して、現在のphase終了後にプランが設定されてなかったら、自動で追加する
