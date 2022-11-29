@@ -69,3 +69,9 @@ class StatusId(IntEnum):
     PROCESSED = 20000
     CHECK_COMPLETED = 30000
     ERROR = 90000
+
+
+class RoleId(IntEnum):
+    DEFAULT = 0
+    ASSISTANT = 7000000
+    ADMIN = 9000000

@@ -2,6 +2,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app import crud
+from app.constant.enum import RoleId
 from app.core.security import verify_password
 from app.schemas.user import UserCreate, UserUpdate
 from app.tests.constant.seed import customer_company_second_user_uuid
@@ -22,6 +23,7 @@ def test_create_user(
         company_id=create_company.uuid,
         email=email,
         password=password,
+        role_id=RoleId.DEFAULT,
     )
     user = crud.user.create(db, obj_in=user_in)
     assert user.email == email
@@ -39,6 +41,7 @@ def test_authenticate_user(
         company_id=create_company.uuid,
         email=email,
         password=password,
+        role_id=RoleId.DEFAULT,
     )
     user = crud.user.create(db, obj_in=user_in)
     authenticated_user = crud.user.authenticate(

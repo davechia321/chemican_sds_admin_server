@@ -74,3 +74,28 @@ export class StatusId {
     return StatusId._values;
   }
 }
+
+export class RoleId {
+  private static readonly _values: RoleId[] = [];
+
+  static readonly DEFAULT = new RoleId(0, '');
+  static readonly ASSISTANT = new RoleId(7000000, 'アルバイト');
+  static readonly ADMIN = new RoleId(9000000, '管理者');
+
+  private constructor(readonly value: number, readonly text: string) {
+    RoleId._values.push(this);
+  }
+
+  static fromRoleId(value: number): RoleId {
+    const res = RoleId._values.find((x) => x.value === value);
+    if (res) {
+      return res;
+    } else {
+      return RoleId.DEFAULT;
+    }
+  }
+
+  static values(): RoleId[] {
+    return RoleId._values;
+  }
+}

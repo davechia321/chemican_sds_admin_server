@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import PlanId, StatusId
+from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.crud.crud_stripe import (
     stripe_billing_portal_session_create,
@@ -201,6 +201,7 @@ def create_company_with_user(
             password=password,
             is_active=True,
             is_superuser=False,
+            role_id=RoleId.DEFAULT,
         )
         company = crud.company.create_with_user(
             db,
@@ -254,6 +255,7 @@ def create_company_user(
             password=str(uuid.uuid4()),
             is_active=True,
             is_superuser=False,
+            role_id=RoleId.DEFAULT,
         )
         user = crud.user.create(db, obj_in=user_in)
 

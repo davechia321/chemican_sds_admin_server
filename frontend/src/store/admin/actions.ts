@@ -52,6 +52,7 @@ export const actions = {
         company_id: response.data.company_id,
         is_active: response.data.is_active,
         is_superuser: response.data.is_superuser,
+        role_id: response.data.role_id,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
@@ -83,6 +84,7 @@ export const actions = {
         company_id: response.data.company_id,
         is_active: response.data.is_active,
         is_superuser: response.data.is_superuser,
+        role_id: response.data.role_id,
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {

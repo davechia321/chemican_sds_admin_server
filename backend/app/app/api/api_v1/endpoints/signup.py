@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import PlanId
+from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.plugin.slack import sendSlackNotification
@@ -62,6 +62,7 @@ def create_company_with_user(
             password=password,
             is_active=True,
             is_superuser=False,
+            role_id=RoleId.DEFAULT,
         )
         company = crud.company.create_with_user(
             db,

@@ -1,9 +1,14 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Integer
 from sqlalchemy.orm import relationship
 
+from app.constant.enum import RoleId
 from app.db.base_class import Base
+
+if TYPE_CHECKING:
+    from .m_role import MRole  # noqa: F401
 
 
 class User(Base):
@@ -22,5 +27,6 @@ class User(Base):
     is_active = Column(Boolean(), default=True)
     is_superuser = Column(Boolean(), default=False)
     company_id = Column(String, ForeignKey("company.uuid"))
+    role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.DEFAULT}")
     company = relationship("Company", back_populates="users")
     files = relationship("File", back_populates="user")
