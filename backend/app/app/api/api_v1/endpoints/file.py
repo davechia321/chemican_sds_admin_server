@@ -6,7 +6,6 @@ import uuid
 from typing import Any, Optional
 
 import numpy as np
-import pandas as pd
 import requests
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Path, UploadFile
 from fastapi.encoders import jsonable_encoder
