@@ -11,7 +11,7 @@
         <td>{{ props.item.email }}</td>
         <td>{{ props.item.name }}</td>
         <td><v-icon v-if="props.item.is_active">checkmark</v-icon></td>
-        <td><v-icon v-if="props.item.is_superuser">checkmark</v-icon></td>
+        <td><v-icon v-if="props.item.role_id">checkmark</v-icon></td>
         <td class="justify-center layout px-0">
           <v-tooltip top>
             <span>Edit</span>
