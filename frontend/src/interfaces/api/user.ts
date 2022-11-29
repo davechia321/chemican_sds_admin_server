@@ -1,7 +1,6 @@
 export interface UserIndexResponseUnit {
   email: string;
   is_active: boolean;
-  is_superuser: boolean;
   name: string;
   company_id: string;
   uuid: string;
@@ -17,7 +16,6 @@ export interface UserShowResponse {
   email: string;
   company_id: string;
   is_active: boolean;
-  is_superuser: boolean;
   role_id: number;
   created_at: Date | null;
   updated_at: Date | null;
@@ -30,7 +28,6 @@ export interface UserUpdateRequestBody {
   email: string;
   company_id: string;
   is_active: boolean;
-  is_superuser: boolean;
   created_at: Date | null;
   updated_at: Date | null;
   deleted_at: Date | null;
@@ -42,7 +39,6 @@ export interface UserUpdateResponse {
   email: string;
   company_id: string;
   is_active: boolean;
-  is_superuser: boolean;
   role_id: number;
   created_at: Date | null;
   updated_at: Date | null;
@@ -54,7 +50,6 @@ export interface UserCreateRequestBody {
   email: string;
   company_id: string;
   is_active: boolean;
-  is_superuser: boolean;
 }
 
 export interface UserCreateResponse {
@@ -63,7 +58,6 @@ export interface UserCreateResponse {
   email: string;
   company_id: string;
   is_active: boolean;
-  is_superuser: boolean;
   role_id: number;
   created_at: Date | null;
   updated_at: Date | null;
