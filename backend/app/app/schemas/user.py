@@ -10,6 +10,7 @@ class UserBase(BaseModel):
     email: Optional[EmailStr] = None
     is_active: Optional[bool] = True
     is_superuser: bool = False
+    role_id: Optional[int] = 0
     name: Optional[str] = None
     company_id: Optional[str] = None
     deleted_at: Optional[datetime] = None
@@ -21,6 +22,7 @@ class UserCreate(UserBase):
     email: EmailStr
     password: str
     company_id: str
+    role_id: int
     name: str
     is_active: Optional[bool] = True
     deleted_at: Optional[datetime] = None
