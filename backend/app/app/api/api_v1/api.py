@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.general import (
     company,
     file,
@@ -14,6 +15,7 @@ from app.api.api_v1.endpoints.general import (
 from app.core.config import settings
 
 api_router = APIRouter()
+# general用API
 api_router.include_router(signup.router, prefix="/signup", tags=["signup"])
 api_router.include_router(info.router, prefix="/info", tags=["info"])
 api_router.include_router(login.router, tags=["login"])
@@ -25,3 +27,6 @@ if settings.ENV == "development" or settings.ENV == "test" or settings.ENV == "s
     api_router.include_router(utils.router, prefix="/utils", tags=["utils"])
     api_router.include_router(stripe.router, prefix="/stripe", tags=["stripe"])
     api_router.include_router(webhook.router, prefix="/webhooks", tags=["webhooks"])
+
+# admin用API
+api_router.include_router(admin_login.router, prefix="/admin", tags=["login"])
