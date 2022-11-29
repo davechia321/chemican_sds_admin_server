@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
+from app.constant.enum import RoleId
 from app.core.config import settings
 from app.utils import send_new_account_email
 
@@ -47,6 +48,7 @@ def create_user(
         email=email,
         password=password,
         company_id=company_id,
+        role_id=RoleId.DEFAULT,
     )
     user = crud.user.get_by_email(db, email=user_in.email)
     if user:
