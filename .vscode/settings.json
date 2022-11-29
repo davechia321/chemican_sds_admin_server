@@ -1,6 +1,7 @@
 {
     "python.analysis.extraPaths": [
-        "./source"
+        "./source",
+        "backend/app/.venv/lib/python3.9/site-packages/",
     ],
     "python.linting.flake8Enabled": true,
     "editor.codeActionsOnSave": {
