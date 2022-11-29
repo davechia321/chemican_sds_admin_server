@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.api_v1.endpoints import (
+from app.api.api_v1.endpoints.general import (
     company,
     file,
     info,
@@ -21,7 +21,7 @@ api_router.include_router(users.router, prefix="/users", tags=["users"])
 api_router.include_router(file.router, prefix="/files", tags=["files"])
 api_router.include_router(company.router, prefix="/companies", tags=["companies"])
 
-if settings.ENV == "development":
+if settings.ENV == "development" or settings.ENV == "test" or settings.ENV == "stg":
     api_router.include_router(utils.router, prefix="/utils", tags=["utils"])
     api_router.include_router(stripe.router, prefix="/stripe", tags=["stripe"])
     api_router.include_router(webhook.router, prefix="/webhooks", tags=["webhooks"])
