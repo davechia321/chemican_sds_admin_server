@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.api_v1.endpoints.admin import (
     login as admin_login,
     company as admin_company,
+    file as admin_file,
 )
 from app.api.api_v1.endpoints.general import (
     company,
@@ -34,5 +35,8 @@ if settings.ENV == "development" or settings.ENV == "test" or settings.ENV == "s
 # admin用API
 api_router.include_router(
     admin_company.router, prefix="/admin/companies", tags=["admin_companies"]
+)
+api_router.include_router(
+    admin_file.router, prefix="/admin/files", tags=["admin_files"]
 )
 api_router.include_router(admin_login.router, prefix="/admin", tags=["login"])
