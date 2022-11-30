@@ -53,8 +53,10 @@ export class StatusId {
 
   static readonly DEFAULT = new StatusId(0, '');
   static readonly PROCESSING = new StatusId(10000, '処理中');
-  static readonly PROCESSED = new StatusId(20000, '処理完了');
-  static readonly CHECK_COMPLETED = new StatusId(30000, '完了');
+  static readonly ANALIZED = new StatusId(20000, '分析完了');
+  static readonly ASSISTANT_CHECKING = new StatusId(30000, '補正中');
+  static readonly PROCESSED = new StatusId(40000, '処理完了');
+  static readonly COMPLETED = new StatusId(50000, '完了');
   static readonly ERROR = new StatusId(90000, 'エラー発生');
 
   private constructor(readonly value: number, readonly text: string) {

@@ -35,8 +35,10 @@ def get_files(
         if status_id_list is None:
             status_id_list = [
                 StatusId.PROCESSING,
+                StatusId.ANALIZED,
+                StatusId.ASSISTANT_CHECKING,
                 StatusId.PROCESSED,
-                StatusId.CHECK_COMPLETED,
+                StatusId.COMPLETED,
                 StatusId.ERROR,
             ]
         if current_user.role_id == RoleId.ASSISTANT:

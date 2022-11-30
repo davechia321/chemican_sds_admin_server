@@ -1044,8 +1044,10 @@ def get_company_files(
         if status_id_list is None:
             status_id_list = [
                 StatusId.PROCESSING,
+                StatusId.ANALIZED,
+                StatusId.ASSISTANT_CHECKING,
                 StatusId.PROCESSED,
-                StatusId.CHECK_COMPLETED,
+                StatusId.COMPLETED,
                 StatusId.ERROR,
             ]
 
@@ -1089,8 +1091,10 @@ def get_company_files_count(
         if status_id_list is None:
             status_id_list = [
                 StatusId.PROCESSING,
+                StatusId.ANALIZED,
+                StatusId.ASSISTANT_CHECKING,
                 StatusId.PROCESSED,
-                StatusId.CHECK_COMPLETED,
+                StatusId.COMPLETED,
                 StatusId.ERROR,
             ]
 

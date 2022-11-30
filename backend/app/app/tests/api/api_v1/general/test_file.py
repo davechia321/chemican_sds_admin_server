@@ -29,7 +29,6 @@ def test_update_file_from_cloud_functions_success(
 ) -> None:
     data = {
         "result": json.dumps(sds_data),
-        "status_id": 20000,
         "whole_text": customer_company_file_whole_text,
     }
 
@@ -51,8 +50,8 @@ def test_update_file_from_cloud_functions_success(
     assert updated_file.published_at == create_file_analisys_completed.published_at
     assert updated_file.company_id == create_file_analisys_completed.company_id
     assert updated_file.user_id == create_file_analisys_completed.user_id
-    # status_idはPRCESSEDに変更されているはず
-    assert updated_file.status_id == StatusId.PROCESSED
+    # status_idはANALIZEDに変更されているはず
+    assert updated_file.status_id == StatusId.ANALIZED
     assert updated_file.deleted_at == create_file_analisys_completed.deleted_at
     assert updated_file.country == create_file_analisys_completed.country
     assert updated_file.note == create_file_analisys_completed.note

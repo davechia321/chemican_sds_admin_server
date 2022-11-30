@@ -398,7 +398,7 @@ def create_file_analisys_completed():
         company_id=customer_company_uuid,
         user_id=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
-        status_id=StatusId.PROCESSED,
+        status_id=StatusId.ANALIZED,
         country=None,
         note=customer_company_file_note,
         sds=schemas.sds.SdsCreate(
@@ -428,7 +428,7 @@ def create_files_analisys_completed():
             company_id=customer_company_uuid,
             user_id=customer_company_user_uuid,
             published_at=datetime.date(2015, 4, 14),
-            status_id=StatusId.PROCESSED,
+            status_id=StatusId.ANALIZED,
             country=None,
             note=customer_company_file_note,
             sds=schemas.sds.SdsCreate(
@@ -486,7 +486,7 @@ def create_other_company_file_analisys_completed():
         company_id=other_customer_company_uuid,
         user_id=other_customer_company_user_uuid,
         published_at=None,
-        status_id=StatusId.PROCESSED,
+        status_id=StatusId.ANALIZED,
         country=None,
         note=other_customer_company_file_note,
         sds=schemas.sds.SdsCreate(
