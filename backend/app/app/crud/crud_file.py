@@ -18,8 +18,10 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         limit: int = 15,
         status_id_list: list[int] = [
             StatusId.PROCESSING,
+            StatusId.ANALIZED,
+            StatusId.ASSISTANT_CHECKING,
             StatusId.PROCESSED,
-            StatusId.CHECK_COMPLETED,
+            StatusId.COMPLETED,
             StatusId.ERROR,
         ],
     ) -> List[File]:
@@ -43,8 +45,10 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         query: str = "(.*.*)",
         status_id_list: list[int] = [
             StatusId.PROCESSING,
+            StatusId.ANALIZED,
+            StatusId.ASSISTANT_CHECKING,
             StatusId.PROCESSED,
-            StatusId.CHECK_COMPLETED,
+            StatusId.COMPLETED,
             StatusId.ERROR,
         ],
     ) -> List[File]:
@@ -68,8 +72,10 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         query: str = "(.*.*)",
         status_id_list: list[int] = [
             StatusId.PROCESSING,
+            StatusId.ANALIZED,
+            StatusId.ASSISTANT_CHECKING,
             StatusId.PROCESSED,
-            StatusId.CHECK_COMPLETED,
+            StatusId.COMPLETED,
             StatusId.ERROR,
         ],
     ) -> int:

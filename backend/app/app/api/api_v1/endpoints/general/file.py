@@ -365,7 +365,7 @@ def update_from_cloud_function(
             company_id=file.company_id,
             user_id=file.user_id,
             published_at=published_at,
-            status_id=StatusId.PROCESSED,
+            status_id=StatusId.ANALIZED,
             country=None,
             note=file.note,
             sds=schemas.sds.SdsUpdate(
