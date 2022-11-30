@@ -64,18 +64,11 @@ def get_current_active_superuser(
 
 def is_assistant_and_more(
     db: Session = Depends(get_db),
-    token: str = Depends(reusable_oauth2),
     current_user: models.User = Depends(get_current_user),
 ) -> models.User:
-    payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[security.ALGORITHM])
-    token_data = schemas.TokenPayload(**payload)
-    user = crud.user.get(db, uuid=token_data.sub)
-    if user is None:
-        raise HTTPException(status_code=403, detail="Not Authorized")
-
-    if user.role_id < RoleId.ASSISTANT:
+    if current_user.role_id < RoleId.ASSISTANT:
         raise HTTPException(status_code=403, detail="Not Authorized Role")
-    return user
+    return current_user
 
 
 def is_company_user(
