@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.constant.enum import PlanId, RoleId
+from app.constant.constant import DEFAULT_DATA
 from app.core.config import settings
 from app.models import File
 from app.schemas.company import CompanyUpdate
@@ -942,7 +943,7 @@ def test_analyze_sds_success(
         assert file.sds.uuid != ""
         assert file.sds.company_id == create_company.uuid
         assert file.sds.file_id != ""
-        assert file.sds.data is None
+        assert file.sds.data == DEFAULT_DATA
         assert file.sds.deleted_at is None
         assert file.sds.whole_text == ""
 
@@ -995,7 +996,7 @@ def test_analyze_sds_fail_with_storage_api(
     files = crud.file.get_company_files(db=db, company_id=create_company.uuid)
 
     assert r.status_code == 400
-    assert len(files) == 0
+    assert len(files) == 1
 
 
 def test_analyze_sds_success_with_free_and_pass_maximum(
