@@ -25,10 +25,15 @@ export const quotations: Array<FormItem> = [
 ];
 
 export const statusList: Array<FormItem> = [
-  { value: StatusId.PROCESSING.value, text: '処理中' },
-  { value: StatusId.PROCESSED.value, text: '処理完了' },
-  { value: StatusId.CHECK_COMPLETED.value, text: '完了' },
-  { value: StatusId.ERROR.value, text: 'エラー発生' },
+  { value: StatusId.PROCESSING.value, text: StatusId.PROCESSING.text },
+  { value: StatusId.ANALIZED.value, text: StatusId.ANALIZED.text },
+  {
+    value: StatusId.ASSISTANT_CHECKING.value,
+    text: StatusId.ASSISTANT_CHECKING.text,
+  },
+  { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
+  { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
+  { value: StatusId.ERROR.value, text: StatusId.ERROR.text },
 ];
 
 export const pdfDisplayOptions: Array<Object> = [
