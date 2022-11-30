@@ -90,6 +90,16 @@ def normal_user_token_headers(
 
 
 @pytest.fixture(scope="function")
+def assistant_user_token_headers(
+    client: TestClient,
+    db: Session,
+) -> Dict[str, str]:
+    return authentication_token_from_email(
+        client=client, email=assistant_user_email, db=db
+    )
+
+
+@pytest.fixture(scope="function")
 def other_company_user_token_headers(
     client: TestClient,
     db: Session,
