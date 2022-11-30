@@ -10,6 +10,31 @@ from app.schemas.file import FileCreate, FileUpdate
 
 
 class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
+    def get_files(
+        self,
+        db: Session,
+        *,
+        skip: int = 0,
+        limit: int = 15,
+        status_id_list: list[int] = [
+            StatusId.PROCESSING,
+            StatusId.PROCESSED,
+            StatusId.CHECK_COMPLETED,
+            StatusId.ERROR,
+        ],
+    ) -> List[File]:
+        return (
+            db.query(File)
+            .filter(File.uuid == Sds.file_id)
+            .filter(File.deleted_at.is_(None))
+            .filter(File.status_id.in_(status_id_list))
+            .options(joinedload(File.sds))
+            .order_by(File.created_at.asc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
     def get_company_files(
         self,
         db: Session,

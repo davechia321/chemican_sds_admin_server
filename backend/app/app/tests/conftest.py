@@ -417,6 +417,38 @@ def create_file_analisys_completed():
 
 
 @pytest.fixture(scope="function")
+def create_files_analisys_completed():
+    session = SessionLocal()
+
+    file_in_list = [
+        schemas.file.FileCreate(
+            uuid=str(i),
+            name=customer_company_file_name,
+            timestamp=customer_company_file_timestamp,
+            company_id=customer_company_uuid,
+            user_id=customer_company_user_uuid,
+            published_at=datetime.date(2015, 4, 14),
+            status_id=StatusId.PROCESSED,
+            country=None,
+            note=customer_company_file_note,
+            sds=schemas.sds.SdsCreate(
+                uuid=str(i),
+                company_id=customer_company_uuid,
+                file_id=str(i),
+                data=json.dumps(sds_data),
+                deleted_at=None,
+                whole_text=customer_company_file_whole_text,
+                company_name=customer_company_file_company_name,
+            ),
+        )
+        for i in range(50)
+    ]
+    files = crud.file.create_bulk(session, list_obj_in=file_in_list)  # noqa: F841
+
+    return files
+
+
+@pytest.fixture(scope="function")
 def create_file_analisys_not_completed():
     session = SessionLocal()
     file_in = schemas.file.FileCreate(
@@ -470,6 +502,29 @@ def create_other_company_file_analisys_completed():
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841
 
     return file
+
+
+@pytest.fixture(scope="function")
+def teardown_before_test():
+    session = SessionLocal()
+    session.query(Sds).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(File).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(User).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(Company).delete()
+
+    session.commit()
+    # アップデートしたらsession.close_all_sessions()に変更
+    session.close_all()
+    yield
 
 
 @pytest.fixture(scope="function")
