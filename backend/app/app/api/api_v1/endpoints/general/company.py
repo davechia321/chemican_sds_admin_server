@@ -1,5 +1,7 @@
 import base64
+import copy
 import datetime
+import json
 import time
 import uuid
 from typing import Any, Optional, List
@@ -22,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
+from app.constant.constant import DEFAULT_DATA
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.crud.crud_stripe import (
@@ -820,12 +823,43 @@ async def post_sds_files(
         obj_in_list: list[FileCreate] = []
         for file in sds_list:
             filename = file.filename
-            pdf_bytes = file.file.read()
 
             # アップロードするデータを初期化
             file_uuid: str = str(uuid.uuid4())
             sds_uuid: str = str(uuid.uuid4())
             timestamp: int = int(datetime.datetime.now().timestamp())
+            upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
+            file_path = f"sds/{company_id}/{upload_filename}"
+
+            # DBに保存
+            obj_in = FileCreate(
+                uuid=file_uuid,
+                name=filename,
+                timestamp=timestamp,
+                company_id=company_id,
+                user_id=current_user.uuid,
+                published_at=None,
+                status_id=StatusId.PROCESSING,
+                note=note,
+                sds=SdsCreate(
+                    uuid=sds_uuid,
+                    company_id=company_id,
+                    file_id=file_uuid,
+                    data=json.dumps(copy.deepcopy(DEFAULT_DATA)),
+                    deleted_at=None,
+                    whole_text="",
+                    product_name="",
+                ),
+            )
+            obj_in_list.append(obj_in)
+        crud.file.create_bulk(db=db, list_obj_in=obj_in_list)
+
+        for i, file in enumerate(sds_list):
+            filename = obj_in_list[i].name
+            pdf_bytes = file.file.read()
+            file_uuid: str = obj_in_list[i].uuid
+            sds_uuid: str = obj_in_list[i].sds.uuid
+            timestamp: int = obj_in_list[i].timestamp
             upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
             file_path = f"sds/{company_id}/{upload_filename}"
 
@@ -844,29 +878,6 @@ async def post_sds_files(
                 },
                 content_type=file.content_type,
             )
-
-            # DBに保存
-            obj_in = FileCreate(
-                uuid=file_uuid,
-                name=filename,
-                timestamp=timestamp,
-                company_id=company_id,
-                user_id=current_user.uuid,
-                published_at=None,
-                status_id=StatusId.PROCESSING,
-                note=note,
-                sds=SdsCreate(
-                    uuid=sds_uuid,
-                    company_id=company_id,
-                    file_id=file_uuid,
-                    data=None,
-                    deleted_at=None,
-                    whole_text="",
-                    product_name="",
-                ),
-            )
-            obj_in_list.append(obj_in)
-        crud.file.create_bulk(db=db, list_obj_in=obj_in_list)
 
         return JSONResponse(content=jsonable_encoder({}))
 

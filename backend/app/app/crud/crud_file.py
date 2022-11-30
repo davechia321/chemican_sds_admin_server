@@ -120,9 +120,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         db_obj.sds
         return db_obj
 
-    def create_bulk(
-        self, db: Session, *, list_obj_in: list[FileCreate]
-    ) -> list[FileCreate]:
+    def create_bulk(self, db: Session, *, list_obj_in: list[FileCreate]) -> list[File]:
         list_db_obj = [
             File(
                 uuid=obj.uuid,
@@ -150,6 +148,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
 
         db.add_all(list_db_obj)
         db.commit()
+        db.close()
         return list_db_obj
 
     def update(

@@ -1,4 +1,5 @@
 import base64
+import copy
 import datetime
 import json
 import math
@@ -14,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.constant import LABEL_DICT, MAX_FILE_SIZE
+from app.constant.constant import LABEL_DICT, MAX_FILE_SIZE, DEFAULT_DATA
 from app.constant.enum import StatusId
 from app.core.config import settings
 from app.crud import crud_file
@@ -49,90 +50,9 @@ def update_from_cloud_function(
 
         # 結果が格納されてなかったら、エラーとして処理する
         if result is None:
-            sec1 = [
-                {
-                    "1": {
-                        "text": "",
-                        "label": "1_Manufacturer_Supplier_name",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "2": {
-                        "text": "",
-                        "label": "2_Manufacturer_Supplier_address",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "3": {
-                        "text": "",
-                        "label": "3_Manufacturer_Supplier_phone_number",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                }
-            ]
-            sec2 = {}
-            sec3 = [
-                {
-                    "9": {
-                        "text": "",
-                        "label": "9_Chemical_name",
-                        "section": 3,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "10": {
-                        "text": "",
-                        "label": "10_CSCL_number",
-                        "section": 3,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "11": {
-                        "text": "",
-                        "label": "11_CAS_number",
-                        "section": 3,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "12": {
-                        "text": "",
-                        "label": "12_Content_percentage",
-                        "section": 3,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                }
-            ]
-            sec9 = {}
-            for label, value in LABEL_DICT.items():
-                if label in [
-                    "22_Update_date",
-                    "26_Manufacturer_Supplier_email",
-                    "0_Product_name",
-                    "1_Manufacturer_Supplier_name",
-                    "2_Manufacturer_Supplier_address",
-                    "3_Manufacturer_Supplier_phone_number",
-                    "8_GHS_label_image",
-                    "9_Chemical_name",
-                    "10_CSCL_number",
-                    "11_CAS_number",
-                    "12_Content_percentage",
-                ]:
-                    continue
-
-                section = 9
-                sec9[value] = {
-                    "text": "",
-                    "label": label,
-                    "section": section,
-                    "bbox": [0, 0, 0, 0],
-                }
-
             product_name = ""
             published_at = None
-            parsedData = {
-                "section1": sec1,
-                "section2": sec2,
-                "section3": sec3,
-                "section9": sec9,
-            }
+            parsedData = copy.deepcopy(DEFAULT_DATA)
 
         else:
             data: list = json.loads(result)
