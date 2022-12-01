@@ -178,6 +178,47 @@ export default new Router({
       ],
     },
     {
+      path: '/admin',
+      component: () => import('./views/components/common/AdminLP.vue'),
+      children: [
+        {
+          path: 'login',
+          name: 'admin-login',
+          // route level code-splitting
+          // this generates a separate chunk (about.[hash].js) for this route
+          // which is lazy-loaded when the route is visited.
+          component: () =>
+            import(
+              /* webpackChunkName: "login" */ './views/main/admin/Login.vue'
+            ),
+        },
+      ],
+    },
+    {
+      path: '/admin',
+      component: () =>
+        import(
+          /* webpackChunkName: "start" */ './views/main/general/Start.vue'
+        ),
+      children: [
+        {
+          path: '/dashboard',
+          name: 'admin-dashboard',
+          component: () => import('./views/main/general/Dashboard.vue'),
+          children: [
+            {
+              path: 'sds/index',
+              name: 'sdsList',
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/main/general/SdsList.vue'
+                ),
+            },
+          ],
+        },
+      ],
+    },
+    {
       path: '/*',
       redirect: '/',
     },

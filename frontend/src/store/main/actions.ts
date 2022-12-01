@@ -2,20 +2,20 @@ import { api } from '@/api';
 import {
   CompanySubscriptionScheduleCreateRequestBody,
   CompanySubscriptionScheduleUpdateRequestBody,
-  CreateBillingPortalSessionRequestBody,
-  CompanyUserCreateRequestBody,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
+  CompanyUserCreateRequestBody,
+  CreateBillingPortalSessionRequestBody,
   CreateCompanyFileRequestBody,
   DeleteCompanyFilesRequestBody,
   UpdateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
-import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { DemoRequestBody } from '@/interfaces/api/file';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/info';
+import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
@@ -160,6 +160,46 @@ export const actions = {
       });
       commitSetLogInError(context, true);
       await dispatchLogOut(context);
+    }
+  },
+  async actionAdminLogIn(
+    context: MainContext,
+    payload: { username: string; password: string }
+  ) {
+    try {
+      const response = await api.adminLogInGetToken(
+        payload.username,
+        payload.password
+      );
+      const token = response.data.access_token;
+      if (token) {
+        saveLocalToken(token);
+        commitSetToken(context, token);
+        commitSetLoggedIn(context, true);
+        commitSetLogInError(context, false);
+        await dispatchGetUserProfile(context);
+        await dispatchGetCompany(context, {
+          companyId: context.state.userProfile?.company_id ?? '',
+        });
+        await dispatchGetPaymentMethods(context, {
+          customerId: context.state.company?.customer_id ?? '',
+        });
+        await dispatchRouteAdminLoggedIn(context);
+        commitAddNotification(context, {
+          content: 'Logged in',
+          color: 'success',
+        });
+      } else {
+        await dispatchAdminLogOut(context);
+      }
+    } catch (err) {
+      commitAddNotification(context, {
+        content:
+          'ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。',
+        color: 'error',
+      });
+      commitSetLogInError(context, true);
+      await dispatchAdminLogOut(context);
     }
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
@@ -334,9 +374,19 @@ export const actions = {
     commitSetCompany(context, { ...NewCompany });
     commitSetPaymentMethods(context, [...NewPaymentMethod]);
   },
+  async actionRemoveAdminLogIn(context: MainContext) {
+    removeLocalToken();
+    commitSetToken(context, '');
+    commitSetLoggedIn(context, false);
+    commitSetUserProfile(context, { ...NewUser });
+  },
   async actionLogOut(context: MainContext) {
     await dispatchRemoveLogIn(context);
     await dispatchRouteLogOut(context);
+  },
+  async actionAdminLogOut(context: MainContext) {
+    await dispatchRemoveAdminLogIn(context);
+    await dispatchRouteAdminLogOut(context);
   },
   async actionUserLogOut(context: MainContext) {
     await dispatchLogOut(context);
@@ -344,6 +394,9 @@ export const actions = {
   },
   actionRouteLogOut(context: MainContext) {
     router.push({ name: 'login' });
+  },
+  actionRouteAdminLogOut(context: MainContext) {
+    router.push({ name: 'admin-login' });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError) {
     if (payload.response!.status === 401) {
@@ -355,6 +408,11 @@ export const actions = {
       router.currentRoute.path === '/login' ||
       router.currentRoute.path === '/signup'
     ) {
+      router.push({ name: 'sdsList' });
+    }
+  },
+  actionRouteAdminLoggedIn(context: MainContext) {
+    if (router.currentRoute.path === '/admin/login') {
       router.push({ name: 'sdsList' });
     }
   },
@@ -816,11 +874,22 @@ export const dispatchGetPaymentMethods = dispatch(
 export const dispatchGetUserProfile = dispatch(actions.actionGetUserProfile);
 export const dispatchSignUp = dispatch(actions.actionSignUp);
 export const dispatchLogIn = dispatch(actions.actionLogIn);
+export const dispatchAdminLogIn = dispatch(actions.actionAdminLogIn);
 export const dispatchLogOut = dispatch(actions.actionLogOut);
+export const dispatchAdminLogOut = dispatch(actions.actionAdminLogOut);
 export const dispatchUserLogOut = dispatch(actions.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actions.actionRemoveLogIn);
+export const dispatchRemoveAdminLogIn = dispatch(
+  actions.actionRemoveAdminLogIn
+);
 export const dispatchRouteLoggedIn = dispatch(actions.actionRouteLoggedIn);
+export const dispatchRouteAdminLoggedIn = dispatch(
+  actions.actionRouteAdminLoggedIn
+);
 export const dispatchRouteLogOut = dispatch(actions.actionRouteLogOut);
+export const dispatchRouteAdminLogOut = dispatch(
+  actions.actionRouteAdminLogOut
+);
 export const dispatchUpdateUserProfile = dispatch(
   actions.actionUpdateUserProfile
 );

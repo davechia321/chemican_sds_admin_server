@@ -2,15 +2,15 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import {
-  CompanyShowResponse,
-  CompanyUserCreateRequestBody,
-  CreateBillingPortalSessionRequestBody,
-  CompanyUserCreateResponse,
-  CompanyUpdateRequestBody,
-  CompanyUpdateRequestParams,
-  CompanyFileIndexResponse,
   CompanyFileCountResponse,
   CompanyFileDataResponse,
+  CompanyFileIndexResponse,
+  CompanyShowResponse,
+  CompanyUpdateRequestBody,
+  CompanyUpdateRequestParams,
+  CompanyUserCreateRequestBody,
+  CompanyUserCreateResponse,
+  CreateBillingPortalSessionRequestBody,
   CreateCompanyFileRequestBody,
   DeleteCompanyFilesRequestBody,
   UpdateCompanyFileRequestBody,
@@ -59,6 +59,13 @@ export const api = {
     params.append('password', password);
 
     return axios.post(`${apiUrl}/api/v1/login/access-token`, params);
+  },
+  async adminLogInGetToken(username: string, password: string) {
+    const params = new URLSearchParams();
+    params.append('username', username);
+    params.append('password', password);
+
+    return axios.post(`${apiUrl}/api/v1/admin/login/access-token`, params);
   },
   async getCompany(token: string, companyId: string) {
     return axios.get<CompanyShowResponse>(
