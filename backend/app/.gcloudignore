@@ -15,5 +15,8 @@
 
 # Python pycache:
 __pycache__/
+**/**/.pytest_cache
+.venv/
+images/
 # Ignored by the build system
 /setup.cfg
