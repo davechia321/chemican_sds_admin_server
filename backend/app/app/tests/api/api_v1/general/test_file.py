@@ -224,6 +224,7 @@ def test_update_file_from_cloud_functions_success_type1(
 
     assert updated_file.sds.data["section1"] == sds_data_sample_1["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_1["section2"]
+    assert updated_file.sds.data["section2_ghs"] == sds_data_sample_1["section2_ghs"]
     assert updated_file.sds.data["section3"] == sds_data_sample_1["section3"]
     assert updated_file.sds.data["section9"] == sds_data_sample_1["section9"]
 
@@ -259,6 +260,7 @@ def test_update_file_from_cloud_functions_success_type2(
 
     assert updated_file.sds.data["section1"] == sds_data_sample_2["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_2["section2"]
+    assert updated_file.sds.data["section2_ghs"] == sds_data_sample_2["section2_ghs"]
     assert updated_file.sds.data["section3"] == sds_data_sample_2["section3"]
     assert updated_file.sds.data["section9"] == sds_data_sample_2["section9"]
 
@@ -294,6 +296,7 @@ def test_update_file_from_cloud_functions_success_type3(
 
     assert updated_file.sds.data["section1"] == sds_data_sample_3["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_3["section2"]
+    assert updated_file.sds.data["section2_ghs"] == sds_data_sample_3["section2_ghs"]
     assert updated_file.sds.data["section3"] == sds_data_sample_3["section3"]
     assert updated_file.sds.data["section9"] == sds_data_sample_3["section9"]
 
@@ -329,6 +332,7 @@ def test_update_file_from_cloud_functions_success_type4(
 
     assert updated_file.sds.data["section1"] == sds_data_sample_4["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_4["section2"]
+    assert updated_file.sds.data["section2_ghs"] == sds_data_sample_4["section2_ghs"]
     assert updated_file.sds.data["section3"] == sds_data_sample_4["section3"]
     assert updated_file.sds.data["section9"] == sds_data_sample_4["section9"]
 
@@ -364,6 +368,7 @@ def test_update_file_from_cloud_functions_success_type5(
 
     assert updated_file.sds.data["section1"] == sds_data_sample_5["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_5["section2"]
+    assert updated_file.sds.data["section2_ghs"] == sds_data_sample_5["section2_ghs"]
     assert updated_file.sds.data["section3"] == sds_data_sample_5["section3"]
     assert updated_file.sds.data["section9"] == sds_data_sample_5["section9"]
 
@@ -399,6 +404,7 @@ def test_update_file_from_cloud_functions_success_type6(
 
     assert updated_file.sds.data["section1"] == sds_data_sample_6["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_6["section2"]
+    assert updated_file.sds.data["section2_ghs"] == sds_data_sample_6["section2_ghs"]
     assert updated_file.sds.data["section3"] == sds_data_sample_6["section3"]
     assert updated_file.sds.data["section9"] == sds_data_sample_6["section9"]
 
@@ -434,5 +440,6 @@ def test_update_file_from_cloud_functions_success_type7(
 
     assert updated_file.sds.data["section1"] == sds_data_sample_7["section1"]
     assert updated_file.sds.data["section2"] == sds_data_sample_7["section2"]
+    assert updated_file.sds.data["section2_ghs"] == sds_data_sample_7["section2_ghs"]
     assert updated_file.sds.data["section3"] == sds_data_sample_7["section3"]
     assert updated_file.sds.data["section9"] == sds_data_sample_7["section9"]

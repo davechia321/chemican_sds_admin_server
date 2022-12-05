@@ -85,6 +85,62 @@ DEFAULT_DATA = {
             },
         }
     ],
+    "section2_ghs": {
+        "bomb": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire_circle": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "gas": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "corrosion": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "toxic": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "exclamation": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "health": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "environment": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+    },
     "section2": {},
     "section3": [
         {
