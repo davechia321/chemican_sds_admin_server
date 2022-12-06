@@ -132,6 +132,24 @@
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
+                <div class="content-subtitle">2. GHSラベル</div>
+              </v-card-text>
+              <SdsTableSection2GHS
+                :data="data.section2_ghs"
+                @update:bomb="updateSection2GHS($event, 'bomb')"
+                @update:fire="updateSection2GHS($event, 'fire')"
+                @update:fireCircle="updateSection2GHS($event, 'fire_circle')"
+                @update:gas="updateSection2GHS($event, 'gas')"
+                @update:toxic="updateSection2GHS($event, 'toxic')"
+                @update:corrosion="updateSection2GHS($event, 'corrosion')"
+                @update:exclamation="updateSection2GHS($event, 'exclamation')"
+                @update:health="updateSection2GHS($event, 'health')"
+                @update:environment="updateSection2GHS($event, 'environment')"
+                :isEditing="isEditing"
+              />
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
                 <div class="content-subtitle">3. 組成及び成分情報</div>
               </v-card-text>
               <SdsTableSection3
@@ -242,6 +260,7 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection1 from '@/views/components/views/dashboard/SdsTableSection1.vue';
 import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
+import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection3 from '@/views/components/views/dashboard/SdsTableSection3.vue';
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
 
@@ -340,6 +359,13 @@ const closeSdsDetail = () => {
 const updateSection1 = (e: Object, key: string, index: number) => {
   const updatedData = { ...props.data };
   updatedData['section1'][index][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection2GHS = (e: Object, key: string) => {
+  const updatedData = { ...props.data };
+  updatedData['section2_ghs'][key].text = e;
 
   emits('update:data', updatedData);
 };

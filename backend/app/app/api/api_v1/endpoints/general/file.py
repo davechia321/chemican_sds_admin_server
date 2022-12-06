@@ -42,6 +42,62 @@ def update_from_cloud_function(
     """
     try:
         sec1: list = []
+        sec2_ghs: dict = {
+            "bomb": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+            "fire": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+            "fire_circle": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+            "gas": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+            "corrosion": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+            "toxic": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+            "exclamation": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+            "health": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+            "environment": {
+                "text": "0",
+                "label": "7_GHS_classification",
+                "section": 2,
+                "bbox": [0, 0, 0, 0],
+            },
+        }
         sec2: dict = {}
         sec3: list = []
         sec9: dict = {}
@@ -347,6 +403,7 @@ def update_from_cloud_function(
             parsedData = {
                 "section1": sec1,
                 "section2": sec2,
+                "section2_ghs": sec2_ghs,
                 "section3": sec3,
                 "section9": sec9,
             }

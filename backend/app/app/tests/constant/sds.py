@@ -383,6 +383,62 @@ sds_data = [
 sds_data_sample_1 = {
     "section1": [],
     "section2": {},
+    "section2_ghs": {
+        "bomb": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire_circle": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "gas": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "corrosion": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "toxic": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "exclamation": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "health": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "environment": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+    },
     "section3": [
         {
             "9": {
@@ -1295,6 +1351,62 @@ sds_data_sample_2 = {
         }
     ],
     "section2": {},
+    "section2_ghs": {
+        "bomb": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire_circle": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "gas": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "corrosion": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "toxic": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "exclamation": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "health": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "environment": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+    },
     "section3": [],
     "section9": {
         "7": {
@@ -1676,6 +1788,62 @@ sds_data_sample_3 = {
             ],
             "page": 1,
             "label": "7_GHS_classification",
+        },
+    },
+    "section2_ghs": {
+        "bomb": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire_circle": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "gas": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "corrosion": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "toxic": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "exclamation": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "health": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "environment": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
         },
     },
     "section3": [
@@ -3414,6 +3582,62 @@ sds_data_sample_4 = {
         },
     ],
     "section2": {},
+    "section2_ghs": {
+        "bomb": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire_circle": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "gas": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "corrosion": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "toxic": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "exclamation": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "health": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "environment": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+    },
     "section3": [
         {
             "9": {
@@ -3822,6 +4046,62 @@ sds_data_sample_5 = {
             ],
             "page": 1,
             "label": "7_GHS_classification",
+        },
+    },
+    "section2_ghs": {
+        "bomb": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire_circle": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "gas": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "corrosion": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "toxic": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "exclamation": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "health": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "environment": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
         },
     },
     "section3": [
@@ -5529,6 +5809,62 @@ sds_data_sample_6 = {
         },
     ],
     "section2": {},
+    "section2_ghs": {
+        "bomb": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire_circle": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "gas": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "corrosion": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "toxic": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "exclamation": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "health": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "environment": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+    },
     "section3": [
         {
             "9": {
@@ -6264,6 +6600,62 @@ sds_data_sample_7 = {
             "page": 1,
             "label": "22_Update_date",
         }
+    },
+    "section2_ghs": {
+        "bomb": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "fire_circle": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "gas": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "corrosion": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "toxic": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "exclamation": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "health": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
+        "environment": {
+            "text": "0",
+            "label": "7_GHS_classification",
+            "section": 2,
+            "bbox": [0, 0, 0, 0],
+        },
     },
     "section3": [
         {
