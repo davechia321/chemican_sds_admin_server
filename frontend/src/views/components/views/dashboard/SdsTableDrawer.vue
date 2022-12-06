@@ -111,18 +111,55 @@
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
-                <div class="content-subtitle">
-                  1. 化学物質等及び会社情報 化学物質等及び会社情報
-                </div>
+                <div class="content-subtitle">1. 会社情報(製造者)</div>
               </v-card-text>
-              <SdsTableSection1
-                v-for="(d, index) in data.section1"
+              <SdsTableSection1Manufacturer
+                v-for="(d, index) in data.section1.manufacturer"
                 :data="d"
-                @update:name="updateSection1($event, '1', index)"
-                @update:address="updateSection1($event, '2', index)"
-                @update:phone="updateSection1($event, '3', index)"
+                @update:name="updateSection1Manufacturer($event, '1', index)"
+                @update:address="updateSection1Manufacturer($event, '2', index)"
+                @update:phone="updateSection1Manufacturer($event, '3', index)"
+                @deleteData="deleteSection1Manufacturer(index)"
                 :isEditing="isEditing"
+                :length="data.section1.manufacturer.length"
               />
+              <v-card-actions class="d-flex justify-center">
+                <v-btn
+                  fab
+                  color="primary"
+                  v-if="isEditing"
+                  x-small
+                  @click="addSection1Manufacturer"
+                >
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">1. 会社情報(輸入者)</div>
+              </v-card-text>
+              <SdsTableSection1Importer
+                v-for="(d, index) in data.section1.importer"
+                :data="d"
+                @update:name="updateSection1Importer($event, '1', index)"
+                @update:address="updateSection1Importer($event, '2', index)"
+                @update:phone="updateSection1Importer($event, '3', index)"
+                @deleteData="deleteSection1Importer(index)"
+                :isEditing="isEditing"
+                :length="data.section1.importer.length"
+              />
+              <v-card-actions class="d-flex justify-center">
+                <v-btn
+                  fab
+                  color="primary"
+                  v-if="isEditing"
+                  x-small
+                  @click="addSection1Importer"
+                >
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
@@ -258,7 +295,8 @@ import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
-import SdsTableSection1 from '@/views/components/views/dashboard/SdsTableSection1.vue';
+import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
+import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
 import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection3 from '@/views/components/views/dashboard/SdsTableSection3.vue';
@@ -356,9 +394,82 @@ const closeSdsDetail = () => {
   isEditing.value = false;
 };
 
-const updateSection1 = (e: Object, key: string, index: number) => {
+const addSection1Manufacturer = (): void => {
   const updatedData = { ...props.data };
-  updatedData['section1'][index][key].text = e;
+  updatedData['section1']['manufacturer'].push({
+    '1': {
+      text: '',
+      label: '1_Manufacturer_Supplier_name',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+    '2': {
+      text: '',
+      label: '2_Manufacturer_Supplier_address',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+    '3': {
+      text: '',
+      label: '3_Manufacturer_Supplier_phone_number',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+  });
+
+  emits('update:data', updatedData);
+};
+
+const addSection1Importer = (): void => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['importer'].push({
+    '1': {
+      text: '',
+      label: '1_Manufacturer_Supplier_name',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+    '2': {
+      text: '',
+      label: '2_Manufacturer_Supplier_address',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+    '3': {
+      text: '',
+      label: '3_Manufacturer_Supplier_phone_number',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+  });
+
+  emits('update:data', updatedData);
+};
+
+const deleteSection1Manufacturer = (index: number): void => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['manufacturer'].splice(index, 1);
+
+  emits('update:data', updatedData);
+};
+
+const deleteSection1Importer = (index: number): void => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['importer'].splice(index, 1);
+
+  emits('update:data', updatedData);
+};
+
+const updateSection1Manufacturer = (e: Object, key: string, index: number) => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['manufacturer'][index][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection1Importer = (e: Object, key: string, index: number) => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['importer'][index][key].text = e;
 
   emits('update:data', updatedData);
 };

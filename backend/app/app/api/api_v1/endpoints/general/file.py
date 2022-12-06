@@ -41,7 +41,52 @@ def update_from_cloud_function(
     Returns: None
     """
     try:
-        sec1: list = []
+        sec1: dict = {
+            "manufacturer": [
+                {
+                    "1": {
+                        "text": "",
+                        "label": "1_Manufacturer_Supplier_name",
+                        "section": 1,
+                        "bbox": [0, 0, 0, 0],
+                    },
+                    "2": {
+                        "text": "",
+                        "label": "2_Manufacturer_Supplier_address",
+                        "section": 1,
+                        "bbox": [0, 0, 0, 0],
+                    },
+                    "3": {
+                        "text": "",
+                        "label": "3_Manufacturer_Supplier_phone_number",
+                        "section": 1,
+                        "bbox": [0, 0, 0, 0],
+                    },
+                }
+            ],
+            "importer": [
+                {
+                    "1": {
+                        "text": "",
+                        "label": "1_Manufacturer_Supplier_name",
+                        "section": 1,
+                        "bbox": [0, 0, 0, 0],
+                    },
+                    "2": {
+                        "text": "",
+                        "label": "2_Manufacturer_Supplier_address",
+                        "section": 1,
+                        "bbox": [0, 0, 0, 0],
+                    },
+                    "3": {
+                        "text": "",
+                        "label": "3_Manufacturer_Supplier_phone_number",
+                        "section": 1,
+                        "bbox": [0, 0, 0, 0],
+                    },
+                }
+            ],
+        }
         sec2_ghs: dict = {
             "bomb": {
                 "text": "0",
@@ -166,9 +211,9 @@ def update_from_cloud_function(
                 )
 
                 columnsNum = max(len(label_1), len(label_2), len(label_3), 1)
-
+                manufacturer = []
                 for i in range(columnsNum):
-                    sec1.append(
+                    manufacturer.append(
                         {
                             "1": list_get(
                                 label_1,
@@ -202,7 +247,7 @@ def update_from_cloud_function(
                             ),
                         }
                     )
-
+                sec1["manufacturer"] = manufacturer
             for x in section_2:
                 label = x.get("label", "")
                 bbox = x.get("bbox", x.get("char_range", [0, 0, 0, 0]))
