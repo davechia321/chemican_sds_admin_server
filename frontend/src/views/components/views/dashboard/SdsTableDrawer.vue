@@ -111,16 +111,27 @@
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
-                <div class="content-subtitle">
-                  1. 化学物質等及び会社情報 化学物質等及び会社情報
-                </div>
+                <div class="content-subtitle">1. 会社情報(製造者)</div>
               </v-card-text>
-              <SdsTableSection1
-                v-for="(d, index) in data.section1"
+              <SdsTableSection1Manufacturer
+                v-for="(d, index) in data.section1.manufacturer"
                 :data="d"
-                @update:name="updateSection1($event, '1', index)"
-                @update:address="updateSection1($event, '2', index)"
-                @update:phone="updateSection1($event, '3', index)"
+                @update:name="updateSection1Manufacturer($event, '1', index)"
+                @update:address="updateSection1Manufacturer($event, '2', index)"
+                @update:phone="updateSection1Manufacturer($event, '3', index)"
+                :isEditing="isEditing"
+              />
+            </v-card>
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">1. 会社情報(輸入者)</div>
+              </v-card-text>
+              <SdsTableSection1Importer
+                v-for="(d, index) in data.section1.importer"
+                :data="d"
+                @update:name="updateSection1Importer($event, '1', index)"
+                @update:address="updateSection1Importer($event, '2', index)"
+                @update:phone="updateSection1Importer($event, '3', index)"
                 :isEditing="isEditing"
               />
             </v-card>
@@ -258,7 +269,8 @@ import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
-import SdsTableSection1 from '@/views/components/views/dashboard/SdsTableSection1.vue';
+import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
+import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
 import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection3 from '@/views/components/views/dashboard/SdsTableSection3.vue';
@@ -356,9 +368,16 @@ const closeSdsDetail = () => {
   isEditing.value = false;
 };
 
-const updateSection1 = (e: Object, key: string, index: number) => {
+const updateSection1Manufacturer = (e: Object, key: string, index: number) => {
   const updatedData = { ...props.data };
-  updatedData['section1'][index][key].text = e;
+  updatedData['section1']['manufacturer'][index][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection1Importer = (e: Object, key: string, index: number) => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['importer'][index][key].text = e;
 
   emits('update:data', updatedData);
 };
