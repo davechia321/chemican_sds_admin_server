@@ -121,6 +121,17 @@
                 @update:phone="updateSection1Manufacturer($event, '3', index)"
                 :isEditing="isEditing"
               />
+              <v-card-actions class="d-flex justify-center">
+                <v-btn
+                  fab
+                  color="primary"
+                  v-if="isEditing"
+                  x-small
+                  @click="addSection1Manufacturer"
+                >
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
@@ -134,6 +145,17 @@
                 @update:phone="updateSection1Importer($event, '3', index)"
                 :isEditing="isEditing"
               />
+              <v-card-actions class="d-flex justify-center">
+                <v-btn
+                  fab
+                  color="primary"
+                  v-if="isEditing"
+                  x-small
+                  @click="addSection1Importer"
+                >
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
@@ -366,6 +388,58 @@ const showNextSds = () => {
 const closeSdsDetail = () => {
   emits('update:showSdsDetailView', false);
   isEditing.value = false;
+};
+
+const addSection1Manufacturer = (): void => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['manufacturer'].push({
+    '1': {
+      text: '',
+      label: '1_Manufacturer_Supplier_name',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+    '2': {
+      text: '',
+      label: '2_Manufacturer_Supplier_address',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+    '3': {
+      text: '',
+      label: '3_Manufacturer_Supplier_phone_number',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+  });
+
+  emits('update:data', updatedData);
+};
+
+const addSection1Importer = (): void => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['importer'].push({
+    '1': {
+      text: '',
+      label: '1_Manufacturer_Supplier_name',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+    '2': {
+      text: '',
+      label: '2_Manufacturer_Supplier_address',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+    '3': {
+      text: '',
+      label: '3_Manufacturer_Supplier_phone_number',
+      section: 1,
+      char_range: [0, 0, 0, 0],
+    },
+  });
+
+  emits('update:data', updatedData);
 };
 
 const updateSection1Manufacturer = (e: Object, key: string, index: number) => {
