@@ -119,7 +119,9 @@
                 @update:name="updateSection1Manufacturer($event, '1', index)"
                 @update:address="updateSection1Manufacturer($event, '2', index)"
                 @update:phone="updateSection1Manufacturer($event, '3', index)"
+                @deleteData="deleteSection1Manufacturer(index)"
                 :isEditing="isEditing"
+                :length="data.section1.manufacturer.length"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -143,7 +145,9 @@
                 @update:name="updateSection1Importer($event, '1', index)"
                 @update:address="updateSection1Importer($event, '2', index)"
                 @update:phone="updateSection1Importer($event, '3', index)"
+                @deleteData="deleteSection1Importer(index)"
                 :isEditing="isEditing"
+                :length="data.section1.importer.length"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -438,6 +442,20 @@ const addSection1Importer = (): void => {
       char_range: [0, 0, 0, 0],
     },
   });
+
+  emits('update:data', updatedData);
+};
+
+const deleteSection1Manufacturer = (index: number): void => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['manufacturer'].splice(index, 1);
+
+  emits('update:data', updatedData);
+};
+
+const deleteSection1Importer = (index: number): void => {
+  const updatedData = { ...props.data };
+  updatedData['section1']['importer'].splice(index, 1);
 
   emits('update:data', updatedData);
 };
