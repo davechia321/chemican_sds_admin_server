@@ -381,7 +381,52 @@ sds_data = [
 ]
 
 sds_data_sample_1 = {
-    "section1": [],
+    "section1": {
+        "manufacturer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+        "importer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+    },
     "section2": {},
     "section2_ghs": {
         "bomb": {
@@ -1318,38 +1363,62 @@ sds_data_sample_1 = {
     },
 }
 sds_data_sample_2 = {
-    "section1": [
-        {
-            "1": {
-                "label": "1_Manufacturer_Supplier_name",
-                "text": "KIK International",
-                "char_range": [
-                    0.07061765385621444,
-                    0.29859558089720106,
-                    0.12674433082713032,
-                    0.29859558089720106,
-                ],
-                "section": 1,
-            },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "33 MacIntosh Blvd Concord Ontario",
-                "char_range": [
-                    0.06695933031707794,
-                    0.3112274165183242,
-                    0.08281323989848172,
-                    0.3364912411191032,
-                ],
-                "section": 1,
-            },
-            "3": {
-                "text": "",
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-        }
-    ],
+    "section1": {
+        "manufacturer": [
+            {
+                "1": {
+                    "label": "1_Manufacturer_Supplier_name",
+                    "text": "KIK International",
+                    "char_range": [
+                        0.07061765385621444,
+                        0.29859558089720106,
+                        0.12674433082713032,
+                        0.29859558089720106,
+                    ],
+                    "section": 1,
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "33 MacIntosh Blvd Concord Ontario",
+                    "char_range": [
+                        0.06695933031707794,
+                        0.3112274165183242,
+                        0.08281323989848172,
+                        0.3364912411191032,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+        "importer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+    },
     "section2": {},
     "section2_ghs": {
         "bomb": {
@@ -1642,128 +1711,152 @@ sds_data_sample_2 = {
     },
 }
 sds_data_sample_3 = {
-    "section1": [
-        {
-            "1": {
-                "label": "1_Manufacturer_Supplier_name",
-                "text": "Patch Rubber",
-                "char_range": [
-                    0.3317609425463708,
-                    0.4199601375695431,
-                    0.38562770918303846,
-                    0.4199601375695431,
-                ],
-                "section": 1,
+    "section1": {
+        "manufacturer": [
+            {
+                "1": {
+                    "label": "1_Manufacturer_Supplier_name",
+                    "text": "Patch Rubber",
+                    "char_range": [
+                        0.3317609425463708,
+                        0.4199601375695431,
+                        0.38562770918303846,
+                        0.4199601375695431,
+                    ],
+                    "section": 1,
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "100",
+                    "char_range": [
+                        0.3241850659738179,
+                        0.4401131061592487,
+                        0.3241850659738179,
+                        0.4401131061592487,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "+1",
+                    "char_range": [
+                        0.31994948044321897,
+                        0.5684852600097656,
+                        0.31994948044321897,
+                        0.5684852600097656,
+                    ],
+                    "section": 1,
+                },
             },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "100",
-                "char_range": [
-                    0.3241850659738179,
-                    0.4401131061592487,
-                    0.3241850659738179,
-                    0.4401131061592487,
-                ],
-                "section": 1,
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "Weldon, NC 27890",
+                    "char_range": [
+                        0.3409111546535118,
+                        0.45307721995344064,
+                        0.4289272657406875,
+                        0.45307721995344064,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "(252)-536-2574",
+                    "char_range": [
+                        0.3662359948251762,
+                        0.49635665585296324,
+                        0.3662359948251762,
+                        0.49635665585296324,
+                    ],
+                    "section": 1,
+                },
             },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "+1",
-                "char_range": [
-                    0.31994948044321897,
-                    0.5684852600097656,
-                    0.31994948044321897,
-                    0.5684852600097656,
-                ],
-                "section": 1,
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "Rubber Road",
+                    "char_range": [
+                        0.41777442483340993,
+                        0.4401131061592487,
+                        0.46984918133106107,
+                        0.4401131061592487,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "1-800-424-9300",
+                    "char_range": [
+                        0.36818405849481717,
+                        0.5485411749945747,
+                        0.36818405849481717,
+                        0.5485411749945747,
+                    ],
+                    "section": 1,
+                },
             },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "703-527-3887",
+                    "char_range": [
+                        0.38546882579529207,
+                        0.5684852600097656,
+                        0.38546882579529207,
+                        0.5684852600097656,
+                    ],
+                    "section": 1,
+                },
             },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "Weldon, NC 27890",
-                "char_range": [
-                    0.3409111546535118,
-                    0.45307721995344064,
-                    0.4289272657406875,
-                    0.45307721995344064,
-                ],
-                "section": 1,
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "(252)-536-2574",
-                "char_range": [
-                    0.3662359948251762,
-                    0.49635665585296324,
-                    0.3662359948251762,
-                    0.49635665585296324,
-                ],
-                "section": 1,
-            },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "Rubber Road",
-                "char_range": [
-                    0.41777442483340993,
-                    0.4401131061592487,
-                    0.46984918133106107,
-                    0.4401131061592487,
-                ],
-                "section": 1,
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "1-800-424-9300",
-                "char_range": [
-                    0.36818405849481717,
-                    0.5485411749945747,
-                    0.36818405849481717,
-                    0.5485411749945747,
-                ],
-                "section": 1,
-            },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "2": {
-                "text": "",
-                "label": "2_Manufacturer_Supplier_address",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "703-527-3887",
-                "char_range": [
-                    0.38546882579529207,
-                    0.5684852600097656,
-                    0.38546882579529207,
-                    0.5684852600097656,
-                ],
-                "section": 1,
-            },
-        },
-    ],
+        ],
+        "importer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+    },
     "section2": {
         "22": {
             "text": "22/July/2013",
@@ -3489,98 +3582,122 @@ sds_data_sample_3 = {
 }
 
 sds_data_sample_4 = {
-    "section1": [
-        {
-            "1": {
-                "label": "1_Manufacturer_Supplier_name",
-                "text": "Newell Rubbermaid, Inc.",
-                "char_range": [
-                    0.1313496072307911,
-                    0.18598302205403647,
-                    0.24363027834424783,
-                    0.18598302205403647,
-                ],
-                "section": 1,
+    "section1": {
+        "manufacturer": [
+            {
+                "1": {
+                    "label": "1_Manufacturer_Supplier_name",
+                    "text": "Newell Rubbermaid, Inc.",
+                    "char_range": [
+                        0.1313496072307911,
+                        0.18598302205403647,
+                        0.24363027834424783,
+                        0.18598302205403647,
+                    ],
+                    "section": 1,
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "2707 Butterfield Road Oak Brook, IL 60523 USA",
+                    "char_range": [
+                        0.12626431658377055,
+                        0.1975701457322246,
+                        0.25580891129238154,
+                        0.2091572694104127,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "800-323-0749",
+                    "char_range": [
+                        0.15239177030675552,
+                        0.22083147607668482,
+                        0.15239177030675552,
+                        0.22083147607668482,
+                    ],
+                    "section": 1,
+                },
             },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "2707 Butterfield Road Oak Brook, IL 60523 USA",
-                "char_range": [
-                    0.12626431658377055,
-                    0.1975701457322246,
-                    0.25580891129238154,
-                    0.2091572694104127,
-                ],
-                "section": 1,
+            {
+                "1": {
+                    "label": "1_Manufacturer_Supplier_name",
+                    "text": "NewellRubbermaid, Inc",
+                    "char_range": [
+                        0.1688112807429694,
+                        0.32386174828115133,
+                        0.23817989872951134,
+                        0.32386174828115133,
+                    ],
+                    "section": 1,
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "or",
+                    "char_range": [
+                        0.20249181635239544,
+                        0.22083147607668482,
+                        0.20249181635239544,
+                        0.22083147607668482,
+                    ],
+                    "section": 1,
+                },
             },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "800-323-0749",
-                "char_range": [
-                    0.15239177030675552,
-                    0.22083147607668482,
-                    0.15239177030675552,
-                    0.22083147607668482,
-                ],
-                "section": 1,
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "630-481-2000",
+                    "char_range": [
+                        0.2526779798121234,
+                        0.22083147607668482,
+                        0.2526779798121234,
+                        0.22083147607668482,
+                    ],
+                    "section": 1,
+                },
             },
-        },
-        {
-            "1": {
-                "label": "1_Manufacturer_Supplier_name",
-                "text": "NewellRubbermaid, Inc",
-                "char_range": [
-                    0.1688112807429694,
-                    0.32386174828115133,
-                    0.23817989872951134,
-                    0.32386174828115133,
-                ],
-                "section": 1,
-            },
-            "2": {
-                "text": "",
-                "label": "2_Manufacturer_Supplier_address",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "or",
-                "char_range": [
-                    0.20249181635239544,
-                    0.22083147607668482,
-                    0.20249181635239544,
-                    0.22083147607668482,
-                ],
-                "section": 1,
-            },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "2": {
-                "text": "",
-                "label": "2_Manufacturer_Supplier_address",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "630-481-2000",
-                "char_range": [
-                    0.2526779798121234,
-                    0.22083147607668482,
-                    0.2526779798121234,
-                    0.22083147607668482,
-                ],
-                "section": 1,
-            },
-        },
-    ],
+        ],
+        "importer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+    },
     "section2": {},
     "section2_ghs": {
         "bomb": {
@@ -3900,128 +4017,152 @@ sds_data_sample_4 = {
     },
 }
 sds_data_sample_5 = {
-    "section1": [
-        {
-            "1": {
-                "label": "1_Manufacturer_Supplier_name",
-                "text": "Patch Rubber",
-                "char_range": [
-                    0.3317609425463708,
-                    0.4199601375695431,
-                    0.38562770918303846,
-                    0.4199601375695431,
-                ],
-                "section": 1,
+    "section1": {
+        "manufacturer": [
+            {
+                "1": {
+                    "label": "1_Manufacturer_Supplier_name",
+                    "text": "Patch Rubber",
+                    "char_range": [
+                        0.3317609425463708,
+                        0.4199601375695431,
+                        0.38562770918303846,
+                        0.4199601375695431,
+                    ],
+                    "section": 1,
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "100",
+                    "char_range": [
+                        0.3241850659738179,
+                        0.4401131061592487,
+                        0.3241850659738179,
+                        0.4401131061592487,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "+1",
+                    "char_range": [
+                        0.31994948044321897,
+                        0.5684852600097656,
+                        0.31994948044321897,
+                        0.5684852600097656,
+                    ],
+                    "section": 1,
+                },
             },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "100",
-                "char_range": [
-                    0.3241850659738179,
-                    0.4401131061592487,
-                    0.3241850659738179,
-                    0.4401131061592487,
-                ],
-                "section": 1,
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "Weldon, NC 27890",
+                    "char_range": [
+                        0.3409111546535118,
+                        0.45307721995344064,
+                        0.4289272657406875,
+                        0.45307721995344064,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "(252)-536-2574",
+                    "char_range": [
+                        0.3662359948251762,
+                        0.49635665585296324,
+                        0.3662359948251762,
+                        0.49635665585296324,
+                    ],
+                    "section": 1,
+                },
             },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "+1",
-                "char_range": [
-                    0.31994948044321897,
-                    0.5684852600097656,
-                    0.31994948044321897,
-                    0.5684852600097656,
-                ],
-                "section": 1,
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "Rubber Road",
+                    "char_range": [
+                        0.41777442483340993,
+                        0.4401131061592487,
+                        0.46984918133106107,
+                        0.4401131061592487,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "1-800-424-9300",
+                    "char_range": [
+                        0.36818405849481717,
+                        0.5485411749945747,
+                        0.36818405849481717,
+                        0.5485411749945747,
+                    ],
+                    "section": 1,
+                },
             },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "703-527-3887",
+                    "char_range": [
+                        0.38546882579529207,
+                        0.5684852600097656,
+                        0.38546882579529207,
+                        0.5684852600097656,
+                    ],
+                    "section": 1,
+                },
             },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "Weldon, NC 27890",
-                "char_range": [
-                    0.3409111546535118,
-                    0.45307721995344064,
-                    0.4289272657406875,
-                    0.45307721995344064,
-                ],
-                "section": 1,
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "(252)-536-2574",
-                "char_range": [
-                    0.3662359948251762,
-                    0.49635665585296324,
-                    0.3662359948251762,
-                    0.49635665585296324,
-                ],
-                "section": 1,
-            },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "Rubber Road",
-                "char_range": [
-                    0.41777442483340993,
-                    0.4401131061592487,
-                    0.46984918133106107,
-                    0.4401131061592487,
-                ],
-                "section": 1,
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "1-800-424-9300",
-                "char_range": [
-                    0.36818405849481717,
-                    0.5485411749945747,
-                    0.36818405849481717,
-                    0.5485411749945747,
-                ],
-                "section": 1,
-            },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "2": {
-                "text": "",
-                "label": "2_Manufacturer_Supplier_address",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "703-527-3887",
-                "char_range": [
-                    0.38546882579529207,
-                    0.5684852600097656,
-                    0.38546882579529207,
-                    0.5684852600097656,
-                ],
-                "section": 1,
-            },
-        },
-    ],
+        ],
+        "importer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+    },
     "section2": {
         "22": {
             "text": "22/July/2013",
@@ -5746,68 +5887,92 @@ sds_data_sample_5 = {
     },
 }
 sds_data_sample_6 = {
-    "section1": [
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
+    "section1": {
+        "manufacturer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "45-1, Aza Matsubara, Kamiayashi, Aoba-ku, Sendai-shi, Miyagi, 989-3124 Japan",
+                    "char_range": [
+                        0.34267199860901393,
+                        0.3779680700596608,
+                        0.859030330882353,
+                        0.3779680700596608,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "+81-22-391-9331",
+                    "char_range": [
+                        0.39517940232733717,
+                        0.3972025529222647,
+                        0.39517940232733717,
+                        0.3972025529222647,
+                    ],
+                    "section": 1,
+                },
             },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "45-1, Aza Matsubara, Kamiayashi, Aoba-ku, Sendai-shi, Miyagi, 989-3124 Japan",
-                "char_range": [
-                    0.34267199860901393,
-                    0.3779680700596608,
-                    0.859030330882353,
-                    0.3779680700596608,
-                ],
-                "section": 1,
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "Nakase 1-chome, Mihama-ku, Chiba-shi, Chiba, 261-8507 Japan",
+                    "char_range": [
+                        0.37633029713350186,
+                        0.4549222751354661,
+                        0.8438366801798844,
+                        0.4549222751354661,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "text": "+81-43-211-1735",
+                    "char_range": [
+                        0.3951830310981814,
+                        0.47416215837709697,
+                        0.3951830310981814,
+                        0.47416215837709697,
+                    ],
+                    "section": 1,
+                },
             },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "+81-22-391-9331",
-                "char_range": [
-                    0.39517940232733717,
-                    0.3972025529222647,
-                    0.39517940232733717,
-                    0.3972025529222647,
-                ],
-                "section": 1,
-            },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "Nakase 1-chome, Mihama-ku, Chiba-shi, Chiba, 261-8507 Japan",
-                "char_range": [
-                    0.37633029713350186,
-                    0.4549222751354661,
-                    0.8438366801798844,
-                    0.4549222751354661,
-                ],
-                "section": 1,
-            },
-            "3": {
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "text": "+81-43-211-1735",
-                "char_range": [
-                    0.3951830310981814,
-                    0.47416215837709697,
-                    0.3951830310981814,
-                    0.47416215837709697,
-                ],
-                "section": 1,
-            },
-        },
-    ],
+        ],
+        "importer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+    },
     "section2": {},
     "section2_ghs": {
         "bomb": {
@@ -6535,58 +6700,82 @@ sds_data_sample_6 = {
 }
 
 sds_data_sample_7 = {
-    "section1": [
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
+    "section1": {
+        "manufacturer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "5289 Spring Grove Avenue Cincinnati, Ohio 45217-1087 USA",
+                    "char_range": [
+                        0.36409805646908827,
+                        0.47186812969169234,
+                        0.5571625404108584,
+                        0.48493485498909994,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
             },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "5289 Spring Grove Avenue Cincinnati, Ohio 45217-1087 USA",
-                "char_range": [
-                    0.36409805646908827,
-                    0.47186812969169234,
-                    0.5571625404108584,
-                    0.48493485498909994,
-                ],
-                "section": 1,
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "label": "2_Manufacturer_Supplier_address",
+                    "text": "Ivorydale",
+                    "char_range": [
+                        0.3734758913127425,
+                        0.45880140439428463,
+                        0.3734758913127425,
+                        0.45880140439428463,
+                    ],
+                    "section": 1,
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
             },
-            "3": {
-                "text": "",
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-        },
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "2": {
-                "label": "2_Manufacturer_Supplier_address",
-                "text": "Ivorydale",
-                "char_range": [
-                    0.3734758913127425,
-                    0.45880140439428463,
-                    0.3734758913127425,
-                    0.45880140439428463,
-                ],
-                "section": 1,
-            },
-            "3": {
-                "text": "",
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-        },
-    ],
+        ],
+        "importer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+    },
     "section2": {
         "22": {
             "text": "14-Apr-2015",

@@ -63,28 +63,52 @@ LABEL_DICT = {
 }
 
 DEFAULT_DATA = {
-    "section1": [
-        {
-            "1": {
-                "text": "",
-                "label": "1_Manufacturer_Supplier_name",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "2": {
-                "text": "",
-                "label": "2_Manufacturer_Supplier_address",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-            "3": {
-                "text": "",
-                "label": "3_Manufacturer_Supplier_phone_number",
-                "section": 1,
-                "bbox": [0, 0, 0, 0],
-            },
-        }
-    ],
+    "section1": {
+        "manufacturer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+        "importer": [
+            {
+                "1": {
+                    "text": "",
+                    "label": "1_Manufacturer_Supplier_name",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "2": {
+                    "text": "",
+                    "label": "2_Manufacturer_Supplier_address",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+                "3": {
+                    "text": "",
+                    "label": "3_Manufacturer_Supplier_phone_number",
+                    "section": 1,
+                    "bbox": [0, 0, 0, 0],
+                },
+            }
+        ],
+    },
     "section2_ghs": {
         "bomb": {
             "text": "0",
