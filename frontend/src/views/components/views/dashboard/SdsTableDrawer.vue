@@ -167,7 +167,63 @@
               <v-card-text>
                 <div class="content-subtitle">2. 危険有害性の要約</div>
               </v-card-text>
-              <SdsTableSection2 :data="data.section2" :isEditing="isEditing" />
+              <SdsTableSection2
+                :data="data.section2"
+                :isEditing="isEditing"
+                @update:explosives="updateSection2($event, '27')"
+                @update:flammableGases="updateSection2($event, '28')"
+                @update:aerosols="updateSection2($event, '29')"
+                @update:oxidizingGases="updateSection2($event, '30')"
+                @update:gasesUnderPressure="updateSection2($event, '31')"
+                @update:flammableLiquids="updateSection2($event, '32')"
+                @update:flammableSolids="updateSection2($event, '33')"
+                @update:selfReactive="updateSection2($event, '34')"
+                @update:pyrophoricLiquids="updateSection2($event, '35')"
+                @update:pyrophoricSolids="updateSection2($event, '36')"
+                @update:selfHeating="updateSection2($event, '37')"
+                @update:substancesAndMixtures="updateSection2($event, '38')"
+                @update:oxidizingLiquids="updateSection2($event, '39')"
+                @update:oxidizingSolids="updateSection2($event, '40')"
+                @update:organicPeroxides="updateSection2($event, '41')"
+                @update:corrosiveToMetals="updateSection2($event, '42')"
+                @update:desensitizedExplosives="updateSection2($event, '43')"
+                @update:acuteToxicityOral="updateSection2($event, '44')"
+                @update:acuteToxicityDermal="updateSection2($event, '45')"
+                @update:acuteToxicityInhalationGases="
+                  updateSection2($event, '46')
+                "
+                @update:acuteToxicityInhalationVapours="
+                  updateSection2($event, '47')
+                "
+                @update:acuteToxicityInhalationDustsAndMists="
+                  updateSection2($event, '48')
+                "
+                @update:skinCorrosionIrritation="updateSection2($event, '49')"
+                @update:seriousEyeDamageIrritation="
+                  updateSection2($event, '50')
+                "
+                @update:respiratorySensitization="updateSection2($event, '51')"
+                @update:skinSensitization="updateSection2($event, '52')"
+                @update:germCellMutagenicity="updateSection2($event, '53')"
+                @update:carcinogenicity="updateSection2($event, '54')"
+                @update:reproductiveToxicity="
+                  updateSection2ListItem($event, '55')
+                "
+                @update:specificTargetOrganToxicitySingleExposure="
+                  updateSection2ListItem($event, '56')
+                "
+                @update:specificTargetOrganToxicityRepeatedExposure="
+                  updateSection2ListItem($event, '57')
+                "
+                @update:aspirationHazard="updateSection2($event, '58')"
+                @update:hazardousToTheAquaticEnvironmentAcute="
+                  updateSection2($event, '59')
+                "
+                @update:hazardousToTheAquaticEnvironmentLongTerm="
+                  updateSection2($event, '60')
+                "
+                @update:hazardousToTheOzoneLayer="updateSection2($event, '61')"
+              />
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
@@ -491,6 +547,20 @@ const updateSection1Manufacturer = (e: Object, key: string, index: number) => {
 const updateSection1Importer = (e: Object, key: string, index: number) => {
   const updatedData = { ...props.data };
   updatedData['section1']['importer'][index][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection2 = (e: Object, key: string) => {
+  const updatedData = { ...props.data };
+  updatedData['section2'][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection2ListItem = (e: Object, key: string, index: number) => {
+  const updatedData = { ...props.data };
+  updatedData['section2'][key] = e;
 
   emits('update:data', updatedData);
 };
