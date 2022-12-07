@@ -281,57 +281,6 @@
                 @update:flashPoint="updateSection9($event, '20')"
                 @update:unNumber="updateSection9($event, '21')"
                 @update:measurementMethod="updateSection9($event, '25')"
-                @update:explosives="updateSection9($event, '27')"
-                @update:flammableGases="updateSection9($event, '28')"
-                @update:aerosols="updateSection9($event, '29')"
-                @update:oxidizingGases="updateSection9($event, '30')"
-                @update:gasesUnderPressure="updateSection9($event, '31')"
-                @update:flammableLiquids="updateSection9($event, '32')"
-                @update:flammableSolids="updateSection9($event, '33')"
-                @update:selfReactive="updateSection9($event, '34')"
-                @update:pyrophoricLiquids="updateSection9($event, '35')"
-                @update:pyrophoricSolids="updateSection9($event, '36')"
-                @update:selfHeating="updateSection9($event, '37')"
-                @update:substancesAndMixtures="updateSection9($event, '38')"
-                @update:oxidizingLiquids="updateSection9($event, '39')"
-                @update:oxidizingSolids="updateSection9($event, '40')"
-                @update:organicPeroxides="updateSection9($event, '41')"
-                @update:corrosiveToMetals="updateSection9($event, '42')"
-                @update:desensitizedExplosives="updateSection9($event, '43')"
-                @update:acuteToxicityOral="updateSection9($event, '44')"
-                @update:acuteToxicityDermal="updateSection9($event, '45')"
-                @update:acuteToxicityInhalationGases="
-                  updateSection9($event, '46')
-                "
-                @update:acuteToxicityInhalationVapours="
-                  updateSection9($event, '47')
-                "
-                @update:acuteToxicityInhalationDustsAndMists="
-                  updateSection9($event, '48')
-                "
-                @update:skinCorrosionIrritation="updateSection9($event, '49')"
-                @update:seriousEyeDamageIrritation="
-                  updateSection9($event, '50')
-                "
-                @update:respiratorySensitization="updateSection9($event, '51')"
-                @update:skinSensitization="updateSection9($event, '52')"
-                @update:germCellMutagenicity="updateSection9($event, '53')"
-                @update:carcinogenicity="updateSection9($event, '54')"
-                @update:reproductiveToxicity="updateSection9($event, '55')"
-                @update:specificTargetOrganToxicitySingleExposure="
-                  updateSection9($event, '56')
-                "
-                @update:specificTargetOrganToxicityRepeatedExposure="
-                  updateSection9($event, '57')
-                "
-                @update:aspirationHazard="updateSection9($event, '58')"
-                @update:hazardousToTheAquaticEnvironmentAcute="
-                  updateSection9($event, '59')
-                "
-                @update:hazardousToTheAquaticEnvironmentLongTerm="
-                  updateSection9($event, '60')
-                "
-                @update:hazardousToTheOzoneLayer="updateSection9($event, '61')"
               />
             </v-card>
           </div>
@@ -558,7 +507,7 @@ const updateSection2 = (e: Object, key: string) => {
   emits('update:data', updatedData);
 };
 
-const updateSection2ListItem = (e: Object, key: string, index: number) => {
+const updateSection2ListItem = (e: Object, key: string) => {
   const updatedData = { ...props.data };
   updatedData['section2'][key] = e;
 
