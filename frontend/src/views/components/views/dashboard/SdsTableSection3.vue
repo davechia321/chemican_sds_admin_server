@@ -59,6 +59,7 @@
             chips
             deletable-chips
             multiple
+            hint="1つのCAS番号を入力し終えたら、Enterを押して確定してください。"
           />
           <v-text-field
             v-if="key == '12'"
