@@ -23,6 +23,8 @@ LABEL_DICT = {
     "20_Flash_point": "20",
     "21_UN_number": "21",
     "22_Update_date": "22",
+    "23_Physical_condition": "23",
+    "24_Form": "24",
     "25_measurement_method": "25",
     "26_Manufacturer_Supplier_email": "26",
     "27_Explosives": "27",
@@ -463,9 +465,16 @@ DEFAULT_DATA = {
             "bbox": [0, 0, 0, 0],
             "section": 9,
         },
-        "21": {
+        "23": {
             "text": "",
-            "label": "21_UN_number",
+            "label": "23_Physical_condition",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "24": {
+            "text": "",
+            "label": "24_Form",
             "page": 0,
             "bbox": [0, 0, 0, 0],
             "section": 9,

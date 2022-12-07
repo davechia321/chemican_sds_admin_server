@@ -28,9 +28,18 @@
             :hint="hint"
           />
           <v-text-field
-            v-if="key == '21'"
+            v-if="key == '23'"
             :value="value.text"
-            @input="updateUnNumber($event)"
+            @input="updatePhysicalCondition($event)"
+            name="name"
+            :label="LABEL_DICT[value.label]"
+            type="text"
+            :hint="hint"
+          />
+          <v-text-field
+            v-if="key == '24'"
+            :value="value.text"
+            @input="updateForm($event)"
             name="name"
             :label="LABEL_DICT[value.label]"
             type="text"
@@ -78,7 +87,8 @@ const hint = '/(半角スラッシュ)区切りでCSV出力時に複数の値を
 const emits = defineEmits<{
   (e: 'update:condition', data: Object): void;
   (e: 'update:flashPoint', data: Object): void;
-  (e: 'update:unNumber', data: Object): void;
+  (e: 'update:physicalCondition', data: Object): void;
+  (e: 'update:form', data: Object): void;
   (e: 'update:measurementMethod', data: Object): void;
 }>();
 
@@ -90,8 +100,12 @@ const updateFlashPoint = (e: string) => {
   emits('update:flashPoint', e);
 };
 
-const updateUnNumber = (e: string) => {
-  emits('update:unNumber', e);
+const updatePhysicalCondition = (e: string) => {
+  emits('update:physicalCondition', e);
+};
+
+const updateForm = (e: string) => {
+  emits('update:form', e);
 };
 
 const updateMeasurementMethod = (e: string) => {
