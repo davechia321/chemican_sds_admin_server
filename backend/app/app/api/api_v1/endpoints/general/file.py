@@ -2,7 +2,6 @@ import base64
 import copy
 import datetime
 import json
-import math
 import uuid
 from typing import Any, Optional
 
@@ -163,7 +162,6 @@ def update_from_cloud_function(
             data = list(filter(lambda x: x.get("text") != "", data))
 
             section_1 = list(filter(lambda x: x.get("section", 0) == 1, data))
-            section_2 = list(filter(lambda x: x.get("section", 0) == 2, data))
             section_3 = list(filter(lambda x: x.get("section", 0) == 3, data))
             section_9 = list(filter(lambda x: x.get("section", 0) == 9, data))
             section_16 = list(filter(lambda x: x.get("section", 0) == 16, data))
@@ -250,19 +248,235 @@ def update_from_cloud_function(
                         }
                     )
                 sec1["manufacturer"] = manufacturer
-            for x in section_2:
-                label = x.get("label", "")
-                bbox = x.get("bbox", x.get("char_range", [0, 0, 0, 0]))
-                page = math.floor(bbox[0])
-                bbox = [bbox[0] - page, bbox[1] - page, bbox[2] - page, bbox[3] - page]
-
-                sec2[LABEL_DICT[label]] = {
-                    "text": x.get("text", ""),
-                    "section": x.get("section", 99),
-                    "bbox": bbox,
-                    "page": page,
-                    "label": label,
-                }
+            sec2 = {
+                "27": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "27_Explosives",
+                },
+                "28": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "28_Flammable gases （including chemically unstable gases）",
+                },
+                "29": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "29_Aerosols",
+                },
+                "30": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "30_Oxidizing gases",
+                },
+                "31": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "31_Gases under pressure",
+                },
+                "32": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "32_Flammable liquids",
+                },
+                "33": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "33_Flammable solids",
+                },
+                "34": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "34_Self-reactive substances and mixtures",
+                },
+                "35": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "35_Pyrophoric liquids",
+                },
+                "36": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "36_Pyrophoric solids",
+                },
+                "37": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "37_Self-heating substances and mixtures",
+                },
+                "38": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "38_Substances and mixtures which, in contact with water, emit flamm",
+                },
+                "39": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "39_Oxidizing liquids",
+                },
+                "40": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "40_Oxidizing solids",
+                },
+                "41": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "41_Organic peroxides",
+                },
+                "42": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "42_Corrosive to metals",
+                },
+                "43": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "43_Desensitized explosives",
+                },
+                "44": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "44_Acute toxicity （Oral）",
+                },
+                "45": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "45_Acute toxicity （Dermal）",
+                },
+                "46": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "46_Acute toxicity （Inhalation: Gases）",
+                },
+                "47": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "47_Acute toxicity （Inhalation: Vapours）",
+                },
+                "48": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "48_Acute toxicity （Inhalation: Dusts and mists）",
+                },
+                "49": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "49_Skin corrosion/irritation",
+                },
+                "50": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "50_Serious eye damage/eye irritation",
+                },
+                "51": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "51_Respiratory sensitization",
+                },
+                "52": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "52_Skin sensitization",
+                },
+                "53": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "53_Germ cell mutagenicity",
+                },
+                "54": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "54_Carcinogenicity",
+                },
+                "55": [],
+                "56": [],
+                "57": [],
+                "58": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "58_Aspiration hazard",
+                },
+                "59": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "59_Hazardous to the aquatic environment （Acute）",
+                },
+                "60": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "60_Hazardous to the aquatic environment （Long-term）",
+                },
+                "61": {
+                    "text": "",
+                    "page": 0,
+                    "section": 2,
+                    "bbox": [0, 0, 0, 0],
+                    "label": "61_Hazardous to the ozone layer",
+                },
+            }
 
             if len(section_3) > 0:
                 # section3は物質名・CSCL・CAS・含有量を1セットにしたデータにする
