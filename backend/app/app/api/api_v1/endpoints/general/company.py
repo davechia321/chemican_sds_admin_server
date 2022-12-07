@@ -839,6 +839,7 @@ async def post_sds_files(
                 company_id=company_id,
                 user_id=current_user.uuid,
                 published_at=None,
+                revised_at=None,
                 status_id=StatusId.PROCESSING,
                 note=note,
                 sds=SdsCreate(
@@ -934,6 +935,7 @@ async def update_sds_files(
     product_name: str = Body(default=""),
     data: str = Body(default=""),
     published_at: str = Body(default=None),
+    revised_at: datetime.date = Body(default=None),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
@@ -964,6 +966,7 @@ async def update_sds_files(
             company_id=prev_file.company_id,
             user_id=prev_file.user_id,
             published_at=published_at,
+            revised_at=revised_at,
             status_id=status_id,
             note=note,
             sds=SdsUpdate(

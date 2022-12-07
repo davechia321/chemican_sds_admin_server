@@ -105,6 +105,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             user_id=obj_in.user_id,
             timestamp=obj_in.timestamp,
             published_at=obj_in.published_at,
+            revised_at=obj_in.revised_at,
             status_id=obj_in.status_id,
             deleted_at=obj_in.deleted_at,
             country=obj_in.country,
@@ -135,6 +136,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
                 user_id=obj.user_id,
                 timestamp=obj.timestamp,
                 published_at=obj.published_at,
+                revised_at=obj.revised_at,
                 status_id=obj.status_id,
                 deleted_at=obj.deleted_at,
                 country=obj.country,
@@ -179,6 +181,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         file.user_id = obj_in.user_id
         file.timestamp = obj_in.timestamp
         file.published_at = obj_in.published_at
+        file.revised_at = obj_in.revised_at
         file.status_id = obj_in.status_id
         file.deleted_at = obj_in.deleted_at
         file.country = obj_in.country

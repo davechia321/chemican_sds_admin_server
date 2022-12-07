@@ -1251,6 +1251,9 @@ def test_get_company_files_success(
         assert file[
             "published_at"
         ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert file[
+            "revised_at"
+        ] == create_file_analisys_completed.revised_at.strftime("%Y-%m-%d")
         assert file["country"] == create_file_analisys_completed.country
         assert file["uuid"] == create_file_analisys_completed.uuid
         assert file["user_id"] == create_file_analisys_completed.user_id
@@ -1502,6 +1505,7 @@ def test_delete_company_files_success(
         assert file.company_id == create_file_analisys_completed.company_id
         assert file.user_id == create_file_analisys_completed.user_id
         assert file.published_at == create_file_analisys_completed.published_at
+        assert file.revised_at == create_file_analisys_completed.revised_at
         assert file.note == create_file_analisys_completed.note
 
         # deleted_atだけは更新されている
@@ -1555,6 +1559,7 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
         assert file.company_id == create_file_analisys_completed.company_id
         assert file.user_id == create_file_analisys_completed.user_id
         assert file.published_at == create_file_analisys_completed.published_at
+        assert file.revised_at == create_file_analisys_completed.revised_at
         assert file.note == create_file_analisys_completed.note
 
         # deleted_atだけは更新されている
@@ -1581,6 +1586,10 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
         assert (
             file.published_at
             == create_other_company_file_analisys_completed.published_at
+        )
+        assert (
+            file.revised_at
+            == create_other_company_file_analisys_completed.revised_at
         )
         assert file.note == create_other_company_file_analisys_completed.note
 
@@ -1646,6 +1655,7 @@ def test_delete_company_files_fail_request_from_other_company(
         assert file.company_id == create_file_analisys_completed.company_id
         assert file.user_id == create_file_analisys_completed.user_id
         assert file.published_at == create_file_analisys_completed.published_at
+        assert file.revised_at == create_file_analisys_completed.revised_at
         assert file.note == create_file_analisys_completed.note
 
         # deleted_atは更新されない
@@ -1672,6 +1682,10 @@ def test_delete_company_files_fail_request_from_other_company(
         assert (
             file.published_at
             == create_other_company_file_analisys_completed.published_at
+        )
+        assert (
+            file.revised_at
+            == create_other_company_file_analisys_completed.revised_at
         )
         assert file.note == create_other_company_file_analisys_completed.note
 
@@ -1727,6 +1741,7 @@ def test_delete_company_files_fail_request_file_uuid_list_is_empty(
         assert file.company_id == create_file_analisys_completed.company_id
         assert file.user_id == create_file_analisys_completed.user_id
         assert file.published_at == create_file_analisys_completed.published_at
+        assert file.revised_at == create_file_analisys_completed.revised_at
         assert file.note == create_file_analisys_completed.note
 
         # deleted_atは更新されない
@@ -1770,6 +1785,7 @@ def test_delete_company_files_fail_request_file_uuid_list_is_None(
         assert file.company_id == create_file_analisys_completed.company_id
         assert file.user_id == create_file_analisys_completed.user_id
         assert file.published_at == create_file_analisys_completed.published_at
+        assert file.revised_at == create_file_analisys_completed.revised_at
         assert file.note == create_file_analisys_completed.note
 
         # deleted_atは更新されない

@@ -148,11 +148,13 @@ def update_from_cloud_function(
         sec9: dict = {}
         product_name: str = ""
         published_at: Optional[datetime.date] = None
+        revised_at: Optional[datetime.date] = None
 
         # 結果が格納されてなかったら、エラーとして処理する
         if result is None:
             product_name = ""
             published_at = None
+            revised_at = None
             parsedData = copy.deepcopy(DEFAULT_DATA)
 
         else:
@@ -471,6 +473,7 @@ def update_from_cloud_function(
             company_id=file.company_id,
             user_id=file.user_id,
             published_at=published_at,
+            revised_at=revised_at,
             status_id=StatusId.ANALIZED,
             country=None,
             note=file.note,

@@ -47,7 +47,8 @@ def test_update_file_from_cloud_functions_success(
     assert updated_file.uuid == create_file_analisys_completed.uuid
     assert updated_file.name == create_file_analisys_completed.name
     assert updated_file.timestamp == create_file_analisys_completed.timestamp
-    assert updated_file.published_at == create_file_analisys_completed.published_at
+    assert updated_file.published_at is None
+    assert updated_file.revised_at == create_file_analisys_completed.published_at
     assert updated_file.company_id == create_file_analisys_completed.company_id
     assert updated_file.user_id == create_file_analisys_completed.user_id
     # status_idはANALIZEDに変更されているはず

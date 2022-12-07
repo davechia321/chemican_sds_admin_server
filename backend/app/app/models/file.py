@@ -24,6 +24,7 @@ class File(Base):
     sds = relationship("Sds", back_populates="file", uselist=False)
     user = relationship("User", back_populates="files", uselist=False)
     published_at = Column(Date, default=None, nullable=True)
+    revised_at = Column(Date, default=None, nullable=True)
     status_id = Column(
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"
     )
