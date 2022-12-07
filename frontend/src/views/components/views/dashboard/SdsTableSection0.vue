@@ -2,22 +2,22 @@
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
       <tr>
-        <td class="content-item-title col-4">更新日</td>
+        <td class="content-item-title col-4">作成日</td>
         <td v-if="!isEditing">
-          <div>{{ formatToDate(publishedAt) }}</div>
+          <div>{{ !!publishedAt ? formatToDate(publishedAt) : '' }}</div>
         </td>
         <td v-else>
           <v-dialog
             ref="dialog"
-            v-model="modal"
+            v-model="modalPublishedAt"
             persistent
-            label="更新日"
+            label="作成日"
             width="290px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
                 :value="formatToDate(publishedAt)"
-                label="更新日"
+                label="作成日"
                 prepend-icon="mdi-calendar"
                 readonly
                 v-bind="attrs"
@@ -27,6 +27,41 @@
             <v-date-picker
               :value="publishedAt"
               @input="updatePublishedAt"
+              locale="ja"
+              scrollable
+            >
+              <v-spacer></v-spacer>
+              <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
+            </v-date-picker>
+          </v-dialog>
+        </td>
+      </tr>
+      <tr>
+        <td class="content-item-title col-4">更新日</td>
+        <td v-if="!isEditing">
+          <div>{{ !!revisedAt ? formatToDate(revisedAt) : '' }}</div>
+        </td>
+        <td v-else>
+          <v-dialog
+            ref="dialog"
+            v-model="modalRevisedAt"
+            persistent
+            label="更新日"
+            width="290px"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field
+                :value="formatToDate(revisedAt)"
+                label="更新日"
+                prepend-icon="mdi-calendar"
+                readonly
+                v-bind="attrs"
+                v-on="on"
+              ></v-text-field>
+            </template>
+            <v-date-picker
+              :value="revisedAt"
+              @input="updateRevisedAt"
               locale="ja"
               scrollable
             >
@@ -112,6 +147,10 @@ defineProps({
     type: String,
     default: null,
   },
+  revisedAt: {
+    type: String,
+    default: null,
+  },
   companyName: {
     type: String,
     default: '',
@@ -130,14 +169,17 @@ defineProps({
   },
 });
 
-const modal = ref<boolean>(false);
+const modalPublishedAt = ref<boolean>(false);
+const modalRevisedAt = ref<boolean>(false);
 
 const closeDatePicker = (): void => {
-  modal.value = false;
+  modalPublishedAt.value = false;
+  modalRevisedAt.value = false;
 };
 
 const emits = defineEmits<{
   (e: 'update:publishedAt', data: Object): void;
+  (e: 'update:revisedAt', data: Object): void;
   (e: 'update:companyName', data: Object): void;
   (e: 'update:productName', data: Object): void;
   (e: 'update:statusId', data: Object): void;
@@ -146,6 +188,10 @@ const emits = defineEmits<{
 
 const updatePublishedAt = (e: string) => {
   emits('update:publishedAt', e);
+};
+
+const updateRevisedAt = (e: string) => {
+  emits('update:revisedAt', e);
 };
 
 const updateCompanyName = (e: string) => {

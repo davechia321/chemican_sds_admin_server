@@ -75,6 +75,7 @@
       :pdf="pdfBlob"
       :statusId.sync="sdsDetailItem.status_id"
       :publishedAt.sync="sdsDetailItem.published_at"
+      :revisedAt.sync="sdsDetailItem.revised_at"
       :updatedAt="sdsDetailItem.updated_at"
       :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
@@ -145,6 +146,7 @@ const sdsDetailItem = reactive<CompanyFile>({
   check: false,
   timestamp: 1560000000,
   published_at: '2022-10-03T06:40:48.580289',
+  revised_at: '2022-10-03',
   created_at: '2022-10-03T06:40:48.580289',
   updated_at: '2022-10-03T06:40:48.580289',
   deleted_at: null,
@@ -172,6 +174,7 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.check = item.check;
   sdsDetailItem.timestamp = item.timestamp;
   sdsDetailItem.published_at = item.published_at;
+  sdsDetailItem.revised_at = item.revised_at;
   sdsDetailItem.created_at = item.created_at;
   sdsDetailItem.updated_at = item.updated_at;
   sdsDetailItem.deleted_at = item.deleted_at;
@@ -314,6 +317,7 @@ const updateCompanyFile = async (
       data: JSON.stringify(data.sds.data),
       whole_text: data.sds.whole_text,
       published_at: data.published_at,
+      revised_at: data.revised_at,
     },
   });
   if (res) {

@@ -97,12 +97,14 @@
               </v-card-text>
               <SdsTableSection0
                 :publishedAt="publishedAt"
+                :revisedAt="revisedAt"
                 :companyName="companyName"
                 :productName="productName"
                 :statusId="statusId"
                 :note="note"
                 :isEditing="isEditing"
                 @update:publishedAt="updatePublishedAt"
+                @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
                 @update:companyName="updateCompanyName"
                 @update:productName="updateProductName"
@@ -332,6 +334,9 @@ const props = defineProps({
   publishedAt: {
     type: String,
   },
+  revisedAt: {
+    type: String,
+  },
   companyName: {
     type: String,
     required: true,
@@ -369,6 +374,7 @@ const emits = defineEmits<{
   (e: 'update:showSdsDetailView', bool: boolean): void;
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
+  (e: 'update:revisedAt', d: Object): void;
   (e: 'update:companyName', d: Object): void;
   (e: 'update:productName', d: Object): void;
   (e: 'update:productName', d: Object): void;
@@ -576,6 +582,10 @@ const deleteCompanyFile = () => {
 
 const updatePublishedAt = (e: Object) => {
   emits('update:publishedAt', e);
+};
+
+const updateRevisedAt = (e: Object) => {
+  emits('update:revisedAt', e);
 };
 
 const updateCompanyName = (e: Object) => {

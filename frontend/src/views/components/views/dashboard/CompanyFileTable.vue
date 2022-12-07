@@ -42,9 +42,9 @@
             {{ StatusId.fromStatusId(item.status_id).text }}
           </td>
           <td @click="$emit('showPdf', item)">
-            {{ publishedAt(item.published_at) }}
+            {{ revisedAt(item.revised_at) }}
             <v-chip label class="date-orber-chip">{{
-              overageWarning(item.published_at)
+              overageWarning(item.revised_at)
             }}</v-chip>
           </td>
         </tr>
@@ -85,6 +85,7 @@ export interface CompanyFile {
   timestamp: number;
   sds: CompanyFileSds;
   published_at: string;
+  revised_at: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -114,7 +115,8 @@ const props = defineProps({
         user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
         check: false,
         timestamp: 1560000000,
-        published_at: '2022-10-03T06:40:48.580289',
+        published_at: '2022-10-03',
+        revised_at: '2022-10-03',
         created_at: '2022-10-03T06:40:48.580289',
         updated_at: '2022-10-03T06:40:48.580289',
         deleted_at: null,
@@ -175,20 +177,20 @@ const props = defineProps({
   },
 });
 
-const publishedAt = (publishDate: string | undefined): string => {
-  if (!publishDate) {
+const revisedAt = (reviseDate: string | undefined): string => {
+  if (!reviseDate) {
     return '';
   }
 
-  return formatToDate(publishDate);
+  return formatToDate(reviseDate);
 };
 
-const overageWarning = (publishDate: string | undefined): string => {
-  if (!publishDate) {
+const overageWarning = (reviseDate: string | undefined): string => {
+  if (!reviseDate) {
     return '';
   }
 
-  return new Date().getTime() - DateTime.fromISO(publishDate) > 157680000 * 1000
+  return new Date().getTime() - DateTime.fromISO(reviseDate) > 157680000 * 1000
     ? '5年経過'
     : '';
 };
