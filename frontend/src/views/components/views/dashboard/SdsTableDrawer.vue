@@ -193,10 +193,12 @@
                 v-for="(d, index) in data.section3"
                 :data="d"
                 :isEditing="isEditing"
+                :length="data.section3.length"
                 @update:name="updateSection3($event, '9', index)"
                 @update:cscl="updateSection3($event, '10', index)"
                 @update:cas="updateSection3Cas($event, '11', index)"
                 @update:percentage="updateSection3($event, '12', index)"
+                @deleteData="deleteSection3(index)"
               />
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -497,6 +499,13 @@ const updateSection3Cas = (
 ) => {
   const updatedData = { ...props.data };
   updatedData['section3'][index][key] = e;
+
+  emits('update:data', updatedData);
+};
+
+const deleteSection3 = (index: number): void => {
+  const updatedData = { ...props.data };
+  updatedData['section3'].splice(index, 1);
 
   emits('update:data', updatedData);
 };

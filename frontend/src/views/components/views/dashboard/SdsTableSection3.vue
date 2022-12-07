@@ -2,6 +2,15 @@
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
       <tr v-for="(value, key, index) in data">
+        <!-- 削除ボタン -->
+        <td class="col-1" v-if="isEditing && key == '10' && length >= 2">
+          <v-btn fab color="error" x-small @click="deleteData">
+            <v-icon> mdi-minus </v-icon>
+          </v-btn>
+        </td>
+        <td class="col-1" v-else-if="isEditing"></td>
+        <!-- 削除ボタンここまで -->
+
         <!-- 表の左側のラベル -->
         <td v-if="key != '11'" class="content-item-title col-4">
           {{ LABEL_DICT[value.label] }}
@@ -86,6 +95,10 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  length: {
+    type: Number,
+    default: 0,
+  },
 });
 
 const emits = defineEmits<{
@@ -93,6 +106,7 @@ const emits = defineEmits<{
   (e: 'update:cscl', data: Object): void;
   (e: 'update:cas', data: Array<SdsDataDetail>): void;
   (e: 'update:percentage', data: Object): void;
+  (e: 'deleteData'): void;
 }>();
 
 const bindCas = (casList: Array<SdsDataDetail>): Array<string> => {
@@ -121,5 +135,8 @@ const updateCas = (e: Array<string>) => {
 };
 const updatePercentage = (e: string) => {
   emits('update:percentage', e);
+};
+const deleteData = (): void => {
+  emits('deleteData');
 };
 </script>
