@@ -279,7 +279,8 @@
                 :isEditing="isEditing"
                 @update:condition="updateSection9($event, '19')"
                 @update:flashPoint="updateSection9($event, '20')"
-                @update:unNumber="updateSection9($event, '21')"
+                @update:physicalCondition="updateSection9($event, '23')"
+                @update:form="updateSection9($event, '24')"
                 @update:measurementMethod="updateSection9($event, '25')"
               />
             </v-card>

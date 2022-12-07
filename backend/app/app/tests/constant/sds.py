@@ -1408,9 +1408,16 @@ sds_data_sample_1 = {
             "bbox": [0, 0, 0, 0],
             "section": 9,
         },
-        "21": {
+        "23": {
             "text": "",
-            "label": "21_UN_number",
+            "label": "23_Physical_condition",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "24": {
+            "text": "",
+            "label": "24_Form",
             "page": 0,
             "bbox": [0, 0, 0, 0],
             "section": 9,
@@ -1782,9 +1789,16 @@ sds_data_sample_2 = {
             "bbox": [0, 0, 0, 0],
             "section": 9,
         },
-        "21": {
+        "23": {
             "text": "",
-            "label": "21_UN_number",
+            "label": "23_Physical_condition",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "24": {
+            "text": "",
+            "label": "24_Form",
             "page": 0,
             "bbox": [0, 0, 0, 0],
             "section": 9,
@@ -3730,9 +3744,16 @@ sds_data_sample_3 = {
             "bbox": [0, 0, 0, 0],
             "section": 9,
         },
-        "21": {
+        "23": {
             "text": "",
-            "label": "21_UN_number",
+            "label": "23_Physical_condition",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "24": {
+            "text": "",
+            "label": "24_Form",
             "page": 0,
             "bbox": [0, 0, 0, 0],
             "section": 9,
@@ -4194,9 +4215,16 @@ sds_data_sample_4 = {
             "bbox": [0, 0, 0, 0],
             "section": 9,
         },
-        "21": {
+        "23": {
             "text": "",
-            "label": "21_UN_number",
+            "label": "23_Physical_condition",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "24": {
+            "text": "",
+            "label": "24_Form",
             "page": 0,
             "bbox": [0, 0, 0, 0],
             "section": 9,
@@ -6142,9 +6170,16 @@ sds_data_sample_5 = {
             "bbox": [0, 0, 0, 0],
             "section": 9,
         },
-        "21": {
+        "23": {
             "text": "",
-            "label": "21_UN_number",
+            "label": "23_Physical_condition",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "24": {
+            "text": "",
+            "label": "24_Form",
             "page": 0,
             "bbox": [0, 0, 0, 0],
             "section": 9,
@@ -7006,9 +7041,16 @@ sds_data_sample_6 = {
             "bbox": [0, 0, 0, 0],
             "section": 9,
         },
-        "21": {
+        "23": {
             "text": "",
-            "label": "21_UN_number",
+            "label": "23_Physical_condition",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "24": {
+            "text": "",
+            "label": "24_Form",
             "page": 0,
             "bbox": [0, 0, 0, 0],
             "section": 9,
@@ -7597,9 +7639,16 @@ sds_data_sample_7 = {
             "bbox": [0, 0, 0, 0],
             "section": 9,
         },
-        "21": {
+        "23": {
             "text": "",
-            "label": "21_UN_number",
+            "label": "23_Physical_condition",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "24": {
+            "text": "",
+            "label": "24_Form",
             "page": 0,
             "bbox": [0, 0, 0, 0],
             "section": 9,

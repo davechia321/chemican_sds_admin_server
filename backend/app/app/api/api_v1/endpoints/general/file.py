@@ -615,9 +615,16 @@ def update_from_cloud_function(
                     "bbox": [0, 0, 0, 0],
                     "section": 9,
                 },
-                "21": {
+                "23": {
                     "text": "",
-                    "label": "21_UN_number",
+                    "label": "23_Physical_condition",
+                    "page": 0,
+                    "bbox": [0, 0, 0, 0],
+                    "section": 9,
+                },
+                "24": {
+                    "text": "",
+                    "label": "24_Form",
                     "page": 0,
                     "bbox": [0, 0, 0, 0],
                     "section": 9,
