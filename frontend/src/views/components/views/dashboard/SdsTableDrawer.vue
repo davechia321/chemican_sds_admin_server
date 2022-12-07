@@ -193,11 +193,24 @@
                 v-for="(d, index) in data.section3"
                 :data="d"
                 :isEditing="isEditing"
+                :length="data.section3.length"
                 @update:name="updateSection3($event, '9', index)"
                 @update:cscl="updateSection3($event, '10', index)"
-                @update:cas="updateSection3($event, '11', index)"
+                @update:cas="updateSection3Cas($event, '11', index)"
                 @update:percentage="updateSection3($event, '12', index)"
+                @deleteData="deleteSection3(index)"
               />
+              <v-card-actions class="d-flex justify-center">
+                <v-btn
+                  fab
+                  color="primary"
+                  v-if="isEditing"
+                  x-small
+                  @click="addSection3"
+                >
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
@@ -299,7 +312,9 @@ import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/Sds
 import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
 import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
-import SdsTableSection3 from '@/views/components/views/dashboard/SdsTableSection3.vue';
+import SdsTableSection3, {
+  SdsDataDetail,
+} from '@/views/components/views/dashboard/SdsTableSection3.vue';
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
 
 const props = defineProps({
@@ -484,6 +499,62 @@ const updateSection2GHS = (e: Object, key: string) => {
 const updateSection3 = (e: Object, key: string, index: number) => {
   const updatedData = { ...props.data };
   updatedData['section3'][index][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection3Cas = (
+  e: Array<SdsDataDetail>,
+  key: string,
+  index: number
+) => {
+  const updatedData = { ...props.data };
+  updatedData['section3'][index][key] = e;
+
+  emits('update:data', updatedData);
+};
+
+const deleteSection3 = (index: number): void => {
+  const updatedData = { ...props.data };
+  updatedData['section3'].splice(index, 1);
+
+  emits('update:data', updatedData);
+};
+
+const addSection3 = (): void => {
+  const updatedData = { ...props.data };
+  updatedData['section3'].push({
+    '9': {
+      text: '',
+      label: '9_Chemical_name',
+      section: 3,
+      bbox: [0, 0, 0, 0],
+      page: 0,
+    },
+    '10': {
+      bbox: [0, 0, 0, 0],
+      text: '',
+      label: '10_CSCL_number',
+      section: 3,
+      page: 0,
+    },
+    '11': [
+      {
+        bbox: [0, 0, 0, 0],
+        page: 0,
+        text: '',
+        label: '11_CAS_number',
+        section: 3,
+      },
+    ],
+    '12': {
+      page: 0,
+      text: '',
+      label: '12_Content_percentage',
+      section: 3,
+      bbox: [0, 0, 0, 0],
+    },
+  });
 
   emits('update:data', updatedData);
 };

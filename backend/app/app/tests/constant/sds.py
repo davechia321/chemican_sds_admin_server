@@ -503,17 +503,19 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "68956-79-6)",
-                "char_range": [
-                    1.2277786030488858,
-                    1.2886056996355153,
-                    1.2277786030488858,
-                    1.2886056996355153,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "68956-79-6)",
+                    "char_range": [
+                        1.2277786030488858,
+                        1.2886056996355153,
+                        1.2277786030488858,
+                        1.2886056996355153,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "32%",
@@ -544,17 +546,19 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "68391-01-5",
-                "char_range": [
-                    1.685747009476805,
-                    1.2522373777447324,
-                    1.685747009476805,
-                    1.2522373777447324,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "68391-01-5",
+                    "char_range": [
+                        1.685747009476805,
+                        1.2522373777447324,
+                        1.685747009476805,
+                        1.2522373777447324,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "93.9 °C),",
@@ -585,17 +589,19 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "85409-23-0",
-                "char_range": [
-                    1.7245091207666334,
-                    1.2740555194893268,
-                    1.7245091207666334,
-                    1.2740555194893268,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "85409-23-0",
+                    "char_range": [
+                        1.7245091207666334,
+                        1.2740555194893268,
+                        1.7245091207666334,
+                        1.2740555194893268,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": ">",
@@ -626,17 +632,19 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "C12,",
-                "char_range": [
-                    4.213639091042912,
-                    4.219358540544606,
-                    4.213639091042912,
-                    4.219358540544606,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "C12,",
+                    "char_range": [
+                        4.213639091042912,
+                        4.219358540544606,
+                        4.213639091042912,
+                        4.219358540544606,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "201",
@@ -667,17 +675,19 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "68956-79-6)",
-                "char_range": [
-                    4.232316172980015,
-                    4.234510055696122,
-                    4.232316172980015,
-                    4.234510055696122,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "68956-79-6)",
+                    "char_range": [
+                        4.232316172980015,
+                        4.234510055696122,
+                        4.232316172980015,
+                        4.234510055696122,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "°F",
@@ -708,17 +718,19 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "1 1",
-                "char_range": [
-                    4.323321735157686,
-                    4.58573692013519,
-                    4.382137809703552,
-                    4.58573692013519,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "1 1",
+                    "char_range": [
+                        4.323321735157686,
+                        4.58573692013519,
+                        4.382137809703552,
+                        4.58573692013519,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "15",
@@ -749,17 +761,19 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "68391-01-5",
-                "char_range": [
-                    4.682759602864584,
-                    4.2046616294167265,
-                    4.682759602864584,
-                    4.2046616294167265,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "68391-01-5",
+                    "char_range": [
+                        4.682759602864584,
+                        4.2046616294167265,
+                        4.682759602864584,
+                        4.2046616294167265,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.14 %",
@@ -790,17 +804,19 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "85409-23-0",
-                "char_range": [
-                    4.682759602864584,
-                    4.21981314456824,
-                    4.682759602864584,
-                    4.21981314456824,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "85409-23-0",
+                    "char_range": [
+                        4.682759602864584,
+                        4.21981314456824,
+                        4.682759602864584,
+                        4.21981314456824,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.14 %",
@@ -831,12 +847,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "11.76",
@@ -862,12 +880,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "93.9",
@@ -893,12 +913,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": ">",
@@ -924,12 +946,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "8.38",
@@ -955,12 +979,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "25",
@@ -986,12 +1012,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "32%",
@@ -1017,12 +1045,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0 0",
@@ -1048,12 +1078,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1",
@@ -1079,12 +1111,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.14 %",
@@ -1110,12 +1144,14 @@ sds_data_sample_1 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.14 %",
@@ -1958,17 +1994,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "609-9",
-                "char_range": [
-                    2.283193924847771,
-                    2.4426571239124644,
-                    2.283193924847771,
-                    2.4426571239124644,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "609-9",
+                    "char_range": [
+                        2.283193924847771,
+                        2.4426571239124644,
+                        2.283193924847771,
+                        2.4426571239124644,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "TO",
@@ -1999,17 +2037,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "107-3",
-                "char_range": [
-                    2.283193924847771,
-                    2.6825050970520636,
-                    2.283193924847771,
-                    2.6825050970520636,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "107-3",
+                    "char_range": [
+                        2.283193924847771,
+                        2.6825050970520636,
+                        2.283193924847771,
+                        2.6825050970520636,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "3% TO 7%",
@@ -2040,17 +2080,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "722-6",
-                "char_range": [
-                    2.283193924847771,
-                    2.7407108653675425,
-                    2.283193924847771,
-                    2.7407108653675425,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "722-6",
+                    "char_range": [
+                        2.283193924847771,
+                        2.7407108653675425,
+                        2.283193924847771,
+                        2.7407108653675425,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1%",
@@ -2081,17 +2123,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "475-7",
-                "char_range": [
-                    2.283193924847771,
-                    2.799920207322246,
-                    2.283193924847771,
-                    2.799920207322246,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "475-7",
+                    "char_range": [
+                        2.283193924847771,
+                        2.799920207322246,
+                        2.283193924847771,
+                        2.799920207322246,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1%",
@@ -2122,17 +2166,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "5",
-                "char_range": [
-                    2.314068800483654,
-                    2.4657387396301886,
-                    2.2689081329146243,
-                    2.479788423788668,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "5",
+                    "char_range": [
+                        2.314068800483654,
+                        2.4657387396301886,
+                        2.2689081329146243,
+                        2.479788423788668,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1%",
@@ -2163,17 +2209,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "3",
-                "char_range": [
-                    2.314068800483654,
-                    2.6403560831089212,
-                    2.2689081329146243,
-                    2.6544057672674004,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "3",
+                    "char_range": [
+                        2.314068800483654,
+                        2.6403560831089212,
+                        2.2689081329146243,
+                        2.6544057672674004,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "10%",
@@ -2204,17 +2252,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "676-1",
-                "char_range": [
-                    3.283193924847771,
-                    3.1405891649650806,
-                    3.283193924847771,
-                    3.1405891649650806,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "676-1",
+                    "char_range": [
+                        3.283193924847771,
+                        3.1405891649650806,
+                        3.283193924847771,
+                        3.1405891649650806,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "30%",
@@ -2245,17 +2295,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "675-5",
-                "char_range": [
-                    3.283193924847771,
-                    3.3714052450777303,
-                    3.283193924847771,
-                    3.3714052450777303,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "675-5",
+                    "char_range": [
+                        3.283193924847771,
+                        3.3714052450777303,
+                        3.283193924847771,
+                        3.3714052450777303,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.5% TO",
@@ -2286,17 +2338,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "878-4",
-                "char_range": [
-                    3.283193924847771,
-                    3.443660697551689,
-                    3.283193924847771,
-                    3.443660697551689,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "878-4",
+                    "char_range": [
+                        3.283193924847771,
+                        3.443660697551689,
+                        3.283193924847771,
+                        3.443660697551689,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1%",
@@ -2327,17 +2381,19 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "7",
-                "char_range": [
-                    3.314068800483654,
-                    3.3152065855084043,
-                    3.2689081329146243,
-                    3.329256231134588,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "7",
+                    "char_range": [
+                        3.314068800483654,
+                        3.3152065855084043,
+                        3.2689081329146243,
+                        3.329256231134588,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1% TO",
@@ -2368,12 +2424,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1% TO",
@@ -2404,12 +2462,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1.5%",
@@ -2440,12 +2500,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "2.12% TO",
@@ -2476,12 +2538,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "2.14% NDA",
@@ -2512,12 +2576,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "17.27%",
@@ -2548,12 +2614,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "17.62%",
@@ -2579,12 +2647,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "5.208%",
@@ -2610,12 +2680,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "8.68% NDA",
@@ -2641,12 +2713,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "NDA",
@@ -2672,12 +2746,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": ">794",
@@ -2703,12 +2779,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "110",
@@ -2734,12 +2812,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "< 0.1%",
@@ -2765,12 +2845,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "TO",
@@ -2796,12 +2878,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1%",
@@ -2827,12 +2911,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1%",
@@ -2858,12 +2944,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.08%",
@@ -2889,12 +2977,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.414%",
@@ -2920,12 +3010,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.318%",
@@ -2951,12 +3043,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.424%",
@@ -2982,12 +3076,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.053%",
@@ -3013,12 +3109,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.106%",
@@ -3044,12 +3142,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.096%",
@@ -3075,12 +3175,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.0427%",
@@ -3106,12 +3208,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.2136%",
@@ -3137,12 +3241,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.0107%",
@@ -3168,12 +3274,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1068%",
@@ -3199,12 +3307,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.69%",
@@ -3230,12 +3340,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "•",
@@ -3261,12 +3373,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": ">4",
@@ -3292,12 +3406,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "450",
@@ -3323,12 +3439,14 @@ sds_data_sample_3 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": ">10 g/kg",
@@ -3769,12 +3887,14 @@ sds_data_sample_4 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -4264,17 +4384,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "609-9",
-                "char_range": [
-                    2.283193924847771,
-                    2.4426571239124644,
-                    2.283193924847771,
-                    2.4426571239124644,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "609-9",
+                    "char_range": [
+                        2.283193924847771,
+                        2.4426571239124644,
+                        2.283193924847771,
+                        2.4426571239124644,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "TO",
@@ -4305,17 +4427,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "107-3",
-                "char_range": [
-                    2.283193924847771,
-                    2.6825050970520636,
-                    2.283193924847771,
-                    2.6825050970520636,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "107-3",
+                    "char_range": [
+                        2.283193924847771,
+                        2.6825050970520636,
+                        2.283193924847771,
+                        2.6825050970520636,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "3% TO 7%",
@@ -4346,17 +4470,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "722-6",
-                "char_range": [
-                    2.283193924847771,
-                    2.7407108653675425,
-                    2.283193924847771,
-                    2.7407108653675425,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "722-6",
+                    "char_range": [
+                        2.283193924847771,
+                        2.7407108653675425,
+                        2.283193924847771,
+                        2.7407108653675425,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1%",
@@ -4387,17 +4513,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "475-7",
-                "char_range": [
-                    2.283193924847771,
-                    2.799920207322246,
-                    2.283193924847771,
-                    2.799920207322246,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "475-7",
+                    "char_range": [
+                        2.283193924847771,
+                        2.799920207322246,
+                        2.283193924847771,
+                        2.799920207322246,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1%",
@@ -4428,17 +4556,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "5",
-                "char_range": [
-                    2.314068800483654,
-                    2.4657387396301886,
-                    2.2689081329146243,
-                    2.479788423788668,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "5",
+                    "char_range": [
+                        2.314068800483654,
+                        2.4657387396301886,
+                        2.2689081329146243,
+                        2.479788423788668,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1%",
@@ -4469,17 +4599,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "3",
-                "char_range": [
-                    2.314068800483654,
-                    2.6403560831089212,
-                    2.2689081329146243,
-                    2.6544057672674004,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "3",
+                    "char_range": [
+                        2.314068800483654,
+                        2.6403560831089212,
+                        2.2689081329146243,
+                        2.6544057672674004,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "10%",
@@ -4510,17 +4642,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "676-1",
-                "char_range": [
-                    3.283193924847771,
-                    3.1405891649650806,
-                    3.283193924847771,
-                    3.1405891649650806,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "676-1",
+                    "char_range": [
+                        3.283193924847771,
+                        3.1405891649650806,
+                        3.283193924847771,
+                        3.1405891649650806,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "30%",
@@ -4551,17 +4685,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "675-5",
-                "char_range": [
-                    3.283193924847771,
-                    3.3714052450777303,
-                    3.283193924847771,
-                    3.3714052450777303,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "675-5",
+                    "char_range": [
+                        3.283193924847771,
+                        3.3714052450777303,
+                        3.283193924847771,
+                        3.3714052450777303,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.5% TO",
@@ -4592,17 +4728,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "878-4",
-                "char_range": [
-                    3.283193924847771,
-                    3.443660697551689,
-                    3.283193924847771,
-                    3.443660697551689,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "878-4",
+                    "char_range": [
+                        3.283193924847771,
+                        3.443660697551689,
+                        3.283193924847771,
+                        3.443660697551689,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1%",
@@ -4633,17 +4771,19 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "7",
-                "char_range": [
-                    3.314068800483654,
-                    3.3152065855084043,
-                    3.2689081329146243,
-                    3.329256231134588,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "7",
+                    "char_range": [
+                        3.314068800483654,
+                        3.3152065855084043,
+                        3.2689081329146243,
+                        3.329256231134588,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1% TO",
@@ -4674,12 +4814,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1% TO",
@@ -4710,12 +4852,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1.5%",
@@ -4746,12 +4890,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "2.12% TO",
@@ -4782,12 +4928,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "2.14% NDA",
@@ -4818,12 +4966,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "17.27%",
@@ -4854,12 +5004,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "17.62%",
@@ -4885,12 +5037,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "5.208%",
@@ -4916,12 +5070,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "8.68% NDA",
@@ -4947,12 +5103,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "NDA",
@@ -4978,12 +5136,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": ">794",
@@ -5009,12 +5169,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "110",
@@ -5040,12 +5202,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "< 0.1%",
@@ -5071,12 +5235,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "TO",
@@ -5102,12 +5268,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1%",
@@ -5133,12 +5301,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1%",
@@ -5164,12 +5334,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.08%",
@@ -5195,12 +5367,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.414%",
@@ -5226,12 +5400,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.318%",
@@ -5257,12 +5433,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.424%",
@@ -5288,12 +5466,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.053%",
@@ -5319,12 +5499,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.106%",
@@ -5350,12 +5532,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.096%",
@@ -5381,12 +5565,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.0427%",
@@ -5412,12 +5598,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.2136%",
@@ -5443,12 +5631,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.0107%",
@@ -5474,12 +5664,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.1068%",
@@ -5505,12 +5697,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "0.69%",
@@ -5536,12 +5730,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "•",
@@ -5567,12 +5763,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": ">4",
@@ -5598,12 +5796,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "450",
@@ -5629,12 +5829,14 @@ sds_data_sample_5 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": ">10 g/kg",
@@ -6049,17 +6251,19 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "110-71-4",
-                "char_range": [
-                    0.7270490886784402,
-                    0.8525458446874188,
-                    0.7270490886784402,
-                    0.8525458446874188,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "110-71-4",
+                    "char_range": [
+                        0.7270490886784402,
+                        0.8525458446874188,
+                        0.7270490886784402,
+                        0.8525458446874188,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "〔MS",
@@ -6090,17 +6294,19 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "7440-31-5",
-                "char_range": [
-                    0.7320916440306591,
-                    0.929505470529588,
-                    0.7320916440306591,
-                    0.929505470529588,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "7440-31-5",
+                    "char_range": [
+                        0.7320916440306591,
+                        0.929505470529588,
+                        0.7320916440306591,
+                        0.929505470529588,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "100%",
@@ -6131,17 +6337,19 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "10097-28-6/based",
-                "char_range": [
-                    0.7643609311400341,
-                    0.7755875123085149,
-                    0.7643609311400341,
-                    0.7755875123085149,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "10097-28-6/based",
+                    "char_range": [
+                        0.7643609311400341,
+                        0.7755875123085149,
+                        0.7643609311400341,
+                        0.7755875123085149,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1",
@@ -6172,12 +6380,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6203,12 +6413,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6234,12 +6446,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6265,12 +6479,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6296,12 +6512,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6327,12 +6545,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6358,12 +6578,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6389,12 +6611,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6420,12 +6644,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6451,12 +6677,14 @@ sds_data_sample_6 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",
@@ -6865,17 +7093,19 @@ sds_data_sample_7 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "C10-16-alkyl",
-                "char_range": [
-                    1.1472874685050616,
-                    1.4791905374237986,
-                    1.1472874685050616,
-                    1.4791905374237986,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "C10-16-alkyl",
+                    "char_range": [
+                        1.1472874685050616,
+                        1.4791905374237986,
+                        1.1472874685050616,
+                        1.4791905374237986,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "5 - 10",
@@ -6906,17 +7136,19 @@ sds_data_sample_7 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "64-17-5",
-                "char_range": [
-                    1.7249110851412506,
-                    1.4941509709213718,
-                    1.7249110851412506,
-                    1.4941509709213718,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "64-17-5",
+                    "char_range": [
+                        1.7249110851412506,
+                        1.4941509709213718,
+                        1.7249110851412506,
+                        1.4941509709213718,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "5 - 10",
@@ -6942,17 +7174,19 @@ sds_data_sample_7 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "68585-47-7",
-                "char_range": [
-                    1.7249208338120403,
-                    1.4100694945364287,
-                    1.7249208338120403,
-                    1.4100694945364287,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "68585-47-7",
+                    "char_range": [
+                        1.7249208338120403,
+                        1.4100694945364287,
+                        1.7249208338120403,
+                        1.4100694945364287,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "15 - 20",
@@ -6978,17 +7212,19 @@ sds_data_sample_7 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "70592-80-2",
-                "char_range": [
-                    1.7249208338120403,
-                    1.43809665333141,
-                    1.7249208338120403,
-                    1.43809665333141,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "70592-80-2",
+                    "char_range": [
+                        1.7249208338120403,
+                        1.43809665333141,
+                        1.7249208338120403,
+                        1.43809665333141,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "label": "12_Content_percentage",
                 "text": "1 - 5",
@@ -7014,17 +7250,19 @@ sds_data_sample_7 = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "label": "11_CAS_number",
-                "text": "68585-34-2",
-                "char_range": [
-                    1.7249208338120403,
-                    1.4530570868289832,
-                    1.7249208338120403,
-                    1.4530570868289832,
-                ],
-                "section": 3,
-            },
+            "11": [
+                {
+                    "label": "11_CAS_number",
+                    "text": "68585-34-2",
+                    "char_range": [
+                        1.7249208338120403,
+                        1.4530570868289832,
+                        1.7249208338120403,
+                        1.4530570868289832,
+                    ],
+                    "section": 3,
+                }
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",

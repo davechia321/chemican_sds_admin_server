@@ -180,12 +180,14 @@ DEFAULT_DATA = {
                 "section": 3,
                 "bbox": [0, 0, 0, 0],
             },
-            "11": {
-                "text": "",
-                "label": "11_CAS_number",
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-            },
+            "11": [
+                {
+                    "text": "",
+                    "label": "11_CAS_number",
+                    "section": 3,
+                    "bbox": [0, 0, 0, 0],
+                },
+            ],
             "12": {
                 "text": "",
                 "label": "12_Content_percentage",

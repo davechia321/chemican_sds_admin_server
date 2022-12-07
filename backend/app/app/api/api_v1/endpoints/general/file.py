@@ -328,16 +328,18 @@ def update_from_cloud_function(
                                     "bbox": [0, 0, 0, 0],
                                 },
                             ),
-                            "11": list_get(
-                                label_11,
-                                i,
-                                {
-                                    "text": "",
-                                    "label": "11_CAS_number",
-                                    "section": 3,
-                                    "bbox": [0, 0, 0, 0],
-                                },
-                            ),
+                            "11": [
+                                list_get(
+                                    label_11,
+                                    i,
+                                    {
+                                        "text": "",
+                                        "label": "11_CAS_number",
+                                        "section": 3,
+                                        "bbox": [0, 0, 0, 0],
+                                    },
+                                )
+                            ],
                             "12": list_get(
                                 label_12,
                                 i,
@@ -365,12 +367,14 @@ def update_from_cloud_function(
                             "section": 3,
                             "bbox": [0, 0, 0, 0],
                         },
-                        "11": {
-                            "text": "",
-                            "label": "11_CAS_number",
-                            "section": 3,
-                            "bbox": [0, 0, 0, 0],
-                        },
+                        "11": [
+                            {
+                                "text": "",
+                                "label": "11_CAS_number",
+                                "section": 3,
+                                "bbox": [0, 0, 0, 0],
+                            }
+                        ],
                         "12": {
                             "text": "",
                             "label": "12_Content_percentage",
