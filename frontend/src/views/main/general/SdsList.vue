@@ -136,6 +136,7 @@ const sdsSelectedBottomSheetCheckedSum = computed((): number => {
 });
 
 const sdsDetailItem = reactive<CompanyFile>({
+  id: 1,
   uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
   country: null,
   name: 'ethanol.pdf',

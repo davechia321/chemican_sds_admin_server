@@ -105,6 +105,7 @@ export interface CompanyFileIndexResponse {
   files: Array<CompanyFileIndexResponseUnit>;
 }
 export interface CompanyFileIndexResponseUnit {
+  id: number;
   uuid: string;
   country: string | null;
   name: string;

@@ -74,6 +74,7 @@ export interface CompanyFileSds {
 }
 
 export interface CompanyFile {
+  id: number;
   uuid: string;
   country: string | null;
   name: string;
@@ -106,6 +107,7 @@ const props = defineProps({
     type: Array as PropType<Array<CompanyFile>>,
     default: [
       {
+        id: 1,
         uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
         country: null,
         name: 'ethanol.pdf',

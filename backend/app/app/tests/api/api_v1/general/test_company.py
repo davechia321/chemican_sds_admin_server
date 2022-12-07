@@ -1251,9 +1251,9 @@ def test_get_company_files_success(
         assert file[
             "published_at"
         ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert file[
-            "revised_at"
-        ] == create_file_analisys_completed.revised_at.strftime("%Y-%m-%d")
+        assert file["revised_at"] == create_file_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
         assert file["country"] == create_file_analisys_completed.country
         assert file["uuid"] == create_file_analisys_completed.uuid
         assert file["user_id"] == create_file_analisys_completed.user_id
@@ -1499,6 +1499,7 @@ def test_delete_company_files_success(
     assert r.status_code == 200
 
     for file in files:
+        assert file.id == create_file_analisys_completed.id
         assert file.uuid == create_file_analisys_completed.uuid
         assert file.name == create_file_analisys_completed.name
         assert file.timestamp == create_file_analisys_completed.timestamp
@@ -1553,6 +1554,7 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
     assert r.status_code == 200
 
     for file in own_files:
+        assert file.id == create_file_analisys_completed.id
         assert file.uuid == create_file_analisys_completed.uuid
         assert file.name == create_file_analisys_completed.name
         assert file.timestamp == create_file_analisys_completed.timestamp
@@ -1588,8 +1590,7 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
             == create_other_company_file_analisys_completed.published_at
         )
         assert (
-            file.revised_at
-            == create_other_company_file_analisys_completed.revised_at
+            file.revised_at == create_other_company_file_analisys_completed.revised_at
         )
         assert file.note == create_other_company_file_analisys_completed.note
 
@@ -1649,6 +1650,7 @@ def test_delete_company_files_fail_request_from_other_company(
 
     # DBに影響が起きてないことをチェック
     for file in own_files:
+        assert file.id == create_file_analisys_completed.id
         assert file.uuid == create_file_analisys_completed.uuid
         assert file.name == create_file_analisys_completed.name
         assert file.timestamp == create_file_analisys_completed.timestamp
@@ -1684,8 +1686,7 @@ def test_delete_company_files_fail_request_from_other_company(
             == create_other_company_file_analisys_completed.published_at
         )
         assert (
-            file.revised_at
-            == create_other_company_file_analisys_completed.revised_at
+            file.revised_at == create_other_company_file_analisys_completed.revised_at
         )
         assert file.note == create_other_company_file_analisys_completed.note
 
@@ -1735,6 +1736,7 @@ def test_delete_company_files_fail_request_file_uuid_list_is_empty(
 
     # からの場合は何も変更を起こさないが、DBに影響が起きてないことをチェック
     for file in files:
+        assert file.id == create_file_analisys_completed.id
         assert file.uuid == create_file_analisys_completed.uuid
         assert file.name == create_file_analisys_completed.name
         assert file.timestamp == create_file_analisys_completed.timestamp
@@ -1779,6 +1781,7 @@ def test_delete_company_files_fail_request_file_uuid_list_is_None(
 
     # DBに影響が起きてないことをチェック
     for file in files:
+        assert file.id == create_file_analisys_completed.id
         assert file.uuid == create_file_analisys_completed.uuid
         assert file.name == create_file_analisys_completed.name
         assert file.timestamp == create_file_analisys_completed.timestamp
