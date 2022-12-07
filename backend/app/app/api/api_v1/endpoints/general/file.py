@@ -600,59 +600,36 @@ def update_from_cloud_function(
                     }
                 )
 
-            # df_section9 = pd.DataFrame(section_9)
-            for label, value in LABEL_DICT.items():
-                if label in [
-                    "22_Update_date",
-                    "26_Manufacturer_Supplier_email",
-                    "0_Product_name",
-                    "1_Manufacturer_Supplier_name",
-                    "2_Manufacturer_Supplier_address",
-                    "3_Manufacturer_Supplier_phone_number",
-                    "8_GHS_label_image",
-                    "9_Chemical_name",
-                    "10_CSCL_number",
-                    "11_CAS_number",
-                    "12_Content_percentage",
-                ]:
-                    continue
-
-                text = ""
-                bbox = [0, 0, 0, 0]
-                section = 9
-
-                if len(section_9) > 0:
-                    # bboxが上の方から並べ替える
-                    label_x = sorted(
-                        list(
-                            filter(
-                                lambda x: x.get("label", "") == label,
-                                section_9,
-                            )
-                        ),
-                        key=lambda x: x["char_range"],
-                    )
-                    text = "/".join([x.get("text") for x in label_x])
-
-                    if len(label_x) > 0:
-                        np_bbox = np.array(
-                            [x.get("char_range", [0, 0, 0, 0]) for x in label_x]
-                        )
-                        np_bbox_min = np.min(np_bbox, axis=0)
-                        np_bbox_max = np.max(np_bbox, axis=0)
-                        bbox = [
-                            np_bbox_min[0],
-                            np_bbox_min[1],
-                            np_bbox_max[2],
-                            np_bbox_max[3],
-                        ]
-
-                sec9[value] = {
-                    "text": text,
-                    "label": label,
-                    "section": section,
-                    "bbox": bbox,
-                }
+            sec9 = {
+                "19": {
+                    "text": "",
+                    "label": "19_Appearance_or_Physical_condition",
+                    "page": 0,
+                    "bbox": [0, 0, 0, 0],
+                    "section": 9,
+                },
+                "20": {
+                    "text": "",
+                    "label": "20_Flash_point",
+                    "page": 0,
+                    "bbox": [0, 0, 0, 0],
+                    "section": 9,
+                },
+                "21": {
+                    "text": "",
+                    "label": "21_UN_number",
+                    "page": 0,
+                    "bbox": [0, 0, 0, 0],
+                    "section": 9,
+                },
+                "25": {
+                    "text": "",
+                    "label": "25_measurement_method",
+                    "page": 0,
+                    "bbox": [0, 0, 0, 0],
+                    "section": 9,
+                },
+            }
 
             for x in section_16:
                 parsedDate = convertDate(x.get("text", ""))

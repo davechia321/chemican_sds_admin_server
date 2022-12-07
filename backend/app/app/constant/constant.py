@@ -449,26 +449,33 @@ DEFAULT_DATA = {
         }
     ],
     "section9": {
-        value: {
+        "19": {
             "text": "",
-            "label": label,
-            "section": 9,
+            "label": "19_Appearance_or_Physical_condition",
+            "page": 0,
             "bbox": [0, 0, 0, 0],
-        }
-        for label, value in LABEL_DICT.items()
-        if label
-        not in [
-            "22_Update_date",
-            "26_Manufacturer_Supplier_email",
-            "0_Product_name",
-            "1_Manufacturer_Supplier_name",
-            "2_Manufacturer_Supplier_address",
-            "3_Manufacturer_Supplier_phone_number",
-            "8_GHS_label_image",
-            "9_Chemical_name",
-            "10_CSCL_number",
-            "11_CAS_number",
-            "12_Content_percentage",
-        ]
+            "section": 9,
+        },
+        "20": {
+            "text": "",
+            "label": "20_Flash_point",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "21": {
+            "text": "",
+            "label": "21_UN_number",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
+        "25": {
+            "text": "",
+            "label": "25_measurement_method",
+            "page": 0,
+            "bbox": [0, 0, 0, 0],
+            "section": 9,
+        },
     },
 }
