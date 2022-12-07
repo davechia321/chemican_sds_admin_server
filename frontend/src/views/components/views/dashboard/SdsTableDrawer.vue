@@ -200,6 +200,17 @@
                 @update:percentage="updateSection3($event, '12', index)"
                 @deleteData="deleteSection3(index)"
               />
+              <v-card-actions class="d-flex justify-center">
+                <v-btn
+                  fab
+                  color="primary"
+                  v-if="isEditing"
+                  x-small
+                  @click="addSection3"
+                >
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
@@ -506,6 +517,44 @@ const updateSection3Cas = (
 const deleteSection3 = (index: number): void => {
   const updatedData = { ...props.data };
   updatedData['section3'].splice(index, 1);
+
+  emits('update:data', updatedData);
+};
+
+const addSection3 = (): void => {
+  const updatedData = { ...props.data };
+  updatedData['section3'].push({
+    '9': {
+      text: '',
+      label: '9_Chemical_name',
+      section: 3,
+      bbox: [0, 0, 0, 0],
+      page: 0,
+    },
+    '10': {
+      bbox: [0, 0, 0, 0],
+      text: '',
+      label: '10_CSCL_number',
+      section: 3,
+      page: 0,
+    },
+    '11': [
+      {
+        bbox: [0, 0, 0, 0],
+        page: 0,
+        text: '',
+        label: '11_CAS_number',
+        section: 3,
+      },
+    ],
+    '12': {
+      page: 0,
+      text: '',
+      label: '12_Content_percentage',
+      section: 3,
+      bbox: [0, 0, 0, 0],
+    },
+  });
 
   emits('update:data', updatedData);
 };
