@@ -195,7 +195,7 @@
                 :isEditing="isEditing"
                 @update:name="updateSection3($event, '9', index)"
                 @update:cscl="updateSection3($event, '10', index)"
-                @update:cas="updateSection3($event, '11', index)"
+                @update:cas="updateSection3Cas($event, '11', index)"
                 @update:percentage="updateSection3($event, '12', index)"
               />
             </v-card>
@@ -299,7 +299,9 @@ import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/Sds
 import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
 import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
-import SdsTableSection3 from '@/views/components/views/dashboard/SdsTableSection3.vue';
+import SdsTableSection3, {
+  SdsDataDetail,
+} from '@/views/components/views/dashboard/SdsTableSection3.vue';
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
 
 const props = defineProps({
@@ -484,6 +486,17 @@ const updateSection2GHS = (e: Object, key: string) => {
 const updateSection3 = (e: Object, key: string, index: number) => {
   const updatedData = { ...props.data };
   updatedData['section3'][index][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection3Cas = (
+  e: Array<SdsDataDetail>,
+  key: string,
+  index: number
+) => {
+  const updatedData = { ...props.data };
+  updatedData['section3'][index][key] = e;
 
   emits('update:data', updatedData);
 };
