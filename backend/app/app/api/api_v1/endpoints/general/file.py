@@ -444,9 +444,9 @@ def update_from_cloud_function(
                 parsedDate = convertDate(x.get("text", ""))
                 if parsedDate is None:
                     continue
-                if published_at is None:
-                    published_at = parsedDate
-                elif published_at >= parsedDate:
+                if revised_at is None:
+                    revised_at = parsedDate
+                elif revised_at >= parsedDate:
                     continue
                 else:
                     continue
