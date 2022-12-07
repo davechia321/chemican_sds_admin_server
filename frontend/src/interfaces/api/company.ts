@@ -118,6 +118,7 @@ export interface CompanyFileIndexResponseUnit {
   updated_at: string;
   deleted_at: string | null;
   published_at: string;
+  revised_at: string;
 }
 
 export interface CompanyFileIndexResponseUnitSds {
@@ -169,4 +170,5 @@ export interface UpdateCompanyFileRequestBody {
   data: string;
   whole_text: string;
   published_at: string;
+  revised_at: string;
 }
