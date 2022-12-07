@@ -1,7 +1,16 @@
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Column, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Column,
+    Date,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    Sequence,
+)
 from sqlalchemy.orm import relationship
 
 from app.constant.enum import StatusId
@@ -15,6 +24,7 @@ if TYPE_CHECKING:
 
 
 class File(Base):
+    id = Column(Integer, Sequence("file_id_seq", start=1), autoincrement=True)
     uuid = Column(String, primary_key=True, index=True, nullable=False)
     name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
