@@ -80,10 +80,12 @@ export class StatusId {
 export class AdminStatusId {
   private static readonly _values: AdminStatusId[] = [];
 
-  static readonly DEFAULT = new AdminStatusId(0, '開始前');
-  static readonly PROCESSING = new AdminStatusId(10000, '作業中');
-  static readonly PROCESSED = new AdminStatusId(40000, '');
-  static readonly COMPLETED = new AdminStatusId(30000, '完了');
+  static readonly DEFAULT = new AdminStatusId(0, '');
+  static readonly PROCESSING = new AdminStatusId(10000, '');
+  static readonly ANALIZED = new AdminStatusId(20000, '開始前');
+  static readonly ASSISTANT_CHECKING = new AdminStatusId(30000, '作業中');
+  static readonly PROCESSED = new AdminStatusId(40000, '完了');
+  static readonly COMPLETED = new AdminStatusId(50000, '');
   static readonly ERROR = new AdminStatusId(90000, 'エラー発生');
 
   private constructor(readonly value: number, readonly text: string) {
