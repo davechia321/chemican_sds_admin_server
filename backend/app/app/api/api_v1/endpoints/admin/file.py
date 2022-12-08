@@ -1,10 +1,15 @@
+from io import BytesIO
+import pandas as pd
+
 from typing import Any, Optional, List
 
 from fastapi import (
     APIRouter,
     Depends,
+    File,
     HTTPException,
     Query,
+    UploadFile,
 )
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -56,6 +61,33 @@ def get_files(
                 "files": files,
             }
         )
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.put("/{file_uuid}/excel")
+def update_admin_file_by_excel(
+    *,
+    db: Session = Depends(deps.get_db),
+    file: UploadFile = File(...),
+    # current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        excel_bytes = file.file.read()
+        df_section1 = pd.read_excel(excel_bytes, sheet_name="Sheet1")
+        df_section2 = pd.read_excel(excel_bytes, sheet_name="Sheet2")
+        df_section3 = pd.read_excel(excel_bytes, sheet_name="Sheet3")
+        df_section4 = pd.read_excel(excel_bytes, sheet_name="Sheet4")
+        df_section9 = pd.read_excel(excel_bytes, sheet_name="Sheet9")
+        df_section14 = pd.read_excel(excel_bytes, sheet_name="Sheet14")
+
+        res = jsonable_encoder({"test": "test"})
         return JSONResponse(content=res)
 
     except Exception as e:
