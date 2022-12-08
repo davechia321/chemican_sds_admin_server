@@ -68,7 +68,7 @@ export default class ResetPassword extends Vue {
 
   public cancel() {
     // @ts-ignore
-    this.$router.push('/');
+    this.$router.push({ name: 'top' });
   }
 
   public checkToken() {
@@ -80,7 +80,7 @@ export default class ResetPassword extends Vue {
         color: 'error',
       });
       // @ts-ignore
-      this.$router.push('/recover-password');
+      this.$router.push({ name: 'passwordRecovery' });
     } else {
       return token;
     }
@@ -96,7 +96,7 @@ export default class ResetPassword extends Vue {
           password: this.password,
         });
         // @ts-ignore
-        this.$router.push('/');
+        this.$router.push({ name: 'top' });
       }
     }
   }

@@ -26,6 +26,7 @@ export default new Router({
         },
         {
           path: 'privacypolicy',
+          name: 'privacypolicy',
           component: () =>
             import(
               /* webpackChunkName: "user" */ './views/main/general/PrivacyPolicy.vue'
@@ -33,6 +34,7 @@ export default new Router({
         },
         {
           path: 'terms',
+          name: 'terms',
           component: () =>
             import(
               /* webpackChunkName: "user" */ './views/main/general/TermsOfUse.vue'
@@ -51,6 +53,7 @@ export default new Router({
         },
         {
           path: 'signup',
+          name: 'signUp',
           component: () =>
             import(
               /* webpackChunkName: "login" */ './views/main/general/SignUp.vue'
@@ -58,6 +61,7 @@ export default new Router({
         },
         {
           path: 'inquiry',
+          name: 'inquiry',
           component: () =>
             import(
               /* webpackChunkName: "login" */ './views/main/general/Inquiry.vue'
@@ -168,6 +172,7 @@ export default new Router({
             },
             {
               path: 'user',
+              name: 'user',
               component: () =>
                 import(
                   /* webpackChunkName: "user" */ './views/main/general/User.vue'

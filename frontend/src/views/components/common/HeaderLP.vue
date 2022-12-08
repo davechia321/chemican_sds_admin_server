@@ -33,14 +33,14 @@
       :small="!$vuetify.breakpoint.mdAndUp"
       color="primary"
       class="mx-1"
-      @click="$router.push('/login')"
+      @click="$router.push({ name: 'login' })"
       >ログイン</v-btn
     >
     <v-btn
       color="primary"
       depressed
       :small="!$vuetify.breakpoint.mdAndUp"
-      @click="$router.push('/signup')"
+      @click="$router.push({ name: 'signUp' })"
       style="
         background: linear-gradient(79.69deg, #047857 -0.64%, #5ad7fe 107.84%);
       "

@@ -28,7 +28,7 @@
                   class="mt-2"
                   color="primary"
                   text="パスワード等を忘れた方はこちら"
-                  @click="$router.push('/recover-password')"
+                  @click="$router.push({ name: 'passwordRecovery' })"
                 />
               </v-card-actions>
             </template>
@@ -39,7 +39,7 @@
           <BaseButtonSubmit
             class="px-2"
             text="新規登録(無料)"
-            @click="$router.push('/signup')"
+            @click="$router.push({ name: 'signUp' })"
           />
         </v-flex>
       </v-layout>
