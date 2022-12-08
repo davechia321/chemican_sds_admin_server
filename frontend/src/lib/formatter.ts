@@ -1,4 +1,4 @@
-import { parsePhoneNumberFromString, CountryCode } from 'libphonenumber-js';
+import { CountryCode, parsePhoneNumberFromString } from 'libphonenumber-js';
 import { DateTime } from 'luxon';
 
 export const parsePhone = (phone: string, country?: CountryCode): string => {
