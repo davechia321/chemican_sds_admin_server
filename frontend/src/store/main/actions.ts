@@ -413,7 +413,7 @@ export const actions = {
   },
   actionRouteAdminLoggedIn(context: MainContext) {
     if (router.currentRoute.path === '/admin/login') {
-      router.push({ name: 'sdsList' });
+      router.push({ name: 'adminSdsProcessing' });
     }
   },
   async removeNotification(
