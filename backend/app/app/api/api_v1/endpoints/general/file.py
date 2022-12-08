@@ -145,6 +145,15 @@ def update_from_cloud_function(
         sec2: dict = {}
         sec3: list = []
         sec9: dict = {}
+        sec14: dict = {
+            "21": {
+                "text": "",
+                "label": "21_UN_number",
+                "page": 0,
+                "bbox": [0, 0, 0, 0],
+                "section": 14,
+            },
+        }
         product_name: str = ""
         published_at: Optional[datetime.date] = None
         revised_at: Optional[datetime.date] = None
@@ -163,7 +172,6 @@ def update_from_cloud_function(
 
             section_1 = list(filter(lambda x: x.get("section", 0) == 1, data))
             section_3 = list(filter(lambda x: x.get("section", 0) == 3, data))
-            section_9 = list(filter(lambda x: x.get("section", 0) == 9, data))
             section_16 = list(filter(lambda x: x.get("section", 0) == 16, data))
 
             if len(section_1) > 0:
@@ -655,6 +663,7 @@ def update_from_cloud_function(
                 "section2_ghs": sec2_ghs,
                 "section3": sec3,
                 "section9": sec9,
+                "section14": sec14,
             }
 
         file = crud_file.file.get_file(db=db, uuid=file_uuid)

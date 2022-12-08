@@ -93,7 +93,7 @@
           <div class="col">
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
-                <div class="content-subtitle">0. 更新日</div>
+                <div class="content-subtitle">0. 基礎情報</div>
               </v-card-text>
               <SdsTableSection0
                 :publishedAt="publishedAt"
@@ -113,7 +113,9 @@
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
-                <div class="content-subtitle">1. 会社情報(製造者)</div>
+                <div class="content-subtitle">
+                  1. 化学品及び会社情報(製造者)
+                </div>
               </v-card-text>
               <SdsTableSection1Manufacturer
                 v-for="(d, index) in data.section1.manufacturer"
@@ -139,7 +141,9 @@
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
-                <div class="content-subtitle">1. 会社情報(輸入者)</div>
+                <div class="content-subtitle">
+                  1. 化学品及び会社情報(輸入者)
+                </div>
               </v-card-text>
               <SdsTableSection1Importer
                 v-for="(d, index) in data.section1.importer"
@@ -284,6 +288,18 @@
                 @update:measurementMethod="updateSection9($event, '25')"
               />
             </v-card>
+
+            <!-- Section14 -->
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">14. 輸送上の注意</div>
+              </v-card-text>
+              <SdsTableSection14
+                :data="data.section14"
+                :isEditing="isEditing"
+                @update:unNumber="updateSection14($event, '21')"
+              />
+            </v-card>
           </div>
           <div
             v-bind:class="{
@@ -324,6 +340,7 @@ import SdsTableSection3, {
   SdsDataDetail,
 } from '@/views/components/views/dashboard/SdsTableSection3.vue';
 import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
+import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 
 const props = defineProps({
   showSdsDetailView: {
@@ -588,6 +605,13 @@ const addSection3 = (): void => {
 const updateSection9 = (e: Object, key: string) => {
   const updatedData = { ...props.data };
   updatedData['section9'][key].text = e;
+
+  emits('update:data', updatedData);
+};
+
+const updateSection14 = (e: Object, key: string) => {
+  const updatedData = { ...props.data };
+  updatedData['section14'][key].text = e;
 
   emits('update:data', updatedData);
 };
