@@ -42,7 +42,7 @@
             <BaseButtonSubmit
               class="mt-2"
               text="無料で使ってみる"
-              @click="$router.push('/signup')"
+              @click="$router.push({ name: 'signUp' })"
               width="40%"
             />
           </v-col>
@@ -73,7 +73,7 @@
             </div>
             <v-btn
               color="primary lighten-1"
-              @click="$router.push('/signup')"
+              @click="$router.push({ name: 'signUp' })"
               width="30%"
               class="my-5"
             >
@@ -186,7 +186,13 @@
               この確認は、施行日（2023年4月1日）よりも前に作成されたSDSも対象です。
               ケミカンSDS-OCRであれば、SDSの期限も簡単に管理できます。
             </div>
-            <v-btn depressed color="white" width="80%" class="my-10">
+            <v-btn
+              depressed
+              color="white"
+              width="80%"
+              class="my-10"
+              @click="$router.push({ name: 'signUp' })"
+            >
               <div
                 class="text-body1 text-center font-weight-bold primary--text"
               >
@@ -237,7 +243,7 @@
                     <v-btn
                       outlined
                       color="primary"
-                      @click="$router.push('/signup')"
+                      @click="$router.push({ name: 'signUp' })"
                     >
                       <div
                         class="text-body1 text-center font-weight-bold primary--text"
@@ -327,7 +333,10 @@
                       >/月
                     </div>
                     <br />
-                    <v-btn color="primary" @click="$router.push('/signup')">
+                    <v-btn
+                      color="primary"
+                      @click="$router.push({ name: 'signUp' })"
+                    >
                       <div
                         class="text-body1 text-center font-weight-bold white--text"
                       >
@@ -415,7 +424,10 @@
                       >/月
                     </div>
                     <br />
-                    <v-btn color="white" @click="$router.push('/signup')">
+                    <v-btn
+                      color="white"
+                      @click="$router.push({ name: 'signUp' })"
+                    >
                       <div
                         class="text-body1 text-center font-weight-bold primary--text"
                       >
@@ -505,7 +517,10 @@
                       >/月
                     </div>
                     <br />
-                    <v-btn color="primary" @click="$router.push('/signup')">
+                    <v-btn
+                      color="primary"
+                      @click="$router.push({ name: 'signUp' })"
+                    >
                       <div
                         class="text-body1 text-center font-weight-bold white--text"
                       >
@@ -596,6 +611,7 @@
               depressed
               outlined
               style="background-color: white"
+              @click="$router.push({ name: 'inquiry' })"
             >
               <div
                 class="text-body1 text-center font-weight-medium black--text"
@@ -671,7 +687,7 @@
                 </div>
                 <v-btn
                   color="primary lighten-2"
-                  @click="$router.push('/signup')"
+                  @click="$router.push({ name: 'signUp' })"
                   width="90%"
                   class="mt-5"
                 >
