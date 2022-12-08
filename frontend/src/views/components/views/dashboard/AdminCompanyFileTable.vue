@@ -36,24 +36,26 @@
               未定
             </v-chip>
           </td>
-          <td>{{ publishedAt(item.published_at) }}</td>
+          <td>{{ formatToDate(item.created_at) }}</td>
           <td class="text-center">
             <v-chip
-              v-if="item.status_id === 30000"
+              v-if="AdminStatusId.PROCESSED.value == item.status_id"
               small
               text-color="primary"
               color="#AED2C8"
               >{{ AdminStatusId.fromStatusId(item.status_id).text }}</v-chip
             >
             <v-chip
-              v-else-if="item.status_id === 10000"
+              v-else-if="
+                AdminStatusId.ASSISTANT_CHECKING.value == item.status_id
+              "
               small
               text-color="black"
               color="#FFE588"
               >{{ AdminStatusId.fromStatusId(item.status_id).text }}</v-chip
             >
             <v-chip
-              v-else-if="item.status_id === 0"
+              v-else-if="AdminStatusId.ANALIZED.value == item.status_id"
               small
               text-color="red"
               color="#F2D9D9"
@@ -61,7 +63,7 @@
             >
           </td>
           <td>
-            {{ publishedAt(item.published_at) }}
+            {{ formatToDate(item.published_at) }}
             <v-chip label class="date-orber-chip">{{
               overageWarning(item.published_at)
             }}</v-chip>
@@ -73,32 +75,36 @@
               >{{ remainingDate(item.published_at) }}</span
             >
             <span v-if="pageType === 'completed'">{{
-              publishedAt(item.published_at)
+              formatToDate(item.published_at)
             }}</span>
           </td>
           <td>
             <v-btn
-              v-if="item.status_id === 0"
+              v-if="item.status_id === AdminStatusId.ANALIZED.value"
               outlined
               color="primary"
               class="mx-3"
               @click="
                 startOfWork(
                   item.id,
+                  item.uuid,
                   item.name,
-                  remainingDate(item.published_at)
+                  remainingDate(item.published_at),
+                  item
                 )
               "
               >作業を開始する</v-btn
             >
             <v-btn
-              v-else-if="item.status_id === 10000"
+              v-else-if="
+                item.status_id === AdminStatusId.ASSISTANT_CHECKING.value
+              "
               color="primary"
               class="mx-3 white--text"
               >作業を再開する</v-btn
             >
             <v-btn
-              v-else-if="item.status_id === 30000"
+              v-else-if="item.status_id === AdminStatusId.PROCESSED.value"
               outlined
               color="primary"
               class="mx-3"
@@ -118,30 +124,15 @@ import { PropType } from 'vue';
 import { AdminStatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
 
-export interface CompanyFileSds {
-  uuid: string;
-  data: Array<any>;
-  whole_text: string;
-  company_name: string;
-  product_name: string;
-  file_id: string;
-  company_id: string;
-  created_at: string;
-  deleted_at: string | null;
-  updated_at: string;
-}
-
 export interface CompanyFile {
   uuid: string;
-  id: string;
+  id: number;
   country: string | null;
   name: string;
   note: string;
   company_id: string;
   status_id: number;
   user_id: string;
-  user_name: string;
-  check: boolean;
   timestamp: number;
   published_at: string;
   created_at: string;
@@ -169,23 +160,24 @@ const props = defineProps({
 });
 
 interface Emits {
-  (e: 'startOfWork', id?: string, name?: string, remainingDate?: string): void;
+  (
+    e: 'startOfWork',
+    id?: string,
+    uuid?: string,
+    name?: string,
+    remainingDate?: string,
+    data?: CompanyFile
+  ): void;
 }
 const emits = defineEmits<Emits>();
 const startOfWork = (
   id?: string,
+  uuid?: string,
   name?: string,
-  remainingDate?: string
+  remainingDate?: string,
+  data?: CompanyFile
 ): void => {
-  emits('startOfWork', id, name, remainingDate);
-};
-
-const publishedAt = (publishDate: string | undefined): string => {
-  if (!publishDate) {
-    return '';
-  }
-
-  return formatToDate(publishDate);
+  emits('startOfWork', id, uuid, name, remainingDate, data);
 };
 
 const remainingDate = (dateTime: string | undefined): string => {
