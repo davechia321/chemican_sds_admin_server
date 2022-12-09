@@ -51,15 +51,23 @@ export class PlanId {
 export class StatusId {
   private static readonly _values: StatusId[] = [];
 
-  static readonly DEFAULT = new StatusId(0, '');
-  static readonly PROCESSING = new StatusId(10000, '処理中');
-  static readonly ANALIZED = new StatusId(20000, '分析完了');
-  static readonly ASSISTANT_CHECKING = new StatusId(30000, '補正中');
-  static readonly PROCESSED = new StatusId(40000, '処理完了');
-  static readonly COMPLETED = new StatusId(50000, '完了');
-  static readonly ERROR = new StatusId(90000, 'エラー発生');
+  static readonly DEFAULT = new StatusId(0, '', '');
+  static readonly PROCESSING = new StatusId(10000, '処理中', '');
+  static readonly ANALIZED = new StatusId(20000, '分析完了', '開始前');
+  static readonly ASSISTANT_CHECKING = new StatusId(
+    30000,
+    '補正中(分析完了)',
+    '作業中'
+  );
+  static readonly PROCESSED = new StatusId(40000, '補正中(分析完了)', '完了');
+  static readonly COMPLETED = new StatusId(50000, '完了', '');
+  static readonly ERROR = new StatusId(90000, 'エラー発生', '');
 
-  private constructor(readonly value: number, readonly text: string) {
+  private constructor(
+    readonly value: number,
+    readonly text: string,
+    readonly adminText: string
+  ) {
     StatusId._values.push(this);
   }
 
@@ -74,35 +82,6 @@ export class StatusId {
 
   static values(): StatusId[] {
     return StatusId._values;
-  }
-}
-
-export class AdminStatusId {
-  private static readonly _values: AdminStatusId[] = [];
-
-  static readonly DEFAULT = new AdminStatusId(0, '');
-  static readonly PROCESSING = new AdminStatusId(10000, '');
-  static readonly ANALIZED = new AdminStatusId(20000, '開始前');
-  static readonly ASSISTANT_CHECKING = new AdminStatusId(30000, '作業中');
-  static readonly PROCESSED = new AdminStatusId(40000, '完了');
-  static readonly COMPLETED = new AdminStatusId(50000, '');
-  static readonly ERROR = new AdminStatusId(90000, 'エラー発生');
-
-  private constructor(readonly value: number, readonly text: string) {
-    AdminStatusId._values.push(this);
-  }
-
-  static fromStatusId(value: number): AdminStatusId {
-    const res = AdminStatusId._values.find((x) => x.value === value);
-    if (res) {
-      return res;
-    } else {
-      return AdminStatusId.DEFAULT;
-    }
-  }
-
-  static values(): AdminStatusId[] {
-    return AdminStatusId._values;
   }
 }
 
