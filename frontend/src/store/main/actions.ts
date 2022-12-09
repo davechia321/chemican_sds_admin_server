@@ -412,7 +412,10 @@ export const actions = {
     }
   },
   actionRouteAdminLoggedIn(context: MainContext) {
-    if (router.currentRoute.path === '/admin/login') {
+    if (
+      router.currentRoute.path === '/admin/login/' ||
+      router.currentRoute.path === '/admin/login'
+    ) {
       router.push({ name: 'adminSdsProcessing' });
     }
   },
