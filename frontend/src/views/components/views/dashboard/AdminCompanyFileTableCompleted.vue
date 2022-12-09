@@ -1,0 +1,112 @@
+<template>
+  <div>
+    <v-simple-table class="table-content">
+      <thead>
+        <tr>
+          <th class="text-left">ID</th>
+          <th class="text-left">PDF名</th>
+          <th class="text-left">担当者名</th>
+          <th class="text-left">PDFアップロード日</th>
+          <th class="text-left">ステータス</th>
+          <th class="text-left">作業開始日</th>
+          <th class="text-left">作業完了日</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(item, index) in safetyDataSheets" :key="item.uuid">
+          <td>
+            {{ item.id }}
+          </td>
+          <td>
+            <v-icon class="mr-3">mdi-file-document-outline</v-icon
+            >{{ item.name }}</td
+          >
+          <td class="text-center">{{ item.user_name }} </td>
+          <td>{{ formatToDate(item.created_at) }}</td>
+          <td class="text-center">
+            <v-chip
+              small
+              :text-color="chipTextColor(item.status_id)"
+              :color="chipBackgroundColor(item.status_id)"
+              >{{ StatusId.fromStatusId(item.status_id).adminText }}</v-chip
+            >
+          </td>
+          <td>
+            {{ formatToDate(item.created_at) }}
+          </td>
+          <td>
+            <span>{{ formatToDate(item.created_at) }}</span>
+          </td>
+          <td>
+            <v-btn outlined color="primary" class="mx-3">詳細を確認する</v-btn>
+          </td>
+        </tr>
+      </tbody>
+    </v-simple-table>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { PropType } from 'vue';
+
+import { StatusId } from '@/lib/enum';
+import { formatToDate } from '@/lib/formatter';
+
+export interface CompanyFile {
+  uuid: string;
+  id: number;
+  country: string | null;
+  name: string;
+  note: string;
+  company_id: string;
+  status_id: number;
+  user_id: string;
+  timestamp: number;
+  published_at: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+const props = defineProps({
+  safetyDataSheets: {
+    type: Array as PropType<Array<CompanyFile>>,
+    default: [],
+  },
+  pageLength: {
+    type: Number,
+    default: 1,
+  },
+  page: {
+    type: Number,
+    default: 1,
+  },
+});
+
+const chipTextColor = (statusId: number): string => {
+  switch (statusId) {
+    case StatusId.PROCESSED.value:
+      return 'primary';
+    case StatusId.ASSISTANT_CHECKING.value:
+      return 'black';
+    case StatusId.ANALIZED.value:
+      return 'red';
+    default:
+      return 'black';
+  }
+};
+
+const chipBackgroundColor = (statusId: number): string => {
+  switch (statusId) {
+    case StatusId.PROCESSED.value:
+      return '#AED2C8';
+    case StatusId.ASSISTANT_CHECKING.value:
+      return '#FFE588';
+    case StatusId.ANALIZED.value:
+      return '#F2D9D9';
+    default:
+      return 'white';
+  }
+};
+</script>
