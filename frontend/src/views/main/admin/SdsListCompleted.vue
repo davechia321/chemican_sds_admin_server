@@ -20,12 +20,12 @@
 </template>
 
 <script setup lang="ts">
-import { AdminStatusId } from '@/lib/enum';
+import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import { dispatchAdminGetCompanyFiles } from '@/store/main/actions';
 import CompanyFileTable, {
   CompanyFile,
-} from '@/views/components/views/dashboard/AdminCompanyFileTable.vue';
+} from '@/views/components/views/dashboard/AdminCompanyFileTableCompleted.vue';
 import { onMounted, ref } from 'vue';
 export interface PdfItem {
   id: string | undefined;
@@ -37,16 +37,12 @@ const companyFiles = ref<CompanyFile[]>([]);
 
 const fetchCompanyFiles = async (): Promise<void> => {
   companyFiles.value.splice(0);
-  const statusIdList = [AdminStatusId.PROCESSED.value];
+  const statusIdList = [StatusId.PROCESSED.value];
   const res = await dispatchAdminGetCompanyFiles(store, {
     statusIdList: statusIdList,
   });
   if (res) {
-    companyFiles.value.push(
-      ...res.data.files.map((x) => {
-        return { ...x };
-      })
-    );
+    companyFiles.value = res.data.files;
   }
 };
 

@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { AdminStatusId } from '@/lib/enum';
+import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
   dispatchAdminGetCompanyFiles,
@@ -81,7 +81,7 @@ import {
 } from '@/store/main/actions';
 import CompanyFileTable, {
   CompanyFile,
-} from '@/views/components/views/dashboard/AdminCompanyFileTable.vue';
+} from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import { onMounted, ref } from 'vue';
 
 export interface PdfItem {
@@ -99,18 +99,14 @@ const dialogShow = ref<boolean>(false);
 const fetchCompanyFiles = async (): Promise<void> => {
   companyFiles.value.splice(0);
   const statusIdList = [
-    AdminStatusId.ANALIZED.value,
-    AdminStatusId.ASSISTANT_CHECKING.value,
+    StatusId.ANALIZED.value,
+    StatusId.ASSISTANT_CHECKING.value,
   ];
   const res = await dispatchAdminGetCompanyFiles(store, {
     statusIdList: statusIdList,
   });
   if (res) {
-    companyFiles.value.push(
-      ...res.data.files.map((x) => {
-        return { ...x };
-      })
-    );
+    companyFiles.value = res.data.files;
   }
 };
 
@@ -126,7 +122,7 @@ const updateCompanyFile = async (
       country: data.country,
       name: data.name,
       note: data.note,
-      status_id: AdminStatusId.PROCESSED.value,
+      status_id: StatusId.PROCESSED.value,
       published_at: data.published_at,
     },
   });
@@ -136,7 +132,7 @@ const updateCompanyFile = async (
 };
 
 const startOfWork = (
-  id?: string,
+  id?: number,
   uuid?: string,
   name?: string,
   remainingDate?: string,
