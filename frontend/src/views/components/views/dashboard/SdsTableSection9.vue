@@ -82,7 +82,7 @@ defineProps({
   },
 });
 
-const hint = '/(半角スラッシュ)区切りでCSV出力時に複数の値を保持できます';
+const hint = '|(半角バーティカルバー)区切りでCSV出力時に複数の値を保持できます';
 
 const emits = defineEmits<{
   (e: 'update:condition', data: Object): void;

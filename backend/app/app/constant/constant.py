@@ -1,4 +1,5 @@
 MAX_FILE_SIZE = 5 * 1024 * 1024
+SEPARATOR = "|"
 
 ERA_DICT = {
     "明治": 1868,

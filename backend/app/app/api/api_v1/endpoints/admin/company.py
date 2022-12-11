@@ -3,7 +3,7 @@ from typing import Any, List
 
 from fastapi import (
     APIRouter,
-    Body,
+    Form,
     Depends,
     HTTPException,
     status,

@@ -1,7 +1,12 @@
+import datetime
+
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app import crud
 from app.core.config import settings
+from app.constant.enum import StatusId
+from app.tests.constant.excel import upload_excel_1, upload_excel_2, upload_excel_3
 
 
 def test_admin_get_files_success(
@@ -128,3 +133,150 @@ def test_admin_get_files_fail_with_success_with_assistant_with_limit(
     # ASSISTANTは15個だけしか見えない
     assert r.status_code == 200
     assert len(response["files"]) == 15
+
+
+def test_update_by_excel_success_1(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_files_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/upload_1.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/files/{create_files_analisys_completed[0].uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_1.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={"status_id": int(StatusId.PROCESSED)},
+            headers=assistant_user_token_headers,
+        )
+
+    file = crud.file.get_file(db=db, uuid=create_files_analisys_completed[0].uuid)
+    if file is None:
+        raise Exception
+
+    assert r.status_code == 200
+    assert file.uuid == create_files_analisys_completed[0].uuid
+    assert file.name == create_files_analisys_completed[0].name
+    assert file.timestamp == create_files_analisys_completed[0].timestamp
+    assert file.company_id == create_files_analisys_completed[0].company_id
+    assert file.user_id == create_files_analisys_completed[0].user_id
+    assert file.status_id == StatusId.PROCESSED
+    assert file.deleted_at == create_files_analisys_completed[0].deleted_at
+    assert file.published_at == datetime.date(2022, 5, 1)
+    assert file.revised_at is None
+    assert file.note == create_files_analisys_completed[0].note
+
+    assert file.sds.uuid == create_files_analisys_completed[0].sds.uuid
+    assert file.sds.company_id == create_files_analisys_completed[0].sds.company_id
+    assert file.sds.file_id == create_files_analisys_completed[0].sds.file_id
+    assert file.sds.data == upload_excel_1
+    assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
+    assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
+
+
+def test_update_by_excel_success_2(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_files_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/upload_2.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/files/{create_files_analisys_completed[0].uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_2.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={"status_id": int(StatusId.PROCESSED)},
+            headers=assistant_user_token_headers,
+        )
+
+    file = crud.file.get_file(db=db, uuid=create_files_analisys_completed[0].uuid)
+    if file is None:
+        raise Exception
+
+    assert r.status_code == 200
+    assert file.uuid == create_files_analisys_completed[0].uuid
+    assert file.name == create_files_analisys_completed[0].name
+    assert file.timestamp == create_files_analisys_completed[0].timestamp
+    assert file.company_id == create_files_analisys_completed[0].company_id
+    assert file.user_id == create_files_analisys_completed[0].user_id
+    assert file.status_id == StatusId.PROCESSED
+    assert file.deleted_at == create_files_analisys_completed[0].deleted_at
+    assert file.published_at == datetime.date(2022, 1, 31)
+    assert file.revised_at == datetime.date(2022, 1, 31)
+    assert file.note == create_files_analisys_completed[0].note
+
+    assert file.sds.uuid == create_files_analisys_completed[0].sds.uuid
+    assert file.sds.company_id == create_files_analisys_completed[0].sds.company_id
+    assert file.sds.file_id == create_files_analisys_completed[0].sds.file_id
+    assert file.sds.data == upload_excel_2
+    assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
+    assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
+
+
+def test_update_by_excel_success_3(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_files_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/upload_3.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/files/{create_files_analisys_completed[0].uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_3.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={"status_id": int(StatusId.PROCESSED)},
+            headers=assistant_user_token_headers,
+        )
+
+    file = crud.file.get_file(db=db, uuid=create_files_analisys_completed[0].uuid)
+    if file is None:
+        raise Exception
+
+    assert r.status_code == 200
+    assert file.uuid == create_files_analisys_completed[0].uuid
+    assert file.name == create_files_analisys_completed[0].name
+    assert file.timestamp == create_files_analisys_completed[0].timestamp
+    assert file.company_id == create_files_analisys_completed[0].company_id
+    assert file.user_id == create_files_analisys_completed[0].user_id
+    assert file.status_id == StatusId.PROCESSED
+    assert file.deleted_at == create_files_analisys_completed[0].deleted_at
+    assert file.published_at == datetime.date(2020, 2, 29)
+    assert file.revised_at == datetime.date(2024, 2, 29)
+    assert file.note == create_files_analisys_completed[0].note
+
+    assert file.sds.uuid == create_files_analisys_completed[0].sds.uuid
+    assert file.sds.company_id == create_files_analisys_completed[0].sds.company_id
+    assert file.sds.file_id == create_files_analisys_completed[0].sds.file_id
+    assert file.sds.data == upload_excel_3
+    assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
+    assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
