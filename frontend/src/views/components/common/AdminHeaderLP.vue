@@ -17,7 +17,7 @@
       :small="!$vuetify.breakpoint.mdAndUp"
       color="primary"
       class="mx-1"
-      @click="$router.push('/admin/login')"
+      @click="$router.push({ name: 'admin-login' })"
       >ログイン</v-btn
     >
   </v-app-bar>

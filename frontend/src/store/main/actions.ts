@@ -412,8 +412,11 @@ export const actions = {
     }
   },
   actionRouteAdminLoggedIn(context: MainContext) {
-    if (router.currentRoute.path === '/admin/login') {
-      router.push({ name: 'sdsList' });
+    if (
+      router.currentRoute.path === '/admin/login/' ||
+      router.currentRoute.path === '/admin/login'
+    ) {
+      router.push({ name: 'adminSdsProcessing' });
     }
   },
   async removeNotification(
@@ -723,6 +726,25 @@ export const actions = {
     }
   },
 
+  async actionAdminGetCompanyFiles(
+    context: MainContext,
+    payload: {
+      statusIdList?: Array<number>;
+    }
+  ) {
+    try {
+      const response = await api.getAdminCompanyFiles(
+        context.state.token,
+        payload.statusIdList
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionGetCompanyFilesCount(
     context: MainContext,
     payload: {
@@ -857,6 +879,36 @@ export const actions = {
       });
     }
   },
+
+  async actionAdminUpdateCompanyFile(
+    context: MainContext,
+    payload: {
+      fileId: string;
+      form: UpdateCompanyFileRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.updateAdminCompanyFile(
+        context.state.token,
+        payload.fileId,
+        payload.form
+      );
+      commitAddNotification(context, {
+        content: '更新しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -915,6 +967,9 @@ export const dispatchCreateBillingPortalSession = dispatch(
 );
 export const dispatchPostDemo = dispatch(actions.actionPostDemo);
 export const dispatchGetCompanyFiles = dispatch(actions.actionGetCompanyFiles);
+export const dispatchAdminGetCompanyFiles = dispatch(
+  actions.actionAdminGetCompanyFiles
+);
 export const dispatchGetCompanyFilesCount = dispatch(
   actions.actionGetCompanyFilesCount
 );
@@ -929,4 +984,8 @@ export const dispatchDeleteCompanyFiles = dispatch(
 );
 export const dispatchUpdateCompanyFile = dispatch(
   actions.actionUpdateCompanyFile
+);
+
+export const dispatchAdminUpdateCompanyFile = dispatch(
+  actions.actionAdminUpdateCompanyFile
 );

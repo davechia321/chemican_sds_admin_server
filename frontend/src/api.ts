@@ -231,6 +231,18 @@ export const api = {
     );
   },
 
+  async getAdminCompanyFiles(token: string, statusIdList?: Array<number>) {
+    const query = qs.stringify(
+      { status_id_list: statusIdList },
+      { indices: false }
+    );
+
+    return axios.get<CompanyFileIndexResponse>(
+      `${apiUrl}/api/v1/admin/files?${query}`,
+      authHeaders(token)
+    );
+  },
+
   async getCompanyFilesCount(
     token: string,
     companyId: string,
@@ -296,6 +308,17 @@ export const api = {
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/files/${fileId}`,
+      formData,
+      authHeaders(token)
+    );
+  },
+  async updateAdminCompanyFile(
+    token: string,
+    fileId: string,
+    formData: UpdateCompanyFileRequestBody
+  ) {
+    return axios.put(
+      `${apiUrl}/api/v1/admin/files/${fileId}`,
       formData,
       authHeaders(token)
     );

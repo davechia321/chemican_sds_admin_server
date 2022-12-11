@@ -202,21 +202,27 @@ export default new Router({
     {
       path: '/admin',
       component: () =>
-        import(
-          /* webpackChunkName: "start" */ './views/main/general/Start.vue'
-        ),
+        import(/* webpackChunkName: "start" */ './views/main/admin/Start.vue'),
       children: [
         {
-          path: '/dashboard',
-          name: 'admin-dashboard',
-          component: () => import('./views/main/general/Dashboard.vue'),
+          path: '/admin/dashboard',
+          name: 'adminDashboard',
+          component: () => import('./views/main/admin/Dashboard.vue'),
           children: [
             {
-              path: 'sds/index',
-              name: 'sdsList',
+              path: 'sds/index/processing',
+              name: 'adminSdsProcessing',
               component: () =>
                 import(
-                  /* webpackChunkName: "sds-list" */ './views/main/general/SdsList.vue'
+                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListProcessing.vue'
+                ),
+            },
+            {
+              path: 'sds/index/completed',
+              name: 'adminSdsCompleted',
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCompleted.vue'
                 ),
             },
           ],
