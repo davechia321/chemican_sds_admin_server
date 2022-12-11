@@ -445,6 +445,9 @@ def create_files_analisys_completed():
         for i in range(50)
     ]
     files = crud.file.create_bulk(session, list_obj_in=file_in_list)  # noqa: F841
+    files = crud.file.get_company_files(
+        session, company_id=customer_company_uuid
+    )  # noqa: F841
 
     return files
 
