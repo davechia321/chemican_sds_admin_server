@@ -1,5 +1,11 @@
 <template>
-  <v-navigation-drawer :value="showSdsDetailView" absolute right width="70%">
+  <v-navigation-drawer
+    :value="showSdsDetailView"
+    absolute
+    right
+    width="70%"
+    permanent
+  >
     <v-toolbar elevation="0">
       <v-btn icon @click="closeSdsDetail">
         <v-icon>mdi-close</v-icon>
