@@ -131,7 +131,7 @@ def update_admin_file_by_excel(
         for i in range(len_manufacturer):
             name = df_section1.fillna("").iloc[i, 1]
             address = df_section1.fillna("").iloc[i, 2]
-            phone = df_section1.fillna("").iloc[i, 3]
+            phone = df_section1.iloc[i, 3:8].str.cat(sep="|")
             manufacturer.append(
                 {
                     "1": {
@@ -157,7 +157,7 @@ def update_admin_file_by_excel(
         for i in range(len_importer):
             name = df_section1.fillna("").iloc[i, 8]
             address = df_section1.fillna("").iloc[i, 9]
-            phone = df_section1.fillna("").iloc[i, 10]
+            phone = df_section1.iloc[i, 10:15].str.cat(sep="|")
             importer.append(
                 {
                     "1": {
