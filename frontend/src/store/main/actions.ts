@@ -787,6 +787,25 @@ export const actions = {
     }
   },
 
+  async actionAdminGetCompanyFile(
+    context: MainContext,
+    payload: {
+      fileUuid: string;
+    }
+  ) {
+    try {
+      const response = await api.getAdminCompanyFile(
+        context.state.token,
+        payload.fileUuid
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionCreateCompanyFiles(
     context: MainContext,
     payload: {
@@ -967,6 +986,9 @@ export const dispatchCreateBillingPortalSession = dispatch(
 );
 export const dispatchPostDemo = dispatch(actions.actionPostDemo);
 export const dispatchGetCompanyFiles = dispatch(actions.actionGetCompanyFiles);
+export const dispatchAdminGetCompanyFile = dispatch(
+  actions.actionAdminGetCompanyFile
+);
 export const dispatchAdminGetCompanyFiles = dispatch(
   actions.actionAdminGetCompanyFiles
 );

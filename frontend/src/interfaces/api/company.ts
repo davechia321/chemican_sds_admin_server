@@ -100,7 +100,9 @@ export interface CompanySubscriptionScheduleUpdateRequestBody {
 export interface CreateBillingPortalSessionRequestBody {
   url: string;
 }
-
+export interface CompanyFileSingleResponse {
+  file: CompanyFileIndexResponseUnit;
+}
 export interface CompanyFileIndexResponse {
   files: Array<CompanyFileIndexResponseUnit>;
 }

@@ -69,7 +69,6 @@ export default class Login extends Vue {
         username: this.email,
         password: this.password,
       };
-
       await dispatchAdminLogIn(this.$store, data);
     } catch (e) {
       console.log(e);

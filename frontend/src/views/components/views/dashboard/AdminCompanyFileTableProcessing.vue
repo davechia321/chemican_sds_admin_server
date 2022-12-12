@@ -57,11 +57,12 @@
               "
               >作業を開始する</v-btn
             >
-            <v-btn
+            <router-link
               v-else-if="item.status_id === StatusId.ASSISTANT_CHECKING.value"
-              color="primary"
-              class="mx-3 white--text"
-              >作業を再開する</v-btn
+              :to="{ name: 'adminSdsUpload', params: { uuid: item.uuid } }"
+              ><v-btn color="primary" class="mx-3 white--text"
+                >作業を再開する</v-btn
+              ></router-link
             >
           </td>
         </tr>

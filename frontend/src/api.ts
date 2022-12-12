@@ -5,6 +5,7 @@ import {
   CompanyFileCountResponse,
   CompanyFileDataResponse,
   CompanyFileIndexResponse,
+  CompanyFileSingleResponse,
   CompanyShowResponse,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
@@ -262,6 +263,20 @@ export const api = {
   async getCompanyFileData(token: string, companyId: string, fileUuid: string) {
     return axios.get<CompanyFileDataResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/file/${fileUuid}`,
+      authHeaders(token)
+    );
+  },
+
+  async getAdminCompanyFile(token: string, fileUuid: string) {
+    return axios.get<CompanyFileSingleResponse>(
+      `${apiUrl}/api/v1/admin/files/${fileUuid}`,
+      authHeaders(token)
+    );
+  },
+
+  async getAdminCompanyFileData(token: string, fileUuid: string) {
+    return axios.get<CompanyFileSingleResponse>(
+      `${apiUrl}/api/v1/admin/files/${fileUuid}`,
       authHeaders(token)
     );
   },
