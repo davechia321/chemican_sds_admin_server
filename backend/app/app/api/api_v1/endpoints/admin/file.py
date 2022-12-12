@@ -22,6 +22,7 @@ from app.api import deps
 from app.constant.constant import LABEL_DICT, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
+from app.plugin.dateparser import convertDate
 from app.schemas.file import FileUpdate
 from app.schemas.sds import SdsUpdate
 
@@ -91,39 +92,38 @@ def update_admin_file_by_excel(
         excel_bytes = file.file.read()
 
         df_section0 = pd.read_excel(
-            excel_bytes, sheet_name="日時・ファイル名", engine="openpyxl"
+            excel_bytes, sheet_name="日時 - ファイル名", engine="openpyxl"
         ).iloc[2:3, 0:3]
         df_section0 = df_section0.where(df_section0.notnull(), None)
         df_section1 = pd.read_excel(
-            excel_bytes, sheet_name="第1章  Section 1", engine="openpyxl"
-        ).iloc[2:7, 0:7]
+            excel_bytes, sheet_name="第1章 - Section 1", engine="openpyxl"
+        ).iloc[2:7, 0:15]
         df_section2 = pd.read_excel(
-            excel_bytes, sheet_name="第2章  Section 2", engine="openpyxl"
+            excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl"
         ).iloc[0:7, 0:62]
         df_section3 = pd.read_excel(
-            excel_bytes, sheet_name="第3章  Section 3", engine="openpyxl"
+            excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
         ).iloc[2:22, 0:18]
         df_section9 = pd.read_excel(
-            excel_bytes, sheet_name="第9章  Section 9", engine="openpyxl"
+            excel_bytes, sheet_name="第9章 - Section 9", engine="openpyxl"
         ).iloc[2:5, 0:5]
         df_section14 = pd.read_excel(
-            excel_bytes, sheet_name="第14章  Section 14", engine="openpyxl"
+            excel_bytes, sheet_name="第14章 - Section 14", engine="openpyxl"
         ).iloc[2:4, 0:1]
 
         # section0のパース
-        # pdf_name = df_section0.iloc[0, 0]
         published_at = df_section0.iloc[0, 1]
         revised_at = df_section0.iloc[0, 2]
 
         if published_at is not None:
-            published_at = published_at.date()
+            published_at = convertDate(published_at)
 
         if revised_at is not None:
-            revised_at = revised_at.date()
+            revised_at = convertDate(revised_at)
 
         # section1のパース
         len_manufacturer = max(df_section1.iloc[:, 1:4].count().max(), 1)
-        len_importer = max(df_section1.iloc[:, 4:7].count().max(), 1)
+        len_importer = max(df_section1.iloc[:, 8:15].count().max(), 1)
 
         product_name = df_section1.iloc[:, 0].str.cat(sep=SEPARATOR)
         manufacturer = []
@@ -131,7 +131,7 @@ def update_admin_file_by_excel(
         for i in range(len_manufacturer):
             name = df_section1.fillna("").iloc[i, 1]
             address = df_section1.fillna("").iloc[i, 2]
-            phone = df_section1.fillna("").iloc[i, 3]
+            phone = df_section1.iloc[i, 3:8].str.cat(sep="|")
             manufacturer.append(
                 {
                     "1": {
@@ -155,9 +155,9 @@ def update_admin_file_by_excel(
                 }
             )
         for i in range(len_importer):
-            name = df_section1.fillna("").iloc[i, 4]
-            address = df_section1.fillna("").iloc[i, 5]
-            phone = df_section1.fillna("").iloc[i, 6]
+            name = df_section1.fillna("").iloc[i, 8]
+            address = df_section1.fillna("").iloc[i, 9]
+            phone = df_section1.iloc[i, 10:15].str.cat(sep="|")
             importer.append(
                 {
                     "1": {

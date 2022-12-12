@@ -179,6 +179,18 @@ def test_update_by_excel_success_1(
     assert file.sds.uuid == create_files_analisys_completed[0].sds.uuid
     assert file.sds.company_id == create_files_analisys_completed[0].sds.company_id
     assert file.sds.file_id == create_files_analisys_completed[0].sds.file_id
+    assert (
+        file.sds.data["section1"]["manufacturer"]
+        == upload_excel_1["section1"]["manufacturer"]
+    )
+    assert (
+        file.sds.data["section1"]["importer"] == upload_excel_1["section1"]["importer"]
+    )
+    assert file.sds.data["section2_ghs"] == upload_excel_1["section2_ghs"]
+    assert file.sds.data["section2"] == upload_excel_1["section2"]
+    assert file.sds.data["section3"] == upload_excel_1["section3"]
+    assert file.sds.data["section9"] == upload_excel_1["section9"]
+    assert file.sds.data["section14"] == upload_excel_1["section14"]
     assert file.sds.data == upload_excel_1
     assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
     assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
@@ -228,7 +240,18 @@ def test_update_by_excel_success_2(
     assert file.sds.uuid == create_files_analisys_completed[0].sds.uuid
     assert file.sds.company_id == create_files_analisys_completed[0].sds.company_id
     assert file.sds.file_id == create_files_analisys_completed[0].sds.file_id
-    assert file.sds.data == upload_excel_2
+    assert (
+        file.sds.data["section1"]["manufacturer"]
+        == upload_excel_2["section1"]["manufacturer"]
+    )
+    assert (
+        file.sds.data["section1"]["importer"] == upload_excel_2["section1"]["importer"]
+    )
+    assert file.sds.data["section2_ghs"] == upload_excel_2["section2_ghs"]
+    assert file.sds.data["section2"] == upload_excel_2["section2"]
+    assert file.sds.data["section3"] == upload_excel_2["section3"]
+    assert file.sds.data["section9"] == upload_excel_2["section9"]
+    assert file.sds.data["section14"] == upload_excel_2["section14"]
     assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
     assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
 
@@ -277,6 +300,17 @@ def test_update_by_excel_success_3(
     assert file.sds.uuid == create_files_analisys_completed[0].sds.uuid
     assert file.sds.company_id == create_files_analisys_completed[0].sds.company_id
     assert file.sds.file_id == create_files_analisys_completed[0].sds.file_id
-    assert file.sds.data == upload_excel_3
+    assert (
+        file.sds.data["section1"]["manufacturer"]
+        == upload_excel_3["section1"]["manufacturer"]
+    )
+    assert (
+        file.sds.data["section1"]["importer"] == upload_excel_3["section1"]["importer"]
+    )
+    assert file.sds.data["section2_ghs"] == upload_excel_3["section2_ghs"]
+    assert file.sds.data["section2"] == upload_excel_3["section2"]
+    assert file.sds.data["section3"] == upload_excel_3["section3"]
+    assert file.sds.data["section9"] == upload_excel_3["section9"]
+    assert file.sds.data["section14"] == upload_excel_3["section14"]
     assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
     assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
