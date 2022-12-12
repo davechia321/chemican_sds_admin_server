@@ -91,23 +91,23 @@ def update_admin_file_by_excel(
         excel_bytes = file.file.read()
 
         df_section0 = pd.read_excel(
-            excel_bytes, sheet_name="日時・ファイル名", engine="openpyxl"
+            excel_bytes, sheet_name="日時 - ファイル名", engine="openpyxl"
         ).iloc[2:3, 0:3]
         df_section0 = df_section0.where(df_section0.notnull(), None)
         df_section1 = pd.read_excel(
-            excel_bytes, sheet_name="第1章  Section 1", engine="openpyxl"
+            excel_bytes, sheet_name="第1章 - Section 1", engine="openpyxl"
         ).iloc[2:7, 0:7]
         df_section2 = pd.read_excel(
-            excel_bytes, sheet_name="第2章  Section 2", engine="openpyxl"
+            excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl"
         ).iloc[0:7, 0:62]
         df_section3 = pd.read_excel(
-            excel_bytes, sheet_name="第3章  Section 3", engine="openpyxl"
+            excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
         ).iloc[2:22, 0:18]
         df_section9 = pd.read_excel(
-            excel_bytes, sheet_name="第9章  Section 9", engine="openpyxl"
+            excel_bytes, sheet_name="第9章 - Section 9", engine="openpyxl"
         ).iloc[2:5, 0:5]
         df_section14 = pd.read_excel(
-            excel_bytes, sheet_name="第14章  Section 14", engine="openpyxl"
+            excel_bytes, sheet_name="第14章 - Section 14", engine="openpyxl"
         ).iloc[2:4, 0:1]
 
         # section0のパース
