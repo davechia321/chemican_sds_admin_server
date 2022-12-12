@@ -22,6 +22,7 @@ from app.api import deps
 from app.constant.constant import LABEL_DICT, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
+from app.plugin.dateparser import convertDate
 from app.schemas.file import FileUpdate
 from app.schemas.sds import SdsUpdate
 
@@ -96,7 +97,7 @@ def update_admin_file_by_excel(
         df_section0 = df_section0.where(df_section0.notnull(), None)
         df_section1 = pd.read_excel(
             excel_bytes, sheet_name="第1章 - Section 1", engine="openpyxl"
-        ).iloc[2:7, 0:7]
+        ).iloc[2:7, 0:15]
         df_section2 = pd.read_excel(
             excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl"
         ).iloc[0:7, 0:62]
@@ -111,19 +112,18 @@ def update_admin_file_by_excel(
         ).iloc[2:4, 0:1]
 
         # section0のパース
-        # pdf_name = df_section0.iloc[0, 0]
         published_at = df_section0.iloc[0, 1]
         revised_at = df_section0.iloc[0, 2]
 
         if published_at is not None:
-            published_at = published_at.date()
+            published_at = convertDate(published_at)
 
         if revised_at is not None:
-            revised_at = revised_at.date()
+            revised_at = convertDate(revised_at)
 
         # section1のパース
         len_manufacturer = max(df_section1.iloc[:, 1:4].count().max(), 1)
-        len_importer = max(df_section1.iloc[:, 4:7].count().max(), 1)
+        len_importer = max(df_section1.iloc[:, 8:15].count().max(), 1)
 
         product_name = df_section1.iloc[:, 0].str.cat(sep=SEPARATOR)
         manufacturer = []
@@ -155,9 +155,9 @@ def update_admin_file_by_excel(
                 }
             )
         for i in range(len_importer):
-            name = df_section1.fillna("").iloc[i, 4]
-            address = df_section1.fillna("").iloc[i, 5]
-            phone = df_section1.fillna("").iloc[i, 6]
+            name = df_section1.fillna("").iloc[i, 8]
+            address = df_section1.fillna("").iloc[i, 9]
+            phone = df_section1.fillna("").iloc[i, 10]
             importer.append(
                 {
                     "1": {
