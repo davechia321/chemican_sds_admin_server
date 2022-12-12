@@ -175,3 +175,8 @@ export interface UpdateCompanyFileRequestBody {
   published_at: string;
   revised_at: string;
 }
+
+export interface UpdateAdminCompanyFileRequestBody {
+  file: File;
+  status_id: number;
+}
