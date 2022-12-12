@@ -14,6 +14,7 @@ import {
   CreateBillingPortalSessionRequestBody,
   CreateCompanyFileRequestBody,
   DeleteCompanyFilesRequestBody,
+  UpdateAdminCompanyFileRequestBody,
   UpdateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
 import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/file';
@@ -274,9 +275,13 @@ export const api = {
     );
   },
 
-  async getAdminCompanyFileData(token: string, fileUuid: string) {
+  async getAdminCompanyFileData(
+    token: string,
+    companyId: string,
+    fileUuid: string
+  ) {
     return axios.get<CompanyFileSingleResponse>(
-      `${apiUrl}/api/v1/admin/files/${fileUuid}`,
+      `${apiUrl}/api/v1/admin/companies/${companyId}/files/${fileUuid}`,
       authHeaders(token)
     );
   },
@@ -327,14 +332,15 @@ export const api = {
       authHeaders(token)
     );
   },
+
   async updateAdminCompanyFile(
     token: string,
     fileId: string,
-    formData: UpdateCompanyFileRequestBody
+    form: UpdateAdminCompanyFileRequestBody
   ) {
     return axios.put(
-      `${apiUrl}/api/v1/admin/files/${fileId}`,
-      formData,
+      `${apiUrl}/api/v1/admin/files/${fileId}/excel`,
+      form,
       authHeaders(token)
     );
   },
