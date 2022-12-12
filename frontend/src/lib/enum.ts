@@ -59,8 +59,17 @@ export class StatusId {
     '補正中(分析完了)',
     '作業中'
   );
-  static readonly PROCESSED = new StatusId(40000, '補正中(分析完了)', '完了');
-  static readonly COMPLETED = new StatusId(50000, '完了', '');
+  static readonly ASSISTANT_DONE = new StatusId(
+    40000,
+    '補正中(分析完了)',
+    '作業完了'
+  );
+  static readonly PROCESSED = new StatusId(
+    50000,
+    '補正中(分析完了)',
+    '処理完了'
+  );
+  static readonly COMPLETED = new StatusId(60000, '完了', '');
   static readonly ERROR = new StatusId(90000, 'エラー発生', '');
 
   private constructor(

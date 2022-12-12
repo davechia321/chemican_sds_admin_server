@@ -48,6 +48,7 @@ def get_files(
                 StatusId.PROCESSING,
                 StatusId.ANALIZED,
                 StatusId.ASSISTANT_CHECKING,
+                StatusId.ASSISTANT_DONE,
                 StatusId.PROCESSED,
                 StatusId.COMPLETED,
                 StatusId.ERROR,
