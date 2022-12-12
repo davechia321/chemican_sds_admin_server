@@ -3,26 +3,6 @@
     <div
       class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
     >
-      <div class="d-flex flex-row align-center" v-if="pdfBlob">
-        <v-spacer></v-spacer>
-        <div
-          class="d-flex flex-row align-center text-center pdf-display-selector"
-        >
-          <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-          <v-select
-            class="custom-form-item overflow-visible"
-            :items="pdfDisplayOptions"
-            item-text="name"
-            item-value="value"
-            v-model="selectedPdfDisplayOption"
-            hide-details
-            dense
-            outlined
-          >
-          </v-select>
-        </div>
-      </div>
-
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
           <v-card
@@ -39,7 +19,21 @@
               </div>
               <div v-if="companyFile" class="ma-5">
                 <div> ID：{{ companyFile.id }} </div>
-                <div> PDF名：{{ companyFile.name }} </div>
+                <div>
+                  PDF名：<span
+                    class="primary--text text-decoration-underline"
+                    style="cursor: pointer"
+                    @click="
+                      downloadPdfData(
+                        companyFile.name,
+                        companyFile.company_id,
+                        companyFile.uuid
+                      )
+                    "
+                    ><v-icon class="mr-3">mdi-file-document-outline</v-icon
+                    >{{ companyFile.name }}</span
+                  ></div
+                >
                 <div> 担当者名： </div>
                 <div>
                   ステータス：{{
@@ -56,8 +50,12 @@
                   >
                 </div>
               </div>
-              <div class="text-body1 text-left my-5">
-                このPDFのテンプレートはこちらからダウンロードしてください。
+              <div class="text-body1 text-left ma-5">
+                このPDFのテンプレートは<a
+                  href="https://docs.google.com/spreadsheets/u/1/d/1ZGWMkq685zAzyXmuaQBMyc9biXdoveI7g-NpDG-Iy4g/edit?usp=drive_web&ouid=101165837143205351274"
+                  target="_blank"
+                  >こちら</a
+                >からダウンロードしてください。
               </div>
             </v-card-text>
           </v-card>
@@ -70,7 +68,7 @@
           </div>
           <div class="text-body1 text-left my-2" v-if="!files.length">
             <v-icon color="black">mdi-alert</v-icon>
-            CSVは1つ選択してアップロードできます。アップロード後、正しく入力がなされているかシステムによる判定が行われます。
+            Excelは1つ選択してアップロードできます。アップロード後、正しく入力がなされているかシステムによる判定が行われます。
           </div>
           <v-card
             class="my-4"
@@ -86,8 +84,7 @@
               ref="input"
               type="file"
               style="display: none"
-              multiple
-              accept="application/pdf"
+              accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               @change="selectFile"
             />
             <v-card-text>
@@ -115,13 +112,8 @@
           <div class="text-body1 text-left my-2" v-if="files.length">
             下記ファイルをアップロードしてよろしいですか？
           </div>
-          <UploadFileTable
-            v-if="files.length"
-            :files="files"
-            @showPdf="showPdf"
-          />
-          <div v-if="files.length">
-            <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
+          <UploadFileTable v-if="files.length" :files="files" />
+          <div v-if="files.length" class="mt-5">
             <BaseButtonOutlined
               width="10%"
               class="mr-2"
@@ -144,22 +136,21 @@
 
 <script setup lang="ts">
 import { StatusId } from '@/lib/enum';
-import { formatToDate } from '@/lib/formatter';
-import { pdfDisplayOptions } from '@/lib/formItem';
+import { downloadPdfData } from '@/lib/fileDownload';
+import {
+  formatToDate,
+  remainingDate,
+  remainingDateWarning,
+} from '@/lib/formatter';
 import router from '@/router';
 import { store } from '@/store/index';
-import {
-  dispatchAdminGetCompanyFile,
-  dispatchCreateCompanyFiles,
-} from '@/store/main/actions';
+import { dispatchAdminGetCompanyFile } from '@/store/main/actions';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { CompanyFile } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
-import UploadFileTable, {
-  UploadFile,
-} from '@/views/components/views/dashboard/UploadFileTable.vue';
-import { DateTime } from 'luxon';
-import { onMounted, reactive, ref } from 'vue';
+import UploadFileTable from '@/views/components/views/dashboard/UploadFileTable.vue';
+import { onMounted, ref } from 'vue';
+import { dispatchAdminUpdateCompanyFile } from '../../../store/main/actions';
 
 const companyFile = ref<CompanyFile>();
 
@@ -170,31 +161,9 @@ const props = defineProps({
   },
 });
 
-const selectedPdfDisplayOption = ref<string>('none');
-const pdfBlob = ref<string>('');
 const files = ref<Array<File>>([]);
 const input = ref<null | HTMLInputElement>(null);
 const isUploading = ref<boolean>(false);
-const pdfFile = reactive<UploadFile>({
-  lastModified: 0,
-  lastModifiedDate: {},
-  size: 0,
-  name: '',
-  type: '',
-  webkitRelativePath: '',
-});
-
-const showPdf = async (file): Promise<void> => {
-  pdfFile.name = file.name;
-
-  const reader = new FileReader();
-  reader.readAsDataURL(file);
-  reader.onload = function () {
-    pdfBlob.value = reader.result as string;
-  };
-
-  selectedPdfDisplayOption.value = 'max';
-};
 
 const clickForm = (): void => {
   input.value?.click();
@@ -219,7 +188,7 @@ const selectFile = (e): void => {
     return file.size <= 5 * 1024 * 1024;
   });
   res = res.filter((file: File) => {
-    return file.name.split('.').pop() == 'pdf';
+    return file.name.split('.').pop() == 'xlsx';
   });
 
   files.value.splice(0);
@@ -228,8 +197,6 @@ const selectFile = (e): void => {
 
 const reset = (): void => {
   files.value.splice(0);
-  pdfBlob.value = '';
-  selectedPdfDisplayOption.value = 'none';
 };
 
 const createFiles = async (): Promise<void> => {
@@ -239,15 +206,17 @@ const createFiles = async (): Promise<void> => {
 
   isUploading.value = true;
 
-  const res = await dispatchCreateCompanyFiles(store, {
-    companyId: store.state.main.company.uuid,
-    form: {
-      files: files.value,
-      note: '',
-    },
-  });
+  const form = new FormData();
+  form.append('file', files.value[0]);
+  form.append('status_id', String(StatusId.PROCESSED.value));
+
+  const payload = {
+    fileUuid: props.fileUuid,
+    form: form,
+  };
+  const res = await dispatchAdminUpdateCompanyFile(store, payload);
   if (res?.status == 200) {
-    router.push({ name: 'sdsList' });
+    router.push({ name: 'adminSdsCompleted' });
   }
 
   isUploading.value = false;
@@ -261,25 +230,6 @@ const fetchAdminCompanyFile = async (): Promise<void> => {
   if (res) {
     companyFile.value = res.data.file;
   }
-};
-
-const remainingDate = (dateTime: string | undefined): string => {
-  if (!dateTime) {
-    return '';
-  }
-
-  return (
-    DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日') +
-    `（残 ${parseInt(DateTime.fromISO(dateTime).diffNow('days').days)}日）`
-  );
-};
-
-const remainingDateWarning = (dateTime: string | undefined): string => {
-  if (!dateTime) {
-    return '';
-  }
-  const remaining = parseInt(DateTime.fromISO(dateTime).diffNow('days').days);
-  return remaining <= 3 ? 'red--text' : '';
 };
 
 onMounted(async (): Promise<void> => {
