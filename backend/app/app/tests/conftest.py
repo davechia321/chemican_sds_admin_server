@@ -516,7 +516,7 @@ def create_assistant_log() -> AssistantLog:
     session = SessionLocal()
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
         user_id=assistant_user_uuid,
-        file_id=file_uuid,
+        file_id=customer_company_file_uuid,
         started_at=datetime.datetime.now(),
         ended_at=None,
         deleted_at=None,
