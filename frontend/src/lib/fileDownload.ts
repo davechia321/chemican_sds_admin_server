@@ -1,6 +1,5 @@
 import { store } from '@/store/index';
 import { dispatchAdminGetCompanyFileData } from '@/store/main/actions';
-
 export const downloadPdfData = async (
   name: string,
   companyId: string,
@@ -12,6 +11,7 @@ export const downloadPdfData = async (
   });
   if (res) {
     let element = document.createElement('a');
+    // @ts-ignore
     element.href = `data:application/pdf;base64,${res.data.data}`;
     element.download = name;
     element.target = '_blank';
