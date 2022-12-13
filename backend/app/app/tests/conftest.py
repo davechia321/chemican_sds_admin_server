@@ -15,6 +15,7 @@ from app.models.company import Company
 from app.models.file import File
 from app.models.sds import Sds
 from app.models.user import User
+from app.models.assistant_log import AssistantLog
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
     customer_company_customer_id,
@@ -511,7 +512,26 @@ def create_other_company_file_analisys_completed():
 
 
 @pytest.fixture(scope="function")
+def create_assistant_log() -> AssistantLog:
+    session = SessionLocal()
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        user_id=assistant_user_uuid,
+        file_id=file_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+
+    return assistant_log
+
+
+@pytest.fixture(scope="function")
 def teardown_before_test():
+    session = SessionLocal()
+    session.query(AssistantLog).delete()
+    session.commit()
+
     session = SessionLocal()
     session.query(Sds).delete()
     session.commit()
@@ -536,6 +556,10 @@ def teardown_before_test():
 @pytest.fixture(scope="function")
 def teardown():
     yield
+
+    session = SessionLocal()
+    session.query(AssistantLog).delete()
+    session.commit()
 
     session = SessionLocal()
     session.query(Sds).delete()

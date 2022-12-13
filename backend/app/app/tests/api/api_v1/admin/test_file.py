@@ -1,9 +1,10 @@
 import datetime
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app import crud
+from app import crud, schemas
 from app.core.config import settings
 from app.constant.enum import StatusId
 from app.tests.constant.excel import upload_excel_1, upload_excel_2, upload_excel_3
@@ -135,8 +136,10 @@ def test_admin_get_files_fail_with_success_with_assistant_with_limit(
     assert len(response["files"]) == 15
 
 
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_by_excel_success_1(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_files_analisys_completed,
@@ -146,6 +149,15 @@ def test_update_by_excel_success_1(
     db: Session,
     teardown,
 ) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        user_id=create_assistant_user.uuid,
+        file_id="1",
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
     with open("app/tests/files/upload_1.xlsx", "rb") as f:
         r = client.put(
             f"{settings.API_SERVER_PATH_PREFIX}/admin/files/{create_files_analisys_completed[0].uuid}/excel",  # noqa
@@ -156,7 +168,10 @@ def test_update_by_excel_success_1(
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 )
             },
-            data={"status_id": int(StatusId.PROCESSED)},
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
             headers=assistant_user_token_headers,
         )
 
@@ -196,8 +211,10 @@ def test_update_by_excel_success_1(
     assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
 
 
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_by_excel_success_2(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_files_analisys_completed,
@@ -207,6 +224,15 @@ def test_update_by_excel_success_2(
     db: Session,
     teardown,
 ) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        user_id=create_assistant_user.uuid,
+        file_id="1",
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
     with open("app/tests/files/upload_2.xlsx", "rb") as f:
         r = client.put(
             f"{settings.API_SERVER_PATH_PREFIX}/admin/files/{create_files_analisys_completed[0].uuid}/excel",  # noqa
@@ -217,7 +243,10 @@ def test_update_by_excel_success_2(
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 )
             },
-            data={"status_id": int(StatusId.PROCESSED)},
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
             headers=assistant_user_token_headers,
         )
 
@@ -256,8 +285,10 @@ def test_update_by_excel_success_2(
     assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
 
 
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_by_excel_success_3(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_files_analisys_completed,
@@ -267,6 +298,15 @@ def test_update_by_excel_success_3(
     db: Session,
     teardown,
 ) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        user_id=create_assistant_user.uuid,
+        file_id="1",
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
     with open("app/tests/files/upload_3.xlsx", "rb") as f:
         r = client.put(
             f"{settings.API_SERVER_PATH_PREFIX}/admin/files/{create_files_analisys_completed[0].uuid}/excel",  # noqa
@@ -277,7 +317,10 @@ def test_update_by_excel_success_3(
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 )
             },
-            data={"status_id": int(StatusId.PROCESSED)},
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
             headers=assistant_user_token_headers,
         )
 
