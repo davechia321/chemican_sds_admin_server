@@ -1,11 +1,11 @@
 import datetime
 from typing import List, Optional
 
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, load_only
 
 from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
-from app.models import File, Sds
+from app.models import AssistantLog, File, Sds, User
 from app.schemas.file import FileCreate, FileUpdate
 
 
@@ -31,7 +31,13 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             .filter(File.deleted_at.is_(None))
             .filter(File.status_id.in_(status_id_list))
             .options(joinedload(File.sds))
-            .options(joinedload(File.assistant_logs))
+            .options(
+                joinedload(File.assistant_logs).options(
+                    joinedload(AssistantLog.user).load_only(
+                        User.uuid, User.email, User.name
+                    )
+                )
+            )
             .order_by(File.created_at.asc())
             .offset(skip)
             .limit(limit)
@@ -61,7 +67,6 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             .filter(File.deleted_at.is_(None))
             .filter(File.status_id.in_(status_id_list))
             .options(joinedload(File.sds))
-            .options(joinedload(File.assistant_logs))
             .order_by(File.created_at.desc())
             .all()
         )
