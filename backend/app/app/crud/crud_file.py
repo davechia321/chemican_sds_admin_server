@@ -31,6 +31,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             .filter(File.deleted_at.is_(None))
             .filter(File.status_id.in_(status_id_list))
             .options(joinedload(File.sds))
+            .options(joinedload(File.assistant_logs))
             .order_by(File.created_at.asc())
             .offset(skip)
             .limit(limit)
@@ -60,6 +61,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             .filter(File.deleted_at.is_(None))
             .filter(File.status_id.in_(status_id_list))
             .options(joinedload(File.sds))
+            .options(joinedload(File.assistant_logs))
             .order_by(File.created_at.desc())
             .all()
         )
@@ -94,6 +96,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             db.query(File)
             .filter(File.uuid == uuid)
             .filter(File.deleted_at.is_(None))
+            .options(joinedload(File.assistant_logs))
             .first()
         )
 
