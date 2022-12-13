@@ -2,6 +2,7 @@ from .crud_company import company
 from .crud_file import file  # noqa
 from .crud_storage import storage  # noqa
 from .crud_user import user
+from .crud_assistant_log import assistant_log  # noqa
 
 # For a new basic set of CRUD operations you could just do
 

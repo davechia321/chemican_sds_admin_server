@@ -1,17 +1,23 @@
 <template>
-  <v-navigation-drawer :value="showSdsDetailView" absolute right width="70%">
+  <v-navigation-drawer
+    :value="showSdsDetailView"
+    absolute
+    right
+    width="70%"
+    permanent
+  >
     <v-toolbar elevation="0">
-      <v-btn icon @click="closeSdsDetail">
+      <v-btn icon @click="updatePdf(''), closeSdsDetail()">
         <v-icon>mdi-close</v-icon>
       </v-btn>
       <v-toolbar-title class="content-title">
         <span v-if="isEditing">SDS編集</span>
         <span v-else>SDS詳細</span>
       </v-toolbar-title>
-      <v-btn icon :disabled="!hasPrevSds" @click="showPrevSds">
+      <v-btn icon :disabled="!hasPrevSds" @click="updatePdf(''), showPrevSds()">
         <v-icon>mdi-chevron-left</v-icon>
       </v-btn>
-      <v-btn icon :disabled="!hasNextSds" @click="showNextSds">
+      <v-btn icon :disabled="!hasNextSds" @click="updatePdf(''), showNextSds()">
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
       <v-spacer></v-spacer>
@@ -24,7 +30,7 @@
           elevation="0"
           color="primary"
           class="ml-3"
-          @click="updateCompanyFile(), endEdit()"
+          @click="updatePdf(''), updateCompanyFile(), endEdit()"
           >保存</v-btn
         >
       </div>
@@ -50,8 +56,13 @@
               <BaseCardAction
                 isDeletable
                 valid
-                @delete="closeModal(), deleteCompanyFile(), closeSdsDetail()"
-                @deactivate="closeModal()"
+                @delete="
+                  updatePdf(''),
+                    closeModal(),
+                    deleteCompanyFile(),
+                    closeSdsDetail()
+                "
+                @deactivate="updatePdf(''), closeModal()"
               />
             </template>
           </BaseFormCard>
@@ -71,6 +82,7 @@
         <v-spacer></v-spacer>
         <div
           class="d-flex flex-row align-center text-center pdf-display-selector"
+          v-if="pdf != ''"
         >
           <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
           <v-select
@@ -403,6 +415,7 @@ const emits = defineEmits<{
   (e: 'update:productName', d: Object): void;
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
+  (e: 'update:pdf', d: Object): void;
   (e: 'updateCompanyFile'): void;
   (e: 'deleteCompanyFile'): void;
 }>();
@@ -646,6 +659,10 @@ const updateStatusId = (e: Object) => {
 
 const updateNote = (e: Object) => {
   emits('update:note', e);
+};
+
+const updatePdf = (e: Object) => {
+  emits('update:pdf', e);
 };
 
 const pdpageScalefApp = computed((): string => {

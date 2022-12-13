@@ -1049,6 +1049,7 @@ def get_company_files(
                 StatusId.PROCESSING,
                 StatusId.ANALIZED,
                 StatusId.ASSISTANT_CHECKING,
+                StatusId.ASSISTANT_DONE,
                 StatusId.PROCESSED,
                 StatusId.COMPLETED,
                 StatusId.ERROR,
@@ -1065,6 +1066,8 @@ def get_company_files(
             query=regexQuery,
             status_id_list=status_id_list,
         )
+        for i in range(len(files)):
+            files[i].assistant_logs = []
 
         res = jsonable_encoder(
             {
@@ -1096,6 +1099,7 @@ def get_company_files_count(
                 StatusId.PROCESSING,
                 StatusId.ANALIZED,
                 StatusId.ASSISTANT_CHECKING,
+                StatusId.ASSISTANT_DONE,
                 StatusId.PROCESSED,
                 StatusId.COMPLETED,
                 StatusId.ERROR,
