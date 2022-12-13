@@ -20,9 +20,13 @@
           </td>
           <td>
             <v-icon class="mr-3">mdi-file-document-outline</v-icon
-            >{{ item.name }}</td
-          >
-          <td class="text-center">{{ item.user_name }} </td>
+            >{{ item.name }}
+          </td>
+          <td class="text-center">
+            {{
+              item.assistant_logs.length ? item.assistant_logs[0].user.name : ''
+            }}
+          </td>
           <td>{{ formatToDate(item.created_at) }}</td>
           <td class="text-center">
             <v-chip
