@@ -1,0 +1,77 @@
+import datetime
+
+import pytest
+from sqlalchemy.orm import Session
+
+from app import crud
+from app.schemas.assistant_log import AssistantLogCreate, AssistantLogUpdate
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_assistant_log(
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    teardown,
+) -> None:
+    assistant_log_in = AssistantLogCreate(
+        user_id=create_assistant_user.uuid,
+        file_id=create_file_analisys_completed.uuid,
+        started_at=datetime.datetime(2022, 9, 10, 20, 0),  # noqa
+        ended_at=None,
+        deleted_at=None,
+    )
+    crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    assistant_log_list = crud.assistant_log.get_by_user_id(
+        db=db, user_id=create_assistant_user.uuid
+    )
+
+    assert len(assistant_log_list) == 1
+    for log in assistant_log_list:
+        assert log.user_id == create_assistant_user.uuid
+        assert log.file_id == create_file_analisys_completed.uuid
+        assert log.started_at == datetime.datetime(2022, 9, 10, 20, 0)
+        assert log.ended_at == None
+        assert log.deleted_at == None
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_assistant_log(
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    teardown,
+) -> None:
+    assistant_log_in = AssistantLogUpdate(
+        id=create_assistant_log.id,
+        user_id=create_assistant_user.uuid,
+        file_id=create_file_analisys_completed.uuid,
+        started_at=datetime.datetime(2022, 9, 10, 20, 0),  # noqa
+        ended_at=datetime.datetime(2022, 9, 10, 20, 0),  # noqa
+        deleted_at=None,
+    )
+    crud.assistant_log.update(
+        db=db, id=create_assistant_log.id, obj_in=assistant_log_in
+    )
+
+    assistant_log_list = crud.assistant_log.get_by_user_id(
+        db=db, user_id=create_assistant_user.uuid
+    )
+
+    assert len(assistant_log_list) == 1
+    for log in assistant_log_list:
+        assert log.user_id == create_assistant_user.uuid
+        assert log.file_id == create_file_analisys_completed.uuid
+        assert log.started_at == datetime.datetime(2022, 9, 10, 20, 0)
+        assert log.ended_at == datetime.datetime(2022, 9, 10, 20, 0)
+        assert log.deleted_at == None

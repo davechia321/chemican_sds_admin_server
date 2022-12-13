@@ -5,3 +5,4 @@ from .m_role import MRole  # noqa
 from .m_status import MStatus  # noqa
 from .sds import Sds  # noqa
 from .user import User  # noqa
+from .assistant_log import AssistantLog  # noqa

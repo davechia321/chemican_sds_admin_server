@@ -1,5 +1,6 @@
 import copy
 import json
+from datetime import datetime
 from typing import Any, Optional, List
 
 
@@ -25,6 +26,7 @@ from app.models.user import User
 from app.plugin.dateparser import convertDate
 from app.schemas.file import FileUpdate
 from app.schemas.sds import SdsUpdate
+from app.schemas.assistant_log import AssistantLogUpdate
 
 router = APIRouter()
 
@@ -84,6 +86,7 @@ def update_admin_file_by_excel(
     db: Session = Depends(deps.get_db),
     file: UploadFile = File(...),
     status_id: int = Form(default=30000),
+    assistant_log_id: int = Form(...),
     file_uuid: str = "",
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
@@ -471,6 +474,20 @@ def update_admin_file_by_excel(
         )
 
         crud.file.update(db=db, db_obj=prev_file, obj_in=obj_in)
+
+        prev_assistant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)
+        if prev_assistant_log is None:
+            raise Exception("No assistant_log data")
+
+        obj_in = AssistantLogUpdate(
+            id=assistant_log_id,
+            user_id=prev_assistant_log.user_id,
+            file_id=prev_assistant_log.file_id,
+            deleted_at=prev_assistant_log.deleted_at,
+            started_at=prev_assistant_log.started_at,
+            ended_at=datetime.now(),
+        )
+        crud.assistant_log.update(db=db, id=assistant_log_id, obj_in=obj_in)
 
         res = jsonable_encoder({"test": "test"})
         return JSONResponse(content=res)
