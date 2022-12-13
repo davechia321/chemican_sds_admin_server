@@ -1260,6 +1260,48 @@ def test_get_company_files_success(
         assert file["status_id"] == create_file_analisys_completed.status_id
         assert file["note"] == create_file_analisys_completed.note
 
+        assert len(file["assistant_logs"]) == 0
+
+
+def test_get_company_files_success_without_assistant_log(
+    client: TestClient,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["files"]) == 1
+
+    for file in response["files"]:
+        assert file["name"] == create_file_analisys_completed.name
+        assert file["timestamp"] == create_file_analisys_completed.timestamp
+        assert file["company_id"] == create_file_analisys_completed.company_id
+        assert file[
+            "published_at"
+        ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert file["revised_at"] == create_file_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert file["country"] == create_file_analisys_completed.country
+        assert file["uuid"] == create_file_analisys_completed.uuid
+        assert file["user_id"] == create_file_analisys_completed.user_id
+        assert file["status_id"] == create_file_analisys_completed.status_id
+        assert file["note"] == create_file_analisys_completed.note
+
+        assert len(file["assistant_logs"]) == 0
+
 
 def test_get_company_files_success_hit_keyword(
     client: TestClient,
@@ -1292,6 +1334,8 @@ def test_get_company_files_success_hit_keyword(
         assert file["status_id"] == create_file_analisys_completed.status_id
         assert file["note"] == create_file_analisys_completed.note
 
+        assert len(file["assistant_logs"]) == 0
+
 
 def test_get_company_files_success_hit_multiple_keyword(
     client: TestClient,
@@ -1323,6 +1367,8 @@ def test_get_company_files_success_hit_multiple_keyword(
         assert file["user_id"] == create_file_analisys_completed.user_id
         assert file["status_id"] == create_file_analisys_completed.status_id
         assert file["note"] == create_file_analisys_completed.note
+
+        assert len(file["assistant_logs"]) == 0
 
 
 def test_get_company_files_success_not_hit_keyword(
