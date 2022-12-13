@@ -31,6 +31,66 @@ def test_admin_get_files_success(
     assert len(response["files"]) == 15
 
 
+def test_admin_get_files_with_assistant_log_success_with_super_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_superuser,
+    create_assistant_user,
+    create_assistant_log,
+    superuser_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/files/?limit=15&page=0&status_id_list=1000",  # noqa
+        headers=superuser_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["files"]) == 1
+    for file in response["files"]:
+        assert len(file["assistant_logs"]) == 1
+        for log in file["assistant_logs"]:
+            assert log["user"] is not None
+            assert log["user"]["email"] == create_assistant_user.email
+            assert log["user"]["name"] == create_assistant_user.name
+            assert log["user"]["uuid"] == create_assistant_user.uuid
+
+
+def test_admin_get_files_with_assistant_log_success_with_assistant_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/files/?limit=15&page=0&status_id_list=1000",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["files"]) == 1
+    for file in response["files"]:
+        assert len(file["assistant_logs"]) == 1
+        for log in file["assistant_logs"]:
+            assert log["user"] is not None
+            assert log["user"]["email"] == create_assistant_user.email
+            assert log["user"]["name"] == create_assistant_user.name
+            assert log["user"]["uuid"] == create_assistant_user.uuid
+
+
 def test_admin_get_files_success_with_limit(
     client: TestClient,
     teardown_before_test,

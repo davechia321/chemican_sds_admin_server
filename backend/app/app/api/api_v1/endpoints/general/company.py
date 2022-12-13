@@ -1066,6 +1066,8 @@ def get_company_files(
             query=regexQuery,
             status_id_list=status_id_list,
         )
+        for i in range(len(files)):
+            files[i].assistant_logs = []
 
         res = jsonable_encoder(
             {
