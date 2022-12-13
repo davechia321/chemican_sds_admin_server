@@ -19,9 +19,15 @@
             {{ item.id }}
           </td>
           <td>
-            <v-icon class="mr-3">mdi-file-document-outline</v-icon
-            >{{ item.name }}
-          </td>
+            <div
+              class="primary--text text-decoration-underline"
+              style="cursor: pointer"
+              @click="downloadPdfData(item.name, item.company_id, item.uuid)"
+            >
+              <v-icon class="mr-3">mdi-file-document-outline</v-icon
+              >{{ item.name }}</div
+            ></td
+          >
           <td class="text-center">
             {{
               item.assistant_logs.length ? item.assistant_logs[0].user.name : ''
@@ -61,11 +67,12 @@
               "
               >作業を開始する</v-btn
             >
-            <v-btn
+            <router-link
               v-else-if="item.status_id === StatusId.ASSISTANT_CHECKING.value"
-              color="primary"
-              class="mx-3 white--text"
-              >作業を再開する</v-btn
+              :to="{ name: 'adminSdsUpload', params: { fileUuid: item.uuid } }"
+              ><v-btn color="primary" class="mx-3 white--text"
+                >作業を再開する</v-btn
+              ></router-link
             >
           </td>
         </tr>
@@ -75,11 +82,15 @@
 </template>
 
 <script setup lang="ts">
-import { DateTime } from 'luxon';
 import { PropType } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { formatToDate } from '@/lib/formatter';
+import { downloadPdfData } from '@/lib/fileDownload';
+import {
+  formatToDate,
+  remainingDate,
+  remainingDateWarning,
+} from '@/lib/formatter';
 
 export interface CompanyFile {
   uuid: string;
@@ -131,25 +142,6 @@ const startOfWork = (
   data?: CompanyFile
 ): void => {
   emits('startOfWork', id, uuid, name, remainingDate, data);
-};
-
-const remainingDate = (dateTime: string | undefined): string => {
-  if (!dateTime) {
-    return '';
-  }
-
-  return (
-    DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日') +
-    `（残 ${parseInt(DateTime.fromISO(dateTime).diffNow('days').days)}日）`
-  );
-};
-
-const remainingDateWarning = (dateTime: string | undefined): string => {
-  if (!dateTime) {
-    return '';
-  }
-  const remaining = parseInt(DateTime.fromISO(dateTime).diffNow('days').days);
-  return remaining <= 3 ? 'red--text' : '';
 };
 
 const chipTextColor = (statusId: number): string => {

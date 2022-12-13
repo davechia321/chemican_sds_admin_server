@@ -8,6 +8,7 @@ import {
   CreateBillingPortalSessionRequestBody,
   CreateCompanyFileRequestBody,
   DeleteCompanyFilesRequestBody,
+  UpdateAdminCompanyFileRequestBody,
   UpdateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
 import { DemoRequestBody } from '@/interfaces/api/file';
@@ -787,6 +788,46 @@ export const actions = {
     }
   },
 
+  async actionAdminGetCompanyFile(
+    context: MainContext,
+    payload: {
+      fileUuid: string;
+    }
+  ) {
+    try {
+      const response = await api.getAdminCompanyFile(
+        context.state.token,
+        payload.fileUuid
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionAdminGetCompanyFileData(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      fileUuid: string;
+    }
+  ) {
+    try {
+      const response = await api.getAdminCompanyFileData(
+        context.state.token,
+        payload.companyId,
+        payload.fileUuid
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionCreateCompanyFiles(
     context: MainContext,
     payload: {
@@ -883,18 +924,19 @@ export const actions = {
   async actionAdminUpdateCompanyFile(
     context: MainContext,
     payload: {
-      fileId: string;
-      form: UpdateCompanyFileRequestBody;
+      fileUuid: string;
+      form: UpdateAdminCompanyFileRequestBody;
     }
   ) {
     try {
       const response = await api.updateAdminCompanyFile(
         context.state.token,
-        payload.fileId,
+        payload.fileUuid,
         payload.form
       );
       commitAddNotification(context, {
-        content: '更新しました',
+        content:
+          'Excelファイルを受け付けました。結果が表示されるまで少々お待ちください。',
         color: 'success',
       });
 
@@ -904,7 +946,7 @@ export const actions = {
       await dispatchCheckApiError(context, error);
       commitAddNotification(context, {
         content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+          'アップロードに失敗しました。アップロード内容に間違いがないかご確認ください。',
         color: 'error',
       });
     }
@@ -967,6 +1009,9 @@ export const dispatchCreateBillingPortalSession = dispatch(
 );
 export const dispatchPostDemo = dispatch(actions.actionPostDemo);
 export const dispatchGetCompanyFiles = dispatch(actions.actionGetCompanyFiles);
+export const dispatchAdminGetCompanyFile = dispatch(
+  actions.actionAdminGetCompanyFile
+);
 export const dispatchAdminGetCompanyFiles = dispatch(
   actions.actionAdminGetCompanyFiles
 );
@@ -975,6 +1020,9 @@ export const dispatchGetCompanyFilesCount = dispatch(
 );
 export const dispatchGetCompanyFileData = dispatch(
   actions.actionGetCompanyFileData
+);
+export const dispatchAdminGetCompanyFileData = dispatch(
+  actions.actionAdminGetCompanyFileData
 );
 export const dispatchCreateCompanyFiles = dispatch(
   actions.actionCreateCompanyFiles
@@ -985,7 +1033,6 @@ export const dispatchDeleteCompanyFiles = dispatch(
 export const dispatchUpdateCompanyFile = dispatch(
   actions.actionUpdateCompanyFile
 );
-
 export const dispatchAdminUpdateCompanyFile = dispatch(
   actions.actionAdminUpdateCompanyFile
 );

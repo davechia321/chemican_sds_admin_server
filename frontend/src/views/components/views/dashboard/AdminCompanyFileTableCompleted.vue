@@ -19,9 +19,15 @@
             {{ item.id }}
           </td>
           <td>
-            <v-icon class="mr-3">mdi-file-document-outline</v-icon
-            >{{ item.name }}
-          </td>
+            <div
+              class="primary--text text-decoration-underline"
+              style="cursor: pointer"
+              @click="downloadPdfData(item.name, item.company_id, item.uuid)"
+            >
+              <v-icon class="mr-3">mdi-file-document-outline</v-icon
+              >{{ item.name }}</div
+            ></td
+          >
           <td class="text-center">
             {{
               item.assistant_logs.length ? item.assistant_logs[0].user.name : ''
@@ -43,7 +49,15 @@
             <span>{{ formatToDate(item.created_at) }}</span>
           </td>
           <td>
-            <v-btn outlined color="primary" class="mx-3">詳細を確認する</v-btn>
+            <router-link
+              :to="{
+                name: 'adminSdsCompletedDetail',
+                params: { fileUuid: item.uuid },
+              }"
+              ><v-btn color="primary" class="mx-3 white--text"
+                >詳細を確認する</v-btn
+              ></router-link
+            >
           </td>
         </tr>
       </tbody>
@@ -55,6 +69,7 @@
 import { PropType } from 'vue';
 
 import { StatusId } from '@/lib/enum';
+import { downloadPdfData } from '@/lib/fileDownload';
 import { formatToDate } from '@/lib/formatter';
 
 export interface CompanyFile {

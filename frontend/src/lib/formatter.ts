@@ -33,3 +33,22 @@ export const formatToDateTime = (dateTime: string): string => {
 export const formatByteToMB = (byte: number): number => {
   return Math.ceil((byte / (1024 * 1024)) * 10) / 10;
 };
+
+export const remainingDate = (dateTime: string | undefined): string => {
+  if (!dateTime) {
+    return '';
+  }
+
+  return (
+    DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日') +
+    `（残 ${parseInt(DateTime.fromISO(dateTime).diffNow('days').days)}日）`
+  );
+};
+
+export const remainingDateWarning = (dateTime: string | undefined): string => {
+  if (!dateTime) {
+    return '';
+  }
+  const remaining = parseInt(DateTime.fromISO(dateTime).diffNow('days').days);
+  return remaining <= 3 ? 'red--text' : '';
+};

@@ -225,6 +225,24 @@ export default new Router({
                   /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCompleted.vue'
                 ),
             },
+            {
+              path: 'sds/upload/:fileUuid',
+              name: 'adminSdsUpload',
+              props: true,
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsUpload.vue'
+                ),
+            },
+            {
+              path: 'sds/completed/:fileUuid',
+              name: 'adminSdsCompletedDetail',
+              props: true,
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCompleted.vue'
+                ),
+            },
           ],
         },
       ],

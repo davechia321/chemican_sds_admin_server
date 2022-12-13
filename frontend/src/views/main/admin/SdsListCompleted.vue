@@ -11,7 +11,6 @@
             :page="1"
             :safetyDataSheets="companyFiles"
             pageType="completed"
-            @startOfWork="startOfWork"
           />
         </div>
       </div>
