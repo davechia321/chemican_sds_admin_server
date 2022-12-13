@@ -54,6 +54,11 @@ def test_admin_get_files_with_assistant_log_success_with_super_user(
     assert len(response["files"]) == 1
     for file in response["files"]:
         assert len(file["assistant_logs"]) == 1
+        for log in file["assistant_logs"]:
+            assert log["user"] is not None
+            assert log["user"]["email"] == create_assistant_user.email
+            assert log["user"]["name"] == create_assistant_user.name
+            assert log["user"]["uuid"] == create_assistant_user.uuid
 
 
 def test_admin_get_files_with_assistant_log_success_with_assistant_user(
@@ -79,6 +84,11 @@ def test_admin_get_files_with_assistant_log_success_with_assistant_user(
     assert len(response["files"]) == 1
     for file in response["files"]:
         assert len(file["assistant_logs"]) == 1
+        for log in file["assistant_logs"]:
+            assert log["user"] is not None
+            assert log["user"]["email"] == create_assistant_user.email
+            assert log["user"]["name"] == create_assistant_user.name
+            assert log["user"]["uuid"] == create_assistant_user.uuid
 
 
 def test_admin_get_files_success_with_limit(
