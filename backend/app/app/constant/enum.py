@@ -1,3 +1,4 @@
+from typing import List
 from enum import IntEnum
 
 from app.core.config import settings
@@ -75,6 +76,19 @@ class StatusId(IntEnum):
     PROCESSED = 50000
     COMPLETED = 60000
     ERROR = 90000
+
+    @classmethod
+    def to_list(cls) -> List[int]:
+        return [
+            cls.DEFAULT,
+            cls.PROCESSING,
+            cls.ANALIZED,
+            cls.ASSISTANT_CHECKING,
+            cls.ASSISTANT_DONE,
+            cls.PROCESSED,
+            cls.COMPLETED,
+            cls.ERROR,
+        ]
 
 
 class RoleId(IntEnum):
