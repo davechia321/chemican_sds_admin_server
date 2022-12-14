@@ -53,22 +53,10 @@ export class StatusId {
 
   static readonly DEFAULT = new StatusId(0, '', '');
   static readonly PROCESSING = new StatusId(10000, '処理中', '');
-  static readonly ANALIZED = new StatusId(20000, '分析完了', '開始前');
-  static readonly ASSISTANT_CHECKING = new StatusId(
-    30000,
-    '補正中(分析完了)',
-    '作業中'
-  );
-  static readonly ASSISTANT_DONE = new StatusId(
-    40000,
-    '補正中(分析完了)',
-    '作業完了'
-  );
-  static readonly PROCESSED = new StatusId(
-    50000,
-    '補正中(分析完了)',
-    '処理完了'
-  );
+  static readonly ANALIZED = new StatusId(20000, '分析中', '開始前');
+  static readonly ASSISTANT_CHECKING = new StatusId(30000, '分析中', '作業中');
+  static readonly ASSISTANT_DONE = new StatusId(40000, '分析中', '作業完了');
+  static readonly PROCESSED = new StatusId(50000, '分析完了', '処理完了');
   static readonly COMPLETED = new StatusId(60000, '完了', '');
   static readonly ERROR = new StatusId(90000, 'エラー発生', '');
 

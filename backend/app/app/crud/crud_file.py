@@ -16,14 +16,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         *,
         skip: int = 0,
         limit: int = 15,
-        status_id_list: list[int] = [
-            StatusId.PROCESSING,
-            StatusId.ANALIZED,
-            StatusId.ASSISTANT_CHECKING,
-            StatusId.PROCESSED,
-            StatusId.COMPLETED,
-            StatusId.ERROR,
-        ],
+        status_id_list: list[int] = StatusId.to_list(),
     ) -> List[File]:
         return (
             db.query(File)
@@ -50,14 +43,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         *,
         company_id: str,
         query: str = "(.*.*)",
-        status_id_list: list[int] = [
-            StatusId.PROCESSING,
-            StatusId.ANALIZED,
-            StatusId.ASSISTANT_CHECKING,
-            StatusId.PROCESSED,
-            StatusId.COMPLETED,
-            StatusId.ERROR,
-        ],
+        status_id_list: list[int] = StatusId.to_list(),
     ) -> List[File]:
         return (
             db.query(File)
@@ -77,14 +63,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         *,
         company_id: str,
         query: str = "(.*.*)",
-        status_id_list: list[int] = [
-            StatusId.PROCESSING,
-            StatusId.ANALIZED,
-            StatusId.ASSISTANT_CHECKING,
-            StatusId.PROCESSED,
-            StatusId.COMPLETED,
-            StatusId.ERROR,
-        ],
+        status_id_list: list[int] = StatusId.to_list(),
     ) -> int:
         return (
             db.query(File)

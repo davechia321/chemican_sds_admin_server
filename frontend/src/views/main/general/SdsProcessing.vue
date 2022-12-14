@@ -207,7 +207,12 @@ const fetchCompanyFiles = async (): Promise<void> => {
 
   const res = await dispatchGetCompanyFiles(store, {
     companyId: store.state.main.company.uuid,
-    statusIdList: [StatusId.PROCESSING.value],
+    statusIdList: [
+      StatusId.PROCESSING.value,
+      StatusId.ANALIZED.value,
+      StatusId.ASSISTANT_CHECKING.value,
+      StatusId.ASSISTANT_DONE.value,
+    ],
   });
   if (res) {
     companyFiles.value.push(

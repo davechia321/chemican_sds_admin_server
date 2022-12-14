@@ -1045,15 +1045,7 @@ def get_company_files(
 ) -> Any:
     try:
         if status_id_list is None:
-            status_id_list = [
-                StatusId.PROCESSING,
-                StatusId.ANALIZED,
-                StatusId.ASSISTANT_CHECKING,
-                StatusId.ASSISTANT_DONE,
-                StatusId.PROCESSED,
-                StatusId.COMPLETED,
-                StatusId.ERROR,
-            ]
+            status_id_list = StatusId.to_list()
 
         if keyword is not None and len(keyword) > 0:
             regexQuery = generateRegexQuery(keyword)
@@ -1095,15 +1087,7 @@ def get_company_files_count(
 ) -> Any:
     try:
         if status_id_list is None:
-            status_id_list = [
-                StatusId.PROCESSING,
-                StatusId.ANALIZED,
-                StatusId.ASSISTANT_CHECKING,
-                StatusId.ASSISTANT_DONE,
-                StatusId.PROCESSED,
-                StatusId.COMPLETED,
-                StatusId.ERROR,
-            ]
+            status_id_list = StatusId.to_list()
 
         if keyword is not None and len(keyword) > 0:
             regexQuery = generateRegexQuery(keyword)
