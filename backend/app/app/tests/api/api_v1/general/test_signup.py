@@ -11,7 +11,7 @@ from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_signup_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     mock_stripe_customer_create_success,
     db: Session,
     teardown,
@@ -63,7 +63,7 @@ def test_signup_success(
 
 
 def test_signup_fail_create_stripe_account(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     mock_stripe_customer_create_fail,
     db: Session,
     teardown,

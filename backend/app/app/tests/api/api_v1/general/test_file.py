@@ -6,7 +6,7 @@ from app.tests.constant.sds import sds_data
 
 
 def test_upload_sds_demo_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -24,7 +24,7 @@ def test_upload_sds_demo_success(
 
 
 def test_upload_sds_demo_fail_with_request_error_at_sds_scan_api(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     mock_get_scan_data_bad_request,
     mock_google_storage_upload_success,
     db: Session,
@@ -40,7 +40,7 @@ def test_upload_sds_demo_fail_with_request_error_at_sds_scan_api(
 
 
 def test_upload_sds_demo_fail_with_request_error_at_storage_api(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     mock_get_scan_data,
     mock_google_storage_upload_fail,
     db: Session,
@@ -56,7 +56,7 @@ def test_upload_sds_demo_fail_with_request_error_at_storage_api(
 
 
 def test_upload_sds_demo_success_maximum_size(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -74,7 +74,7 @@ def test_upload_sds_demo_success_maximum_size(
 
 
 def test_upload_sds_demo_fail_over_maximum_size(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,

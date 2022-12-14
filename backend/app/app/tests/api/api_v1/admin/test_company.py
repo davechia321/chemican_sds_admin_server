@@ -9,6 +9,7 @@ from app.core.config import settings
 
 def test_get_companies(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_superuser,
     superuser_token_headers,
@@ -25,6 +26,7 @@ def test_get_companies(
 
 def test_get_companies_fail_with_normal_user(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -39,6 +41,7 @@ def test_get_companies_fail_with_normal_user(
 
 def test_get_companies_as_assistant_success(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_admin_company,
     create_assistant_user,
@@ -59,6 +62,7 @@ def test_get_companies_as_assistant_success(
 
 def test_get_admin_company_file_data_success(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -81,6 +85,7 @@ def test_get_admin_company_file_data_success(
 
 def test_get_admin_company_file_data_success_as_assistant(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -104,6 +109,7 @@ def test_get_admin_company_file_data_success_as_assistant(
 
 def test_get_admin_company_file_data_fail_with_normal_user(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,

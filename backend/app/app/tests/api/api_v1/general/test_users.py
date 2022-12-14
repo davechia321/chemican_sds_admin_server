@@ -11,7 +11,7 @@ from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_get_users_superuser_me(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_superuser,
     superuser_token_headers: Dict[str, str],
     teardown,
@@ -27,7 +27,7 @@ def test_get_users_superuser_me(
 
 
 def test_get_users_normal_user_me(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_superuser,
     normal_user_token_headers: Dict[str, str],
     teardown,
@@ -43,7 +43,7 @@ def test_get_users_normal_user_me(
 
 
 def test_create_user_new_email(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_superuser,
     superuser_token_headers: dict,
@@ -72,7 +72,7 @@ def test_create_user_new_email(
 
 
 def test_get_existing_user(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_superuser,
@@ -92,7 +92,7 @@ def test_get_existing_user(
 
 
 def test_create_user_existing_username(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_superuser,
@@ -117,7 +117,7 @@ def test_create_user_existing_username(
 
 
 def test_create_user_by_normal_user(
-    client: TestClient, normal_user_token_headers: Dict[str, str], teardown
+    client: TestClient, teardown_before_test, normal_user_token_headers: Dict[str, str], teardown
 ) -> None:
     username = random_email()
     password = random_lower_string()
