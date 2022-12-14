@@ -31,7 +31,7 @@ from app.schemas.assistant_log import AssistantLogUpdate
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("")
 def get_files(
     *,
     db: Session = Depends(deps.get_db),
