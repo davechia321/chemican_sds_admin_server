@@ -12,8 +12,8 @@
           <v-icon large color="black">mdi-information</v-icon>
           データ登録について
         </div>
-        <div v-if="companyFile" class="ma-5">
-          <div> ID：{{ companyFile.id }} </div>
+        <div v-if="!!companyFile.uuid" class="ma-5">
+          <div>ID：{{ companyFile.id }}</div>
           <div>
             PDF名：<span
               class="primary--text text-decoration-underline"
@@ -27,15 +27,22 @@
               "
               ><v-icon class="mr-3">mdi-file-document-outline</v-icon
               >{{ companyFile.name }}</span
-            ></div
-          >
-          <div> 担当者名： </div>
+            >
+          </div>
+          <div>
+            担当者名：
+            {{
+              companyFile.assistant_logs.length
+                ? companyFile.assistant_logs[0].user.name
+                : ''
+            }}
+          </div>
           <div>
             ステータス：{{
               StatusId.fromStatusId(companyFile.status_id).adminText
             }}
           </div>
-          <div> 作業開始日：{{ formatToDate(companyFile.created_at) }} </div>
+          <div>作業開始日：{{ formatToDate(companyFile.created_at) }}</div>
           <div>
             作業締切：<span
               :class="remainingDateWarning(companyFile.created_at)"
@@ -57,10 +64,10 @@
       <v-btn @click="uploadAreaShowToggle" color="red" class="mx-3 white--text"
         >修正Excelをアップロードする</v-btn
       >
-      <div class="red--text ma-3"
-        >※
-        基本的には修正Excelの再アップロードしないようお願いします。GoodMoneyger担当者の指示があった場合のみ、再アップロードしてください。</div
-      >
+      <div class="red--text ma-3">
+        ※
+        基本的には修正Excelの再アップロードしないようお願いします。GoodMoneyger担当者の指示があった場合のみ、再アップロードしてください。
+      </div>
     </div>
 
     <div v-if="uploadAreaShow">
@@ -124,7 +131,7 @@
       <BaseButtonSubmit
         width="10%"
         text="登録"
-        @click="createFiles"
+        @click="postExcel"
         :isLoading="isUploading"
       />
     </div>
@@ -139,21 +146,22 @@ import {
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
-import router from '@/router';
-import { store } from '@/store/index';
-import { dispatchAdminUpdateCompanyFile } from '@/store/main/actions';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { CompanyFile } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import UploadFileTable from '@/views/components/views/dashboard/UploadFileTable.vue';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, PropType } from 'vue';
 
-const props = defineProps({
-  fileUuid: {
-    type: String,
-    default: '',
+defineProps({
+  files: {
+    type: Array as PropType<Array<File>>,
+    default: () => [],
   },
   uploadAreaShow: {
+    type: Boolean,
+    default: true,
+  },
+  isUploading: {
     type: Boolean,
     default: true,
   },
@@ -177,17 +185,21 @@ const props = defineProps({
   },
 });
 
-interface Emits {
+const input = ref<null | HTMLInputElement>(null);
+
+const emits = defineEmits<{
+  (e: 'update:files', d: Array<File>): void;
   (e: 'uploadAreaShowToggle'): void;
-}
-const emits = defineEmits<Emits>();
+  (e: 'postExcel'): void;
+}>();
+
 const uploadAreaShowToggle = (): void => {
   emits('uploadAreaShowToggle');
 };
 
-const files = ref<Array<File>>([]);
-const input = ref<null | HTMLInputElement>(null);
-const isUploading = ref<boolean>(false);
+const postExcel = (): void => {
+  emits('postExcel');
+};
 
 const clickForm = (): void => {
   input.value?.click();
@@ -215,37 +227,14 @@ const selectFile = (e): void => {
     return file.name.split('.').pop() == 'xlsx';
   });
 
-  files.value.splice(0);
-  files.value.push(...res);
+  emits('update:files', res);
 };
 
 const reset = (): void => {
-  files.value.splice(0);
+  emits('update:files', []);
 };
 
-const createFiles = async (): Promise<void> => {
-  if (!files.value.length) {
-    return;
-  }
-
-  isUploading.value = true;
-
-  const form = new FormData();
-  form.append('file', files.value[0]);
-  form.append('status_id', String(StatusId.PROCESSED.value));
-
-  const payload = {
-    fileUuid: props.fileUuid,
-    form: form,
-  };
-  const res = await dispatchAdminUpdateCompanyFile(store, payload);
-  if (res?.status == 200) {
-    router.push({ name: 'adminSdsCompleted' });
-  }
-
-  isUploading.value = false;
-};
-onMounted(async (): Promise<void> => {
+onMounted((): void => {
   input.value;
 });
 </script>
