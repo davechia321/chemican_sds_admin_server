@@ -127,6 +127,7 @@ export interface CompanyFileIndexResponseUnit {
 export interface CompanyFileIndexResponseUnitSds {
   uuid: string;
   data: Array<any>;
+  assistant_logs: Array<CompanyFileIndexResponseUnitAssistantLog>;
   whole_text: string;
   company_name: string;
   file_id: string;
@@ -134,6 +135,24 @@ export interface CompanyFileIndexResponseUnitSds {
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
+}
+
+export interface CompanyFileIndexResponseUnitAssistantLog {
+  id: number;
+  file_id: string;
+  user_id: string;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  user?: CompanyFileIndexResponseUnitAssistantLogUser;
+}
+
+export interface CompanyFileIndexResponseUnitAssistantLogUser {
+  uuid: string;
+  name: string;
+  email: string;
 }
 
 export interface CompanyFileDataResponse {
@@ -179,4 +198,107 @@ export interface UpdateCompanyFileRequestBody {
 export interface UpdateAdminCompanyFileRequestBody {
   file: File;
   status_id: number;
+  assistant_log_id: number;
+}
+
+export interface CompanyFileAdminShowResponse {
+  file: CompanyFileAdminShowResponseFile;
+}
+
+export interface CompanyFileAdminShowResponseFile {
+  id: number;
+  uuid: string;
+  country: string | null;
+  name: string;
+  note: string;
+  company_id: string;
+  status_id: number;
+  user_id: string;
+  sds: CompanyFileAdminShowResponseSds;
+  assistant_logs: Array<CompanyFileAdminShowResponseAssistantLog>;
+  timestamp: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  published_at: string;
+  revised_at: string;
+}
+
+export interface CompanyFileAdminShowResponseSds {
+  uuid: string;
+  data: Array<any>;
+  whole_text: string;
+  company_name: string;
+  file_id: string;
+  company_id: string;
+  created_at: string;
+  deleted_at: string | null;
+  updated_at: string;
+}
+
+export interface CompanyFileAdminShowResponseAssistantLog {
+  id: number;
+  file_id: string;
+  user_id: string;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  user?: CompanyFileAdminShowResponseAssistantLogUser;
+}
+
+export interface CompanyFileAdminShowResponseAssistantLogUser {
+  uuid: string;
+  name: string;
+  email: string;
+}
+
+export interface CompanyFileAdminIndexResponseUnit {
+  id: number;
+  uuid: string;
+  country: string | null;
+  name: string;
+  note: string;
+  company_id: string;
+  status_id: number;
+  user_id: string;
+  sds: CompanyFileIndexResponseUnitSds;
+  assistant_logs: Array<CompanyFileAdminIndexResponseAssistantLog>;
+  timestamp: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  published_at: string;
+  revised_at: string;
+}
+
+export interface CompanyFileAdminIndexResponseSds {
+  uuid: string;
+  data: Array<any>;
+  whole_text: string;
+  company_name: string;
+  file_id: string;
+  company_id: string;
+  created_at: string;
+  deleted_at: string | null;
+  updated_at: string;
+}
+
+export interface CompanyFileAdminIndexResponseAssistantLog {
+  id: number;
+  file_id: string;
+  user_id: string;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  user?: CompanyFileAdminIndexResponseAssistantLogUser;
+}
+
+export interface CompanyFileAdminIndexResponseAssistantLogUser {
+  uuid: string;
+  name: string;
+  email: string;
 }
