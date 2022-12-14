@@ -26,6 +26,7 @@ from app.tests.utils.utils import random_email, random_lower_string
 
 def test_get_company_user_success(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -51,6 +52,7 @@ def test_get_company_user_success(
 
 def test_get_company_user_fail_request_from_other_company(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_subscribed_free_other_company,
@@ -70,6 +72,7 @@ def test_get_company_user_fail_request_from_other_company(
 def test_create_company_with_user_success(
     db: Session,
     client: TestClient,
+    teardown_before_test,
     mock_stripe_customer_create_success,
     teardown,
 ) -> None:
@@ -120,6 +123,7 @@ def test_create_company_with_user_success(
 def test_create_company_with_user_fail_create_stripe_account(
     db: Session,
     client: TestClient,
+    teardown_before_test,
     mock_stripe_customer_create_fail,
     teardown,
 ) -> None:
@@ -142,6 +146,7 @@ def test_create_company_with_user_fail_create_stripe_account(
 
 def test_update_company_success(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -179,6 +184,7 @@ def test_update_company_success(
 
 def test_update_company_fail_with_name_empty(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -199,7 +205,7 @@ def test_update_company_fail_with_name_empty(
 
 
 def test_update_company_fail_with_phone_empty(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -220,7 +226,7 @@ def test_update_company_fail_with_phone_empty(
 
 
 def test_update_company_fail_when_other_company_user_request(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_subscribed_free_other_company,
@@ -243,7 +249,7 @@ def test_update_company_fail_when_other_company_user_request(
 
 
 def test_delete_company_user_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -265,7 +271,7 @@ def test_delete_company_user_success(
 
 
 def test_delete_company_user_fail_user_is_already_deleted(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_company_other_user,
@@ -287,7 +293,7 @@ def test_delete_company_user_fail_user_is_already_deleted(
 
 
 def test_delete_company_user_fail_request_from_other_company_user(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_subscribed_free_other_company,
@@ -306,7 +312,7 @@ def test_delete_company_user_fail_request_from_other_company_user(
 
 
 def test_create_company_subscription_schedule_success_without_coupon(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -354,7 +360,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
 
 
 def test_create_company_user_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -384,7 +390,7 @@ def test_create_company_user_success(
 
 
 def test_create_company_user_fail_when_other_company_user_try(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_subscribed_free_other_company,
@@ -409,7 +415,7 @@ def test_create_company_user_fail_when_other_company_user_try(
 
 
 def test_create_company_subscription_schedule_success_with_coupon(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -457,7 +463,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_standard(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -498,7 +504,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_special(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -539,7 +545,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
 
 
 def test_create_company_subscription_schedule_fail_while_create_schedule(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -566,7 +572,7 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
 
 
 def test_create_company_subscription_schedule_fail_request_from_other_company(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_other_company,
     create_company,
     create_other_company_user,
@@ -595,7 +601,7 @@ def test_create_company_subscription_schedule_fail_request_from_other_company(
 
 
 def test_update_company_subscription_schedule_success_with_upgrade(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -659,7 +665,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
 
 def test_update_company_subscription_schedule_success_with_downgrade(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
@@ -728,7 +734,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 
 
 def test_update_company_subscription_schedule_fail_from_other_company(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -754,7 +760,7 @@ def test_update_company_subscription_schedule_fail_from_other_company(
 
 
 def test_delete_company_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -799,7 +805,7 @@ def test_delete_company_success(
 
 
 def test_delete_company_success_with_payment_is_already_empty(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -844,7 +850,7 @@ def test_delete_company_success_with_payment_is_already_empty(
 
 
 def test_delete_company_fail_with_subscribed_special_company(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_special_company,
     create_user,
     normal_user_token_headers,
@@ -865,7 +871,7 @@ def test_delete_company_fail_with_subscribed_special_company(
 
 
 def test_delete_company_fail_when_subscription_delete_fail(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -886,7 +892,7 @@ def test_delete_company_fail_when_subscription_delete_fail(
 
 
 def test_delete_company_fail_from_other_company(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -909,7 +915,7 @@ def test_delete_company_fail_from_other_company(
 
 
 def test_analyze_sds_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -949,7 +955,7 @@ def test_analyze_sds_success(
 
 
 def test_analyze_sds_fail_with_request_from_other_company(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -977,7 +983,7 @@ def test_analyze_sds_fail_with_request_from_other_company(
 
 
 def test_analyze_sds_fail_with_storage_api(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -1000,7 +1006,7 @@ def test_analyze_sds_fail_with_storage_api(
 
 
 def test_analyze_sds_success_with_free_and_pass_maximum(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -1021,7 +1027,7 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
 
 
 def test_analyze_sds_fail_with_free_and_over_maximum(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -1042,7 +1048,7 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
 
 
 def test_analyze_sds_success_with_starter_and_pass_maximum(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
@@ -1063,7 +1069,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
 
 
 def test_analyze_sds_fail_with_starter_and_over_maximum(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
@@ -1084,7 +1090,7 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
 
 
 def test_analyze_sds_success_with_business_and_pass_maximum(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_special_company,
     create_user,
     normal_user_token_headers,
@@ -1105,7 +1111,7 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
 
 
 def test_analyze_sds_fail_with_business_and_over_maximum(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_special_company,
     create_user,
     normal_user_token_headers,
@@ -1126,7 +1132,7 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
 
 
 def test_analyze_sds_success_with_enterprise_and_pass_maximum(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_subscribed_enterprise_company,
     create_user,
     normal_user_token_headers,
@@ -1147,7 +1153,7 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
 
 
 def test_get_company_file_data_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1168,7 +1174,7 @@ def test_get_company_file_data_success(
 
 
 def test_get_company_file_data_fail_with_storage_error(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1187,7 +1193,7 @@ def test_get_company_file_data_fail_with_storage_error(
 
 
 def test_get_company_file_data_fail_with_wrong_uuid(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1205,7 +1211,7 @@ def test_get_company_file_data_fail_with_wrong_uuid(
 
 
 def test_get_company_file_data_fail_with_request_from_other_company(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1227,7 +1233,7 @@ def test_get_company_file_data_fail_with_request_from_other_company(
 
 
 def test_get_company_files_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1264,7 +1270,7 @@ def test_get_company_files_success(
 
 
 def test_get_company_files_success_without_assistant_log(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1304,7 +1310,7 @@ def test_get_company_files_success_without_assistant_log(
 
 
 def test_get_company_files_success_hit_keyword(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1338,7 +1344,7 @@ def test_get_company_files_success_hit_keyword(
 
 
 def test_get_company_files_success_hit_multiple_keyword(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1372,7 +1378,7 @@ def test_get_company_files_success_hit_multiple_keyword(
 
 
 def test_get_company_files_success_not_hit_keyword(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1391,7 +1397,7 @@ def test_get_company_files_success_not_hit_keyword(
 
 
 def test_get_company_files_success_not_hit_keyword_multiple_keyword(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1410,7 +1416,7 @@ def test_get_company_files_success_not_hit_keyword_multiple_keyword(
 
 
 def test_get_company_files_count_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1429,7 +1435,7 @@ def test_get_company_files_count_success(
 
 
 def test_get_company_files_count_success_hit_keyword(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1448,7 +1454,7 @@ def test_get_company_files_count_success_hit_keyword(
 
 
 def test_get_company_files_count_success_hit_multiple_keyword(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1467,7 +1473,7 @@ def test_get_company_files_count_success_hit_multiple_keyword(
 
 
 def test_get_company_files_count_success_not_hit_keyword(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1486,7 +1492,7 @@ def test_get_company_files_count_success_not_hit_keyword(
 
 
 def test_get_company_files_count_success_not_hit_keyword_multiple_keyword(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1505,7 +1511,7 @@ def test_get_company_files_count_success_not_hit_keyword_multiple_keyword(
 
 
 def test_get_company_files_fail_with_request_from_other_company(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1525,7 +1531,7 @@ def test_get_company_files_fail_with_request_from_other_company(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_success(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1571,7 +1577,7 @@ def test_delete_company_files_success(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_success_no_effect_to_other_company_file(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1667,7 +1673,7 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_fail_request_from_other_company(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1763,7 +1769,7 @@ def test_delete_company_files_fail_request_from_other_company(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_fail_request_file_uuid_list_is_empty(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1808,7 +1814,7 @@ def test_delete_company_files_fail_request_file_uuid_list_is_empty(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_fail_request_file_uuid_list_is_None(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,

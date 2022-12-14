@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from app.core.config import settings
 
 
-def test_get_access_token(client: TestClient, create_superuser, teardown) -> None:
+def test_get_access_token(client: TestClient, teardown_before_test, create_superuser, teardown) -> None:
     login_data = {
         "username": settings.FIRST_SUPERUSER,
         "password": settings.FIRST_SUPERUSER_PASSWORD,
@@ -20,7 +20,7 @@ def test_get_access_token(client: TestClient, create_superuser, teardown) -> Non
 
 
 def test_use_access_token(
-    client: TestClient,
+    client: TestClient, teardown_before_test,
     create_superuser,
     superuser_token_headers: Dict[str, str],
     teardown,

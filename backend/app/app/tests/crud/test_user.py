@@ -11,6 +11,7 @@ from app.tests.utils.utils import random_email, random_lower_string
 
 def test_create_user(
     db: Session,
+    teardown_before_test,
     create_company,
     create_superuser,
     teardown,
@@ -31,7 +32,7 @@ def test_create_user(
 
 
 def test_authenticate_user(
-    db: Session, create_company, create_superuser, teardown
+    db: Session, teardown_before_test, create_company, create_superuser, teardown
 ) -> None:
     email = random_email()
     password = random_lower_string()
@@ -55,6 +56,7 @@ def test_authenticate_user(
 
 def test_not_authenticate_user(
     db: Session,
+    teardown_before_test,
     create_superuser,
     teardown,
 ) -> None:
@@ -65,7 +67,12 @@ def test_not_authenticate_user(
 
 
 def test_check_if_user_is_active(
-    db: Session, create_company, create_user, create_superuser, teardown
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_superuser,
+    teardown,
 ) -> None:
     user = crud.user.get_by_email(db, email=create_user.email)
     if user is None:
@@ -76,6 +83,7 @@ def test_check_if_user_is_active(
 
 def test_check_if_user_is_superuser(
     db: Session,
+    teardown_before_test,
     create_superuser,
     teardown,
 ) -> None:
@@ -87,20 +95,27 @@ def test_check_if_user_is_superuser(
 
 
 def test_check_if_user_is_superuser_normal_user(
-    db: Session, create_company, create_user, teardown
+    db: Session, teardown_before_test, create_company, create_user, teardown
 ) -> None:
     is_superuser = crud.user.is_superuser(create_user)
     assert is_superuser is False
 
 
-def test_get_user(db: Session, create_company, create_user, teardown) -> None:
+def test_get_user(
+    db: Session, teardown_before_test, create_company, create_user, teardown
+) -> None:
     user = crud.user.get(db, uuid=create_user.uuid)
     assert user
     assert user.email == create_user.email
 
 
 def test_update_user(
-    db: Session, create_company, create_user, create_superuser, teardown
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_superuser,
+    teardown,
 ) -> None:
     new_password = random_lower_string()
     prev_user = crud.user.get_by_email(db, email=create_user.email)
@@ -116,7 +131,12 @@ def test_update_user(
 
 
 def test_get_by_email_success(
-    db: Session, create_company, create_user, create_superuser, teardown
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_superuser,
+    teardown,
 ) -> None:
     user = crud.user.get_by_email(db, email=create_user.email)
 
@@ -130,7 +150,12 @@ def test_get_by_email_success(
 
 
 def test_get_by_email_fail_when_user_is_deleted(
-    db: Session, create_company, create_deleted_user, create_superuser, teardown
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_deleted_user,
+    create_superuser,
+    teardown,
 ) -> None:
     user = crud.user.get_by_email(db, email=create_deleted_user.email)
 
@@ -139,6 +164,7 @@ def test_get_by_email_fail_when_user_is_deleted(
 
 def test_delete_user_success(
     db: Session,
+    teardown_before_test,
     create_company,
     create_user,
     teardown,

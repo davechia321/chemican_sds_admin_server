@@ -12,6 +12,7 @@ from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 def test_webhook_customer_subscription_updated_success(
     db: Session,
     client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     mock_webhook_customer_subscription_updated_special_plan,

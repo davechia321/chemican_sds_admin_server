@@ -4,7 +4,7 @@ from app.core.config import settings
 
 
 def test_get_access_token_success(
-    client: TestClient, create_superuser, teardown
+    client: TestClient,teardown_before_test, create_superuser, teardown
 ) -> None:
     login_data = {
         "username": settings.FIRST_SUPERUSER,
@@ -20,7 +20,7 @@ def test_get_access_token_success(
 
 
 def test_login_superuser_fail_with_wrong_username(
-    client: TestClient, create_superuser, teardown
+    client: TestClient,teardown_before_test, create_superuser, teardown
 ) -> None:
     login_data = {
         "username": "wrong_user@google.com",
@@ -33,7 +33,7 @@ def test_login_superuser_fail_with_wrong_username(
 
 
 def test_login_superuser_fail_with_wrong_password(
-    client: TestClient, create_superuser, teardown
+    client: TestClient,teardown_before_test, create_superuser, teardown
 ) -> None:
     login_data = {
         "username": settings.FIRST_SUPERUSER,
@@ -47,6 +47,7 @@ def test_login_superuser_fail_with_wrong_password(
 
 def test_get_access_token_fail_with_normal_user(
     client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     teardown,
@@ -63,6 +64,7 @@ def test_get_access_token_fail_with_normal_user(
 
 def test_login_as_assistant_success(
     client: TestClient,
+    teardown_before_test,
     create_admin_company,
     create_assistant_user,
     teardown,
@@ -82,6 +84,7 @@ def test_login_as_assistant_success(
 
 def test_login_as_assistant_fail_with_wrong_user_name(
     client: TestClient,
+    teardown_before_test,
     create_admin_company,
     create_assistant_user,
     teardown,
@@ -98,6 +101,7 @@ def test_login_as_assistant_fail_with_wrong_user_name(
 
 def test_login_as_assistant_fail_with_wrong_password(
     client: TestClient,
+    teardown_before_test,
     create_admin_company,
     create_assistant_user,
     teardown,

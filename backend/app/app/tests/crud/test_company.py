@@ -6,7 +6,7 @@ from app.models.company import Company
 from app.schemas.company import CompanyCreate, CompanyUpdate
 
 
-def test_create_company(db: Session, create_superuser, teardown) -> None:
+def test_create_company(db: Session,teardown_before_test, create_superuser, teardown) -> None:
     company_in = CompanyCreate(
         name="株式会社Good Moneyger",
         uuid="86b3152a-49a8-f07a-3984-3b9213030f4f",
@@ -24,7 +24,7 @@ def test_create_company(db: Session, create_superuser, teardown) -> None:
 
 
 def test_update_company(
-    db: Session, create_company, create_superuser, teardown
+    db: Session,teardown_before_test, create_company, create_superuser, teardown
 ) -> None:
     prev_company = Company(
         uuid=create_company.uuid,
@@ -59,7 +59,7 @@ def test_update_company(
     assert next_company.deleted_at is None
 
 
-def test_get_by_uuid_success(db: Session, create_company, teardown) -> None:
+def test_get_by_uuid_success(db: Session,teardown_before_test, create_company, teardown) -> None:
     company = crud.company.get_by_uuid(db, uuid=create_company.uuid)
 
     assert company is not None
@@ -75,14 +75,14 @@ def test_get_by_uuid_success(db: Session, create_company, teardown) -> None:
 
 
 def test_get_by_uuid_fail_when_company_deleted(
-    db: Session, create_deleted_company, teardown
+    db: Session,teardown_before_test, create_deleted_company, teardown
 ) -> None:
     company = crud.company.get_by_uuid(db, uuid=create_deleted_company.uuid)
 
     assert company is None
 
 
-def test_get_by_customer_id_success(db: Session, create_company, teardown) -> None:
+def test_get_by_customer_id_success(db: Session,teardown_before_test, create_company, teardown) -> None:
     company = crud.company.get_by_customer_id(
         db, customer_id=create_company.customer_id
     )
@@ -100,7 +100,7 @@ def test_get_by_customer_id_success(db: Session, create_company, teardown) -> No
 
 
 def test_get_by_customer_id_fail_when_company_deleted(
-    db: Session, create_deleted_company, teardown
+    db: Session,teardown_before_test, create_deleted_company, teardown
 ) -> None:
     company = crud.company.get_by_customer_id(
         db, customer_id=create_deleted_company.customer_id
@@ -110,7 +110,7 @@ def test_get_by_customer_id_fail_when_company_deleted(
 
 
 def test_get_company_users_success(
-    db: Session, create_company, create_user, teardown
+    db: Session,teardown_before_test, create_company, create_user, teardown
 ) -> None:
     users = crud.company.get_company_users(db, company_id=create_company.uuid)
 
