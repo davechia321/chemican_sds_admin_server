@@ -5,10 +5,13 @@
     >
       <div class="d-flex flex-row fill-height">
         <AdminFileUpload
+          :files.sync="files"
           :fileUuid="props.fileUuid"
           :companyFile="companyFile"
           :uploadAreaShow="uploadAreaShow"
+          :isUploading="isUploading"
           @uploadAreaShowToggle="uploadAreaShowToggle"
+          @postExcel="updateAdminFileByExcel"
         />
       </div>
     </div>
@@ -16,14 +19,37 @@
 </template>
 
 <script setup lang="ts">
-import { store } from '@/store/index';
-import { dispatchAdminGetCompanyFile } from '@/store/main/actions';
-import { CompanyFile } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
-import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import { onMounted, ref } from 'vue';
 
-const companyFile = ref<CompanyFile>();
+import router from '@/router';
+import { StatusId } from '@/lib/enum';
+import { store } from '@/store/index';
+import {
+  dispatchAdminGetCompanyFile,
+  dispatchAdminUpdateCompanyFile,
+} from '@/store/main/actions';
+import { CompanyFile } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
+import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
+
+const companyFile = ref<CompanyFile>({
+  id: 0,
+  uuid: '',
+  country: null,
+  name: '',
+  note: '',
+  company_id: '',
+  status_id: 0,
+  user_id: '',
+  timestamp: 0,
+  published_at: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: '',
+  assistant_logs: [],
+});
 const uploadAreaShow = ref<boolean>(false);
+const files = ref<Array<File>>([]);
+const isUploading = ref<boolean>(false);
 
 const props = defineProps({
   fileUuid: {
@@ -42,8 +68,44 @@ const fetchAdminCompanyFile = async (): Promise<void> => {
     fileUuid: fileUuid,
   });
   if (res) {
-    companyFile.value = res.data.file;
+    companyFile.value.uuid = res.data.file.uuid;
+    companyFile.value.id = res.data.file.id;
+    companyFile.value.country = res.data.file.country;
+    companyFile.value.name = res.data.file.name;
+    companyFile.value.note = res.data.file.note;
+    companyFile.value.company_id = res.data.file.company_id;
+    companyFile.value.status_id = res.data.file.status_id;
+    companyFile.value.user_id = res.data.file.user_id;
+    companyFile.value.timestamp = res.data.file.timestamp;
+    companyFile.value.published_at = res.data.file.published_at;
+    companyFile.value.assistant_logs = res.data.file.assistant_logs;
+    companyFile.value.created_at = res.data.file.created_at;
+    companyFile.value.updated_at = res.data.file.updated_at;
+    companyFile.value.deleted_at = res.data.file.deleted_at;
   }
+};
+
+const updateAdminFileByExcel = async (): Promise<void> => {
+  if (!files.value.length) {
+    return;
+  }
+
+  isUploading.value = true;
+
+  const payload = {
+    fileUuid: props.fileUuid,
+    form: {
+      file: files.value[0],
+      status_id: StatusId.PROCESSED.value,
+      assistant_log_id: companyFile.value.assistant_logs[0].id,
+    },
+  };
+  const res = await dispatchAdminUpdateCompanyFile(store, payload);
+  if (res?.status == 200) {
+    router.push({ name: 'adminSdsCompleted' });
+  }
+
+  isUploading.value = false;
 };
 
 onMounted(async (): Promise<void> => {

@@ -25,9 +25,9 @@
               @click="downloadPdfData(item.name, item.company_id, item.uuid)"
             >
               <v-icon class="mr-3">mdi-file-document-outline</v-icon
-              >{{ item.name }}</div
-            ></td
-          >
+              >{{ item.name }}
+            </div>
+          </td>
           <td class="text-center">
             {{
               item.assistant_logs.length ? item.assistant_logs[0].user.name : ''
@@ -43,10 +43,18 @@
             >
           </td>
           <td>
-            {{ formatToDate(item.created_at) }}
+            {{
+              item.assistant_logs.length
+                ? formatToDate(item.assistant_logs[0].started_at)
+                : '未着手'
+            }}
           </td>
           <td>
-            <span>{{ formatToDate(item.created_at) }}</span>
+            <span>{{
+              item.assistant_logs.length
+                ? formatToDate(item.assistant_logs[0].ended_at)
+                : '未完了'
+            }}</span>
           </td>
           <td>
             <router-link

@@ -2,6 +2,8 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import {
+  CompanyFileAdminIndexResponseUnit,
+  CompanyFileAdminShowResponse,
   CompanyFileCountResponse,
   CompanyFileDataResponse,
   CompanyFileIndexResponse,
@@ -227,7 +229,7 @@ export const api = {
       { indices: false }
     );
 
-    return axios.get<CompanyFileIndexResponse>(
+    return axios.get<CompanyFileAdminShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/files?${query}`,
       authHeaders(token)
     );
@@ -239,7 +241,7 @@ export const api = {
       { indices: false }
     );
 
-    return axios.get<CompanyFileIndexResponse>(
+    return axios.get<Array<CompanyFileAdminIndexResponseUnit>>(
       `${apiUrl}/api/v1/admin/files?${query}`,
       authHeaders(token)
     );
@@ -269,7 +271,7 @@ export const api = {
   },
 
   async getAdminCompanyFile(token: string, fileUuid: string) {
-    return axios.get<CompanyFileSingleResponse>(
+    return axios.get<CompanyFileAdminShowResponse>(
       `${apiUrl}/api/v1/admin/files/${fileUuid}`,
       authHeaders(token)
     );
@@ -338,9 +340,14 @@ export const api = {
     fileId: string,
     form: UpdateAdminCompanyFileRequestBody
   ) {
+    const formData = new FormData();
+    formData.append('file', form.file);
+    formData.append('status_id', String(form.status_id));
+    formData.append('assistant_log_id', String(form.assistant_log_id));
+
     return axios.put(
       `${apiUrl}/api/v1/admin/files/${fileId}/excel`,
-      form,
+      formData,
       authHeaders(token)
     );
   },

@@ -101,7 +101,13 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             db.query(File)
             .filter(File.uuid == uuid)
             .filter(File.deleted_at.is_(None))
-            .options(joinedload(File.assistant_logs))
+            .options(
+                joinedload(File.assistant_logs).options(
+                    joinedload(AssistantLog.user).load_only(
+                        User.uuid, User.email, User.name
+                    )
+                )
+            )
             .first()
         )
 

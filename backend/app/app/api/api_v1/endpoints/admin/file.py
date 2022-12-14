@@ -31,7 +31,7 @@ from app.schemas.assistant_log import AssistantLogUpdate
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("")
 def get_files(
     *,
     db: Session = Depends(deps.get_db),
@@ -68,6 +68,36 @@ def get_files(
         res = jsonable_encoder(
             {
                 "files": files,
+            }
+        )
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
+@router.get("/{file_uuid}")
+def get_file(
+    *,
+    db: Session = Depends(deps.get_db),
+    file_uuid: str = "",
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        file = crud.file.get_file(db=db, uuid=file_uuid)
+        if file is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
+        res = jsonable_encoder(
+            {
+                "file": file,
             }
         )
         return JSONResponse(content=res)
