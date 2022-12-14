@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.constant.enum import PlanId, RoleId
+from app.constant.enum import PlanId, RoleId, StatusId
 from app.constant.constant import DEFAULT_DATA
 from app.core.config import settings
 from app.models import File
@@ -15,7 +15,6 @@ from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
     customer_company_file_note,
-    customer_company_file_url,
     customer_company_file_uuid,
     customer_company_other_user_email,
     customer_company_other_user_name,
@@ -939,6 +938,7 @@ def test_analyze_sds_success(
         assert file.deleted_at is None
         assert file.published_at is None
         assert file.note == customer_company_file_note
+        assert file.status_id == StatusId.ANALIZED
 
         assert file.sds.uuid != ""
         assert file.sds.company_id == create_company.uuid

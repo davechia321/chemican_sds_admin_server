@@ -839,7 +839,7 @@ async def post_sds_files(
                 user_id=current_user.uuid,
                 published_at=None,
                 revised_at=None,
-                status_id=StatusId.PROCESSING,
+                status_id=StatusId.ANALIZED,
                 note=note,
                 sds=SdsCreate(
                     uuid=sds_uuid,
