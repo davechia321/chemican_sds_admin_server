@@ -809,7 +809,6 @@ async def post_sds_files(
     Note:
         スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
         Cloud Storageに読み取るSDSをアップロードする
-        Cloud Functionsでスキャン処理をする
     """
     try:
         # ファイルの数をカウントする
