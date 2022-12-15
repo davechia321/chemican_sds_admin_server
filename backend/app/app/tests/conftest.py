@@ -58,6 +58,9 @@ from app.tests.constant.seed import (
     assistant_user_uuid,
     assistant_user_name,
     assistant_user_email,
+    assistant_user2_uuid,
+    assistant_user2_name,
+    assistant_user2_email,
 )
 from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
@@ -97,6 +100,16 @@ def assistant_user_token_headers(
 ) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user_email, db=db
+    )
+
+
+@pytest.fixture(scope="function")
+def assistant_user2_token_headers(
+    client: TestClient,
+    db: Session,
+) -> Dict[str, str]:
+    return authentication_token_from_email(
+        client=client, email=assistant_user2_email, db=db
     )
 
 
@@ -166,6 +179,21 @@ def create_assistant_user():
         uuid=assistant_user_uuid,
         name=assistant_user_name,
         email=assistant_user_email,
+        password="password",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.ASSISTANT,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    return user
+
+
+@pytest.fixture(scope="function")
+def create_assistant_user2():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        uuid=assistant_user2_uuid,
+        name=assistant_user2_name,
+        email=assistant_user2_email,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
