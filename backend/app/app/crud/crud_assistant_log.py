@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.crud.base import CRUDBase
 from app.models.assistant_log import AssistantLog
-from app.models.file import File
 from app.schemas.assistant_log import (
     AssistantLogBase,
     AssistantLogCreate,
@@ -22,13 +21,41 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         )
         return data
 
-    def get_by_user_id(self, db: Session, *, user_id: str) -> List[AssistantLog]:
+    def get_by_user_id(
+        self,
+        db: Session,
+        *,
+        user_id: str,
+        offset: int = 0,
+        limit: int = 50,
+    ) -> List[AssistantLog]:
         return (
             db.query(AssistantLog)
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
             .options(joinedload(AssistantLog.file))
+            .order_by(AssistantLog.created_at.asc())
+            .offset(offset)
+            .limit(limit)
             .all()
+        )
+
+    def count_by_user_id(
+        self,
+        db: Session,
+        *,
+        user_id: str,
+        offset: int = 0,
+        limit: int = 50,
+    ) -> int:
+        return (
+            db.query(AssistantLog)
+            .filter(AssistantLog.user_id == user_id)
+            .filter(AssistantLog.deleted_at.is_(None))  # noqa
+            .order_by(AssistantLog.created_at.asc())
+            .offset(offset)
+            .limit(limit)
+            .count()
         )
 
     def get_by_file_id(self, db: Session, *, file_id: str) -> List[AssistantLog]:
