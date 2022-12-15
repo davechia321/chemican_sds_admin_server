@@ -8,6 +8,10 @@ assistant_user_uuid = "a1ce2027-6e9f-4fd4-b9a8-a9853996a98e"
 assistant_user_name = "アシスタント太郎"
 assistant_user_email = "f-oda+assistant@good-mgr.com"
 
+assistant_user2_uuid = "6fae169e-254f-4044-9b4c-b1655f65d2c3"
+assistant_user2_name = "アシスタント花子"
+assistant_user2_email = "f-oda+assistanthanako@good-mgr.com"
+
 customer_company_uuid = "0226ac9f-f2e7-791c-24ec-879737f336cf"
 customer_company_phone = "08012345678"
 customer_company_customer_id = "cus_CyV1LMON4mT6nK"
