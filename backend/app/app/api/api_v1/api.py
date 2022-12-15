@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.api_v1.endpoints.admin import (
-    assistant_user as admin_assistant_user,
+    assistant_log as admin_assistant_log,
     login as admin_login,
     company as admin_company,
     file as admin_file,
@@ -42,5 +42,5 @@ api_router.include_router(
 )
 api_router.include_router(admin_login.router, prefix="/admin", tags=["login"])
 api_router.include_router(
-    admin_assistant_user.router, prefix="/admin/assistant_users", tags=["admin_assistant_users"]
+    admin_assistant_log.router, prefix="/admin/assistant_users", tags=["admin_assistant_users"]
 )

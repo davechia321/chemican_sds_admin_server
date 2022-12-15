@@ -72,3 +72,72 @@ def test_get_assistant_logs_with_file_fail_with_other_assistant(
     )
 
     assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_count_assistant_logs_with_file(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant_users/{create_assistant_user.uuid}/count",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert response["total"] == 1
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_count_assistant_logs_with_other_assistant(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_user2,
+    create_assistant_log,
+    assistant_user2_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant_users/{create_assistant_user2.uuid}/count",  # noqa
+        headers=assistant_user2_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert response["total"] == 0
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_count_assistant_logs_with_file_fail_with_other_assistant(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_file_analisys_completed,
+    create_superuser,
+    create_assistant_user,
+    create_assistant_user2,
+    create_assistant_log,
+    assistant_user2_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant_users/{create_assistant_user.uuid}/count",  # noqa
+        headers=assistant_user2_token_headers,
+    )
+
+    assert r.status_code == 403
