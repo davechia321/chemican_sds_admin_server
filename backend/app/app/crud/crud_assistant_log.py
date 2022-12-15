@@ -1,9 +1,10 @@
 from typing import Optional, List
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.crud.base import CRUDBase
 from app.models.assistant_log import AssistantLog
+from app.models.file import File
 from app.schemas.assistant_log import (
     AssistantLogBase,
     AssistantLogCreate,
@@ -26,6 +27,7 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             db.query(AssistantLog)
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
+            .options(joinedload(AssistantLog.file))
             .all()
         )
 
