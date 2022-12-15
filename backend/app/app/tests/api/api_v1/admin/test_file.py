@@ -262,7 +262,8 @@ def test_update_by_excel_success_1(
         file.sds.data["section1"]["importer"] == upload_excel_1["section1"]["importer"]
     )
     assert file.sds.data["section2_ghs"] == upload_excel_1["section2_ghs"]
-    assert file.sds.data["section2"] == upload_excel_1["section2"]
+    for key in upload_excel_1["section2"].keys():
+        assert file.sds.data["section2"][key] == upload_excel_1["section2"][key]
     assert file.sds.data["section3"] == upload_excel_1["section3"]
     assert file.sds.data["section9"] == upload_excel_1["section9"]
     assert file.sds.data["section14"] == upload_excel_1["section14"]
@@ -337,7 +338,8 @@ def test_update_by_excel_success_2(
         file.sds.data["section1"]["importer"] == upload_excel_2["section1"]["importer"]
     )
     assert file.sds.data["section2_ghs"] == upload_excel_2["section2_ghs"]
-    assert file.sds.data["section2"] == upload_excel_2["section2"]
+    for key in upload_excel_2["section2"].keys():
+        assert file.sds.data["section2"][key] == upload_excel_2["section2"][key]
     assert file.sds.data["section3"] == upload_excel_2["section3"]
     assert file.sds.data["section9"] == upload_excel_2["section9"]
     assert file.sds.data["section14"] == upload_excel_2["section14"]
@@ -411,7 +413,8 @@ def test_update_by_excel_success_3(
         file.sds.data["section1"]["importer"] == upload_excel_3["section1"]["importer"]
     )
     assert file.sds.data["section2_ghs"] == upload_excel_3["section2_ghs"]
-    assert file.sds.data["section2"] == upload_excel_3["section2"]
+    for key in upload_excel_3["section2"].keys():
+        assert file.sds.data["section2"][key] == upload_excel_3["section2"][key]
     assert file.sds.data["section3"] == upload_excel_3["section3"]
     assert file.sds.data["section9"] == upload_excel_3["section9"]
     assert file.sds.data["section14"] == upload_excel_3["section14"]

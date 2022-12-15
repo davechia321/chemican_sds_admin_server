@@ -1,5 +1,6 @@
 MAX_FILE_SIZE = 5 * 1024 * 1024
 SEPARATOR = "|"
+IS_LABEL_EXIST = "ラベルあり"
 
 ERA_DICT = {
     "明治": 1868,

@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.api import deps
-from app.constant.constant import LABEL_DICT, SEPARATOR
+from app.constant.constant import IS_LABEL_EXIST, LABEL_DICT, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
 from app.plugin.dateparser import convertDate
@@ -123,19 +123,19 @@ def update_admin_file_by_excel(
         df_section0 = df_section0.where(df_section0.notnull(), None)
         df_section1 = pd.read_excel(
             excel_bytes, sheet_name="第1章 - Section 1", engine="openpyxl"
-        ).iloc[2:7, 0:15]
+        ).iloc[2:7, 0:16]
         df_section2 = pd.read_excel(
             excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl"
         ).iloc[0:7, 0:62]
         df_section3 = pd.read_excel(
             excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
-        ).iloc[2:22, 0:18]
+        ).iloc[2:22, 0:15]
         df_section9 = pd.read_excel(
             excel_bytes, sheet_name="第9章 - Section 9", engine="openpyxl"
-        ).iloc[2:5, 0:5]
+        ).iloc[2:5, 0:7]
         df_section14 = pd.read_excel(
             excel_bytes, sheet_name="第14章 - Section 14", engine="openpyxl"
-        ).iloc[2:4, 0:1]
+        ).iloc[2:4, 0:2]
 
         # section0のパース
         published_at = df_section0.iloc[0, 1]
@@ -155,9 +155,9 @@ def update_admin_file_by_excel(
         manufacturer = []
         importer = []
         for i in range(len_manufacturer):
-            name = df_section1.fillna("").iloc[i, 1]
-            address = df_section1.fillna("").iloc[i, 2]
-            phone = df_section1.iloc[i, 3:8].str.cat(sep="|")
+            name = df_section1.fillna("").iloc[i, 2]
+            address = df_section1.fillna("").iloc[i, 3]
+            phone = df_section1.iloc[i, 4:9].str.cat(sep="|")
             manufacturer.append(
                 {
                     "1": {
@@ -181,9 +181,9 @@ def update_admin_file_by_excel(
                 }
             )
         for i in range(len_importer):
-            name = df_section1.fillna("").iloc[i, 8]
-            address = df_section1.fillna("").iloc[i, 9]
-            phone = df_section1.iloc[i, 10:15].str.cat(sep="|")
+            name = df_section1.fillna("").iloc[i, 9]
+            address = df_section1.fillna("").iloc[i, 10]
+            phone = df_section1.iloc[i, 11:16].str.cat(sep="|")
             importer.append(
                 {
                     "1": {
@@ -214,72 +214,73 @@ def update_admin_file_by_excel(
         # section2 ghsのパース
         df_ghs_label = df_section2.iloc[2:3, 0:9]
 
-        bomb = df_ghs_label.iloc[0, 0]
-        fire = df_ghs_label.iloc[0, 1]
-        fire_circle = df_ghs_label.iloc[0, 2]
-        gas = df_ghs_label.iloc[0, 3]
-        corrosion = df_ghs_label.iloc[0, 4]
-        toxic = df_ghs_label.iloc[0, 5]
-        exclamation = df_ghs_label.iloc[0, 6]
-        health = df_ghs_label.iloc[0, 7]
-        environment = df_ghs_label.iloc[0, 8]
+        bomb = "1" if df_ghs_label.iloc[0, 0] == IS_LABEL_EXIST else "0"
+        fire = "1" if df_ghs_label.iloc[0, 1] == IS_LABEL_EXIST else "0"
+        fire_circle = "1" if df_ghs_label.iloc[0, 2] == IS_LABEL_EXIST else "0"
+        gas = "1" if df_ghs_label.iloc[0, 3] == IS_LABEL_EXIST else "0"
+        corrosion = "1" if df_ghs_label.iloc[0, 4] == IS_LABEL_EXIST else "0"
+        toxic = "1" if df_ghs_label.iloc[0, 5] == IS_LABEL_EXIST else "0"
+        exclamation = "1" if df_ghs_label.iloc[0, 6] == IS_LABEL_EXIST else "0"
+        health = "1" if df_ghs_label.iloc[0, 7] == IS_LABEL_EXIST else "0"
+        environment = "1" if df_ghs_label.iloc[0, 8] == IS_LABEL_EXIST else "0"
         sec2_ghs = {
             "bomb": {
-                "text": str(bomb),
+                "text": bomb,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
             "fire": {
-                "text": str(fire),
+                "text": fire,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
             "fire_circle": {
-                "text": str(fire_circle),
+                "text": fire_circle,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
             "gas": {
-                "text": str(gas),
+                "text": gas,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
             "corrosion": {
-                "text": str(corrosion),
+                "text": corrosion,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
             "toxic": {
-                "text": str(toxic),
+                "text": toxic,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
             "exclamation": {
-                "text": str(exclamation),
+                "text": exclamation,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
             "health": {
-                "text": str(health),
+                "text": health,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
             "environment": {
-                "text": str(environment),
+                "text": environment,
                 "label": "7_GHS_classification",
                 "section": 2,
                 "bbox": [0, 0, 0, 0],
             },
         }
         sec2 = {}
+
         df_ghs = df_section2.iloc[0:7, 9:62]
 
         for i in range(51):
@@ -331,19 +332,16 @@ def update_admin_file_by_excel(
 
         # section3のパース
         len_data = max(
-            df_section3.iloc[0:20, 0:1].count().max(),
-            df_section3.iloc[0:20, 1:11].count().max(),
-            df_section3.iloc[0:20, 11:12].count().max(),
-            df_section3.iloc[0:20, 12:18].count().max(),
+            df_section3.iloc[:, 0].fillna(0).astype(int).max(),
             1,
         )
         sec3 = []
         for i in range(len_data):
             sec3_item = {}
-            # 商品名
+            # 化学物質名
             material_name = ""
-            if df_section3.iloc[i, 0:1].count() > 0:
-                material_name = df_section3.iloc[i, 0]
+            if df_section3.iloc[i, 2:3].count() > 0:
+                material_name = df_section3.iloc[i, 2]
             sec3_item["9"] = {
                 "text": material_name,
                 "page": 0,
@@ -354,8 +352,8 @@ def update_admin_file_by_excel(
 
             # 法令
             law = ""
-            if df_section3.iloc[i, 12:17].count() > 0:
-                law = df_section3.iloc[i, 12:17].str.cat(sep=SEPARATOR)
+            if df_section3.iloc[i, 9:15].count() > 0:
+                law = df_section3.iloc[i, 9:15].str.cat(sep=SEPARATOR)
             sec3_item["10"] = {
                 "text": law,
                 "page": 0,
@@ -366,10 +364,10 @@ def update_admin_file_by_excel(
 
             # CAS
             cas = []
-            for j in range(df_section3.iloc[i, 1:11].count()):
+            for j in range(df_section3.iloc[i, 4:9].count()):
                 cas.append(
                     {
-                        "text": df_section3.iloc[i, 1 + j],
+                        "text": df_section3.iloc[i, 4 + j],
                         "page": 0,
                         "section": 3,
                         "bbox": [0, 0, 0, 0],
@@ -380,8 +378,8 @@ def update_admin_file_by_excel(
 
             # 濃度
             density = ""
-            if df_section3.iloc[i, 11:12].count() > 0:
-                density = df_section3.iloc[i, 11]
+            if df_section3.iloc[i, 3:4].count() > 0:
+                density = df_section3.fillna("").iloc[i, 3]
             sec3_item["12"] = {
                 "text": density,
                 "page": 0,
@@ -393,18 +391,14 @@ def update_admin_file_by_excel(
 
         # section9のパース
         len_data = max(
-            df_section9.iloc[0:3, 0:1].count().max(),
-            df_section9.iloc[0:3, 1:2].count().max(),
-            df_section9.iloc[0:3, 2:3].count().max(),
-            df_section9.iloc[0:3, 3:4].count().max(),
-            df_section9.iloc[0:3, 4:5].count().max(),
+            df_section9.iloc[:, 0].fillna(0).astype(int).max(),
             1,
         )
-        appearance = df_section9.iloc[0:3, 0].str.cat(sep=SEPARATOR)
-        physicalState = df_section9.iloc[0:3, 1].str.cat(sep=SEPARATOR)
-        form = df_section9.iloc[0:3, 2].str.cat(sep=SEPARATOR)
-        flashPoint = df_section9.iloc[0:3, 3].str.cat(sep=SEPARATOR)
-        flashPointMethod = df_section9.iloc[0:3, 4].str.cat(sep=SEPARATOR)
+        appearance = df_section9.iloc[0:3, 2].str.cat(sep=SEPARATOR)
+        physicalState = df_section9.iloc[0:3, 3].str.cat(sep=SEPARATOR)
+        form = df_section9.iloc[0:3, 4].str.cat(sep=SEPARATOR)
+        flashPoint = df_section9.iloc[0:3, 5].str.cat(sep=SEPARATOR)
+        flashPointMethod = df_section9.iloc[0:3, 6].str.cat(sep=SEPARATOR)
         sec9 = {
             "19": {
                 "text": appearance,
@@ -444,7 +438,7 @@ def update_admin_file_by_excel(
         }
 
         # section14のパース
-        unNumber = df_section14.iloc[0:2, 0].str.cat(sep=SEPARATOR)
+        unNumber = df_section14.iloc[0:2, 1].str.cat(sep=SEPARATOR)
         sec14 = {
             "21": {
                 "text": unNumber,
