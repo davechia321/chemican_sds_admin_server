@@ -19,6 +19,7 @@ def test_create_assistant_log(
     teardown,
 ) -> None:
     assistant_log_in = AssistantLogCreate(
+        id=None,
         user_id=create_assistant_user.uuid,
         file_id=create_file_analisys_completed.uuid,
         started_at=datetime.datetime(2022, 9, 10, 20, 0),  # noqa
@@ -36,8 +37,8 @@ def test_create_assistant_log(
         assert log.user_id == create_assistant_user.uuid
         assert log.file_id == create_file_analisys_completed.uuid
         assert log.started_at == datetime.datetime(2022, 9, 10, 20, 0)
-        assert log.ended_at == None
-        assert log.deleted_at == None
+        assert log.ended_at is None
+        assert log.deleted_at is None
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -74,4 +75,16 @@ def test_update_assistant_log(
         assert log.file_id == create_file_analisys_completed.uuid
         assert log.started_at == datetime.datetime(2022, 9, 10, 20, 0)
         assert log.ended_at == datetime.datetime(2022, 9, 10, 20, 0)
-        assert log.deleted_at == None
+        assert log.deleted_at is None
+
+        assert log.file.uuid == create_file_analisys_completed.uuid
+        assert log.file.name == create_file_analisys_completed.name
+        assert log.file.timestamp == create_file_analisys_completed.timestamp
+        assert log.file.company_id == create_file_analisys_completed.company_id
+        assert log.file.published_at == create_file_analisys_completed.published_at
+        assert log.file.status_id == create_file_analisys_completed.status_id
+        assert log.file.country == create_file_analisys_completed.country
+        assert log.file.user_id == create_file_analisys_completed.user_id
+        assert log.file.note == create_file_analisys_completed.note
+        assert log.file.revised_at == create_file_analisys_completed.revised_at
+        assert log.file.id == create_file_analisys_completed.id

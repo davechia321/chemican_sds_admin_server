@@ -84,3 +84,20 @@ def is_company_user(
     if company.uuid != company_id:
         raise HTTPException(status_code=403, detail="Not Company User")
     return company
+
+
+def is_auth(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    user_id: str = "",
+) -> models.User:
+    user = crud.user.get_by_uuid(
+        db=db,
+        uuid=user_id,
+    )
+    if user is None:
+        raise HTTPException(status_code=403, detail="Not User")
+
+    if user.uuid != current_user.uuid:
+        raise HTTPException(status_code=403, detail="Not User")
+    return user

@@ -20,6 +20,14 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .first()
         )
 
+    def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[User]:
+        return (
+            db.query(User)
+            .filter(User.uuid == uuid)
+            .filter(User.deleted_at.is_(None))
+            .first()
+        )
+
     def create(self, db: Session, *, obj_in: UserCreate) -> User:
         db_obj = User(
             uuid=obj_in.uuid,
