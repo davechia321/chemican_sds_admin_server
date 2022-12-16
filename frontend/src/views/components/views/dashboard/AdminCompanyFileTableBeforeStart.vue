@@ -1,70 +1,57 @@
 <template>
   <div>
-    <v-simple-table class="table-content">
-      <thead>
-        <tr>
-          <th class="text-left">ID</th>
-          <th class="text-left">PDF名</th>
-          <th class="text-left">担当者名</th>
-          <th class="text-left">PDFアップロード日</th>
-          <th class="text-left">ステータス</th>
-          <th class="text-left">作業締切（残日数）</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in safetyDataSheets" :key="item.uuid">
-          <td>
-            {{ item.id }}
-          </td>
-          <td>
-            <div
-              class="primary--text text-decoration-underline"
-              style="cursor: pointer"
-              @click="downloadPdfData(item.name, item.company_id, item.uuid)"
-            >
-              <v-icon class="mr-3">mdi-file-document-outline</v-icon
-              >{{ item.name }}
-            </div>
-          </td>
-          <td class="text-center">
-            <v-chip small text-color="red" color="#F2D9D9">未定</v-chip>
-          </td>
-          <td>{{ formatToDate(item.created_at) }}</td>
-          <td class="text-center">
-            <v-chip
-              small
-              :text-color="chipTextColor(item.status_id)"
-              :color="chipBackgroundColor(item.status_id)"
-              >{{ StatusId.fromStatusId(item.status_id).adminText }}</v-chip
-            >
-          </td>
-          <td>
-            <span :class="remainingDateWarning(item.created_at)">{{
-              remainingDate(item.created_at)
-            }}</span>
-          </td>
-          <td>
-            <v-btn
-              v-if="item.status_id === StatusId.ANALIZED.value"
-              outlined
-              color="primary"
-              class="mx-3"
-              @click="
-                startOfWork(
-                  item.id,
-                  item.uuid,
-                  item.name,
-                  remainingDate(item.created_at),
-                  item
-                )
-              "
-              >作業を開始する</v-btn
-            >
-          </td>
-        </tr>
-      </tbody>
-    </v-simple-table>
+    <v-data-table
+      class="shades transparent"
+      :headers="headers"
+      :items="safetyDataSheets"
+    >
+      <template v-slot:item.name="{ item }">
+        <div
+          class="primary--text text-decoration-underline"
+          style="cursor: pointer"
+          @click="downloadPdfData(item.name, item.company_id, item.uuid)"
+        >
+          <v-icon class="mr-3">mdi-file-document-outline</v-icon>{{ item.name }}
+        </div>
+      </template>
+      <template v-slot:item.assistant_name="{ item }">
+        <v-chip small text-color="red" color="#F2D9D9">未定</v-chip>
+      </template>
+      <template v-slot:item.created_at="{ item }">
+        {{ formatToDate(item.created_at) }}
+      </template>
+      <template v-slot:item.status_id="{ item }">
+        <v-chip
+          small
+          :text-color="chipTextColor(item.status_id)"
+          :color="chipBackgroundColor(item.status_id)"
+          >{{ StatusId.fromStatusId(item.status_id).adminText }}</v-chip
+        >
+      </template>
+      <template v-slot:item.remaining_date="{ item }">
+        <span :class="remainingDateWarning(item.created_at)">{{
+          remainingDate(item.created_at)
+        }}</span>
+      </template>
+      <template v-slot:item.start_of_work="{ item }">
+        <v-btn
+          v-if="item.status_id === StatusId.ANALIZED.value"
+          outlined
+          color="primary"
+          class="mx-3"
+          @click="
+            startOfWork(
+              item.id,
+              item.uuid,
+              item.name,
+              remainingDate(item.created_at),
+              item
+            )
+          "
+          >作業を開始する</v-btn
+        >
+      </template>
+    </v-data-table>
   </div>
 </template>
 
@@ -149,6 +136,16 @@ const startOfWork = (
 ): void => {
   emits('startOfWork', id, uuid, name, remainingDate, data);
 };
+
+const headers = [
+  { text: 'ID', value: 'id' },
+  { text: 'PDF名', value: 'name' },
+  { text: '担当者名', value: 'assistant_name' },
+  { text: 'PDFアップロード日', value: 'created_at' },
+  { text: 'ステータス', value: 'status_id' },
+  { text: '作業締切（残日数）', value: 'remaining_date' },
+  { text: '', value: 'start_of_work' },
+];
 
 const chipTextColor = (statusId: number): string => {
   switch (statusId) {
