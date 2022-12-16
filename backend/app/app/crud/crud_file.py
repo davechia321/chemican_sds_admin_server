@@ -49,7 +49,6 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             db.query(File)
             .filter(File.company_id == company_id)
             .filter(File.uuid == Sds.file_id)
-            .filter(Sds.whole_text.regexp_match(query))
             .filter(File.deleted_at.is_(None))
             .filter(File.status_id.in_(status_id_list))
             .options(joinedload(File.sds))
@@ -69,7 +68,6 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
             db.query(File)
             .filter(File.company_id == company_id)
             .filter(File.uuid == Sds.file_id)
-            .filter(Sds.whole_text.regexp_match(query))
             .filter(File.deleted_at.is_(None))
             .filter(File.status_id.in_(status_id_list))
             .count()
@@ -109,8 +107,13 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
                 file_id=obj_in.sds.file_id,
                 data=obj_in.sds.data,
                 deleted_at=obj_in.sds.deleted_at,
-                whole_text=obj_in.sds.whole_text,
-                product_name=obj_in.sds.product_name,
+                name=obj_in.name,
+                updated_by=obj_in.sds.updated_by,
+                timestamp=obj_in.timestamp,
+                published_at=obj_in.published_at,
+                revised_at=obj_in.revised_at,
+                status_id=obj_in.status_id,
+                note=obj_in.note,
             ),
         )
         db.add(db_obj)
@@ -140,8 +143,13 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
                     file_id=obj.sds.file_id,
                     data=obj.sds.data,
                     deleted_at=obj.sds.deleted_at,
-                    whole_text=obj.sds.whole_text,
-                    product_name=obj.sds.product_name,
+                    name=obj.sds.name,
+                    updated_by=obj.sds.updated_by,
+                    timestamp=obj.sds.timestamp,
+                    published_at=obj.sds.published_at,
+                    revised_at=obj.sds.revised_at,
+                    status_id=obj.sds.status_id,
+                    note=obj.sds.note,
                 ),
             )
             for obj in list_obj_in
@@ -168,9 +176,7 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         if file is None:
             raise Exception
 
-        file.uuid = obj_in.uuid
         file.name = obj_in.name
-        file.company_id = obj_in.company_id
         file.user_id = obj_in.user_id
         file.timestamp = obj_in.timestamp
         file.published_at = obj_in.published_at
@@ -180,14 +186,18 @@ class CRUDFile(CRUDBase[File, FileCreate, FileUpdate]):
         file.country = obj_in.country
         file.note = obj_in.note
 
-        file.sds.uuid = obj_in.sds.uuid
-        file.sds.company_id = obj_in.sds.company_id
         file.sds.file_id = obj_in.sds.file_id
         file.sds.data = obj_in.sds.data
         file.sds.deleted_at = obj_in.sds.deleted_at
-        file.sds.whole_text = obj_in.sds.whole_text
         file.sds.company_name = obj_in.sds.company_name
-        file.sds.product_name = obj_in.sds.product_name
+        file.sds.data = obj_in.sds.data
+        file.sds.name = obj_in.sds.name
+        file.sds.updated_by = obj_in.sds.updated_by
+        file.sds.timestamp = obj_in.sds.timestamp
+        file.sds.status_id = obj_in.sds.status_id
+        file.sds.note = obj_in.sds.note
+        file.sds.published_at = obj_in.sds.published_at
+        file.sds.revised_at = obj_in.sds.revised_at
 
         db.commit()
         db.refresh(file)
