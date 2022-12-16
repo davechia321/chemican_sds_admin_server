@@ -10,7 +10,6 @@ class SdsBase(BaseModel):
     name: str
     timestamp: int
     company_id: str
-    file_id: str
     data: Optional[Json] = None
     company_name: str = ""
     updated_by: str
@@ -26,7 +25,6 @@ class SdsCreate(SdsBase):
     name: str
     timestamp: int
     company_id: str
-    file_id: str
     data: Optional[Json] = None
     company_name: str = ""
     updated_by: str
@@ -42,7 +40,6 @@ class SdsUpdate(SdsBase):
     name: str
     timestamp: int
     company_id: str
-    file_id: str
     data: Optional[Json] = None
     company_name: str = ""
     updated_by: str
