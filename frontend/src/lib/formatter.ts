@@ -40,8 +40,10 @@ export const remainingDate = (dateTime: string | undefined): string => {
   }
 
   return (
-    DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日') +
-    `（残 ${parseInt(DateTime.fromISO(dateTime).diffNow('days').days)}日）`
+    DateTime.fromISO(dateTime).plus({ days: 7 }).toFormat('yyyy年MM月dd日') +
+    `（残 ${parseInt(
+      DateTime.fromISO(dateTime).plus({ days: 7 }).diffNow('days').days
+    )}日）`
   );
 };
 
