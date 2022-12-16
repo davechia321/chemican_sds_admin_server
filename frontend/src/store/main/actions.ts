@@ -417,7 +417,7 @@ export const actions = {
       router.currentRoute.path === '/admin/login/' ||
       router.currentRoute.path === '/admin/login'
     ) {
-      router.push({ name: 'adminSdsProcessing' });
+      router.push({ name: 'adminSdsBeforeStart' });
     }
   },
   async removeNotification(
