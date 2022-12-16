@@ -43,7 +43,11 @@
             >
           </td>
           <td>
-            {{ formatToDate(item.created_at) }}
+            {{
+              item.assistant_logs.length
+                ? formatToDate(item.assistant_logs[0].started_at)
+                : '未着手'
+            }}
           </td>
           <td>
             <span :class="remainingDateWarning(item.created_at)">{{
@@ -51,24 +55,7 @@
             }}</span>
           </td>
           <td>
-            <v-btn
-              v-if="item.status_id === StatusId.ANALIZED.value"
-              outlined
-              color="primary"
-              class="mx-3"
-              @click="
-                startOfWork(
-                  item.id,
-                  item.uuid,
-                  item.name,
-                  remainingDate(item.created_at),
-                  item
-                )
-              "
-              >作業を開始する</v-btn
-            >
             <router-link
-              v-else-if="item.status_id === StatusId.ASSISTANT_CHECKING.value"
               :to="{ name: 'adminSdsUpload', params: { fileUuid: item.uuid } }"
               ><v-btn color="primary" class="mx-3 white--text"
                 >作業を再開する</v-btn
@@ -141,27 +128,6 @@ const props = defineProps({
     default: 1,
   },
 });
-
-interface Emits {
-  (
-    e: 'startOfWork',
-    id?: number,
-    uuid?: string,
-    name?: string,
-    remainingDate?: string,
-    data?: CompanyFile
-  ): void;
-}
-const emits = defineEmits<Emits>();
-const startOfWork = (
-  id?: number,
-  uuid?: string,
-  name?: string,
-  remainingDate?: string,
-  data?: CompanyFile
-): void => {
-  emits('startOfWork', id, uuid, name, remainingDate, data);
-};
 
 const chipTextColor = (statusId: number): string => {
   switch (statusId) {
