@@ -20,12 +20,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
-import router from '@/router';
 import { StatusId } from '@/lib/enum';
+import router from '@/router';
 import { store } from '@/store/index';
-import { dispatchAdminGetCompanyFile } from '@/store/main/actions';
+import {
+  dispatchAdminGetCompanyFile,
+  dispatchAdminUpdateCompanyFile,
+} from '@/store/main/actions';
 import { CompanyFile } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
-import { dispatchAdminUpdateCompanyFile } from '@/store/main/actions';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 
 const companyFile = ref<CompanyFile>();
@@ -56,14 +58,13 @@ const updateAdminFileByExcel = async (): Promise<void> => {
 
   isUploading.value = true;
 
-  const form = new FormData();
-  form.append('file', files.value[0]);
-  form.append('status_id', String(StatusId.PROCESSED.value));
-  form.append('assistant_log_id', String(StatusId.PROCESSED.value));
-
   const payload = {
     fileUuid: props.fileUuid,
-    form: form,
+    form: {
+      file: files.value[0],
+      status_id: StatusId.PROCESSED.value,
+      assistant_log_id: companyFile.value.assistant_logs[0].id,
+    },
   };
   const res = await dispatchAdminUpdateCompanyFile(store, payload);
   if (res?.status == 200) {
