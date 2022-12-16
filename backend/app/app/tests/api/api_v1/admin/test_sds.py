@@ -23,7 +23,7 @@ def test_admin_get_sdses_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=1000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -46,7 +46,7 @@ def test_admin_get_sdses_with_assistant_log_success_with_super_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=1000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -76,7 +76,7 @@ def test_admin_get_sdses_with_assistant_log_success_with_assistant_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=1000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -104,7 +104,7 @@ def test_admin_get_sdses_success_with_limit(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=50&page=0&status_id_list=1000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=50&page=0&status_id_list=20000",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -125,7 +125,7 @@ def test_admin_get_sdses_success_with_page(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=3&status_id_list=1000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=3&status_id_list=20000",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -146,7 +146,7 @@ def test_admin_get_sdses_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=1000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000",  # noqa
         headers=normal_user_token_headers,
     )
     assert r.status_code == 403
@@ -165,7 +165,7 @@ def test_admin_get_sdses_fail_with_success_with_assistant(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=1000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -187,7 +187,7 @@ def test_admin_get_sdses_fail_with_success_with_assistant_with_limit(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=50&page=0&status_id_list=1000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=50&page=0&status_id_list=20000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()

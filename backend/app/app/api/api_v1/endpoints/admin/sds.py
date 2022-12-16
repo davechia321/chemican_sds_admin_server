@@ -54,6 +54,7 @@ def get_sdses(
             db=db,
             skip=page * limit,
             limit=limit,
+            status_id_list=status_id_list,
         )
 
         res = jsonable_encoder(
