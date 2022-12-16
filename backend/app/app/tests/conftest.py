@@ -320,9 +320,9 @@ def create_deleted_company():
         plan_id=PlanId.FREE,
         next_paid_at=None,
         subscription_id="",
-        subscribed=None,
         renewed_at=None,
         deleted_at=datetime.datetime.fromtimestamp(0),
+        subscribed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -437,8 +437,14 @@ def create_file_analisys_completed():
             file_id=customer_company_file_uuid,
             data=json.dumps(sds_data),
             deleted_at=None,
-            whole_text=customer_company_file_whole_text,
             company_name=customer_company_file_company_name,
+            name=customer_company_file_name,
+            timestamp=customer_company_file_timestamp,
+            updated_by=customer_company_user_uuid,
+            published_at=datetime.date(2015, 4, 14),
+            revised_at=datetime.date(2020, 4, 14),
+            status_id=StatusId.ANALIZED,
+            note=customer_company_file_note,
         ),
     )
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841
@@ -467,8 +473,13 @@ def create_files_analisys_completed():
                 file_id=str(i),
                 data=json.dumps(sds_data),
                 deleted_at=None,
-                whole_text=customer_company_file_whole_text,
                 company_name=customer_company_file_company_name,
+                name=customer_company_file_name,
+                timestamp=customer_company_file_timestamp,
+                updated_by=customer_company_user_uuid,
+                published_at=datetime.date(2015, 4, 14),
+                status_id=StatusId.ANALIZED,
+                note=customer_company_file_note,
             ),
         )
         for i in range(50)
@@ -501,8 +512,14 @@ def create_file_analisys_not_completed():
             file_id=customer_company_file_uuid,
             data=None,
             deleted_at=None,
-            whole_text="",
             company_name="",
+            name=customer_company_file_name,
+            timestamp=customer_company_file_timestamp,
+            updated_by=customer_company_user_uuid,
+            published_at=None,
+            revised_at=None,
+            status_id=StatusId.PROCESSING,
+            note=customer_company_file_note,
         ),
     )
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841
@@ -530,8 +547,14 @@ def create_other_company_file_analisys_completed():
             file_id=other_customer_company_file_uuid,
             data=json.dumps(sds_data),
             deleted_at=None,
-            whole_text=other_customer_company_file_whole_text,
             company_name=other_customer_company_file_company_name,
+            name=other_customer_company_file_name,
+            timestamp=other_customer_company_file_timestamp,
+            updated_by=other_customer_company_user_uuid,
+            published_at=None,
+            revised_at=None,
+            status_id=StatusId.ANALIZED,
+            note=other_customer_company_file_note,
         ),
     )
     file = crud.file.create(session, obj_in=file_in)  # noqa: F841
@@ -543,6 +566,7 @@ def create_other_company_file_analisys_completed():
 def create_assistant_log() -> AssistantLog:
     session = SessionLocal()
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
         user_id=assistant_user_uuid,
         file_id=customer_company_file_uuid,
         started_at=datetime.datetime.now(),

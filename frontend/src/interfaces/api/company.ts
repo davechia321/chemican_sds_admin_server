@@ -128,7 +128,6 @@ export interface CompanyFileIndexResponseUnitSds {
   uuid: string;
   data: Array<any>;
   assistant_logs: Array<CompanyFileIndexResponseUnitAssistantLog>;
-  whole_text: string;
   company_name: string;
   file_id: string;
   company_id: string;
@@ -179,20 +178,16 @@ export interface UpdateCompanyFileSdsRequestBody {
   product_name: string;
   file_id: string;
   data: string;
-  whole_text: string;
 }
 
 export interface UpdateCompanyFileRequestBody {
-  country: string | null;
   name: string;
   note: string;
   status_id: number;
   company_name: string;
-  product_name: string;
   data: string;
-  whole_text: string;
-  published_at: string;
-  revised_at: string;
+  published_at: string | null;
+  revised_at: string | null;
 }
 
 export interface UpdateAdminCompanyFileRequestBody {
@@ -225,12 +220,19 @@ export interface CompanyFileAdminShowResponseFile {
 }
 
 export interface CompanyFileAdminShowResponseSds {
+  id: number;
   uuid: string;
+  name: string;
   data: Array<any>;
-  whole_text: string;
   company_name: string;
+  note: string;
+  status_id: number;
+  timestamp: number;
+  updated_by: string;
   file_id: string;
   company_id: string;
+  published_at: string | null;
+  revised_at: string | null;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
@@ -274,12 +276,19 @@ export interface CompanyFileAdminIndexResponseUnit {
 }
 
 export interface CompanyFileAdminIndexResponseSds {
+  id: number;
   uuid: string;
+  name: string;
   data: Array<any>;
-  whole_text: string;
   company_name: string;
+  note: string;
+  status_id: number;
+  timestamp: number;
+  updated_by: string;
   file_id: string;
   company_id: string;
+  published_at: string | null;
+  revised_at: string | null;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;

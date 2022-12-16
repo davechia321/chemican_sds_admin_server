@@ -120,6 +120,7 @@ const sdsSelectedBottomSheetCheckedSum = computed((): number => {
 });
 
 const sdsDetailItem = reactive<CompanyFile>({
+  id: 1,
   uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
   country: null,
   name: 'ethanol.pdf',
@@ -130,19 +131,27 @@ const sdsDetailItem = reactive<CompanyFile>({
   check: false,
   timestamp: 1560000000,
   published_at: '2022-10-03T06:40:48.580289',
+  revised_at: '2022-10-03',
   created_at: '2022-10-03T06:40:48.580289',
   updated_at: '2022-10-03T06:40:48.580289',
   deleted_at: null,
   sds: {
+    id: 1091,
     uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
-    whole_text: 'テキスト全体',
+    name: 'document.pdf',
     company_name: '株式会社架空',
+    status_id: 20000,
+    data: [],
+    timestamp: 1671151105,
+    note: '',
     file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
     company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
+    updated_by: 'ed0ac181-d367-4a38-8d25-11dc12420986',
+    published_at: null,
+    revised_at: null,
     created_at: '2022-10-03T06:40:48.580289',
     updated_at: '2022-10-03T06:40:48.580289',
     deleted_at: null,
-    data: [],
   },
 });
 
@@ -162,15 +171,21 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.deleted_at = item.deleted_at;
   sdsDetailItem.check = item.check;
 
+  sdsDetailItem.sds.id = item.sds.id;
   sdsDetailItem.sds.uuid = item.sds.uuid;
-  sdsDetailItem.sds.whole_text = item.sds.whole_text;
   sdsDetailItem.sds.company_name = item.sds.company_name;
+  sdsDetailItem.sds.updated_by = item.sds.updated_by;
+  sdsDetailItem.sds.timestamp = item.sds.timestamp;
+  sdsDetailItem.sds.note = item.sds.note;
+  sdsDetailItem.sds.status_id = item.sds.status_id;
   sdsDetailItem.sds.file_id = item.sds.file_id;
   sdsDetailItem.sds.company_id = item.sds.company_id;
+  sdsDetailItem.sds.data = item.sds.data;
+  sdsDetailItem.sds.published_at = item.sds.published_at;
+  sdsDetailItem.sds.revised_at = item.sds.revised_at;
   sdsDetailItem.sds.created_at = item.sds.created_at;
   sdsDetailItem.sds.updated_at = item.sds.updated_at;
   sdsDetailItem.sds.deleted_at = item.sds.deleted_at;
-  sdsDetailItem.sds.data = item.sds.data;
 };
 
 const showSdsDetail = async (item): Promise<void> => {

@@ -847,8 +847,13 @@ async def post_sds_files(
                     file_id=file_uuid,
                     data=json.dumps(copy.deepcopy(DEFAULT_DATA)),
                     deleted_at=None,
-                    whole_text="",
-                    product_name="",
+                    name=filename,
+                    timestamp=timestamp,
+                    updated_by=current_user.uuid,
+                    published_at=None,
+                    revised_at=None,
+                    status_id=StatusId.ANALIZED,
+                    note=note,
                 ),
             )
             obj_in_list.append(obj_in)
@@ -923,7 +928,7 @@ def delete_company_files(
 
 
 @router.put("/{company_id}/files/{file_id}", response_model=schemas.Company)
-async def update_sds_files(
+async def update_sds_file(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -974,9 +979,14 @@ async def update_sds_files(
                 file_id=prev_file.sds.file_id,
                 data=data,
                 deleted_at=None,
-                whole_text=prev_file.sds.whole_text,
                 company_name=company_name,
-                product_name=product_name,
+                name=prev_file.name,
+                timestamp=prev_file.timestamp,
+                updated_by=current_user.uuid,
+                published_at=published_at,
+                revised_at=revised_at,
+                status_id=status_id,
+                note=note,
             ),
         )
 

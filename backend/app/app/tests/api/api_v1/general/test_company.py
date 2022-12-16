@@ -205,7 +205,8 @@ def test_update_company_fail_with_name_empty(
 
 
 def test_update_company_fail_with_phone_empty(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -226,7 +227,8 @@ def test_update_company_fail_with_phone_empty(
 
 
 def test_update_company_fail_when_other_company_user_request(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_subscribed_free_other_company,
@@ -249,7 +251,8 @@ def test_update_company_fail_when_other_company_user_request(
 
 
 def test_delete_company_user_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -271,7 +274,8 @@ def test_delete_company_user_success(
 
 
 def test_delete_company_user_fail_user_is_already_deleted(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_company_other_user,
@@ -293,7 +297,8 @@ def test_delete_company_user_fail_user_is_already_deleted(
 
 
 def test_delete_company_user_fail_request_from_other_company_user(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_subscribed_free_other_company,
@@ -312,7 +317,8 @@ def test_delete_company_user_fail_request_from_other_company_user(
 
 
 def test_create_company_subscription_schedule_success_without_coupon(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -360,7 +366,8 @@ def test_create_company_subscription_schedule_success_without_coupon(
 
 
 def test_create_company_user_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -390,7 +397,8 @@ def test_create_company_user_success(
 
 
 def test_create_company_user_fail_when_other_company_user_try(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_subscribed_free_other_company,
@@ -415,7 +423,8 @@ def test_create_company_user_fail_when_other_company_user_try(
 
 
 def test_create_company_subscription_schedule_success_with_coupon(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -463,7 +472,8 @@ def test_create_company_subscription_schedule_success_with_coupon(
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_standard(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -504,7 +514,8 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_special(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -545,7 +556,8 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
 
 
 def test_create_company_subscription_schedule_fail_while_create_schedule(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -572,7 +584,8 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
 
 
 def test_create_company_subscription_schedule_fail_request_from_other_company(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_other_company,
     create_company,
     create_other_company_user,
@@ -601,7 +614,8 @@ def test_create_company_subscription_schedule_fail_request_from_other_company(
 
 
 def test_update_company_subscription_schedule_success_with_upgrade(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -665,7 +679,8 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
 
 def test_update_company_subscription_schedule_success_with_downgrade(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
@@ -734,7 +749,8 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 
 
 def test_update_company_subscription_schedule_fail_from_other_company(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -760,7 +776,8 @@ def test_update_company_subscription_schedule_fail_from_other_company(
 
 
 def test_delete_company_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -805,7 +822,8 @@ def test_delete_company_success(
 
 
 def test_delete_company_success_with_payment_is_already_empty(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -850,7 +868,8 @@ def test_delete_company_success_with_payment_is_already_empty(
 
 
 def test_delete_company_fail_with_subscribed_special_company(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_special_company,
     create_user,
     normal_user_token_headers,
@@ -871,7 +890,8 @@ def test_delete_company_fail_with_subscribed_special_company(
 
 
 def test_delete_company_fail_when_subscription_delete_fail(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -892,7 +912,8 @@ def test_delete_company_fail_when_subscription_delete_fail(
 
 
 def test_delete_company_fail_from_other_company(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -915,7 +936,8 @@ def test_delete_company_fail_from_other_company(
 
 
 def test_analyze_sds_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -951,11 +973,18 @@ def test_analyze_sds_success(
         assert file.sds.file_id != ""
         assert file.sds.data == DEFAULT_DATA
         assert file.sds.deleted_at is None
-        assert file.sds.whole_text == ""
+        assert file.sds.id != 0
+        assert file.sds.note == "備考欄です"
+        assert file.sds.published_at is None
+        assert file.sds.revised_at is None
+        assert file.sds.status_id == StatusId.ANALIZED
+        assert file.sds.timestamp > 0
+        assert file.sds.name == "test.pdf"
 
 
 def test_analyze_sds_fail_with_request_from_other_company(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -983,7 +1012,8 @@ def test_analyze_sds_fail_with_request_from_other_company(
 
 
 def test_analyze_sds_fail_with_storage_api(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
@@ -1006,7 +1036,8 @@ def test_analyze_sds_fail_with_storage_api(
 
 
 def test_analyze_sds_success_with_free_and_pass_maximum(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -1027,7 +1058,8 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
 
 
 def test_analyze_sds_fail_with_free_and_over_maximum(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
@@ -1048,7 +1080,8 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
 
 
 def test_analyze_sds_success_with_starter_and_pass_maximum(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
@@ -1069,7 +1102,8 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
 
 
 def test_analyze_sds_fail_with_starter_and_over_maximum(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
@@ -1090,7 +1124,8 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
 
 
 def test_analyze_sds_success_with_business_and_pass_maximum(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_special_company,
     create_user,
     normal_user_token_headers,
@@ -1111,7 +1146,8 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
 
 
 def test_analyze_sds_fail_with_business_and_over_maximum(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_special_company,
     create_user,
     normal_user_token_headers,
@@ -1132,7 +1168,8 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
 
 
 def test_analyze_sds_success_with_enterprise_and_pass_maximum(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_subscribed_enterprise_company,
     create_user,
     normal_user_token_headers,
@@ -1153,7 +1190,8 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
 
 
 def test_get_company_file_data_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1174,7 +1212,8 @@ def test_get_company_file_data_success(
 
 
 def test_get_company_file_data_fail_with_storage_error(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1193,7 +1232,8 @@ def test_get_company_file_data_fail_with_storage_error(
 
 
 def test_get_company_file_data_fail_with_wrong_uuid(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1211,7 +1251,8 @@ def test_get_company_file_data_fail_with_wrong_uuid(
 
 
 def test_get_company_file_data_fail_with_request_from_other_company(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1233,7 +1274,8 @@ def test_get_company_file_data_fail_with_request_from_other_company(
 
 
 def test_get_company_files_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1270,7 +1312,8 @@ def test_get_company_files_success(
 
 
 def test_get_company_files_success_without_assistant_log(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1309,114 +1352,9 @@ def test_get_company_files_success_without_assistant_log(
         assert len(file["assistant_logs"]) == 0
 
 
-def test_get_company_files_success_hit_keyword(
-    client: TestClient, teardown_before_test,
-    create_company,
-    create_user,
-    create_file_analisys_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files?keyword=SDS",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["files"]) == 1
-
-    for file in response["files"]:
-        assert file["name"] == create_file_analisys_completed.name
-        assert file["timestamp"] == create_file_analisys_completed.timestamp
-        assert file["company_id"] == create_file_analisys_completed.company_id
-        assert file[
-            "published_at"
-        ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert file["country"] == create_file_analisys_completed.country
-        assert file["uuid"] == create_file_analisys_completed.uuid
-        assert file["user_id"] == create_file_analisys_completed.user_id
-        assert file["status_id"] == create_file_analisys_completed.status_id
-        assert file["note"] == create_file_analisys_completed.note
-
-        assert len(file["assistant_logs"]) == 0
-
-
-def test_get_company_files_success_hit_multiple_keyword(
-    client: TestClient, teardown_before_test,
-    create_company,
-    create_user,
-    create_file_analisys_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files?keyword=SDS&keyword=セラテック",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["files"]) == 1
-
-    for file in response["files"]:
-        assert file["name"] == create_file_analisys_completed.name
-        assert file["timestamp"] == create_file_analisys_completed.timestamp
-        assert file["company_id"] == create_file_analisys_completed.company_id
-        assert file[
-            "published_at"
-        ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert file["country"] == create_file_analisys_completed.country
-        assert file["uuid"] == create_file_analisys_completed.uuid
-        assert file["user_id"] == create_file_analisys_completed.user_id
-        assert file["status_id"] == create_file_analisys_completed.status_id
-        assert file["note"] == create_file_analisys_completed.note
-
-        assert len(file["assistant_logs"]) == 0
-
-
-def test_get_company_files_success_not_hit_keyword(
-    client: TestClient, teardown_before_test,
-    create_company,
-    create_user,
-    create_file_analisys_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files?keyword=nothing",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["files"]) == 0
-
-
-def test_get_company_files_success_not_hit_keyword_multiple_keyword(
-    client: TestClient, teardown_before_test,
-    create_company,
-    create_user,
-    create_file_analisys_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files?keyword=SDS&keyword=nothing",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["files"]) == 0
-
-
 def test_get_company_files_count_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1434,84 +1372,9 @@ def test_get_company_files_count_success(
     assert response["total"] == 1
 
 
-def test_get_company_files_count_success_hit_keyword(
-    client: TestClient, teardown_before_test,
-    create_company,
-    create_user,
-    create_file_analisys_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count?keyword=SDS",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert response["total"] == 1
-
-
-def test_get_company_files_count_success_hit_multiple_keyword(
-    client: TestClient, teardown_before_test,
-    create_company,
-    create_user,
-    create_file_analisys_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count?keyword=SDS&keyword=セラテック",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert response["total"] == 1
-
-
-def test_get_company_files_count_success_not_hit_keyword(
-    client: TestClient, teardown_before_test,
-    create_company,
-    create_user,
-    create_file_analisys_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count?keyword=nothing",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert response["total"] == 0
-
-
-def test_get_company_files_count_success_not_hit_keyword_multiple_keyword(
-    client: TestClient, teardown_before_test,
-    create_company,
-    create_user,
-    create_file_analisys_completed,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count?keyword=SDS&keyword=nothing",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert response["total"] == 0
-
-
 def test_get_company_files_fail_with_request_from_other_company(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1531,7 +1394,8 @@ def test_get_company_files_fail_with_request_from_other_company(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1564,11 +1428,17 @@ def test_delete_company_files_success(
         # deleted_atだけは更新されている
         assert file.deleted_at == now
 
+        assert file.sds.id == create_file_analisys_completed.sds.id
+        assert file.sds.note == create_file_analisys_completed.sds.note
+        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
+        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
+        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
+        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
+        assert file.sds.name == create_file_analisys_completed.sds.name
         assert file.sds.uuid == create_file_analisys_completed.sds.uuid
         assert file.sds.company_id == create_file_analisys_completed.sds.company_id
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
         assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atだけは更新されている
@@ -1577,7 +1447,8 @@ def test_delete_company_files_success(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_success_no_effect_to_other_company_file(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1619,11 +1490,17 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
         # deleted_atだけは更新されている
         assert file.deleted_at == now
 
+        assert file.sds.id == create_file_analisys_completed.sds.id
+        assert file.sds.note == create_file_analisys_completed.sds.note
+        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
+        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
+        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
+        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
+        assert file.sds.name == create_file_analisys_completed.sds.name
         assert file.sds.uuid == create_file_analisys_completed.sds.uuid
         assert file.sds.company_id == create_file_analisys_completed.sds.company_id
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
         assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atだけは更新されている
@@ -1649,6 +1526,25 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
         # 他の企業のdeleted_atは更新されない
         assert file.deleted_at is None
 
+        assert file.sds.id == create_other_company_file_analisys_completed.sds.id
+        assert file.sds.note == create_other_company_file_analisys_completed.sds.note
+        assert (
+            file.sds.published_at
+            == create_other_company_file_analisys_completed.sds.published_at
+        )
+        assert (
+            file.sds.revised_at
+            == create_other_company_file_analisys_completed.sds.revised_at
+        )
+        assert (
+            file.sds.status_id
+            == create_other_company_file_analisys_completed.sds.status_id
+        )
+        assert (
+            file.sds.timestamp
+            == create_other_company_file_analisys_completed.sds.timestamp
+        )
+        assert file.sds.name == create_other_company_file_analisys_completed.sds.name
         assert file.sds.uuid == create_other_company_file_analisys_completed.sds.uuid
         assert (
             file.sds.company_id
@@ -1658,10 +1554,6 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
             file.sds.file_id == create_other_company_file_analisys_completed.sds.file_id
         )
         assert file.sds.data == create_other_company_file_analisys_completed.sds.data
-        assert (
-            file.sds.whole_text
-            == create_other_company_file_analisys_completed.sds.whole_text
-        )
         assert (
             file.sds.company_name
             == create_other_company_file_analisys_completed.sds.company_name
@@ -1673,7 +1565,8 @@ def test_delete_company_files_success_no_effect_to_other_company_file(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_fail_request_from_other_company(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1715,11 +1608,17 @@ def test_delete_company_files_fail_request_from_other_company(
         # deleted_atは更新されない
         assert file.deleted_at is None
 
+        assert file.sds.id == create_file_analisys_completed.sds.id
+        assert file.sds.note == create_file_analisys_completed.sds.note
+        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
+        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
+        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
+        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
+        assert file.sds.name == create_file_analisys_completed.sds.name
         assert file.sds.uuid == create_file_analisys_completed.sds.uuid
         assert file.sds.company_id == create_file_analisys_completed.sds.company_id
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
         assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない
@@ -1745,6 +1644,25 @@ def test_delete_company_files_fail_request_from_other_company(
         # 他の企業のdeleted_atは更新されない
         assert file.deleted_at is None
 
+        assert file.sds.id == create_other_company_file_analisys_completed.sds.id
+        assert file.sds.note == create_other_company_file_analisys_completed.sds.note
+        assert (
+            file.sds.published_at
+            == create_other_company_file_analisys_completed.sds.published_at
+        )
+        assert (
+            file.sds.revised_at
+            == create_other_company_file_analisys_completed.sds.revised_at
+        )
+        assert (
+            file.sds.status_id
+            == create_other_company_file_analisys_completed.sds.status_id
+        )
+        assert (
+            file.sds.timestamp
+            == create_other_company_file_analisys_completed.sds.timestamp
+        )
+        assert file.sds.name == create_other_company_file_analisys_completed.sds.name
         assert file.sds.uuid == create_other_company_file_analisys_completed.sds.uuid
         assert (
             file.sds.company_id
@@ -1754,10 +1672,6 @@ def test_delete_company_files_fail_request_from_other_company(
             file.sds.file_id == create_other_company_file_analisys_completed.sds.file_id
         )
         assert file.sds.data == create_other_company_file_analisys_completed.sds.data
-        assert (
-            file.sds.whole_text
-            == create_other_company_file_analisys_completed.sds.whole_text
-        )
         assert (
             file.sds.company_name
             == create_other_company_file_analisys_completed.sds.company_name
@@ -1769,7 +1683,8 @@ def test_delete_company_files_fail_request_from_other_company(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_fail_request_file_uuid_list_is_empty(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1801,11 +1716,17 @@ def test_delete_company_files_fail_request_file_uuid_list_is_empty(
         # deleted_atは更新されない
         assert file.deleted_at is None
 
+        assert file.sds.id == create_file_analisys_completed.sds.id
+        assert file.sds.note == create_file_analisys_completed.sds.note
+        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
+        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
+        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
+        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
+        assert file.sds.name == create_file_analisys_completed.sds.name
         assert file.sds.uuid == create_file_analisys_completed.sds.uuid
         assert file.sds.company_id == create_file_analisys_completed.sds.company_id
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
         assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない
@@ -1814,7 +1735,8 @@ def test_delete_company_files_fail_request_file_uuid_list_is_empty(
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_files_fail_request_file_uuid_list_is_None(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_file_analisys_completed,
@@ -1846,11 +1768,17 @@ def test_delete_company_files_fail_request_file_uuid_list_is_None(
         # deleted_atは更新されない
         assert file.deleted_at is None
 
+        assert file.sds.id == create_file_analisys_completed.sds.id
+        assert file.sds.note == create_file_analisys_completed.sds.note
+        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
+        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
+        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
+        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
+        assert file.sds.name == create_file_analisys_completed.sds.name
         assert file.sds.uuid == create_file_analisys_completed.sds.uuid
         assert file.sds.company_id == create_file_analisys_completed.sds.company_id
         assert file.sds.file_id == create_file_analisys_completed.sds.file_id
         assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.whole_text == create_file_analisys_completed.sds.whole_text
         assert file.sds.company_name == create_file_analisys_completed.sds.company_name
 
         # deleted_atは更新されない

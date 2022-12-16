@@ -28,7 +28,7 @@
       <tbody>
         <tr v-for="(item, index) in safetyDataSheets" :key="item.uuid">
           <td>
-            <v-checkbox v-model="item.check"> </v-checkbox>
+            <v-checkbox v-model="item.sds.check"> </v-checkbox>
           </td>
           <td>
             <v-icon @click.stop="$emit('showSdsDetail', item, index)"
@@ -61,16 +61,23 @@ import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
 
 export interface CompanyFileSds {
+  id: number;
   uuid: string;
+  name: string;
   data: Array<any>;
-  whole_text: string;
   company_name: string;
-  product_name: string;
+  note: string;
+  status_id: number;
+  timestamp: number;
+  updated_by: string;
   file_id: string;
   company_id: string;
+  published_at: string | null;
+  revised_at: string | null;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
+  check?: boolean;
 }
 
 export interface CompanyFile {
@@ -124,7 +131,6 @@ const props = defineProps({
         deleted_at: null,
         sds: {
           uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
-          whole_text: 'テキスト全体',
           company_name: '株式会社架空',
           file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
           company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',

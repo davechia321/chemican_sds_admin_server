@@ -1,5 +1,5 @@
-from datetime import datetime
-from typing import TYPE_CHECKING
+from datetime import date, datetime
+from typing import Optional
 
 from sqlalchemy import (
     Column,
@@ -16,12 +16,11 @@ from sqlalchemy.orm import relationship
 from app.constant.enum import StatusId
 from app.db.base_class import Base
 
-if TYPE_CHECKING:
-    from .assistant_log import AssistantLog  # noqa: F401
-    from .user import User  # noqa: F401
-    from .company import Company  # noqa: F401
-    from .sds import Sds  # noqa: F401
-    from .m_status import MStatus  # noqa: F401
+from .assistant_log import AssistantLog  # noqa: F401
+from .user import User  # noqa: F401
+from .company import Company  # noqa: F401
+from .sds import Sds  # noqa: F401
+from .m_status import MStatus  # noqa: F401
 
 
 class File(Base):
@@ -50,3 +49,37 @@ class File(Base):
         nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
+
+    def __init__(
+        self,
+        uuid: Optional[str] = None,
+        company_id: Optional[str] = None,
+        name: Optional[str] = None,
+        timestamp: Optional[int] = None,
+        file_id: Optional[str] = None,
+        user_id: Optional[str] = None,
+        data: Optional[str] = None,
+        company_name: Optional[str] = None,
+        status_id: Optional[int] = None,
+        note: Optional[str] = None,
+        country: Optional[str] = None,
+        published_at: Optional[date] = None,
+        revised_at: Optional[date] = None,
+        deleted_at: Optional[datetime] = None,
+        sds: Optional[Sds] = None,
+    ):
+        self.uuid = uuid
+        self.company_id = company_id
+        self.name = name
+        self.timestamp = timestamp
+        self.file_id = file_id
+        self.user_id = user_id
+        self.data = data
+        self.company_name = company_name
+        self.status_id = status_id
+        self.note = note
+        self.country = country
+        self.published_at = published_at
+        self.revised_at = revised_at
+        self.deleted_at = deleted_at
+        self.sds = sds

@@ -73,16 +73,16 @@
       v-if="showSdsDetailView"
       :showSdsDetailView.sync="showSdsDetailView"
       :pdf="pdfBlob"
-      :statusId.sync="sdsDetailItem.status_id"
-      :publishedAt.sync="sdsDetailItem.published_at"
-      :revisedAt.sync="sdsDetailItem.revised_at"
-      :updatedAt="sdsDetailItem.updated_at"
-      :fileName.sync="sdsDetailItem.name"
-      :check="sdsDetailItem.check"
+      :statusId.sync="sdsDetailItem.sds.status_id"
+      :publishedAt.sync="sdsDetailItem.sds.published_at"
+      :revisedAt.sync="sdsDetailItem.sds.revised_at"
+      :updatedAt="sdsDetailItem.sds.updated_at"
+      :fileName.sync="sdsDetailItem.sds.name"
+      :check="sdsDetailItem.sds.check"
       :data.sync="sdsDetailItem.sds.data"
       :companyName.sync="sdsDetailItem.sds.company_name"
-      :productName.sync="sdsDetailItem.sds.product_name"
-      :note.sync="sdsDetailItem.note"
+      :productName.sync="productName"
+      :note.sync="sdsDetailItem.sds.note"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
       @showPrevSds="showPrevSds"
@@ -128,11 +128,11 @@ const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanyFile[]>([]);
 
 watch(allSdsCheck, (next, prev) => {
-  companyFiles.value.forEach((row) => (row.check = next));
+  companyFiles.value.forEach((row) => (row.sds.check = next));
 });
 
 const sdsSelectedBottomSheetCheckedSum = computed((): number => {
-  return companyFiles.value.filter((row) => row.check === true).length;
+  return companyFiles.value.filter((row) => row.sds.check === true).length;
 });
 
 const sdsDetailItem = reactive<CompanyFile>({
@@ -152,15 +152,22 @@ const sdsDetailItem = reactive<CompanyFile>({
   updated_at: '2022-10-03T06:40:48.580289',
   deleted_at: null,
   sds: {
+    id: 1091,
     uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
-    whole_text: 'テキスト全体',
+    name: 'document.pdf',
     company_name: '株式会社架空',
+    status_id: 20000,
+    data: [],
+    timestamp: 1671151105,
+    note: '',
     file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
     company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
+    updated_by: 'ed0ac181-d367-4a38-8d25-11dc12420986',
+    published_at: null,
+    revised_at: null,
     created_at: '2022-10-03T06:40:48.580289',
     updated_at: '2022-10-03T06:40:48.580289',
     deleted_at: null,
-    data: [],
   },
 });
 
@@ -181,17 +188,25 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.deleted_at = item.deleted_at;
   sdsDetailItem.check = item.check;
 
+  sdsDetailItem.sds.id = item.sds.id;
   sdsDetailItem.sds.uuid = item.sds.uuid;
-  sdsDetailItem.sds.whole_text = item.sds.whole_text;
   sdsDetailItem.sds.company_name = item.sds.company_name;
+  sdsDetailItem.sds.updated_by = item.sds.updated_by;
+  sdsDetailItem.sds.timestamp = item.sds.timestamp;
+  sdsDetailItem.sds.note = item.sds.note;
+  sdsDetailItem.sds.status_id = item.sds.status_id;
   sdsDetailItem.sds.file_id = item.sds.file_id;
   sdsDetailItem.sds.company_id = item.sds.company_id;
-  sdsDetailItem.sds.product_name = item.sds.product_name;
+  sdsDetailItem.sds.data = item.sds.data;
+  sdsDetailItem.sds.published_at = item.sds.published_at;
+  sdsDetailItem.sds.revised_at = item.sds.revised_at;
   sdsDetailItem.sds.created_at = item.sds.created_at;
   sdsDetailItem.sds.updated_at = item.sds.updated_at;
   sdsDetailItem.sds.deleted_at = item.sds.deleted_at;
-  sdsDetailItem.sds.data = item.sds.data;
 };
+
+// product_nameモデルができるまでの仮置き
+const productName = ref('test');
 
 const currentIndex = ref(0);
 const hasPrevSds = computed((): boolean => {
@@ -253,7 +268,7 @@ const fetchCompanyFiles = async (): Promise<void> => {
   if (res) {
     companyFiles.value.push(
       ...res.data.files.map((x) => {
-        return { ...x, check: false };
+        return { ...x, sds: { ...x.sds, check: false } };
       })
     );
   }
@@ -286,7 +301,7 @@ const deleteCompanyFile = async (fileUuid: string): Promise<void> => {
 
 const deleteCompanyFiles = async (): Promise<void> => {
   const checkedFileList = companyFiles.value.filter(
-    (row) => row.check === true
+    (row) => row.sds.check === true
   );
 
   const res = await dispatchDeleteCompanyFiles(store, {
@@ -309,16 +324,13 @@ const updateCompanyFile = async (
     companyId: store.state.main.company.uuid,
     fileId: fileId,
     form: {
-      country: data.country,
-      name: data.name,
-      note: data.note,
-      status_id: data.status_id,
+      name: data.sds.name,
+      note: data.sds.note,
+      status_id: data.sds.status_id,
       company_name: data.sds.company_name,
-      product_name: data.sds.product_name,
       data: JSON.stringify(data.sds.data),
-      whole_text: data.sds.whole_text,
-      published_at: data.published_at,
-      revised_at: data.revised_at,
+      published_at: data.sds.published_at,
+      revised_at: data.sds.revised_at,
     },
   });
   if (res) {
@@ -329,7 +341,7 @@ const updateCompanyFile = async (
 
 const downloadSelectedData = (): void => {
   const checkedFileList = companyFiles.value.filter(
-    (row) => row.check === true
+    (row) => row.sds.check === true
   );
 
   for (let file of checkedFileList) {

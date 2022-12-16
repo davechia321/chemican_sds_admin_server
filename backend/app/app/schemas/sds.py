@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 from pydantic import BaseModel, Json
@@ -7,36 +7,49 @@ from pydantic import BaseModel, Json
 # Shared properties
 class SdsBase(BaseModel):
     uuid: str
+    name: str
+    timestamp: int
     company_id: str
     file_id: str
     data: Optional[Json] = None
-    whole_text: str = ""
     company_name: str = ""
-    product_name: str = ""
+    updated_by: str
+    note: str
+    status_id: int
+    published_at: Optional[date] = None
+    revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on creation
 class SdsCreate(SdsBase):
-    uuid: str
+    name: str
+    timestamp: int
     company_id: str
     file_id: str
     data: Optional[Json] = None
-    whole_text: str = ""
     company_name: str = ""
-    product_name: str = ""
+    updated_by: str
+    note: str
+    status_id: int
+    published_at: Optional[date] = None
+    revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on update
 class SdsUpdate(SdsBase):
-    uuid: str
+    name: str
+    timestamp: int
     company_id: str
     file_id: str
     data: Optional[Json] = None
-    whole_text: str = ""
     company_name: str = ""
-    product_name: str = ""
+    updated_by: str
+    note: str
+    status_id: int
+    published_at: Optional[date] = None
+    revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
 
 

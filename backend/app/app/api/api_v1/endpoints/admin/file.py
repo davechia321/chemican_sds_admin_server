@@ -483,9 +483,14 @@ def update_admin_file_by_excel(
                 file_id=prev_file.sds.file_id,
                 data=json.dumps(copy.deepcopy(data)),
                 deleted_at=None,
-                whole_text=prev_file.sds.whole_text,
                 company_name="",
-                product_name=product_name,
+                name=prev_file.name,
+                timestamp=prev_file.timestamp,
+                updated_by=prev_file.sds.updated_by,
+                published_at=published_at,
+                revised_at=revised_at,
+                status_id=status_id,
+                note=prev_file.note,
             ),
         )
 
