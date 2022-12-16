@@ -953,7 +953,7 @@ def test_analyze_sds_success(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             data={"note": customer_company_sds_note},
             headers=normal_user_token_headers,
         )
@@ -1000,7 +1000,7 @@ def test_analyze_sds_fail_with_request_from_other_company(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=other_company_user_token_headers,
         )
 
@@ -1026,7 +1026,7 @@ def test_analyze_sds_fail_with_storage_api(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
         )
 
@@ -1051,7 +1051,7 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
         )
 
@@ -1073,7 +1073,7 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
         )
 
@@ -1095,7 +1095,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
         )
 
@@ -1117,7 +1117,7 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
         )
 
@@ -1139,7 +1139,7 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
         )
 
@@ -1161,7 +1161,7 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
         )
 
@@ -1183,7 +1183,7 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/analisys",  # noqa
-            files={"file_list": ("test.pdf", f, "application/pdf")},
+            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
         )
 

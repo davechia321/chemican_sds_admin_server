@@ -793,14 +793,14 @@ async def post_sds_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    file_list: list[UploadFile] = File(...),
+    sds_list: list[UploadFile] = File(...),
     note: str = Form(default=""),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
-    Form: file_list(list[UploadFile]): スキャンするファイルのデータ
+    Form: sds_list(list[UploadFile]): スキャンするファイルのデータ
 
     Returns: None
 
@@ -812,17 +812,16 @@ async def post_sds_sdses(
         # ファイルの数をカウントする
         count_sdses = crud.sds.count_company_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
-        if count_sdses + len(file_list) > PlanId(company.plan_id).to_max_upload():
+        if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             raise HTTPException(
                 status_code=400,
                 detail="Bad Request",
             )
         obj_in_list: list[SdsCreate] = []
-        for file in file_list:
+        for file in sds_list:
             filename = file.filename
 
             # アップロードするデータを初期化
-            file_uuid: str = str(uuid.uuid4())
             sds_uuid: str = str(uuid.uuid4())
             timestamp: int = int(datetime.datetime.now().timestamp())
             upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
@@ -845,7 +844,7 @@ async def post_sds_sdses(
             obj_in_list.append(sds)
         crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
 
-        for i, file in enumerate(file_list):
+        for i, file in enumerate(sds_list):
             filename = obj_in_list[i].name
             pdf_bytes = file.file.read()
             sds_uuid: str = obj_in_list[i].uuid
