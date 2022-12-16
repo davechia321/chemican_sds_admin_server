@@ -10,7 +10,6 @@
             :pageLength="1"
             :page="1"
             :safetyDataSheets="companyFiles"
-            pageType="completed"
           />
         </div>
       </div>
