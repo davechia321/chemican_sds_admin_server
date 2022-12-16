@@ -1,10 +1,9 @@
 import base64
 
-from fastapi.testclient import TestClient
-from fastapi import status
-from sqlalchemy.orm import Session
-
 from app.core.config import settings
+from fastapi import status
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 
 def test_get_companies(
@@ -60,12 +59,12 @@ def test_get_companies_as_assistant_success(
         assert company["name"] == ""
 
 
-def test_get_admin_company_file_data_success(
+def test_get_admin_company_sds_data_success(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     create_superuser,
     superuser_token_headers,
     mock_get_signed_url_success,
@@ -74,7 +73,7 @@ def test_get_admin_company_file_data_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/files/{create_file_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -83,12 +82,12 @@ def test_get_admin_company_file_data_success(
     assert f"b'{response['data']}'" == f"{base64.b64encode(b'success')}"
 
 
-def test_get_admin_company_file_data_success_as_assistant(
+def test_get_admin_company_sds_data_success_as_assistant(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -98,7 +97,7 @@ def test_get_admin_company_file_data_success_as_assistant(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/files/{create_file_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -107,12 +106,12 @@ def test_get_admin_company_file_data_success_as_assistant(
     assert f"b'{response['data']}'" == f"{base64.b64encode(b'success')}"
 
 
-def test_get_admin_company_file_data_fail_with_normal_user(
+def test_get_admin_company_sds_data_fail_with_normal_user(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     mock_get_signed_url_success,
     mock_get_file_success,
@@ -120,7 +119,7 @@ def test_get_admin_company_file_data_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/files/{create_file_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
         headers=normal_user_token_headers,
     )
 
