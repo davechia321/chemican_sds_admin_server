@@ -269,7 +269,6 @@ def test_update_by_excel_success_1(
     assert file.sds.data["section14"] == upload_excel_1["section14"]
     assert file.sds.data == upload_excel_1
     assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
-    assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -344,7 +343,6 @@ def test_update_by_excel_success_2(
     assert file.sds.data["section9"] == upload_excel_2["section9"]
     assert file.sds.data["section14"] == upload_excel_2["section14"]
     assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
-    assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -419,4 +417,3 @@ def test_update_by_excel_success_3(
     assert file.sds.data["section9"] == upload_excel_3["section9"]
     assert file.sds.data["section14"] == upload_excel_3["section14"]
     assert file.sds.deleted_at == create_files_analisys_completed[0].sds.deleted_at
-    assert file.sds.whole_text == create_files_analisys_completed[0].sds.whole_text
