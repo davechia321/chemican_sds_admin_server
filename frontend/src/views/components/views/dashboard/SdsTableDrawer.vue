@@ -335,7 +335,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, PropType } from 'vue';
 
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { formatToDateTime } from '@/lib/formatter';
@@ -367,10 +367,14 @@ const props = defineProps({
     type: String,
   },
   publishedAt: {
-    type: String,
+    type: String as PropType<string | null>,
+    required: false,
+    default: null,
   },
   revisedAt: {
-    type: String,
+    type: String as PropType<string | null>,
+    required: false,
+    default: null,
   },
   companyName: {
     type: String,
