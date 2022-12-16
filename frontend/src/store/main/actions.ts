@@ -11,7 +11,7 @@ import {
   UpdateAdminCompanyFileRequestBody,
   UpdateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
-import { DemoRequestBody } from '@/interfaces/api/file';
+import { DemoRequestBody } from '@/interfaces/api/sds';
 import {
   InquiryRequestBody,
   QuotationRequestBody,

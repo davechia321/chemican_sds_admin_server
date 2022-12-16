@@ -19,7 +19,7 @@ import {
   UpdateAdminCompanyFileRequestBody,
   UpdateCompanyFileRequestBody,
 } from '@/interfaces/api/company';
-import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/file';
+import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/sds';
 import {
   InquiryRequestBody,
   QuotationRequestBody,

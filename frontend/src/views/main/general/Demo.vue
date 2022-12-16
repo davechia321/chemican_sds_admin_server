@@ -80,7 +80,7 @@
 <script lang="ts">
 import { Component, Vue } from 'vue-property-decorator';
 
-import { DemoRequestBody } from '@/interfaces/api/file';
+import { DemoRequestBody } from '@/interfaces/api/sds';
 import { dispatchPostDemo } from '@/store/main/actions';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
