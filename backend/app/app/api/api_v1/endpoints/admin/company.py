@@ -3,7 +3,6 @@ from typing import Any, List
 
 from fastapi import (
     APIRouter,
-    Form,
     Depends,
     HTTPException,
     status,
@@ -48,8 +47,8 @@ def get_companies(
         )
 
 
-@router.get("/{company_id}/files/{uuid}", response_model=schemas.Company)
-def get_admin_company_file_data(
+@router.get("/{company_id}/sdses/{uuid}", response_model=schemas.Company)
+def get_admin_company_sds_data(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -58,18 +57,18 @@ def get_admin_company_file_data(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        file = crud.file.get_file(
+        sds = crud.sds.get_sds(
             db,
             uuid=uuid,
         )
-        if file is None:
+        if sds is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Bad Request",
             )
 
-        filepath = f"sds/{company_id}/{file.timestamp}.{file.name}"
-        filename = f"{file.timestamp}.{file.name}"
+        filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
+        filename = f"{sds.timestamp}.{sds.name}"
 
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
