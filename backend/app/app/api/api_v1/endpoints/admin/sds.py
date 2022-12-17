@@ -24,7 +24,6 @@ from app.constant.constant import IS_LABEL_EXIST, LABEL_DICT, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
 from app.plugin.dateparser import convertDate
-from app.schemas.file import FileUpdate
 from app.schemas.sds import SdsUpdate
 from app.schemas.assistant_log import AssistantLogUpdate
 
@@ -32,7 +31,7 @@ router = APIRouter()
 
 
 @router.get("")
-def get_files(
+def get_sdses(
     *,
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(None),
@@ -51,15 +50,16 @@ def get_files(
             limit = 15
             page = 0
 
-        files = crud.file.get_files(
+        sdses = crud.sds.get_sdses(
             db=db,
             skip=page * limit,
             limit=limit,
+            status_id_list=status_id_list,
         )
 
         res = jsonable_encoder(
             {
-                "files": files,
+                "sdses": sdses,
             }
         )
         return JSONResponse(content=res)
@@ -72,16 +72,16 @@ def get_files(
         )
 
 
-@router.get("/{file_uuid}")
-def get_file(
+@router.get("/{sds_uuid}")
+def get_sds(
     *,
     db: Session = Depends(deps.get_db),
-    file_uuid: str = "",
+    sds_uuid: str = "",
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        file = crud.file.get_file(db=db, uuid=file_uuid)
-        if file is None:
+        sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
+        if sds is None:
             raise HTTPException(
                 status_code=400,
                 detail="Bad Request",
@@ -89,7 +89,7 @@ def get_file(
 
         res = jsonable_encoder(
             {
-                "file": file,
+                "sds": sds,
             }
         )
         return JSONResponse(content=res)
@@ -102,14 +102,14 @@ def get_file(
         )
 
 
-@router.put("/{file_uuid}/excel")
-def update_admin_file_by_excel(
+@router.put("/{sds_uuid}/excel")
+def update_admin_sds_by_excel(
     *,
     db: Session = Depends(deps.get_db),
     file: UploadFile = File(...),
     status_id: int = Form(default=30000),
     assistant_log_id: int = Form(...),
-    file_uuid: str = "",
+    sds_uuid: str = "",
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -459,42 +459,30 @@ def update_admin_file_by_excel(
             "section14": sec14,
         }
 
-        prev_file = crud.file.get_file(db=db, uuid=file_uuid)
-        if prev_file is None:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
+        if prev_sds is None:
             raise HTTPException(
                 status_code=400,
                 detail="Bad Request",
             )
 
         # DBに保存
-        obj_in = FileUpdate(
-            uuid=prev_file.uuid,
-            name=prev_file.name,
-            timestamp=prev_file.timestamp,
-            company_id=prev_file.company_id,
-            user_id=prev_file.user_id,
+        obj_in = SdsUpdate(
+            uuid=prev_sds.uuid,
+            company_id=prev_sds.company_id,
+            data=json.dumps(copy.deepcopy(data)),
+            deleted_at=None,
+            company_name="",
+            name=prev_sds.name,
+            timestamp=prev_sds.timestamp,
+            updated_by=prev_sds.updated_by,
             published_at=published_at,
             revised_at=revised_at,
             status_id=status_id,
-            note=prev_file.note,
-            sds=SdsUpdate(
-                uuid=prev_file.sds.uuid,
-                company_id=prev_file.sds.company_id,
-                file_id=prev_file.sds.file_id,
-                data=json.dumps(copy.deepcopy(data)),
-                deleted_at=None,
-                company_name="",
-                name=prev_file.name,
-                timestamp=prev_file.timestamp,
-                updated_by=prev_file.user_id,
-                published_at=published_at,
-                revised_at=revised_at,
-                status_id=status_id,
-                note=prev_file.note,
-            ),
+            note=prev_sds.note,
         )
 
-        crud.file.update(db=db, db_obj=prev_file, obj_in=obj_in)
+        crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         prev_assistant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)
         if prev_assistant_log is None:
@@ -503,7 +491,7 @@ def update_admin_file_by_excel(
         obj_in = AssistantLogUpdate(
             id=assistant_log_id,
             user_id=prev_assistant_log.user_id,
-            file_id=prev_assistant_log.file_id,
+            sds_id=prev_assistant_log.sds_id,
             deleted_at=prev_assistant_log.deleted_at,
             started_at=prev_assistant_log.started_at,
             ended_at=datetime.now(),

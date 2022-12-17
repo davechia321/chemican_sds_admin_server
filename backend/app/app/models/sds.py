@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import TYPE_CHECKING, Optional
+from typing import Optional
 
 from sqlalchemy import (
     Column,
@@ -17,10 +17,9 @@ from sqlalchemy.orm import relationship
 from app.constant.enum import StatusId
 from app.db.base_class import Base
 
-if TYPE_CHECKING:
-    from .company import Company  # noqa: F401
-    from .file import File  # noqa: F401
-    from .user import User  # noqa: F401
+# from .assistant_log import AssistantLog  # noqa: F401
+# from .company import Company  # noqa: F401
+# from .user import User  # noqa: F401
 
 
 class Sds(Base):
@@ -29,7 +28,6 @@ class Sds(Base):
     company_id = Column(String, ForeignKey("company.uuid"))
     name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
-    file_id = Column(String, ForeignKey("file.uuid"))
     updated_by = Column(String, ForeignKey("user.uuid"))
     data = Column(JSONB, nullable=True, default=None)
     company_name = Column(String, nullable=False, default="")
@@ -48,9 +46,9 @@ class Sds(Base):
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
 
-    file = relationship("File", back_populates="sds", uselist=False)
     company = relationship("Company", back_populates="sdses")
     user = relationship("User", back_populates="sdses", uselist=False)
+    assistant_logs = relationship("AssistantLog", back_populates="sds", uselist=True)
 
     def __init__(
         self,
@@ -58,7 +56,6 @@ class Sds(Base):
         company_id: Optional[str] = None,
         name: Optional[str] = None,
         timestamp: Optional[int] = None,
-        file_id: Optional[str] = None,
         updated_by: Optional[str] = None,
         data: Optional[str] = None,
         company_name: Optional[str] = None,
@@ -72,7 +69,6 @@ class Sds(Base):
         self.company_id = company_id
         self.name = name
         self.timestamp = timestamp
-        self.file_id = file_id
         self.updated_by = updated_by
         self.data = data
         self.company_name = company_name

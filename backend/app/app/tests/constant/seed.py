@@ -27,15 +27,15 @@ customer_company_other_user_name = "木下藤吉郎"
 customer_company_subscribed_at = 1800000000
 customer_company_renewed_at = 1860000000
 
-customer_company_file_uuid = "3b2972b5-93df-43da-9020-d4796f3d4928"
-customer_company_file_name = "test.pdf"
-customer_company_file_timestamp = 1865400000
-customer_company_file_published_at = "2018-10-02"
-customer_company_file_revised_at = "2020-10-02"
-customer_company_file_url = "https://via.placeholder.com/150"
-customer_company_file_note = "備考欄です"
-customer_company_file_whole_text = "SDSの全文検索用のデータです。製品及び会社情報商品名セラテック"
-customer_company_file_company_name = "株式会社架空商事"
+customer_company_sds_uuid = "3b2972b5-93df-43da-9020-d4796f3d4928"
+customer_company_sds_name = "test.pdf"
+customer_company_sds_timestamp = 1865400000
+customer_company_sds_published_at = "2018-10-02"
+customer_company_sds_revised_at = "2020-10-02"
+customer_company_sds_url = "https://via.placeholder.com/150"
+customer_company_sds_note = "備考欄です"
+customer_company_sds_whole_text = "SDSの全文検索用のデータです。製品及び会社情報商品名セラテック"
+customer_company_sds_company_name = "株式会社架空商事"
 
 customer_company_sds_uuid = "9245dffb-14a0-4be9-9dce-2e4cd787f1ad"
 
@@ -52,14 +52,14 @@ other_customer_company_subscribed_at = 1800000000
 other_customer_company_renewed_at = 1860000000
 
 
-other_customer_company_file_uuid = "43556c63-efcf-45b5-b0ab-2a157033474e"
-other_customer_company_file_name = "test02.pdf"
-other_customer_company_file_timestamp = 1965400000
-other_customer_company_file_published_at = "2022-12-24"
-other_customer_company_file_revised_at = "2020-12-24"
-other_customer_company_file_url = "https://example.com"
-other_customer_company_file_note = "他の企業の備考欄です。"
-other_customer_company_file_whole_text = "SDSの全文検索用のデータです。製品及び会社情報商品名ラテックス"
-other_customer_company_file_company_name = "株式会社妄想企業"
+other_customer_company_sds_uuid = "43556c63-efcf-45b5-b0ab-2a157033474e"
+other_customer_company_sds_name = "test02.pdf"
+other_customer_company_sds_timestamp = 1965400000
+other_customer_company_sds_published_at = "2022-12-24"
+other_customer_company_sds_revised_at = "2020-12-24"
+other_customer_company_sds_url = "https://example.com"
+other_customer_company_sds_note = "他の企業の備考欄です。"
+other_customer_company_sds_whole_text = "SDSの全文検索用のデータです。製品及び会社情報商品名ラテックス"
+other_customer_company_sds_company_name = "株式会社妄想企業"
 
 other_customer_company_sds_uuid = "96a136dd-5a7a-4d3c-8db5-01bf8c01d331"

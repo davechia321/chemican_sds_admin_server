@@ -33,7 +33,7 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             db.query(AssistantLog)
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
-            .options(joinedload(AssistantLog.file))
+            .options(joinedload(AssistantLog.sds))
             .order_by(AssistantLog.created_at.asc())
             .offset(offset)
             .limit(limit)
@@ -58,10 +58,10 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .count()
         )
 
-    def get_by_file_id(self, db: Session, *, file_id: str) -> List[AssistantLog]:
+    def get_by_sds_id(self, db: Session, *, sds_id: str) -> List[AssistantLog]:
         return (
             db.query(AssistantLog)
-            .filter(AssistantLog.file_id == file_id)
+            .filter(AssistantLog.sds_id == sds_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
             .all()
         )
@@ -69,7 +69,7 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
     def create(self, db: Session, *, obj_in: AssistantLogCreate) -> AssistantLog:
         db_obj = AssistantLog(
             user_id=obj_in.user_id,
-            file_id=obj_in.file_id,
+            sds_id=obj_in.sds_id,
             started_at=obj_in.started_at,
             ended_at=obj_in.ended_at,
             deleted_at=obj_in.deleted_at,
@@ -96,7 +96,7 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             raise Exception
 
         assistant_log.user_id = obj_in.user_id
-        assistant_log.file_id = obj_in.file_id
+        assistant_log.sds_id = obj_in.sds_id
         assistant_log.started_at = obj_in.started_at
         assistant_log.ended_at = obj_in.ended_at
         assistant_log.deleted_at = obj_in.deleted_at

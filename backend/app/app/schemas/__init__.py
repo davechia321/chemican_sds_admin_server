@@ -1,5 +1,4 @@
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate  # noqa
-from .file import File, FileBase, FileCreate, FileInDB, FileInDBBase, FileUpdate  # noqa
 from .msg import Msg  # noqa
 from .sds import Sds, SdsBase, SdsCreate, SdsInDB, SdsInDBBase, SdsUpdate  # noqa
 from .stripe import Stripe, StripeCreate  # noqa

@@ -6,12 +6,12 @@ import {
   CompanyUpdateRequestParams,
   CompanyUserCreateRequestBody,
   CreateBillingPortalSessionRequestBody,
-  CreateCompanyFileRequestBody,
-  DeleteCompanyFilesRequestBody,
-  UpdateAdminCompanyFileRequestBody,
-  UpdateCompanyFileRequestBody,
+  CreateCompanySdsRequestBody,
+  DeleteCompanySdsesRequestBody,
+  UpdateAdminCompanySdsRequestBody,
+  UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/company';
-import { DemoRequestBody } from '@/interfaces/api/file';
+import { DemoRequestBody } from '@/interfaces/api/sds';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
@@ -706,7 +706,7 @@ export const actions = {
     }
   },
 
-  async actionGetCompanyFiles(
+  async actionGetCompanySdses(
     context: MainContext,
     payload: {
       companyId: string;
@@ -714,7 +714,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getCompanyFiles(
+      const response = await api.getCompanySdses(
         context.state.token,
         payload.companyId,
         payload.statusIdList
@@ -727,14 +727,14 @@ export const actions = {
     }
   },
 
-  async actionAdminGetCompanyFiles(
+  async actionAdminGetCompanySdses(
     context: MainContext,
     payload: {
       statusIdList?: Array<number>;
     }
   ) {
     try {
-      const response = await api.getAdminCompanyFiles(
+      const response = await api.getAdminCompanySdses(
         context.state.token,
         payload.statusIdList
       );
@@ -746,7 +746,7 @@ export const actions = {
     }
   },
 
-  async actionGetCompanyFilesCount(
+  async actionGetCompanySdsesCount(
     context: MainContext,
     payload: {
       companyId: string;
@@ -754,7 +754,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getCompanyFilesCount(
+      const response = await api.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
         payload.statusIdList
@@ -767,7 +767,7 @@ export const actions = {
     }
   },
 
-  async actionGetCompanyFileData(
+  async actionGetCompanySdsData(
     context: MainContext,
     payload: {
       companyId: string;
@@ -775,7 +775,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getCompanyFileData(
+      const response = await api.getCompanySdsData(
         context.state.token,
         payload.companyId,
         payload.fileUuid
@@ -788,14 +788,14 @@ export const actions = {
     }
   },
 
-  async actionAdminGetCompanyFile(
+  async actionAdminGetCompanySds(
     context: MainContext,
     payload: {
       fileUuid: string;
     }
   ) {
     try {
-      const response = await api.getAdminCompanyFile(
+      const response = await api.getAdminCompanySds(
         context.state.token,
         payload.fileUuid
       );
@@ -807,7 +807,7 @@ export const actions = {
     }
   },
 
-  async actionAdminGetCompanyFileData(
+  async actionAdminGetCompanySdsData(
     context: MainContext,
     payload: {
       companyId: string;
@@ -815,7 +815,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getAdminCompanyFileData(
+      const response = await api.getAdminCompanySdsData(
         context.state.token,
         payload.companyId,
         payload.fileUuid
@@ -828,15 +828,16 @@ export const actions = {
     }
   },
 
-  async actionCreateCompanyFiles(
+  async actionCreateCompanySdses(
     context: MainContext,
     payload: {
       companyId: string;
-      form: CreateCompanyFileRequestBody;
+      form: CreateCompanySdsRequestBody;
     }
   ) {
     try {
-      const response = await api.createFiles(
+      console.log(payload);
+      const response = await api.createSdses(
         context.state.token,
         payload.companyId,
         payload.form
@@ -849,6 +850,7 @@ export const actions = {
 
       return response;
     } catch (error) {
+      console.log(error);
       // @ts-ignore
       await dispatchCheckApiError(context, error);
       commitAddNotification(context, {
@@ -859,15 +861,15 @@ export const actions = {
     }
   },
 
-  async actionDeleteCompanyFiles(
+  async actionDeleteCompanySdses(
     context: MainContext,
     payload: {
       companyId: string;
-      form: DeleteCompanyFilesRequestBody;
+      form: DeleteCompanySdsesRequestBody;
     }
   ) {
     try {
-      const response = await api.deleteCompanyFiles(
+      const response = await api.deleteCompanySdses(
         context.state.token,
         payload.companyId,
         payload.form
@@ -889,16 +891,16 @@ export const actions = {
     }
   },
 
-  async actionUpdateCompanyFile(
+  async actionUpdateCompanySds(
     context: MainContext,
     payload: {
       companyId: string;
       fileId: string;
-      form: UpdateCompanyFileRequestBody;
+      form: UpdateCompanySdsRequestBody;
     }
   ) {
     try {
-      const response = await api.updateCompanyFile(
+      const response = await api.updateCompanySds(
         context.state.token,
         payload.companyId,
         payload.fileId,
@@ -921,15 +923,15 @@ export const actions = {
     }
   },
 
-  async actionAdminUpdateCompanyFile(
+  async actionAdminUpdateCompanySds(
     context: MainContext,
     payload: {
       fileUuid: string;
-      form: UpdateAdminCompanyFileRequestBody;
+      form: UpdateAdminCompanySdsRequestBody;
     }
   ) {
     try {
-      const response = await api.updateAdminCompanyFile(
+      const response = await api.updateAdminCompanySds(
         context.state.token,
         payload.fileUuid,
         payload.form
@@ -1008,31 +1010,31 @@ export const dispatchCreateBillingPortalSession = dispatch(
   actions.actionCreateBillingPortalSession
 );
 export const dispatchPostDemo = dispatch(actions.actionPostDemo);
-export const dispatchGetCompanyFiles = dispatch(actions.actionGetCompanyFiles);
-export const dispatchAdminGetCompanyFile = dispatch(
-  actions.actionAdminGetCompanyFile
+export const dispatchGetCompanySdses = dispatch(actions.actionGetCompanySdses);
+export const dispatchAdminGetCompanySds = dispatch(
+  actions.actionAdminGetCompanySds
 );
-export const dispatchAdminGetCompanyFiles = dispatch(
-  actions.actionAdminGetCompanyFiles
+export const dispatchAdminGetCompanySdses = dispatch(
+  actions.actionAdminGetCompanySdses
 );
-export const dispatchGetCompanyFilesCount = dispatch(
-  actions.actionGetCompanyFilesCount
+export const dispatchGetCompanySdsesCount = dispatch(
+  actions.actionGetCompanySdsesCount
 );
-export const dispatchGetCompanyFileData = dispatch(
-  actions.actionGetCompanyFileData
+export const dispatchGetCompanySdsData = dispatch(
+  actions.actionGetCompanySdsData
 );
-export const dispatchAdminGetCompanyFileData = dispatch(
-  actions.actionAdminGetCompanyFileData
+export const dispatchAdminGetCompanySdsData = dispatch(
+  actions.actionAdminGetCompanySdsData
 );
-export const dispatchCreateCompanyFiles = dispatch(
-  actions.actionCreateCompanyFiles
+export const dispatchCreateCompanySdses = dispatch(
+  actions.actionCreateCompanySdses
 );
-export const dispatchDeleteCompanyFiles = dispatch(
-  actions.actionDeleteCompanyFiles
+export const dispatchDeleteCompanySdses = dispatch(
+  actions.actionDeleteCompanySdses
 );
-export const dispatchUpdateCompanyFile = dispatch(
-  actions.actionUpdateCompanyFile
+export const dispatchUpdateCompanySds = dispatch(
+  actions.actionUpdateCompanySds
 );
-export const dispatchAdminUpdateCompanyFile = dispatch(
-  actions.actionAdminUpdateCompanyFile
+export const dispatchAdminUpdateCompanySds = dispatch(
+  actions.actionAdminUpdateCompanySds
 );

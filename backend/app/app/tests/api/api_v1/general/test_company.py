@@ -10,12 +10,12 @@ from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.constant.constant import DEFAULT_DATA
 from app.core.config import settings
-from app.models import File
+from app.models import Sds
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
-    customer_company_file_note,
-    customer_company_file_uuid,
+    customer_company_sds_note,
+    customer_company_sds_uuid,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_renewed_at,
@@ -489,6 +489,8 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
         plan_id=PlanId.STARTER,
         next_paid_at=create_company.next_paid_at,
         subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
     )
     crud.company.update(
         db,
@@ -531,6 +533,8 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
         plan_id=PlanId.BUSINESS,
         next_paid_at=create_company.next_paid_at,
         subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
     )
     crud.company.update(
         db,
@@ -950,36 +954,33 @@ def test_analyze_sds_success(
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
             files={"sds_list": ("test.pdf", f, "application/pdf")},
-            data={"note": customer_company_file_note},
+            data={"note": customer_company_sds_note},
             headers=normal_user_token_headers,
         )
 
-    files = crud.file.get_company_files(db=db, company_id=create_company.uuid)
+    sdses = crud.sds.get_company_sdses(db=db, company_id=create_company.uuid)
 
     assert r.status_code == 200
-    for file in files:
-        assert file.uuid != ""
-        assert file.name == "test.pdf"
-        assert file.timestamp > 0
-        assert file.company_id == create_company.uuid
-        assert file.user_id == create_user.uuid
-        assert file.deleted_at is None
-        assert file.published_at is None
-        assert file.note == customer_company_file_note
-        assert file.status_id == StatusId.ANALIZED
+    for sds in sdses:
+        assert sds.uuid != ""
+        assert sds.name == "test.pdf"
+        assert sds.company_id == create_company.uuid
+        assert sds.updated_by == create_user.uuid
+        assert sds.deleted_at is None
+        assert sds.published_at is None
+        assert sds.note == customer_company_sds_note
+        assert sds.status_id == StatusId.ANALIZED
 
-        assert file.sds.uuid != ""
-        assert file.sds.company_id == create_company.uuid
-        assert file.sds.file_id != ""
-        assert file.sds.data == DEFAULT_DATA
-        assert file.sds.deleted_at is None
-        assert file.sds.id != 0
-        assert file.sds.note == "備考欄です"
-        assert file.sds.published_at is None
-        assert file.sds.revised_at is None
-        assert file.sds.status_id == StatusId.ANALIZED
-        assert file.sds.timestamp > 0
-        assert file.sds.name == "test.pdf"
+        assert sds.company_id == create_company.uuid
+        assert sds.data == DEFAULT_DATA
+        assert sds.deleted_at is None
+        assert sds.id != 0
+        assert sds.note == "備考欄です"
+        assert sds.published_at is None
+        assert sds.revised_at is None
+        assert sds.status_id == StatusId.ANALIZED
+        assert sds.timestamp is not None
+        assert sds.name == "test.pdf"
 
 
 def test_analyze_sds_fail_with_request_from_other_company(
@@ -1003,12 +1004,12 @@ def test_analyze_sds_fail_with_request_from_other_company(
             headers=other_company_user_token_headers,
         )
 
-    files = crud.file.get_company_files(
+    sdses = crud.sds.get_company_sdses(
         db=db, company_id=create_subscribed_free_company.uuid
     )
 
     assert r.status_code == 403
-    assert len(files) == 0
+    assert len(sdses) == 0
 
 
 def test_analyze_sds_fail_with_storage_api(
@@ -1029,10 +1030,10 @@ def test_analyze_sds_fail_with_storage_api(
             headers=normal_user_token_headers,
         )
 
-    files = crud.file.get_company_files(db=db, company_id=create_company.uuid)
+    sdses = crud.sds.get_company_sdses(db=db, company_id=create_company.uuid)
 
     assert r.status_code == 400
-    assert len(files) == 1
+    assert len(sdses) == 1
 
 
 def test_analyze_sds_success_with_free_and_pass_maximum(
@@ -1041,7 +1042,7 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
-    mock_count_company_files_free_can_upload,
+    mock_count_company_sdses_free_can_upload,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -1063,7 +1064,7 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
     create_subscribed_free_company,
     create_user,
     normal_user_token_headers,
-    mock_count_company_files_free_cannot_upload,
+    mock_count_company_sdses_free_cannot_upload,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -1085,7 +1086,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
     create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
-    mock_count_company_files_starter_can_upload,
+    mock_count_company_sdses_starter_can_upload,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -1107,7 +1108,7 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
     create_subscribed_standard_company,
     create_user,
     normal_user_token_headers,
-    mock_count_company_files_starter_cannot_upload,
+    mock_count_company_sdses_starter_cannot_upload,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -1129,7 +1130,7 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
     create_subscribed_special_company,
     create_user,
     normal_user_token_headers,
-    mock_count_company_files_business_can_upload,
+    mock_count_company_sdses_business_can_upload,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -1151,7 +1152,7 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
     create_subscribed_special_company,
     create_user,
     normal_user_token_headers,
-    mock_count_company_files_business_cannot_upload,
+    mock_count_company_sdses_business_cannot_upload,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -1173,7 +1174,7 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
     create_subscribed_enterprise_company,
     create_user,
     normal_user_token_headers,
-    mock_count_company_files_enterprise_can_upload,
+    mock_count_company_sdses_enterprise_can_upload,
     mock_get_scan_data,
     mock_google_storage_upload_success,
     db: Session,
@@ -1189,12 +1190,12 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
     assert r.status_code == 200
 
 
-def test_get_company_file_data_success(
+def test_get_company_sds_data_success(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     mock_get_signed_url_success,
     mock_get_file_success,
@@ -1202,7 +1203,7 @@ def test_get_company_file_data_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/{customer_company_file_uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/{customer_company_sds_uuid}",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -1211,12 +1212,12 @@ def test_get_company_file_data_success(
     assert f"b'{response['data']}'" == f"{base64.b64encode(b'success')}"
 
 
-def test_get_company_file_data_fail_with_storage_error(
+def test_get_company_sds_data_fail_with_storage_error(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     mock_get_signed_url_success,
     mock_get_file_fail,
@@ -1224,38 +1225,38 @@ def test_get_company_file_data_fail_with_storage_error(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/wrong_uuid",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/wrong_uuid",  # noqa
         headers=normal_user_token_headers,
     )
 
     assert r.status_code == 400
 
 
-def test_get_company_file_data_fail_with_wrong_uuid(
+def test_get_company_sds_data_fail_with_wrong_uuid(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     mock_get_signed_url_success,
     db: Session,
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/wrong_uuid",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/wrong_uuid",  # noqa
         headers=normal_user_token_headers,
     )
 
     assert r.status_code == 400
 
 
-def test_get_company_file_data_fail_with_request_from_other_company(
+def test_get_company_sds_data_fail_with_request_from_other_company(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     create_subscribed_free_other_company,
     create_other_company_user,
@@ -1265,7 +1266,7 @@ def test_get_company_file_data_fail_with_request_from_other_company(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/file/{customer_company_file_uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/{customer_company_sds_uuid}",  # noqa
         headers=other_company_user_token_headers,
     )
     r.json()
@@ -1273,50 +1274,49 @@ def test_get_company_file_data_fail_with_request_from_other_company(
     assert r.status_code == 403
 
 
-def test_get_company_files_success(
+def test_get_company_sdses_success(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
 
     assert r.status_code == 200
-    assert len(response["files"]) == 1
+    assert len(response["sdses"]) == 1
 
-    for file in response["files"]:
-        assert file["name"] == create_file_analisys_completed.name
-        assert file["timestamp"] == create_file_analisys_completed.timestamp
-        assert file["company_id"] == create_file_analisys_completed.company_id
-        assert file[
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
             "published_at"
-        ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert file["revised_at"] == create_file_analisys_completed.revised_at.strftime(
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert file["country"] == create_file_analisys_completed.country
-        assert file["uuid"] == create_file_analisys_completed.uuid
-        assert file["user_id"] == create_file_analisys_completed.user_id
-        assert file["status_id"] == create_file_analisys_completed.status_id
-        assert file["note"] == create_file_analisys_completed.note
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
 
-        assert len(file["assistant_logs"]) == 0
+        assert len(sds["assistant_logs"]) == 0
 
 
-def test_get_company_files_success_without_assistant_log(
+def test_get_company_sdses_success_without_assistant_log(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -1325,45 +1325,44 @@ def test_get_company_files_success_without_assistant_log(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
 
     assert r.status_code == 200
-    assert len(response["files"]) == 1
+    assert len(response["sdses"]) == 1
 
-    for file in response["files"]:
-        assert file["name"] == create_file_analisys_completed.name
-        assert file["timestamp"] == create_file_analisys_completed.timestamp
-        assert file["company_id"] == create_file_analisys_completed.company_id
-        assert file[
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
             "published_at"
-        ] == create_file_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert file["revised_at"] == create_file_analisys_completed.revised_at.strftime(
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert file["country"] == create_file_analisys_completed.country
-        assert file["uuid"] == create_file_analisys_completed.uuid
-        assert file["user_id"] == create_file_analisys_completed.user_id
-        assert file["status_id"] == create_file_analisys_completed.status_id
-        assert file["note"] == create_file_analisys_completed.note
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
 
-        assert len(file["assistant_logs"]) == 0
+        assert len(sds["assistant_logs"]) == 0
 
 
-def test_get_company_files_count_success(
+def test_get_company_sdses_count_success(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/count",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/count",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -1372,12 +1371,12 @@ def test_get_company_files_count_success(
     assert response["total"] == 1
 
 
-def test_get_company_files_fail_with_request_from_other_company(
+def test_get_company_sdses_fail_with_request_from_other_company(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     create_subscribed_free_other_company,
     create_other_company_user,
     other_company_user_token_headers,
@@ -1385,7 +1384,7 @@ def test_get_company_files_fail_with_request_from_other_company(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
         headers=other_company_user_token_headers,
     )
 
@@ -1393,393 +1392,264 @@ def test_get_company_files_fail_with_request_from_other_company(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_delete_company_files_success(
+def test_delete_company_sdses_success(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
-        data={"file_uuid_list": [create_file_analisys_completed.uuid]},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
         headers=normal_user_token_headers,
     )
 
-    files = db.query(File).filter(File.company_id == create_company.uuid).all()
+    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
 
     now = datetime.datetime.now()
     assert r.status_code == 200
 
-    for file in files:
-        assert file.id == create_file_analisys_completed.id
-        assert file.uuid == create_file_analisys_completed.uuid
-        assert file.name == create_file_analisys_completed.name
-        assert file.timestamp == create_file_analisys_completed.timestamp
-        assert file.company_id == create_file_analisys_completed.company_id
-        assert file.user_id == create_file_analisys_completed.user_id
-        assert file.published_at == create_file_analisys_completed.published_at
-        assert file.revised_at == create_file_analisys_completed.revised_at
-        assert file.note == create_file_analisys_completed.note
+    for sds in sdses:
+        assert sds.id == create_sds_analisys_completed.id
+        assert sds.uuid == create_sds_analisys_completed.uuid
+        assert sds.name == create_sds_analisys_completed.name
+        assert sds.timestamp == create_sds_analisys_completed.timestamp
+        assert sds.company_id == create_sds_analisys_completed.company_id
+        assert sds.updated_by == create_sds_analisys_completed.updated_by
+        assert sds.published_at == create_sds_analisys_completed.published_at
+        assert sds.revised_at == create_sds_analisys_completed.revised_at
+        assert sds.note == create_sds_analisys_completed.note
 
         # deleted_atだけは更新されている
-        assert file.deleted_at == now
+        assert sds.deleted_at == now
 
-        assert file.sds.id == create_file_analisys_completed.sds.id
-        assert file.sds.note == create_file_analisys_completed.sds.note
-        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
-        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
-        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
-        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
-        assert file.sds.name == create_file_analisys_completed.sds.name
-        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
-        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
-        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
-        assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
-
-        # deleted_atだけは更新されている
-        assert file.sds.deleted_at == now
+        assert sds.status_id == create_sds_analisys_completed.status_id
+        assert sds.timestamp == create_sds_analisys_completed.timestamp
+        assert sds.name == create_sds_analisys_completed.name
+        assert sds.data == create_sds_analisys_completed.data
+        assert sds.company_name == create_sds_analisys_completed.company_name
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_delete_company_files_success_no_effect_to_other_company_file(
+def test_delete_company_sdses_success_no_effect_to_other_company_sds(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     create_subscribed_free_other_company,
     create_other_company_user,
-    create_other_company_file_analisys_completed,
+    create_other_company_sds_analisys_completed,
     other_company_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
-        data={"file_uuid_list": [create_file_analisys_completed.uuid]},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
         headers=normal_user_token_headers,
     )
 
-    own_files = db.query(File).filter(File.company_id == create_company.uuid).all()
-    other_company_files = (
-        db.query(File)
-        .filter(File.company_id == create_subscribed_free_other_company.uuid)
+    own_sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    other_company_sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_subscribed_free_other_company.uuid)
         .all()
     )
 
     now = datetime.datetime.now()
     assert r.status_code == 200
 
-    for file in own_files:
-        assert file.id == create_file_analisys_completed.id
-        assert file.uuid == create_file_analisys_completed.uuid
-        assert file.name == create_file_analisys_completed.name
-        assert file.timestamp == create_file_analisys_completed.timestamp
-        assert file.company_id == create_file_analisys_completed.company_id
-        assert file.user_id == create_file_analisys_completed.user_id
-        assert file.published_at == create_file_analisys_completed.published_at
-        assert file.revised_at == create_file_analisys_completed.revised_at
-        assert file.note == create_file_analisys_completed.note
+    for sds in own_sdses:
+        assert sds.id == create_sds_analisys_completed.id
+        assert sds.uuid == create_sds_analisys_completed.uuid
+        assert sds.name == create_sds_analisys_completed.name
+        assert sds.timestamp == create_sds_analisys_completed.timestamp
+        assert sds.company_id == create_sds_analisys_completed.company_id
+        assert sds.updated_by == create_sds_analisys_completed.updated_by
+        assert sds.published_at == create_sds_analisys_completed.published_at
+        assert sds.revised_at == create_sds_analisys_completed.revised_at
+        assert sds.note == create_sds_analisys_completed.note
+        assert sds.id == create_sds_analisys_completed.id
+        assert sds.status_id == create_sds_analisys_completed.status_id
+        assert sds.timestamp == create_sds_analisys_completed.timestamp
+        assert sds.uuid == create_sds_analisys_completed.uuid
+        assert sds.data == create_sds_analisys_completed.data
+        assert sds.company_name == create_sds_analisys_completed.company_name
 
         # deleted_atだけは更新されている
-        assert file.deleted_at == now
+        assert sds.deleted_at == now
 
-        assert file.sds.id == create_file_analisys_completed.sds.id
-        assert file.sds.note == create_file_analisys_completed.sds.note
-        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
-        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
-        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
-        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
-        assert file.sds.name == create_file_analisys_completed.sds.name
-        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
-        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
-        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
-        assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
-
-        # deleted_atだけは更新されている
-        assert file.sds.deleted_at == now
-
-    for file in other_company_files:
-        assert file.uuid == create_other_company_file_analisys_completed.uuid
-        assert file.name == create_other_company_file_analisys_completed.name
-        assert file.timestamp == create_other_company_file_analisys_completed.timestamp
+    for sds in other_company_sdses:
+        assert sds.uuid == create_other_company_sds_analisys_completed.uuid
+        assert sds.name == create_other_company_sds_analisys_completed.name
+        assert sds.timestamp == create_other_company_sds_analisys_completed.timestamp
+        assert sds.company_id == create_other_company_sds_analisys_completed.company_id
+        assert sds.updated_by == create_other_company_sds_analisys_completed.updated_by
         assert (
-            file.company_id == create_other_company_file_analisys_completed.company_id
+            sds.published_at == create_other_company_sds_analisys_completed.published_at
         )
-        assert file.user_id == create_other_company_file_analisys_completed.user_id
-        assert (
-            file.published_at
-            == create_other_company_file_analisys_completed.published_at
-        )
-        assert (
-            file.revised_at == create_other_company_file_analisys_completed.revised_at
-        )
-        assert file.note == create_other_company_file_analisys_completed.note
+        assert sds.revised_at == create_other_company_sds_analisys_completed.revised_at
+        assert sds.note == create_other_company_sds_analisys_completed.note
 
         # 他の企業のdeleted_atは更新されない
-        assert file.deleted_at is None
+        assert sds.deleted_at is None
 
-        assert file.sds.id == create_other_company_file_analisys_completed.sds.id
-        assert file.sds.note == create_other_company_file_analisys_completed.sds.note
+        assert sds.id == create_other_company_sds_analisys_completed.id
+        assert sds.status_id == create_other_company_sds_analisys_completed.status_id
+        assert sds.timestamp == create_other_company_sds_analisys_completed.timestamp
         assert (
-            file.sds.published_at
-            == create_other_company_file_analisys_completed.sds.published_at
+            sds.company_name == create_other_company_sds_analisys_completed.company_name
         )
-        assert (
-            file.sds.revised_at
-            == create_other_company_file_analisys_completed.sds.revised_at
-        )
-        assert (
-            file.sds.status_id
-            == create_other_company_file_analisys_completed.sds.status_id
-        )
-        assert (
-            file.sds.timestamp
-            == create_other_company_file_analisys_completed.sds.timestamp
-        )
-        assert file.sds.name == create_other_company_file_analisys_completed.sds.name
-        assert file.sds.uuid == create_other_company_file_analisys_completed.sds.uuid
-        assert (
-            file.sds.company_id
-            == create_other_company_file_analisys_completed.sds.company_id
-        )
-        assert (
-            file.sds.file_id == create_other_company_file_analisys_completed.sds.file_id
-        )
-        assert file.sds.data == create_other_company_file_analisys_completed.sds.data
-        assert (
-            file.sds.company_name
-            == create_other_company_file_analisys_completed.sds.company_name
-        )
-
-        # 他の企業のdeleted_atは更新されない
-        assert file.sds.deleted_at is None
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_delete_company_files_fail_request_from_other_company(
+def test_delete_company_sdses_fail_request_from_other_company(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     create_subscribed_free_other_company,
     create_other_company_user,
-    create_other_company_file_analisys_completed,
+    create_other_company_sds_analisys_completed,
     other_company_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
-        data={"file_uuid_list": [create_file_analisys_completed.uuid]},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
         headers=other_company_user_token_headers,
     )
 
-    own_files = db.query(File).filter(File.company_id == create_company.uuid).all()
-    other_company_files = (
-        db.query(File)
-        .filter(File.company_id == create_subscribed_free_other_company.uuid)
+    own_sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    other_company_sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_subscribed_free_other_company.uuid)
         .all()
     )
 
     assert r.status_code == 403
 
     # DBに影響が起きてないことをチェック
-    for file in own_files:
-        assert file.id == create_file_analisys_completed.id
-        assert file.uuid == create_file_analisys_completed.uuid
-        assert file.name == create_file_analisys_completed.name
-        assert file.timestamp == create_file_analisys_completed.timestamp
-        assert file.company_id == create_file_analisys_completed.company_id
-        assert file.user_id == create_file_analisys_completed.user_id
-        assert file.published_at == create_file_analisys_completed.published_at
-        assert file.revised_at == create_file_analisys_completed.revised_at
-        assert file.note == create_file_analisys_completed.note
+    for sds in own_sdses:
+        assert sds.id == create_sds_analisys_completed.id
+        assert sds.uuid == create_sds_analisys_completed.uuid
+        assert sds.name == create_sds_analisys_completed.name
+        assert sds.timestamp == create_sds_analisys_completed.timestamp
+        assert sds.company_id == create_sds_analisys_completed.company_id
+        assert sds.updated_by == create_sds_analisys_completed.updated_by
+        assert sds.published_at == create_sds_analisys_completed.published_at
+        assert sds.revised_at == create_sds_analisys_completed.revised_at
+        assert sds.note == create_sds_analisys_completed.note
 
         # deleted_atは更新されない
-        assert file.deleted_at is None
+        assert sds.deleted_at is None
 
-        assert file.sds.id == create_file_analisys_completed.sds.id
-        assert file.sds.note == create_file_analisys_completed.sds.note
-        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
-        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
-        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
-        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
-        assert file.sds.name == create_file_analisys_completed.sds.name
-        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
-        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
-        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
-        assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
+        assert sds.status_id == create_sds_analisys_completed.status_id
+        assert sds.data == create_sds_analisys_completed.data
+        assert sds.company_name == create_sds_analisys_completed.company_name
 
-        # deleted_atは更新されない
-        assert file.sds.deleted_at is None
-
-    for file in other_company_files:
-        assert file.uuid == create_other_company_file_analisys_completed.uuid
-        assert file.name == create_other_company_file_analisys_completed.name
-        assert file.timestamp == create_other_company_file_analisys_completed.timestamp
+    for sds in other_company_sdses:
+        assert sds.uuid == create_other_company_sds_analisys_completed.uuid
+        assert sds.name == create_other_company_sds_analisys_completed.name
+        assert sds.timestamp == create_other_company_sds_analisys_completed.timestamp
+        assert sds.company_id == create_other_company_sds_analisys_completed.company_id
+        assert sds.updated_by == create_other_company_sds_analisys_completed.updated_by
         assert (
-            file.company_id == create_other_company_file_analisys_completed.company_id
+            sds.published_at == create_other_company_sds_analisys_completed.published_at
         )
-        assert file.user_id == create_other_company_file_analisys_completed.user_id
+        assert sds.revised_at == create_other_company_sds_analisys_completed.revised_at
+        assert sds.note == create_other_company_sds_analisys_completed.note
+        assert sds.status_id == create_other_company_sds_analisys_completed.status_id
+        assert sds.data == create_other_company_sds_analisys_completed.data
         assert (
-            file.published_at
-            == create_other_company_file_analisys_completed.published_at
-        )
-        assert (
-            file.revised_at == create_other_company_file_analisys_completed.revised_at
-        )
-        assert file.note == create_other_company_file_analisys_completed.note
-
-        # 他の企業のdeleted_atは更新されない
-        assert file.deleted_at is None
-
-        assert file.sds.id == create_other_company_file_analisys_completed.sds.id
-        assert file.sds.note == create_other_company_file_analisys_completed.sds.note
-        assert (
-            file.sds.published_at
-            == create_other_company_file_analisys_completed.sds.published_at
-        )
-        assert (
-            file.sds.revised_at
-            == create_other_company_file_analisys_completed.sds.revised_at
-        )
-        assert (
-            file.sds.status_id
-            == create_other_company_file_analisys_completed.sds.status_id
-        )
-        assert (
-            file.sds.timestamp
-            == create_other_company_file_analisys_completed.sds.timestamp
-        )
-        assert file.sds.name == create_other_company_file_analisys_completed.sds.name
-        assert file.sds.uuid == create_other_company_file_analisys_completed.sds.uuid
-        assert (
-            file.sds.company_id
-            == create_other_company_file_analisys_completed.sds.company_id
-        )
-        assert (
-            file.sds.file_id == create_other_company_file_analisys_completed.sds.file_id
-        )
-        assert file.sds.data == create_other_company_file_analisys_completed.sds.data
-        assert (
-            file.sds.company_name
-            == create_other_company_file_analisys_completed.sds.company_name
+            sds.company_name == create_other_company_sds_analisys_completed.company_name
         )
 
         # 他の企業のdeleted_atは更新されない
-        assert file.sds.deleted_at is None
+        assert sds.deleted_at is None
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_delete_company_files_fail_request_file_uuid_list_is_empty(
+def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
-        data={"file_uuid_list": []},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": []},
         headers=normal_user_token_headers,
     )
 
-    files = db.query(File).filter(File.company_id == create_company.uuid).all()
+    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
     assert r.status_code == 422
 
     # からの場合は何も変更を起こさないが、DBに影響が起きてないことをチェック
-    for file in files:
-        assert file.id == create_file_analisys_completed.id
-        assert file.uuid == create_file_analisys_completed.uuid
-        assert file.name == create_file_analisys_completed.name
-        assert file.timestamp == create_file_analisys_completed.timestamp
-        assert file.company_id == create_file_analisys_completed.company_id
-        assert file.user_id == create_file_analisys_completed.user_id
-        assert file.published_at == create_file_analisys_completed.published_at
-        assert file.revised_at == create_file_analisys_completed.revised_at
-        assert file.note == create_file_analisys_completed.note
+    for sds in sdses:
+        assert sds.id == create_sds_analisys_completed.id
+        assert sds.uuid == create_sds_analisys_completed.uuid
+        assert sds.name == create_sds_analisys_completed.name
+        assert sds.timestamp == create_sds_analisys_completed.timestamp
+        assert sds.company_id == create_sds_analisys_completed.company_id
+        assert sds.updated_by == create_sds_analisys_completed.updated_by
+        assert sds.published_at == create_sds_analisys_completed.published_at
+        assert sds.revised_at == create_sds_analisys_completed.revised_at
+        assert sds.note == create_sds_analisys_completed.note
+        assert sds.status_id == create_sds_analisys_completed.status_id
+        assert sds.data == create_sds_analisys_completed.data
+        assert sds.company_name == create_sds_analisys_completed.company_name
 
         # deleted_atは更新されない
-        assert file.deleted_at is None
-
-        assert file.sds.id == create_file_analisys_completed.sds.id
-        assert file.sds.note == create_file_analisys_completed.sds.note
-        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
-        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
-        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
-        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
-        assert file.sds.name == create_file_analisys_completed.sds.name
-        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
-        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
-        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
-        assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
-
-        # deleted_atは更新されない
-        assert file.sds.deleted_at is None
+        assert sds.deleted_at is None
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_delete_company_files_fail_request_file_uuid_list_is_None(
+def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_file_analisys_completed,
+    create_sds_analisys_completed,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/files/delete",  # noqa
-        data={"file_uuid_list": None},
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": None},
         headers=normal_user_token_headers,
     )
 
-    files = db.query(File).filter(File.company_id == create_company.uuid).all()
+    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
     assert r.status_code == 422
 
     # DBに影響が起きてないことをチェック
-    for file in files:
-        assert file.id == create_file_analisys_completed.id
-        assert file.uuid == create_file_analisys_completed.uuid
-        assert file.name == create_file_analisys_completed.name
-        assert file.timestamp == create_file_analisys_completed.timestamp
-        assert file.company_id == create_file_analisys_completed.company_id
-        assert file.user_id == create_file_analisys_completed.user_id
-        assert file.published_at == create_file_analisys_completed.published_at
-        assert file.revised_at == create_file_analisys_completed.revised_at
-        assert file.note == create_file_analisys_completed.note
+    for sds in sdses:
+        assert sds.id == create_sds_analisys_completed.id
+        assert sds.uuid == create_sds_analisys_completed.uuid
+        assert sds.name == create_sds_analisys_completed.name
+        assert sds.timestamp == create_sds_analisys_completed.timestamp
+        assert sds.company_id == create_sds_analisys_completed.company_id
+        assert sds.updated_by == create_sds_analisys_completed.updated_by
+        assert sds.published_at == create_sds_analisys_completed.published_at
+        assert sds.revised_at == create_sds_analisys_completed.revised_at
+        assert sds.note == create_sds_analisys_completed.note
+        assert sds.data == create_sds_analisys_completed.data
+        assert sds.company_name == create_sds_analisys_completed.company_name
 
         # deleted_atは更新されない
-        assert file.deleted_at is None
-
-        assert file.sds.id == create_file_analisys_completed.sds.id
-        assert file.sds.note == create_file_analisys_completed.sds.note
-        assert file.sds.published_at == create_file_analisys_completed.sds.published_at
-        assert file.sds.revised_at == create_file_analisys_completed.sds.revised_at
-        assert file.sds.status_id == create_file_analisys_completed.sds.status_id
-        assert file.sds.timestamp == create_file_analisys_completed.sds.timestamp
-        assert file.sds.name == create_file_analisys_completed.sds.name
-        assert file.sds.uuid == create_file_analisys_completed.sds.uuid
-        assert file.sds.company_id == create_file_analisys_completed.sds.company_id
-        assert file.sds.file_id == create_file_analisys_completed.sds.file_id
-        assert file.sds.data == create_file_analisys_completed.sds.data
-        assert file.sds.company_name == create_file_analisys_completed.sds.company_name
-
-        # deleted_atは更新されない
-        assert file.sds.deleted_at is None
+        assert sds.deleted_at is None
