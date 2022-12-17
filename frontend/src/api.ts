@@ -2,22 +2,22 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import {
-  CompanyFileAdminIndexResponseUnit,
-  CompanyFileAdminShowResponse,
-  CompanyFileCountResponse,
-  CompanyFileDataResponse,
-  CompanyFileIndexResponse,
-  CompanyFileSingleResponse,
+  CompanySdsAdminIndexResponseUnit,
+  CompanySdsAdminShowResponse,
+  CompanySdsCountResponse,
+  CompanySdsDataResponse,
+  CompanySdsIndexResponse,
+  CompanySdsSingleResponse,
   CompanyShowResponse,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
   CompanyUserCreateRequestBody,
   CompanyUserCreateResponse,
   CreateBillingPortalSessionRequestBody,
-  CreateCompanyFileRequestBody,
-  DeleteCompanyFilesRequestBody,
-  UpdateAdminCompanyFileRequestBody,
-  UpdateCompanyFileRequestBody,
+  CreateCompanySdsRequestBody,
+  DeleteCompanySdsesRequestBody,
+  UpdateAdminCompanySdsRequestBody,
+  UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/company';
 import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/sds';
 import {
@@ -216,10 +216,10 @@ export const api = {
   async postDemo(data: DemoRequestBody) {
     const form = new FormData();
     form.append('file', data.file);
-    return axios.post<DemoResponseBody>(`${apiUrl}/api/v1/files/demo`, form);
+    return axios.post<DemoResponseBody>(`${apiUrl}/api/v1/sdses/demo`, form);
   },
 
-  async getCompanyFiles(
+  async getCompanySdses(
     token: string,
     companyId: string,
     statusIdList?: Array<number>
@@ -229,25 +229,25 @@ export const api = {
       { indices: false }
     );
 
-    return axios.get<CompanyFileAdminShowResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/files?${query}`,
+    return axios.get<CompanySdsAdminShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses?${query}`,
       authHeaders(token)
     );
   },
 
-  async getAdminCompanyFiles(token: string, statusIdList?: Array<number>) {
+  async getAdminCompanySdses(token: string, statusIdList?: Array<number>) {
     const query = qs.stringify(
       { status_id_list: statusIdList },
       { indices: false }
     );
 
-    return axios.get<Array<CompanyFileAdminIndexResponseUnit>>(
-      `${apiUrl}/api/v1/admin/files?${query}`,
+    return axios.get<Array<CompanySdsAdminIndexResponseUnit>>(
+      `${apiUrl}/api/v1/admin/sdses?${query}`,
       authHeaders(token)
     );
   },
 
-  async getCompanyFilesCount(
+  async getCompanySdsesCount(
     token: string,
     companyId: string,
     statusIdList?: Array<number>
@@ -257,45 +257,45 @@ export const api = {
       { indices: false }
     );
 
-    return axios.get<CompanyFileCountResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/files/count?${query}`,
+    return axios.get<CompanySdsCountResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/count?${query}`,
       authHeaders(token)
     );
   },
 
-  async getCompanyFileData(token: string, companyId: string, fileUuid: string) {
-    return axios.get<CompanyFileDataResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/file/${fileUuid}`,
+  async getCompanySdsData(token: string, companyId: string, sdsUuid: string) {
+    return axios.get<CompanySdsDataResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sds/${sdsUuid}`,
       authHeaders(token)
     );
   },
 
-  async getAdminCompanyFile(token: string, fileUuid: string) {
-    return axios.get<CompanyFileAdminShowResponse>(
-      `${apiUrl}/api/v1/admin/files/${fileUuid}`,
+  async getAdminCompanySds(token: string, sdsUuid: string) {
+    return axios.get<CompanySdsAdminShowResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsUuid}`,
       authHeaders(token)
     );
   },
 
-  async getAdminCompanyFileData(
+  async getAdminCompanySdsData(
     token: string,
     companyId: string,
-    fileUuid: string
+    sdsUuid: string
   ) {
-    return axios.get<CompanyFileSingleResponse>(
-      `${apiUrl}/api/v1/admin/companies/${companyId}/files/${fileUuid}`,
+    return axios.get<CompanySdsSingleResponse>(
+      `${apiUrl}/api/v1/admin/companies/${companyId}/sdses/${sdsUuid}`,
       authHeaders(token)
     );
   },
 
-  async createFiles(
+  async createSdses(
     token: string,
     companyId: string,
-    formData: CreateCompanyFileRequestBody
+    formData: CreateCompanySdsRequestBody
   ) {
     const form = new FormData();
-    for (const file of formData.files) {
-      form.append('sds_list', file);
+    for (const sds of formData.sdses) {
+      form.append('sds_list', sds);
     }
     form.append('note', formData.note);
     return axios.post(
@@ -305,40 +305,40 @@ export const api = {
     );
   },
 
-  async deleteCompanyFiles(
+  async deleteCompanySdses(
     token: string,
     companyId: string,
-    formData: DeleteCompanyFilesRequestBody
+    formData: DeleteCompanySdsesRequestBody
   ) {
     const form = new FormData();
-    for (const uuid of formData.file_uuid_list) {
-      form.append('file_uuid_list', uuid);
+    for (const uuid of formData.sds_uuid_list) {
+      form.append('sds_uuid_list', uuid);
     }
 
     return axios.put(
-      `${apiUrl}/api/v1/companies/${companyId}/files/delete`,
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/delete`,
       form,
       authHeaders(token)
     );
   },
 
-  async updateCompanyFile(
+  async updateCompanySds(
     token: string,
     companyId: string,
-    fileId: string,
-    formData: UpdateCompanyFileRequestBody
+    sdsId: string,
+    formData: UpdateCompanySdsRequestBody
   ) {
     return axios.put(
-      `${apiUrl}/api/v1/companies/${companyId}/files/${fileId}`,
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
       formData,
       authHeaders(token)
     );
   },
 
-  async updateAdminCompanyFile(
+  async updateAdminCompanySds(
     token: string,
-    fileId: string,
-    form: UpdateAdminCompanyFileRequestBody
+    sdsId: string,
+    form: UpdateAdminCompanySdsRequestBody
   ) {
     const formData = new FormData();
     formData.append('file', form.file);
@@ -346,7 +346,7 @@ export const api = {
     formData.append('assistant_log_id', String(form.assistant_log_id));
 
     return axios.put(
-      `${apiUrl}/api/v1/admin/files/${fileId}/excel`,
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/excel`,
       formData,
       authHeaders(token)
     );
