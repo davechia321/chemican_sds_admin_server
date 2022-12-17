@@ -5,13 +5,14 @@
     >
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <CompanyFileTable
+          <CompanySdsTable
             class="mt-2"
             :pageLength="1"
             :page="1"
             :safetyDataSheets="companyFiles"
             pageType="processing"
             @startOfWork="startOfWork"
+            @downloadSds="downloadSds"
           />
         </div>
       </div>
@@ -28,9 +29,9 @@
                     <template v-slot:default>
                       <thead>
                         <tr>
-                          <th class="text-left"> ID </th>
-                          <th class="text-left"> PDF名 </th>
-                          <th class="text-left"> 作業締切（残日数） </th>
+                          <th class="text-left">ID</th>
+                          <th class="text-left">PDF名</th>
+                          <th class="text-left">作業締切（残日数）</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -57,7 +58,7 @@
                     text
                     @click="
                       dialogShow = false;
-                      updateCompanyFile(PdfToWorkWith.uuid, PdfToWorkWith.data);
+                      updateCompanySds(PdfToWorkWith.uuid, PdfToWorkWith.data);
                     "
                   >
                     OK
@@ -76,67 +77,55 @@
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
-  dispatchAdminGetCompanyFiles,
-  dispatchAdminUpdateCompanyFile,
+  dispatchAdminGetCompanySdses,
+  dispatchAdminGetCompanySdsData,
 } from '@/store/main/actions';
-import CompanyFileTable, {
-  CompanyFile,
+import CompanySdsTable, {
+  CompanySds,
 } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import { onMounted, ref } from 'vue';
 
 export interface PdfItem {
-  id: string | undefined;
-  uuid: string | undefined;
-  name: string | undefined;
-  remainingDate: string | undefined;
-  data: CompanyFile | undefined;
+  id: number;
+  uuid: string;
+  name: string;
+  remainingDate: string;
+  data: CompanySds;
 }
 
-const companyFiles = ref<CompanyFile[]>([]);
+const companyFiles = ref<CompanySds[]>([]);
 
 const dialogShow = ref<boolean>(false);
 
-const fetchCompanyFiles = async (): Promise<void> => {
+const fetchCompanySdses = async (): Promise<void> => {
   companyFiles.value.splice(0);
   const statusIdList = [
     StatusId.ANALIZED.value,
     StatusId.ASSISTANT_CHECKING.value,
   ];
-  const res = await dispatchAdminGetCompanyFiles(store, {
+  const res = await dispatchAdminGetCompanySdses(store, {
     statusIdList: statusIdList,
   });
   if (res) {
-    companyFiles.value = res.data.files;
+    companyFiles.value = res.data.sdses;
   }
 };
 
 const PdfToWorkWith = ref<PdfItem>();
 
-const updateCompanyFile = async (
+const updateCompanySds = async (
   fileId: string,
-  data: CompanyFile
+  data: CompanySds
 ): Promise<void> => {
-  const res = await dispatchAdminUpdateCompanyFile(store, {
-    fileId: fileId,
-    form: {
-      country: data.country,
-      name: data.name,
-      note: data.note,
-      status_id: StatusId.PROCESSED.value,
-      published_at: data.published_at,
-    },
-  });
-  if (res) {
-    await fetchCompanyFiles();
-  }
+  await fetchCompanySdses();
 };
 
 const startOfWork = (
-  id?: number,
-  uuid?: string,
-  name?: string,
-  remainingDate?: string,
-  data?: CompanyFile
+  id: number,
+  uuid: string,
+  name: string,
+  remainingDate: string,
+  data: CompanySds
 ): void => {
   dialogShow.value = true;
   PdfToWorkWith.value = {
@@ -148,7 +137,26 @@ const startOfWork = (
   };
 };
 
+const downloadSds = async (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
+    fileUuid: sdsId,
+  });
+  if (res) {
+    let element = document.createElement('a');
+    // @ts-ignore
+    element.href = `data:application/pdf;base64,${res.data.data}`;
+    element.download = fileName;
+    element.target = '_blank';
+    element.click();
+  }
+};
+
 onMounted(async (): Promise<void> => {
-  await fetchCompanyFiles();
+  await fetchCompanySdses();
 });
 </script>

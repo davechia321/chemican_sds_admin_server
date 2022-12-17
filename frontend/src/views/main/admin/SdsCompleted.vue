@@ -12,6 +12,7 @@
           :isUploading="isUploading"
           @uploadAreaShowToggle="uploadAreaShowToggle"
           @postExcel="updateAdminFileByExcel"
+          @downloadSds="downloadSds"
         />
       </div>
     </div>
@@ -25,13 +26,14 @@ import router from '@/router';
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
-  dispatchAdminGetCompanyFile,
-  dispatchAdminUpdateCompanyFile,
+  dispatchAdminGetCompanySds,
+  dispatchAdminUpdateCompanySds,
+  dispatchAdminGetCompanySdsData,
 } from '@/store/main/actions';
-import { CompanyFile } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
+import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 
-const companyFile = ref<CompanyFile>({
+const companyFile = ref<CompanySds>({
   id: 0,
   uuid: '',
   country: null,
@@ -62,9 +64,9 @@ const uploadAreaShowToggle = (): void => {
   uploadAreaShow.value = !uploadAreaShow.value;
 };
 
-const fetchAdminCompanyFile = async (): Promise<void> => {
+const fetchAdminCompanySds = async (): Promise<void> => {
   const fileUuid = props.fileUuid;
-  const res = await dispatchAdminGetCompanyFile(store, {
+  const res = await dispatchAdminGetCompanySds(store, {
     fileUuid: fileUuid,
   });
   if (res) {
@@ -100,7 +102,7 @@ const updateAdminFileByExcel = async (): Promise<void> => {
       assistant_log_id: companyFile.value.assistant_logs[0].id,
     },
   };
-  const res = await dispatchAdminUpdateCompanyFile(store, payload);
+  const res = await dispatchAdminUpdateCompanySds(store, payload);
   if (res?.status == 200) {
     router.push({ name: 'adminSdsCompleted' });
   }
@@ -108,7 +110,26 @@ const updateAdminFileByExcel = async (): Promise<void> => {
   isUploading.value = false;
 };
 
+const downloadSds = async (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
+    fileUuid: sdsId,
+  });
+  if (res) {
+    let element = document.createElement('a');
+    // @ts-ignore
+    element.href = `data:application/pdf;base64,${res.data.data}`;
+    element.download = fileName;
+    element.target = '_blank';
+    element.click();
+  }
+};
+
 onMounted(async (): Promise<void> => {
-  await fetchAdminCompanyFile();
+  await fetchAdminCompanySds();
 });
 </script>

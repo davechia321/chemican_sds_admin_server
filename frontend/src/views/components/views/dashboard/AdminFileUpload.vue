@@ -20,9 +20,9 @@
               style="cursor: pointer"
               @click="
                 downloadPdfData(
-                  companyFile.name,
+                  companyFile.uuid,
                   companyFile.company_id,
-                  companyFile.uuid
+                  companyFile.name
                 )
               "
               ><v-icon class="mr-3">mdi-file-document-outline</v-icon
@@ -139,8 +139,9 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref, PropType } from 'vue';
+
 import { StatusId } from '@/lib/enum';
-import { downloadPdfData } from '@/lib/fileDownload';
 import {
   formatToDate,
   remainingDate,
@@ -148,9 +149,8 @@ import {
 } from '@/lib/formatter';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import { CompanyFile } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
+import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import UploadFileTable from '@/views/components/views/dashboard/UploadFileTable.vue';
-import { onMounted, ref, PropType } from 'vue';
 
 defineProps({
   files: {
@@ -166,7 +166,7 @@ defineProps({
     default: true,
   },
   companyFile: {
-    type: Object as () => CompanyFile,
+    type: Object as () => CompanySds,
     default: () => ({
       uuid: '',
       id: 0,
@@ -191,6 +191,7 @@ const emits = defineEmits<{
   (e: 'update:files', d: Array<File>): void;
   (e: 'uploadAreaShowToggle'): void;
   (e: 'postExcel'): void;
+  (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
 }>();
 
 const uploadAreaShowToggle = (): void => {
@@ -199,6 +200,14 @@ const uploadAreaShowToggle = (): void => {
 
 const postExcel = (): void => {
   emits('postExcel');
+};
+
+const downloadPdfData = (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): void => {
+  emits('downloadSds', sdsId, companyId, fileName);
 };
 
 const clickForm = (): void => {

@@ -28,7 +28,7 @@
       <tbody>
         <tr v-for="(item, index) in safetyDataSheets" :key="item.uuid">
           <td>
-            <v-checkbox v-model="item.sds.check"> </v-checkbox>
+            <v-checkbox v-model="item.check"> </v-checkbox>
           </td>
           <td>
             <v-icon @click.stop="$emit('showSdsDetail', item, index)"
@@ -37,7 +37,7 @@
           </td>
           <td @click="$emit('showPdf', item)">{{ item.name }}</td>
           <td @click="$emit('showPdf', item)">{{ `製品名: ${item.uuid}` }}</td>
-          <td @click="$emit('showPdf', item)">{{ item.sds.company_name }}</td>
+          <td @click="$emit('showPdf', item)">{{ item.company_name }}</td>
           <td @click="$emit('showPdf', item)">
             {{ StatusId.fromStatusId(item.status_id).text }}
           </td>
@@ -60,7 +60,7 @@ import { PropType } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
 
-export interface CompanyFileSds {
+export interface CompanySds {
   id: number;
   uuid: string;
   name: string;
@@ -80,30 +80,11 @@ export interface CompanyFileSds {
   check?: boolean;
 }
 
-export interface CompanyFile {
-  id: number;
-  uuid: string;
-  country: string | null;
-  name: string;
-  note: string;
-  company_id: string;
-  status_id: number;
-  user_id: string;
-  check: boolean;
-  timestamp: number;
-  sds: CompanyFileSds;
-  published_at: string;
-  revised_at: string;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface CompanyFileDetail {
+export interface CompanySdsDetail {
   title: string;
-  items?: Array<CompanyFileDetailItem>;
+  items?: Array<CompanySdsDetailItem>;
 }
-export interface CompanyFileDetailItem {
+export interface CompanySdsDetailItem {
   type: string;
   title: string;
   text: string;
@@ -111,60 +92,52 @@ export interface CompanyFileDetailItem {
 
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanyFile>>,
+    type: Array as PropType<Array<CompanySds>>,
     default: [
       {
         id: 1,
         uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
-        country: null,
         name: 'ethanol.pdf',
         note: 'メモ',
-        company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
-        status_id: 10000,
-        user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
-        check: false,
         timestamp: 1560000000,
+        status_id: 10000,
+        company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
+        user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
+        file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
+        check: false,
         published_at: '2022-10-03',
         revised_at: '2022-10-03',
         created_at: '2022-10-03T06:40:48.580289',
         updated_at: '2022-10-03T06:40:48.580289',
         deleted_at: null,
-        sds: {
-          uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
-          company_name: '株式会社架空',
-          file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
-          company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
-          created_at: '2022-10-03T06:40:48.580289',
-          updated_at: '2022-10-03T06:40:48.580289',
-          deleted_at: null,
-          data: [
-            {
-              title: '1.化学物質等及び会社情報',
-              items: [
-                { type: 'text', title: '商品名・製品名', text: 'XXXXX商品' },
-                { type: 'text', title: '製造会社名', text: '◯◯◯◯◯会社' },
-                {
-                  type: 'text',
-                  title: '製造会社住所',
-                  text: 'じゅうしょ住所じゅうしょ',
-                },
-                {
-                  type: 'label',
-                  title: 'GHSラベル',
-                  text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAApgAAAKYB3X3/OAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAANCSURBVEiJtZZPbBtFFMZ/M7ubXdtdb1xSFyeilBapySVU8h8OoFaooFSqiihIVIpQBKci6KEg9Q6H9kovIHoCIVQJJCKE1ENFjnAgcaSGC6rEnxBwA04Tx43t2FnvDAfjkNibxgHxnWb2e/u992bee7tCa00YFsffekFY+nUzFtjW0LrvjRXrCDIAaPLlW0nHL0SsZtVoaF98mLrx3pdhOqLtYPHChahZcYYO7KvPFxvRl5XPp1sN3adWiD1ZAqD6XYK1b/dvE5IWryTt2udLFedwc1+9kLp+vbbpoDh+6TklxBeAi9TL0taeWpdmZzQDry0AcO+jQ12RyohqqoYoo8RDwJrU+qXkjWtfi8Xxt58BdQuwQs9qC/afLwCw8tnQbqYAPsgxE1S6F3EAIXux2oQFKm0ihMsOF71dHYx+f3NND68ghCu1YIoePPQN1pGRABkJ6Bus96CutRZMydTl+TvuiRW1m3n0eDl0vRPcEysqdXn+jsQPsrHMquGeXEaY4Yk4wxWcY5V/9scqOMOVUFthatyTy8QyqwZ+kDURKoMWxNKr2EeqVKcTNOajqKoBgOE28U4tdQl5p5bwCw7BWquaZSzAPlwjlithJtp3pTImSqQRrb2Z8PHGigD4RZuNX6JYj6wj7O4TFLbCO/Mn/m8R+h6rYSUb3ekokRY6f/YukArN979jcW+V/S8g0eT/N3VN3kTqWbQ428m9/8k0P/1aIhF36PccEl6EhOcAUCrXKZXXWS3XKd2vc/TRBG9O5ELC17MmWubD2nKhUKZa26Ba2+D3P+4/MNCFwg59oWVeYhkzgN/JDR8deKBoD7Y+ljEjGZ0sosXVTvbc6RHirr2reNy1OXd6pJsQ+gqjk8VWFYmHrwBzW/n+uMPFiRwHB2I7ih8ciHFxIkd/3Omk5tCDV1t+2nNu5sxxpDFNx+huNhVT3/zMDz8usXC3ddaHBj1GHj/As08fwTS7Kt1HBTmyN29vdwAw+/wbwLVOJ3uAD1wi/dUH7Qei66PfyuRj4Ik9is+hglfbkbfR3cnZm7chlUWLdwmprtCohX4HUtlOcQjLYCu+fzGJH2QRKvP3UNz8bWk1qMxjGTOMThZ3kvgLI5AzFfo379UAAAAASUVORK5CYII=',
-                },
-              ],
-            },
-            {
-              title: '2.危険有害性の要約',
-              items: [
-                { type: 'text', title: 'GHS分類', text: 'XXXXX' },
-                { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
-                { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
-              ],
-            },
-          ],
-        },
+        company_name: '株式会社架空',
+        data: [
+          {
+            title: '1.化学物質等及び会社情報',
+            items: [
+              { type: 'text', title: '商品名・製品名', text: 'XXXXX商品' },
+              { type: 'text', title: '製造会社名', text: '◯◯◯◯◯会社' },
+              {
+                type: 'text',
+                title: '製造会社住所',
+                text: 'じゅうしょ住所じゅうしょ',
+              },
+              {
+                type: 'label',
+                title: 'GHSラベル',
+                text: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAApgAAAKYB3X3/OAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAANCSURBVEiJtZZPbBtFFMZ/M7ubXdtdb1xSFyeilBapySVU8h8OoFaooFSqiihIVIpQBKci6KEg9Q6H9kovIHoCIVQJJCKE1ENFjnAgcaSGC6rEnxBwA04Tx43t2FnvDAfjkNibxgHxnWb2e/u992bee7tCa00YFsffekFY+nUzFtjW0LrvjRXrCDIAaPLlW0nHL0SsZtVoaF98mLrx3pdhOqLtYPHChahZcYYO7KvPFxvRl5XPp1sN3adWiD1ZAqD6XYK1b/dvE5IWryTt2udLFedwc1+9kLp+vbbpoDh+6TklxBeAi9TL0taeWpdmZzQDry0AcO+jQ12RyohqqoYoo8RDwJrU+qXkjWtfi8Xxt58BdQuwQs9qC/afLwCw8tnQbqYAPsgxE1S6F3EAIXux2oQFKm0ihMsOF71dHYx+f3NND68ghCu1YIoePPQN1pGRABkJ6Bus96CutRZMydTl+TvuiRW1m3n0eDl0vRPcEysqdXn+jsQPsrHMquGeXEaY4Yk4wxWcY5V/9scqOMOVUFthatyTy8QyqwZ+kDURKoMWxNKr2EeqVKcTNOajqKoBgOE28U4tdQl5p5bwCw7BWquaZSzAPlwjlithJtp3pTImSqQRrb2Z8PHGigD4RZuNX6JYj6wj7O4TFLbCO/Mn/m8R+h6rYSUb3ekokRY6f/YukArN979jcW+V/S8g0eT/N3VN3kTqWbQ428m9/8k0P/1aIhF36PccEl6EhOcAUCrXKZXXWS3XKd2vc/TRBG9O5ELC17MmWubD2nKhUKZa26Ba2+D3P+4/MNCFwg59oWVeYhkzgN/JDR8deKBoD7Y+ljEjGZ0sosXVTvbc6RHirr2reNy1OXd6pJsQ+gqjk8VWFYmHrwBzW/n+uMPFiRwHB2I7ih8ciHFxIkd/3Omk5tCDV1t+2nNu5sxxpDFNx+huNhVT3/zMDz8usXC3ddaHBj1GHj/As08fwTS7Kt1HBTmyN29vdwAw+/wbwLVOJ3uAD1wi/dUH7Qei66PfyuRj4Ik9is+hglfbkbfR3cnZm7chlUWLdwmprtCohX4HUtlOcQjLYCu+fzGJH2QRKvP3UNz8bWk1qMxjGTOMThZ3kvgLI5AzFfo379UAAAAASUVORK5CYII=',
+              },
+            ],
+          },
+          {
+            title: '2.危険有害性の要約',
+            items: [
+              { type: 'text', title: 'GHS分類', text: 'XXXXX' },
+              { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
+              { type: 'text', title: 'GHSラベル', text: '◯◯◯◯◯' },
+            ],
+          },
+        ],
       },
     ],
   },

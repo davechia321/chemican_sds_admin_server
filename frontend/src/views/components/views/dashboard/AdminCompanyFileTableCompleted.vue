@@ -22,7 +22,7 @@
             <div
               class="primary--text text-decoration-underline"
               style="cursor: pointer"
-              @click="downloadPdfData(item.name, item.company_id, item.uuid)"
+              @click="downloadPdfData(item.uuid, item.company_id, item.name)"
             >
               <v-icon class="mr-3">mdi-file-document-outline</v-icon
               >{{ item.name }}
@@ -45,14 +45,14 @@
           <td>
             {{
               item.assistant_logs.length
-                ? formatToDate(item.assistant_logs[0].started_at)
+                ? formatToDate(item.assistant_logs[0].started_at ?? '')
                 : '未着手'
             }}
           </td>
           <td>
             <span>{{
               item.assistant_logs.length
-                ? formatToDate(item.assistant_logs[0].ended_at)
+                ? formatToDate(item.assistant_logs[0].ended_at ?? '')
                 : '未完了'
             }}</span>
           </td>
@@ -77,10 +77,9 @@
 import { PropType } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { downloadPdfData } from '@/lib/fileDownload';
 import { formatToDate } from '@/lib/formatter';
 
-export interface CompanyFile {
+export interface CompanySds {
   uuid: string;
   id: number;
   country: string | null;
@@ -91,14 +90,33 @@ export interface CompanyFile {
   user_id: string;
   timestamp: number;
   published_at: string;
+  assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
 }
 
+export interface CompanySdsIndexResponseUnitAssistantLog {
+  id: number;
+  file_id: string;
+  user_id: string;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  user: CompanySdsIndexResponseUnitAssistantLogUser;
+}
+
+export interface CompanySdsIndexResponseUnitAssistantLogUser {
+  uuid: string;
+  name: string;
+  email: string;
+}
+
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanyFile>>,
+    type: Array as PropType<Array<CompanySds>>,
     default: [],
   },
   pageLength: {
@@ -110,6 +128,18 @@ const props = defineProps({
     default: 1,
   },
 });
+
+const emits = defineEmits<{
+  (e: 'downloadSds', sdsId: string, companyId: string, fileName: string);
+}>();
+
+const downloadPdfData = (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): void => {
+  emits('downloadSds', sdsId, companyId, fileName);
+};
 
 const chipTextColor = (statusId: number): string => {
   switch (statusId) {

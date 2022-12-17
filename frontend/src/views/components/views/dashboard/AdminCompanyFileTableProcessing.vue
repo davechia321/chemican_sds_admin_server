@@ -22,7 +22,7 @@
             <div
               class="primary--text text-decoration-underline"
               style="cursor: pointer"
-              @click="downloadPdfData(item.name, item.company_id, item.uuid)"
+              @click="downloadPdfData(item.uuid, item.company_id, item.name)"
             >
               <v-icon class="mr-3">mdi-file-document-outline</v-icon
               >{{ item.name }}
@@ -85,14 +85,13 @@
 import { PropType } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { downloadPdfData } from '@/lib/fileDownload';
 import {
   formatToDate,
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
 
-export interface CompanyFile {
+export interface CompanySds {
   uuid: string;
   id: number;
   country: string | null;
@@ -103,13 +102,13 @@ export interface CompanyFile {
   user_id: string;
   timestamp: number;
   published_at: string;
-  assistant_logs: Array<CompanyFileIndexResponseUnitAssistantLog>;
+  assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
 }
 
-export interface CompanyFileIndexResponseUnitAssistantLog {
+export interface CompanySdsIndexResponseUnitAssistantLog {
   id: number;
   file_id: string;
   user_id: string;
@@ -118,10 +117,10 @@ export interface CompanyFileIndexResponseUnitAssistantLog {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  user?: CompanyFileIndexResponseUnitAssistantLogUser;
+  user: CompanySdsIndexResponseUnitAssistantLogUser;
 }
 
-export interface CompanyFileIndexResponseUnitAssistantLogUser {
+export interface CompanySdsIndexResponseUnitAssistantLogUser {
   uuid: string;
   name: string;
   email: string;
@@ -129,7 +128,7 @@ export interface CompanyFileIndexResponseUnitAssistantLogUser {
 
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanyFile>>,
+    type: Array as PropType<Array<CompanySds>>,
     default: [],
   },
   pageLength: {
@@ -149,18 +148,39 @@ interface Emits {
     uuid?: string,
     name?: string,
     remainingDate?: string,
-    data?: CompanyFile
+    data?: CompanySds
   ): void;
+  (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
 }
-const emits = defineEmits<Emits>();
+
+const emits = defineEmits<{
+  (
+    e: 'startOfWork',
+    id: number,
+    uuid: string,
+    name: string,
+    remainingDate,
+    data: CompanySds
+  );
+  (e: 'downloadSds', sdsId: string, companyId: string, fileName: string);
+}>();
+
 const startOfWork = (
-  id?: number,
-  uuid?: string,
-  name?: string,
-  remainingDate?: string,
-  data?: CompanyFile
+  id: number,
+  uuid: string,
+  name: string,
+  remainingDate: string,
+  data: CompanySds
 ): void => {
   emits('startOfWork', id, uuid, name, remainingDate, data);
+};
+
+const downloadPdfData = (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): void => {
+  emits('downloadSds', sdsId, companyId, fileName);
 };
 
 const chipTextColor = (statusId: number): string => {
