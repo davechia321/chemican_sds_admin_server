@@ -15,6 +15,7 @@ from app.models.company import Company
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
 from app.models.user import User
+from app.models.sds_section2_label import SdsSection2Label
 from app.models.assistant_log import AssistantLog
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
@@ -438,6 +439,18 @@ def create_sds_analisys_completed():
                 deleted_at=None,
             )
         ],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=False,
+            fire=False,
+            fire_circle=False,
+            gas=False,
+            toxic=False,
+            corrosion=False,
+            exclamation=False,
+            health=False,
+            environment=False,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -468,6 +481,18 @@ def create_sdses_analisys_completed():
                     deleted_at=None,
                 )
             ],
+            sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_id=str(i),
+                bomb=True,
+                fire=True,
+                fire_circle=True,
+                gas=True,
+                toxic=True,
+                corrosion=True,
+                exclamation=True,
+                health=True,
+                environment=True,
+            ),
         )
         for i in range(50)
     ]
@@ -496,6 +521,18 @@ def create_sds_analisys_not_completed():
         status_id=StatusId.PROCESSING,
         note=customer_company_sds_note,
         sds_products=[],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=False,
+            fire=False,
+            fire_circle=False,
+            gas=False,
+            toxic=False,
+            corrosion=False,
+            exclamation=False,
+            health=False,
+            environment=False,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -525,6 +562,18 @@ def create_other_company_sds_analisys_completed():
                 deleted_at=None,
             )
         ],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=True,
+            fire=True,
+            fire_circle=True,
+            gas=True,
+            toxic=True,
+            corrosion=True,
+            exclamation=True,
+            health=True,
+            environment=True,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -554,6 +603,10 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection2Label).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsProduct).delete()
     session.commit()
 
@@ -580,6 +633,10 @@ def teardown():
 
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2Label).delete()
     session.commit()
 
     session = SessionLocal()

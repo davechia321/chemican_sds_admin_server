@@ -272,6 +272,16 @@ def test_update_by_excel_success_1(
     assert sds.data == upload_excel_1
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
+    assert sds.sds_section2_label.bomb == True
+    assert sds.sds_section2_label.fire == True
+    assert sds.sds_section2_label.fire_circle == True
+    assert sds.sds_section2_label.gas == True
+    assert sds.sds_section2_label.toxic == True
+    assert sds.sds_section2_label.corrosion == True
+    assert sds.sds_section2_label.exclamation == True
+    assert sds.sds_section2_label.health == True
+    assert sds.sds_section2_label.environment == True
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_by_excel_success_2(
@@ -346,6 +356,16 @@ def test_update_by_excel_success_2(
     assert sds.data["section14"] == upload_excel_2["section14"]
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
+    assert sds.sds_section2_label.bomb == False
+    assert sds.sds_section2_label.fire == False
+    assert sds.sds_section2_label.fire_circle == False
+    assert sds.sds_section2_label.gas == False
+    assert sds.sds_section2_label.toxic == False
+    assert sds.sds_section2_label.corrosion == False
+    assert sds.sds_section2_label.exclamation == False
+    assert sds.sds_section2_label.health == False
+    assert sds.sds_section2_label.environment == False
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_by_excel_success_3(
@@ -419,3 +439,13 @@ def test_update_by_excel_success_3(
     assert sds.data["section9"] == upload_excel_3["section9"]
     assert sds.data["section14"] == upload_excel_3["section14"]
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
+
+    assert sds.sds_section2_label.bomb == True
+    assert sds.sds_section2_label.fire == False
+    assert sds.sds_section2_label.fire_circle == True
+    assert sds.sds_section2_label.gas == False
+    assert sds.sds_section2_label.toxic == True
+    assert sds.sds_section2_label.corrosion == False
+    assert sds.sds_section2_label.exclamation == True
+    assert sds.sds_section2_label.health == False
+    assert sds.sds_section2_label.environment == True
