@@ -300,6 +300,15 @@ const updateCompanySds = async (
       data: JSON.stringify(data.data),
       published_at: data.published_at,
       revised_at: data.revised_at,
+      bomb: data.data.section2_ghs.bomb.text == '1',
+      fire: data.data.section2_ghs.fire.text == '1',
+      fire_circle: data.data.section2_ghs.fire_circle.text == '1',
+      gas: data.data.section2_ghs.gas.text == '1',
+      corrosion: data.data.section2_ghs.corrosion.text == '1',
+      toxic: data.data.section2_ghs.toxic.text == '1',
+      exclamation: data.data.section2_ghs.exclamation.text == '1',
+      health: data.data.section2_ghs.health.text == '1',
+      environment: data.data.section2_ghs.environment.text == '1',
     },
   });
   if (res) {
