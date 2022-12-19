@@ -44,6 +44,11 @@ from app.plugin.aws import send_email
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
+from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section2_label import (
+    SdsSection2LabelCreate,
+    SdsSection2LabelUpdate,
+)
 from app.schemas.user import UserCreate
 from app.utils import generate_password_reset_token
 
@@ -841,6 +846,18 @@ async def post_sds_sdses(
                 status_id=StatusId.ANALIZED,
                 note=note,
                 sds_products=[],
+                sds_section2_label=SdsSection2LabelCreate(
+                    sds_id=sds_uuid,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    corrosion=False,
+                    toxic=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                ),
             )
             obj_in_list.append(sds)
         crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
@@ -923,7 +940,16 @@ async def update_sds_sds(
     product_name: str = Body(default=""),
     data: str = Body(default=""),
     published_at: str = Body(default=None),
-    revised_at: datetime.date = Body(default=None),
+    revised_at: str = Body(default=None),
+    bomb: bool = Body(default=False),
+    fire: bool = Body(default=False),
+    fire_circle: bool = Body(default=False),
+    gas: bool = Body(default=False),
+    corrosion: bool = Body(default=False),
+    toxic: bool = Body(default=False),
+    exclamation: bool = Body(default=False),
+    health: bool = Body(default=False),
+    environment: bool = Body(default=False),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
@@ -960,7 +986,23 @@ async def update_sds_sds(
             revised_at=revised_at,
             status_id=status_id,
             note=note,
-            sds_products=prev_sds.sds_products,
+            sds_products=[
+                SdsProductUpdate(name=p.name, sds_id=p.sds_id, deleted_at=None)
+                for p in prev_sds.sds_products
+            ],
+            sds_section2_label=SdsSection2LabelUpdate(
+                sds_id=prev_sds.uuid,
+                bomb=bomb,
+                fire=fire,
+                fire_circle=fire_circle,
+                gas=gas,
+                corrosion=corrosion,
+                toxic=toxic,
+                exclamation=exclamation,
+                health=health,
+                environment=environment,
+                deleted_at=None,
+            ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
