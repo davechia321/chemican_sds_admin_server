@@ -1,5 +1,6 @@
 import base64
 import datetime
+import json
 import re
 
 import pytest
@@ -1709,3 +1710,159 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
 
         # deleted_atは更新されない
         assert sds.deleted_at is None
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_company_sds_success(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "note": "test",
+        "status_id": StatusId.ASSISTANT_DONE,
+        "company_name": "株式会社テスト",
+        "product_name": "商品名",
+        "data": json.dumps(DEFAULT_DATA),
+        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "bomb": True,
+        "fire": False,
+        "fire_circle": True,
+        "gas": False,
+        "corrosion": True,
+        "toxic": False,
+        "exclamation": True,
+        "health": False,
+        "environment": True,
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    sds = (
+        db.query(Sds)
+        .filter(Sds.uuid == create_sds_analisys_completed.uuid)
+        .options(joinedload(Sds.sds_products))
+        .options(joinedload(Sds.sds_section2_label))
+        .first()
+    )
+
+    assert r.status_code == 200
+
+    assert sds.id == create_sds_analisys_completed.id
+    assert sds.uuid == create_sds_analisys_completed.uuid
+    assert sds.name == create_sds_analisys_completed.name
+    assert sds.timestamp == create_sds_analisys_completed.timestamp
+    assert sds.company_id == create_sds_analisys_completed.company_id
+    assert sds.updated_by == create_sds_analisys_completed.updated_by
+    assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
+        "%Y-%m-%d"
+    )
+    assert sds.revised_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
+        "%Y-%m-%d"
+    )
+    assert sds.note == data["note"]
+    assert sds.deleted_at is None
+
+    assert sds.status_id == data["status_id"]
+
+    assert sds.data == json.loads(data["data"])
+    assert sds.company_name == data["company_name"]
+
+    assert sds.sds_section2_label.bomb == data["bomb"]
+    assert sds.sds_section2_label.fire == data["fire"]
+    assert sds.sds_section2_label.fire_circle == data["fire_circle"]
+    assert sds.sds_section2_label.gas == data["gas"]
+    assert sds.sds_section2_label.corrosion == data["corrosion"]
+    assert sds.sds_section2_label.toxic == data["toxic"]
+    assert sds.sds_section2_label.exclamation == data["exclamation"]
+    assert sds.sds_section2_label.health == data["health"]
+    assert sds.sds_section2_label.environment == data["environment"]
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_company_sds_fail_with_invalid_sds_id(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "note": "test",
+        "status_id": StatusId.ASSISTANT_DONE,
+        "company_name": "株式会社テスト",
+        "product_name": "商品名",
+        "data": json.dumps(DEFAULT_DATA),
+        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "bomb": True,
+        "fire": False,
+        "fire_circle": True,
+        "gas": False,
+        "corrosion": True,
+        "toxic": False,
+        "exclamation": True,
+        "health": False,
+        "environment": True,
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/invalid_uuid",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_company_sds_fail_with_other_company_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    create_other_company_sds_analisys_completed,
+    other_company_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "note": "test",
+        "status_id": StatusId.ASSISTANT_DONE,
+        "company_name": "株式会社テスト",
+        "product_name": "商品名",
+        "data": json.dumps(DEFAULT_DATA),
+        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "bomb": True,
+        "fire": False,
+        "fire_circle": True,
+        "gas": False,
+        "corrosion": True,
+        "toxic": False,
+        "exclamation": True,
+        "health": False,
+        "environment": True,
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        json=data,
+        headers=other_company_user_token_headers,
+    )
+
+    assert r.status_code == 403

@@ -195,6 +195,15 @@ export interface UpdateCompanySdsRequestBody {
   data: string;
   published_at: string | null;
   revised_at: string | null;
+  bomb: boolean;
+  fire: boolean;
+  fire_circle: boolean;
+  gas: boolean;
+  corrosion: boolean;
+  toxic: boolean;
+  exclamation: boolean;
+  health: boolean;
+  environment: boolean;
 }
 
 export interface UpdateAdminCompanySdsRequestBody {

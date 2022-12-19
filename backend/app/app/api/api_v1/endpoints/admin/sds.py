@@ -27,6 +27,7 @@ from app.models.user import User
 from app.plugin.dateparser import convertDate
 from app.schemas.sds import SdsBase, SdsUpdate
 from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.assistant_log import AssistantLogUpdate
 
 router = APIRouter()
@@ -241,6 +242,18 @@ def update_admin_sds_by_excel(
         exclamation = "1" if df_ghs_label.iloc[0, 6] == IS_LABEL_EXIST else "0"
         health = "1" if df_ghs_label.iloc[0, 7] == IS_LABEL_EXIST else "0"
         environment = "1" if df_ghs_label.iloc[0, 8] == IS_LABEL_EXIST else "0"
+        sds_section2_label = SdsSection2LabelUpdate(
+            sds_id=sds_uuid,
+            bomb=True if df_ghs_label.iloc[0, 0] == IS_LABEL_EXIST else False,
+            fire=True if df_ghs_label.iloc[0, 1] == IS_LABEL_EXIST else False,
+            fire_circle=True if df_ghs_label.iloc[0, 2] == IS_LABEL_EXIST else False,
+            gas=True if df_ghs_label.iloc[0, 3] == IS_LABEL_EXIST else False,
+            toxic=True if df_ghs_label.iloc[0, 4] == IS_LABEL_EXIST else False,
+            corrosion=True if df_ghs_label.iloc[0, 5] == IS_LABEL_EXIST else False,
+            exclamation=True if df_ghs_label.iloc[0, 6] == IS_LABEL_EXIST else False,
+            health=True if df_ghs_label.iloc[0, 7] == IS_LABEL_EXIST else False,
+            environment=True if df_ghs_label.iloc[0, 8] == IS_LABEL_EXIST else False,
+        )
         sec2_ghs = {
             "bomb": {
                 "text": bomb,
@@ -502,6 +515,7 @@ def update_admin_sds_by_excel(
                 SdsProductUpdate(name=p.name, sds_id=sds_uuid, deleted_at=None)
                 for p in sds_products
             ],
+            sds_section2_label=sds_section2_label,
         )
 
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
