@@ -253,6 +253,11 @@ def test_update_by_excel_success_1(
     assert sds.revised_at is None
     assert sds.note == create_sdses_analisys_completed[0].note
 
+    assert len(sds.sds_products) == 2
+    for sds_product in sds.sds_products:
+        assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
+        assert sds_product.name != ""
+
     assert (
         sds.data["section1"]["manufacturer"]
         == upload_excel_1["section1"]["manufacturer"]
@@ -323,6 +328,10 @@ def test_update_by_excel_success_2(
     assert sds.published_at == datetime.date(2022, 1, 31)
     assert sds.revised_at == datetime.date(2022, 1, 31)
     assert sds.note == create_sdses_analisys_completed[0].note
+    assert len(sds.sds_products) == 1
+    for sds_product in sds.sds_products:
+        assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
+        assert sds_product.name != ""
 
     assert (
         sds.data["section1"]["manufacturer"]
@@ -393,6 +402,11 @@ def test_update_by_excel_success_3(
     assert sds.published_at == datetime.date(2020, 2, 29)
     assert sds.revised_at == datetime.date(2024, 2, 29)
     assert sds.note == create_sdses_analisys_completed[0].note
+    assert len(sds.sds_products) == 1
+    for sds_product in sds.sds_products:
+        assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
+        assert sds_product.name != ""
+
     assert (
         sds.data["section1"]["manufacturer"]
         == upload_excel_3["section1"]["manufacturer"]

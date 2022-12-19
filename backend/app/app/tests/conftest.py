@@ -13,6 +13,7 @@ from app.db.session import SessionLocal
 from app.main import app
 from app.models.company import Company
 from app.models.sds import Sds
+from app.models.sds_product import SdsProduct
 from app.models.user import User
 from app.models.assistant_log import AssistantLog
 from app.tests.constant.sds import sds_data
@@ -430,6 +431,13 @@ def create_sds_analisys_completed():
         revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.ANALIZED,
         note=customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="customer_company_sds_uuid",
+                sds_id=customer_company_sds_uuid,
+                deleted_at=None,
+            )
+        ],
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -453,6 +461,13 @@ def create_sdses_analisys_completed():
             published_at=datetime.date(2015, 4, 14),
             status_id=StatusId.ANALIZED,
             note=customer_company_sds_note,
+            sds_products=[
+                schemas.sds_product.SdsProductCreate(
+                    name=f"product_{str(i)}",
+                    sds_id=str(i),
+                    deleted_at=None,
+                )
+            ],
         )
         for i in range(50)
     ]
@@ -480,6 +495,7 @@ def create_sds_analisys_not_completed():
         revised_at=None,
         status_id=StatusId.PROCESSING,
         note=customer_company_sds_note,
+        sds_products=[],
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -502,6 +518,13 @@ def create_other_company_sds_analisys_completed():
         revised_at=None,
         status_id=StatusId.ANALIZED,
         note=other_customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name=f"product",
+                sds_id=other_customer_company_sds_uuid,
+                deleted_at=None,
+            )
+        ],
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -531,6 +554,10 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsProduct).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(Sds).delete()
     session.commit()
 
@@ -553,6 +580,10 @@ def teardown():
 
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsProduct).delete()
     session.commit()
 
     session = SessionLocal()
