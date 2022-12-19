@@ -50,7 +50,9 @@ class Sds(Base):
     company = relationship("Company", back_populates="sdses")
     user = relationship("User", back_populates="sdses", uselist=False)
     assistant_logs = relationship("AssistantLog", back_populates="sds", uselist=True)
-    sds_products = relationship("SdsProduct", back_populates="sds", uselist=True)
+    sds_products = relationship(
+        "SdsProduct", back_populates="sds", uselist=True, lazy="joined"
+    )
 
     def __init__(
         self,
