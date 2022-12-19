@@ -4,7 +4,7 @@ import re
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
@@ -1309,6 +1309,7 @@ def test_get_company_sdses_success(
         assert sds["note"] == create_sds_analisys_completed.note
 
         assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
 
 
 def test_get_company_sdses_success_without_assistant_log(
@@ -1349,6 +1350,7 @@ def test_get_company_sdses_success_without_assistant_log(
         assert sds["note"] == create_sds_analisys_completed.note
 
         assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
 
 
 def test_get_company_sdses_count_success(
@@ -1408,7 +1410,12 @@ def test_delete_company_sdses_success(
         headers=normal_user_token_headers,
     )
 
-    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_company.uuid)
+        .options(joinedload(Sds.sds_products))
+        .all()
+    )
 
     now = datetime.datetime.now()
     assert r.status_code == 200
@@ -1433,6 +1440,8 @@ def test_delete_company_sdses_success(
         assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
 
+        assert len(sds.sds_products) == 1
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_delete_company_sdses_success_no_effect_to_other_company_sds(
@@ -1455,10 +1464,16 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         headers=normal_user_token_headers,
     )
 
-    own_sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    own_sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_company.uuid)
+        .options(joinedload(Sds.sds_products))
+        .all()
+    )
     other_company_sdses = (
         db.query(Sds)
         .filter(Sds.company_id == create_subscribed_free_other_company.uuid)
+        .options(joinedload(Sds.sds_products))
         .all()
     )
 
@@ -1481,6 +1496,8 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         assert sds.uuid == create_sds_analisys_completed.uuid
         assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
+
+        assert len(sds.sds_products) == 1
 
         # deleted_atだけは更新されている
         assert sds.deleted_at == now
@@ -1506,6 +1523,16 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         assert (
             sds.company_name == create_other_company_sds_analisys_completed.company_name
         )
+        assert len(sds.sds_products) == 1
+        for product in sds.sds_products:
+            assert (
+                product.name
+                == create_other_company_sds_analisys_completed.sds_products[0].name
+            )
+            assert (
+                product.sds_id
+                == create_other_company_sds_analisys_completed.sds_products[0].sds_id
+            )
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -1529,10 +1556,16 @@ def test_delete_company_sdses_fail_request_from_other_company(
         headers=other_company_user_token_headers,
     )
 
-    own_sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    own_sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_company.uuid)
+        .options(joinedload(Sds.sds_products))
+        .all()
+    )
     other_company_sdses = (
         db.query(Sds)
         .filter(Sds.company_id == create_subscribed_free_other_company.uuid)
+        .options(joinedload(Sds.sds_products))
         .all()
     )
 
@@ -1549,6 +1582,7 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.published_at == create_sds_analisys_completed.published_at
         assert sds.revised_at == create_sds_analisys_completed.revised_at
         assert sds.note == create_sds_analisys_completed.note
+        assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
         assert sds.deleted_at is None
@@ -1576,6 +1610,16 @@ def test_delete_company_sdses_fail_request_from_other_company(
 
         # 他の企業のdeleted_atは更新されない
         assert sds.deleted_at is None
+        assert len(sds.sds_products) == 1
+        for product in sds.sds_products:
+            assert (
+                product.name
+                == create_other_company_sds_analisys_completed.sds_products[0].name
+            )
+            assert (
+                product.sds_id
+                == create_other_company_sds_analisys_completed.sds_products[0].sds_id
+            )
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -1595,7 +1639,12 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
         headers=normal_user_token_headers,
     )
 
-    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_company.uuid)
+        .options(joinedload(Sds.sds_products))
+        .all()
+    )
     assert r.status_code == 422
 
     # からの場合は何も変更を起こさないが、DBに影響が起きてないことをチェック
@@ -1612,6 +1661,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
         assert sds.status_id == create_sds_analisys_completed.status_id
         assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
+        assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
         assert sds.deleted_at is None
@@ -1634,7 +1684,12 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
         headers=normal_user_token_headers,
     )
 
-    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_company.uuid)
+        .options(joinedload(Sds.sds_products))
+        .all()
+    )
     assert r.status_code == 422
 
     # DBに影響が起きてないことをチェック
@@ -1650,6 +1705,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
         assert sds.note == create_sds_analisys_completed.note
         assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
+        assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
         assert sds.deleted_at is None

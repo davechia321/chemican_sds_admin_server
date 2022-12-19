@@ -17,6 +17,7 @@ from fastapi import (
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from app import crud
 from app.api import deps
@@ -24,10 +25,15 @@ from app.constant.constant import IS_LABEL_EXIST, LABEL_DICT, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
 from app.plugin.dateparser import convertDate
-from app.schemas.sds import SdsUpdate
+from app.schemas.sds import SdsBase, SdsUpdate
+from app.schemas.sds_product import SdsProductUpdate
 from app.schemas.assistant_log import AssistantLogUpdate
 
 router = APIRouter()
+
+
+class UpdateAdminSdsByExcel(BaseModel):
+    sdses: SdsBase
 
 
 @router.get("")
@@ -102,7 +108,7 @@ def get_sds(
         )
 
 
-@router.put("/{sds_uuid}/excel")
+@router.put("/{sds_uuid}/excel", response_model=UpdateAdminSdsByExcel)
 def update_admin_sds_by_excel(
     *,
     db: Session = Depends(deps.get_db),
@@ -152,6 +158,18 @@ def update_admin_sds_by_excel(
         len_importer = max(df_section1.iloc[:, 8:15].count().max(), 1)
 
         product_name = df_section1.iloc[:, 0].str.cat(sep=SEPARATOR)
+        sds_products: List[SdsProductUpdate] = []
+        product_names = df_section1.iloc[:, 1].dropna(how="any").to_list()
+
+        for product_name in product_names:
+            sds_products.append(
+                SdsProductUpdate(
+                    name=product_name,
+                    sds_id=sds_uuid,
+                    deleted_at=None,
+                )
+            )
+
         manufacturer = []
         importer = []
         for i in range(len_manufacturer):
@@ -480,6 +498,10 @@ def update_admin_sds_by_excel(
             revised_at=revised_at,
             status_id=status_id,
             note=prev_sds.note,
+            sds_products=[
+                SdsProductUpdate(name=p.name, sds_id=sds_uuid, deleted_at=None)
+                for p in sds_products
+            ],
         )
 
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
@@ -496,9 +518,13 @@ def update_admin_sds_by_excel(
             started_at=prev_assistant_log.started_at,
             ended_at=datetime.now(),
         )
-        crud.assistant_log.update(db=db, id=assistant_log_id, obj_in=obj_in)
+        next_sds = crud.assistant_log.update(db=db, id=assistant_log_id, obj_in=obj_in)
 
-        res = jsonable_encoder({"test": "test"})
+        res = jsonable_encoder(
+            {
+                "sds": next_sds,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:

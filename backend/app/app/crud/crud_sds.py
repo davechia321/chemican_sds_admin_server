@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
-from app.models import Sds, User, AssistantLog
+from app.models import Sds, User, AssistantLog, SdsProduct
 from app.schemas.sds import SdsCreate, SdsUpdate
 
 
@@ -15,6 +15,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             db.query(Sds)
             .filter(Sds.uuid == uuid)
             .filter(Sds.deleted_at.is_(None))
+            .options(joinedload(Sds.sds_products))
             .first()
         )
 
@@ -37,6 +38,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
+            .options(joinedload(Sds.sds_products))
             .order_by(Sds.created_at.asc())
             .offset(skip)
             .limit(limit)
@@ -55,6 +57,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
+            .options(joinedload(Sds.sds_products))
             .order_by(Sds.created_at.desc())
             .all()
         )
@@ -89,6 +92,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             published_at=obj_in.published_at,
             revised_at=obj_in.revised_at,
             deleted_at=obj_in.deleted_at,
+            sds_products=[
+                SdsProduct(name=p.name, sds_id=p.sds_id) for p in obj_in.sds_products
+            ],
         )
         db.add(db_obj)
         db.commit()
@@ -111,6 +117,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 published_at=obj_in.published_at,
                 revised_at=obj_in.revised_at,
                 deleted_at=obj_in.deleted_at,
+                sds_products=[
+                    SdsProduct(name=p.name, sds_id=p.sds_id)
+                    for p in obj_in.sds_products
+                ],
             )
             for obj_in in list_obj_in
         ]
@@ -131,10 +141,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             db.query(Sds)
             .filter(Sds.uuid == db_obj.uuid)
             .filter(Sds.deleted_at.is_(None))
+            .options(joinedload(Sds.sds_products))
             .first()
         )
         if sds is None:
             raise Exception
+
+        db.query(SdsProduct).filter(SdsProduct.sds_id == obj_in.uuid).delete()
+        db.flush()
 
         sds.name = obj_in.name
         sds.company_id = obj_in.company_id
@@ -147,8 +161,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.note = obj_in.note
         sds.data = obj_in.data
         sds.company_name = obj_in.company_name
+        sds.sds_products = [
+            SdsProduct(name=p.name, sds_id=p.sds_id) for p in obj_in.sds_products
+        ]
 
-        db.commit()
+        db.flush()
         db.refresh(sds)
 
         return sds
@@ -166,11 +183,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.uuid.in_(uuid_list))
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
+            .options(joinedload(Sds.sds_products))
             .all()
         )
 
         for sds in sdses:
             sds.deleted_at = deleted_at
+
+            for sds_product in sds.sds_products:
+                sds_product.deleted_at = deleted_at
 
         db.commit()
 

@@ -126,6 +126,7 @@ const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
+const productName = ref('');
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -172,10 +173,9 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.created_at = item.created_at;
   sdsDetailItem.updated_at = item.updated_at;
   sdsDetailItem.deleted_at = item.deleted_at;
-};
 
-// product_nameモデルができるまでの仮置き
-const productName = ref('test');
+  sdsDetailItem.sds_products = item.sds_products;
+};
 
 const currentIndex = ref(0);
 const hasPrevSds = computed((): boolean => {

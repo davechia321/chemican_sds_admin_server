@@ -109,13 +109,11 @@ export interface CompanySdsIndexResponse {
 export interface CompanySdsIndexResponseUnit {
   id: number;
   uuid: string;
-  country: string | null;
   name: string;
   note: string;
   company_id: string;
   status_id: number;
-  user_id: string;
-  sds: CompanySdsIndexResponseUnitSds;
+  sds_products: Array<CompanySdsIndexResponseUnitSdsProduct>;
   timestamp: number;
   created_at: string;
   updated_at: string;
@@ -146,6 +144,15 @@ export interface CompanySdsIndexResponseUnitAssistantLog {
   updated_at: string;
   deleted_at: string | null;
   user?: CompanySdsIndexResponseUnitAssistantLogUser;
+}
+
+export interface CompanySdsIndexResponseUnitSdsProduct {
+  id: number;
+  name: string;
+  sds_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
 export interface CompanySdsIndexResponseUnitAssistantLogUser {
@@ -259,13 +266,11 @@ export interface CompanySdsAdminShowResponseAssistantLogUser {
 export interface CompanySdsAdminIndexResponseUnit {
   id: number;
   uuid: string;
-  country: string | null;
   name: string;
   note: string;
   company_id: string;
   status_id: number;
   user_id: string;
-  sds: CompanySdsIndexResponseUnitSds;
   assistant_logs: Array<CompanySdsAdminIndexResponseAssistantLog>;
   timestamp: number;
   created_at: string;

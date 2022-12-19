@@ -1,8 +1,9 @@
 from datetime import date, datetime
-from typing import Optional
+from typing import Optional, List
 
 from pydantic import BaseModel, Json
 
+from app.schemas.sds_product import SdsProductBase, SdsProductCreate, SdsProductUpdate
 
 # Shared properties
 class SdsBase(BaseModel):
@@ -15,6 +16,7 @@ class SdsBase(BaseModel):
     updated_by: str
     note: str
     status_id: int
+    sds_products: List[SdsProductBase]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None

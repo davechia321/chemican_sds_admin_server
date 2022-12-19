@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Optional
+from typing import Optional, List
 
 from sqlalchemy import (
     Column,
@@ -17,7 +17,8 @@ from sqlalchemy.orm import relationship
 from app.constant.enum import StatusId
 from app.db.base_class import Base
 
-# from .assistant_log import AssistantLog  # noqa: F401
+from app.models.sds_product import SdsProduct
+
 # from .company import Company  # noqa: F401
 # from .user import User  # noqa: F401
 
@@ -49,6 +50,9 @@ class Sds(Base):
     company = relationship("Company", back_populates="sdses")
     user = relationship("User", back_populates="sdses", uselist=False)
     assistant_logs = relationship("AssistantLog", back_populates="sds", uselist=True)
+    sds_products = relationship(
+        "SdsProduct", back_populates="sds", uselist=True, lazy="joined"
+    )
 
     def __init__(
         self,
@@ -64,6 +68,7 @@ class Sds(Base):
         published_at: Optional[date] = None,
         revised_at: Optional[date] = None,
         deleted_at: Optional[datetime] = None,
+        sds_products: List[SdsProduct] = [],
     ):
         self.uuid = uuid
         self.company_id = company_id
@@ -77,3 +82,4 @@ class Sds(Base):
         self.published_at = published_at
         self.revised_at = revised_at
         self.deleted_at = deleted_at
+        self.sds_products = sds_products

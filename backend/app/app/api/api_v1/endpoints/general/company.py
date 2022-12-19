@@ -840,6 +840,7 @@ async def post_sds_sdses(
                 revised_at=None,
                 status_id=StatusId.ANALIZED,
                 note=note,
+                sds_products=[],
             )
             obj_in_list.append(sds)
         crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
@@ -959,6 +960,7 @@ async def update_sds_sds(
             revised_at=revised_at,
             status_id=status_id,
             note=note,
+            sds_products=prev_sds.sds_products,
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
