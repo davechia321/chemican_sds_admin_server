@@ -18,6 +18,7 @@ from app.constant.enum import StatusId
 from app.db.base_class import Base
 
 from app.models.sds_product import SdsProduct
+from app.models.sds_section2_label import SdsSection2Label
 
 # from .company import Company  # noqa: F401
 # from .user import User  # noqa: F401
@@ -53,6 +54,9 @@ class Sds(Base):
     sds_products = relationship(
         "SdsProduct", back_populates="sds", uselist=True, lazy="joined"
     )
+    sds_section2_label = relationship(
+        "SdsSection2Label", back_populates="sds", uselist=False, lazy="joined"
+    )
 
     def __init__(
         self,
@@ -69,6 +73,7 @@ class Sds(Base):
         revised_at: Optional[date] = None,
         deleted_at: Optional[datetime] = None,
         sds_products: List[SdsProduct] = [],
+        sds_section2_label: Optional[SdsSection2Label] = None,
     ):
         self.uuid = uuid
         self.company_id = company_id
@@ -83,3 +88,4 @@ class Sds(Base):
         self.revised_at = revised_at
         self.deleted_at = deleted_at
         self.sds_products = sds_products
+        self.sds_section2_label = sds_section2_label
