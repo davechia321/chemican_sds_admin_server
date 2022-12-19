@@ -4,6 +4,11 @@ from typing import Optional, List
 from pydantic import BaseModel, Json
 
 from app.schemas.sds_product import SdsProductBase, SdsProductCreate, SdsProductUpdate
+from app.schemas.sds_section2_label import (
+    SdsSection2LabelBase,
+    SdsSection2LabelCreate,
+    SdsSection2LabelUpdate,
+)
 
 # Shared properties
 class SdsBase(BaseModel):
@@ -17,6 +22,7 @@ class SdsBase(BaseModel):
     note: str
     status_id: int
     sds_products: List[SdsProductBase]
+    sds_section2_label: Optional[SdsSection2LabelBase]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -32,6 +38,7 @@ class SdsCreate(SdsBase):
     updated_by: str
     note: str
     status_id: int
+    sds_section2_label: Optional[SdsSection2LabelCreate]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -47,6 +54,7 @@ class SdsUpdate(SdsBase):
     updated_by: str
     note: str
     status_id: int
+    sds_section2_label: Optional[SdsSection2LabelUpdate]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
