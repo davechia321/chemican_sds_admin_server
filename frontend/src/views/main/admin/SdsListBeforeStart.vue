@@ -5,12 +5,13 @@
     >
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <CompanyFileTable
+          <CompanySdsTable
             class="mt-2"
             :pageLength="1"
             :page="1"
             :safetyDataSheets="companyFiles"
             @startOfWork="startOfWork"
+            @downloadSds="downloadSds"
           />
         </div>
       </div>
@@ -75,11 +76,12 @@
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
-  dispatchAdminGetCompanyFiles,
-  dispatchAdminUpdateCompanyFile,
+  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetCompanySdses,
+  dispatchAdminUpdateCompanySds,
 } from '@/store/main/actions';
-import CompanyFileTable, {
-  CompanyFile,
+import CompanySdsTable, {
+  CompanySds,
 } from '@/views/components/views/dashboard/AdminCompanyFileTableBeforeStart.vue';
 import { onMounted, ref } from 'vue';
 
@@ -88,21 +90,21 @@ export interface PdfItem {
   uuid: string | undefined;
   name: string | undefined;
   remainingDate: string | undefined;
-  data: CompanyFile | undefined;
+  data: CompanySds | undefined;
 }
 
-const companyFiles = ref<CompanyFile[]>([]);
+const companyFiles = ref<CompanySds[]>([]);
 
 const dialogShow = ref<boolean>(false);
 
-const fetchCompanyFiles = async (): Promise<void> => {
+const fetchCompanySdses = async (): Promise<void> => {
   companyFiles.value.splice(0);
   const statusIdList = [StatusId.ANALIZED.value];
-  const res = await dispatchAdminGetCompanyFiles(store, {
+  const res = await dispatchAdminGetCompanySdses(store, {
     statusIdList: statusIdList,
   });
   if (res) {
-    companyFiles.value = res.data.files;
+    companyFiles.value = res.data.sdses;
   }
 };
 
@@ -110,20 +112,20 @@ const PdfToWorkWith = ref<PdfItem>();
 
 const updateCompanyFile = async (
   fileId: string,
-  data: CompanyFile
+  data: CompanySds
 ): Promise<void> => {
-  const res = await dispatchAdminUpdateCompanyFile(store, {
+  const res = await dispatchAdminUpdateCompanySds(store, {
     fileId: fileId,
     form: {
       country: data.country,
       name: data.name,
       note: data.note,
-      status_id: StatusId.PROCESSED.value,
+      status_id: StatusId.ANALIZED.value,
       published_at: data.published_at,
     },
   });
   if (res) {
-    await fetchCompanyFiles();
+    await fetchCompanySdses();
   }
 };
 
@@ -132,7 +134,7 @@ const startOfWork = (
   uuid?: string,
   name?: string,
   remainingDate?: string,
-  data?: CompanyFile
+  data?: CompanySds
 ): void => {
   dialogShow.value = true;
   PdfToWorkWith.value = {
@@ -144,7 +146,26 @@ const startOfWork = (
   };
 };
 
+const downloadSds = async (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
+    fileUuid: sdsId,
+  });
+  if (res) {
+    let element = document.createElement('a');
+    // @ts-ignore
+    element.href = `data:application/pdf;base64,${res.data.data}`;
+    element.download = fileName;
+    element.target = '_blank';
+    element.click();
+  }
+};
+
 onMounted(async (): Promise<void> => {
-  await fetchCompanyFiles();
+  await fetchCompanySdses();
 });
 </script>

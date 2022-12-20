@@ -10,6 +10,7 @@
             :pageLength="1"
             :page="1"
             :safetyDataSheets="companyFiles"
+            @downloadSds="downloadSds"
           />
         </div>
       </div>
@@ -43,10 +44,7 @@ const dialogShow = ref<boolean>(false);
 
 const fetchCompanySdses = async (): Promise<void> => {
   companyFiles.value.splice(0);
-  const statusIdList = [
-    StatusId.ANALIZED.value,
-    StatusId.ASSISTANT_CHECKING.value,
-  ];
+  const statusIdList = [StatusId.ASSISTANT_CHECKING.value];
   const res = await dispatchAdminGetCompanySdses(store, {
     statusIdList: statusIdList,
   });
