@@ -4,7 +4,6 @@
       class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
     >
       <div class="d-flex flex-row fill-height">
-        {{ files }}
         <AdminFileUpload
           :files.sync="files"
           :companyFile="companyFile"
@@ -30,7 +29,22 @@ import {
 import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 
-const companyFile = ref<CompanySds>();
+const companyFile = ref<CompanySds>({
+  id: 0,
+  uuid: '',
+  country: null,
+  name: '',
+  note: '',
+  company_id: '',
+  status_id: 0,
+  user_id: '',
+  timestamp: 0,
+  published_at: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: '',
+  assistant_logs: [],
+});
 const files = ref<Array<File>>([]);
 const isUploading = ref<boolean>(false);
 
@@ -47,7 +61,22 @@ const fetchAdminCompanySds = async (): Promise<void> => {
     fileUuid: fileUuid,
   });
   if (res) {
-    companyFile.value = res.data.file;
+    companyFile.value.uuid = res.data.sds.uuid;
+    companyFile.value.id = res.data.sds.id;
+    companyFile.value.country = res.data.sds.country;
+    companyFile.value.name = res.data.sds.name;
+    companyFile.value.note = res.data.sds.note;
+    companyFile.value.company_id = res.data.sds.company_id;
+    companyFile.value.status_id = res.data.sds.status_id;
+    companyFile.value.user_id = res.data.sds.user_id;
+    companyFile.value.timestamp = res.data.sds.timestamp;
+    companyFile.value.published_at = res.data.sds.published_at;
+    companyFile.value.assistant_logs = res.data.sds.assistant_logs
+      ? res.data.sds.assistant_logs
+      : [];
+    companyFile.value.created_at = res.data.sds.created_at;
+    companyFile.value.updated_at = res.data.sds.updated_at;
+    companyFile.value.deleted_at = res.data.sds.deleted_at;
   }
 };
 
@@ -82,7 +111,6 @@ const updateFiles = (e: any): void => {
 };
 
 onMounted(async (): Promise<void> => {
-  console.log(files);
   await fetchAdminCompanySds();
 });
 </script>
