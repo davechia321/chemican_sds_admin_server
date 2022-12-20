@@ -80,9 +80,7 @@ const fetchAdminCompanySds = async (): Promise<void> => {
     companyFile.value.user_id = res.data.sds.user_id;
     companyFile.value.timestamp = res.data.sds.timestamp;
     companyFile.value.published_at = res.data.sds.published_at;
-    companyFile.value.assistant_logs = res.data.sds.assistant_logs
-      ? res.data.sds.assistant_logs
-      : [];
+    companyFile.value.assistant_logs = res.data.sds.assistant_logs;
     companyFile.value.created_at = res.data.sds.created_at;
     companyFile.value.updated_at = res.data.sds.updated_at;
     companyFile.value.deleted_at = res.data.sds.deleted_at;

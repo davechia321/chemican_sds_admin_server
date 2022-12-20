@@ -10,6 +10,7 @@
           :isUploading="isUploading"
           @postExcel="updateAdminFileByExcel"
           @updateFiles="updateFiles"
+          @downloadSds="downloadSds"
         />
       </div>
     </div>
@@ -24,6 +25,7 @@ import router from '@/router';
 import { store } from '@/store/index';
 import {
   dispatchAdminGetCompanySds,
+  dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySds,
 } from '@/store/main/actions';
 import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
@@ -71,9 +73,7 @@ const fetchAdminCompanySds = async (): Promise<void> => {
     companyFile.value.user_id = res.data.sds.user_id;
     companyFile.value.timestamp = res.data.sds.timestamp;
     companyFile.value.published_at = res.data.sds.published_at;
-    companyFile.value.assistant_logs = res.data.sds.assistant_logs
-      ? res.data.sds.assistant_logs
-      : [];
+    companyFile.value.assistant_logs = res.data.sds.assistant_logs;
     companyFile.value.created_at = res.data.sds.created_at;
     companyFile.value.updated_at = res.data.sds.updated_at;
     companyFile.value.deleted_at = res.data.sds.deleted_at;
@@ -108,6 +108,25 @@ const updateFiles = (e: any): void => {
 
   files.value.splice(0);
   files.value.push(...e);
+};
+
+const downloadSds = async (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
+    fileUuid: sdsId,
+  });
+  if (res) {
+    let element = document.createElement('a');
+    // @ts-ignore
+    element.href = `data:application/pdf;base64,${res.data.data}`;
+    element.download = fileName;
+    element.target = '_blank';
+    element.click();
+  }
 };
 
 onMounted(async (): Promise<void> => {
