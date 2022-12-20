@@ -1,24 +1,28 @@
 from datetime import date, datetime
-from typing import Optional, List
+from typing import List, Optional
 
+from app.constant.enum import StatusId
+from app.db.base_class import Base
+from app.models.sds_product import SdsProduct
+from app.models.sds_section2_ghs import (
+    SdsSection2Ghs,
+    SdsSection2GhsReproductiveToxicity,
+    SdsSection2GhsToxicityRepeatedExposure,
+    SdsSection2GhsToxicitySingleExposure,
+)
+from app.models.sds_section2_label import SdsSection2Label
 from sqlalchemy import (
     Column,
     Date,
     DateTime,
     ForeignKey,
     Integer,
+    Sequence,
     String,
     Text,
-    Sequence,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
-
-from app.constant.enum import StatusId
-from app.db.base_class import Base
-
-from app.models.sds_product import SdsProduct
-from app.models.sds_section2_label import SdsSection2Label
 
 # from .company import Company  # noqa: F401
 # from .user import User  # noqa: F401
@@ -57,9 +61,31 @@ class Sds(Base):
     sds_section2_label = relationship(
         "SdsSection2Label", back_populates="sds", uselist=False, lazy="joined"
     )
+    sds_section2_ghs = relationship(
+        "SdsSection2Ghs", back_populates="sds", uselist=False, lazy="joined"
+    )
+    sds_section2_ghs_reproductive_toxicities = relationship(
+        "SdsSection2GhsReproductiveToxicity",
+        back_populates="sds",
+        uselist=True,
+        lazy="joined",
+    )
+    sds_section2_ghs_toxicity_single_exposures = relationship(
+        "SdsSection2GhsToxicitySingleExposure",
+        back_populates="sds",
+        uselist=True,
+        lazy="joined",
+    )
+    sds_section2_ghs_toxicity_repeated_exposures = relationship(
+        "SdsSection2GhsToxicityRepeatedExposure",
+        back_populates="sds",
+        uselist=True,
+        lazy="joined",
+    )
 
     def __init__(
         self,
+        sds_section2_ghs: SdsSection2Ghs,
         uuid: Optional[str] = None,
         company_id: Optional[str] = None,
         name: Optional[str] = None,
@@ -74,6 +100,15 @@ class Sds(Base):
         deleted_at: Optional[datetime] = None,
         sds_products: List[SdsProduct] = [],
         sds_section2_label: Optional[SdsSection2Label] = None,
+        sds_section2_ghs_reproductive_toxicities: List[
+            SdsSection2GhsReproductiveToxicity
+        ] = [],
+        sds_section2_ghs_toxicity_single_exposures: List[
+            SdsSection2GhsToxicitySingleExposure
+        ] = [],
+        sds_section2_ghs_toxicity_repeated_exposures: List[
+            SdsSection2GhsToxicityRepeatedExposure
+        ] = [],
     ):
         self.uuid = uuid
         self.company_id = company_id
@@ -89,3 +124,14 @@ class Sds(Base):
         self.deleted_at = deleted_at
         self.sds_products = sds_products
         self.sds_section2_label = sds_section2_label
+        self.sds_section2_ghs = sds_section2_ghs
+        self.sds_section2_ghs_toxicity_repeated_exposures = (
+            sds_section2_ghs_toxicity_repeated_exposures
+        )
+        self.sds_section2_ghs_toxicity_single_exposures = (
+            sds_section2_ghs_toxicity_single_exposures
+        )
+        self.sds_section2_ghs_reproductive_toxicities = (
+            sds_section2_ghs_reproductive_toxicities
+        )
+

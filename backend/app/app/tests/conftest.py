@@ -3,35 +3,43 @@ import json
 from typing import Dict, Generator
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-
 from app import crud, schemas
-from app.constant.enum import PlanId, StatusId, RoleId
+from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
+from app.models.assistant_log import AssistantLog
 from app.models.company import Company
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
-from app.models.user import User
+from app.models.sds_section2_ghs import (
+    SdsSection2Ghs,
+    SdsSection2GhsReproductiveToxicity,
+    SdsSection2GhsToxicityRepeatedExposure,
+    SdsSection2GhsToxicitySingleExposure,
+)
 from app.models.sds_section2_label import SdsSection2Label
-from app.models.assistant_log import AssistantLog
+from app.models.user import User
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
+    assistant_user2_email,
+    assistant_user2_name,
+    assistant_user2_uuid,
+    assistant_user_email,
+    assistant_user_name,
+    assistant_user_uuid,
     customer_company_customer_id,
-    customer_company_sds_name,
-    customer_company_sds_note,
-    customer_company_sds_timestamp,
-    customer_company_sds_url,
-    customer_company_sds_uuid,
-    customer_company_sds_company_name,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_other_user_uuid,
     customer_company_payment_method_id,
     customer_company_phone,
     customer_company_renewed_at,
+    customer_company_sds_company_name,
+    customer_company_sds_name,
+    customer_company_sds_note,
+    customer_company_sds_timestamp,
+    customer_company_sds_url,
     customer_company_sds_uuid,
     customer_company_subscribed_at,
     customer_company_subscription_id,
@@ -40,12 +48,11 @@ from app.tests.constant.seed import (
     customer_company_user_uuid,
     customer_company_uuid,
     other_customer_company_customer_id,
+    other_customer_company_phone,
+    other_customer_company_sds_company_name,
     other_customer_company_sds_name,
     other_customer_company_sds_note,
     other_customer_company_sds_timestamp,
-    other_customer_company_sds_uuid,
-    other_customer_company_sds_company_name,
-    other_customer_company_phone,
     other_customer_company_sds_uuid,
     other_customer_company_subscription_id,
     other_customer_company_user_email,
@@ -54,16 +61,12 @@ from app.tests.constant.seed import (
     super_company_name,
     super_company_phone,
     super_user_uuid,
-    assistant_user_uuid,
-    assistant_user_name,
-    assistant_user_email,
-    assistant_user2_uuid,
-    assistant_user2_name,
-    assistant_user2_email,
 )
 from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 
 @pytest.fixture(scope="function")
@@ -451,6 +454,46 @@ def create_sds_analisys_completed():
             health=False,
             environment=False,
         ),
+        sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+            sds_id=customer_company_sds_uuid,
+            deleted_at=None,
+            explosives="",
+            flammable_gases="",
+            aerosols="",
+            oxidizing_gases="",
+            gases_under_pressure="",
+            flammable_liquids="",
+            flammable_solids="",
+            self_reactive="",
+            pyrophoric_liquids="",
+            pyrophoric_solids="",
+            self_heating="",
+            substances_and_mixtures="",
+            oxidizing_liquids="",
+            oxidizing_solids="",
+            organic_peroxides="",
+            corrosive_to_metals="",
+            desensitized_explosives="",
+            acute_toxicity_oral="",
+            acute_toxicity_dermal="",
+            acute_toxicity_inhalation_gases="",
+            acute_toxicity_inhalation_vapours="",
+            acute_toxicity_inhalation_dusts="",
+            acute_toxicity_inhalation_mists="",
+            skin_corrosion_irritation="",
+            serious_eye_damage_irritation="",
+            respiratory_sensitization="",
+            skin_sensitization="",
+            germ_cell_mutagenicity="",
+            carcinogenicity="",
+            aspiration_hazard="",
+            hazardous_to_the_aquatic_environment_acute="",
+            hazardous_to_the_aquatic_environment_long_term="",
+            hazardous_to_the_ozone_layer="",
+        ),
+        sds_section2_ghs_reproductive_toxicities=[],
+        sds_section2_ghs_toxicity_repeated_exposures=[],
+        sds_section2_ghs_toxicity_single_exposures=[],
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -493,6 +536,46 @@ def create_sdses_analisys_completed():
                 health=True,
                 environment=True,
             ),
+            sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+                sds_id=str(i),
+                deleted_at=None,
+                explosives="",
+                flammable_gases="",
+                aerosols="",
+                oxidizing_gases="",
+                gases_under_pressure="",
+                flammable_liquids="",
+                flammable_solids="",
+                self_reactive="",
+                pyrophoric_liquids="",
+                pyrophoric_solids="",
+                self_heating="",
+                substances_and_mixtures="",
+                oxidizing_liquids="",
+                oxidizing_solids="",
+                organic_peroxides="",
+                corrosive_to_metals="",
+                desensitized_explosives="",
+                acute_toxicity_oral="",
+                acute_toxicity_dermal="",
+                acute_toxicity_inhalation_gases="",
+                acute_toxicity_inhalation_vapours="",
+                acute_toxicity_inhalation_dusts="",
+                acute_toxicity_inhalation_mists="",
+                skin_corrosion_irritation="",
+                serious_eye_damage_irritation="",
+                respiratory_sensitization="",
+                skin_sensitization="",
+                germ_cell_mutagenicity="",
+                carcinogenicity="",
+                aspiration_hazard="",
+                hazardous_to_the_aquatic_environment_acute="",
+                hazardous_to_the_aquatic_environment_long_term="",
+                hazardous_to_the_ozone_layer="",
+            ),
+            sds_section2_ghs_reproductive_toxicities=[],
+            sds_section2_ghs_toxicity_repeated_exposures=[],
+            sds_section2_ghs_toxicity_single_exposures=[],
         )
         for i in range(50)
     ]
@@ -533,6 +616,61 @@ def create_sds_analisys_not_completed():
             health=False,
             environment=False,
         ),
+        sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+            sds_id=customer_company_sds_uuid,
+            deleted_at=None,
+            explosives="",
+            flammable_gases="",
+            aerosols="",
+            oxidizing_gases="",
+            gases_under_pressure="",
+            flammable_liquids="",
+            flammable_solids="",
+            self_reactive="",
+            pyrophoric_liquids="",
+            pyrophoric_solids="",
+            self_heating="",
+            substances_and_mixtures="",
+            oxidizing_liquids="",
+            oxidizing_solids="",
+            organic_peroxides="",
+            corrosive_to_metals="",
+            desensitized_explosives="",
+            acute_toxicity_oral="",
+            acute_toxicity_dermal="",
+            acute_toxicity_inhalation_gases="",
+            acute_toxicity_inhalation_vapours="",
+            acute_toxicity_inhalation_dusts="",
+            acute_toxicity_inhalation_mists="",
+            skin_corrosion_irritation="",
+            serious_eye_damage_irritation="",
+            respiratory_sensitization="",
+            skin_sensitization="",
+            germ_cell_mutagenicity="",
+            carcinogenicity="",
+            aspiration_hazard="",
+            hazardous_to_the_aquatic_environment_acute="",
+            hazardous_to_the_aquatic_environment_long_term="",
+            hazardous_to_the_ozone_layer="",
+        ),
+        sds_section2_ghs_reproductive_toxicities=[
+            schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                text="",
+                sds_id=customer_company_sds_uuid,
+            )
+        ],
+        sds_section2_ghs_toxicity_repeated_exposures=[
+            schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                text="",
+                sds_id=customer_company_sds_uuid,
+            )
+        ],
+        sds_section2_ghs_toxicity_single_exposures=[
+            schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                text="",
+                sds_id=customer_company_sds_uuid,
+            )
+        ],
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -574,6 +712,61 @@ def create_other_company_sds_analisys_completed():
             health=True,
             environment=True,
         ),
+        sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+            sds_id=other_customer_company_sds_uuid,
+            deleted_at=None,
+            explosives="",
+            flammable_gases="",
+            aerosols="",
+            oxidizing_gases="",
+            gases_under_pressure="",
+            flammable_liquids="",
+            flammable_solids="",
+            self_reactive="",
+            pyrophoric_liquids="",
+            pyrophoric_solids="",
+            self_heating="",
+            substances_and_mixtures="",
+            oxidizing_liquids="",
+            oxidizing_solids="",
+            organic_peroxides="",
+            corrosive_to_metals="",
+            desensitized_explosives="",
+            acute_toxicity_oral="",
+            acute_toxicity_dermal="",
+            acute_toxicity_inhalation_gases="",
+            acute_toxicity_inhalation_vapours="",
+            acute_toxicity_inhalation_dusts="",
+            acute_toxicity_inhalation_mists="",
+            skin_corrosion_irritation="",
+            serious_eye_damage_irritation="",
+            respiratory_sensitization="",
+            skin_sensitization="",
+            germ_cell_mutagenicity="",
+            carcinogenicity="",
+            aspiration_hazard="",
+            hazardous_to_the_aquatic_environment_acute="",
+            hazardous_to_the_aquatic_environment_long_term="",
+            hazardous_to_the_ozone_layer="",
+        ),
+        sds_section2_ghs_reproductive_toxicities=[
+            schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                text="",
+                sds_id=other_customer_company_sds_uuid,
+            )
+        ],
+        sds_section2_ghs_toxicity_repeated_exposures=[
+            schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                text="",
+                sds_id=other_customer_company_sds_uuid,
+            )
+        ],
+        sds_section2_ghs_toxicity_single_exposures=[
+            schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                text="",
+                sds_id=other_customer_company_sds_uuid,
+            )
+        ],
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -600,6 +793,22 @@ def create_assistant_log() -> AssistantLog:
 def teardown_before_test():
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2GhsReproductiveToxicity).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2GhsToxicityRepeatedExposure).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2GhsToxicitySingleExposure).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2Ghs).delete()
     session.commit()
 
     session = SessionLocal()
@@ -633,6 +842,22 @@ def teardown():
 
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2GhsReproductiveToxicity).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2GhsToxicityRepeatedExposure).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2GhsToxicitySingleExposure).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection2Ghs).delete()
     session.commit()
 
     session = SessionLocal()

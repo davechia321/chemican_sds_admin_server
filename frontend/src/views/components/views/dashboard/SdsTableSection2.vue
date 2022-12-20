@@ -64,7 +64,10 @@
           急性毒性（吸入：蒸気）
         </td>
         <td class="content-item-title col-4" v-else-if="key == '48'">
-          急性毒性（吸入：粉塵、ミスト）
+          急性毒性（吸入：粉塵）
+        </td>
+        <td class="content-item-title col-4" v-else-if="key == '48'">
+          急性毒性（吸入：ミスト）
         </td>
         <td class="content-item-title col-4" v-else-if="key == '49'">
           皮膚腐食性／刺激性

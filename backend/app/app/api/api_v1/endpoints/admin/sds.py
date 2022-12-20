@@ -1,34 +1,31 @@
 import copy
 import json
+import traceback
 from datetime import datetime
-from typing import Any, Optional, List
-
+from typing import Any, List, Optional
 
 import pandas as pd
-from fastapi import (
-    APIRouter,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-    Query,
-    UploadFile,
-)
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from sqlalchemy.orm import Session
-from pydantic import BaseModel
-
 from app import crud
 from app.api import deps
 from app.constant.constant import IS_LABEL_EXIST, LABEL_DICT, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
 from app.plugin.dateparser import convertDate
+from app.schemas.assistant_log import AssistantLogUpdate
 from app.schemas.sds import SdsBase, SdsUpdate
 from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section2_ghs import (
+    SdsSection2GhsReproductiveToxicityUpdate,
+    SdsSection2GhsToxicityRepeatedExposureUpdate,
+    SdsSection2GhsToxicitySingleExposureUpdate,
+    SdsSection2GhsUpdate,
+)
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
-from app.schemas.assistant_log import AssistantLogUpdate
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 
@@ -313,6 +310,49 @@ def update_admin_sds_by_excel(
         sec2 = {}
 
         df_ghs = df_section2.iloc[0:7, 9:62]
+        sds_section2_ghs = SdsSection2GhsUpdate(
+            sds_id=sds_uuid,
+            deleted_at=None,
+            explosives=df_ghs.iloc[2:, 0].str.cat(sep=SEPARATOR),
+            flammable_gases=df_ghs.iloc[2:, 1].str.cat(sep=SEPARATOR),
+            aerosols=df_ghs.iloc[2:, 2].str.cat(sep=SEPARATOR),
+            oxidizing_gases=df_ghs.iloc[2:, 3].str.cat(sep=SEPARATOR),
+            gases_under_pressure=df_ghs.iloc[2:, 4].str.cat(sep=SEPARATOR),
+            flammable_liquids=df_ghs.iloc[2:, 5].str.cat(sep=SEPARATOR),
+            flammable_solids=df_ghs.iloc[2:, 6].str.cat(sep=SEPARATOR),
+            self_reactive=df_ghs.iloc[2:, 7].str.cat(sep=SEPARATOR),
+            pyrophoric_liquids=df_ghs.iloc[2:, 8].str.cat(sep=SEPARATOR),
+            pyrophoric_solids=df_ghs.iloc[2:, 9].str.cat(sep=SEPARATOR),
+            self_heating=df_ghs.iloc[2:, 10].str.cat(sep=SEPARATOR),
+            substances_and_mixtures=df_ghs.iloc[2:, 11].str.cat(sep=SEPARATOR),
+            oxidizing_liquids=df_ghs.iloc[2:, 12].str.cat(sep=SEPARATOR),
+            oxidizing_solids=df_ghs.iloc[2:, 13].str.cat(sep=SEPARATOR),
+            organic_peroxides=df_ghs.iloc[2:, 14].str.cat(sep=SEPARATOR),
+            corrosive_to_metals=df_ghs.iloc[2:, 15].str.cat(sep=SEPARATOR),
+            desensitized_explosives=df_ghs.iloc[2:, 16].str.cat(sep=SEPARATOR),
+            acute_toxicity_oral=df_ghs.iloc[2:, 17].str.cat(sep=SEPARATOR),
+            acute_toxicity_dermal=df_ghs.iloc[2:, 18].str.cat(sep=SEPARATOR),
+            acute_toxicity_inhalation_gases=df_ghs.iloc[2:, 19].str.cat(sep=SEPARATOR),
+            acute_toxicity_inhalation_vapours=df_ghs.iloc[2:, 20].str.cat(
+                sep=SEPARATOR
+            ),
+            acute_toxicity_inhalation_dusts=df_ghs.iloc[2:, 21].str.cat(sep=SEPARATOR),
+            acute_toxicity_inhalation_mists=df_ghs.iloc[2:, 22].str.cat(sep=SEPARATOR),
+            skin_corrosion_irritation=df_ghs.iloc[2:, 23].str.cat(sep=SEPARATOR),
+            serious_eye_damage_irritation=df_ghs.iloc[2:, 24].str.cat(sep=SEPARATOR),
+            respiratory_sensitization=df_ghs.iloc[2:, 25].str.cat(sep=SEPARATOR),
+            skin_sensitization=df_ghs.iloc[2:, 26].str.cat(sep=SEPARATOR),
+            germ_cell_mutagenicity=df_ghs.iloc[2:, 27].str.cat(sep=SEPARATOR),
+            carcinogenicity=df_ghs.iloc[2:, 28].str.cat(sep=SEPARATOR),
+            aspiration_hazard=df_ghs.iloc[2:, 47].str.cat(sep=SEPARATOR),
+            hazardous_to_the_aquatic_environment_acute=df_ghs.iloc[2:, 48].str.cat(
+                sep=SEPARATOR
+            ),
+            hazardous_to_the_aquatic_environment_long_term=df_ghs.iloc[2:, 49].str.cat(
+                sep=SEPARATOR
+            ),
+            hazardous_to_the_ozone_layer=df_ghs.iloc[2:, 50].str.cat(sep=SEPARATOR),
+        )
 
         for i in range(51):
             if i >= 29 and i <= 46:
@@ -336,6 +376,63 @@ def update_admin_sds_by_excel(
                     "bbox": [0, 0, 0, 0],
                     "label": SWAP_LABEL_DICT[f"{i+11}"],
                 }
+        sds_section2_ghs_reproductive_toxicities: List[
+            SdsSection2GhsReproductiveToxicityUpdate
+        ] = []
+        sds_section2_ghs_toxicity_single_exposures: List[
+            SdsSection2GhsToxicitySingleExposureUpdate
+        ] = []
+        sds_section2_ghs_toxicity_repeated_exposures: List[
+            SdsSection2GhsToxicityRepeatedExposureUpdate
+        ] = []
+
+        df_ = df_ghs.iloc[2:, 29:35].transpose()
+        data = ""
+        for k in range(5):
+            if df_.iloc[:, k].count().max() > 0:
+                data = df_.iloc[0, k]
+                if df_.iloc[1:, k].count().max() > 0:
+                    data = f"{data}({df_.iloc[1:, k].str.cat(sep='/')})"
+
+                sds_section2_ghs_reproductive_toxicities.append(
+                    SdsSection2GhsReproductiveToxicityUpdate(
+                        sds_id=sds_uuid,
+                        text=data,
+                        deleted_at=None,
+                    )
+                )
+
+        df_ = df_ghs.iloc[2:, 35:41].transpose()
+        data = ""
+        for k in range(5):
+            if df_.iloc[:, k].count().max() > 0:
+                data = df_.iloc[0, k]
+                if df_.iloc[1:, k].count().max() > 0:
+                    data = f"{data}({df_.iloc[1:, k].str.cat(sep='/')})"
+
+                sds_section2_ghs_toxicity_single_exposures.append(
+                    SdsSection2GhsToxicitySingleExposureUpdate(
+                        sds_id=sds_uuid,
+                        text=data,
+                        deleted_at=None,
+                    )
+                )
+
+        df_ = df_ghs.iloc[2:, 41:47].transpose()
+        data = ""
+        for k in range(5):
+            if df_.iloc[:, k].count().max() > 0:
+                data = df_.iloc[0, k]
+                if df_.iloc[1:, k].count().max() > 0:
+                    data = f"{data}({df_.iloc[1:, k].str.cat(sep='/')})"
+
+                sds_section2_ghs_toxicity_repeated_exposures.append(
+                    SdsSection2GhsToxicityRepeatedExposureUpdate(
+                        sds_id=sds_uuid,
+                        text=data,
+                        deleted_at=None,
+                    )
+                )
 
         for i in range(3):
             datus = []
@@ -516,8 +613,22 @@ def update_admin_sds_by_excel(
                 for p in sds_products
             ],
             sds_section2_label=sds_section2_label,
+            sds_section2_ghs=sds_section2_ghs,
+            sds_section2_ghs_reproductive_toxicities=[
+                SdsSection2GhsReproductiveToxicityUpdate(text=p.text, sds_id=p.sds_id)
+                for p in sds_section2_ghs_reproductive_toxicities
+            ],
+            sds_section2_ghs_toxicity_single_exposures=[
+                SdsSection2GhsToxicitySingleExposureUpdate(text=p.text, sds_id=p.sds_id)
+                for p in sds_section2_ghs_toxicity_single_exposures
+            ],
+            sds_section2_ghs_toxicity_repeated_exposures=[
+                SdsSection2GhsToxicityRepeatedExposureUpdate(
+                    text=p.text, sds_id=p.sds_id
+                )
+                for p in sds_section2_ghs_toxicity_repeated_exposures
+            ],
         )
-
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         prev_assistant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)
@@ -543,6 +654,7 @@ def update_admin_sds_by_excel(
 
     except Exception as e:
         print(e)
+        print(traceback.format_exc())
         raise HTTPException(
             status_code=400,
             detail="Bad Request",
