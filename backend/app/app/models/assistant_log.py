@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import (
     Column,
@@ -13,9 +12,8 @@ from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
 
-if TYPE_CHECKING:
-    from .user import User  # noqa: F401
-    from .file import File  # noqa: F401
+# from .user import User  # noqa: F401
+# from .sds import Sds  # noqa: F401
 
 
 class AssistantLog(Base):
@@ -28,8 +26,8 @@ class AssistantLog(Base):
         index=True,
     )
     user_id = Column(String, ForeignKey("user.uuid"))
-    file_id = Column(String, ForeignKey("file.uuid"))
-    file = relationship("File", back_populates="assistant_logs", uselist=False)
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds = relationship("Sds", back_populates="assistant_logs", uselist=False)
     user = relationship("User", back_populates="assistant_logs", uselist=False)
     started_at = Column(DateTime, default=None, nullable=True)
     ended_at = Column(DateTime, default=None, nullable=True)

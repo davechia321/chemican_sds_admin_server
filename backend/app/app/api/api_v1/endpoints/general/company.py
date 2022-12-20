@@ -39,13 +39,16 @@ from app.crud.crud_stripe import (
     stripe_subscription_schedule_update,
     stripe_subscription_show,
 )
-from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
-from app.schemas.file import FileCreate, FileUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
+from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section2_label import (
+    SdsSection2LabelCreate,
+    SdsSection2LabelUpdate,
+)
 from app.schemas.user import UserCreate
 from app.utils import generate_password_reset_token
 
@@ -791,7 +794,7 @@ def delete_company(
 
 
 @router.post("/{company_id}/analisys", response_model=schemas.Company)
-async def post_sds_files(
+async def post_sds_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -812,53 +815,57 @@ async def post_sds_files(
     """
     try:
         # ファイルの数をカウントする
-        count_files = crud.file.count_company_files(db=db, company_id=company_id)
+        count_sdses = crud.sds.count_company_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
-        if count_files + len(sds_list) > PlanId(company.plan_id).to_max_upload():
+        if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             raise HTTPException(
                 status_code=400,
                 detail="Bad Request",
             )
-        obj_in_list: list[FileCreate] = []
+        obj_in_list: list[SdsCreate] = []
         for file in sds_list:
             filename = file.filename
 
             # アップロードするデータを初期化
-            file_uuid: str = str(uuid.uuid4())
             sds_uuid: str = str(uuid.uuid4())
             timestamp: int = int(datetime.datetime.now().timestamp())
             upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
             file_path = f"sds/{company_id}/{upload_filename}"
 
             # DBに保存
-            obj_in = FileCreate(
-                uuid=file_uuid,
+            sds = SdsCreate(
+                uuid=sds_uuid,
+                company_id=company_id,
+                data=json.dumps(copy.deepcopy(DEFAULT_DATA)),
+                deleted_at=None,
                 name=filename,
                 timestamp=timestamp,
-                company_id=company_id,
-                user_id=current_user.uuid,
+                updated_by=current_user.uuid,
                 published_at=None,
                 revised_at=None,
                 status_id=StatusId.ANALIZED,
                 note=note,
-                sds=SdsCreate(
-                    uuid=sds_uuid,
-                    company_id=company_id,
-                    file_id=file_uuid,
-                    data=json.dumps(copy.deepcopy(DEFAULT_DATA)),
-                    deleted_at=None,
-                    whole_text="",
-                    product_name="",
+                sds_products=[],
+                sds_section2_label=SdsSection2LabelCreate(
+                    sds_id=sds_uuid,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    corrosion=False,
+                    toxic=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
                 ),
             )
-            obj_in_list.append(obj_in)
-        crud.file.create_bulk(db=db, list_obj_in=obj_in_list)
+            obj_in_list.append(sds)
+        crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
 
         for i, file in enumerate(sds_list):
             filename = obj_in_list[i].name
             pdf_bytes = file.file.read()
-            file_uuid: str = obj_in_list[i].uuid
-            sds_uuid: str = obj_in_list[i].sds.uuid
+            sds_uuid: str = obj_in_list[i].uuid
             timestamp: int = obj_in_list[i].timestamp
             upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
             file_path = f"sds/{company_id}/{upload_filename}"
@@ -869,7 +876,6 @@ async def post_sds_files(
                 filebytes=pdf_bytes,
                 path=file_path,
                 metadata={
-                    "file_uuid": file_uuid,
                     "sds_uuid": sds_uuid,
                     "filename": filename,
                     "upload_filename": upload_filename,
@@ -889,29 +895,29 @@ async def post_sds_files(
         )
 
 
-@router.put("/{company_id}/files/delete", response_model=schemas.File)
-def delete_company_files(
+@router.put("/{company_id}/sdses/delete", response_model=schemas.Sds)
+def delete_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    file_uuid_list: list[str] = Form(...),
+    sds_uuid_list: list[str] = Form(...),
     company=Depends(deps.is_company_user),
 ) -> Any:
     """
     Args:
         company_id(str): companyテーブルのuuid。
-        file_uuid_list(list[str]): 削除するfileデータのuuidのリスト
+        sds_uuid_list(list[str]): 削除するsdsデータのuuidのリスト
     Returns:
         None
     """
     try:
-        files = crud.file.updateDeletedAtBulk(
+        sdses = crud.sds.updateDeletedAtBulk(
             db=db,
-            uuid_list=file_uuid_list,
+            uuid_list=sds_uuid_list,
             company_id=company_id,
             deleted_at=datetime.datetime.now(),
         )
-        res = jsonable_encoder(files)
+        res = jsonable_encoder(sdses)
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -922,19 +928,28 @@ def delete_company_files(
         )
 
 
-@router.put("/{company_id}/files/{file_id}", response_model=schemas.Company)
-async def update_sds_files(
+@router.put("/{company_id}/sdses/{sds_id}", response_model=schemas.Company)
+async def update_sds_sds(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    file_id: str = "",
+    sds_id: str = "",
     note: str = Body(default=""),
     status_id: str = Body(default=""),
     company_name: str = Body(default=""),
     product_name: str = Body(default=""),
     data: str = Body(default=""),
     published_at: str = Body(default=None),
-    revised_at: datetime.date = Body(default=None),
+    revised_at: str = Body(default=None),
+    bomb: bool = Body(default=False),
+    fire: bool = Body(default=False),
+    fire_circle: bool = Body(default=False),
+    gas: bool = Body(default=False),
+    corrosion: bool = Body(default=False),
+    toxic: bool = Body(default=False),
+    exclamation: bool = Body(default=False),
+    health: bool = Body(default=False),
+    environment: bool = Body(default=False),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
@@ -950,37 +965,46 @@ async def update_sds_files(
         Cloud Functionsでスキャン処理をする
     """
     try:
-        prev_file = crud.file.get_file(db=db, uuid=file_id)
-        if prev_file is None:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
+        if prev_sds is None:
             raise HTTPException(
                 status_code=400,
                 detail="Bad Request",
             )
 
         # DBに保存
-        obj_in = FileUpdate(
-            uuid=prev_file.uuid,
-            name=prev_file.name,
-            timestamp=prev_file.timestamp,
-            company_id=prev_file.company_id,
-            user_id=prev_file.user_id,
+        obj_in = SdsUpdate(
+            uuid=prev_sds.uuid,
+            company_id=prev_sds.company_id,
+            data=data,
+            deleted_at=None,
+            company_name=company_name,
+            name=prev_sds.name,
+            timestamp=prev_sds.timestamp,
+            updated_by=current_user.uuid,
             published_at=published_at,
             revised_at=revised_at,
             status_id=status_id,
             note=note,
-            sds=SdsUpdate(
-                uuid=prev_file.sds.uuid,
-                company_id=prev_file.sds.company_id,
-                file_id=prev_file.sds.file_id,
-                data=data,
+            sds_products=[
+                SdsProductUpdate(name=p.name, sds_id=p.sds_id, deleted_at=None)
+                for p in prev_sds.sds_products
+            ],
+            sds_section2_label=SdsSection2LabelUpdate(
+                sds_id=prev_sds.uuid,
+                bomb=bomb,
+                fire=fire,
+                fire_circle=fire_circle,
+                gas=gas,
+                corrosion=corrosion,
+                toxic=toxic,
+                exclamation=exclamation,
+                health=health,
+                environment=environment,
                 deleted_at=None,
-                whole_text=prev_file.sds.whole_text,
-                company_name=company_name,
-                product_name=product_name,
             ),
         )
-
-        crud.file.update(db=db, db_obj=prev_file, obj_in=obj_in)
+        crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         return JSONResponse(content=jsonable_encoder({}))
 
@@ -992,8 +1016,8 @@ async def update_sds_files(
         )
 
 
-@router.get("/{company_id}/file/{uuid}", response_model=schemas.Company)
-def get_company_file_data(
+@router.get("/{company_id}/sds/{uuid}", response_model=schemas.Company)
+def get_company_sds_data(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -1002,18 +1026,18 @@ def get_company_file_data(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        file = crud.file.get_file(
+        sds = crud.sds.get_sds(
             db,
             uuid=uuid,
         )
-        if file is None:
+        if sds is None:
             raise HTTPException(
                 status_code=400,
                 detail="Bad Request",
             )
 
-        filepath = f"sds/{company_id}/{file.timestamp}.{file.name}"
-        filename = f"{file.timestamp}.{file.name}"
+        filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
+        filename = f"{sds.timestamp}.{sds.name}"
 
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
@@ -1033,8 +1057,8 @@ def get_company_file_data(
         )
 
 
-@router.get("/{company_id}/files", response_model=schemas.Company)
-def get_company_files(
+@router.get("/{company_id}/sdses", response_model=schemas.Company)
+def get_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -1046,23 +1070,17 @@ def get_company_files(
         if status_id_list is None:
             status_id_list = StatusId.to_list()
 
-        if keyword is not None and len(keyword) > 0:
-            regexQuery = generateRegexQuery(keyword)
-        else:
-            regexQuery = "(.*.*)"
-
-        files = crud.file.get_company_files(
+        sdses = crud.sds.get_company_sdses(
             db,
             company_id=company_id,
-            query=regexQuery,
             status_id_list=status_id_list,
         )
-        for i in range(len(files)):
-            files[i].assistant_logs = []
+        for i in range(len(sdses)):
+            sdses[i].assistant_logs = []
 
         res = jsonable_encoder(
             {
-                "files": files,
+                "sdses": sdses,
             }
         )
         return JSONResponse(content=res)
@@ -1075,8 +1093,8 @@ def get_company_files(
         )
 
 
-@router.get("/{company_id}/files/count", response_model=schemas.Company)
-def get_company_files_count(
+@router.get("/{company_id}/sdses/count", response_model=schemas.Company)
+def get_company_sdses_count(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -1088,15 +1106,9 @@ def get_company_files_count(
         if status_id_list is None:
             status_id_list = StatusId.to_list()
 
-        if keyword is not None and len(keyword) > 0:
-            regexQuery = generateRegexQuery(keyword)
-        else:
-            regexQuery = "(.*.*)"
-
-        count = crud.file.count_company_files(
+        count = crud.sds.count_company_sdses(
             db,
             company_id=company_id,
-            query=regexQuery,
             status_id_list=status_id_list,
         )
 

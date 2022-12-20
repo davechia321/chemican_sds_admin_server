@@ -12,20 +12,20 @@ from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
 from app.models.company import Company
-from app.models.file import File
 from app.models.sds import Sds
+from app.models.sds_product import SdsProduct
 from app.models.user import User
+from app.models.sds_section2_label import SdsSection2Label
 from app.models.assistant_log import AssistantLog
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
     customer_company_customer_id,
-    customer_company_file_name,
-    customer_company_file_note,
-    customer_company_file_timestamp,
-    customer_company_file_url,
-    customer_company_file_uuid,
-    customer_company_file_whole_text,
-    customer_company_file_company_name,
+    customer_company_sds_name,
+    customer_company_sds_note,
+    customer_company_sds_timestamp,
+    customer_company_sds_url,
+    customer_company_sds_uuid,
+    customer_company_sds_company_name,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_other_user_uuid,
@@ -40,12 +40,11 @@ from app.tests.constant.seed import (
     customer_company_user_uuid,
     customer_company_uuid,
     other_customer_company_customer_id,
-    other_customer_company_file_name,
-    other_customer_company_file_note,
-    other_customer_company_file_timestamp,
-    other_customer_company_file_uuid,
-    other_customer_company_file_whole_text,
-    other_customer_company_file_company_name,
+    other_customer_company_sds_name,
+    other_customer_company_sds_note,
+    other_customer_company_sds_timestamp,
+    other_customer_company_sds_uuid,
+    other_customer_company_sds_company_name,
     other_customer_company_phone,
     other_customer_company_sds_uuid,
     other_customer_company_subscription_id,
@@ -320,9 +319,9 @@ def create_deleted_company():
         plan_id=PlanId.FREE,
         next_paid_at=None,
         subscription_id="",
-        subscribed=None,
         renewed_at=None,
         deleted_at=datetime.datetime.fromtimestamp(0),
+        subscribed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -418,133 +417,176 @@ def create_deleted_user():
 
 
 @pytest.fixture(scope="function")
-def create_file_analisys_completed():
+def create_sds_analisys_completed():
     session = SessionLocal()
-    file_in = schemas.file.FileCreate(
-        uuid=customer_company_file_uuid,
-        name=customer_company_file_name,
-        timestamp=customer_company_file_timestamp,
+    sds_in = schemas.sds.SdsCreate(
+        uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
-        user_id=customer_company_user_uuid,
+        data=json.dumps(sds_data),
+        deleted_at=None,
+        company_name=customer_company_sds_company_name,
+        name=customer_company_sds_name,
+        timestamp=customer_company_sds_timestamp,
+        updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.ANALIZED,
-        country=None,
-        note=customer_company_file_note,
-        sds=schemas.sds.SdsCreate(
-            uuid=customer_company_sds_uuid,
-            company_id=customer_company_uuid,
-            file_id=customer_company_file_uuid,
-            data=json.dumps(sds_data),
-            deleted_at=None,
-            whole_text=customer_company_file_whole_text,
-            company_name=customer_company_file_company_name,
+        note=customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="customer_company_sds_uuid",
+                sds_id=customer_company_sds_uuid,
+                deleted_at=None,
+            )
+        ],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=False,
+            fire=False,
+            fire_circle=False,
+            gas=False,
+            toxic=False,
+            corrosion=False,
+            exclamation=False,
+            health=False,
+            environment=False,
         ),
     )
-    file = crud.file.create(session, obj_in=file_in)  # noqa: F841
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
-    return file
+    return sds
 
 
 @pytest.fixture(scope="function")
-def create_files_analisys_completed():
+def create_sdses_analisys_completed():
     session = SessionLocal()
 
-    file_in_list = [
-        schemas.file.FileCreate(
+    sds_in_list = [
+        schemas.sds.SdsCreate(
             uuid=str(i),
-            name=customer_company_file_name,
-            timestamp=customer_company_file_timestamp,
             company_id=customer_company_uuid,
-            user_id=customer_company_user_uuid,
+            data=json.dumps(sds_data),
+            deleted_at=None,
+            company_name=customer_company_sds_company_name,
+            name=customer_company_sds_name,
+            timestamp=customer_company_sds_timestamp,
+            updated_by=customer_company_user_uuid,
             published_at=datetime.date(2015, 4, 14),
             status_id=StatusId.ANALIZED,
-            country=None,
-            note=customer_company_file_note,
-            sds=schemas.sds.SdsCreate(
-                uuid=str(i),
-                company_id=customer_company_uuid,
-                file_id=str(i),
-                data=json.dumps(sds_data),
-                deleted_at=None,
-                whole_text=customer_company_file_whole_text,
-                company_name=customer_company_file_company_name,
+            note=customer_company_sds_note,
+            sds_products=[
+                schemas.sds_product.SdsProductCreate(
+                    name=f"product_{str(i)}",
+                    sds_id=str(i),
+                    deleted_at=None,
+                )
+            ],
+            sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_id=str(i),
+                bomb=True,
+                fire=True,
+                fire_circle=True,
+                gas=True,
+                toxic=True,
+                corrosion=True,
+                exclamation=True,
+                health=True,
+                environment=True,
             ),
         )
         for i in range(50)
     ]
-    files = crud.file.create_bulk(session, list_obj_in=file_in_list)  # noqa: F841
-    files = crud.file.get_company_files(
+    sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa: F841
+    sdses = crud.sds.get_company_sdses(
         session, company_id=customer_company_uuid
     )  # noqa: F841
 
-    return files
+    return sdses
 
 
 @pytest.fixture(scope="function")
-def create_file_analisys_not_completed():
+def create_sds_analisys_not_completed():
     session = SessionLocal()
-    file_in = schemas.file.FileCreate(
-        uuid=customer_company_file_uuid,
-        name=customer_company_file_name,
-        timestamp=customer_company_file_timestamp,
+    sds_in = schemas.sds.SdsCreate(
+        uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
-        user_id=customer_company_user_uuid,
+        data=None,
+        deleted_at=None,
+        company_name="",
+        name=customer_company_sds_name,
+        timestamp=customer_company_sds_timestamp,
+        updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
         status_id=StatusId.PROCESSING,
-        country=None,
-        note=customer_company_file_note,
-        sds=schemas.sds.SdsCreate(
-            uuid=customer_company_sds_uuid,
-            company_id=customer_company_uuid,
-            file_id=customer_company_file_uuid,
-            data=None,
-            deleted_at=None,
-            whole_text="",
-            company_name="",
+        note=customer_company_sds_note,
+        sds_products=[],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=False,
+            fire=False,
+            fire_circle=False,
+            gas=False,
+            toxic=False,
+            corrosion=False,
+            exclamation=False,
+            health=False,
+            environment=False,
         ),
     )
-    file = crud.file.create(session, obj_in=file_in)  # noqa: F841
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
-    return file
+    return sds
 
 
 @pytest.fixture(scope="function")
-def create_other_company_file_analisys_completed():
+def create_other_company_sds_analisys_completed():
     session = SessionLocal()
-    file_in = schemas.file.FileCreate(
-        uuid=other_customer_company_file_uuid,
-        name=other_customer_company_file_name,
-        timestamp=other_customer_company_file_timestamp,
+    sds_in = schemas.sds.SdsCreate(
+        uuid=other_customer_company_sds_uuid,
         company_id=other_customer_company_uuid,
-        user_id=other_customer_company_user_uuid,
+        data=json.dumps(sds_data),
+        deleted_at=None,
+        company_name=other_customer_company_sds_company_name,
+        name=other_customer_company_sds_name,
+        timestamp=other_customer_company_sds_timestamp,
+        updated_by=other_customer_company_user_uuid,
         published_at=None,
         revised_at=None,
         status_id=StatusId.ANALIZED,
-        country=None,
-        note=other_customer_company_file_note,
-        sds=schemas.sds.SdsCreate(
-            uuid=other_customer_company_sds_uuid,
-            company_id=other_customer_company_uuid,
-            file_id=other_customer_company_file_uuid,
-            data=json.dumps(sds_data),
-            deleted_at=None,
-            whole_text=other_customer_company_file_whole_text,
-            company_name=other_customer_company_file_company_name,
+        note=other_customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name=f"product",
+                sds_id=other_customer_company_sds_uuid,
+                deleted_at=None,
+            )
+        ],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=True,
+            fire=True,
+            fire_circle=True,
+            gas=True,
+            toxic=True,
+            corrosion=True,
+            exclamation=True,
+            health=True,
+            environment=True,
         ),
     )
-    file = crud.file.create(session, obj_in=file_in)  # noqa: F841
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
-    return file
+    return sds
 
 
 @pytest.fixture(scope="function")
 def create_assistant_log() -> AssistantLog:
     session = SessionLocal()
     assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
         user_id=assistant_user_uuid,
-        file_id=customer_company_file_uuid,
+        sds_id=customer_company_sds_uuid,
         started_at=datetime.datetime.now(),
         ended_at=None,
         deleted_at=None,
@@ -561,11 +603,15 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
-    session.query(Sds).delete()
+    session.query(SdsSection2Label).delete()
     session.commit()
 
     session = SessionLocal()
-    session.query(File).delete()
+    session.query(SdsProduct).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(Sds).delete()
     session.commit()
 
     session = SessionLocal()
@@ -590,11 +636,15 @@ def teardown():
     session.commit()
 
     session = SessionLocal()
-    session.query(Sds).delete()
+    session.query(SdsSection2Label).delete()
     session.commit()
 
     session = SessionLocal()
-    session.query(File).delete()
+    session.query(SdsProduct).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(Sds).delete()
     session.commit()
 
     session = SessionLocal()
@@ -2345,7 +2395,7 @@ def mock_get_scan_data_fail(mocker):
 def mock_get_signed_url_success(mocker):
     mocker.patch(
         "app.crud.crud_storage.get_signed_url",
-        return_value=customer_company_file_url,
+        return_value=customer_company_sds_url,
     )
     yield
 
@@ -2372,63 +2422,63 @@ def mock_get_file_fail(mocker):
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_files_free_can_upload(mocker):
+def mock_count_company_sdses_free_can_upload(mocker):
     mocker.patch(
-        "app.crud.file.count_company_files",
+        "app.crud.sds.count_company_sdses",
         return_value=9,
     )
     yield
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_files_free_cannot_upload(mocker):
+def mock_count_company_sdses_free_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.file.count_company_files",
+        "app.crud.sds.count_company_sdses",
         return_value=10,
     )
     yield
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_files_starter_can_upload(mocker):
+def mock_count_company_sdses_starter_can_upload(mocker):
     mocker.patch(
-        "app.crud.file.count_company_files",
+        "app.crud.sds.count_company_sdses",
         return_value=999,
     )
     yield
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_files_starter_cannot_upload(mocker):
+def mock_count_company_sdses_starter_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.file.count_company_files",
+        "app.crud.sds.count_company_sdses",
         return_value=1000,
     )
     yield
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_files_business_can_upload(mocker):
+def mock_count_company_sdses_business_can_upload(mocker):
     mocker.patch(
-        "app.crud.file.count_company_files",
+        "app.crud.sds.count_company_sdses",
         return_value=3999,
     )
     yield
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_files_business_cannot_upload(mocker):
+def mock_count_company_sdses_business_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.file.count_company_files",
+        "app.crud.sds.count_company_sdses",
         return_value=4000,
     )
     yield
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_files_enterprise_can_upload(mocker):
+def mock_count_company_sdses_enterprise_can_upload(mocker):
     mocker.patch(
-        "app.crud.file.count_company_files",
+        "app.crud.sds.count_company_sdses",
         return_value=10000000,
     )
     yield

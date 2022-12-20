@@ -14,7 +14,7 @@ def test_upload_sds_demo_success(
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/sdses/demo",  # noqa
             files={"file": ("test.pdf", f, "application/pdf")},
         )
     resData = r.json()
@@ -32,7 +32,7 @@ def test_upload_sds_demo_fail_with_request_error_at_sds_scan_api(
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/sdses/demo",  # noqa
             files={"file": ("test.pdf", f, "application/pdf")},
         )
 
@@ -48,7 +48,7 @@ def test_upload_sds_demo_fail_with_request_error_at_storage_api(
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/sdses/demo",  # noqa
             files={"file": ("test.pdf", f, "application/pdf")},
         )
 
@@ -64,7 +64,7 @@ def test_upload_sds_demo_success_maximum_size(
 ) -> None:
     with open("app/tests/files/5m.pdf", "rb") as f:
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/sdses/demo",  # noqa
             files={"file": ("test.pdf", f, "application/pdf")},
         )
     resData = r.json()
@@ -82,7 +82,7 @@ def test_upload_sds_demo_fail_over_maximum_size(
 ) -> None:
     with open("app/tests/files/5_1m.pdf", "rb") as f:
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/files/demo",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/sdses/demo",  # noqa
             files={"file": ("test.pdf", f, "application/pdf")},
         )
 

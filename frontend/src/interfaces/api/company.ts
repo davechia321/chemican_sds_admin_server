@@ -100,22 +100,20 @@ export interface CompanySubscriptionScheduleUpdateRequestBody {
 export interface CreateBillingPortalSessionRequestBody {
   url: string;
 }
-export interface CompanyFileSingleResponse {
-  file: CompanyFileIndexResponseUnit;
+export interface CompanySdsSingleResponse {
+  file: CompanySdsIndexResponseUnit;
 }
-export interface CompanyFileIndexResponse {
-  files: Array<CompanyFileIndexResponseUnit>;
+export interface CompanySdsIndexResponse {
+  files: Array<CompanySdsIndexResponseUnit>;
 }
-export interface CompanyFileIndexResponseUnit {
+export interface CompanySdsIndexResponseUnit {
   id: number;
   uuid: string;
-  country: string | null;
   name: string;
   note: string;
   company_id: string;
   status_id: number;
-  user_id: string;
-  sds: CompanyFileIndexResponseUnitSds;
+  sds_products: Array<CompanySdsIndexResponseUnitSdsProduct>;
   timestamp: number;
   created_at: string;
   updated_at: string;
@@ -124,11 +122,10 @@ export interface CompanyFileIndexResponseUnit {
   revised_at: string;
 }
 
-export interface CompanyFileIndexResponseUnitSds {
+export interface CompanySdsIndexResponseUnitSds {
   uuid: string;
   data: Array<any>;
-  assistant_logs: Array<CompanyFileIndexResponseUnitAssistantLog>;
-  whole_text: string;
+  assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
   company_name: string;
   file_id: string;
   company_id: string;
@@ -137,7 +134,7 @@ export interface CompanyFileIndexResponseUnitSds {
   updated_at: string;
 }
 
-export interface CompanyFileIndexResponseUnitAssistantLog {
+export interface CompanySdsIndexResponseUnitAssistantLog {
   id: number;
   file_id: string;
   user_id: string;
@@ -146,66 +143,80 @@ export interface CompanyFileIndexResponseUnitAssistantLog {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  user?: CompanyFileIndexResponseUnitAssistantLogUser;
+  user?: CompanySdsIndexResponseUnitAssistantLogUser;
 }
 
-export interface CompanyFileIndexResponseUnitAssistantLogUser {
+export interface CompanySdsIndexResponseUnitSdsProduct {
+  id: number;
+  name: string;
+  sds_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsIndexResponseUnitAssistantLogUser {
   uuid: string;
   name: string;
   email: string;
 }
 
-export interface CompanyFileDataResponse {
+export interface CompanySdsDataResponse {
   data: string;
 }
 
-export interface CreateCompanyFileRequestBody {
-  files: Array<File>;
+export interface CreateCompanySdsRequestBody {
+  sdses: Array<File>;
   note: string;
 }
 
-export interface CompanyFileCountResponse {
+export interface CompanySdsCountResponse {
   total: number;
 }
 
-export interface DeleteCompanyFilesRequestBody {
-  file_uuid_list: Array<string>;
+export interface DeleteCompanySdsesRequestBody {
+  sds_uuid_list: Array<string>;
 }
 
-export interface UpdateCompanyFileSdsRequestBody {
+export interface UpdateCompanySdsSdsRequestBody {
   uuid: string;
   company_id: string;
   company_name: string;
   product_name: string;
   file_id: string;
   data: string;
-  whole_text: string;
 }
 
-export interface UpdateCompanyFileRequestBody {
-  country: string | null;
+export interface UpdateCompanySdsRequestBody {
   name: string;
   note: string;
   status_id: number;
   company_name: string;
-  product_name: string;
   data: string;
-  whole_text: string;
-  published_at: string;
-  revised_at: string;
+  published_at: string | null;
+  revised_at: string | null;
+  bomb: boolean;
+  fire: boolean;
+  fire_circle: boolean;
+  gas: boolean;
+  corrosion: boolean;
+  toxic: boolean;
+  exclamation: boolean;
+  health: boolean;
+  environment: boolean;
 }
 
-export interface UpdateAdminCompanyFileRequestBody {
+export interface UpdateAdminCompanySdsRequestBody {
   file: File;
   status_id: number;
   assistant_log_id: number;
 }
 
-export interface CompanyFileAdminShowResponse {
-  file: CompanyFileAdminShowResponseFile;
+export interface CompanySdsAdminShowResponse {
+  file: CompanySdsAdminShowResponseSds;
 }
 
-export interface CompanyFileAdminShowResponseFile {
+export interface CompanySdsAdminShowResponseSds {
   id: number;
   uuid: string;
   country: string | null;
@@ -214,8 +225,8 @@ export interface CompanyFileAdminShowResponseFile {
   company_id: string;
   status_id: number;
   user_id: string;
-  sds: CompanyFileAdminShowResponseSds;
-  assistant_logs: Array<CompanyFileAdminShowResponseAssistantLog>;
+  sds: CompanySdsAdminShowResponseSds;
+  assistant_logs: Array<CompanySdsAdminShowResponseAssistantLog>;
   timestamp: number;
   created_at: string;
   updated_at: string;
@@ -224,19 +235,26 @@ export interface CompanyFileAdminShowResponseFile {
   revised_at: string;
 }
 
-export interface CompanyFileAdminShowResponseSds {
+export interface CompanySdsAdminShowResponseSds {
+  id: number;
   uuid: string;
+  name: string;
   data: Array<any>;
-  whole_text: string;
   company_name: string;
+  note: string;
+  status_id: number;
+  timestamp: number;
+  updated_by: string;
   file_id: string;
   company_id: string;
+  published_at: string | null;
+  revised_at: string | null;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
 }
 
-export interface CompanyFileAdminShowResponseAssistantLog {
+export interface CompanySdsAdminShowResponseAssistantLog {
   id: number;
   file_id: string;
   user_id: string;
@@ -245,26 +263,24 @@ export interface CompanyFileAdminShowResponseAssistantLog {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  user?: CompanyFileAdminShowResponseAssistantLogUser;
+  user?: CompanySdsAdminShowResponseAssistantLogUser;
 }
 
-export interface CompanyFileAdminShowResponseAssistantLogUser {
+export interface CompanySdsAdminShowResponseAssistantLogUser {
   uuid: string;
   name: string;
   email: string;
 }
 
-export interface CompanyFileAdminIndexResponseUnit {
+export interface CompanySdsAdminIndexResponseUnit {
   id: number;
   uuid: string;
-  country: string | null;
   name: string;
   note: string;
   company_id: string;
   status_id: number;
   user_id: string;
-  sds: CompanyFileIndexResponseUnitSds;
-  assistant_logs: Array<CompanyFileAdminIndexResponseAssistantLog>;
+  assistant_logs: Array<CompanySdsAdminIndexResponseAssistantLog>;
   timestamp: number;
   created_at: string;
   updated_at: string;
@@ -273,19 +289,26 @@ export interface CompanyFileAdminIndexResponseUnit {
   revised_at: string;
 }
 
-export interface CompanyFileAdminIndexResponseSds {
+export interface CompanySdsAdminIndexResponseSds {
+  id: number;
   uuid: string;
+  name: string;
   data: Array<any>;
-  whole_text: string;
   company_name: string;
+  note: string;
+  status_id: number;
+  timestamp: number;
+  updated_by: string;
   file_id: string;
   company_id: string;
+  published_at: string | null;
+  revised_at: string | null;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
 }
 
-export interface CompanyFileAdminIndexResponseAssistantLog {
+export interface CompanySdsAdminIndexResponseAssistantLog {
   id: number;
   file_id: string;
   user_id: string;
@@ -294,10 +317,10 @@ export interface CompanyFileAdminIndexResponseAssistantLog {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  user?: CompanyFileAdminIndexResponseAssistantLogUser;
+  user?: CompanySdsAdminIndexResponseAssistantLogUser;
 }
 
-export interface CompanyFileAdminIndexResponseAssistantLogUser {
+export interface CompanySdsAdminIndexResponseAssistantLogUser {
   uuid: string;
   name: string;
   email: string;

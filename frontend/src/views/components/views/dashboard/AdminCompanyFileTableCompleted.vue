@@ -61,10 +61,9 @@
 import { PropType } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { downloadPdfData } from '@/lib/fileDownload';
 import { formatToDate } from '@/lib/formatter';
 
-export interface CompanyFile {
+export interface CompanySds {
   uuid: string;
   id: number;
   country: string | null;
@@ -75,14 +74,33 @@ export interface CompanyFile {
   user_id: string;
   timestamp: number;
   published_at: string;
+  assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
 }
 
+export interface CompanySdsIndexResponseUnitAssistantLog {
+  id: number;
+  file_id: string;
+  user_id: string;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  user: CompanySdsIndexResponseUnitAssistantLogUser;
+}
+
+export interface CompanySdsIndexResponseUnitAssistantLogUser {
+  uuid: string;
+  name: string;
+  email: string;
+}
+
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanyFile>>,
+    type: Array as PropType<Array<CompanySds>>,
     default: [],
   },
   pageLength: {

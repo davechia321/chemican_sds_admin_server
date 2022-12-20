@@ -5,7 +5,7 @@
     >
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <CompanyFileTable
+          <CompanySdsTable
             class="mt-2"
             :pageLength="1"
             :page="1"
@@ -20,9 +20,9 @@
 <script setup lang="ts">
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
-import { dispatchAdminGetCompanyFiles } from '@/store/main/actions';
-import CompanyFileTable, {
-  CompanyFile,
+import { dispatchAdminGetCompanySdses } from '@/store/main/actions';
+import CompanySdsTable, {
+  CompanySds,
 } from '@/views/components/views/dashboard/AdminCompanyFileTableCompleted.vue';
 import { onMounted, ref } from 'vue';
 export interface PdfItem {
@@ -31,20 +31,20 @@ export interface PdfItem {
   remainingDate: string | undefined;
 }
 
-const companyFiles = ref<CompanyFile[]>([]);
+const companyFiles = ref<CompanySds[]>([]);
 
-const fetchCompanyFiles = async (): Promise<void> => {
+const fetchCompanySdses = async (): Promise<void> => {
   companyFiles.value.splice(0);
   const statusIdList = [StatusId.PROCESSED.value];
-  const res = await dispatchAdminGetCompanyFiles(store, {
+  const res = await dispatchAdminGetCompanySdses(store, {
     statusIdList: statusIdList,
   });
   if (res) {
-    companyFiles.value = res.data.files;
+    companyFiles.value = res.data.sdses;
   }
 };
 
 onMounted(async (): Promise<void> => {
-  await fetchCompanyFiles();
+  await fetchCompanySdses();
 });
 </script>

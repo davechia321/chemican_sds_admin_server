@@ -30,7 +30,7 @@
           elevation="0"
           color="primary"
           class="ml-3"
-          @click="updatePdf(''), updateCompanyFile(), endEdit()"
+          @click="updatePdf(''), updateCompanySds(), endEdit()"
           >保存</v-btn
         >
       </div>
@@ -59,7 +59,7 @@
                 @delete="
                   updatePdf(''),
                     closeModal(),
-                    deleteCompanyFile(),
+                    deleteCompanySds(),
                     closeSdsDetail()
                 "
                 @deactivate="updatePdf(''), closeModal()"
@@ -335,7 +335,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, PropType } from 'vue';
 
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { formatToDateTime } from '@/lib/formatter';
@@ -367,10 +367,14 @@ const props = defineProps({
     type: String,
   },
   publishedAt: {
-    type: String,
+    type: String as PropType<string | null>,
+    required: false,
+    default: null,
   },
   revisedAt: {
-    type: String,
+    type: String as PropType<string | null>,
+    required: false,
+    default: null,
   },
   companyName: {
     type: String,
@@ -416,8 +420,8 @@ const emits = defineEmits<{
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
   (e: 'update:pdf', d: Object): void;
-  (e: 'updateCompanyFile'): void;
-  (e: 'deleteCompanyFile'): void;
+  (e: 'updateCompanySds'): void;
+  (e: 'deleteCompanySds'): void;
 }>();
 
 const dialog = ref<boolean>(false);
@@ -629,12 +633,12 @@ const updateSection14 = (e: Object, key: string) => {
   emits('update:data', updatedData);
 };
 
-const updateCompanyFile = () => {
-  emits('updateCompanyFile');
+const updateCompanySds = () => {
+  emits('updateCompanySds');
 };
 
-const deleteCompanyFile = () => {
-  emits('deleteCompanyFile');
+const deleteCompanySds = () => {
+  emits('deleteCompanySds');
 };
 
 const updatePublishedAt = (e: Object) => {

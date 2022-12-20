@@ -8,7 +8,7 @@ from pydantic import BaseModel
 class AssistantLogBase(BaseModel):
     id: int
     user_id: str
-    file_id: str
+    sds_id: str
     started_at: Optional[datetime] = None
     ended_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
@@ -18,7 +18,7 @@ class AssistantLogBase(BaseModel):
 class AssistantLogCreate(AssistantLogBase):
     id: Optional[int]
     user_id: str
-    file_id: str
+    sds_id: str
     started_at: Optional[datetime] = None
     ended_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None
@@ -28,7 +28,7 @@ class AssistantLogCreate(AssistantLogBase):
 class AssistantLogUpdate(AssistantLogBase):
     id: Optional[int]
     user_id: str
-    file_id: str
+    sds_id: str
     started_at: Optional[datetime] = None
     ended_at: Optional[datetime] = None
     deleted_at: Optional[datetime] = None

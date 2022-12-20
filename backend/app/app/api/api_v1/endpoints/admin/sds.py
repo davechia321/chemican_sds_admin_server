@@ -17,6 +17,7 @@ from fastapi import (
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from app import crud
 from app.api import deps
@@ -24,15 +25,20 @@ from app.constant.constant import IS_LABEL_EXIST, LABEL_DICT, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
 from app.plugin.dateparser import convertDate
-from app.schemas.file import FileUpdate
-from app.schemas.sds import SdsUpdate
+from app.schemas.sds import SdsBase, SdsUpdate
+from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.assistant_log import AssistantLogUpdate
 
 router = APIRouter()
 
 
+class UpdateAdminSdsByExcel(BaseModel):
+    sdses: SdsBase
+
+
 @router.get("")
-def get_files(
+def get_sdses(
     *,
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(None),
@@ -51,15 +57,16 @@ def get_files(
             limit = 15
             page = 0
 
-        files = crud.file.get_files(
+        sdses = crud.sds.get_sdses(
             db=db,
             skip=page * limit,
             limit=limit,
+            status_id_list=status_id_list,
         )
 
         res = jsonable_encoder(
             {
-                "files": files,
+                "sdses": sdses,
             }
         )
         return JSONResponse(content=res)
@@ -72,16 +79,16 @@ def get_files(
         )
 
 
-@router.get("/{file_uuid}")
-def get_file(
+@router.get("/{sds_uuid}")
+def get_sds(
     *,
     db: Session = Depends(deps.get_db),
-    file_uuid: str = "",
+    sds_uuid: str = "",
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        file = crud.file.get_file(db=db, uuid=file_uuid)
-        if file is None:
+        sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
+        if sds is None:
             raise HTTPException(
                 status_code=400,
                 detail="Bad Request",
@@ -89,7 +96,7 @@ def get_file(
 
         res = jsonable_encoder(
             {
-                "file": file,
+                "sds": sds,
             }
         )
         return JSONResponse(content=res)
@@ -102,14 +109,14 @@ def get_file(
         )
 
 
-@router.put("/{file_uuid}/excel")
-def update_admin_file_by_excel(
+@router.put("/{sds_uuid}/excel", response_model=UpdateAdminSdsByExcel)
+def update_admin_sds_by_excel(
     *,
     db: Session = Depends(deps.get_db),
     file: UploadFile = File(...),
     status_id: int = Form(default=30000),
     assistant_log_id: int = Form(...),
-    file_uuid: str = "",
+    sds_uuid: str = "",
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -152,6 +159,18 @@ def update_admin_file_by_excel(
         len_importer = max(df_section1.iloc[:, 8:15].count().max(), 1)
 
         product_name = df_section1.iloc[:, 0].str.cat(sep=SEPARATOR)
+        sds_products: List[SdsProductUpdate] = []
+        product_names = df_section1.iloc[:, 1].dropna(how="any").to_list()
+
+        for product_name in product_names:
+            sds_products.append(
+                SdsProductUpdate(
+                    name=product_name,
+                    sds_id=sds_uuid,
+                    deleted_at=None,
+                )
+            )
+
         manufacturer = []
         importer = []
         for i in range(len_manufacturer):
@@ -223,6 +242,18 @@ def update_admin_file_by_excel(
         exclamation = "1" if df_ghs_label.iloc[0, 6] == IS_LABEL_EXIST else "0"
         health = "1" if df_ghs_label.iloc[0, 7] == IS_LABEL_EXIST else "0"
         environment = "1" if df_ghs_label.iloc[0, 8] == IS_LABEL_EXIST else "0"
+        sds_section2_label = SdsSection2LabelUpdate(
+            sds_id=sds_uuid,
+            bomb=True if df_ghs_label.iloc[0, 0] == IS_LABEL_EXIST else False,
+            fire=True if df_ghs_label.iloc[0, 1] == IS_LABEL_EXIST else False,
+            fire_circle=True if df_ghs_label.iloc[0, 2] == IS_LABEL_EXIST else False,
+            gas=True if df_ghs_label.iloc[0, 3] == IS_LABEL_EXIST else False,
+            toxic=True if df_ghs_label.iloc[0, 4] == IS_LABEL_EXIST else False,
+            corrosion=True if df_ghs_label.iloc[0, 5] == IS_LABEL_EXIST else False,
+            exclamation=True if df_ghs_label.iloc[0, 6] == IS_LABEL_EXIST else False,
+            health=True if df_ghs_label.iloc[0, 7] == IS_LABEL_EXIST else False,
+            environment=True if df_ghs_label.iloc[0, 8] == IS_LABEL_EXIST else False,
+        )
         sec2_ghs = {
             "bomb": {
                 "text": bomb,
@@ -459,37 +490,35 @@ def update_admin_file_by_excel(
             "section14": sec14,
         }
 
-        prev_file = crud.file.get_file(db=db, uuid=file_uuid)
-        if prev_file is None:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
+        if prev_sds is None:
             raise HTTPException(
                 status_code=400,
                 detail="Bad Request",
             )
 
         # DBに保存
-        obj_in = FileUpdate(
-            uuid=prev_file.uuid,
-            name=prev_file.name,
-            timestamp=prev_file.timestamp,
-            company_id=prev_file.company_id,
-            user_id=prev_file.user_id,
+        obj_in = SdsUpdate(
+            uuid=prev_sds.uuid,
+            company_id=prev_sds.company_id,
+            data=json.dumps(copy.deepcopy(data)),
+            deleted_at=None,
+            company_name="",
+            name=prev_sds.name,
+            timestamp=prev_sds.timestamp,
+            updated_by=prev_sds.updated_by,
             published_at=published_at,
             revised_at=revised_at,
             status_id=status_id,
-            note=prev_file.note,
-            sds=SdsUpdate(
-                uuid=prev_file.sds.uuid,
-                company_id=prev_file.sds.company_id,
-                file_id=prev_file.sds.file_id,
-                data=json.dumps(copy.deepcopy(data)),
-                deleted_at=None,
-                whole_text=prev_file.sds.whole_text,
-                company_name="",
-                product_name=product_name,
-            ),
+            note=prev_sds.note,
+            sds_products=[
+                SdsProductUpdate(name=p.name, sds_id=sds_uuid, deleted_at=None)
+                for p in sds_products
+            ],
+            sds_section2_label=sds_section2_label,
         )
 
-        crud.file.update(db=db, db_obj=prev_file, obj_in=obj_in)
+        crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         prev_assistant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)
         if prev_assistant_log is None:
@@ -498,14 +527,18 @@ def update_admin_file_by_excel(
         obj_in = AssistantLogUpdate(
             id=assistant_log_id,
             user_id=prev_assistant_log.user_id,
-            file_id=prev_assistant_log.file_id,
+            sds_id=prev_assistant_log.sds_id,
             deleted_at=prev_assistant_log.deleted_at,
             started_at=prev_assistant_log.started_at,
             ended_at=datetime.now(),
         )
-        crud.assistant_log.update(db=db, id=assistant_log_id, obj_in=obj_in)
+        next_sds = crud.assistant_log.update(db=db, id=assistant_log_id, obj_in=obj_in)
 
-        res = jsonable_encoder({"test": "test"})
+        res = jsonable_encoder(
+            {
+                "sds": next_sds,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:

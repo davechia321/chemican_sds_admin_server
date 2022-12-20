@@ -24,13 +24,13 @@ import { StatusId } from '@/lib/enum';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
-  dispatchAdminGetCompanyFile,
-  dispatchAdminUpdateCompanyFile,
+  dispatchAdminGetCompanySds,
+  dispatchAdminUpdateCompanySds,
 } from '@/store/main/actions';
-import { CompanyFile } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
+import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 
-const companyFile = ref<CompanyFile>();
+const companyFile = ref<CompanySds>();
 const files = ref<Array<File>>([]);
 const isUploading = ref<boolean>(false);
 
@@ -41,9 +41,9 @@ const props = defineProps({
   },
 });
 
-const fetchAdminCompanyFile = async (): Promise<void> => {
+const fetchAdminCompanySds = async (): Promise<void> => {
   const fileUuid = props.fileUuid;
-  const res = await dispatchAdminGetCompanyFile(store, {
+  const res = await dispatchAdminGetCompanySds(store, {
     fileUuid: fileUuid,
   });
   if (res) {
@@ -66,7 +66,7 @@ const updateAdminFileByExcel = async (): Promise<void> => {
       assistant_log_id: companyFile.value.assistant_logs[0].id,
     },
   };
-  const res = await dispatchAdminUpdateCompanyFile(store, payload);
+  const res = await dispatchAdminUpdateCompanySds(store, payload);
   if (res?.status == 200) {
     router.push({ name: 'adminSdsCompleted' });
   }
@@ -83,6 +83,6 @@ const updateFiles = (e: any): void => {
 
 onMounted(async (): Promise<void> => {
   console.log(files);
-  await fetchAdminCompanyFile();
+  await fetchAdminCompanySds();
 });
 </script>

@@ -156,8 +156,8 @@
 import { computed, ref, reactive, onMounted } from 'vue';
 
 import {
-  dispatchCreateCompanyFiles,
-  dispatchGetCompanyFilesCount,
+  dispatchCreateCompanySdses,
+  dispatchGetCompanySdsesCount,
 } from '@/store/main/actions';
 import { store } from '@/store/index';
 import router from '@/router';
@@ -242,10 +242,10 @@ const createFiles = async (): Promise<void> => {
 
   isUploading.value = true;
 
-  const res = await dispatchCreateCompanyFiles(store, {
+  const res = await dispatchCreateCompanySdses(store, {
     companyId: store.state.main.company.uuid,
     form: {
-      files: files.value,
+      sdses: files.value,
       note: '',
     },
   });

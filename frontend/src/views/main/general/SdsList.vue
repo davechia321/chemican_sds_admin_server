@@ -79,21 +79,21 @@
       :updatedAt="sdsDetailItem.updated_at"
       :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
-      :data.sync="sdsDetailItem.sds.data"
-      :companyName.sync="sdsDetailItem.sds.company_name"
-      :productName.sync="sdsDetailItem.sds.product_name"
+      :data.sync="sdsDetailItem.data"
+      :companyName.sync="sdsDetailItem.company_name"
+      :productName.sync="productName"
       :note.sync="sdsDetailItem.note"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
-      @updateCompanyFile="updateCompanyFile(sdsDetailItem.uuid, sdsDetailItem)"
-      @deleteCompanyFile="deleteCompanyFile(sdsDetailItem.uuid)"
+      @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
+      @deleteCompanySds="deleteCompanySds(sdsDetailItem.uuid)"
     />
 
     <BottomSheet
       :selectedSds="sdsSelectedBottomSheetCheckedSum"
-      @delete="deleteCompanyFiles"
+      @delete="deleteCompanySdses"
       @download="downloadSelectedData"
       isDownloadable
     />
@@ -104,11 +104,11 @@
 import { computed, reactive, ref, watch, onMounted } from 'vue';
 
 import {
-  dispatchGetCompanyFiles,
-  dispatchGetCompanyFilesCount,
-  dispatchGetCompanyFileData,
-  dispatchDeleteCompanyFiles,
-  dispatchUpdateCompanyFile,
+  dispatchGetCompanySdses,
+  dispatchGetCompanySdsesCount,
+  dispatchGetCompanySdsData,
+  dispatchDeleteCompanySdses,
+  dispatchUpdateCompanySds,
 } from '@/store/main/actions';
 import { commitSetCompany } from '@/store/main/mutations';
 import { readCompany } from '@/store/main/getters';
@@ -116,7 +116,7 @@ import { store } from '@/store/index';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanyFileTable, {
-  CompanyFile,
+  CompanySds,
 } from '@/views/components/views/dashboard/CompanyFileTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
@@ -125,7 +125,8 @@ const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
-const companyFiles = ref<CompanyFile[]>([]);
+const companyFiles = ref<CompanySds[]>([]);
+const productName = ref('');
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -135,62 +136,45 @@ const sdsSelectedBottomSheetCheckedSum = computed((): number => {
   return companyFiles.value.filter((row) => row.check === true).length;
 });
 
-const sdsDetailItem = reactive<CompanyFile>({
-  id: 1,
-  uuid: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
-  country: null,
-  name: 'ethanol.pdf',
-  note: 'メモ',
+const sdsDetailItem = reactive<CompanySds>({
+  id: 1091,
+  uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
+  name: 'document.pdf',
+  company_name: '株式会社架空',
+  status_id: 20000,
+  data: [],
+  timestamp: 1671151105,
+  note: '',
+  file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
   company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
-  status_id: 10000,
-  user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
-  check: false,
-  timestamp: 1560000000,
-  published_at: '2022-10-03T06:40:48.580289',
-  revised_at: '2022-10-03',
+  updated_by: 'ed0ac181-d367-4a38-8d25-11dc12420986',
+  published_at: null,
+  revised_at: null,
   created_at: '2022-10-03T06:40:48.580289',
   updated_at: '2022-10-03T06:40:48.580289',
   deleted_at: null,
-  sds: {
-    uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
-    whole_text: 'テキスト全体',
-    company_name: '株式会社架空',
-    file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
-    company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-    data: [],
-  },
 });
 
 const bindSdsData = (item: any): void => {
-  sdsDetailItem.uuid = item.uuid;
-  sdsDetailItem.country = item.country;
-  sdsDetailItem.name = item.name;
-  sdsDetailItem.note = item.note;
-  sdsDetailItem.company_id = item.company_id;
-  sdsDetailItem.status_id = item.status_id;
-  sdsDetailItem.user_id = item.user_id;
   sdsDetailItem.check = item.check;
+
+  sdsDetailItem.id = item.id;
+  sdsDetailItem.uuid = item.uuid;
+  sdsDetailItem.company_name = item.company_name;
+  sdsDetailItem.updated_by = item.updated_by;
   sdsDetailItem.timestamp = item.timestamp;
+  sdsDetailItem.note = item.note;
+  sdsDetailItem.status_id = item.status_id;
+  sdsDetailItem.file_id = item.file_id;
+  sdsDetailItem.company_id = item.company_id;
+  sdsDetailItem.data = item.data;
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;
   sdsDetailItem.created_at = item.created_at;
   sdsDetailItem.updated_at = item.updated_at;
   sdsDetailItem.deleted_at = item.deleted_at;
-  sdsDetailItem.check = item.check;
 
-  sdsDetailItem.sds.uuid = item.sds.uuid;
-  sdsDetailItem.sds.whole_text = item.sds.whole_text;
-  sdsDetailItem.sds.company_name = item.sds.company_name;
-  sdsDetailItem.sds.file_id = item.sds.file_id;
-  sdsDetailItem.sds.company_id = item.sds.company_id;
-  sdsDetailItem.sds.product_name = item.sds.product_name;
-  sdsDetailItem.sds.created_at = item.sds.created_at;
-  sdsDetailItem.sds.updated_at = item.sds.updated_at;
-  sdsDetailItem.sds.deleted_at = item.sds.deleted_at;
-  sdsDetailItem.sds.data = item.sds.data;
+  sdsDetailItem.sds_products = item.sds_products;
 };
 
 const currentIndex = ref(0);
@@ -225,7 +209,7 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
 
 const showPdf = async (item): Promise<void> => {
   await fetchPdfData(item.uuid);
-
+  console.log(item);
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
 };
@@ -235,7 +219,7 @@ const pdpageScalefApp = computed((): string => {
 });
 
 const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanyFileData(store, {
+  const res = await dispatchGetCompanySdsData(store, {
     companyId: store.state.main.company.uuid,
     fileUuid: fileUuid,
   });
@@ -244,23 +228,23 @@ const fetchPdfData = async (fileUuid: string): Promise<void> => {
   }
 };
 
-const fetchCompanyFiles = async (): Promise<void> => {
+const fetchCompanySdses = async (): Promise<void> => {
   companyFiles.value.splice(0);
 
-  const res = await dispatchGetCompanyFiles(store, {
+  const res = await dispatchGetCompanySdses(store, {
     companyId: store.state.main.company.uuid,
   });
   if (res) {
     companyFiles.value.push(
-      ...res.data.files.map((x) => {
+      ...res.data.sdses.map((x) => {
         return { ...x, check: false };
       })
     );
   }
 };
 
-const fetchCompanyFilesCount = async (): Promise<void> => {
-  const res = await dispatchGetCompanyFilesCount(store, {
+const fetchCompanySdsesCount = async (): Promise<void> => {
+  const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
   });
   if (res) {
@@ -271,59 +255,65 @@ const fetchCompanyFilesCount = async (): Promise<void> => {
   }
 };
 
-const deleteCompanyFile = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchDeleteCompanyFiles(store, {
+const deleteCompanySds = async (fileUuid: string): Promise<void> => {
+  const res = await dispatchDeleteCompanySdses(store, {
     companyId: store.state.main.company.uuid,
     form: {
-      file_uuid_list: [fileUuid],
+      sds_uuid_list: [fileUuid],
     },
   });
   if (res) {
-    await fetchCompanyFiles();
-    await fetchCompanyFilesCount();
+    await fetchCompanySdses();
+    await fetchCompanySdsesCount();
   }
 };
 
-const deleteCompanyFiles = async (): Promise<void> => {
+const deleteCompanySdses = async (): Promise<void> => {
   const checkedFileList = companyFiles.value.filter(
     (row) => row.check === true
   );
 
-  const res = await dispatchDeleteCompanyFiles(store, {
+  const res = await dispatchDeleteCompanySdses(store, {
     companyId: store.state.main.company.uuid,
     form: {
-      file_uuid_list: checkedFileList.map((x) => x.uuid),
+      sds_uuid_list: checkedFileList.map((x) => x.uuid),
     },
   });
   if (res) {
-    await fetchCompanyFiles();
-    await fetchCompanyFilesCount();
+    await fetchCompanySdses();
+    await fetchCompanySdsesCount();
   }
 };
 
-const updateCompanyFile = async (
+const updateCompanySds = async (
   fileId: string,
-  data: CompanyFile
+  data: CompanySds
 ): Promise<void> => {
-  const res = await dispatchUpdateCompanyFile(store, {
+  const res = await dispatchUpdateCompanySds(store, {
     companyId: store.state.main.company.uuid,
     fileId: fileId,
     form: {
-      country: data.country,
       name: data.name,
       note: data.note,
       status_id: data.status_id,
-      company_name: data.sds.company_name,
-      product_name: data.sds.product_name,
-      data: JSON.stringify(data.sds.data),
-      whole_text: data.sds.whole_text,
+      company_name: data.company_name,
+      data: JSON.stringify(data.data),
       published_at: data.published_at,
       revised_at: data.revised_at,
+      bomb: data.data.section2_ghs.bomb.text == '1',
+      fire: data.data.section2_ghs.fire.text == '1',
+      fire_circle: data.data.section2_ghs.fire_circle.text == '1',
+      gas: data.data.section2_ghs.gas.text == '1',
+      corrosion: data.data.section2_ghs.corrosion.text == '1',
+      toxic: data.data.section2_ghs.toxic.text == '1',
+      exclamation: data.data.section2_ghs.exclamation.text == '1',
+      health: data.data.section2_ghs.health.text == '1',
+      environment: data.data.section2_ghs.environment.text == '1',
     },
   });
   if (res) {
-    await fetchCompanyFiles();
-    await fetchCompanyFilesCount();
+    await fetchCompanySdses();
+    await fetchCompanySdsesCount();
   }
 };
 
@@ -352,7 +342,7 @@ const downloadSelectedData = (): void => {
 };
 
 onMounted(async (): Promise<void> => {
-  await fetchCompanyFiles();
-  await fetchCompanyFilesCount();
+  await fetchCompanySdses();
+  await fetchCompanySdsesCount();
 });
 </script>
