@@ -153,6 +153,25 @@ const sdsDetailItem = reactive<CompanySds>({
   created_at: '2022-10-03T06:40:48.580289',
   updated_at: '2022-10-03T06:40:48.580289',
   deleted_at: null,
+  sds_section2_ghs: {
+    id: 0,
+    sds_id: '',
+    bomb: false,
+    fire: false,
+    fire_circle: false,
+    gas: false,
+    toxic: false,
+    corrosion: false,
+    exclamation: false,
+    health: false,
+    environment: false,
+    created_at: '2022-10-03T06:40:48.580289',
+    updated_at: '2022-10-03T06:40:48.580289',
+    deleted_at: null,
+  },
+  sds_section2_ghs_reproductive_toxicities: [],
+  sds_section2_ghs_toxicity_single_exposure: [],
+  sds_section2_ghs_toxicity_repeated_exposure: [],
 });
 
 const bindSdsData = (item: any): void => {
@@ -170,6 +189,15 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.data = item.data;
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;
+
+  sdsDetailItem.sds_section2_ghs = item.sds_section2_ghs;
+  sdsDetailItem.sds_section2_ghs_reproductive_toxicities =
+    item.sds_section2_ghs_reproductive_toxicities;
+  sdsDetailItem.sds_section2_ghs_toxicity_single_exposure =
+    item.sds_section2_ghs_toxicity_single_exposure;
+  sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposure =
+    item.sds_section2_ghs_toxicity_repeated_exposure;
+
   sdsDetailItem.created_at = item.created_at;
   sdsDetailItem.updated_at = item.updated_at;
   sdsDetailItem.deleted_at = item.deleted_at;
@@ -309,6 +337,47 @@ const updateCompanySds = async (
       exclamation: data.data.section2_ghs.exclamation.text == '1',
       health: data.data.section2_ghs.health.text == '1',
       environment: data.data.section2_ghs.environment.text == '1',
+      explosives: data.data.section2['27'].text,
+      flammable_gases: data.data.section2['28'].text,
+      aerosols: data.data.section2['29'].text,
+      oxidizing_gases: data.data.section2['30'].text,
+      gases_under_pressure: data.data.section2['31'].text,
+      flammable_liquids: data.data.section2['32'].text,
+      flammable_solids: data.data.section2['33'].text,
+      self_reactive: data.data.section2['34'].text,
+      pyrophoric_liquids: data.data.section2['35'].text,
+      pyrophoric_solids: data.data.section2['36'].text,
+      self_heating: data.data.section2['37'].text,
+      substances_and_mixtures: data.data.section2['38'].text,
+      oxidizing_liquids: data.data.section2['39'].text,
+      oxidizing_solids: data.data.section2['40'].text,
+      organic_peroxides: data.data.section2['41'].text,
+      corrosive_to_metals: data.data.section2['42'].text,
+      desensitized_explosives: data.data.section2['43'].text,
+      acute_toxicity_oral: data.data.section2['44'].text,
+      acute_toxicity_dermal: data.data.section2['45'].text,
+      acute_toxicity_inhalation_gases: data.data.section2['46'].text,
+      acute_toxicity_inhalation_vapours: data.data.section2['47'].text,
+      acute_toxicity_inhalation_dusts: data.data.section2['48'].text,
+      acute_toxicity_inhalation_mists: data.data.section2['48'].text,
+      skin_corrosion_irritation: data.data.section2['49'].text,
+      serious_eye_damage_irritation: data.data.section2['50'].text,
+      respiratory_sensitization: data.data.section2['51'].text,
+      skin_sensitization: data.data.section2['52'].text,
+      germ_cell_mutagenicity: data.data.section2['53'].text,
+      carcinogenicity: data.data.section2['54'].text,
+      aspiration_hazard: data.data.section2['58'].text,
+      hazardous_to_the_aquatic_environment_acute: data.data.section2['59'].text,
+      hazardous_to_the_aquatic_environment_long_term:
+        data.data.section2['60'].text,
+      hazardous_to_the_ozone_layer: data.data.section2['61'].text,
+      reproductive_toxicities: data.data.section2['55'].map((x) => x.text),
+      specific_target_organ_toxicity_single_exposures: data.data.section2[
+        '56'
+      ].map((x) => x.text),
+      specific_target_organ_toxicity_repeated_exposures: data.data.section2[
+        '57'
+      ].map((x) => x.text),
     },
   });
   if (res) {

@@ -78,6 +78,54 @@ export interface CompanySds {
   deleted_at: string | null;
   updated_at: string;
   check?: boolean;
+  sds_section2_ghs: SdsSection2Ghs;
+  sds_section2_ghs_reproductive_toxicities: Array<SdsSection2GhsReproductiveToxicity>;
+  sds_section2_ghs_toxicity_single_exposure: Array<SdsSection2GhsToxicitySingleExposure>;
+  sds_section2_ghs_toxicity_repeated_exposure: Array<SdsSection2GhsToxicityRepeatedExposure>;
+}
+
+export interface SdsSection2Ghs {
+  id: number;
+  sds_id: string;
+  bomb: boolean;
+  fire: boolean;
+  fire_circle: boolean;
+  gas: boolean;
+  toxic: boolean;
+  corrosion: boolean;
+  exclamation: boolean;
+  health: boolean;
+  environment: boolean;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsSection2GhsReproductiveToxicity {
+  id: number;
+  sds_id: string;
+  text: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsSection2GhsToxicitySingleExposure {
+  id: number;
+  sds_id: string;
+  text: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsSection2GhsToxicityRepeatedExposure {
+  id: number;
+  sds_id: string;
+  text: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
 export interface CompanySdsDetail {
