@@ -4,23 +4,8 @@ import datetime
 import json
 import time
 import uuid
-from typing import Any, Optional, List
-
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-    Path,
-    Query,
-    UploadFile,
-)
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic.networks import EmailStr
-from sqlalchemy.orm import Session
+import traceback
+from typing import Any, List, Optional
 
 from app import crud, schemas
 from app.api import deps
@@ -45,12 +30,37 @@ from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section2_ghs import (
+    SdsSection2GhsCreate,
+    SdsSection2GhsReproductiveToxicityCreate,
+    SdsSection2GhsReproductiveToxicityUpdate,
+    SdsSection2GhsToxicityRepeatedExposureCreate,
+    SdsSection2GhsToxicityRepeatedExposureUpdate,
+    SdsSection2GhsToxicitySingleExposureCreate,
+    SdsSection2GhsToxicitySingleExposureUpdate,
+    SdsSection2GhsUpdate,
+)
 from app.schemas.sds_section2_label import (
     SdsSection2LabelCreate,
     SdsSection2LabelUpdate,
 )
 from app.schemas.user import UserCreate
 from app.utils import generate_password_reset_token
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Path,
+    Query,
+    UploadFile,
+)
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 
@@ -858,6 +868,46 @@ async def post_sds_sdses(
                     health=False,
                     environment=False,
                 ),
+                sds_section2_ghs_reproductive_toxicities=[],
+                sds_section2_ghs_toxicity_repeated_exposures=[],
+                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_ghs=SdsSection2GhsCreate(
+                    sds_id=sds_uuid,
+                    deleted_at=None,
+                    explosives="",
+                    flammable_gases="",
+                    aerosols="",
+                    oxidizing_gases="",
+                    gases_under_pressure="",
+                    flammable_liquids="",
+                    flammable_solids="",
+                    self_reactive="",
+                    pyrophoric_liquids="",
+                    pyrophoric_solids="",
+                    self_heating="",
+                    substances_and_mixtures="",
+                    oxidizing_liquids="",
+                    oxidizing_solids="",
+                    organic_peroxides="",
+                    corrosive_to_metals="",
+                    desensitized_explosives="",
+                    acute_toxicity_oral="",
+                    acute_toxicity_dermal="",
+                    acute_toxicity_inhalation_gases="",
+                    acute_toxicity_inhalation_vapours="",
+                    acute_toxicity_inhalation_dusts="",
+                    acute_toxicity_inhalation_mists="",
+                    skin_corrosion_irritation="",
+                    serious_eye_damage_irritation="",
+                    respiratory_sensitization="",
+                    skin_sensitization="",
+                    germ_cell_mutagenicity="",
+                    carcinogenicity="",
+                    aspiration_hazard="",
+                    hazardous_to_the_aquatic_environment_acute="",
+                    hazardous_to_the_aquatic_environment_long_term="",
+                    hazardous_to_the_ozone_layer="",
+                ),
             )
             obj_in_list.append(sds)
         crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
@@ -950,6 +1000,42 @@ async def update_sds_sds(
     exclamation: bool = Body(default=False),
     health: bool = Body(default=False),
     environment: bool = Body(default=False),
+    explosives: str = Body(default=""),
+    flammable_gases: str = Body(default=""),
+    aerosols: str = Body(default=""),
+    oxidizing_gases: str = Body(default=""),
+    gases_under_pressure: str = Body(default=""),
+    flammable_liquids: str = Body(default=""),
+    flammable_solids: str = Body(default=""),
+    self_reactive: str = Body(default=""),
+    pyrophoric_liquids: str = Body(default=""),
+    pyrophoric_solids: str = Body(default=""),
+    self_heating: str = Body(default=""),
+    substances_and_mixtures: str = Body(default=""),
+    oxidizing_liquids: str = Body(default=""),
+    oxidizing_solids: str = Body(default=""),
+    organic_peroxides: str = Body(default=""),
+    corrosive_to_metals: str = Body(default=""),
+    desensitized_explosives: str = Body(default=""),
+    acute_toxicity_oral: str = Body(default=""),
+    acute_toxicity_dermal: str = Body(default=""),
+    acute_toxicity_inhalation_gases: str = Body(default=""),
+    acute_toxicity_inhalation_vapours: str = Body(default=""),
+    acute_toxicity_inhalation_dusts: str = Body(default=""),
+    acute_toxicity_inhalation_mists: str = Body(default=""),
+    skin_corrosion_irritation: str = Body(default=""),
+    serious_eye_damage_irritation: str = Body(default=""),
+    respiratory_sensitization: str = Body(default=""),
+    skin_sensitization: str = Body(default=""),
+    germ_cell_mutagenicity: str = Body(default=""),
+    carcinogenicity: str = Body(default=""),
+    aspiration_hazard: str = Body(default=""),
+    hazardous_to_the_aquatic_environment_acute: str = Body(default=""),
+    hazardous_to_the_aquatic_environment_long_term: str = Body(default=""),
+    hazardous_to_the_ozone_layer: str = Body(default=""),
+    reproductive_toxicities: List[str] = Body(default=[]),
+    specific_target_organ_toxicity_single_exposures: List[str] = Body(default=[]),
+    specific_target_organ_toxicity_repeated_exposures: List[str] = Body(default=[]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
@@ -1003,6 +1089,55 @@ async def update_sds_sds(
                 environment=environment,
                 deleted_at=None,
             ),
+            sds_section2_ghs=SdsSection2GhsUpdate(
+                sds_id=sds_id,
+                deleted_at=None,
+                explosives=explosives,
+                flammable_gases=flammable_gases,
+                aerosols=aerosols,
+                oxidizing_gases=oxidizing_gases,
+                gases_under_pressure=gases_under_pressure,
+                flammable_liquids=flammable_liquids,
+                flammable_solids=flammable_solids,
+                self_reactive=self_reactive,
+                pyrophoric_liquids=pyrophoric_liquids,
+                pyrophoric_solids=pyrophoric_solids,
+                self_heating=self_heating,
+                substances_and_mixtures=substances_and_mixtures,
+                oxidizing_liquids=oxidizing_liquids,
+                oxidizing_solids=oxidizing_solids,
+                organic_peroxides=organic_peroxides,
+                corrosive_to_metals=corrosive_to_metals,
+                desensitized_explosives=desensitized_explosives,
+                acute_toxicity_oral=acute_toxicity_oral,
+                acute_toxicity_dermal=acute_toxicity_dermal,
+                acute_toxicity_inhalation_gases=acute_toxicity_inhalation_gases,
+                acute_toxicity_inhalation_vapours=acute_toxicity_inhalation_vapours,
+                acute_toxicity_inhalation_dusts=acute_toxicity_inhalation_dusts,
+                acute_toxicity_inhalation_mists=acute_toxicity_inhalation_mists,
+                skin_corrosion_irritation=skin_corrosion_irritation,
+                serious_eye_damage_irritation=serious_eye_damage_irritation,
+                respiratory_sensitization=respiratory_sensitization,
+                skin_sensitization=skin_sensitization,
+                germ_cell_mutagenicity=germ_cell_mutagenicity,
+                carcinogenicity=carcinogenicity,
+                aspiration_hazard=aspiration_hazard,
+                hazardous_to_the_aquatic_environment_acute=hazardous_to_the_aquatic_environment_acute,
+                hazardous_to_the_aquatic_environment_long_term=hazardous_to_the_aquatic_environment_long_term,
+                hazardous_to_the_ozone_layer=hazardous_to_the_ozone_layer,
+            ),
+            sds_section2_ghs_reproductive_toxicities=[
+                SdsSection2GhsReproductiveToxicityUpdate(text=text, sds_id=sds_id)
+                for text in reproductive_toxicities
+            ],
+            sds_section2_ghs_toxicity_single_exposures=[
+                SdsSection2GhsToxicitySingleExposureUpdate(text=text, sds_id=sds_id)
+                for text in specific_target_organ_toxicity_single_exposures
+            ],
+            sds_section2_ghs_toxicity_repeated_exposures=[
+                SdsSection2GhsToxicityRepeatedExposureUpdate(text=text, sds_id=sds_id)
+                for text in specific_target_organ_toxicity_repeated_exposures
+            ],
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
@@ -1010,6 +1145,7 @@ async def update_sds_sds(
 
     except Exception as e:
         print(e)
+        print(traceback.format_exc())
         raise HTTPException(
             status_code=400,
             detail="Bad Request",
