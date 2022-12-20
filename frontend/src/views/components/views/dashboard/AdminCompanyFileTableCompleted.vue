@@ -9,7 +9,7 @@
         <div
           class="primary--text text-decoration-underline"
           style="cursor: pointer"
-          @click="downloadPdfData(item.name, item.company_id, item.uuid)"
+          @click="emits('downloadSds', item.uuid, item.company_id, item.name)"
         >
           <v-icon class="mr-3">mdi-file-document-outline</v-icon>{{ item.name }}
         </div>
@@ -112,6 +112,10 @@ const props = defineProps({
     default: 1,
   },
 });
+
+const emits = defineEmits<{
+  (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
+}>();
 
 const headers = [
   { text: 'ID', value: 'id' },
