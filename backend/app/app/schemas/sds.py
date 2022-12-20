@@ -1,14 +1,28 @@
 from datetime import date, datetime
-from typing import Optional, List
-
-from pydantic import BaseModel, Json
+from typing import List, Optional
 
 from app.schemas.sds_product import SdsProductBase, SdsProductCreate, SdsProductUpdate
+from app.schemas.sds_section2_ghs import (
+    SdsSection2GhsBase,
+    SdsSection2GhsCreate,
+    SdsSection2GhsReproductiveToxicityBase,
+    SdsSection2GhsReproductiveToxicityCreate,
+    SdsSection2GhsReproductiveToxicityUpdate,
+    SdsSection2GhsToxicityRepeatedExposureBase,
+    SdsSection2GhsToxicityRepeatedExposureCreate,
+    SdsSection2GhsToxicityRepeatedExposureUpdate,
+    SdsSection2GhsToxicitySingleExposureBase,
+    SdsSection2GhsToxicitySingleExposureCreate,
+    SdsSection2GhsToxicitySingleExposureUpdate,
+    SdsSection2GhsUpdate,
+)
 from app.schemas.sds_section2_label import (
     SdsSection2LabelBase,
     SdsSection2LabelCreate,
     SdsSection2LabelUpdate,
 )
+from pydantic import BaseModel, Json
+
 
 # Shared properties
 class SdsBase(BaseModel):
@@ -23,6 +37,16 @@ class SdsBase(BaseModel):
     status_id: int
     sds_products: List[SdsProductBase]
     sds_section2_label: Optional[SdsSection2LabelBase]
+    sds_section2_ghs: SdsSection2GhsBase
+    sds_section2_ghs_reproductive_toxicities: List[
+        SdsSection2GhsReproductiveToxicityBase
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        SdsSection2GhsToxicityRepeatedExposureBase
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        SdsSection2GhsToxicitySingleExposureBase
+    ]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -39,6 +63,16 @@ class SdsCreate(SdsBase):
     note: str
     status_id: int
     sds_section2_label: Optional[SdsSection2LabelCreate]
+    sds_section2_ghs: SdsSection2GhsCreate
+    sds_section2_ghs_reproductive_toxicities: List[
+        SdsSection2GhsReproductiveToxicityCreate
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        SdsSection2GhsToxicityRepeatedExposureCreate
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        SdsSection2GhsToxicitySingleExposureCreate
+    ]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -55,6 +89,16 @@ class SdsUpdate(SdsBase):
     note: str
     status_id: int
     sds_section2_label: Optional[SdsSection2LabelUpdate]
+    sds_section2_ghs: SdsSection2GhsUpdate
+    sds_section2_ghs_reproductive_toxicities: List[
+        SdsSection2GhsReproductiveToxicityUpdate
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        SdsSection2GhsToxicityRepeatedExposureUpdate
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        SdsSection2GhsToxicitySingleExposureUpdate
+    ]
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
