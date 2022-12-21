@@ -391,6 +391,16 @@ def test_update_by_excel_success_1(
         == "58-25-3"
     )
 
+    assert len(sds.sds_products[0].sds_section9_list) == 1
+    for section9 in sds.sds_products[0].sds_section9_list:
+        assert section9.condition == "個体"
+        assert section9.flash_point == "粉末"
+        assert section9.physical_condition == "粉末"
+        assert section9.form == "1000℃"
+        assert section9.measurement_method == "COC"
+
+    assert len(sds.sds_products[1].sds_section9_list) == 0
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_by_excel_success_2(
@@ -571,6 +581,14 @@ def test_update_by_excel_success_2(
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
         == "58-36-6"
     )
+
+    assert len(sds.sds_products[0].sds_section9_list) == 1
+    for section9 in sds.sds_products[0].sds_section9_list:
+        assert section9.condition == "気体"
+        assert section9.flash_point == "気体"
+        assert section9.physical_condition == "ガス状"
+        assert section9.form == "50℃"
+        assert section9.measurement_method == "COC"
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -781,3 +799,11 @@ def test_update_by_excel_success_3(
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[4].cas_number
         == "74-82-8"
     )
+
+    assert len(sds.sds_products[0].sds_section9_list) == 1
+    for section9 in sds.sds_products[0].sds_section9_list:
+        assert section9.condition == "気体"
+        assert section9.flash_point == "気体"
+        assert section9.physical_condition == "ガス状"
+        assert section9.form == "50℃"
+        assert section9.measurement_method == "COC"
