@@ -26,6 +26,7 @@ from app.schemas.sds_section2_ghs import (
 )
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
+from app.schemas.sds_section9 import SdsSection9Update
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -203,6 +204,30 @@ def update_admin_sds_by_excel(
                         )
                     )
 
+            # section9のパース
+            sds_section9_list: List[SdsSection9Update] = []
+            for row in (
+                df_section9[df_section9.iloc[:, 1] == product_name]
+                .fillna("")
+                .itertuples(name=None)
+            ):
+                condition = row[3]
+                flash_point = row[4]
+                physical_condition = row[5]
+                form = row[6]
+                measurement_method = row[7]
+                sds_section9_list.append(
+                    SdsSection9Update(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        condition=condition,
+                        flash_point=flash_point,
+                        physical_condition=physical_condition,
+                        form=form,
+                        measurement_method=measurement_method,
+                    )
+                )
+
             sds_products.append(
                 SdsProductUpdate(
                     name=product_name,
@@ -211,6 +236,7 @@ def update_admin_sds_by_excel(
                     sds_section3_list=[],
                     sds_section1_importers=sds_section1_importers,
                     sds_section1_manufacturers=sds_section1_manufacturers,
+                    sds_section9_list=sds_section9_list,
                 )
             )
 

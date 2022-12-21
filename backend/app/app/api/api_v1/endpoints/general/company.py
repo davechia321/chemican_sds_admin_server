@@ -46,6 +46,7 @@ from app.schemas.sds_section2_label import (
     SdsSection2LabelUpdate,
 )
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
+from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.user import UserCreate
 from app.utils import generate_password_reset_token
 from fastapi import (
@@ -80,6 +81,14 @@ class SdsUpdateBodySection3(BaseModel):
     sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
 
 
+class SdsUpdateBodySection9(BaseModel):
+    condition: str
+    flash_point: str
+    physical_condition: str
+    form: str
+    measurement_method: str
+
+
 class SdsUpdateBodyImporter(BaseModel):
     name: str
     address: str
@@ -95,6 +104,7 @@ class SdsUpdateBodyManufacturer(BaseModel):
 class SdsUpdateBodyProduct(BaseModel):
     name: str
     sds_section3_list: List[SdsUpdateBodySection3]
+    sds_section9_list: List[SdsUpdateBodySection9]
     importers: List[SdsUpdateBodyImporter]
     manufacturers: List[SdsUpdateBodyManufacturer]
 
@@ -1148,6 +1158,18 @@ async def update_sds(
                             phone=manufacturer.phone,
                         )
                         for manufacturer in p.manufacturers
+                    ],
+                    sds_section9_list=[
+                        SdsSection9Update(
+                            sds_id=sds_id,
+                            sds_product_id=0,
+                            condition=section9.condition,
+                            flash_point=section9.flash_point,
+                            physical_condition=section9.physical_condition,
+                            form=section9.form,
+                            measurement_method=section9.measurement_method,
+                        )
+                        for section9 in p.sds_section9_list
                     ],
                 )
                 for p in products
