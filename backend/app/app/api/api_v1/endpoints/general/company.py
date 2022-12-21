@@ -30,13 +30,14 @@ from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section1 import (
+    SdsSection1ImporterUpdate,
+    SdsSection1ManufacturerUpdate,
+)
 from app.schemas.sds_section2_ghs import (
     SdsSection2GhsCreate,
-    SdsSection2GhsReproductiveToxicityCreate,
     SdsSection2GhsReproductiveToxicityUpdate,
-    SdsSection2GhsToxicityRepeatedExposureCreate,
     SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureCreate,
     SdsSection2GhsToxicitySingleExposureUpdate,
     SdsSection2GhsUpdate,
 )
@@ -79,9 +80,23 @@ class SdsUpdateBodySection3(BaseModel):
     sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
 
 
+class SdsUpdateBodyImporter(BaseModel):
+    name: str
+    address: str
+    phone: str
+
+
+class SdsUpdateBodyManufacturer(BaseModel):
+    name: str
+    address: str
+    phone: str
+
+
 class SdsUpdateBodyProduct(BaseModel):
     name: str
     sds_section3_list: List[SdsUpdateBodySection3]
+    importers: List[SdsUpdateBodyImporter]
+    manufacturers: List[SdsUpdateBodyManufacturer]
 
 
 @router.get("/{company_id}", response_model=schemas.Company)
@@ -1113,6 +1128,26 @@ async def update_sds(
                             ],
                         )
                         for sec3 in p.sds_section3_list
+                    ],
+                    sds_section1_importers=[
+                        SdsSection1ImporterUpdate(
+                            sds_id=sds_id,
+                            sds_product_id=0,
+                            name=importer.name,
+                            address=importer.address,
+                            phone=importer.phone,
+                        )
+                        for importer in p.importers
+                    ],
+                    sds_section1_manufacturers=[
+                        SdsSection1ManufacturerUpdate(
+                            sds_id=sds_id,
+                            sds_product_id=0,
+                            name=manufacturer.name,
+                            address=manufacturer.address,
+                            phone=manufacturer.phone,
+                        )
+                        for manufacturer in p.manufacturers
                     ],
                 )
                 for p in products

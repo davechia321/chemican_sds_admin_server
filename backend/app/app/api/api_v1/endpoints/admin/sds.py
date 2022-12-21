@@ -13,6 +13,10 @@ from app.models.user import User
 from app.plugin.dateparser import convertDate
 from app.schemas.assistant_log import AssistantLogUpdate
 from app.schemas.sds import SdsBase, SdsUpdate
+from app.schemas.sds_section1 import (
+    SdsSection1ManufacturerUpdate,
+    SdsSection1ImporterUpdate,
+)
 from app.schemas.sds_product import SdsProductUpdate
 from app.schemas.sds_section2_ghs import (
     SdsSection2GhsReproductiveToxicityUpdate,
@@ -21,7 +25,7 @@ from app.schemas.sds_section2_ghs import (
     SdsSection2GhsUpdate,
 )
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
-from app.schemas.sds_section3 import SdsSection3Update, SdsSection3CasUpdate
+from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -156,20 +160,61 @@ def update_admin_sds_by_excel(
         len_manufacturer = max(df_section1.iloc[:, 1:4].count().max(), 1)
         len_importer = max(df_section1.iloc[:, 8:15].count().max(), 1)
 
-        product_name = df_section1.iloc[:, 0].str.cat(sep=SEPARATOR)
         sds_products: List[SdsProductUpdate] = []
         product_names = df_section1.iloc[:, 1].dropna(how="any").to_list()
 
         for product_name in product_names:
+            sds_section1_importers: List[SdsSection1ImporterUpdate] = []
+            sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate] = []
+            for row in (
+                df_section1[df_section1.iloc[:, 1] == product_name]
+                .fillna("")
+                .itertuples(name=None)
+            ):
+                manufacturer_name = row[2]
+                manufacturer_address = row[3]
+                manufacturer_phone = "|".join(list(row[4:9]))
+                if manufacturer_name != "":
+                    sds_section1_manufacturers.append(
+                        SdsSection1ManufacturerUpdate(
+                            sds_id=sds_uuid,
+                            sds_product_id=0,
+                            name=manufacturer_name,
+                            address=manufacturer_address,
+                            phone=manufacturer_phone,
+                        )
+                    )
+            for row in (
+                df_section1[df_section1.iloc[:, 1] == product_name]
+                .fillna("")
+                .itertuples(name=None)
+            ):
+                importer_name = row[10]
+                importer_address = row[11]
+                importer_phone = "|".join(list(row[12:17]))
+                if importer_name != "":
+                    sds_section1_importers.append(
+                        SdsSection1ImporterUpdate(
+                            sds_id=sds_uuid,
+                            sds_product_id=0,
+                            name=importer_name,
+                            address=importer_address,
+                            phone=importer_phone,
+                        )
+                    )
+
             sds_products.append(
                 SdsProductUpdate(
                     name=product_name,
                     sds_id=sds_uuid,
                     deleted_at=None,
                     sds_section3_list=[],
+                    sds_section1_importers=sds_section1_importers,
+                    sds_section1_manufacturers=sds_section1_manufacturers,
                 )
             )
 
+        ######### dataカラムを削除したら不要になる
         manufacturer = []
         importer = []
         for i in range(len_manufacturer):
@@ -228,6 +273,7 @@ def update_admin_sds_by_excel(
             "manufacturer": manufacturer,
             "importer": importer,
         }
+        #########################
 
         # section2 ghsのパース
         df_ghs_label = df_section2.iloc[2:3, 0:9]
