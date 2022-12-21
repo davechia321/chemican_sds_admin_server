@@ -4,6 +4,7 @@ from typing import List, Optional
 from app.constant.enum import StatusId
 from app.db.base_class import Base
 from app.models.sds_product import SdsProduct
+from app.models.sds_section9 import SdsSection9
 from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
 from app.models.sds_section2_ghs import (
     SdsSection2Ghs,
@@ -104,6 +105,12 @@ class Sds(Base):
         uselist=True,
         lazy="joined",
     )
+    sds_section9_list = relationship(
+        "SdsSection9",
+        back_populates="sds",
+        uselist=True,
+        lazy="joined",
+    )
 
     def __init__(
         self,
@@ -134,6 +141,7 @@ class Sds(Base):
             SdsSection2GhsToxicityRepeatedExposure
         ] = [],
         sds_section3_list: List[SdsSection3] = [],
+        sds_section9_list: List[SdsSection9] = [],
     ):
         self.uuid = uuid
         self.company_id = company_id
@@ -162,3 +170,4 @@ class Sds(Base):
             sds_section2_ghs_reproductive_toxicities
         )
         self.sds_section3_list = sds_section3_list
+        self.sds_section9_list = sds_section9_list
