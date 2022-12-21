@@ -10,6 +10,9 @@ from app.models.sds_section2_ghs import (
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure,
 )
+from app.models.sds_section3 import (
+    SdsSection3,
+)
 from app.models.sds_section2_label import SdsSection2Label
 from sqlalchemy import (
     Column,
@@ -82,6 +85,12 @@ class Sds(Base):
         uselist=True,
         lazy="joined",
     )
+    sds_section3_list = relationship(
+        "SdsSection3",
+        back_populates="sds",
+        uselist=True,
+        lazy="joined",
+    )
 
     def __init__(
         self,
@@ -109,6 +118,7 @@ class Sds(Base):
         sds_section2_ghs_toxicity_repeated_exposures: List[
             SdsSection2GhsToxicityRepeatedExposure
         ] = [],
+        sds_section3_list: List[SdsSection3] = [],
     ):
         self.uuid = uuid
         self.company_id = company_id
@@ -134,4 +144,4 @@ class Sds(Base):
         self.sds_section2_ghs_reproductive_toxicities = (
             sds_section2_ghs_reproductive_toxicities
         )
-
+        self.sds_section3_list = sds_section3_list

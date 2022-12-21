@@ -82,6 +82,7 @@ export interface CompanySds {
   sds_section2_ghs_reproductive_toxicities: Array<SdsSection2GhsReproductiveToxicity>;
   sds_section2_ghs_toxicity_single_exposure: Array<SdsSection2GhsToxicitySingleExposure>;
   sds_section2_ghs_toxicity_repeated_exposure: Array<SdsSection2GhsToxicityRepeatedExposure>;
+  sds_products: Array<SdsProduct>;
 }
 
 export interface SdsSection2Ghs {
@@ -127,6 +128,42 @@ export interface SdsSection2GhsToxicityRepeatedExposure {
   updated_at: string;
   deleted_at: string | null;
 }
+
+export interface SdsProduct {
+  id: number;
+  name: string;
+  sds_id: string;
+  sds_section3_list: Array<SdsSection3>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsSection3 {
+  id: number;
+  material_name: string;
+  concentration: string;
+  encs_number: string;
+  ishl_number: string;
+  sds_id: string;
+  sds_product_id: string;
+  sds_section3_cas_list: Array<SdsSection3Cas>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface SdsSection3Cas {
+  id: number;
+  cas_number: string;
+  sds_id: string;
+  sds_section3_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+
 
 export interface CompanySdsDetail {
   title: string;

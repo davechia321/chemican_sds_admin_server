@@ -1,17 +1,17 @@
 from .assistant_log import AssistantLogCreate  # noqa
-from .assistant_log import AssistantLogBase, AssistantLogUpdate
+from .assistant_log import AssistantLogBase, AssistantLogUpdate  # noqa
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate  # noqa
 from .msg import Msg  # noqa
 from .sds import Sds, SdsBase, SdsCreate, SdsInDB, SdsInDBBase, SdsUpdate  # noqa
 from .sds_product import SdsProductCreate  # noqa
-from .sds_product import (
+from .sds_product import (  # noqa
     SdsProduct,
     SdsProductBase,
     SdsProductInDB,
     SdsProductInDBBase,
     SdsProductUpdate,
 )
-from .sds_section2_ghs import (
+from .sds_section2_ghs import (  # noqa
     SdsSection2Ghs,
     SdsSection2GhsBase,  # noqa
     SdsSection2GhsCreate,
@@ -38,7 +38,21 @@ from .sds_section2_ghs import (
     SdsSection2GhsUpdate,
 )
 from .sds_section2_label import SdsSection2Label  # noqa
-from .sds_section2_label import (
+from .sds_section3 import (  # noqa
+    SdsSection3,
+    SdsSection3Base,
+    SdsSection3Cas,
+    SdsSection3CasBase,
+    SdsSection3CasCreate,
+    SdsSection3CasUpdate,
+    SdsSection3Create,
+    SdsSection3Update,
+    SdsSection3CasInDB,
+    SdsSection3CasInDBBase,
+    SdsSection3InDB,
+    SdsSection3InDBBase,
+)
+from .sds_section2_label import (  # noqa
     SdsSection2LabelBase,
     SdsSection2LabelCreate,
     SdsSection2LabelInDB,

@@ -1,0 +1,102 @@
+from typing import Optional, List
+
+from app.db.base_class import Base
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
+from sqlalchemy.ext.declarative import declared_attr
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.functions import current_timestamp
+
+
+class SdsSection3Cas(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section3_cas"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section3_cas_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_section3_id = Column(String, ForeignKey("sds_section3.id"))
+    cas_number = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_section3 = relationship("SdsSection3", back_populates="sds_section3_cas_list")
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_section3_id: int,
+        cas_number: str,
+        deleted_at: Optional[str] = None,
+    ):
+        self.sds_id = sds_id
+        self.sds_section3_id = sds_section3_id
+        self.cas_number = cas_number
+        self.deleted_at = deleted_at
+
+
+class SdsSection3(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section3"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section3_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(String, ForeignKey("sds_product.id"))
+    material_name = Column(String, server_default="", nullable=False)
+    concentration = Column(String, server_default="", nullable=False)
+    encs_number = Column(String, server_default="", nullable=False)
+    ishl_number = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds = relationship(
+        "Sds", back_populates="sds_section3_list", uselist=True, lazy="joined"
+    )
+    sds_product = relationship("SdsProduct", back_populates="sds_section3_list")
+    sds_section3_cas_list = relationship(
+        "SdsSection3Cas", back_populates="sds_section3", uselist=True, lazy="joined"
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_product_id: int,
+        material_name: str,
+        concentration: str,
+        encs_number: str,
+        ishl_number: str,
+        sds_section3_cas_list: List[SdsSection3Cas],
+        deleted_at: Optional[str] = None,
+    ):
+        self.sds_id = sds_id
+        self.sds_product_id = sds_product_id
+        self.material_name = material_name
+        self.concentration = concentration
+        self.encs_number = encs_number
+        self.ishl_number = ishl_number
+        self.sds_section3_cas_list = sds_section3_cas_list
+        self.deleted_at = deleted_at

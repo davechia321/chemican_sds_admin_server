@@ -240,6 +240,18 @@ export interface UpdateCompanySdsRequestBody {
   reproductive_toxicities: Array<string>;
   specific_target_organ_toxicity_single_exposures: Array<string>;
   specific_target_organ_toxicity_repeated_exposures: Array<string>;
+  products: Array<{
+    name: string;
+    sds_section3_list: Array<{
+      material_name: string;
+      concentration: string;
+      encs_number: string;
+      ishl_number: string;
+      sds_section3_cas_list: Array<{
+        cas_number: string;
+      }>;
+    }>;
+  }>;
 }
 
 export interface UpdateAdminCompanySdsRequestBody {
@@ -293,6 +305,7 @@ export interface CompanySdsAdminShowResponseSds {
   sds_section2_ghs_reproductive_toxicities: Array<CompanySdsAdminShowResponseSdsSection2GhsReproductiveToxicity>;
   sds_section2_ghs_toxicity_single_exposure: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
   sds_section2_ghs_toxicity_repeated_exposure: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
+  sds_products: Array<CompanySdsAdminShowResponseSdsProduct>;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
@@ -360,6 +373,40 @@ export interface CompanySdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposu
   deleted_at: string | null;
 }
 
+export interface CompanySdsAdminShowResponseSdsProduct {
+  id: number;
+  name: string;
+  sds_id: string;
+  sds_section3_list: Array<CompanySdsAdminShowResponseSdsSection3>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminShowResponseSdsSection3 {
+  id: number;
+  material_name: string;
+  concentration: string;
+  encs_number: string;
+  ishl_number: string;
+  sds_id: string;
+  sds_product_id: string;
+  sds_section3_cas_list: Array<CompanySdsAdminShowResponseSdsSection3Cas>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminShowResponseSdsSection3Cas {
+  id: number;
+  cas_number: string;
+  sds_id: string;
+  sds_section3_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 export interface CompanySdsAdminIndexResponseUnit {
   id: number;
   uuid: string;
@@ -373,6 +420,7 @@ export interface CompanySdsAdminIndexResponseUnit {
   sds_section2_ghs_reproductive_toxicities: Array<CompanySdsAdminIndexResponseUnitSdsSection2GhsReproductiveToxicity>;
   sds_section2_ghs_toxicity_single_exposure: Array<CompanySdsAdminIndexResponseUnitSdsSection2GhsToxicitySingleExposure>;
   sds_section2_ghs_toxicity_repeated_exposure: Array<CompanySdsAdminIndexResponseUnitSdsSection2GhsToxicityRepeatedExposure>;
+  sds_products: Array<CompanySdsAdminIndexResponseUnitSdsProduct>;
   timestamp: number;
   created_at: string;
   updated_at: string;
@@ -420,6 +468,40 @@ export interface CompanySdsAdminIndexResponseUnitSdsSection2GhsToxicityRepeatedE
   id: number;
   sds_id: string;
   text: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseUnitSdsProduct {
+  id: number;
+  name: string;
+  sds_id: string;
+  sds_section3_list: Array<CompanySdsAdminIndexResponseUnitSdsSection3>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseUnitSdsSection3 {
+  id: number;
+  material_name: string;
+  concentration: string;
+  encs_number: string;
+  ishl_number: string;
+  sds_id: string;
+  sds_product_id: string;
+  sds_section3_cas_list: Array<CompanySdsAdminIndexResponseUnitSdsSection3Cas>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseUnitSdsSection3Cas {
+  id: number;
+  cas_number: string;
+  sds_id: string;
+  sds_section3_id: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -502,6 +584,40 @@ export interface CompanySdsAdminIndexResponseAssistantLog {
   updated_at: string;
   deleted_at: string | null;
   user?: CompanySdsAdminIndexResponseAssistantLogUser;
+}
+
+export interface CompanySdsAdminIndexResponseSdsProduct {
+  id: number;
+  name: string;
+  sds_id: string;
+  sds_section3_list: Array<CompanySdsAdminIndexResponseSdsSection3>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseSdsSection3 {
+  id: number;
+  material_name: string;
+  concentration: string;
+  encs_number: string;
+  ishl_number: string;
+  sds_id: string;
+  sds_product_id: string;
+  sds_section3_cas_list: Array<CompanySdsAdminIndexResponseSdsSection3Cas>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseSdsSection3Cas {
+  id: number;
+  cas_number: string;
+  sds_id: string;
+  sds_section3_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
 export interface CompanySdsAdminIndexResponseAssistantLogUser {

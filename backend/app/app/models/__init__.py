@@ -12,4 +12,5 @@ from .sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposure,
 )
 from .sds_section2_label import SdsSection2Label  # noqa
+from .sds_section3 import SdsSection3, SdsSection3Cas  # noqa
 from .user import User  # noqa

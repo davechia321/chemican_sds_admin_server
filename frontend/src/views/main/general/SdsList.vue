@@ -172,6 +172,7 @@ const sdsDetailItem = reactive<CompanySds>({
   sds_section2_ghs_reproductive_toxicities: [],
   sds_section2_ghs_toxicity_single_exposure: [],
   sds_section2_ghs_toxicity_repeated_exposure: [],
+  sds_products: [],
 });
 
 const bindSdsData = (item: any): void => {
@@ -378,6 +379,7 @@ const updateCompanySds = async (
       specific_target_organ_toxicity_repeated_exposures: data.data.section2[
         '57'
       ].map((x) => x.text),
+      products: [],
     },
   });
   if (res) {

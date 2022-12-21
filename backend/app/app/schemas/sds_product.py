@@ -1,13 +1,19 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 from pydantic import BaseModel
 
+from app.schemas.sds_section3 import (
+    SdsSection3Base,
+    SdsSection3Create,
+    SdsSection3Update,
+)
 
 # Shared properties
 class SdsProductBase(BaseModel):
     name: str
     sds_id: str
+    sds_section3_list: List[SdsSection3Base]
     deleted_at: Optional[datetime] = None
 
 
@@ -15,6 +21,7 @@ class SdsProductBase(BaseModel):
 class SdsProductCreate(SdsProductBase):
     name: str
     sds_id: str
+    sds_section3_list: List[SdsSection3Create]
     deleted_at: Optional[datetime] = None
 
 
@@ -22,6 +29,7 @@ class SdsProductCreate(SdsProductBase):
 class SdsProductUpdate(SdsProductBase):
     name: str
     sds_id: str
+    sds_section3_list: List[SdsSection3Update]
     deleted_at: Optional[datetime] = None
 
 

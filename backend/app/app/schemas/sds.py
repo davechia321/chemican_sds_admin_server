@@ -62,6 +62,7 @@ class SdsCreate(SdsBase):
     updated_by: str
     note: str
     status_id: int
+    sds_products: List[SdsProductCreate]
     sds_section2_label: Optional[SdsSection2LabelCreate]
     sds_section2_ghs: SdsSection2GhsCreate
     sds_section2_ghs_reproductive_toxicities: List[
@@ -88,6 +89,7 @@ class SdsUpdate(SdsBase):
     updated_by: str
     note: str
     status_id: int
+    sds_products: List[SdsProductUpdate]
     sds_section2_label: Optional[SdsSection2LabelUpdate]
     sds_section2_ghs: SdsSection2GhsUpdate
     sds_section2_ghs_reproductive_toxicities: List[
