@@ -17,6 +17,7 @@ from app.models import (
     SdsSection3Cas,
     SdsSection3,
     SdsSection9,
+    SdsSection14,
     User,
 )
 from app.schemas.sds import SdsCreate, SdsUpdate
@@ -45,6 +46,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(joinedload(Sds.sds_section14))
             .order_by(Sds.created_at.asc())
             .first()
         )
@@ -84,6 +86,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(joinedload(Sds.sds_section14))
             .order_by(Sds.created_at.asc())
             .offset(skip)
             .limit(limit)
@@ -118,6 +121,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(joinedload(Sds.sds_section14))
             .order_by(Sds.created_at.desc())
             .all()
         )
@@ -275,6 +279,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 SdsSection2GhsToxicityRepeatedExposure(text=p.text, sds_id=p.sds_id)
                 for p in obj_in.sds_section2_ghs_toxicity_repeated_exposures
             ],
+            sds_section14=SdsSection14(
+                sds_id=obj_in.uuid,
+                un_number=obj_in.sds_section14.un_number,
+                deleted_at=None,
+            ),
         )
         db.add(db_obj)
         db.commit()
@@ -420,6 +429,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     SdsSection2GhsToxicityRepeatedExposure(text=p.text, sds_id=p.sds_id)
                     for p in obj_in.sds_section2_ghs_toxicity_repeated_exposures
                 ],
+                sds_section14=SdsSection14(
+                    sds_id=obj_in.uuid,
+                    un_number=obj_in.sds_section14.un_number,
+                    deleted_at=None,
+                ),
             )
             for obj_in in list_obj_in
         ]
@@ -456,6 +470,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(joinedload(Sds.sds_section14))
             .first()
         )
         if sds is None:
@@ -662,6 +677,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             SdsSection2GhsToxicityRepeatedExposure(text=p.text, sds_id=p.sds_id)
             for p in obj_in.sds_section2_ghs_toxicity_repeated_exposures
         ]
+        sds.sds_section14.un_number = obj_in.sds_section14.un_number
 
         db.commit()
         db.refresh(sds)
@@ -693,6 +709,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(joinedload(SdsProduct.sds_section1_importers))
             )
             .options(joinedload(Sds.sds_section2_label))
+            .options(joinedload(Sds.sds_section14))
             .all()
         )
 
@@ -700,6 +717,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds.deleted_at = deleted_at
             sds.sds_section2_label.deleted_at = deleted_at
             sds.sds_section2_ghs.deleted_at = deleted_at
+            sds.sds_section14.deleted_at = deleted_at
 
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at
