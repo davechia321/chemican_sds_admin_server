@@ -237,6 +237,7 @@ export interface UpdateCompanySdsRequestBody {
   hazardous_to_the_aquatic_environment_acute: string;
   hazardous_to_the_aquatic_environment_long_term: string;
   hazardous_to_the_ozone_layer: string;
+  un_number: string;
   reproductive_toxicities: Array<string>;
   specific_target_organ_toxicity_single_exposures: Array<string>;
   specific_target_organ_toxicity_repeated_exposures: Array<string>;
@@ -284,29 +285,6 @@ export interface CompanySdsAdminShowResponse {
 export interface CompanySdsAdminShowResponseSds {
   id: number;
   uuid: string;
-  country: string | null;
-  name: string;
-  note: string;
-  company_id: string;
-  status_id: number;
-  user_id: string;
-  sds: CompanySdsAdminShowResponseSds;
-  assistant_logs: Array<CompanySdsAdminShowResponseAssistantLog>;
-  sds_section2_ghs: CompanySdsAdminShowResponseSdsSection2Ghs;
-  sds_section2_ghs_reproductive_toxicities: Array<CompanySdsAdminShowResponseSdsSection2GhsReproductiveToxicity>;
-  sds_section2_ghs_toxicity_single_exposure: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
-  sds_section2_ghs_toxicity_repeated_exposure: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
-  timestamp: number;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-  published_at: string;
-  revised_at: string;
-}
-
-export interface CompanySdsAdminShowResponseSds {
-  id: number;
-  uuid: string;
   name: string;
   data: Array<any>;
   company_name: string;
@@ -322,6 +300,7 @@ export interface CompanySdsAdminShowResponseSds {
   sds_section2_ghs_reproductive_toxicities: Array<CompanySdsAdminShowResponseSdsSection2GhsReproductiveToxicity>;
   sds_section2_ghs_toxicity_single_exposure: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
   sds_section2_ghs_toxicity_repeated_exposure: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
+  sds_section14: CompanySdsAdminShowResponseSdsSection14;
   sds_products: Array<CompanySdsAdminShowResponseSdsProduct>;
   created_at: string;
   deleted_at: string | null;
@@ -465,6 +444,15 @@ export interface CompanySdsAdminShowResponseSdsSection9 {
   deleted_at: string | null;
 }
 
+export interface CompanySdsAdminShowResponseSdsSection14 {
+  id: number;
+  sds_id: string;
+  un_number: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 export interface CompanySdsAdminIndexResponseUnit {
   id: number;
   uuid: string;
@@ -478,6 +466,7 @@ export interface CompanySdsAdminIndexResponseUnit {
   sds_section2_ghs_reproductive_toxicities: Array<CompanySdsAdminIndexResponseUnitSdsSection2GhsReproductiveToxicity>;
   sds_section2_ghs_toxicity_single_exposure: Array<CompanySdsAdminIndexResponseUnitSdsSection2GhsToxicitySingleExposure>;
   sds_section2_ghs_toxicity_repeated_exposure: Array<CompanySdsAdminIndexResponseUnitSdsSection2GhsToxicityRepeatedExposure>;
+  sds_section14: CompanySdsAdminIndexResponseUnitSdsSection14;
   sds_products: Array<CompanySdsAdminIndexResponseUnitSdsProduct>;
   timestamp: number;
   created_at: string;
@@ -606,6 +595,15 @@ export interface CompanySdsAdminIndexResponseUnitSdsSection9 {
   deleted_at: string | null;
 }
 
+export interface CompanySdsAdminIndexResponseUnitSdsSection14 {
+  id: number;
+  sds_id: string;
+  un_number: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 export interface CompanySdsAdminIndexResponseSds {
   id: number;
   uuid: string;
@@ -624,6 +622,7 @@ export interface CompanySdsAdminIndexResponseSds {
   sds_section2_ghs_reproductive_toxicities: Array<CompanySdsAdminIndexResponseSdsSection2GhsReproductiveToxicity>;
   sds_section2_ghs_toxicity_single_exposure: Array<CompanySdsAdminIndexResponseSdsSection2GhsToxicitySingleExposure>;
   sds_section2_ghs_toxicity_repeated_exposure: Array<CompanySdsAdminIndexResponseSdsSection2GhsToxicityRepeatedExposure>;
+  sds_section14: CompanySdsAdminIndexResponseSdsSection14;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
@@ -755,6 +754,15 @@ export interface CompanySdsAdminIndexResponseSdsSection9 {
   physical_condition: string;
   form: string;
   measurement_method: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseSdsSection14 {
+  id: number;
+  sds_id: string;
+  un_number: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
