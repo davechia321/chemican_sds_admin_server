@@ -1,0 +1,86 @@
+from datetime import datetime
+from typing import Optional, List
+
+from pydantic import BaseModel
+
+
+# Shared properties
+class SdsSection3CasBase(BaseModel):
+    cas_number: str
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection3CasCreate(SdsSection3CasBase):
+    cas_number: str
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on update
+class SdsSection3CasUpdate(SdsSection3CasBase):
+    cas_number: str
+    deleted_at: Optional[datetime] = None
+
+
+class SdsSection3CasInDBBase(SdsSection3CasBase):
+    id: Optional[int] = None
+
+    class Config:
+        orm_mode = True
+
+
+# Additional properties to return via API
+class SdsSection3Cas(SdsSection3CasBase):
+    pass
+
+
+# Additional properties stored in DB
+class SdsSection3CasInDB(SdsSection3CasBase):
+    hashed_password: str
+
+
+# Shared properties
+class SdsSection3Base(BaseModel):
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_section3_cas_list: List[SdsSection3CasBase]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection3Create(SdsSection3Base):
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_section3_cas_list: List[SdsSection3CasCreate]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on update
+class SdsSection3Update(SdsSection3Base):
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_section3_cas_list: List[SdsSection3CasUpdate]
+    deleted_at: Optional[datetime] = None
+
+
+class SdsSection3InDBBase(SdsSection3Base):
+    id: Optional[int] = None
+
+    class Config:
+        orm_mode = True
+
+
+# Additional properties to return via API
+class SdsSection3(SdsSection3InDBBase):
+    pass
+
+
+# Additional properties stored in DB
+class SdsSection3InDB(SdsSection3InDBBase):
+    hashed_password: str
