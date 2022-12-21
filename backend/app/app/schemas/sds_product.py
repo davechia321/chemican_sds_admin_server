@@ -3,17 +3,28 @@ from typing import Optional, List
 
 from pydantic import BaseModel
 
+from app.schemas.sds_section1 import (
+    SdsSection1ManufacturerBase,
+    SdsSection1ManufacturerCreate,
+    SdsSection1ManufacturerUpdate,
+    SdsSection1ImporterBase,
+    SdsSection1ImporterCreate,
+    SdsSection1ImporterUpdate,
+)
 from app.schemas.sds_section3 import (
     SdsSection3Base,
     SdsSection3Create,
     SdsSection3Update,
 )
 
+
 # Shared properties
 class SdsProductBase(BaseModel):
     name: str
     sds_id: str
     sds_section3_list: List[SdsSection3Base]
+    sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
+    sds_section1_importers: List[SdsSection1ImporterBase]
     deleted_at: Optional[datetime] = None
 
 
@@ -22,6 +33,8 @@ class SdsProductCreate(SdsProductBase):
     name: str
     sds_id: str
     sds_section3_list: List[SdsSection3Create]
+    sds_section1_manufacturers: List[SdsSection1ManufacturerCreate]
+    sds_section1_importers: List[SdsSection1ImporterCreate]
     deleted_at: Optional[datetime] = None
 
 
@@ -30,6 +43,8 @@ class SdsProductUpdate(SdsProductBase):
     name: str
     sds_id: str
     sds_section3_list: List[SdsSection3Update]
+    sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate]
+    sds_section1_importers: List[SdsSection1ImporterUpdate]
     deleted_at: Optional[datetime] = None
 
 
