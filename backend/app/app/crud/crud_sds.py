@@ -12,23 +12,11 @@ from app.models import (
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure,
     SdsSection2Label,
+    SdsSection3Cas,
+    SdsSection3,
     User,
 )
 from app.schemas.sds import SdsCreate, SdsUpdate
-from app.schemas.sds_section2_ghs import (
-    SdsSection2GhsBase,
-    SdsSection2GhsCreate,
-    SdsSection2GhsReproductiveToxicityBase,
-    SdsSection2GhsReproductiveToxicityCreate,
-    SdsSection2GhsReproductiveToxicityUpdate,
-    SdsSection2GhsToxicityRepeatedExposureBase,
-    SdsSection2GhsToxicityRepeatedExposureCreate,
-    SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureBase,
-    SdsSection2GhsToxicitySingleExposureCreate,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
-)
 from sqlalchemy.orm import Session, joinedload
 
 
@@ -38,12 +26,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             db.query(Sds)
             .filter(Sds.uuid == uuid)
             .filter(Sds.deleted_at.is_(None))
-            .options(joinedload(Sds.sds_products))
+            .options(
+                joinedload(Sds.sds_products).options(
+                    joinedload(SdsProduct.sds_section3_list).options(
+                        joinedload(SdsSection3.sds_section3_cas_list)
+                    )
+                )
+            )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .order_by(Sds.created_at.asc())
             .first()
         )
 
@@ -66,7 +61,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(joinedload(Sds.sds_products))
+            .options(
+                joinedload(Sds.sds_products).options(
+                    joinedload(SdsProduct.sds_section3_list).options(
+                        joinedload(SdsSection3.sds_section3_cas_list)
+                    )
+                )
+            )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
@@ -90,7 +91,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
-            .options(joinedload(Sds.sds_products))
+            .options(
+                joinedload(Sds.sds_products).options(
+                    joinedload(SdsProduct.sds_section3_list).options(
+                        joinedload(SdsSection3.sds_section3_cas_list)
+                    )
+                )
+            )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
@@ -131,7 +138,31 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             revised_at=obj_in.revised_at,
             deleted_at=obj_in.deleted_at,
             sds_products=[
-                SdsProduct(name=p.name, sds_id=p.sds_id) for p in obj_in.sds_products
+                SdsProduct(
+                    name=p.name,
+                    sds_id=p.sds_id,
+                    sds_section3_list=[
+                        SdsSection3(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=0,
+                            material_name=ss3.material_name,
+                            concentration=ss3.concentration,
+                            encs_number=ss3.encs_number,
+                            ishl_number=ss3.ishl_number,
+                            sds_section3_cas_list=[
+                                SdsSection3Cas(
+                                    sds_id=obj_in.uuid,
+                                    sds_section3_id=0,
+                                    cas_number=c.cas_number,
+                                    deleted_at=None,
+                                )
+                                for c in ss3.sds_section3_cas_list
+                            ],
+                        )
+                        for ss3 in p.sds_section3_list
+                    ],
+                )
+                for p in obj_in.sds_products
             ],
             sds_section2_label=SdsSection2Label(
                 sds_id=obj_in.uuid,
@@ -217,7 +248,30 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 revised_at=obj_in.revised_at,
                 deleted_at=obj_in.deleted_at,
                 sds_products=[
-                    SdsProduct(name=p.name, sds_id=p.sds_id)
+                    SdsProduct(
+                        name=p.name,
+                        sds_id=p.sds_id,
+                        sds_section3_list=[
+                            SdsSection3(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=0,
+                                material_name=ss3.material_name,
+                                concentration=ss3.concentration,
+                                encs_number=ss3.encs_number,
+                                ishl_number=ss3.ishl_number,
+                                sds_section3_cas_list=[
+                                    SdsSection3Cas(
+                                        sds_id=obj_in.uuid,
+                                        sds_section3_id=0,
+                                        cas_number=c.cas_number,
+                                        deleted_at=None,
+                                    )
+                                    for c in ss3.sds_section3_cas_list
+                                ],
+                            )
+                            for ss3 in p.sds_section3_list
+                        ],
+                    )
                     for p in obj_in.sds_products
                 ],
                 sds_section2_label=SdsSection2Label(
@@ -301,7 +355,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             db.query(Sds)
             .filter(Sds.uuid == db_obj.uuid)
             .filter(Sds.deleted_at.is_(None))
-            .options(joinedload(Sds.sds_products))
+            .options(
+                joinedload(Sds.sds_products).options(
+                    joinedload(SdsProduct.sds_section3_list).options(
+                        joinedload(SdsSection3.sds_section3_cas_list)
+                    )
+                )
+            )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
@@ -312,6 +372,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds is None:
             raise Exception
 
+        db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection3).filter(SdsSection3.sds_id == obj_in.uuid).delete()
         db.query(SdsProduct).filter(SdsProduct.sds_id == obj_in.uuid).delete()
         db.query(SdsSection2GhsReproductiveToxicity).filter(
             SdsSection2GhsReproductiveToxicity.sds_id == obj_in.uuid
@@ -346,7 +408,31 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.sds_section2_label.health = obj_in.sds_section2_label.health
         sds.sds_section2_label.environment = obj_in.sds_section2_label.environment
         sds.sds_products = [
-            SdsProduct(name=p.name, sds_id=p.sds_id) for p in obj_in.sds_products
+            SdsProduct(
+                name=p.name,
+                sds_id=p.sds_id,
+                sds_section3_list=[
+                    SdsSection3(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=0,
+                        material_name=ss3.material_name,
+                        concentration=ss3.concentration,
+                        encs_number=ss3.encs_number,
+                        ishl_number=ss3.ishl_number,
+                        sds_section3_cas_list=[
+                            SdsSection3Cas(
+                                sds_id=obj_in.uuid,
+                                sds_section3_id=0,
+                                cas_number=c.cas_number,
+                                deleted_at=None,
+                            )
+                            for c in ss3.sds_section3_cas_list
+                        ],
+                    )
+                    for ss3 in p.sds_section3_list
+                ],
+            )
+            for p in obj_in.sds_products
         ]
 
         # GHS
@@ -464,7 +550,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.uuid.in_(uuid_list))
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
-            .options(joinedload(Sds.sds_products))
+            .options(
+                joinedload(Sds.sds_products).options(
+                    joinedload(SdsProduct.sds_section3_list).options(
+                        joinedload(SdsSection3.sds_section3_cas_list)
+                    )
+                )
+            )
             .options(joinedload(Sds.sds_section2_label))
             .all()
         )
@@ -476,6 +568,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at
+                for section3 in sds_product.sds_section3_list:
+                    section3.deleted_at = deleted_at
+                    for cas in section3.sds_section3_cas_list:
+                        cas.deleted_at = deleted_at
 
         db.commit()
 
