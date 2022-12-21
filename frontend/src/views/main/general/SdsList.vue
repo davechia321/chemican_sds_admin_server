@@ -372,6 +372,7 @@ const updateCompanySds = async (
       hazardous_to_the_aquatic_environment_long_term:
         data.data.section2['60'].text,
       hazardous_to_the_ozone_layer: data.data.section2['61'].text,
+      un_number: data.data.section14['21'].text,
       reproductive_toxicities: data.data.section2['55'].map((x) => x.text),
       specific_target_organ_toxicity_single_exposures: data.data.section2[
         '56'
