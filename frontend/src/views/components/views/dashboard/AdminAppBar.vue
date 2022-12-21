@@ -3,7 +3,8 @@
     <div class="d-flex justify-start align-center">
       <div class="pr-md-9"><b>LOGO</b></div>
       <v-tabs class="top-menu-tabs" color="#057857">
-        <v-tab :to="{ name: 'adminSdsProcessing' }">SDS一覧</v-tab>
+        <v-tab :to="{ name: 'adminSdsBeforeStart' }">作業前SDS</v-tab>
+        <v-tab :to="{ name: 'adminSdsProcessing' }">作業中SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsCompleted' }">完了済みSDS </v-tab>
       </v-tabs>
     </div>

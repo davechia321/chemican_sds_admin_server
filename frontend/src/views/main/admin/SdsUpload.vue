@@ -4,13 +4,13 @@
       class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
     >
       <div class="d-flex flex-row fill-height">
-        {{ files }}
         <AdminFileUpload
           :files.sync="files"
           :companyFile="companyFile"
           :isUploading="isUploading"
           @postExcel="updateAdminFileByExcel"
           @updateFiles="updateFiles"
+          @downloadSds="downloadSds"
         />
       </div>
     </div>
@@ -20,15 +20,33 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
-import router from '@/router';
 import { StatusId } from '@/lib/enum';
+import router from '@/router';
 import { store } from '@/store/index';
-import { dispatchAdminGetCompanySds } from '@/store/main/actions';
+import {
+  dispatchAdminGetCompanySds,
+  dispatchAdminGetCompanySdsData,
+  dispatchAdminUpdateCompanySds,
+} from '@/store/main/actions';
 import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
-import { dispatchAdminUpdateCompanySds } from '@/store/main/actions';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 
-const companyFile = ref<CompanySds>();
+const companyFile = ref<CompanySds>({
+  id: 0,
+  uuid: '',
+  country: null,
+  name: '',
+  note: '',
+  company_id: '',
+  status_id: 0,
+  user_id: '',
+  timestamp: 0,
+  published_at: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: '',
+  assistant_logs: [],
+});
 const files = ref<Array<File>>([]);
 const isUploading = ref<boolean>(false);
 
@@ -45,7 +63,20 @@ const fetchAdminCompanySds = async (): Promise<void> => {
     fileUuid: fileUuid,
   });
   if (res) {
-    companyFile.value = res.data.file;
+    companyFile.value.uuid = res.data.sds.uuid;
+    companyFile.value.id = res.data.sds.id;
+    companyFile.value.country = res.data.sds.country;
+    companyFile.value.name = res.data.sds.name;
+    companyFile.value.note = res.data.sds.note;
+    companyFile.value.company_id = res.data.sds.company_id;
+    companyFile.value.status_id = res.data.sds.status_id;
+    companyFile.value.user_id = res.data.sds.user_id;
+    companyFile.value.timestamp = res.data.sds.timestamp;
+    companyFile.value.published_at = res.data.sds.published_at;
+    companyFile.value.assistant_logs = res.data.sds.assistant_logs;
+    companyFile.value.created_at = res.data.sds.created_at;
+    companyFile.value.updated_at = res.data.sds.updated_at;
+    companyFile.value.deleted_at = res.data.sds.deleted_at;
   }
 };
 
@@ -56,14 +87,13 @@ const updateAdminFileByExcel = async (): Promise<void> => {
 
   isUploading.value = true;
 
-  const form = new FormData();
-  form.append('file', files.value[0]);
-  form.append('status_id', String(StatusId.PROCESSED.value));
-  form.append('assistant_log_id', String(StatusId.PROCESSED.value));
-
   const payload = {
     fileUuid: props.fileUuid,
-    form: form,
+    form: {
+      file: files.value[0],
+      status_id: StatusId.PROCESSED.value,
+      assistant_log_id: companyFile.value.assistant_logs[0].id,
+    },
   };
   const res = await dispatchAdminUpdateCompanySds(store, payload);
   if (res?.status == 200) {
@@ -80,8 +110,26 @@ const updateFiles = (e: any): void => {
   files.value.push(...e);
 };
 
+const downloadSds = async (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
+    fileUuid: sdsId,
+  });
+  if (res) {
+    let element = document.createElement('a');
+    // @ts-ignore
+    element.href = `data:application/pdf;base64,${res.data.data}`;
+    element.download = fileName;
+    element.target = '_blank';
+    element.click();
+  }
+};
+
 onMounted(async (): Promise<void> => {
-  console.log(files);
   await fetchAdminCompanySds();
 });
 </script>

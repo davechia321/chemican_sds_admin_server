@@ -10,7 +10,7 @@
             :pageLength="1"
             :page="1"
             :safetyDataSheets="companyFiles"
-            pageType="completed"
+            @downloadSds="downloadSds"
           />
         </div>
       </div>
@@ -21,7 +21,10 @@
 <script setup lang="ts">
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
-import { dispatchAdminGetCompanySdses } from '@/store/main/actions';
+import {
+  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetCompanySdses,
+} from '@/store/main/actions';
 import CompanySdsTable, {
   CompanySds,
 } from '@/views/components/views/dashboard/AdminCompanyFileTableCompleted.vue';
@@ -42,6 +45,25 @@ const fetchCompanySdses = async (): Promise<void> => {
   });
   if (res) {
     companyFiles.value = res.data.sdses;
+  }
+};
+
+const downloadSds = async (
+  sdsId: string,
+  companyId: string,
+  fileName: string
+): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
+    fileUuid: sdsId,
+  });
+  if (res) {
+    let element = document.createElement('a');
+    // @ts-ignore
+    element.href = `data:application/pdf;base64,${res.data.data}`;
+    element.download = fileName;
+    element.target = '_blank';
+    element.click();
   }
 };
 

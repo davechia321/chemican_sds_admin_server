@@ -19,7 +19,8 @@
               class="primary--text text-decoration-underline"
               style="cursor: pointer"
               @click="
-                downloadPdfData(
+                emits(
+                  'downloadSds',
                   companyFile.uuid,
                   companyFile.company_id,
                   companyFile.name
@@ -61,7 +62,10 @@
     </v-card>
 
     <div v-if="!uploadAreaShow" class="mt-5">
-      <v-btn @click="uploadAreaShowToggle" color="red" class="mx-3 white--text"
+      <v-btn
+        @click="emits('uploadAreaShowToggle')"
+        color="red"
+        class="mx-3 white--text"
         >修正Excelをアップロードする</v-btn
       >
       <div class="red--text ma-3">
@@ -131,7 +135,7 @@
       <BaseButtonSubmit
         width="10%"
         text="登録"
-        @click="postExcel"
+        @click="emits('postExcel')"
         :isLoading="isUploading"
       />
     </div>
@@ -139,7 +143,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, PropType } from 'vue';
+import { onMounted, PropType, ref } from 'vue';
 
 import { StatusId } from '@/lib/enum';
 import {
@@ -193,22 +197,6 @@ const emits = defineEmits<{
   (e: 'postExcel'): void;
   (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
 }>();
-
-const uploadAreaShowToggle = (): void => {
-  emits('uploadAreaShowToggle');
-};
-
-const postExcel = (): void => {
-  emits('postExcel');
-};
-
-const downloadPdfData = (
-  sdsId: string,
-  companyId: string,
-  fileName: string
-): void => {
-  emits('downloadSds', sdsId, companyId, fileName);
-};
 
 const clickForm = (): void => {
   input.value?.click();

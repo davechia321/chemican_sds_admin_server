@@ -249,7 +249,7 @@ export interface UpdateAdminCompanySdsRequestBody {
 }
 
 export interface CompanySdsAdminShowResponse {
-  file: CompanySdsAdminShowResponseSds;
+  sds: CompanySdsAdminShowResponseSds;
 }
 
 export interface CompanySdsAdminShowResponseSds {

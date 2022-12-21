@@ -210,6 +210,14 @@ export default new Router({
           component: () => import('./views/main/admin/Dashboard.vue'),
           children: [
             {
+              path: 'sds/index/before-start',
+              name: 'adminSdsBeforeStart',
+              component: () =>
+                import(
+                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListBeforeStart.vue'
+                ),
+            },
+            {
               path: 'sds/index/processing',
               name: 'adminSdsProcessing',
               component: () =>
