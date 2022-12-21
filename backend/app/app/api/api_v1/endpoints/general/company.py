@@ -5,7 +5,7 @@ import json
 import time
 import uuid
 import traceback
-from typing import Any, List, Optional
+from typing import Any, List, Optional, TypedDict
 
 from app import crud, schemas
 from app.api import deps
@@ -44,6 +44,7 @@ from app.schemas.sds_section2_label import (
     SdsSection2LabelCreate,
     SdsSection2LabelUpdate,
 )
+from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.user import UserCreate
 from app.utils import generate_password_reset_token
 from fastapi import (
@@ -60,9 +61,27 @@ from fastapi import (
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 router = APIRouter()
+
+
+class SdsUpdateBodySection3Cas(BaseModel):
+    cas_number: str
+
+
+class SdsUpdateBodySection3(BaseModel):
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
+
+
+class SdsUpdateBodyProduct(BaseModel):
+    name: str
+    sds_section3_list: List[SdsUpdateBodySection3]
 
 
 @router.get("/{company_id}", response_model=schemas.Company)
@@ -979,7 +998,7 @@ def delete_company_sdses(
 
 
 @router.put("/{company_id}/sdses/{sds_id}", response_model=schemas.Company)
-async def update_sds_sds(
+async def update_sds(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -1036,6 +1055,7 @@ async def update_sds_sds(
     reproductive_toxicities: List[str] = Body(default=[]),
     specific_target_organ_toxicity_single_exposures: List[str] = Body(default=[]),
     specific_target_organ_toxicity_repeated_exposures: List[str] = Body(default=[]),
+    products: List[SdsUpdateBodyProduct] = Body(default=[]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
@@ -1073,8 +1093,29 @@ async def update_sds_sds(
             status_id=status_id,
             note=note,
             sds_products=[
-                SdsProductUpdate(name=p.name, sds_id=p.sds_id, deleted_at=None)
-                for p in prev_sds.sds_products
+                SdsProductUpdate(
+                    name=p.name,
+                    sds_id=sds_id,
+                    deleted_at=None,
+                    sds_section3_list=[
+                        SdsSection3Update(
+                            material_name=sec3.material_name,
+                            concentration=sec3.concentration,
+                            encs_number=sec3.encs_number,
+                            ishl_number=sec3.ishl_number,
+                            deleted_at=None,
+                            sds_section3_cas_list=[
+                                SdsSection3CasUpdate(
+                                    cas_number=cas.cas_number,
+                                    deleted_at=None,
+                                )
+                                for cas in sec3.sds_section3_cas_list
+                            ],
+                        )
+                        for sec3 in p.sds_section3_list
+                    ],
+                )
+                for p in products
             ],
             sds_section2_label=SdsSection2LabelUpdate(
                 sds_id=prev_sds.uuid,

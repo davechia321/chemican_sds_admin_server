@@ -21,6 +21,7 @@ from app.schemas.sds_section2_ghs import (
     SdsSection2GhsUpdate,
 )
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
+from app.schemas.sds_section3 import SdsSection3Update, SdsSection3CasUpdate
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -165,6 +166,7 @@ def update_admin_sds_by_excel(
                     name=product_name,
                     sds_id=sds_uuid,
                     deleted_at=None,
+                    sds_section3_list=[],
                 )
             )
 
@@ -466,6 +468,17 @@ def update_admin_sds_by_excel(
         sec3 = []
         for i in range(len_data):
             sec3_item = {}
+            # 製品名
+            product_name = ""
+            index = 0
+            if df_section3.iloc[i, 1:2].count() > 0:
+                product_name = df_section3.iloc[i, 1]
+            if product_name not in product_names:
+                product_names.append(product_name)
+                index = len(product_names)
+            else:
+                index = product_names.index(product_name)
+
             # 化学物質名
             material_name = ""
             if df_section3.iloc[i, 2:3].count() > 0:
@@ -516,6 +529,20 @@ def update_admin_sds_by_excel(
                 "label": SWAP_LABEL_DICT["12"],
             }
             sec3.append(sec3_item)
+            sds_section3 = SdsSection3Update(
+                material_name=str(material_name),
+                concentration=str(density),
+                encs_number=law,
+                ishl_number=law,
+                sds_section3_cas_list=[
+                    SdsSection3CasUpdate(
+                        cas_number=str(c["text"]),
+                        deleted_at=None,
+                    )
+                    for c in cas
+                ],
+            )
+            sds_products[index].sds_section3_list.append(sds_section3)
 
         # section9のパース
         len_data = max(
@@ -608,10 +635,7 @@ def update_admin_sds_by_excel(
             revised_at=revised_at,
             status_id=status_id,
             note=prev_sds.note,
-            sds_products=[
-                SdsProductUpdate(name=p.name, sds_id=sds_uuid, deleted_at=None)
-                for p in sds_products
-            ],
+            sds_products=sds_products,
             sds_section2_label=sds_section2_label,
             sds_section2_ghs=sds_section2_ghs,
             sds_section2_ghs_reproductive_toxicities=[
