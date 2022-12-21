@@ -4,6 +4,7 @@ from typing import List, Optional
 from app.constant.enum import StatusId
 from app.db.base_class import Base
 from app.models.sds_product import SdsProduct
+from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
 from app.models.sds_section2_ghs import (
     SdsSection2Ghs,
     SdsSection2GhsReproductiveToxicity,
@@ -61,6 +62,18 @@ class Sds(Base):
     sds_products = relationship(
         "SdsProduct", back_populates="sds", uselist=True, lazy="joined"
     )
+    sds_section1_manufacturers = relationship(
+        "SdsSection1Manufacturer",
+        back_populates="sds",
+        uselist=True,
+        cascade="all, delete-orphan",
+    )
+    sds_section1_importers = relationship(
+        "SdsSection1Importer",
+        back_populates="sds",
+        uselist=True,
+        cascade="all, delete-orphan",
+    )
     sds_section2_label = relationship(
         "SdsSection2Label", back_populates="sds", uselist=False, lazy="joined"
     )
@@ -108,6 +121,8 @@ class Sds(Base):
         revised_at: Optional[date] = None,
         deleted_at: Optional[datetime] = None,
         sds_products: List[SdsProduct] = [],
+        sds_section1_manufacturers: List[SdsSection1Manufacturer] = [],
+        sds_section1_importers: List[SdsSection1Importer] = [],
         sds_section2_label: Optional[SdsSection2Label] = None,
         sds_section2_ghs_reproductive_toxicities: List[
             SdsSection2GhsReproductiveToxicity
@@ -133,6 +148,8 @@ class Sds(Base):
         self.revised_at = revised_at
         self.deleted_at = deleted_at
         self.sds_products = sds_products
+        self.sds_section1_manufacturers = sds_section1_manufacturers
+        self.sds_section1_importers = sds_section1_importers
         self.sds_section2_label = sds_section2_label
         self.sds_section2_ghs = sds_section2_ghs
         self.sds_section2_ghs_toxicity_repeated_exposures = (

@@ -5,8 +5,9 @@ from .m_role import MRole  # noqa
 from .m_status import MStatus  # noqa
 from .sds import Sds  # noqa
 from .sds_product import SdsProduct  # noqa
-from .sds_section2_ghs import (
-    SdsSection2Ghs,  # noqa
+from .sds_section1 import SdsSection1Importer, SdsSection1Manufacturer  # noqa
+from .sds_section2_ghs import (  # noqa
+    SdsSection2Ghs,
     SdsSection2GhsReproductiveToxicity,
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure,

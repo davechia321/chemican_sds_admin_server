@@ -14,6 +14,7 @@ from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
 from app.models.sds_section3 import SdsSection3
+from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
 
 
 class SdsProduct(Base):
@@ -40,6 +41,18 @@ class SdsProduct(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship("Sds", back_populates="sds_products")
+    sds_section1_manufacturers = relationship(
+        "SdsSection1Manufacturer",
+        back_populates="sds_product",
+        uselist=True,
+        cascade="all, delete-orphan",
+    )
+    sds_section1_importers = relationship(
+        "SdsSection1Importer",
+        back_populates="sds_product",
+        uselist=True,
+        cascade="all, delete-orphan",
+    )
     sds_section3_list = relationship(
         "SdsSection3",
         back_populates="sds_product",
@@ -47,7 +60,16 @@ class SdsProduct(Base):
         cascade="all, delete-orphan",
     )
 
-    def __init__(self, name: str, sds_id: str, sds_section3_list: List[SdsSection3]):
+    def __init__(
+        self,
+        name: str,
+        sds_id: str,
+        sds_section1_manufacturers: List[SdsSection1Manufacturer],
+        sds_section1_importers: List[SdsSection1Importer],
+        sds_section3_list: List[SdsSection3],
+    ):
         self.name = name
         self.sds_id = sds_id
         self.sds_section3_list = sds_section3_list
+        self.sds_section1_manufacturers = sds_section1_manufacturers
+        self.sds_section1_importers = sds_section1_importers
