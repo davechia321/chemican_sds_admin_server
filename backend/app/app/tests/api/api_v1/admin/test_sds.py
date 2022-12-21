@@ -322,6 +322,7 @@ def test_update_by_excel_success_1(
     )
     assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
 
+    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
     assert (
         sds.sds_section2_ghs_reproductive_toxicities[1].text
@@ -342,6 +343,50 @@ def test_update_by_excel_success_1(
     assert (
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
         == "区分1 / Category1(気道刺激性 / Airway Irritability)"
+    )
+    sds.sds_products.sort(key=lambda x: x.id)
+    assert len(sds.sds_products) == 2
+    assert sds.sds_products[0].name == "エージレス®︎"
+    assert sds.sds_products[1].name == "エージレスチェッカー"
+
+    sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section3_list) == 2
+    assert sds.sds_products[0].sds_section3_list[0].material_name == "オキソメタン"
+    assert sds.sds_products[0].sds_section3_list[0].concentration == "1% <"
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == ""
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == ""
+    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
+        == "50-00-0"
+    )
+
+    assert (
+        sds.sds_products[0].sds_section3_list[1].material_name
+        == "デキサメタゾン（別名：９α－フルオロー１１β，１７α，２１－トリヒドロキシ－１６α－メチルプレグナ－１，４－ジエン－３，２０－ジオン）"
+    )
+    assert sds.sds_products[0].sds_section3_list[1].concentration == "1% <"
+    assert sds.sds_products[0].sds_section3_list[1].encs_number == ""
+    assert sds.sds_products[0].sds_section3_list[1].ishl_number == ""
+    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
+        == "50-02-2"
+    )
+
+    sds.sds_products[1].sds_section3_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section3_list) == 1
+    assert (
+        sds.sds_products[1].sds_section3_list[0].material_name
+        == "その他のもの：アルプラゾラム（ＩＮＮ）、カマゼパム（ＩＮＮ）、クロルジアゼポキシド（ＩＮＮ）、クロナゼパム（ＩＮＮ）、クロラゼペート、デロラゼパム（ＩＮＮ）、ジアゼパム（ＩＮＮ）、エスタゾラム（ＩＮＮ）、ロフラゼプ酸エチル（ＩＮＮ）、フルジアゼパム（ＩＮＮ）、フルニトラゼパム（ＩＮＮ）、フルラゼパム（ＩＮＮ）、ハラゼパム（ＩＮＮ）、ロラゼパム（ＩＮＮ）、ロルメタゼパム（ＩＮＮ）、マジンドール（ＩＮＮ）、メダゼパム（ＩＮＮ）、ミダゾラム（ＩＮＮ）、ニメタゼパム（ＩＮＮ）、ニトラゼパム（ＩＮＮ）、ノルダゼパム"  # noqa
+    )
+    assert sds.sds_products[1].sds_section3_list[0].concentration == "1% <"
+    assert sds.sds_products[1].sds_section3_list[0].encs_number == ""
+    assert sds.sds_products[1].sds_section3_list[0].ishl_number == ""
+    assert len(sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list[0].cas_number
+        == "58-25-3"
     )
 
 
@@ -481,6 +526,47 @@ def test_update_by_excel_success_2(
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
         == "イレギュラーデータ(イレギュラーデータ/イレギュラーデータ/イレギュラーデータ/イレギュラーデータ/イレギュラーデータ)"
     )
+    assert len(sds.sds_products) == 1
+    assert sds.sds_products[0].name == "HDPE"
+    sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section3_list) == 2
+    assert (
+        sds.sds_products[0].sds_section3_list[1].material_name
+        == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"  # noqa
+    )
+    assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
+    assert (
+        sds.sds_products[0].sds_section3_list[1].encs_number
+        == "123-333|123-333|123-333|123-333|123-333|123-333"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].ishl_number
+        == "123-333|123-333|123-333|123-333|123-333|123-333"
+    )
+    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
+        == "60-57-1"
+    )
+
+    assert (
+        sds.sds_products[0].sds_section3_list[0].material_name
+        == "砒素化合物及びこれを含有する製剤。ただし、次に掲げるものを除く。イ　ゲルマニウム、セレン及び砒素から成るガラス状態の物質並びにこれを含有する製剤、ロ　砒化インジウム及びこれを含有する製剤、ハ　砒化ガリウム及びこれを含有する製剤、ニ　メタンアルソン酸カルシウム及びこれを含有する製剤、ホ　メタンアルソン酸鉄及びこれを含有する製剤"  # noqa
+    )
+    assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
+    assert (
+        sds.sds_products[0].sds_section3_list[0].encs_number
+        == "123-333|123-333|123-333|123-333|123-333|123-333"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].ishl_number
+        == "123-333|123-333|123-333|123-333|123-333|123-333"
+    )
+    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
+        == "58-36-6"
+    )
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -618,3 +704,74 @@ def test_update_by_excel_success_3(
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
+
+    assert len(sds.sds_products) == 1
+    assert sds.sds_products[0].name == "LDPE"
+    sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section3_list) == 2
+    assert (
+        sds.sds_products[0].sds_section3_list[0].material_name
+        == "水素、アセチレン、エチレン、メタン、エタン、プロパン、ブタンその他の温度一五度、一気圧において気体である可燃性の物をいう。"
+    )  # noqa
+    assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
+    assert (
+        sds.sds_products[0].sds_section3_list[0].encs_number
+        == "123-333|123-333|123-333|123-333|123-333|123-333"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].ishl_number
+        == "123-333|123-333|123-333|123-333|123-333|123-333"
+    )
+    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 5
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
+        == "74-84-0"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[1].cas_number
+        == "74-84-0"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[2].cas_number
+        == "74-84-0"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[3].cas_number
+        == "74-84-0"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[4].cas_number
+        == "74-84-0"
+    )
+
+    assert sds.sds_products[0].sds_section3_list[1].material_name == "メタン"  # noqa
+    assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
+    assert (
+        sds.sds_products[0].sds_section3_list[1].encs_number
+        == "123-333|123-333|123-333|123-333|123-333|123-333"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].ishl_number
+        == "123-333|123-333|123-333|123-333|123-333|123-333"
+    )
+    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 5
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
+        == "74-82-8"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[1].cas_number
+        == "74-82-8"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[2].cas_number
+        == "74-82-8"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[3].cas_number
+        == "74-82-8"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[4].cas_number
+        == "74-82-8"
+    )

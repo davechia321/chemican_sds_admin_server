@@ -1775,13 +1775,31 @@ def test_update_company_sds_success(
         "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "reproductive_toxicities": [
             "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",
+            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
         ],
         "specific_target_organ_toxicity_single_exposures": [
             "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
         ],
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Airway Irritability)"
+        ],
+        "products": [
+            {
+                "name": "乾燥剤",
+                "sds_section3_list": [
+                    {
+                        "material_name": "生石灰",
+                        "concentration": "100%",
+                        "encs_number": "1999",
+                        "ishl_number": "1999",
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
+                    },
+                ],
+            },
         ],
     }
     r = client.put(
@@ -1870,6 +1888,7 @@ def test_update_company_sds_success(
     )
     assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
 
+    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
     assert (
         sds.sds_section2_ghs_reproductive_toxicities[0].text
@@ -1877,7 +1896,7 @@ def test_update_company_sds_success(
     )
     assert (
         sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)"
+        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)"  # noqa
     )
 
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
@@ -1890,6 +1909,19 @@ def test_update_company_sds_success(
     assert (
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
         == "区分1 / Category1(気道刺激性 / Airway Irritability)"
+    )
+
+    assert len(sds.sds_products) == 1
+    assert sds.sds_products[0].name == "乾燥剤"
+    assert len(sds.sds_products[0].sds_section3_list) == 1
+    assert sds.sds_products[0].sds_section3_list[0].material_name == "生石灰"  # noqa
+    assert sds.sds_products[0].sds_section3_list[0].concentration == "100%"
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == "1999"
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == "1999"
+    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
+        == "12-34-55"
     )
 
 
@@ -1956,13 +1988,31 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "reproductive_toxicities": [
             "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",
+            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
         ],
         "specific_target_organ_toxicity_single_exposures": [
             "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
         ],
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Airway Irritability)"
+        ],
+        "products": [
+            {
+                "name": "乾燥剤",
+                "sds_section3_list": [
+                    {
+                        "material_name": "生石灰",
+                        "concentration": "100%",
+                        "encs_number": "1999",
+                        "ishl_number": "1999",
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
+                    },
+                ],
+            },
         ],
     }
     r = client.put(
@@ -2041,13 +2091,31 @@ def test_update_company_sds_fail_with_other_company_user(
         "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "reproductive_toxicities": [
             "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",
+            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
         ],
         "specific_target_organ_toxicity_single_exposures": [
             "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
         ],
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Airway Irritability)"
+        ],
+        "products": [
+            {
+                "name": "乾燥剤",
+                "sds_section3_list": [
+                    {
+                        "material_name": "生石灰",
+                        "concentration": "100%",
+                        "encs_number": "1999",
+                        "ishl_number": "1999",
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
+                    },
+                ],
+            },
         ],
     }
     r = client.put(

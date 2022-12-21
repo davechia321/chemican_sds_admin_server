@@ -19,6 +19,7 @@ from app.models.sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposure,
 )
 from app.models.sds_section2_label import SdsSection2Label
+from app.models.sds_section3 import SdsSection3, SdsSection3Cas
 from app.models.user import User
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
@@ -440,7 +441,21 @@ def create_sds_analisys_completed():
                 name="customer_company_sds_uuid",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-            )
+                sds_section3_list=[
+                    schemas.sds_section3.SdsSection3Create(
+                        material_name="エタノール",
+                        concentration="10% >",
+                        encs_number="1234",
+                        ishl_number="9876",
+                        sds_section3_cas_list=[
+                            schemas.sds_section3.SdsSection3CasCreate(
+                                cas_number="123-111-4444",
+                                deleted_at=None,
+                            ),
+                        ],
+                    )
+                ],
+            ),
         ],
         sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
             sds_id=customer_company_sds_uuid,
@@ -522,6 +537,20 @@ def create_sdses_analisys_completed():
                     name=f"product_{str(i)}",
                     sds_id=str(i),
                     deleted_at=None,
+                    sds_section3_list=[
+                        schemas.sds_section3.SdsSection3Create(
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
                 )
             ],
             sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
@@ -695,9 +724,23 @@ def create_other_company_sds_analisys_completed():
         note=other_customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
-                name=f"product",
+                name="product",
                 sds_id=other_customer_company_sds_uuid,
                 deleted_at=None,
+                sds_section3_list=[
+                    schemas.sds_section3.SdsSection3Create(
+                        material_name="エタノール",
+                        concentration="10% >",
+                        encs_number="1234",
+                        ishl_number="9876",
+                        sds_section3_cas_list=[
+                            schemas.sds_section3.SdsSection3CasCreate(
+                                cas_number="123-111-4444",
+                                deleted_at=None,
+                            ),
+                        ],
+                    )
+                ],
             )
         ],
         sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
@@ -796,6 +839,14 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection3Cas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection3).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection2GhsReproductiveToxicity).delete()
     session.commit()
 
@@ -842,6 +893,14 @@ def teardown():
 
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection3Cas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection3).delete()
     session.commit()
 
     session = SessionLocal()
