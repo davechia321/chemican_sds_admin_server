@@ -1773,6 +1773,7 @@ def test_update_company_sds_success(
         "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
         "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
         "hazardous_to_the_ozone_layer": "区分1 / Category1",
+        "un_number": "1294",
         "reproductive_toxicities": [
             "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
             "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
@@ -1964,6 +1965,8 @@ def test_update_company_sds_success(
     assert sds.sds_products[0].sds_section9_list[0].form == "粉末"
     assert sds.sds_products[0].sds_section9_list[0].measurement_method == "COC"
 
+    assert sds.sds_section14.un_number == "1294"
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_company_sds_fail_with_invalid_sds_id(
@@ -2026,6 +2029,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
         "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
         "hazardous_to_the_ozone_layer": "区分1 / Category1",
+        "un_number": "1294",
         "reproductive_toxicities": [
             "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
             "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
@@ -2152,6 +2156,7 @@ def test_update_company_sds_fail_with_other_company_user(
         "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
         "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
         "hazardous_to_the_ozone_layer": "区分1 / Category1",
+        "un_number": "1294",
         "reproductive_toxicities": [
             "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
             "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa

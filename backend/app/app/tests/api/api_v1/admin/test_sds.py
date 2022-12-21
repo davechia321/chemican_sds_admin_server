@@ -401,6 +401,8 @@ def test_update_by_excel_success_1(
 
     assert len(sds.sds_products[1].sds_section9_list) == 0
 
+    assert sds.sds_section14.un_number == "1294|1299"
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_by_excel_success_2(
@@ -589,6 +591,8 @@ def test_update_by_excel_success_2(
         assert section9.physical_condition == "ガス状"
         assert section9.form == "50℃"
         assert section9.measurement_method == "COC"
+
+    assert sds.sds_section14.un_number == ""
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -807,3 +811,5 @@ def test_update_by_excel_success_3(
         assert section9.physical_condition == "ガス状"
         assert section9.form == "50℃"
         assert section9.measurement_method == "COC"
+
+    assert sds.sds_section14.un_number == "1294"
