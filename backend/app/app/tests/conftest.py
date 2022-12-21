@@ -22,6 +22,7 @@ from app.models.sds_section2_ghs import (
 from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import SdsSection3, SdsSection3Cas
 from app.models.sds_section9 import SdsSection9
+from app.models.sds_section14 import SdsSection14
 from app.models.user import User
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
@@ -540,6 +541,11 @@ def create_sds_analisys_completed():
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=customer_company_sds_uuid,
+            un_number="1294",
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -665,6 +671,11 @@ def create_sdses_analisys_completed():
             sds_section2_ghs_reproductive_toxicities=[],
             sds_section2_ghs_toxicity_repeated_exposures=[],
             sds_section2_ghs_toxicity_single_exposures=[],
+            sds_section14=schemas.sds_section14.SdsSection14Create(
+                sds_id=str(i),
+                un_number="1294",
+                deleted_at=None,
+            ),
         )
         for i in range(50)
     ]
@@ -760,6 +771,11 @@ def create_sds_analisys_not_completed():
                 sds_id=customer_company_sds_uuid,
             )
         ],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=customer_company_sds_uuid,
+            un_number="1294",
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -899,6 +915,11 @@ def create_other_company_sds_analisys_completed():
                 sds_id=other_customer_company_sds_uuid,
             )
         ],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=other_customer_company_sds_uuid,
+            un_number="1294",
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -925,6 +946,10 @@ def create_assistant_log() -> AssistantLog:
 def teardown_before_test():
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection14).delete()
     session.commit()
 
     session = SessionLocal()
@@ -1002,6 +1027,10 @@ def teardown():
 
     session = SessionLocal()
     session.query(SdsSection1Manufacturer).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection14).delete()
     session.commit()
 
     session = SessionLocal()

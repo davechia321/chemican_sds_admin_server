@@ -21,6 +21,11 @@ from app.schemas.sds_section2_label import (
     SdsSection2LabelCreate,
     SdsSection2LabelUpdate,
 )
+from app.schemas.sds_section14 import (
+    SdsSection14Base,
+    SdsSection14Create,
+    SdsSection14Update,
+)
 from pydantic import BaseModel, Json
 
 
@@ -47,6 +52,7 @@ class SdsBase(BaseModel):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureBase
     ]
+    sds_section14: SdsSection14Base
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -74,6 +80,7 @@ class SdsCreate(SdsBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureCreate
     ]
+    sds_section14: SdsSection14Create
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -101,6 +108,7 @@ class SdsUpdate(SdsBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureUpdate
     ]
+    sds_section14: SdsSection14Update
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None

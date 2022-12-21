@@ -27,6 +27,7 @@ from app.schemas.sds_section2_ghs import (
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section9 import SdsSection9Update
+from app.schemas.sds_section14 import SdsSection14Update
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -724,6 +725,11 @@ def update_admin_sds_by_excel(
                 )
                 for p in sds_section2_ghs_toxicity_repeated_exposures
             ],
+            sds_section14=SdsSection14Update(
+                sds_id=sds_uuid,
+                un_number=unNumber,
+                deleted_at=None,
+            ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
