@@ -16,6 +16,7 @@ from app.models import (
     SdsSection2Label,
     SdsSection3Cas,
     SdsSection3,
+    SdsSection9,
     User,
 )
 from app.schemas.sds import SdsCreate, SdsUpdate
@@ -35,6 +36,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section9_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
             )
@@ -73,6 +75,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section9_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
             )
@@ -106,6 +109,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section9_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
             )
@@ -193,6 +197,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             deleted_at=None,
                         )
                         for ssm in p.sds_section1_manufacturers
+                    ],
+                    sds_section9_list=[
+                        SdsSection9(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=0,
+                            condition=section9.condition,
+                            flash_point=section9.flash_point,
+                            physical_condition=section9.physical_condition,
+                            form=section9.form,
+                            measurement_method=section9.measurement_method,
+                            deleted_at=None,
+                        )
+                        for section9 in p.sds_section9_list
                     ],
                 )
                 for p in obj_in.sds_products
@@ -326,6 +343,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             )
                             for ssm in p.sds_section1_manufacturers
                         ],
+                        sds_section9_list=[
+                            SdsSection9(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=0,
+                                condition=section9.condition,
+                                flash_point=section9.flash_point,
+                                physical_condition=section9.physical_condition,
+                                form=section9.form,
+                                measurement_method=section9.measurement_method,
+                                deleted_at=None,
+                            )
+                            for section9 in p.sds_section9_list
+                        ],
                     )
                     for p in obj_in.sds_products
                 ],
@@ -417,6 +447,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section9_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
             )
@@ -430,6 +461,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds is None:
             raise Exception
 
+        db.query(SdsSection9).filter(SdsSection9.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3).filter(SdsSection3.sds_id == obj_in.uuid).delete()
         db.query(SdsSection1Manufacturer).filter(
@@ -516,6 +548,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         deleted_at=None,
                     )
                     for ssm in p.sds_section1_manufacturers
+                ],
+                sds_section9_list=[
+                    SdsSection9(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=0,
+                        condition=section9.condition,
+                        flash_point=section9.flash_point,
+                        physical_condition=section9.physical_condition,
+                        form=section9.form,
+                        measurement_method=section9.measurement_method,
+                        deleted_at=None,
+                    )
+                    for section9 in p.sds_section9_list
                 ],
             )
             for p in obj_in.sds_products
@@ -643,6 +688,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section9_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
             )
@@ -665,6 +711,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     manufacturer.deleted_at = deleted_at
                 for importer in sds_product.sds_section1_importers:
                     importer.deleted_at = deleted_at
+                for section9 in sds_product.sds_section9_list:
+                    section9.deleted_at = deleted_at
 
         db.commit()
 
