@@ -11,9 +11,23 @@ from .sds_product import (  # noqa
     SdsProductInDBBase,
     SdsProductUpdate,
 )
+from .sds_section1 import (  # noqa
+    SdsSection1Importer,
+    SdsSection1ImporterBase,
+    SdsSection1ImporterCreate,
+    SdsSection1ImporterInDB,
+    SdsSection1ImporterInDBBase,
+    SdsSection1ImporterUpdate,
+    SdsSection1Manufacturer,
+    SdsSection1ManufacturerBase,
+    SdsSection1ManufacturerCreate,
+    SdsSection1ManufacturerInDB,
+    SdsSection1ManufacturerInDBBase,
+    SdsSection1ManufacturerUpdate,
+)
 from .sds_section2_ghs import (  # noqa
     SdsSection2Ghs,
-    SdsSection2GhsBase,  # noqa
+    SdsSection2GhsBase,
     SdsSection2GhsCreate,
     SdsSection2GhsInDB,
     SdsSection2GhsInDBBase,

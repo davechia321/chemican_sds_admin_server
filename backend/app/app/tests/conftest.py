@@ -12,6 +12,7 @@ from app.models.assistant_log import AssistantLog
 from app.models.company import Company
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
+from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
 from app.models.sds_section2_ghs import (
     SdsSection2Ghs,
     SdsSection2GhsReproductiveToxicity,
@@ -455,6 +456,24 @@ def create_sds_analisys_completed():
                         ],
                     )
                 ],
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="田中商事株式会社",
+                        address="東京都中央区築地1-2-3",
+                        phone="012-333-333",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="富士陶業株式会社",
+                        address="静岡県大和1-3-3",
+                        phone="084-587-8201",
+                    ),
+                ],
             ),
         ],
         sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
@@ -550,6 +569,24 @@ def create_sdses_analisys_completed():
                                 ),
                             ],
                         )
+                    ],
+                    sds_section1_importers=[
+                        schemas.sds_section1.SdsSection1ImporterCreate(
+                            sds_id=str(i),
+                            sds_product_id=0,
+                            name="田中商事株式会社",
+                            address="東京都中央区築地1-2-3",
+                            phone="012-333-333",
+                        ),
+                    ],
+                    sds_section1_manufacturers=[
+                        schemas.sds_section1.SdsSection1ManufacturerCreate(
+                            sds_id=str(i),
+                            sds_product_id=0,
+                            name="富士陶業株式会社",
+                            address="静岡県大和1-3-3",
+                            phone="084-587-8201",
+                        ),
                     ],
                 )
             ],
@@ -741,6 +778,24 @@ def create_other_company_sds_analisys_completed():
                         ],
                     )
                 ],
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=other_customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="田中商事株式会社",
+                        address="東京都中央区築地1-2-3",
+                        phone="012-333-333",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=other_customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="富士陶業株式会社",
+                        address="静岡県大和1-3-3",
+                        phone="084-587-8201",
+                    ),
+                ],
             )
         ],
         sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
@@ -867,6 +922,14 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection1Importer).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection1Manufacturer).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsProduct).delete()
     session.commit()
 
@@ -893,6 +956,14 @@ def teardown():
 
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection1Importer).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection1Manufacturer).delete()
     session.commit()
 
     session = SessionLocal()

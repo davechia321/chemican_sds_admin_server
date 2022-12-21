@@ -7,6 +7,8 @@ from app.models import (
     AssistantLog,
     Sds,
     SdsProduct,
+    SdsSection1Importer,
+    SdsSection1Manufacturer,
     SdsSection2Ghs,
     SdsSection2GhsReproductiveToxicity,
     SdsSection2GhsToxicityRepeatedExposure,
@@ -27,11 +29,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.uuid == uuid)
             .filter(Sds.deleted_at.is_(None))
             .options(
-                joinedload(Sds.sds_products).options(
+                joinedload(Sds.sds_products)
+                .options(
                     joinedload(SdsProduct.sds_section3_list).options(
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section1_manufacturers))
+                .options(joinedload(SdsProduct.sds_section1_importers))
             )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
@@ -62,11 +67,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
             .options(
-                joinedload(Sds.sds_products).options(
+                joinedload(Sds.sds_products)
+                .options(
                     joinedload(SdsProduct.sds_section3_list).options(
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section1_manufacturers))
+                .options(joinedload(SdsProduct.sds_section1_importers))
             )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
@@ -92,11 +100,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
             .options(
-                joinedload(Sds.sds_products).options(
+                joinedload(Sds.sds_products)
+                .options(
                     joinedload(SdsProduct.sds_section3_list).options(
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section1_manufacturers))
+                .options(joinedload(SdsProduct.sds_section1_importers))
             )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
@@ -160,6 +171,28 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             ],
                         )
                         for ss3 in p.sds_section3_list
+                    ],
+                    sds_section1_importers=[
+                        SdsSection1Importer(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=0,
+                            name=ssi.name,
+                            address=ssi.address,
+                            phone=ssi.phone,
+                            deleted_at=None,
+                        )
+                        for ssi in p.sds_section1_importers
+                    ],
+                    sds_section1_manufacturers=[
+                        SdsSection1Manufacturer(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=0,
+                            name=ssm.name,
+                            address=ssm.address,
+                            phone=ssm.phone,
+                            deleted_at=None,
+                        )
+                        for ssm in p.sds_section1_manufacturers
                     ],
                 )
                 for p in obj_in.sds_products
@@ -271,6 +304,28 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             )
                             for ss3 in p.sds_section3_list
                         ],
+                        sds_section1_importers=[
+                            SdsSection1Importer(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=0,
+                                name=ssi.name,
+                                address=ssi.address,
+                                phone=ssi.phone,
+                                deleted_at=None,
+                            )
+                            for ssi in p.sds_section1_importers
+                        ],
+                        sds_section1_manufacturers=[
+                            SdsSection1Manufacturer(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=0,
+                                name=ssm.name,
+                                address=ssm.address,
+                                phone=ssm.phone,
+                                deleted_at=None,
+                            )
+                            for ssm in p.sds_section1_manufacturers
+                        ],
                     )
                     for p in obj_in.sds_products
                 ],
@@ -351,16 +406,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db_obj: Sds,
         obj_in: SdsUpdate,
     ) -> Sds:
-        sds = (
+        sds: Optional[Sds] = (
             db.query(Sds)
             .filter(Sds.uuid == db_obj.uuid)
             .filter(Sds.deleted_at.is_(None))
             .options(
-                joinedload(Sds.sds_products).options(
+                joinedload(Sds.sds_products)
+                .options(
                     joinedload(SdsProduct.sds_section3_list).options(
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section1_manufacturers))
+                .options(joinedload(SdsProduct.sds_section1_importers))
             )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
@@ -374,6 +432,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3).filter(SdsSection3.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection1Manufacturer).filter(
+            SdsSection1Manufacturer.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection1Importer).filter(
+            SdsSection1Importer.sds_id == obj_in.uuid
+        ).delete()
         db.query(SdsProduct).filter(SdsProduct.sds_id == obj_in.uuid).delete()
         db.query(SdsSection2GhsReproductiveToxicity).filter(
             SdsSection2GhsReproductiveToxicity.sds_id == obj_in.uuid
@@ -430,6 +494,28 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         ],
                     )
                     for ss3 in p.sds_section3_list
+                ],
+                sds_section1_importers=[
+                    SdsSection1Importer(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=0,
+                        name=ssi.name,
+                        address=ssi.address,
+                        phone=ssi.phone,
+                        deleted_at=None,
+                    )
+                    for ssi in p.sds_section1_importers
+                ],
+                sds_section1_manufacturers=[
+                    SdsSection1Manufacturer(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=0,
+                        name=ssm.name,
+                        address=ssm.address,
+                        phone=ssm.phone,
+                        deleted_at=None,
+                    )
+                    for ssm in p.sds_section1_manufacturers
                 ],
             )
             for p in obj_in.sds_products
@@ -545,17 +631,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str,
         deleted_at: datetime.datetime,
     ) -> List[Sds]:
-        sdses = (
+        sdses: List[Sds] = (
             db.query(Sds)
             .filter(Sds.uuid.in_(uuid_list))
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .options(
-                joinedload(Sds.sds_products).options(
+                joinedload(Sds.sds_products)
+                .options(
                     joinedload(SdsProduct.sds_section3_list).options(
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
                 )
+                .options(joinedload(SdsProduct.sds_section1_manufacturers))
+                .options(joinedload(SdsProduct.sds_section1_importers))
             )
             .options(joinedload(Sds.sds_section2_label))
             .all()
@@ -572,6 +661,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     section3.deleted_at = deleted_at
                     for cas in section3.sds_section3_cas_list:
                         cas.deleted_at = deleted_at
+                for manufacturer in sds_product.sds_section1_manufacturers:
+                    manufacturer.deleted_at = deleted_at
+                for importer in sds_product.sds_section1_importers:
+                    importer.deleted_at = deleted_at
 
         db.commit()
 
