@@ -5,7 +5,7 @@ import json
 import time
 import uuid
 import traceback
-from typing import Any, List, Optional, TypedDict
+from typing import Any, List, Optional
 
 from app import crud, schemas
 from app.api import deps
@@ -47,6 +47,7 @@ from app.schemas.sds_section2_label import (
 )
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section9 import SdsSection9Update
+from app.schemas.sds_section14 import SdsSection14Create, SdsSection14Update
 from app.schemas.user import UserCreate
 from app.utils import generate_password_reset_token
 from fastapi import (
@@ -952,6 +953,9 @@ async def post_sds_sdses(
                     hazardous_to_the_aquatic_environment_long_term="",
                     hazardous_to_the_ozone_layer="",
                 ),
+                sds_section14=SdsSection14Create(
+                    sds_id=sds_uuid, un_number="", deleted_at=None
+                ),
             )
             obj_in_list.append(sds)
         crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
@@ -1077,6 +1081,7 @@ async def update_sds(
     hazardous_to_the_aquatic_environment_acute: str = Body(default=""),
     hazardous_to_the_aquatic_environment_long_term: str = Body(default=""),
     hazardous_to_the_ozone_layer: str = Body(default=""),
+    un_number: str = Body(default=""),
     reproductive_toxicities: List[str] = Body(default=[]),
     specific_target_organ_toxicity_single_exposures: List[str] = Body(default=[]),
     specific_target_organ_toxicity_repeated_exposures: List[str] = Body(default=[]),
@@ -1236,6 +1241,11 @@ async def update_sds(
                 SdsSection2GhsToxicityRepeatedExposureUpdate(text=text, sds_id=sds_id)
                 for text in specific_target_organ_toxicity_repeated_exposures
             ],
+            sds_section14=SdsSection14Update(
+                sds_id=sds_id,
+                un_number=un_number,
+                deleted_at=None,
+            ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
 
