@@ -257,6 +257,8 @@ def test_update_by_excel_success_1(
     for sds_product in sds.sds_products:
         assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
         assert sds_product.name != ""
+        assert len(sds_product.sds_section1_importers) == 1
+        assert len(sds_product.sds_section1_manufacturers) == 1
 
     assert (
         sds.data["section1"]["manufacturer"]
@@ -449,6 +451,8 @@ def test_update_by_excel_success_2(
     for sds_product in sds.sds_products:
         assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
         assert sds_product.name != ""
+        assert len(sds_product.sds_section1_importers) == 0
+        assert len(sds_product.sds_section1_manufacturers) == 1
 
     assert (
         sds.data["section1"]["manufacturer"]
@@ -628,6 +632,8 @@ def test_update_by_excel_success_3(
     for sds_product in sds.sds_products:
         assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
         assert sds_product.name != ""
+        assert len(sds_product.sds_section1_importers) == 1
+        assert len(sds_product.sds_section1_manufacturers) == 1
 
     assert (
         sds.data["section1"]["manufacturer"]

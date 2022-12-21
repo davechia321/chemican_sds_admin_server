@@ -1799,6 +1799,20 @@ def test_update_company_sds_success(
                         ],
                     },
                 ],
+                "importers": [
+                    {
+                        "name": "山下多商事株式会社",
+                        "phone": "0122300001",
+                        "address": "東京都千代田区中央1-1-1",
+                    },
+                ],
+                "manufacturers": [
+                    {
+                        "name": "山下工業株式会社",
+                        "phone": "0120111222",
+                        "address": "千葉県千葉市西区1-22-2",
+                    },
+                ],
             },
         ],
     }
@@ -1808,7 +1822,7 @@ def test_update_company_sds_success(
         headers=normal_user_token_headers,
     )
 
-    sds = (
+    sds: Sds = (
         db.query(Sds)
         .filter(Sds.uuid == create_sds_analisys_completed.uuid)
         .options(joinedload(Sds.sds_products))
@@ -1913,6 +1927,16 @@ def test_update_company_sds_success(
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "乾燥剤"
+
+    assert len(sds.sds_products[0].sds_section1_importers) == 1
+    assert sds.sds_products[0].sds_section1_importers[0].name == "山下多商事株式会社"
+    assert sds.sds_products[0].sds_section1_importers[0].address == "東京都千代田区中央1-1-1"
+    assert sds.sds_products[0].sds_section1_importers[0].phone == "0122300001"
+    assert len(sds.sds_products[0].sds_section1_manufacturers) == 1
+    assert sds.sds_products[0].sds_section1_manufacturers[0].name == "山下工業株式会社"
+    assert sds.sds_products[0].sds_section1_manufacturers[0].address == "千葉県千葉市西区1-22-2"
+    assert sds.sds_products[0].sds_section1_manufacturers[0].phone == "0120111222"
+
     assert len(sds.sds_products[0].sds_section3_list) == 1
     assert sds.sds_products[0].sds_section3_list[0].material_name == "生石灰"  # noqa
     assert sds.sds_products[0].sds_section3_list[0].concentration == "100%"
@@ -2010,6 +2034,20 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                                 "cas_number": "12-34-55",
                             },
                         ],
+                    },
+                ],
+                "importers": [
+                    {
+                        "name": "山下多商事株式会社",
+                        "phone": "0122300001",
+                        "address": "東京都千代田区中央1-1-1",
+                    },
+                ],
+                "manufacturers": [
+                    {
+                        "name": "山下工業株式会社",
+                        "phone": "0120111222",
+                        "address": "千葉県千葉市西区1-22-2",
                     },
                 ],
             },
@@ -2113,6 +2151,20 @@ def test_update_company_sds_fail_with_other_company_user(
                                 "cas_number": "12-34-55",
                             },
                         ],
+                    },
+                ],
+                "importers": [
+                    {
+                        "name": "山下多商事株式会社",
+                        "phone": "0122300001",
+                        "address": "東京都千代田区中央1-1-1",
+                    },
+                ],
+                "manufacturers": [
+                    {
+                        "name": "山下工業株式会社",
+                        "phone": "0120111222",
+                        "address": "千葉県千葉市西区1-22-2",
                     },
                 ],
             },
