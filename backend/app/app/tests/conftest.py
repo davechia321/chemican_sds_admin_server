@@ -21,6 +21,7 @@ from app.models.sds_section2_ghs import (
 )
 from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import SdsSection3, SdsSection3Cas
+from app.models.sds_section9 import SdsSection9
 from app.models.user import User
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
@@ -474,6 +475,17 @@ def create_sds_analisys_completed():
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    )
+                ],
             ),
         ],
         sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
@@ -587,6 +599,17 @@ def create_sdses_analisys_completed():
                             address="静岡県大和1-3-3",
                             phone="084-587-8201",
                         ),
+                    ],
+                    sds_section9_list=[
+                        schemas.sds_section9.SdsSection9Create(
+                            sds_id=customer_company_sds_uuid,
+                            sds_product_id=0,
+                            condition="気体",
+                            flash_point="1200℃",
+                            physical_condition="気体",
+                            form="気体",
+                            measurement_method="COC",
+                        )
                     ],
                 )
             ],
@@ -796,6 +819,17 @@ def create_other_company_sds_analisys_completed():
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    )
+                ],
             )
         ],
         sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
@@ -894,6 +928,10 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection9).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection3Cas).delete()
     session.commit()
 
@@ -964,6 +1002,10 @@ def teardown():
 
     session = SessionLocal()
     session.query(SdsSection1Manufacturer).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection9).delete()
     session.commit()
 
     session = SessionLocal()

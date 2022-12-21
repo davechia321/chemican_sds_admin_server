@@ -1799,6 +1799,15 @@ def test_update_company_sds_success(
                         ],
                     },
                 ],
+                "sds_section9_list": [
+                    {
+                        "condition": "粉末",
+                        "flash_point": "1200℃",
+                        "physical_condition": "粉末",
+                        "form": "粉末",
+                        "measurement_method": "COC",
+                    },
+                ],
                 "importers": [
                     {
                         "name": "山下多商事株式会社",
@@ -1947,6 +1956,13 @@ def test_update_company_sds_success(
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
         == "12-34-55"
     )
+    assert len(sds.sds_products[0].sds_section9_list) == 1
+    assert sds.sds_products[0].sds_section9_list
+    assert sds.sds_products[0].sds_section9_list[0].condition == "粉末"
+    assert sds.sds_products[0].sds_section9_list[0].flash_point == "1200℃"
+    assert sds.sds_products[0].sds_section9_list[0].physical_condition == "粉末"
+    assert sds.sds_products[0].sds_section9_list[0].form == "粉末"
+    assert sds.sds_products[0].sds_section9_list[0].measurement_method == "COC"
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -2034,6 +2050,15 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                                 "cas_number": "12-34-55",
                             },
                         ],
+                    },
+                ],
+                "sds_section9_list": [
+                    {
+                        "condition": "粉末",
+                        "flash_point": "1200℃",
+                        "physical_condition": "粉末",
+                        "form": "粉末",
+                        "measurement_method": "COC",
                     },
                 ],
                 "importers": [
@@ -2151,6 +2176,15 @@ def test_update_company_sds_fail_with_other_company_user(
                                 "cas_number": "12-34-55",
                             },
                         ],
+                    },
+                ],
+                "sds_section9_list": [
+                    {
+                        "condition": "粉末",
+                        "flash_point": "1200℃",
+                        "physical_condition": "粉末",
+                        "form": "粉末",
+                        "measurement_method": "COC",
                     },
                 ],
                 "importers": [
