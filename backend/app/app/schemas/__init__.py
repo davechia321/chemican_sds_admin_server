@@ -73,6 +73,14 @@ from .sds_section2_label import (  # noqa
     SdsSection2LabelInDBBase,
     SdsSection2LabelUpdate,
 )
+from .sds_section9 import (  # noqa
+    SdsSection9,
+    SdsSection9Base,
+    SdsSection9Create,
+    SdsSection9InDB,
+    SdsSection9InDBBase,
+    SdsSection9Update,
+)
 from .stripe import Stripe, StripeCreate  # noqa
 from .token import Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa
