@@ -251,6 +251,16 @@ export interface UpdateCompanySdsRequestBody {
         cas_number: string;
       }>;
     }>;
+    importers: Array<{
+      name: string;
+      phone: string;
+      address: string;
+    }>;
+    manufacturers: Array<{
+      name: string;
+      phone: string;
+      address: string;
+    }>;
   }>;
 }
 
@@ -378,6 +388,32 @@ export interface CompanySdsAdminShowResponseSdsProduct {
   name: string;
   sds_id: string;
   sds_section3_list: Array<CompanySdsAdminShowResponseSdsSection3>;
+  sds_section1_importers: Array<CompanySdsAdminShowResponseSdsSection1Importer>;
+  sds_section1_manufacturer: Array<CompanySdsAdminShowResponseSdsSection1Manufacturer>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminShowResponseSdsSection1Manufacturer {
+  id: number;
+  name: string;
+  address: string;
+  phone: string;
+  sds_id: string;
+  sds_product_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminShowResponseSdsSection1Importer {
+  id: number;
+  name: string;
+  address: string;
+  phone: string;
+  sds_id: string;
+  sds_product_id: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -478,6 +514,32 @@ export interface CompanySdsAdminIndexResponseUnitSdsProduct {
   name: string;
   sds_id: string;
   sds_section3_list: Array<CompanySdsAdminIndexResponseUnitSdsSection3>;
+  sds_section1_importers: Array<CompanySdsAdminIndexResponseUnitSdsSection1Importer>;
+  sds_section1_manufacturers: Array<CompanySdsAdminIndexResponseUnitSdsSection1Manufacturer>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseUnitSdsSection1Manufacturer {
+  id: number;
+  name: string;
+  address: string;
+  phone: string;
+  sds_id: string;
+  sds_product_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseUnitSdsSection1Importer {
+  id: number;
+  name: string;
+  address: string;
+  phone: string;
+  sds_id: string;
+  sds_product_id: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -591,6 +653,32 @@ export interface CompanySdsAdminIndexResponseSdsProduct {
   name: string;
   sds_id: string;
   sds_section3_list: Array<CompanySdsAdminIndexResponseSdsSection3>;
+  sds_section1_manufacturer: Array<CompanySdsAdminIndexResponseSdsSection1Manufacturer>;
+  sds_section1_importer: Array<CompanySdsAdminIndexResponseSdsSection1Importer>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseSdsSection1Manufacturer {
+  id: number;
+  name: string;
+  address: string;
+  phone: string;
+  sds_id: string;
+  sds_product_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface CompanySdsAdminIndexResponseSdsSection1Importer {
+  id: number;
+  name: string;
+  address: string;
+  phone: string;
+  sds_id: string;
+  sds_product_id: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
