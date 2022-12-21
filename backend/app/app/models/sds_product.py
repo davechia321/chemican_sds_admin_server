@@ -1,3 +1,5 @@
+from typing import List
+
 from sqlalchemy import (
     Column,
     DateTime,
@@ -6,14 +8,18 @@ from sqlalchemy import (
     String,
     Sequence,
 )
+from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.sql.functions import current_timestamp
 from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
+from app.models.sds_section3 import SdsSection3
 
 
 class SdsProduct(Base):
-    __tablename__ = "sds_product"
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_product"
 
     id = Column(
         Integer,
@@ -34,11 +40,14 @@ class SdsProduct(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship("Sds", back_populates="sds_products")
+    sds_section3_list = relationship(
+        "SdsSection3",
+        back_populates="sds_product",
+        uselist=True,
+        cascade="all, delete-orphan",
+    )
 
-    def __init__(
-        self,
-        name: str,
-        sds_id: str,
-    ):
+    def __init__(self, name: str, sds_id: str, sds_section3_list: List[SdsSection3]):
         self.name = name
         self.sds_id = sds_id
+        self.sds_section3_list = sds_section3_list
