@@ -47,6 +47,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section14))
+            .options(
+                joinedload(Sds.assistant_logs).options(
+                    joinedload(AssistantLog.user).load_only(
+                        User.uuid, User.email, User.name
+                    )
+                )
+            )
             .order_by(Sds.created_at.asc())
             .first()
         )
@@ -91,6 +98,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .offset(skip)
             .limit(limit)
             .all()
+        )
+
+    def count_sdses(
+        self,
+        db: Session,
+        *,
+        status_id_list: list[int] = StatusId.to_list(),
+    ) -> int:
+        return (
+            db.query(Sds)
+            .filter(Sds.deleted_at.is_(None))
+            .filter(Sds.status_id.in_(status_id_list))
+            .count()
         )
 
     def get_company_sdses(
