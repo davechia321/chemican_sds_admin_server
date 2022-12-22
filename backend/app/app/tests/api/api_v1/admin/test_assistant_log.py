@@ -6,12 +6,12 @@ from fastapi.testclient import TestClient
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_get_assistant_logs_with_sds(
+def test_get_assistant_logs_with_sds_status_assistant_done(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_analisys_assistant_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -19,13 +19,14 @@ def test_get_assistant_logs_with_sds(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant_users/{create_assistant_user.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=40000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
 
     assert r.status_code == 200
     assert len(response["assistant_logs"]) == 1
+    assert response["total"] == 1
     for log in response["assistant_logs"]:
         assert log["user_id"] == create_assistant_log.user_id
         assert log["sds_id"] == create_assistant_log.sds_id
@@ -34,20 +35,141 @@ def test_get_assistant_logs_with_sds(
         )
         assert log["ended_at"] is None
 
-        assert log["sds"]["uuid"] == create_sds_analisys_completed.uuid
-        assert log["sds"]["name"] == create_sds_analisys_completed.name
-        assert log["sds"]["timestamp"] == create_sds_analisys_completed.timestamp
-        assert log["sds"]["company_id"] == create_sds_analisys_completed.company_id
+        assert log["sds"]["uuid"] == create_sds_analisys_assistant_done.uuid
+        assert log["sds"]["name"] == create_sds_analisys_assistant_done.name
+        assert log["sds"]["timestamp"] == create_sds_analisys_assistant_done.timestamp
+        assert log["sds"]["company_id"] == create_sds_analisys_assistant_done.company_id
         assert log["sds"][
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert log["sds"]["status_id"] == create_sds_analisys_completed.status_id
-        assert log["sds"]["updated_by"] == create_sds_analisys_completed.updated_by
-        assert log["sds"]["note"] == create_sds_analisys_completed.note
+        ] == create_sds_analisys_assistant_done.published_at.strftime("%Y-%m-%d")
+        assert log["sds"]["status_id"] == create_sds_analisys_assistant_done.status_id
+        assert log["sds"]["updated_by"] == create_sds_analisys_assistant_done.updated_by
+        assert log["sds"]["note"] == create_sds_analisys_assistant_done.note
         assert log["sds"][
             "revised_at"
-        ] == create_sds_analisys_completed.revised_at.strftime("%Y-%m-%d")
-        assert log["sds"]["id"] == create_sds_analisys_completed.id
+        ] == create_sds_analisys_assistant_done.revised_at.strftime("%Y-%m-%d")
+        assert log["sds"]["id"] == create_sds_analisys_assistant_done.id
+        assert len(log["sds"]["sds_products"]) == 1
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_get_assistant_logs_empty_with_sds_completed(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=60000",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["assistant_logs"]) == 0
+    assert response["total"] == 0
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_get_assistant_logs_empty_with_sds_processed(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=50000",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["assistant_logs"]) == 0
+    assert response["total"] == 0
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_get_assistant_logs_empty_with_sds_processing(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=10000",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["assistant_logs"]) == 0
+    assert response["total"] == 0
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_get_assistant_logs_empty_with_sds_assistant_checking(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=30000",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["assistant_logs"]) == 0
+    assert response["total"] == 0
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_get_assistant_logs_empty_with_sds_analyzed(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=20000",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["assistant_logs"]) == 0
+    assert response["total"] == 0
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -65,7 +187,7 @@ def test_get_assistant_logs_with_sds_fail_with_other_assistant(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant_users/{create_assistant_user.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id=20000",  # noqa
         headers=assistant_user2_token_headers,
     )
 
@@ -86,7 +208,7 @@ def test_count_assistant_logs_with_sds(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant_users/{create_assistant_user.uuid}/count",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}/count",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -110,7 +232,7 @@ def test_count_assistant_logs_with_other_assistant(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant_users/{create_assistant_user2.uuid}/count",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user2.uuid}/count",  # noqa
         headers=assistant_user2_token_headers,
     )
     response = r.json()
@@ -134,7 +256,7 @@ def test_count_assistant_logs_with_sds_fail_with_other_assistant(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant_users/{create_assistant_user.uuid}/count",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}/count",  # noqa
         headers=assistant_user2_token_headers,
     )
 

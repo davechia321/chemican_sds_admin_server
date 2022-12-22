@@ -2,8 +2,11 @@ from typing import Optional, List
 
 from sqlalchemy.orm import Session, joinedload
 
+from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
 from app.models.assistant_log import AssistantLog
+from app.models.sds import Sds
+from app.models.user import User
 from app.schemas.assistant_log import (
     AssistantLogBase,
     AssistantLogCreate,
@@ -28,12 +31,17 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         user_id: str,
         offset: int = 0,
         limit: int = 50,
+        status_id_list: list[int] = StatusId.to_list(),
     ) -> List[AssistantLog]:
         return (
             db.query(AssistantLog)
+            .filter(Sds.status_id.in_(status_id_list))
+            .join(Sds)
+            .join(User)
+            .options(joinedload(AssistantLog.sds))
+            .options(joinedload(AssistantLog.user))
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
-            .options(joinedload(AssistantLog.sds))
             .order_by(AssistantLog.created_at.asc())
             .offset(offset)
             .limit(limit)
@@ -45,16 +53,15 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         db: Session,
         *,
         user_id: str,
-        offset: int = 0,
-        limit: int = 50,
+        status_id_list: list[int] = StatusId.to_list(),
     ) -> int:
         return (
             db.query(AssistantLog)
+            .filter(Sds.status_id.in_(status_id_list))
+            .join(Sds)
+            .options(joinedload(AssistantLog.sds))
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
-            .order_by(AssistantLog.created_at.asc())
-            .offset(offset)
-            .limit(limit)
             .count()
         )
 

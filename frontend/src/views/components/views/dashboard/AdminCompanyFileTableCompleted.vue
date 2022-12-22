@@ -4,49 +4,55 @@
       class="shades transparent"
       :headers="headers"
       :items="safetyDataSheets"
+      :items-per-page="itemsPerPage"
+      :page="page"
+      :server-items-length="total"
+      @update:page="updatePage($event), fetchItems()"
+      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      :footer-props="footerProps"
     >
       <template v-slot:item.name="{ item }">
         <div
           class="primary--text text-decoration-underline"
           style="cursor: pointer"
-          @click="emits('downloadSds', item.uuid, item.company_id, item.name)"
+          @click="
+            emits(
+              'downloadSds',
+              item.sds.uuid,
+              item.sds.company_id,
+              item.sds.name
+            )
+          "
         >
-          <v-icon class="mr-3">mdi-file-document-outline</v-icon>{{ item.name }}
+          <v-icon class="mr-3">mdi-file-document-outline</v-icon
+          >{{ item.sds.name }}
         </div>
       </template>
       <template v-slot:item.assistant_name="{ item }">
-        {{ item.assistant_logs.length ? item.assistant_logs[0].user.name : '' }}
+        {{ item.user.name }}
       </template>
       <template v-slot:item.created_at="{ item }">
-        {{ formatToDate(item.created_at) }}
+        {{ formatToDate(item.sds.created_at) }}
       </template>
       <template v-slot:item.status_id="{ item }">
         <v-chip
           small
-          :text-color="chipTextColor(item.status_id)"
-          :color="chipBackgroundColor(item.status_id)"
-          >{{ StatusId.fromStatusId(item.status_id).adminText }}</v-chip
+          :text-color="chipTextColor(item.sds.status_id)"
+          :color="chipBackgroundColor(item.sds.status_id)"
+          >{{ StatusId.fromStatusId(item.sds.status_id).adminText }}</v-chip
         >
       </template>
       <template v-slot:item.started_at="{ item }">
-        {{
-          item.assistant_logs.length
-            ? formatToDate(item.assistant_logs[0].started_at)
-            : '未着手'
-        }}
+        {{ formatToDate(item.started_at) }}
       </template>
       <template v-slot:item.ended_at="{ item }">
-        <span>{{
-          item.assistant_logs.length
-            ? formatToDate(item.assistant_logs[0].ended_at)
-            : '未完了'
-        }}</span>
+        <span>{{ formatToDate(item.ended_at) }}</span>
       </template>
       <template v-slot:item.detail="{ item }">
         <router-link
           :to="{
             name: 'adminSdsCompletedDetail',
-            params: { fileUuid: item.uuid },
+            params: { fileUuid: item.sds.uuid },
           }"
           ><v-btn color="primary" class="mx-3 white--text"
             >詳細を確認する</v-btn
@@ -63,24 +69,7 @@ import { PropType } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
 
-export interface CompanySds {
-  uuid: string;
-  id: number;
-  country: string | null;
-  name: string;
-  note: string;
-  company_id: string;
-  status_id: number;
-  user_id: string;
-  timestamp: number;
-  published_at: string;
-  assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface CompanySdsIndexResponseUnitAssistantLog {
+export interface AssistantLog {
   id: number;
   file_id: string;
   user_id: string;
@@ -89,21 +78,34 @@ export interface CompanySdsIndexResponseUnitAssistantLog {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  user: CompanySdsIndexResponseUnitAssistantLogUser;
-}
-
-export interface CompanySdsIndexResponseUnitAssistantLogUser {
-  uuid: string;
-  name: string;
-  email: string;
+  user: {
+    uuid: string;
+    name: string;
+    email: string;
+  };
+  sds: {
+    uuid: string;
+    id: number;
+    name: string;
+    note: string;
+    company_id: string;
+    status_id: number;
+    updated_by: string;
+    timestamp: number;
+    published_at: string | null;
+    revised_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  };
 }
 
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanySds>>,
+    type: Array as PropType<Array<AssistantLog>>,
     default: [],
   },
-  pageLength: {
+  total: {
     type: Number,
     default: 1,
   },
@@ -111,11 +113,30 @@ const props = defineProps({
     type: Number,
     default: 1,
   },
+  itemsPerPage: {
+    type: Number,
+    default: 50,
+  },
 });
 
 const emits = defineEmits<{
   (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
+  (e: 'update:page', page: number): void;
+  (e: 'update:itemsPerPage', itemsPerPage: number): void;
+  (e: 'fetchItems'): void;
 }>();
+
+const updatePage = (e: number) => {
+  emits('update:page', e);
+};
+
+const updateItemsPerPage = (e: number) => {
+  emits('update:itemsPerPage', e);
+};
+
+const fetchItems = () => {
+  emits('fetchItems');
+};
 
 const headers = [
   { text: 'ID', value: 'id' },
@@ -127,6 +148,10 @@ const headers = [
   { text: '作業完了日', value: 'ended_at' },
   { text: '', value: 'detail' },
 ];
+
+const footerProps = {
+  'items-per-page-options': [50, 100, 200],
+};
 
 const chipTextColor = (statusId: number): string => {
   switch (statusId) {

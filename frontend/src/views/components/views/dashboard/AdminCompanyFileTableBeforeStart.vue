@@ -4,6 +4,12 @@
       class="shades transparent"
       :headers="headers"
       :items="safetyDataSheets"
+      :items-per-page="itemsPerPage"
+      :page="page"
+      :server-items-length="total"
+      @update:page="updatePage($event), fetchItems()"
+      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      :footer-props="footerProps"
     >
       <template v-slot:item.name="{ item }">
         <div
@@ -66,53 +72,52 @@ import {
   remainingDateWarning,
 } from '@/lib/formatter';
 
-export interface CompanySds {
+export interface Sds {
   uuid: string;
   id: number;
-  country: string | null;
   name: string;
   note: string;
   company_id: string;
   status_id: number;
-  user_id: string;
+  updated_by: string;
   timestamp: number;
   published_at: string;
-  assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
+  assistant_logs: Array<{
+    id: number;
+    file_id: string;
+    user_id: string;
+    started_at: string | null;
+    ended_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    user: {
+      uuid: string;
+      name: string;
+      email: string;
+    };
+  }>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-}
-
-export interface CompanySdsIndexResponseUnitAssistantLog {
-  id: number;
-  file_id: string;
-  user_id: string;
-  started_at: string | null;
-  ended_at: string | null;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-  user: CompanySdsIndexResponseUnitAssistantLogUser;
-}
-
-export interface CompanySdsIndexResponseUnitAssistantLogUser {
-  uuid: string;
-  name: string;
-  email: string;
 }
 
 const props = defineProps({
   safetyDataSheets: {
-    type: Array as PropType<Array<CompanySds>>,
+    type: Array as PropType<Array<Sds>>,
     default: [],
   },
-  pageLength: {
+  total: {
     type: Number,
     default: 1,
   },
   page: {
     type: Number,
     default: 1,
+  },
+  itemsPerPage: {
+    type: Number,
+    default: 50,
   },
 });
 
@@ -123,10 +128,25 @@ const emits = defineEmits<{
     uuid: string,
     name: string,
     remainingDate: string,
-    data: CompanySds
+    data: Sds
   ): void;
   (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
+  (e: 'update:page', page: number): void;
+  (e: 'update:itemsPerPage', itemsPerPage: number): void;
+  (e: 'fetchItems'): void;
 }>();
+
+const updatePage = (e: number) => {
+  emits('update:page', e);
+};
+
+const updateItemsPerPage = (e: number) => {
+  emits('update:itemsPerPage', e);
+};
+
+const fetchItems = () => {
+  emits('fetchItems');
+};
 
 const headers = [
   { text: 'ID', value: 'id' },
@@ -137,6 +157,10 @@ const headers = [
   { text: '作業締切（残日数）', value: 'remaining_date' },
   { text: '', value: 'start_of_work' },
 ];
+
+const footerProps = {
+  'items-per-page-options': [15],
+};
 
 const chipTextColor = (statusId: number): string => {
   switch (statusId) {

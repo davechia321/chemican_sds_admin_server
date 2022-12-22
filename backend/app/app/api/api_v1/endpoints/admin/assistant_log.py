@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, List
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -18,8 +18,9 @@ def get_assistant_files(
     *,
     db: Session = Depends(deps.get_db),
     user_id: str = "",
-    offset: int = Query(default=0),
+    page: int = Query(default=0),
     limit: int = Query(default=50),
+    status_id_list: List[int] = Query(default=None),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -31,12 +32,23 @@ def get_assistant_files(
             )
 
         assistant_log_list = crud.assistant_log.get_by_user_id(
-            db=db, user_id=user_id, offset=offset, limit=limit
+            db=db,
+            user_id=user_id,
+            offset=(page - 1) * limit,
+            limit=limit,
+            status_id_list=status_id_list,
+        )
+
+        total = crud.assistant_log.count_by_user_id(
+            db=db,
+            user_id=user_id,
+            status_id_list=status_id_list,
         )
 
         res = jsonable_encoder(
             {
                 "assistant_logs": assistant_log_list,
+                "total": total,
             }
         )
         return JSONResponse(content=res)
@@ -54,8 +66,6 @@ def get_assistant_files_count(
     *,
     db: Session = Depends(deps.get_db),
     user_id: str = "",
-    offset: int = Query(default=0),
-    limit: int = Query(default=50),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -66,9 +76,7 @@ def get_assistant_files_count(
                 content={"message": "Not Authenticated"},
             )
 
-        result = crud.assistant_log.count_by_user_id(
-            db=db, user_id=user_id, offset=offset, limit=limit
-        )
+        result = crud.assistant_log.count_by_user_id(db=db, user_id=user_id)
 
         res = jsonable_encoder(
             {

@@ -1107,6 +1107,8 @@ async def update_sds(
                 status_code=400,
                 detail="Bad Request",
             )
+        # Admin用のデータは隠す
+        prev_sds.assistant_logs = []
 
         # DBに保存
         obj_in = SdsUpdate(
@@ -1279,6 +1281,7 @@ def get_company_sds_data(
                 status_code=400,
                 detail="Bad Request",
             )
+        sds.assistant_logs = []
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
         filename = f"{sds.timestamp}.{sds.name}"

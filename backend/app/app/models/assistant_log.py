@@ -9,6 +9,7 @@ from sqlalchemy import (
     Sequence,
 )
 from sqlalchemy.orm import relationship
+from sqlalchemy.ext.declarative import declared_attr
 
 from app.db.base_class import Base
 
@@ -17,7 +18,10 @@ from app.db.base_class import Base
 
 
 class AssistantLog(Base):
-    __tablename__ = "assistant_log"
+    @declared_attr
+    def __tablename__(cls):
+        return "assistant_log"
+
     id = Column(
         Integer,
         Sequence("assistant_log_id_seq", start=1),
