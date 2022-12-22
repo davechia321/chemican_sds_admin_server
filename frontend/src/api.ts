@@ -2,11 +2,9 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import {
-  CompanySdsAdminIndexResponseUnit,
   CompanySdsAdminShowResponse,
   CompanySdsCountResponse,
   CompanySdsDataResponse,
-  CompanySdsIndexResponse,
   CompanySdsSingleResponse,
   CompanyShowResponse,
   CompanyUpdateRequestBody,
@@ -19,7 +17,13 @@ import {
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/company';
-import { DemoRequestBody, DemoResponseBody } from '@/interfaces/api/sds';
+import {
+  DemoRequestBody,
+  DemoResponseBody,
+  IndexAdminSds,
+  UpdateAdminCompanySdsAssistantLogResponse,
+} from '@/interfaces/api/sds';
+import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
@@ -235,13 +239,13 @@ export const api = {
     );
   },
 
-  async getAdminCompanySdses(token: string, statusIdList?: Array<number>) {
+  async getAdminSdses(token: string, statusIdList?: Array<number>) {
     const query = qs.stringify(
       { status_id_list: statusIdList },
       { indices: false }
     );
 
-    return axios.get<Array<CompanySdsAdminIndexResponseUnit>>(
+    return axios.get<IndexAdminSds>(
       `${apiUrl}/api/v1/admin/sdses?${query}`,
       authHeaders(token)
     );
@@ -259,6 +263,24 @@ export const api = {
 
     return axios.get<CompanySdsCountResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/count?${query}`,
+      authHeaders(token)
+    );
+  },
+
+  async getAdminAssistantLogsWithSds(
+    token: string,
+    userId: string,
+    page: number,
+    limit: number,
+    statusIdList: Array<number>
+  ) {
+    const query = qs.stringify(
+      { status_id_list: statusIdList, page: page, limit: limit },
+      { indices: false }
+    );
+
+    return axios.get<GetAdminAssistantLogsWithSds>(
+      `${apiUrl}/api/v1/admin/assistant/logs/${userId}?${query}`,
       authHeaders(token)
     );
   },
@@ -347,6 +369,16 @@ export const api = {
 
     return axios.put(
       `${apiUrl}/api/v1/admin/sdses/${sdsId}/excel`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
+  async updateAdminSdsWorkingStart(token: string, sdsId: string) {
+    const formData = new FormData();
+
+    return axios.put<UpdateAdminCompanySdsAssistantLogResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/assistant/log/start`,
       formData,
       authHeaders(token)
     );

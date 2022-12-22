@@ -37,6 +37,7 @@ import {
   commitSetUserProfile,
 } from './mutations';
 import { AppNotification, MainState } from './state';
+import { StringLiteral } from 'typescript';
 
 type MainContext = ActionContext<MainState, State>;
 
@@ -727,15 +728,40 @@ export const actions = {
     }
   },
 
-  async actionAdminGetCompanySdses(
+  async actionGetAdminSdses(
     context: MainContext,
     payload: {
       statusIdList?: Array<number>;
     }
   ) {
     try {
-      const response = await api.getAdminCompanySdses(
+      const response = await api.getAdminSdses(
         context.state.token,
+        payload.statusIdList
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionGetAdminAssistantLogsWithSds(
+    context: MainContext,
+    payload: {
+      userId: string;
+      page: number;
+      limit: number;
+      statusIdList: Array<number>;
+    }
+  ) {
+    try {
+      const response = await api.getAdminAssistantLogsWithSds(
+        context.state.token,
+        payload.userId,
+        payload.page,
+        payload.limit,
         payload.statusIdList
       );
 
@@ -953,6 +979,34 @@ export const actions = {
       });
     }
   },
+
+  async actionUpdateAdminSdsWorkingStart(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+    }
+  ) {
+    try {
+      const response = await api.updateAdminSdsWorkingStart(
+        context.state.token,
+        payload.sdsId
+      );
+      commitAddNotification(context, {
+        content: '作業開始しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          'アップロードに失敗しました。アップロード内容に間違いがないかご確認ください。',
+        color: 'error',
+      });
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -1014,8 +1068,9 @@ export const dispatchGetCompanySdses = dispatch(actions.actionGetCompanySdses);
 export const dispatchAdminGetCompanySds = dispatch(
   actions.actionAdminGetCompanySds
 );
-export const dispatchAdminGetCompanySdses = dispatch(
-  actions.actionAdminGetCompanySdses
+export const dispatchGetAdminSdses = dispatch(actions.actionGetAdminSdses);
+export const dispatchGetAdminAssistantLogsWithSds = dispatch(
+  actions.actionGetAdminAssistantLogsWithSds
 );
 export const dispatchGetCompanySdsesCount = dispatch(
   actions.actionGetCompanySdsesCount
@@ -1037,4 +1092,7 @@ export const dispatchUpdateCompanySds = dispatch(
 );
 export const dispatchAdminUpdateCompanySds = dispatch(
   actions.actionAdminUpdateCompanySds
+);
+export const dispatchUpdateAdminSdsWorkingStart = dispatch(
+  actions.actionUpdateAdminSdsWorkingStart
 );
