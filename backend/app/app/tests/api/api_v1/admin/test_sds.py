@@ -11,6 +11,62 @@ from app.models import User
 from app.tests.constant.excel import upload_excel_1, upload_excel_2, upload_excel_3
 
 
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_sdses_with_assistant_log_start_success_with_assistant_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    assert r.status_code == 200
+
+    assistant_logs = crud.assistant_log.get_by_sds_id(
+        db=db, sds_id=create_sds_analisys_completed.uuid
+    )
+    assert assistant_logs[0].user_id == create_assistant_user.uuid
+    assert assistant_logs[0].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs[0].started_at == datetime.datetime.now()
+    assert assistant_logs[0].ended_at is None
+    assert assistant_logs[0].deleted_at is None
+
+    sds = crud.sds.get(db=db, uuid=create_sds_analisys_completed.uuid)
+    if sds is None:
+        raise Exception
+    assert sds.status_id == StatusId.ASSISTANT_CHECKING
+    assert sds.status_id != create_sds_analisys_completed.status_id
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        headers=normal_user_token_headers,
+    )
+    assert r.status_code == 403
+
+
 def test_admin_get_sdses_success(
     client: TestClient,
     teardown_before_test,
