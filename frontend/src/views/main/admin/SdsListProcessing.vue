@@ -7,9 +7,11 @@
         <div class="col sds-list-table">
           <CompanySdsTable
             class="mt-2"
-            :pageLength="1"
-            :page="1"
-            :safetyDataSheets="companyFiles"
+            :itemsPerPage.sync="limit"
+            :page.sync="page"
+            :total="total"
+            :safetyDataSheets="assistantLogs"
+            @fetchItems="fetchSdses"
             @downloadSds="downloadSds"
           />
         </div>
@@ -23,60 +25,46 @@ import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
   dispatchAdminGetCompanySdsData,
-  dispatchAdminGetCompanySdses,
+  dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actions';
 import CompanySdsTable, {
-  CompanySds,
+  AssistantLog,
 } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import { onMounted, ref } from 'vue';
 
-export interface PdfItem {
-  id: number;
-  uuid: string;
-  name: string;
-  remainingDate: string;
-  data: CompanySds;
-}
+const assistantLogs = ref<AssistantLog[]>([]);
+const total = ref<number>(0);
+const page = ref<number>(1);
+const limit = ref<number>(50);
 
-const companyFiles = ref<CompanySds[]>([]);
-
-const dialogShow = ref<boolean>(false);
-
-const fetchCompanySdses = async (): Promise<void> => {
-  companyFiles.value.splice(0);
+const fetchSdses = async (): Promise<void> => {
+  assistantLogs.value.splice(0);
   const statusIdList = [StatusId.ASSISTANT_CHECKING.value];
-  const res = await dispatchAdminGetCompanySdses(store, {
+  const res = await dispatchGetAdminAssistantLogsWithSds(store, {
+    userId: store.state.main.userProfile.uuid,
+    page: page.value,
+    limit: limit.value,
     statusIdList: statusIdList,
   });
   if (res) {
-    companyFiles.value = res.data.sdses;
+    total.value = res.data.total;
+    assistantLogs.value = [
+      ...res.data.assistant_logs.map((x) => {
+        return {
+          id: x.id,
+          file_id: x.file_id,
+          user_id: x.user_id,
+          started_at: x.started_at,
+          ended_at: x.ended_at,
+          created_at: x.created_at,
+          updated_at: x.updated_at,
+          deleted_at: x.deleted_at,
+          user: x.user,
+          sds: x.sds,
+        };
+      }),
+    ];
   }
-};
-
-const PdfToWorkWith = ref<PdfItem>();
-
-const updateCompanySds = async (
-  fileId: string,
-  data: CompanySds
-): Promise<void> => {
-  await fetchCompanySdses();
-};
-
-const startOfWork = (
-  id: number,
-  uuid: string,
-  name: string,
-  remainingDate: string,
-  data: CompanySds
-): void => {
-  dialogShow.value = true;
-  PdfToWorkWith.value = {
-    id: id,
-    uuid: uuid,
-    name: name,
-    remainingDate: remainingDate,
-    data: data,
-  };
 };
 
 const downloadSds = async (
@@ -99,6 +87,6 @@ const downloadSds = async (
 };
 
 onMounted(async (): Promise<void> => {
-  await fetchCompanySdses();
+  await fetchSdses();
 });
 </script>
