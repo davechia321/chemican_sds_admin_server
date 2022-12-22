@@ -7,9 +7,11 @@
         <div class="col sds-list-table">
           <CompanySdsTable
             class="mt-2"
-            :pageLength="1"
-            :page="1"
-            :safetyDataSheets="companyFiles"
+            :itemsPerPage.sync="limit"
+            :page.sync="page"
+            :total="total"
+            @fetchItems="fetchSdses"
+            :safetyDataSheets="sdses"
             @startOfWork="startOfWork"
             @downloadSds="downloadSds"
           />
@@ -28,9 +30,9 @@
                     <template v-slot:default>
                       <thead>
                         <tr>
-                          <th class="text-left"> ID </th>
-                          <th class="text-left"> PDF名 </th>
-                          <th class="text-left"> 作業締切（残日数） </th>
+                          <th class="text-left">ID</th>
+                          <th class="text-left">PDF名</th>
+                          <th class="text-left">作業締切（残日数）</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -57,7 +59,7 @@
                     text
                     @click="
                       dialogShow = false;
-                      updateCompanyFile(PdfToWorkWith.uuid, PdfToWorkWith.data);
+                      updateCompanyFile(PdfToWorkWith.uuid);
                     "
                   >
                     OK
@@ -77,11 +79,11 @@ import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
   dispatchAdminGetCompanySdsData,
-  dispatchAdminGetCompanySdses,
-  dispatchAdminUpdateCompanySds,
+  dispatchGetAdminSdses,
+  dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actions';
 import CompanySdsTable, {
-  CompanySds,
+  Sds,
 } from '@/views/components/views/dashboard/AdminCompanyFileTableBeforeStart.vue';
 import { onMounted, ref } from 'vue';
 
@@ -90,42 +92,54 @@ export interface PdfItem {
   uuid: string | undefined;
   name: string | undefined;
   remainingDate: string | undefined;
-  data: CompanySds | undefined;
+  data: Sds | undefined;
 }
 
-const companyFiles = ref<CompanySds[]>([]);
+const total = ref<number>(0);
+const page = ref<number>(1);
+const limit = ref<number>(50);
+const sdses = ref<Sds[]>([]);
 
 const dialogShow = ref<boolean>(false);
 
-const fetchCompanySdses = async (): Promise<void> => {
-  companyFiles.value.splice(0);
+const fetchSdses = async (): Promise<void> => {
+  sdses.value.splice(0);
   const statusIdList = [StatusId.ANALIZED.value];
-  const res = await dispatchAdminGetCompanySdses(store, {
+  const res = await dispatchGetAdminSdses(store, {
     statusIdList: statusIdList,
   });
   if (res) {
-    companyFiles.value = res.data.sdses;
+    sdses.value = [
+      ...res.data.sdses.map((x) => {
+        return {
+          uuid: x.uuid,
+          id: x.id,
+          name: x.name,
+          note: x.note,
+          company_id: x.company_id,
+          status_id: x.status_id,
+          updated_by: x.updated_by,
+          timestamp: x.timestamp,
+          published_at: x.published_at,
+          assistant_logs: x.assistant_logs,
+          created_at: x.created_at,
+          updated_at: x.updated_at,
+          deleted_at: x.deleted_at,
+        };
+      }),
+    ];
+    total.value = res.data.total;
   }
 };
 
 const PdfToWorkWith = ref<PdfItem>();
 
-const updateCompanyFile = async (
-  fileId: string,
-  data: CompanySds
-): Promise<void> => {
-  const res = await dispatchAdminUpdateCompanySds(store, {
-    fileId: fileId,
-    form: {
-      country: data.country,
-      name: data.name,
-      note: data.note,
-      status_id: StatusId.ANALIZED.value,
-      published_at: data.published_at,
-    },
+const updateCompanyFile = async (sdsId: string): Promise<void> => {
+  const res = await dispatchUpdateAdminSdsWorkingStart(store, {
+    sdsId: sdsId,
   });
   if (res) {
-    await fetchCompanySdses();
+    await fetchSdses();
   }
 };
 
@@ -134,7 +148,7 @@ const startOfWork = (
   uuid?: string,
   name?: string,
   remainingDate?: string,
-  data?: CompanySds
+  data?: Sds
 ): void => {
   dialogShow.value = true;
   PdfToWorkWith.value = {
@@ -166,6 +180,6 @@ const downloadSds = async (
 };
 
 onMounted(async (): Promise<void> => {
-  await fetchCompanySdses();
+  await fetchSdses();
 });
 </script>
