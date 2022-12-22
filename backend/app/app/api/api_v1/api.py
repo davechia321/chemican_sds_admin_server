@@ -40,5 +40,7 @@ api_router.include_router(
 api_router.include_router(admin_sds.router, prefix="/admin/sdses", tags=["sdses"])
 api_router.include_router(admin_login.router, prefix="/admin", tags=["login"])
 api_router.include_router(
-    admin_assistant_log.router, prefix="/admin/assistant_users", tags=["admin_assistant_users"]
+    admin_assistant_log.router,
+    prefix="/admin/assistant/logs",
+    tags=["admin_assistant_logs"],
 )
