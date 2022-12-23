@@ -5,6 +5,7 @@
         <td class="content-item-title col-4">爆弾の爆発</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="bomb"
             @change="updateBomb($event)"
             name="bomb"
@@ -24,6 +25,7 @@
         <td class="content-item-title col-4">炎</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="fire"
             @change="updateFire($event)"
             name="fire"
@@ -43,6 +45,7 @@
         <td class="content-item-title col-4">円上の炎</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="fireCircle"
             @change="updateFireCircle($event)"
             name="fireCircle"
@@ -50,7 +53,7 @@
             :false-value="falseValue"
           />
           <v-img
-            src="/img/ghs/fireCircle.png"
+            src="/img/ghs/fire_circle.png"
             :aspect-ratio="aspectRatio"
             :style="`opacity: ${opacity(fireCircle)}`"
             :height="height"
@@ -62,6 +65,7 @@
         <td class="content-item-title col-4">ガスボンベ</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="gas"
             @change="updateGas($event)"
             name="gas"
@@ -81,6 +85,7 @@
         <td class="content-item-title col-4">腐食性</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="corrosion"
             @change="updateCorrosion($event)"
             name="corrosion"
@@ -100,6 +105,7 @@
         <td class="content-item-title col-4">ドクロ</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="toxic"
             @change="updateToxic($event)"
             name="toxic"
@@ -119,6 +125,7 @@
         <td class="content-item-title col-4">感嘆符</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="exclamation"
             @change="updateExclamation($event)"
             name="exclamation"
@@ -138,6 +145,7 @@
         <td class="content-item-title col-4">健康有害性</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="health"
             @change="updateHealth($event)"
             name="health"
@@ -157,6 +165,7 @@
         <td class="content-item-title col-4">環境</td>
         <td>
           <v-checkbox
+            v-if="isEditing"
             :input-value="environment"
             @change="updateEnvironment($event)"
             name="environment"
