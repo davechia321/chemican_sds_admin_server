@@ -246,16 +246,24 @@
                 <div class="content-subtitle">2. GHSラベル</div>
               </v-card-text>
               <SdsTableSection2GHS
-                :data="data.section2_ghs"
-                @update:bomb="updateSection2GHS($event, 'bomb')"
-                @update:fire="updateSection2GHS($event, 'fire')"
-                @update:fireCircle="updateSection2GHS($event, 'fire_circle')"
-                @update:gas="updateSection2GHS($event, 'gas')"
-                @update:toxic="updateSection2GHS($event, 'toxic')"
-                @update:corrosion="updateSection2GHS($event, 'corrosion')"
-                @update:exclamation="updateSection2GHS($event, 'exclamation')"
-                @update:health="updateSection2GHS($event, 'health')"
-                @update:environment="updateSection2GHS($event, 'environment')"
+                :bomb="bomb"
+                :fire="fire"
+                :fireCircle="fireCircle"
+                :gas="gas"
+                :toxic="toxic"
+                :corrosion="corrosion"
+                :exclamation="exclamation"
+                :health="health"
+                :environment="environment"
+                @update:bomb="updateBomb"
+                @update:fire="updateFire"
+                @update:fireCircle="updateFireCircle"
+                @update:gas="updateGas"
+                @update:toxic="updateToxic"
+                @update:corrosion="updateCorrosion"
+                @update:exclamation="updateExclamation"
+                @update:health="updateHealth"
+                @update:environment="updateEnvironment"
                 :isEditing="isEditing"
               />
             </v-card>
@@ -396,9 +404,15 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  data: {
-    type: Object,
-  },
+  bomb: { type: Boolean, default: false },
+  fire: { type: Boolean, default: false },
+  fireCircle: { type: Boolean, default: false },
+  gas: { type: Boolean, default: false },
+  toxic: { type: Boolean, default: false },
+  corrosion: { type: Boolean, default: false },
+  exclamation: { type: Boolean, default: false },
+  health: { type: Boolean, default: false },
+  environment: { type: Boolean, default: false },
   hasPrevSds: {
     type: Boolean,
   },
@@ -422,6 +436,15 @@ const emits = defineEmits<{
   (e: 'update:pdf', d: Object): void;
   (e: 'updateCompanySds'): void;
   (e: 'deleteCompanySds'): void;
+  (e: 'update:bomb', data: Object): void;
+  (e: 'update:fire', data: Object): void;
+  (e: 'update:fireCircle', data: Object): void;
+  (e: 'update:gas', data: Object): void;
+  (e: 'update:toxic', data: Object): void;
+  (e: 'update:corrosion', data: Object): void;
+  (e: 'update:exclamation', data: Object): void;
+  (e: 'update:health', data: Object): void;
+  (e: 'update:environment', data: Object): void;
 }>();
 
 const dialog = ref<boolean>(false);
@@ -667,6 +690,42 @@ const updateNote = (e: Object) => {
 
 const updatePdf = (e: Object) => {
   emits('update:pdf', e);
+};
+
+const updateBomb = (e: Object) => {
+  emits('update:bomb', e);
+};
+
+const updateFire = (e: Object) => {
+  emits('update:fire', e);
+};
+
+const updateFireCircle = (e: Object) => {
+  emits('update:fireCircle', e);
+};
+
+const updateGas = (e: Object) => {
+  emits('update:gas', e);
+};
+
+const updateToxic = (e: Object) => {
+  emits('update:toxic', e);
+};
+
+const updateCorrosion = (e: Object) => {
+  emits('update:corrosion', e);
+};
+
+const updateExclamation = (e: Object) => {
+  emits('update:exclamation', e);
+};
+
+const updateHealth = (e: Object) => {
+  emits('update:health', e);
+};
+
+const updateEnvironment = (e: Object) => {
+  emits('update:environment', e);
 };
 
 const pdpageScalefApp = computed((): string => {

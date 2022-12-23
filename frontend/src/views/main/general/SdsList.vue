@@ -82,6 +82,15 @@
       :companyName.sync="sdsDetailItem.company_name"
       :productName.sync="productName"
       :note.sync="sdsDetailItem.note"
+      :bomb.sync="sdsDetailItem.sds_section2_ghs.bomb"
+      :fire.sync="sdsDetailItem.sds_section2_ghs.fire"
+      :fireCircle.sync="sdsDetailItem.sds_section2_ghs.fire_circle"
+      :gas.sync="sdsDetailItem.sds_section2_ghs.gas"
+      :toxic.sync="sdsDetailItem.sds_section2_ghs.toxic"
+      :corrosion.sync="sdsDetailItem.sds_section2_ghs.corrosion"
+      :exclamation.sync="sdsDetailItem.sds_section2_ghs.exclamation"
+      :health.sync="sdsDetailItem.sds_section2_ghs.health"
+      :environment.sync="sdsDetailItem.sds_section2_ghs.environment"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
       @showPrevSds="showPrevSds"
@@ -333,15 +342,15 @@ const updateCompanySds = async (
       company_name: data.company_name,
       published_at: data.published_at,
       revised_at: data.revised_at,
-      bomb: data.data.section2_ghs.bomb.text == '1',
-      fire: data.data.section2_ghs.fire.text == '1',
-      fire_circle: data.data.section2_ghs.fire_circle.text == '1',
-      gas: data.data.section2_ghs.gas.text == '1',
-      corrosion: data.data.section2_ghs.corrosion.text == '1',
-      toxic: data.data.section2_ghs.toxic.text == '1',
-      exclamation: data.data.section2_ghs.exclamation.text == '1',
-      health: data.data.section2_ghs.health.text == '1',
-      environment: data.data.section2_ghs.environment.text == '1',
+      bomb: data.sds_section2_ghs.bomb,
+      fire: data.sds_section2_ghs.fire,
+      fire_circle: data.sds_section2_ghs.fire_circle,
+      gas: data.sds_section2_ghs.gas,
+      corrosion: data.sds_section2_ghs.corrosion,
+      toxic: data.sds_section2_ghs.toxic,
+      exclamation: data.sds_section2_ghs.exclamation,
+      health: data.sds_section2_ghs.health,
+      environment: data.sds_section2_ghs.environment,
       explosives: data.data.section2['27'].text,
       flammable_gases: data.data.section2['28'].text,
       aerosols: data.data.section2['29'].text,
