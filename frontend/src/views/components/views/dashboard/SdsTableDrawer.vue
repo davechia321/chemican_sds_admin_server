@@ -315,9 +315,9 @@
                 <div class="content-subtitle">14. 輸送上の注意</div>
               </v-card-text>
               <SdsTableSection14
-                :data="data.section14"
                 :isEditing="isEditing"
-                @update:unNumber="updateSection14($event, '21')"
+                :unNumber="unNumber"
+                @update:unNumber="updateUnNumber"
               />
             </v-card>
           </div>
@@ -413,6 +413,10 @@ const props = defineProps({
   exclamation: { type: Boolean, default: false },
   health: { type: Boolean, default: false },
   environment: { type: Boolean, default: false },
+  unNumber: {
+    type: String,
+    required: true,
+  },
   hasPrevSds: {
     type: Boolean,
   },
@@ -445,6 +449,7 @@ const emits = defineEmits<{
   (e: 'update:exclamation', data: Object): void;
   (e: 'update:health', data: Object): void;
   (e: 'update:environment', data: Object): void;
+  (e: 'update:unNumber', data: string): void;
 }>();
 
 const dialog = ref<boolean>(false);
@@ -649,13 +654,6 @@ const updateSection9 = (e: Object, key: string) => {
   emits('update:data', updatedData);
 };
 
-const updateSection14 = (e: Object, key: string) => {
-  const updatedData = { ...props.data };
-  updatedData['section14'][key].text = e;
-
-  emits('update:data', updatedData);
-};
-
 const updateCompanySds = () => {
   emits('updateCompanySds');
 };
@@ -726,6 +724,10 @@ const updateHealth = (e: Object) => {
 
 const updateEnvironment = (e: Object) => {
   emits('update:environment', e);
+};
+
+const updateUnNumber = (e: string) => {
+  emits('update:unNumber', e);
 };
 
 const pdpageScalefApp = computed((): string => {

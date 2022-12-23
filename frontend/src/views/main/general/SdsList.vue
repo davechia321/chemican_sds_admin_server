@@ -91,6 +91,7 @@
       :exclamation.sync="sdsDetailItem.sds_section2_ghs.exclamation"
       :health.sync="sdsDetailItem.sds_section2_ghs.health"
       :environment.sync="sdsDetailItem.sds_section2_ghs.environment"
+      :unNumber.sync="sdsDetailItem.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
       @showPrevSds="showPrevSds"
@@ -212,6 +213,8 @@ const bindSdsData = (item: any): void => {
     item.sds_section2_ghs_toxicity_single_exposure;
   sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposure =
     item.sds_section2_ghs_toxicity_repeated_exposure;
+
+  sdsDetailItem.sds_section14 = item.sds_section14;
 
   sdsDetailItem.created_at = item.created_at;
   sdsDetailItem.updated_at = item.updated_at;
@@ -385,7 +388,7 @@ const updateCompanySds = async (
       hazardous_to_the_aquatic_environment_long_term:
         data.data.section2['60'].text,
       hazardous_to_the_ozone_layer: data.data.section2['61'].text,
-      un_number: data.data.section14['21'].text,
+      un_number: data.sds_section14.un_number,
       reproductive_toxicities: data.data.section2['55'].map((x) => x.text),
       specific_target_organ_toxicity_single_exposures: data.data.section2[
         '56'
