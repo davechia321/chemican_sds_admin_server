@@ -9,7 +9,6 @@ from typing import Any, List, Optional
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.constant import DEFAULT_DATA
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.crud.crud_stripe import (
@@ -891,7 +890,6 @@ async def post_sds_sdses(
             sds = SdsCreate(
                 uuid=sds_uuid,
                 company_id=company_id,
-                data=json.dumps(copy.deepcopy(DEFAULT_DATA)),
                 deleted_at=None,
                 name=filename,
                 timestamp=timestamp,
@@ -1114,7 +1112,6 @@ async def update_sds(
         obj_in = SdsUpdate(
             uuid=prev_sds.uuid,
             company_id=prev_sds.company_id,
-            data=data,
             deleted_at=None,
             company_name=company_name,
             name=prev_sds.name,
