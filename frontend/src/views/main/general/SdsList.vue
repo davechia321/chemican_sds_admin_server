@@ -79,7 +79,6 @@
       :updatedAt="sdsDetailItem.updated_at"
       :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
-      :data.sync="sdsDetailItem.data"
       :companyName.sync="sdsDetailItem.company_name"
       :productName.sync="productName"
       :note.sync="sdsDetailItem.note"
@@ -142,7 +141,6 @@ const sdsDetailItem = reactive<CompanySds>({
   name: 'document.pdf',
   company_name: '株式会社架空',
   status_id: 20000,
-  data: [],
   timestamp: 1671151105,
   note: '',
   file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
@@ -173,6 +171,14 @@ const sdsDetailItem = reactive<CompanySds>({
   sds_section2_ghs_toxicity_single_exposure: [],
   sds_section2_ghs_toxicity_repeated_exposure: [],
   sds_products: [],
+  sds_section14: {
+    id: 0,
+    sds_id: '',
+    un_number: '',
+    created_at: '2022-10-03T06:40:48.580289',
+    updated_at: '2022-10-03T06:40:48.580289',
+    deleted_at: null,
+  },
 });
 
 const bindSdsData = (item: any): void => {
@@ -187,7 +193,6 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.status_id = item.status_id;
   sdsDetailItem.file_id = item.file_id;
   sdsDetailItem.company_id = item.company_id;
-  sdsDetailItem.data = item.data;
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;
 
@@ -326,7 +331,6 @@ const updateCompanySds = async (
       note: data.note,
       status_id: data.status_id,
       company_name: data.company_name,
-      data: JSON.stringify(data.data),
       published_at: data.published_at,
       revised_at: data.revised_at,
       bomb: data.data.section2_ghs.bomb.text == '1',

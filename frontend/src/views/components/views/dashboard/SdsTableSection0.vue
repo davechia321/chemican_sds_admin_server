@@ -131,13 +131,6 @@ import { formatToDate } from '@/lib/formatter';
 import { statusList } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
 
-export interface SdsDataDetail {
-  text: string;
-  section: number;
-  page: number;
-  bbox: Array<number>;
-}
-
 defineProps({
   statusId: {
     type: Number,
