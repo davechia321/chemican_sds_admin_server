@@ -181,6 +181,28 @@ export interface SdsProduct {
   name: string;
   sds_id: string;
   sds_section3_list: Array<SdsSection3>;
+  sds_section1_manufacturers: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    name: string;
+    address: string;
+    phone: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section1_importers: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    name: string;
+    address: string;
+    phone: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

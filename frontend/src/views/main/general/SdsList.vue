@@ -81,6 +81,7 @@
       :check="sdsDetailItem.check"
       :companyName.sync="sdsDetailItem.company_name"
       :productName.sync="productName"
+      :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
       :bomb.sync="sdsDetailItem.sds_section2_label.bomb"
       :fire.sync="sdsDetailItem.sds_section2_label.fire"
@@ -166,6 +167,7 @@
       :unNumber.sync="sdsDetailItem.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
+      :productFormItems="productFormItems"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
@@ -208,6 +210,7 @@ const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
 const productName = ref('');
+const productFormItems = ref<Array<{ text: string; value: number }>>([]);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -364,6 +367,17 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
   selectedPdfDisplayOption.value = 'none';
   showSdsDetailView.value = true;
   currentIndex.value = index;
+
+  productFormItems.value.splice(0);
+  productFormItems.value.push(
+    ...sdsDetailItem.sds_products.map((x, idx) => {
+      return {
+        text: x.name,
+        value: idx,
+      };
+    })
+  );
+  console.log(sdsDetailItem);
 };
 
 const showPdf = async (item): Promise<void> => {

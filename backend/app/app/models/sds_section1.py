@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import Optional
 
 from app.db.base_class import Base
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
@@ -20,7 +20,7 @@ class SdsSection1Manufacturer(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_product_id = Column(String, ForeignKey("sds_product.id"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     name = Column(String, server_default="", nullable=False)
     address = Column(String, server_default="", nullable=False)
     phone = Column(String, server_default="", nullable=False)
@@ -70,7 +70,7 @@ class SdsSection1Importer(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_product_id = Column(String, ForeignKey("sds_product.id"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     name = Column(String, server_default="", nullable=False)
     address = Column(String, server_default="", nullable=False)
     phone = Column(String, server_default="", nullable=False)

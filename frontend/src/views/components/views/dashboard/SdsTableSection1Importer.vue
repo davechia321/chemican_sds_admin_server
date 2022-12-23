@@ -1,43 +1,54 @@
 <template>
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
-      <tr v-for="(value, key, i) in data">
-        <td class="col-1" v-if="isEditing && key == '2' && length >= 2">
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">製造者または輸入者の名称</td>
+        <td v-if="!isEditing">
+          <div>{{ importer.name }}</div>
+        </td>
+        <td v-else>
+          <v-text-field
+            :value="importer.name"
+            @input="updateName"
+            name="name"
+            label="製造者または輸入者の名称"
+            type="text"
+          />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2">
           <v-btn fab color="error" x-small @click="deleteData">
             <v-icon> mdi-minus </v-icon>
           </v-btn>
         </td>
-        <td class="col-1" v-else-if="isEditing"></td>
-
-        <td class="content-item-title col-4">
-          {{ LABEL_DICT[value.label] }}
-        </td>
+        <td class="content-item-title col-4">製造者または輸入者の住所</td>
         <td v-if="!isEditing">
-          <div>{{ value.text }}</div>
+          <div>{{ importer.address }}</div>
         </td>
         <td v-else>
           <v-text-field
-            v-if="key == '1'"
-            :value="value.text"
-            @input="updateName($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
+            :value="importer.address"
+            @input="updateAddress"
+            name="address"
+            label="製造者または輸入者の住所"
             type="text"
           />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">製造者または輸入者の電話番号</td>
+        <td v-if="!isEditing">
+          <div>{{ importer.phone }}</div>
+        </td>
+        <td v-else>
           <v-text-field
-            v-if="key == '2'"
-            :value="value.text"
-            @input="updateAddress($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
-          />
-          <v-text-field
-            v-if="key == '3'"
-            :value="value.text"
-            @input="updatePhone($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
+            :value="importer.phone"
+            @input="updatePhone"
+            name="phone"
+            label="製造者または輸入者の電話番号"
             type="text"
           />
         </td>
@@ -47,49 +58,21 @@
 </template>
 
 <script setup lang="ts">
-import { LABEL_DICT } from '@/lib/constant';
+import { PropType } from 'vue';
 
-export interface SdsDataDetail {
-  text: string;
-  section: number;
-  page: number;
-  bbox: Array<number>;
+export interface SdsSection1Importer {
+  id: number;
+  sds_id: string;
+  sds_product_id: number;
+  name: string;
+  address: string;
+  phone: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
-defineProps({
-  data: {
-    type: Object,
-    required: true,
-    default: {
-      '1': {
-        text: 'Bocchi Laboratories',
-        label: '1_Manufacturer_Supplier_name',
-        section: 1,
-        char_range: [
-          0.250164206511055, 0.23072922831833964, 0.3169289133907144,
-          0.23072922831833964,
-        ],
-      },
-      '2': {
-        text: '26421 Ruether Avenue Santa Clarita, CA 91350',
-        label: '2_Manufacturer_Supplier_address',
-        section: 1,
-        char_range: [
-          0.24859803642322814, 0.24875956833964646, 0.36588257434321386,
-          0.26179365678267047,
-        ],
-      },
-      '3': {
-        text: '661-252-3807',
-        label: '3_Manufacturer_Supplier_phone_number',
-        section: 1,
-        char_range: [
-          0.2736985325034148, 0.27845656269728536, 0.2736985325034148,
-          0.27845656269728536,
-        ],
-      },
-    },
-  },
+const props = defineProps({
   isEditing: {
     type: Boolean,
     default: false,
@@ -98,23 +81,35 @@ defineProps({
     type: Number,
     default: 0,
   },
+  importer: {
+    type: Object as PropType<SdsSection1Importer>,
+    required: true,
+    default: () => {},
+  },
 });
 
 const emits = defineEmits<{
-  (e: 'update:name', data: Object): void;
-  (e: 'update:address', data: Object): void;
-  (e: 'update:phone', data: Object): void;
+  (e: 'update:importer', data: SdsSection1Importer): void;
   (e: 'deleteData'): void;
 }>();
 
 const updateName = (e: string) => {
-  emits('update:name', e);
+  const data = { ...props.importer };
+  data.name = e;
+
+  emits('update:importer', data);
 };
 const updateAddress = (e: string) => {
-  emits('update:address', e);
+  const data = { ...props.importer };
+  data.address = e;
+
+  emits('update:importer', data);
 };
 const updatePhone = (e: string) => {
-  emits('update:phone', e);
+  const data = { ...props.importer };
+  data.phone = e;
+
+  emits('update:importer', data);
 };
 const deleteData = (): void => {
   emits('deleteData');
