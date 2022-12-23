@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session, joinedload
 
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
-from app.constant.constant import DEFAULT_DATA
 from app.core.config import settings
 from app.models import Sds
 from app.schemas.company import CompanyUpdate
@@ -973,7 +972,6 @@ def test_analyze_sds_success(
         assert sds.status_id == StatusId.ANALIZED
 
         assert sds.company_id == create_company.uuid
-        assert sds.data == DEFAULT_DATA
         assert sds.deleted_at is None
         assert sds.id != 0
         assert sds.note == "備考欄です"
@@ -1438,7 +1436,6 @@ def test_delete_company_sdses_success(
         assert sds.status_id == create_sds_analisys_completed.status_id
         assert sds.timestamp == create_sds_analisys_completed.timestamp
         assert sds.name == create_sds_analisys_completed.name
-        assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
 
         assert len(sds.sds_products) == 1
@@ -1495,7 +1492,6 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         assert sds.status_id == create_sds_analisys_completed.status_id
         assert sds.timestamp == create_sds_analisys_completed.timestamp
         assert sds.uuid == create_sds_analisys_completed.uuid
-        assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
 
         assert len(sds.sds_products) == 1
@@ -1589,7 +1585,6 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.deleted_at is None
 
         assert sds.status_id == create_sds_analisys_completed.status_id
-        assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
 
     for sds in other_company_sdses:
@@ -1604,7 +1599,6 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.revised_at == create_other_company_sds_analisys_completed.revised_at
         assert sds.note == create_other_company_sds_analisys_completed.note
         assert sds.status_id == create_other_company_sds_analisys_completed.status_id
-        assert sds.data == create_other_company_sds_analisys_completed.data
         assert (
             sds.company_name == create_other_company_sds_analisys_completed.company_name
         )
@@ -1660,7 +1654,6 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
         assert sds.revised_at == create_sds_analisys_completed.revised_at
         assert sds.note == create_sds_analisys_completed.note
         assert sds.status_id == create_sds_analisys_completed.status_id
-        assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
         assert len(sds.sds_products) == 1
 
@@ -1704,7 +1697,6 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
         assert sds.published_at == create_sds_analisys_completed.published_at
         assert sds.revised_at == create_sds_analisys_completed.revised_at
         assert sds.note == create_sds_analisys_completed.note
-        assert sds.data == create_sds_analisys_completed.data
         assert sds.company_name == create_sds_analisys_completed.company_name
         assert len(sds.sds_products) == 1
 
@@ -1728,7 +1720,6 @@ def test_update_company_sds_success(
         "status_id": StatusId.ASSISTANT_DONE,
         "company_name": "株式会社テスト",
         "product_name": "商品名",
-        "data": json.dumps(DEFAULT_DATA),
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "bomb": True,
@@ -1859,7 +1850,6 @@ def test_update_company_sds_success(
 
     assert sds.status_id == data["status_id"]
 
-    assert sds.data == json.loads(data["data"])
     assert sds.company_name == data["company_name"]
 
     assert sds.sds_section2_label.bomb == data["bomb"]
@@ -1984,7 +1974,6 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "status_id": StatusId.ASSISTANT_DONE,
         "company_name": "株式会社テスト",
         "product_name": "商品名",
-        "data": json.dumps(DEFAULT_DATA),
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "bomb": True,
@@ -2111,7 +2100,6 @@ def test_update_company_sds_fail_with_other_company_user(
         "status_id": StatusId.ASSISTANT_DONE,
         "company_name": "株式会社テスト",
         "product_name": "商品名",
-        "data": json.dumps(DEFAULT_DATA),
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "bomb": True,
