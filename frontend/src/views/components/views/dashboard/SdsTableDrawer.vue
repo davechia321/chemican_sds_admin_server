@@ -184,61 +184,106 @@
                 <div class="content-subtitle">2. 危険有害性の要約</div>
               </v-card-text>
               <SdsTableSection2
-                :data="data.section2"
                 :isEditing="isEditing"
-                @update:explosives="updateSection2($event, '27')"
-                @update:flammableGases="updateSection2($event, '28')"
-                @update:aerosols="updateSection2($event, '29')"
-                @update:oxidizingGases="updateSection2($event, '30')"
-                @update:gasesUnderPressure="updateSection2($event, '31')"
-                @update:flammableLiquids="updateSection2($event, '32')"
-                @update:flammableSolids="updateSection2($event, '33')"
-                @update:selfReactive="updateSection2($event, '34')"
-                @update:pyrophoricLiquids="updateSection2($event, '35')"
-                @update:pyrophoricSolids="updateSection2($event, '36')"
-                @update:selfHeating="updateSection2($event, '37')"
-                @update:substancesAndMixtures="updateSection2($event, '38')"
-                @update:oxidizingLiquids="updateSection2($event, '39')"
-                @update:oxidizingSolids="updateSection2($event, '40')"
-                @update:organicPeroxides="updateSection2($event, '41')"
-                @update:corrosiveToMetals="updateSection2($event, '42')"
-                @update:desensitizedExplosives="updateSection2($event, '43')"
-                @update:acuteToxicityOral="updateSection2($event, '44')"
-                @update:acuteToxicityDermal="updateSection2($event, '45')"
+                :explosives="explosives"
+                :flammableGases="flammableGases"
+                :aerosols="aerosols"
+                :oxidizingGases="oxidizingGases"
+                :gasesUnderPressure="gasesUnderPressure"
+                :flammableLiquids="flammableLiquids"
+                :flammableSolids="flammableSolids"
+                :selfReactive="selfReactive"
+                :pyrophoricLiquids="pyrophoricLiquids"
+                :pyrophoricSolids="pyrophoricSolids"
+                :selfHeating="selfHeating"
+                :substancesAndMixtures="substancesAndMixtures"
+                :oxidizingLiquids="oxidizingLiquids"
+                :oxidizingSolids="oxidizingSolids"
+                :organicPeroxides="organicPeroxides"
+                :corrosiveToMetals="corrosiveToMetals"
+                :desensitizedExplosives="desensitizedExplosives"
+                :acuteToxicityOral="acuteToxicityOral"
+                :acuteToxicityDermal="acuteToxicityDermal"
+                :acuteToxicityInhalationGases="acuteToxicityInhalationGases"
+                :acuteToxicityInhalationVapours="acuteToxicityInhalationVapours"
+                :acuteToxicityInhalationDusts="acuteToxicityInhalationDusts"
+                :acuteToxicityInhalationMists="acuteToxicityInhalationMists"
+                :skinCorrosionIrritation="skinCorrosionIrritation"
+                :seriousEyeDamageIrritation="seriousEyeDamageIrritation"
+                :respiratorySensitization="respiratorySensitization"
+                :skinSensitization="skinSensitization"
+                :germCellMutagenicity="germCellMutagenicity"
+                :carcinogenicity="carcinogenicity"
+                :reproductiveToxicities="reproductiveToxicities"
+                :specificTargetOrganToxicitySingleExposures="
+                  specificTargetOrganToxicitySingleExposures
+                "
+                :specificTargetOrganToxicityRepeatedExposures="
+                  specificTargetOrganToxicityRepeatedExposures
+                "
+                :aspirationHazard="aspirationHazard"
+                :hazardousToTheAquaticEnvironmentAcute="
+                  hazardousToTheAquaticEnvironmentAcute
+                "
+                :hazardousToTheAquaticEnvironmentLongTerm="
+                  hazardousToTheAquaticEnvironmentLongTerm
+                "
+                :hazardousToTheOzoneLayer="hazardousToTheOzoneLayer"
+                @update:explosives="updateExplosives"
+                @update:flammableGases="updateFlammableGases"
+                @update:aerosols="updateAerosols"
+                @update:oxidizingGases="updateOxidizingGases"
+                @update:gasesUnderPressure="updateGasesUnderPressure"
+                @update:flammableLiquids="updateFlammableLiquids"
+                @update:flammableSolids="updateFlammableSolids"
+                @update:selfReactive="updateSelfReactive"
+                @update:pyrophoricLiquids="updatePyrophoricLiquids"
+                @update:pyrophoricSolids="updatePyrophoricSolids"
+                @update:selfHeating="updateSelfHeating"
+                @update:substancesAndMixtures="updateSubstancesAndMixtures"
+                @update:oxidizingLiquids="updateOxidizingLiquids"
+                @update:oxidizingSolids="updateOxidizingSolids"
+                @update:organicPeroxides="updateOrganicPeroxides"
+                @update:corrosiveToMetals="updateCorrosiveToMetals"
+                @update:desensitizedExplosives="updateDesensitizedExplosives"
+                @update:acuteToxicityOral="updateAcuteToxicityOral"
+                @update:acuteToxicityDermal="updateAcuteToxicityDermal"
                 @update:acuteToxicityInhalationGases="
-                  updateSection2($event, '46')
+                  updateAcuteToxicityInhalationGases
                 "
                 @update:acuteToxicityInhalationVapours="
-                  updateSection2($event, '47')
+                  updateAcuteToxicityInhalationVapours
                 "
                 @update:acuteToxicityInhalationDustsAndMists="
-                  updateSection2($event, '48')
+                  updateAcuteToxicityInhalationDustsAndMists
                 "
-                @update:skinCorrosionIrritation="updateSection2($event, '49')"
+                @update:skinCorrosionIrritation="updateSkinCorrosionIrritation"
                 @update:seriousEyeDamageIrritation="
-                  updateSection2($event, '50')
+                  updateSeriousEyeDamageIrritation
                 "
-                @update:respiratorySensitization="updateSection2($event, '51')"
-                @update:skinSensitization="updateSection2($event, '52')"
-                @update:germCellMutagenicity="updateSection2($event, '53')"
-                @update:carcinogenicity="updateSection2($event, '54')"
-                @update:reproductiveToxicity="
-                  updateSection2ListItem($event, '55')
+                @update:respiratorySensitization="
+                  updateRespiratorySensitization
                 "
-                @update:specificTargetOrganToxicitySingleExposure="
-                  updateSection2ListItem($event, '56')
+                @update:skinSensitization="updateSkinSensitization"
+                @update:germCellMutagenicity="updateGermCellMutagenicity"
+                @update:carcinogenicity="updateCarcinogenicity"
+                @update:reproductiveToxicities="updateReproductiveToxicities"
+                @update:specificTargetOrganToxicitySingleExposures="
+                  updateSpecificTargetOrganToxicitySingleExposures
                 "
-                @update:specificTargetOrganToxicityRepeatedExposure="
-                  updateSection2ListItem($event, '57')
+                @update:specificTargetOrganToxicityRepeatedExposures="
+                  updateSpecificTargetOrganToxicityRepeatedExposures
                 "
-                @update:aspirationHazard="updateSection2($event, '58')"
+                @update:aspirationHazard="updateAspirationHazard"
                 @update:hazardousToTheAquaticEnvironmentAcute="
-                  updateSection2($event, '59')
+                  updateHazardousToTheAquaticEnvironmentAcute
                 "
                 @update:hazardousToTheAquaticEnvironmentLongTerm="
-                  updateSection2($event, '60')
+                  updateHazardousToTheAquaticEnvironmentLongTerm
                 "
-                @update:hazardousToTheOzoneLayer="updateSection2($event, '61')"
+                @update:hazardousToTheOzoneLayer="
+                  updateHazardousToTheOzoneLayer
+                "
               />
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -354,7 +399,11 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
 import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
-import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
+import SdsTableSection2, {
+  ReproductiveToxicity,
+  ToxicityRepeatedExposure,
+  ToxicitySingleExposure,
+} from '@/views/components/views/dashboard/SdsTableSection2.vue';
 import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection3, {
   SdsDataDetail,
@@ -413,6 +462,186 @@ const props = defineProps({
   exclamation: { type: Boolean, default: false },
   health: { type: Boolean, default: false },
   environment: { type: Boolean, default: false },
+  explosives: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  flammableGases: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  aerosols: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  oxidizingGases: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  gasesUnderPressure: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  flammableLiquids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  flammableSolids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  selfReactive: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  pyrophoricLiquids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  pyrophoricSolids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  selfHeating: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  substancesAndMixtures: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  oxidizingLiquids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  oxidizingSolids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  organicPeroxides: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  corrosiveToMetals: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  desensitizedExplosives: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityOral: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityDermal: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityInhalationGases: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityInhalationVapours: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityInhalationDusts: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityInhalationMists: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  skinCorrosionIrritation: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  seriousEyeDamageIrritation: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  respiratorySensitization: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  skinSensitization: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  germCellMutagenicity: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  carcinogenicity: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  reproductiveToxicities: {
+    type: Array as PropType<Array<ReproductiveToxicity>>,
+    required: true,
+    default: () => [],
+  },
+  specificTargetOrganToxicitySingleExposures: {
+    type: Array as PropType<Array<ToxicitySingleExposure>>,
+    required: true,
+    default: () => [],
+  },
+  specificTargetOrganToxicityRepeatedExposures: {
+    type: Array as PropType<Array<ToxicityRepeatedExposure>>,
+    required: true,
+    default: () => [],
+  },
+  aspirationHazard: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  hazardousToTheAquaticEnvironmentAcute: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  hazardousToTheAquaticEnvironmentLongTerm: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  hazardousToTheOzoneLayer: {
+    type: String,
+    required: true,
+    default: '',
+  },
   unNumber: {
     type: String,
     required: true,
@@ -449,6 +678,48 @@ const emits = defineEmits<{
   (e: 'update:exclamation', data: Object): void;
   (e: 'update:health', data: Object): void;
   (e: 'update:environment', data: Object): void;
+  (e: 'update:explosives', data: string): void;
+  (e: 'update:flammableGases', data: string): void;
+  (e: 'update:aerosols', data: string): void;
+  (e: 'update:oxidizingGases', data: string): void;
+  (e: 'update:gasesUnderPressure', data: string): void;
+  (e: 'update:flammableLiquids', data: string): void;
+  (e: 'update:flammableSolids', data: string): void;
+  (e: 'update:selfReactive', data: string): void;
+  (e: 'update:pyrophoricLiquids', data: string): void;
+  (e: 'update:pyrophoricSolids', data: string): void;
+  (e: 'update:selfHeating', data: string): void;
+  (e: 'update:substancesAndMixtures', data: string): void;
+  (e: 'update:oxidizingLiquids', data: string): void;
+  (e: 'update:oxidizingSolids', data: string): void;
+  (e: 'update:organicPeroxides', data: string): void;
+  (e: 'update:corrosiveToMetals', data: string): void;
+  (e: 'update:desensitizedExplosives', data: string): void;
+  (e: 'update:acuteToxicityOral', data: string): void;
+  (e: 'update:acuteToxicityDermal', data: string): void;
+  (e: 'update:acuteToxicityInhalationGases', data: string): void;
+  (e: 'update:acuteToxicityInhalationVapours', data: string): void;
+  (e: 'update:acuteToxicityInhalationDusts', data: string): void;
+  (e: 'update:acuteToxicityInhalationMists', data: string): void;
+  (e: 'update:skinCorrosionIrritation', data: string): void;
+  (e: 'update:seriousEyeDamageIrritation', data: string): void;
+  (e: 'update:respiratorySensitization', data: string): void;
+  (e: 'update:skinSensitization', data: string): void;
+  (e: 'update:germCellMutagenicity', data: string): void;
+  (e: 'update:carcinogenicity', data: string): void;
+  (e: 'update:reproductiveToxicities', data: Array<ReproductiveToxicity>): void;
+  (
+    e: 'update:specificTargetOrganToxicitySingleExposures',
+    data: Array<ToxicitySingleExposure>
+  ): void;
+  (
+    e: 'update:specificTargetOrganToxicityRepeatedExposures',
+    data: Array<ToxicityRepeatedExposure>
+  ): void;
+  (e: 'update:aspirationHazard', data: string): void;
+  (e: 'update:hazardousToTheAquaticEnvironmentAcute', data: string): void;
+  (e: 'update:hazardousToTheAquaticEnvironmentLongTerm', data: string): void;
+  (e: 'update:hazardousToTheOzoneLayer', data: string): void;
   (e: 'update:unNumber', data: string): void;
 }>();
 
@@ -724,6 +995,168 @@ const updateHealth = (e: Object) => {
 
 const updateEnvironment = (e: Object) => {
   emits('update:environment', e);
+};
+
+const updateExplosives = (e: string) => {
+  emits('update:explosives', e);
+};
+
+const updateFlammableGases = (e: string) => {
+  emits('update:flammableGases', e);
+};
+const updateAerosols = (e: string) => {
+  emits('update:aerosols', e);
+};
+const updateOxidizingGases = (e: string) => {
+  emits('update:oxidizingGases', e);
+};
+const updateGasesUnderPressure = (e: string) => {
+  emits('update:gasesUnderPressure', e);
+};
+const updateFlammableLiquids = (e: string) => {
+  emits('update:flammableLiquids', e);
+};
+const updateFlammableSolids = (e: string) => {
+  emits('update:flammableSolids', e);
+};
+const updateSelfReactive = (e: string) => {
+  emits('update:selfReactive', e);
+};
+const updatePyrophoricLiquids = (e: string) => {
+  emits('update:pyrophoricLiquids', e);
+};
+const updatePyrophoricSolids = (e: string) => {
+  emits('update:pyrophoricSolids', e);
+};
+const updateSelfHeating = (e: string) => {
+  emits('update:selfHeating', e);
+};
+const updateSubstancesAndMixtures = (e: string) => {
+  emits('update:substancesAndMixtures', e);
+};
+const updateOxidizingLiquids = (e: string) => {
+  emits('update:oxidizingLiquids', e);
+};
+const updateOxidizingSolids = (e: string) => {
+  emits('update:oxidizingSolids', e);
+};
+const updateOrganicPeroxides = (e: string) => {
+  emits('update:organicPeroxides', e);
+};
+const updateCorrosiveToMetals = (e: string) => {
+  emits('update:corrosiveToMetals', e);
+};
+const updateDesensitizedExplosives = (e: string) => {
+  emits('update:desensitizedExplosives', e);
+};
+const updateAcuteToxicityOral = (e: string) => {
+  emits('update:acuteToxicityOral', e);
+};
+const updateAcuteToxicityDermal = (e: string) => {
+  emits('update:acuteToxicityDermal', e);
+};
+const updateAcuteToxicityInhalationGases = (e: string) => {
+  emits('update:acuteToxicityInhalationGases', e);
+};
+const updateAcuteToxicityInhalationVapours = (e: string) => {
+  emits('update:acuteToxicityInhalationVapours', e);
+};
+const updateAcuteToxicityInhalationDusts = (e: string) => {
+  emits('update:acuteToxicityInhalationDusts', e);
+};
+const updateAcuteToxicityInhalationMists = (e: string) => {
+  emits('update:acuteToxicityInhalationMists', e);
+};
+const updateSkinCorrosionIrritation = (e: string) => {
+  emits('update:skinCorrosionIrritation', e);
+};
+const updateSeriousEyeDamageIrritation = (e: string) => {
+  emits('update:seriousEyeDamageIrritation', e);
+};
+const updateRespiratorySensitization = (e: string) => {
+  emits('update:respiratorySensitization', e);
+};
+const updateSkinSensitization = (e: string) => {
+  emits('update:skinSensitization', e);
+};
+const updateGermCellMutagenicity = (e: string) => {
+  emits('update:germCellMutagenicity', e);
+};
+const updateCarcinogenicity = (e: string) => {
+  emits('update:carcinogenicity', e);
+};
+const updateAspirationHazard = (e: string) => {
+  emits('update:aspirationHazard', e);
+};
+const updateHazardousToTheAquaticEnvironmentAcute = (e: string) => {
+  emits('update:hazardousToTheAquaticEnvironmentAcute', e);
+};
+const updateHazardousToTheAquaticEnvironmentLongTerm = (e: string) => {
+  emits('update:hazardousToTheAquaticEnvironmentLongTerm', e);
+};
+const updateHazardousToTheOzoneLayer = (e: string) => {
+  emits('update:hazardousToTheOzoneLayer', e);
+};
+
+const bindData = (
+  dataList: Array<
+    ReproductiveToxicity | ToxicitySingleExposure | ToxicityRepeatedExposure
+  >
+): Array<string> => {
+  return dataList.map(
+    (
+      x:
+        | ReproductiveToxicity
+        | ToxicitySingleExposure
+        | ToxicityRepeatedExposure
+    ) => {
+      return x.text;
+    }
+  );
+};
+
+const updateReproductiveToxicities = (e: Array<string>) => {
+  const emitData: Array<ReproductiveToxicity> = e.map((text: string) => {
+    return {
+      id: 0,
+      sds_id: '',
+      text: text,
+      created_at: '',
+      updated_at: '',
+      deleted_at: '',
+    };
+  });
+  emits('update:reproductiveToxicities', emitData);
+};
+
+const updateSpecificTargetOrganToxicitySingleExposures = (e: Array<string>) => {
+  const emitData: Array<ToxicitySingleExposure> = e.map((text: string) => {
+    return {
+      id: 0,
+      sds_id: '',
+      text: text,
+      created_at: '',
+      updated_at: '',
+      deleted_at: '',
+    };
+  });
+  emits('update:specificTargetOrganToxicitySingleExposures', emitData);
+};
+
+const updateSpecificTargetOrganToxicityRepeatedExposures = (
+  e: Array<string>
+) => {
+  const emitData: Array<ToxicityRepeatedExposure> = e.map((text: string) => {
+    return {
+      id: 0,
+      sds_id: '',
+      text: text,
+      created_at: '',
+      updated_at: '',
+      deleted_at: '',
+    };
+  });
+  emits('update:specificTargetOrganToxicityRepeatedExposures', emitData);
 };
 
 const updateUnNumber = (e: string) => {

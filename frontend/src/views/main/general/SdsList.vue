@@ -82,15 +82,87 @@
       :companyName.sync="sdsDetailItem.company_name"
       :productName.sync="productName"
       :note.sync="sdsDetailItem.note"
-      :bomb.sync="sdsDetailItem.sds_section2_ghs.bomb"
-      :fire.sync="sdsDetailItem.sds_section2_ghs.fire"
-      :fireCircle.sync="sdsDetailItem.sds_section2_ghs.fire_circle"
-      :gas.sync="sdsDetailItem.sds_section2_ghs.gas"
-      :toxic.sync="sdsDetailItem.sds_section2_ghs.toxic"
-      :corrosion.sync="sdsDetailItem.sds_section2_ghs.corrosion"
-      :exclamation.sync="sdsDetailItem.sds_section2_ghs.exclamation"
-      :health.sync="sdsDetailItem.sds_section2_ghs.health"
-      :environment.sync="sdsDetailItem.sds_section2_ghs.environment"
+      :bomb.sync="sdsDetailItem.sds_section2_label.bomb"
+      :fire.sync="sdsDetailItem.sds_section2_label.fire"
+      :fireCircle.sync="sdsDetailItem.sds_section2_label.fire_circle"
+      :gas.sync="sdsDetailItem.sds_section2_label.gas"
+      :toxic.sync="sdsDetailItem.sds_section2_label.toxic"
+      :corrosion.sync="sdsDetailItem.sds_section2_label.corrosion"
+      :exclamation.sync="sdsDetailItem.sds_section2_label.exclamation"
+      :health.sync="sdsDetailItem.sds_section2_label.health"
+      :environment.sync="sdsDetailItem.sds_section2_label.environment"
+      :explosives.sync="sdsDetailItem.sds_section2_ghs.explosives"
+      :flammableGases.sync="sdsDetailItem.sds_section2_ghs.flammableGases"
+      :aerosols.sync="sdsDetailItem.sds_section2_ghs.aerosols"
+      :oxidizingGases.sync="sdsDetailItem.sds_section2_ghs.oxidizingGases"
+      :gasesUnderPressure.sync="
+        sdsDetailItem.sds_section2_ghs.gasesUnderPressure
+      "
+      :flammableLiquids.sync="sdsDetailItem.sds_section2_ghs.flammableLiquids"
+      :flammableSolids.sync="sdsDetailItem.sds_section2_ghs.flammableSolids"
+      :selfReactive.sync="sdsDetailItem.sds_section2_ghs.selfReactive"
+      :pyrophoricLiquids.sync="sdsDetailItem.sds_section2_ghs.pyrophoricLiquids"
+      :pyrophoricSolids.sync="sdsDetailItem.sds_section2_ghs.pyrophoricSolids"
+      :selfHeating.sync="sdsDetailItem.sds_section2_ghs.selfHeating"
+      :substancesAndMixtures.sync="
+        sdsDetailItem.sds_section2_ghs.substancesAndMixtures
+      "
+      :oxidizingLiquids.sync="sdsDetailItem.sds_section2_ghs.oxidizingLiquids"
+      :oxidizingSolids.sync="sdsDetailItem.sds_section2_ghs.oxidizingSolids"
+      :organicPeroxides.sync="sdsDetailItem.sds_section2_ghs.organicPeroxides"
+      :corrosiveToMetals.sync="sdsDetailItem.sds_section2_ghs.corrosiveToMetals"
+      :desensitizedExplosives.sync="
+        sdsDetailItem.sds_section2_ghs.desensitizedExplosives
+      "
+      :acuteToxicityOral.sync="sdsDetailItem.sds_section2_ghs.acuteToxicityOral"
+      :acuteToxicityDermal.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityDermal
+      "
+      :acuteToxicityInhalationGases.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationGases
+      "
+      :acuteToxicityInhalationVapours.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationVapours
+      "
+      :acuteToxicityInhalationDusts.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationDusts
+      "
+      :acuteToxicityInhalationMists.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationMists
+      "
+      :skinCorrosionIrritation.sync="
+        sdsDetailItem.sds_section2_ghs.skinCorrosionIrritation
+      "
+      :seriousEyeDamageIrritation.sync="
+        sdsDetailItem.sds_section2_ghs.seriousEyeDamageIrritation
+      "
+      :respiratorySensitization.sync="
+        sdsDetailItem.sds_section2_ghs.respiratorySensitization
+      "
+      :skinSensitization.sync="sdsDetailItem.sds_section2_ghs.skinSensitization"
+      :germCellMutagenicity.sync="
+        sdsDetailItem.sds_section2_ghs.germCellMutagenicity
+      "
+      :carcinogenicity.sync="sdsDetailItem.sds_section2_ghs.carcinogenicity"
+      :reproductiveToxicities.sync="
+        sdsDetailItem.sds_section2_ghs_reproductive_toxicities
+      "
+      :specificTargetOrganToxicitySingleExposures.sync="
+        sdsDetailItem.sds_section2_ghs_toxicity_single_exposures
+      "
+      :specificTargetOrganToxicityRepeatedExposures.sync="
+        sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposures
+      "
+      :aspirationHazard.sync="sdsDetailItem.sds_section2_ghs.aspirationHazard"
+      :hazardousToTheAquaticEnvironmentAcute.sync="
+        sdsDetailItem.sds_section2_ghs.hazardousToTheAquaticEnvironmentAcute
+      "
+      :hazardousToTheAquaticEnvironmentLongTerm.sync="
+        sdsDetailItem.sds_section2_ghs.hazardousToTheAquaticEnvironmentLongTerm
+      "
+      :hazardousToTheOzoneLayer.sync="
+        sdsDetailItem.sds_section2_ghs.hazardousToTheOzoneLayer
+      "
       :unNumber.sync="sdsDetailItem.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
@@ -161,7 +233,7 @@ const sdsDetailItem = reactive<CompanySds>({
   created_at: '2022-10-03T06:40:48.580289',
   updated_at: '2022-10-03T06:40:48.580289',
   deleted_at: null,
-  sds_section2_ghs: {
+  sds_section2_label: {
     id: 0,
     sds_id: '',
     bomb: false,
@@ -177,9 +249,49 @@ const sdsDetailItem = reactive<CompanySds>({
     updated_at: '2022-10-03T06:40:48.580289',
     deleted_at: null,
   },
+  sds_section2_ghs: {
+    id: 0,
+    sds_id: '',
+    explosives: '',
+    flammableGases: '',
+    aerosols: '',
+    oxidizingGases: '',
+    gasesUnderPressure: '',
+    flammableLiquids: '',
+    flammableSolids: '',
+    selfReactive: '',
+    pyrophoricLiquids: '',
+    pyrophoricSolids: '',
+    selfHeating: '',
+    substancesAndMixtures: '',
+    oxidizingLiquids: '',
+    oxidizingSolids: '',
+    organicPeroxides: '',
+    corrosiveToMetals: '',
+    desensitizedExplosives: '',
+    acuteToxicityOral: '',
+    acuteToxicityDermal: '',
+    acuteToxicityInhalationGases: '',
+    acuteToxicityInhalationVapours: '',
+    acuteToxicityInhalationDusts: '',
+    acuteToxicityInhalationMists: '',
+    skinCorrosionIrritation: '',
+    seriousEyeDamageIrritation: '',
+    respiratorySensitization: '',
+    skinSensitization: '',
+    germCellMutagenicity: '',
+    carcinogenicity: '',
+    aspirationHazard: '',
+    hazardousToTheAquaticEnvironmentAcute: '',
+    hazardousToTheAquaticEnvironmentLongTerm: '',
+    hazardousToTheOzoneLayer: '',
+    created_at: '2022-10-03T06:40:48.580289',
+    updated_at: '2022-10-03T06:40:48.580289',
+    deleted_at: '',
+  },
   sds_section2_ghs_reproductive_toxicities: [],
-  sds_section2_ghs_toxicity_single_exposure: [],
-  sds_section2_ghs_toxicity_repeated_exposure: [],
+  sds_section2_ghs_toxicity_single_exposures: [],
+  sds_section2_ghs_toxicity_repeated_exposures: [],
   sds_products: [],
   sds_section14: {
     id: 0,
@@ -206,13 +318,14 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;
 
+  sdsDetailItem.sds_section2_label = item.sds_section2_label;
   sdsDetailItem.sds_section2_ghs = item.sds_section2_ghs;
   sdsDetailItem.sds_section2_ghs_reproductive_toxicities =
     item.sds_section2_ghs_reproductive_toxicities;
-  sdsDetailItem.sds_section2_ghs_toxicity_single_exposure =
-    item.sds_section2_ghs_toxicity_single_exposure;
-  sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposure =
-    item.sds_section2_ghs_toxicity_repeated_exposure;
+  sdsDetailItem.sds_section2_ghs_toxicity_single_exposures =
+    item.sds_section2_ghs_toxicity_single_exposures;
+  sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposures =
+    item.sds_section2_ghs_toxicity_repeated_exposures;
 
   sdsDetailItem.sds_section14 = item.sds_section14;
 
@@ -345,57 +458,63 @@ const updateCompanySds = async (
       company_name: data.company_name,
       published_at: data.published_at,
       revised_at: data.revised_at,
-      bomb: data.sds_section2_ghs.bomb,
-      fire: data.sds_section2_ghs.fire,
-      fire_circle: data.sds_section2_ghs.fire_circle,
-      gas: data.sds_section2_ghs.gas,
-      corrosion: data.sds_section2_ghs.corrosion,
-      toxic: data.sds_section2_ghs.toxic,
-      exclamation: data.sds_section2_ghs.exclamation,
-      health: data.sds_section2_ghs.health,
-      environment: data.sds_section2_ghs.environment,
-      explosives: data.data.section2['27'].text,
-      flammable_gases: data.data.section2['28'].text,
-      aerosols: data.data.section2['29'].text,
-      oxidizing_gases: data.data.section2['30'].text,
-      gases_under_pressure: data.data.section2['31'].text,
-      flammable_liquids: data.data.section2['32'].text,
-      flammable_solids: data.data.section2['33'].text,
-      self_reactive: data.data.section2['34'].text,
-      pyrophoric_liquids: data.data.section2['35'].text,
-      pyrophoric_solids: data.data.section2['36'].text,
-      self_heating: data.data.section2['37'].text,
-      substances_and_mixtures: data.data.section2['38'].text,
-      oxidizing_liquids: data.data.section2['39'].text,
-      oxidizing_solids: data.data.section2['40'].text,
-      organic_peroxides: data.data.section2['41'].text,
-      corrosive_to_metals: data.data.section2['42'].text,
-      desensitized_explosives: data.data.section2['43'].text,
-      acute_toxicity_oral: data.data.section2['44'].text,
-      acute_toxicity_dermal: data.data.section2['45'].text,
-      acute_toxicity_inhalation_gases: data.data.section2['46'].text,
-      acute_toxicity_inhalation_vapours: data.data.section2['47'].text,
-      acute_toxicity_inhalation_dusts: data.data.section2['48'].text,
-      acute_toxicity_inhalation_mists: data.data.section2['48'].text,
-      skin_corrosion_irritation: data.data.section2['49'].text,
-      serious_eye_damage_irritation: data.data.section2['50'].text,
-      respiratory_sensitization: data.data.section2['51'].text,
-      skin_sensitization: data.data.section2['52'].text,
-      germ_cell_mutagenicity: data.data.section2['53'].text,
-      carcinogenicity: data.data.section2['54'].text,
-      aspiration_hazard: data.data.section2['58'].text,
-      hazardous_to_the_aquatic_environment_acute: data.data.section2['59'].text,
+      bomb: data.sds_section2_label.bomb,
+      fire: data.sds_section2_label.fire,
+      fire_circle: data.sds_section2_label.fire_circle,
+      gas: data.sds_section2_label.gas,
+      corrosion: data.sds_section2_label.corrosion,
+      toxic: data.sds_section2_label.toxic,
+      exclamation: data.sds_section2_label.exclamation,
+      health: data.sds_section2_label.health,
+      environment: data.sds_section2_label.environment,
+      explosives: data.sds_section2_ghs.explosives,
+      flammable_gases: data.sds_section2_ghs.flammableGases,
+      aerosols: data.sds_section2_ghs.aerosols,
+      oxidizing_gases: data.sds_section2_ghs.oxidizingGases,
+      gases_under_pressure: data.sds_section2_ghs.gasesUnderPressure,
+      flammable_liquids: data.sds_section2_ghs.flammableLiquids,
+      flammable_solids: data.sds_section2_ghs.flammableSolids,
+      self_reactive: data.sds_section2_ghs.selfReactive,
+      pyrophoric_liquids: data.sds_section2_ghs.pyrophoricLiquids,
+      pyrophoric_solids: data.sds_section2_ghs.pyrophoricSolids,
+      self_heating: data.sds_section2_ghs.selfHeating,
+      substances_and_mixtures: data.sds_section2_ghs.substancesAndMixtures,
+      oxidizing_liquids: data.sds_section2_ghs.oxidizingLiquids,
+      oxidizing_solids: data.sds_section2_ghs.oxidizingSolids,
+      organic_peroxides: data.sds_section2_ghs.organicPeroxides,
+      corrosive_to_metals: data.sds_section2_ghs.corrosiveToMetals,
+      desensitized_explosives: data.sds_section2_ghs.desensitizedExplosives,
+      acute_toxicity_oral: data.sds_section2_ghs.acuteToxicityOral,
+      acute_toxicity_dermal: data.sds_section2_ghs.acuteToxicityDermal,
+      acute_toxicity_inhalation_gases:
+        data.sds_section2_ghs.acuteToxicityInhalationGases,
+      acute_toxicity_inhalation_vapours:
+        data.sds_section2_ghs.acuteToxicityInhalationVapours,
+      acute_toxicity_inhalation_dusts:
+        data.sds_section2_ghs.acuteToxicityInhalationDusts,
+      acute_toxicity_inhalation_mists:
+        data.sds_section2_ghs.acuteToxicityInhalationMists,
+      skin_corrosion_irritation: data.sds_section2_ghs.skinCorrosionIrritation,
+      serious_eye_damage_irritation:
+        data.sds_section2_ghs.seriousEyeDamageIrritation,
+      respiratory_sensitization: data.sds_section2_ghs.respiratorySensitization,
+      skin_sensitization: data.sds_section2_ghs.skinSensitization,
+      germ_cell_mutagenicity: data.sds_section2_ghs.germCellMutagenicity,
+      carcinogenicity: data.sds_section2_ghs.carcinogenicity,
+      aspiration_hazard: data.sds_section2_ghs.aspirationHazard,
+      hazardous_to_the_aquatic_environment_acute:
+        data.sds_section2_ghs.hazardousToTheAquaticEnvironmentAcute,
       hazardous_to_the_aquatic_environment_long_term:
-        data.data.section2['60'].text,
-      hazardous_to_the_ozone_layer: data.data.section2['61'].text,
+        data.sds_section2_ghs.hazardousToTheAquaticEnvironmentLongTerm,
+      hazardous_to_the_ozone_layer:
+        data.sds_section2_ghs.hazardousToTheOzoneLayer,
       un_number: data.sds_section14.un_number,
-      reproductive_toxicities: data.data.section2['55'].map((x) => x.text),
-      specific_target_organ_toxicity_single_exposures: data.data.section2[
-        '56'
-      ].map((x) => x.text),
-      specific_target_organ_toxicity_repeated_exposures: data.data.section2[
-        '57'
-      ].map((x) => x.text),
+      reproductive_toxicities:
+        data.sds_section2_ghs_reproductive_toxicities.map((x) => x.text),
+      specific_target_organ_toxicity_single_exposures:
+        data.sds_section2_ghs_toxicity_single_exposures.map((x) => x.text),
+      specific_target_organ_toxicity_repeated_exposures:
+        data.sds_section2_ghs_toxicity_repeated_exposures.map((x) => x.text),
       products: [],
     },
   });

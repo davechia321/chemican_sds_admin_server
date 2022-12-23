@@ -77,10 +77,50 @@ export interface CompanySds {
   deleted_at: string | null;
   updated_at: string;
   check?: boolean;
-  sds_section2_ghs: SdsSection2Ghs;
+  sds_section2_ghs: {
+    id: number;
+    sds_id: string;
+    explosives: string;
+    flammableGases: string;
+    aerosols: string;
+    oxidizingGases: string;
+    gasesUnderPressure: string;
+    flammableLiquids: string;
+    flammableSolids: string;
+    selfReactive: string;
+    pyrophoricLiquids: string;
+    pyrophoricSolids: string;
+    selfHeating: string;
+    substancesAndMixtures: string;
+    oxidizingLiquids: string;
+    oxidizingSolids: string;
+    organicPeroxides: string;
+    corrosiveToMetals: string;
+    desensitizedExplosives: string;
+    acuteToxicityOral: string;
+    acuteToxicityDermal: string;
+    acuteToxicityInhalationGases: string;
+    acuteToxicityInhalationVapours: string;
+    acuteToxicityInhalationDusts: string;
+    acuteToxicityInhalationMists: string;
+    skinCorrosionIrritation: string;
+    seriousEyeDamageIrritation: string;
+    respiratorySensitization: string;
+    skinSensitization: string;
+    germCellMutagenicity: string;
+    carcinogenicity: string;
+    aspirationHazard: string;
+    hazardousToTheAquaticEnvironmentAcute: string;
+    hazardousToTheAquaticEnvironmentLongTerm: string;
+    hazardousToTheOzoneLayer: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  };
+  sds_section2_label: SdsSection2Label;
   sds_section2_ghs_reproductive_toxicities: Array<SdsSection2GhsReproductiveToxicity>;
-  sds_section2_ghs_toxicity_single_exposure: Array<SdsSection2GhsToxicitySingleExposure>;
-  sds_section2_ghs_toxicity_repeated_exposure: Array<SdsSection2GhsToxicityRepeatedExposure>;
+  sds_section2_ghs_toxicity_single_exposures: Array<SdsSection2GhsToxicitySingleExposure>;
+  sds_section2_ghs_toxicity_repeated_exposures: Array<SdsSection2GhsToxicityRepeatedExposure>;
   sds_section14: {
     id: number;
     sds_id: string;
@@ -92,7 +132,7 @@ export interface CompanySds {
   sds_products: Array<SdsProduct>;
 }
 
-export interface SdsSection2Ghs {
+export interface SdsSection2Label {
   id: number;
   sds_id: string;
   bomb: boolean;
