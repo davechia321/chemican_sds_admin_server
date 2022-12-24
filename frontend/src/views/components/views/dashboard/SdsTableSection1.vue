@@ -35,15 +35,6 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref } from 'vue';
-
-export interface SdsDataDetail {
-  text: string;
-  section: number;
-  page: number;
-  bbox: Array<number>;
-}
-
 defineProps({
   data: {
     type: Object,
@@ -68,36 +59,4 @@ defineProps({
     default: false,
   },
 });
-
-const imageUploader = ref<InstanceType<any>>();
-let imageEditItem = ref<SdsDataDetailItem>();
-
-const selectSdsDetailUpdateImage = (item: SdsDataDetailItem) => {
-  imageEditItem.value = item;
-  imageUploader.value[0].click();
-};
-
-const toBase64 = async (file: Blob) => {
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-
-    reader.addEventListener('load', () => {
-      const { result } = reader;
-      if (typeof result !== 'string')
-        throw TypeError('Reader did not return string.');
-      resolve(result);
-    });
-    reader.onerror = (error) => reject(error);
-  });
-};
-
-const onImageFileChanged = async (event) => {
-  if (event.target.files && event.target.files[0]) {
-    let base64Promise: Promise<string> = await toBase64(event.target.files[0]);
-    base64Promise.then(
-      (base64Image) => (imageEditItem.value.text = base64Image)
-    );
-  }
-};
 </script>

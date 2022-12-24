@@ -1,58 +1,92 @@
 <template>
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
-      <tr v-for="(value, key) in data">
-        <td class="content-item-title col-4">
-          {{ LABEL_DICT[value.label] }}
-        </td>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">外観</td>
         <td v-if="!isEditing">
-          <div>{{ value.text }}</div>
+          <div>{{ data.condition }}</div>
         </td>
         <td v-else>
           <v-text-field
-            v-if="key == '19'"
-            :value="value.text"
-            @input="updateCondition($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
+            :value="data.condition"
+            @input="updateAppearance"
             :hint="hint"
+            name="appearance"
+            label="外観"
+            type="text"
           />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">物理的状態</td>
+        <td v-if="!isEditing">
+          <div>{{ data.physical_condition }}</div>
+        </td>
+        <td v-else>
           <v-text-field
-            v-if="key == '20'"
-            :value="value.text"
-            @input="updateFlashPoint($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
+            :value="data.physical_condition"
+            @input="updatePhysicalState"
             :hint="hint"
+            name="physicalState"
+            label="物理的状態"
+            type="text"
           />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2">
+          <v-btn fab color="error" x-small @click="deleteData">
+            <v-icon> mdi-minus </v-icon>
+          </v-btn>
+        </td>
+        <td class="content-item-title col-4">形状・性状</td>
+        <td v-if="!isEditing">
+          <div>{{ data.form }}</div>
+        </td>
+        <td v-else>
           <v-text-field
-            v-if="key == '23'"
-            :value="value.text"
-            @input="updatePhysicalCondition($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
+            :value="data.form"
+            @input="updateForm"
             :hint="hint"
+            name="form"
+            label="形状・性状"
+            type="text"
           />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">引火点</td>
+        <td v-if="!isEditing">
+          <div>{{ data.flash_point }}</div>
+        </td>
+        <td v-else>
           <v-text-field
-            v-if="key == '24'"
-            :value="value.text"
-            @input="updateForm($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
+            :value="data.flash_point"
+            @input="updateFlashPoint"
             :hint="hint"
+            name="flashPoint"
+            label="引火点"
+            type="text"
           />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">計測方法・測定方法・方法</td>
+        <td v-if="!isEditing">
+          <div>{{ data.measurement_method }}</div>
+        </td>
+        <td v-else>
           <v-text-field
-            v-if="key == '25'"
-            :value="value.text"
-            @input="updateMeasurementMethod($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
+            :value="data.measurement_method"
+            @input="updateMeasurementMethod"
             :hint="hint"
+            name="measurementMethod"
+            label="計測方法・測定方法・方法"
+            type="text"
           />
         </td>
       </tr>
@@ -61,20 +95,31 @@
 </template>
 
 <script setup lang="ts">
-import { LABEL_DICT } from '@/lib/constant';
+import { PropType } from 'vue';
 
-export interface DataItem {
-  text: string;
-  label: string;
-  section: number;
-  page: number;
-  bbox: Array<number>;
+export interface SdsSection9 {
+  id: number;
+  sds_id: string;
+  sds_product_id: number;
+  condition: string;
+  flash_point: string;
+  physical_condition: string;
+  form: string;
+  measurement_method: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
-defineProps({
+const props = defineProps({
   data: {
-    type: Object,
+    type: Object as PropType<SdsSection9>,
     required: true,
+    default: () => {},
+  },
+  length: {
+    type: Number,
+    default: 0,
   },
   isEditing: {
     type: Boolean,
@@ -85,30 +130,46 @@ defineProps({
 const hint = '|(半角バーティカルバー)区切りでCSV出力時に複数の値を保持できます';
 
 const emits = defineEmits<{
-  (e: 'update:condition', data: Object): void;
-  (e: 'update:flashPoint', data: Object): void;
-  (e: 'update:physicalCondition', data: Object): void;
-  (e: 'update:form', data: Object): void;
-  (e: 'update:measurementMethod', data: Object): void;
+  (e: 'update:data', data: SdsSection9): void;
+  (e: 'deleteData'): void;
 }>();
 
-const updateCondition = (e: string) => {
-  emits('update:condition', e);
+const updateAppearance = (e: string) => {
+  const data = { ...props.data };
+  data.condition = e;
+
+  emits('update:data', data);
 };
 
-const updateFlashPoint = (e: string) => {
-  emits('update:flashPoint', e);
-};
+const updatePhysicalState = (e: string) => {
+  const data = { ...props.data };
+  data.physical_condition = e;
 
-const updatePhysicalCondition = (e: string) => {
-  emits('update:physicalCondition', e);
+  emits('update:data', data);
 };
 
 const updateForm = (e: string) => {
-  emits('update:form', e);
+  const data = { ...props.data };
+  data.form = e;
+
+  emits('update:data', data);
+};
+
+const updateFlashPoint = (e: string) => {
+  const data = { ...props.data };
+  data.flash_point = e;
+
+  emits('update:data', data);
 };
 
 const updateMeasurementMethod = (e: string) => {
-  emits('update:measurementMethod', e);
+  const data = { ...props.data };
+  data.measurement_method = e;
+
+  emits('update:data', data);
+};
+
+const deleteData = (): void => {
+  emits('deleteData');
 };
 </script>

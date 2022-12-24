@@ -1,96 +1,142 @@
 <template>
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
-      <tr v-for="(value, key, index) in data">
-        <!-- 削除ボタン -->
-        <td class="col-1" v-if="isEditing && key == '10' && length >= 2">
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">化学物質名</td>
+        <td v-if="!isEditing">
+          <div>{{ data.material_name }}</div>
+        </td>
+        <td v-else>
+          <v-text-field
+            :value="data.material_name"
+            @input="updateMaterialName"
+            name="materialName"
+            label="化学物質名"
+            type="text"
+          />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">含有割合・含有量・濃度</td>
+        <td v-if="!isEditing">
+          <div>{{ data.concentration }}</div>
+        </td>
+        <td v-else>
+          <v-text-field
+            :value="data.concentration"
+            @input="updateConcentration"
+            name="concentration"
+            label="含有割合・含有量・濃度"
+            type="text"
+          />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2">
           <v-btn fab color="error" x-small @click="deleteData">
             <v-icon> mdi-minus </v-icon>
           </v-btn>
         </td>
-        <td class="col-1" v-else-if="isEditing"></td>
-        <!-- 削除ボタンここまで -->
-
-        <!-- 表の左側のラベル -->
-        <td v-if="key != '11'" class="content-item-title col-4">
-          {{ LABEL_DICT[value.label] }}
+        <td class="content-item-title col-4">
+          官報公示番号・官報公示番号（化審法）・化審法番号
         </td>
-        <td v-else class="content-item-title col-4">
-          {{ LABEL_DICT['11_CAS_number'] }}
-        </td>
-        <!-- 表の左側のラベルここまで -->
-
-        <!-- 表の右側: 非編集時の表示 -->
         <td v-if="!isEditing">
-          <div v-if="key == '11'">
-            <v-chip label small v-for="key in bindCas(value)" class="mx-1 my-1">
+          <div>{{ data.encs_number }}</div>
+        </td>
+        <td v-else>
+          <v-text-field
+            :value="data.encs_number"
+            @input="updateEncsNumber"
+            name="encsNumber"
+            label="官報公示番号・官報公示番号（化審法）・化審法番号"
+            type="text"
+          />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">
+          官報公示番号（安衛法番号）・安衛法番号
+        </td>
+        <td v-if="!isEditing">
+          <div>{{ data.ishl_number }}</div>
+        </td>
+        <td v-else>
+          <v-text-field
+            :value="data.ishl_number"
+            @input="updateIshlNumber"
+            name="ishlNumber"
+            label="官報公示番号（安衛法番号）・安衛法番号"
+            type="text"
+          />
+        </td>
+      </tr>
+      <tr>
+        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="content-item-title col-4">CAS番号</td>
+        <td v-if="!isEditing">
+          <div>
+            <v-chip
+              label
+              small
+              v-for="key in bindCas(data.sds_section3_cas_list)"
+              class="mx-1 my-1"
+            >
               <strong>{{ key }}</strong>
             </v-chip>
           </div>
-          <div v-else>{{ value.text }}</div>
         </td>
-        <!-- 表の右側: 非編集時の表示ここまで -->
-
-        <!-- 表の右側: 編集時 -->
         <td v-else>
-          <v-text-field
-            v-if="key == '9'"
-            :value="value.text"
-            @input="updateName($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
-          />
-          <v-text-field
-            v-if="key == '10'"
-            :value="value.text"
-            @input="updateCscl($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
-          />
           <v-combobox
-            v-if="key == '11'"
-            :value="bindCas(value)"
+            :value="bindCas(data.sds_section3_cas_list)"
             @input="updateCas($event)"
             name="cas"
-            :label="LABEL_DICT['11_CAS_number']"
+            label="CAS番号"
             clearable
             chips
             deletable-chips
             multiple
             hint="1つのCAS番号を入力し終えたら、Enterを押して確定してください。"
           />
-          <v-text-field
-            v-if="key == '12'"
-            :value="value.text"
-            @input="updatePercentage($event)"
-            name="name"
-            :label="LABEL_DICT[value.label]"
-            type="text"
-          />
         </td>
-        <!-- 表の右側: 編集時ここまで -->
       </tr>
     </tbody>
   </v-simple-table>
 </template>
 
 <script setup lang="ts">
-import { LABEL_DICT } from '@/lib/constant';
-
-export interface SdsDataDetail {
-  text: string;
-  section: number;
-  label: string;
-  page: number;
-  bbox: Array<number>;
+import { PropType } from 'vue';
+export interface SdsSection3 {
+  id: number;
+  material_name: string;
+  concentration: string;
+  encs_number: string;
+  ishl_number: string;
+  sds_id: string;
+  sds_product_id: number;
+  sds_section3_cas_list: Array<SdsSection3Cas>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
-defineProps({
+export interface SdsSection3Cas {
+  id: number;
+  cas_number: string;
+  sds_id: string;
+  sds_section3_id: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+const props = defineProps({
   data: {
-    type: Object,
+    type: Object as PropType<SdsSection3>,
     required: true,
+    default: () => {},
   },
   isEditing: {
     type: Boolean,
@@ -103,39 +149,59 @@ defineProps({
 });
 
 const emits = defineEmits<{
-  (e: 'update:name', data: Object): void;
-  (e: 'update:cscl', data: Object): void;
-  (e: 'update:cas', data: Array<SdsDataDetail>): void;
-  (e: 'update:percentage', data: Object): void;
+  (e: 'update:data', data: SdsSection3): void;
   (e: 'deleteData'): void;
 }>();
 
-const bindCas = (casList: Array<SdsDataDetail>): Array<string> => {
-  return casList.map((x: SdsDataDetail) => {
-    return x.text;
+const bindCas = (casList: Array<SdsSection3Cas>): Array<string> => {
+  return casList.map((x: SdsSection3Cas) => {
+    return x.cas_number;
   });
 };
 
-const updateName = (e: string) => {
-  emits('update:name', e);
+const updateMaterialName = (e: string) => {
+  const data = { ...props.data };
+  data.material_name = e;
+
+  emits('update:data', data);
 };
-const updateCscl = (e: string) => {
-  emits('update:cscl', e);
+
+const updateConcentration = (e: string) => {
+  const data = { ...props.data };
+  data.concentration = e;
+
+  emits('update:data', data);
 };
+
+const updateEncsNumber = (e: string) => {
+  const data = { ...props.data };
+  data.encs_number = e;
+
+  emits('update:data', data);
+};
+
+const updateIshlNumber = (e: string) => {
+  const data = { ...props.data };
+  data.ishl_number = e;
+
+  emits('update:data', data);
+};
+
 const updateCas = (e: Array<string>) => {
-  const emitData: Array<SdsDataDetail> = e.map((text: string) => {
+  const data = { ...props.data };
+  const cas: Array<SdsSection3Cas> = e.map((text: string) => {
     return {
-      text: text,
-      section: 3,
-      label: '11_CAS_number',
-      page: 0,
-      bbox: [0, 0, 0, 0],
+      id: 0,
+      cas_number: text,
+      sds_id: '',
+      sds_section3_id: 0,
+      created_at: '',
+      updated_at: '',
+      deleted_at: '',
     };
   });
-  emits('update:cas', emitData);
-};
-const updatePercentage = (e: string) => {
-  emits('update:percentage', e);
+  data.sds_section3_cas_list = cas;
+  emits('update:data', data);
 };
 const deleteData = (): void => {
   emits('deleteData');

@@ -124,7 +124,6 @@ export interface CompanySdsIndexResponseUnit {
 
 export interface CompanySdsIndexResponseUnitSds {
   uuid: string;
-  data: Array<any>;
   assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
   company_name: string;
   file_id: string;
@@ -184,7 +183,6 @@ export interface UpdateCompanySdsSdsRequestBody {
   company_name: string;
   product_name: string;
   file_id: string;
-  data: string;
 }
 
 export interface UpdateCompanySdsRequestBody {
@@ -192,7 +190,6 @@ export interface UpdateCompanySdsRequestBody {
   note: string;
   status_id: number;
   company_name: string;
-  data: string;
   published_at: string | null;
   revised_at: string | null;
   bomb: boolean;
@@ -286,7 +283,6 @@ export interface CompanySdsAdminShowResponseSds {
   id: number;
   uuid: string;
   name: string;
-  data: Array<any>;
   company_name: string;
   note: string;
   status_id: number;

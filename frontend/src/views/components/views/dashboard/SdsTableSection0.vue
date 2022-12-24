@@ -99,19 +99,6 @@
         </td>
       </tr>
       <tr>
-        <td class="content-item-title col-4">製品名</td>
-        <td v-if="!isEditing">
-          <div>{{ productName }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="productName"
-            @input="updateProductName"
-            label="製品名"
-          />
-        </td>
-      </tr>
-      <tr>
         <td class="content-item-title col-4">備考欄</td>
         <td v-if="!isEditing">
           <div>{{ note }}</div>
@@ -131,13 +118,6 @@ import { formatToDate } from '@/lib/formatter';
 import { statusList } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
 
-export interface SdsDataDetail {
-  text: string;
-  section: number;
-  page: number;
-  bbox: Array<number>;
-}
-
 defineProps({
   statusId: {
     type: Number,
@@ -152,10 +132,6 @@ defineProps({
     default: null,
   },
   companyName: {
-    type: String,
-    default: '',
-  },
-  productName: {
     type: String,
     default: '',
   },
@@ -181,7 +157,6 @@ const emits = defineEmits<{
   (e: 'update:publishedAt', data: Object): void;
   (e: 'update:revisedAt', data: Object): void;
   (e: 'update:companyName', data: Object): void;
-  (e: 'update:productName', data: Object): void;
   (e: 'update:statusId', data: Object): void;
   (e: 'update:note', data: Object): void;
 }>();
@@ -196,10 +171,6 @@ const updateRevisedAt = (e: string) => {
 
 const updateCompanyName = (e: string) => {
   emits('update:companyName', e);
-};
-
-const updateProductName = (e: string) => {
-  emits('update:productName', e);
 };
 
 const updateStatusId = (e: string) => {

@@ -26,7 +26,7 @@ from app.schemas.sds_section14 import (
     SdsSection14Create,
     SdsSection14Update,
 )
-from pydantic import BaseModel, Json
+from pydantic import BaseModel
 
 
 # Shared properties
@@ -35,7 +35,6 @@ class SdsBase(BaseModel):
     name: str
     timestamp: int
     company_id: str
-    data: Optional[Json] = None
     company_name: str = ""
     updated_by: str
     note: str
@@ -63,7 +62,6 @@ class SdsCreate(SdsBase):
     name: str
     timestamp: int
     company_id: str
-    data: Optional[Json] = None
     company_name: str = ""
     updated_by: str
     note: str
@@ -91,7 +89,6 @@ class SdsUpdate(SdsBase):
     name: str
     timestamp: int
     company_id: str
-    data: Optional[Json] = None
     company_name: str = ""
     updated_by: str
     note: str

@@ -1,5 +1,4 @@
 import datetime
-import json
 from typing import Dict, Generator
 
 import pytest
@@ -429,7 +428,6 @@ def create_sds_analisys_completed() -> Sds:
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
-        data=json.dumps(sds_data),
         deleted_at=None,
         company_name=customer_company_sds_company_name,
         name=customer_company_sds_name,
@@ -558,7 +556,6 @@ def create_sds_analisys_checking():
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
-        data=json.dumps(sds_data),
         deleted_at=None,
         company_name=customer_company_sds_company_name,
         name=customer_company_sds_name,
@@ -687,7 +684,6 @@ def create_sds_analisys_assistant_done():
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
-        data=json.dumps(sds_data),
         deleted_at=None,
         company_name=customer_company_sds_company_name,
         name=customer_company_sds_name,
@@ -818,7 +814,6 @@ def create_sdses_analisys_completed():
         schemas.sds.SdsCreate(
             uuid=str(i),
             company_id=customer_company_uuid,
-            data=json.dumps(sds_data),
             deleted_at=None,
             company_name=customer_company_sds_company_name,
             name=customer_company_sds_name,
@@ -951,7 +946,6 @@ def create_sds_analisys_not_completed():
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
-        data=None,
         deleted_at=None,
         company_name="",
         name=customer_company_sds_name,
@@ -1046,7 +1040,6 @@ def create_other_company_sds_analisys_completed():
     sds_in = schemas.sds.SdsCreate(
         uuid=other_customer_company_sds_uuid,
         company_id=other_customer_company_uuid,
-        data=json.dumps(sds_data),
         deleted_at=None,
         company_name=other_customer_company_sds_company_name,
         name=other_customer_company_sds_name,

@@ -1,5 +1,3 @@
-import copy
-import json
 import traceback
 from datetime import datetime
 from typing import Any, List, Optional
@@ -7,7 +5,7 @@ from typing import Any, List, Optional
 import pandas as pd
 from app import crud
 from app.api import deps
-from app.constant.constant import IS_LABEL_EXIST, LABEL_DICT, SEPARATOR
+from app.constant.constant import IS_LABEL_EXIST, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
 from app.plugin.dateparser import convertDate
@@ -144,8 +142,6 @@ def update_admin_sds_by_excel(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        SWAP_LABEL_DICT = {v: k for k, v in LABEL_DICT.items()}
-
         excel_bytes = file.file.read()
 
         df_section0 = pd.read_excel(
@@ -179,9 +175,6 @@ def update_admin_sds_by_excel(
             revised_at = convertDate(revised_at)
 
         # section1のパース
-        len_manufacturer = max(df_section1.iloc[:, 1:4].count().max(), 1)
-        len_importer = max(df_section1.iloc[:, 8:15].count().max(), 1)
-
         sds_products: List[SdsProductUpdate] = []
         product_names = df_section1.iloc[:, 1].dropna(how="any").to_list()
 
@@ -261,79 +254,8 @@ def update_admin_sds_by_excel(
                 )
             )
 
-        ######### dataカラムを削除したら不要になる
-        manufacturer = []
-        importer = []
-        for i in range(len_manufacturer):
-            name = df_section1.fillna("").iloc[i, 2]
-            address = df_section1.fillna("").iloc[i, 3]
-            phone = df_section1.iloc[i, 4:9].str.cat(sep="|")
-            manufacturer.append(
-                {
-                    "1": {
-                        "text": name,
-                        "label": "1_Manufacturer_Supplier_name",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "2": {
-                        "text": address,
-                        "label": "2_Manufacturer_Supplier_address",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "3": {
-                        "text": phone,
-                        "label": "3_Manufacturer_Supplier_phone_number",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                }
-            )
-        for i in range(len_importer):
-            name = df_section1.fillna("").iloc[i, 9]
-            address = df_section1.fillna("").iloc[i, 10]
-            phone = df_section1.iloc[i, 11:16].str.cat(sep="|")
-            importer.append(
-                {
-                    "1": {
-                        "text": name,
-                        "label": "1_Manufacturer_Supplier_name",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "2": {
-                        "text": address,
-                        "label": "2_Manufacturer_Supplier_address",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                    "3": {
-                        "text": phone,
-                        "label": "3_Manufacturer_Supplier_phone_number",
-                        "section": 1,
-                        "bbox": [0, 0, 0, 0],
-                    },
-                }
-            )
-        sec1 = {
-            "manufacturer": manufacturer,
-            "importer": importer,
-        }
-        #########################
-
-        # section2 ghsのパース
+        # section2 ghs labelのパース
         df_ghs_label = df_section2.iloc[2:3, 0:9]
-
-        bomb = "1" if df_ghs_label.iloc[0, 0] == IS_LABEL_EXIST else "0"
-        fire = "1" if df_ghs_label.iloc[0, 1] == IS_LABEL_EXIST else "0"
-        fire_circle = "1" if df_ghs_label.iloc[0, 2] == IS_LABEL_EXIST else "0"
-        gas = "1" if df_ghs_label.iloc[0, 3] == IS_LABEL_EXIST else "0"
-        corrosion = "1" if df_ghs_label.iloc[0, 4] == IS_LABEL_EXIST else "0"
-        toxic = "1" if df_ghs_label.iloc[0, 5] == IS_LABEL_EXIST else "0"
-        exclamation = "1" if df_ghs_label.iloc[0, 6] == IS_LABEL_EXIST else "0"
-        health = "1" if df_ghs_label.iloc[0, 7] == IS_LABEL_EXIST else "0"
-        environment = "1" if df_ghs_label.iloc[0, 8] == IS_LABEL_EXIST else "0"
         sds_section2_label = SdsSection2LabelUpdate(
             sds_id=sds_uuid,
             bomb=True if df_ghs_label.iloc[0, 0] == IS_LABEL_EXIST else False,
@@ -346,64 +268,8 @@ def update_admin_sds_by_excel(
             health=True if df_ghs_label.iloc[0, 7] == IS_LABEL_EXIST else False,
             environment=True if df_ghs_label.iloc[0, 8] == IS_LABEL_EXIST else False,
         )
-        sec2_ghs = {
-            "bomb": {
-                "text": bomb,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-            "fire": {
-                "text": fire,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-            "fire_circle": {
-                "text": fire_circle,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-            "gas": {
-                "text": gas,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-            "corrosion": {
-                "text": corrosion,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-            "toxic": {
-                "text": toxic,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-            "exclamation": {
-                "text": exclamation,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-            "health": {
-                "text": health,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-            "environment": {
-                "text": environment,
-                "label": "7_GHS_classification",
-                "section": 2,
-                "bbox": [0, 0, 0, 0],
-            },
-        }
-        sec2 = {}
 
+        # section2 ghsのパース
         df_ghs = df_section2.iloc[0:7, 9:62]
         sds_section2_ghs = SdsSection2GhsUpdate(
             sds_id=sds_uuid,
@@ -449,28 +315,6 @@ def update_admin_sds_by_excel(
             hazardous_to_the_ozone_layer=df_ghs.iloc[2:, 50].str.cat(sep=SEPARATOR),
         )
 
-        for i in range(51):
-            if i >= 29 and i <= 46:
-                continue
-
-            value = df_ghs.iloc[2:, i].str.cat(sep=SEPARATOR)
-            if i < 29:
-                sec2[f"{i+27}"] = {
-                    "text": value,
-                    "page": 0,
-                    "section": 2,
-                    "bbox": [0, 0, 0, 0],
-                    "label": SWAP_LABEL_DICT[f"{i+27}"],
-                }
-
-            elif i > 46:
-                sec2[f"{i+11}"] = {
-                    "text": value,
-                    "page": 0,
-                    "section": 2,
-                    "bbox": [0, 0, 0, 0],
-                    "label": SWAP_LABEL_DICT[f"{i+11}"],
-                }
         sds_section2_ghs_reproductive_toxicities: List[
             SdsSection2GhsReproductiveToxicityUpdate
         ] = []
@@ -529,38 +373,12 @@ def update_admin_sds_by_excel(
                     )
                 )
 
-        for i in range(3):
-            datus = []
-            start = 29 + 6 * i
-            end = 35 + 6 * i
-
-            df_ = df_ghs.iloc[2:, start:end].transpose()
-            for k in range(5):
-                if df_.iloc[:, k].count().max() > 0:
-                    data = df_.iloc[0, k]
-                    if df_.iloc[1:, k].count().max() > 0:
-                        data = f"{data}({df_.iloc[1:, k].str.cat(sep='/')})"
-
-                    datus.append(data)
-            sec2[f"{55 + i}"] = [
-                {
-                    "text": value,
-                    "page": 0,
-                    "section": 2,
-                    "bbox": [0, 0, 0, 0],
-                    "label": SWAP_LABEL_DICT[f"{55 + i}"],
-                }
-                for value in datus
-            ]
-
         # section3のパース
         len_data = max(
             df_section3.iloc[:, 0].fillna(0).astype(int).max(),
             1,
         )
-        sec3 = []
         for i in range(len_data):
-            sec3_item = {}
             # 製品名
             product_name = ""
             index = 0
@@ -576,52 +394,22 @@ def update_admin_sds_by_excel(
             material_name = ""
             if df_section3.iloc[i, 2:3].count() > 0:
                 material_name = df_section3.iloc[i, 2]
-            sec3_item["9"] = {
-                "text": material_name,
-                "page": 0,
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-                "label": SWAP_LABEL_DICT["9"],
-            }
 
             # 法令
             law = ""
             if df_section3.iloc[i, 9:15].count() > 0:
                 law = df_section3.iloc[i, 9:15].str.cat(sep=SEPARATOR)
-            sec3_item["10"] = {
-                "text": law,
-                "page": 0,
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-                "label": SWAP_LABEL_DICT["10"],
-            }
 
             # CAS
             cas = []
             for j in range(df_section3.iloc[i, 4:9].count()):
-                cas.append(
-                    {
-                        "text": df_section3.iloc[i, 4 + j],
-                        "page": 0,
-                        "section": 3,
-                        "bbox": [0, 0, 0, 0],
-                        "label": SWAP_LABEL_DICT["11"],
-                    }
-                )
-            sec3_item["11"] = cas
+                cas.append(df_section3.iloc[i, 4 + j])
 
             # 濃度
             density = ""
             if df_section3.iloc[i, 3:4].count() > 0:
                 density = df_section3.fillna("").iloc[i, 3]
-            sec3_item["12"] = {
-                "text": density,
-                "page": 0,
-                "section": 3,
-                "bbox": [0, 0, 0, 0],
-                "label": SWAP_LABEL_DICT["12"],
-            }
-            sec3.append(sec3_item)
+
             sds_section3 = SdsSection3Update(
                 material_name=str(material_name),
                 concentration=str(density),
@@ -629,7 +417,7 @@ def update_admin_sds_by_excel(
                 ishl_number=law,
                 sds_section3_cas_list=[
                     SdsSection3CasUpdate(
-                        cas_number=str(c["text"]),
+                        cas_number=c,
                         deleted_at=None,
                     )
                     for c in cas
@@ -642,70 +430,9 @@ def update_admin_sds_by_excel(
             df_section9.iloc[:, 0].fillna(0).astype(int).max(),
             1,
         )
-        appearance = df_section9.iloc[0:3, 2].str.cat(sep=SEPARATOR)
-        physicalState = df_section9.iloc[0:3, 3].str.cat(sep=SEPARATOR)
-        form = df_section9.iloc[0:3, 4].str.cat(sep=SEPARATOR)
-        flashPoint = df_section9.iloc[0:3, 5].str.cat(sep=SEPARATOR)
-        flashPointMethod = df_section9.iloc[0:3, 6].str.cat(sep=SEPARATOR)
-        sec9 = {
-            "19": {
-                "text": appearance,
-                "label": "19_Appearance_or_Physical_condition",
-                "page": 0,
-                "bbox": [0, 0, 0, 0],
-                "section": 9,
-            },
-            "20": {
-                "text": flashPoint,
-                "label": "20_Flash_point",
-                "page": 0,
-                "bbox": [0, 0, 0, 0],
-                "section": 9,
-            },
-            "23": {
-                "text": physicalState,
-                "label": "23_Physical_condition",
-                "page": 0,
-                "bbox": [0, 0, 0, 0],
-                "section": 9,
-            },
-            "24": {
-                "text": form,
-                "label": "24_Form",
-                "page": 0,
-                "bbox": [0, 0, 0, 0],
-                "section": 9,
-            },
-            "25": {
-                "text": flashPointMethod,
-                "label": "25_measurement_method",
-                "page": 0,
-                "bbox": [0, 0, 0, 0],
-                "section": 9,
-            },
-        }
 
         # section14のパース
         unNumber = df_section14.iloc[0:2, 1].str.cat(sep=SEPARATOR)
-        sec14 = {
-            "21": {
-                "text": unNumber,
-                "label": "21_UN_number",
-                "page": 0,
-                "bbox": [0, 0, 0, 0],
-                "section": 14,
-            },
-        }
-
-        # 最終データ
-        data = {
-            "section1": sec1,
-            "section2_ghs": sec2_ghs,
-            "section2": sec2,
-            "section3": sec3,
-            "section9": sec9,
-            "section14": sec14,
-        }
 
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
         if prev_sds is None:
@@ -718,7 +445,6 @@ def update_admin_sds_by_excel(
         obj_in = SdsUpdate(
             uuid=prev_sds.uuid,
             company_id=prev_sds.company_id,
-            data=json.dumps(copy.deepcopy(data)),
             deleted_at=None,
             company_name="",
             name=prev_sds.name,
@@ -802,7 +528,6 @@ def update_admin_sds_assistant_log(
         obj_in = SdsUpdate(
             uuid=str(prev_sds.uuid),
             company_id=str(prev_sds.company_id),
-            data=json.dumps(copy.deepcopy(prev_sds.data)),
             deleted_at=prev_sds.deleted_at,
             company_name=prev_sds.company_name,
             name=prev_sds.name,

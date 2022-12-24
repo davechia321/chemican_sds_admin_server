@@ -20,7 +20,6 @@ export interface IndexAdminSds {
     id: number;
     uuid: string;
     name: string;
-    data: Array<any>;
     company_name: string;
     note: string;
     status_id: number;
@@ -183,7 +182,6 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
     id: number;
     uuid: string;
     name: string;
-    data: Array<any>;
     company_name: string;
     note: string;
     status_id: number;

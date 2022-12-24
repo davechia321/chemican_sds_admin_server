@@ -51,14 +51,14 @@ def sds_scan(cloud_event):
 
                 response = requests.put(
                     serviceUrl,
-                    data={"result": None, "status_id": 20000, "whole_text": ""},
+                    data={"result": None, "status_id": 20000},
                 )
 
                 raise Exception(response.status_code, "SDS SCAN API", scanApiUrl)
 
         response = requests.put(
             serviceUrl,
-            data={"result": response.content, "status_id": 20000, "whole_text": ""},
+            data={"result": response.content, "status_id": 20000},
         )
         if response.status_code != 200:
             raise Exception(response.status_code, "CHEMICAN SDS SCAN", serviceUrl)

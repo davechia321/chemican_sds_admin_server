@@ -27,11 +27,7 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
-
-# from .company import Company  # noqa: F401
-# from .user import User  # noqa: F401
 
 
 class Sds(Base):
@@ -41,7 +37,6 @@ class Sds(Base):
     name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
     updated_by = Column(String, ForeignKey("user.uuid"))
-    data = Column(JSONB, nullable=True, default=None)
     company_name = Column(String, nullable=False, default="")
     status_id = Column(
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"
@@ -128,7 +123,6 @@ class Sds(Base):
         name: Optional[str] = None,
         timestamp: Optional[int] = None,
         updated_by: Optional[str] = None,
-        data: Optional[str] = None,
         company_name: Optional[str] = None,
         status_id: Optional[int] = None,
         note: Optional[str] = None,
@@ -156,7 +150,6 @@ class Sds(Base):
         self.name = name
         self.timestamp = timestamp
         self.updated_by = updated_by
-        self.data = data
         self.company_name = company_name
         self.status_id = status_id
         self.note = note

@@ -172,7 +172,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             status_id=obj_in.status_id,
             note=obj_in.note,
             updated_by=obj_in.updated_by,
-            data=obj_in.data,
             published_at=obj_in.published_at,
             revised_at=obj_in.revised_at,
             deleted_at=obj_in.deleted_at,
@@ -322,7 +321,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 status_id=obj_in.status_id,
                 note=obj_in.note,
                 updated_by=obj_in.updated_by,
-                data=obj_in.data,
                 published_at=obj_in.published_at,
                 revised_at=obj_in.revised_at,
                 deleted_at=obj_in.deleted_at,
@@ -526,7 +524,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.status_id = obj_in.status_id
         sds.deleted_at = obj_in.deleted_at
         sds.note = obj_in.note
-        sds.data = obj_in.data
         sds.company_name = obj_in.company_name
         sds.sds_section2_label.sds_id = obj_in.uuid
         sds.sds_section2_label.bomb = obj_in.sds_section2_label.bomb

@@ -100,7 +100,7 @@
           </v-select>
         </div>
       </div>
-      <div class="wrap-container d-flex flex-row" v-if="data">
+      <div class="wrap-container d-flex flex-row">
         <div class="row">
           <div class="col">
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -111,7 +111,6 @@
                 :publishedAt="publishedAt"
                 :revisedAt="revisedAt"
                 :companyName="companyName"
-                :productName="productName"
                 :statusId="statusId"
                 :note="note"
                 :isEditing="isEditing"
@@ -119,25 +118,95 @@
                 @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
                 @update:companyName="updateCompanyName"
-                @update:productName="updateProductName"
                 @update:note="updateNote"
               />
+              <v-select
+                v-model="productIndex"
+                :items="productFormItems"
+                label="仮置き商品選択"
+              >
+                <template v-slot:prepend-item>
+                  <v-list-item
+                    v-if="isEditing"
+                    ripple
+                    @mousedown.prevent
+                    @click="addProduct"
+                    style="cursor: pointer"
+                  >
+                    <v-list-item-action>
+                      <v-icon> mdi-plus-circle-outline </v-icon>
+                    </v-list-item-action>
+                    <v-list-item-content>
+                      <v-list-item-title> 製品を追加する </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <v-divider class="mt-2"></v-divider>
+                </template>
+
+                <template v-slot:item="vSelectActivator">
+                  <v-list-item
+                    v-on="vSelectActivator.on"
+                    v-bind="vSelectActivator.attrs"
+                    #default="{ active }"
+                  >
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        <v-row no-gutters align="center">
+                          <span>{{ vSelectActivator.item.text }}</span>
+                          <v-spacer></v-spacer>
+                          <v-tooltip top v-if="isEditing">
+                            <template v-slot:activator="tooltipActivator">
+                              <v-icon
+                                color="red"
+                                @click.stop.prevent="
+                                  deleteProduct(vSelectActivator.item.value)
+                                "
+                                v-on="tooltipActivator.on"
+                                v-bind="tooltipActivator.attr"
+                              >
+                                mdi-close-circle-outline
+                              </v-icon>
+                            </template>
+                            <span>この製品を削除します</span>
+                          </v-tooltip>
+                        </v-row>
+                      </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </template>
+              </v-select>
+              <v-text-field
+                v-if="isEditing && products.length"
+                :value="products[productIndex].name"
+                @input="updateProductName"
+                name="productName"
+                label="製品名"
+                type="text"
+              />
             </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
               <v-card-text>
                 <div class="content-subtitle">
                   1. 化学品及び会社情報(製造者)
                 </div>
               </v-card-text>
               <SdsTableSection1Manufacturer
-                v-for="(d, index) in data.section1.manufacturer"
-                :data="d"
-                @update:name="updateSection1Manufacturer($event, '1', index)"
-                @update:address="updateSection1Manufacturer($event, '2', index)"
-                @update:phone="updateSection1Manufacturer($event, '3', index)"
+                v-if="!!products.length"
+                v-for="(manufacturer, index) in products[productIndex]
+                  .sds_section1_manufacturers"
+                :manufacturer="manufacturer"
+                @update:manufacturer="
+                  updateSection1Manufacturers($event, index)
+                "
                 @deleteData="deleteSection1Manufacturer(index)"
                 :isEditing="isEditing"
-                :length="data.section1.manufacturer.length"
+                :length="
+                  products[productIndex].sds_section1_manufacturers.length
+                "
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -151,21 +220,28 @@
                 </v-btn>
               </v-card-actions>
             </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
               <v-card-text>
                 <div class="content-subtitle">
                   1. 化学品及び会社情報(輸入者)
                 </div>
               </v-card-text>
               <SdsTableSection1Importer
-                v-for="(d, index) in data.section1.importer"
-                :data="d"
-                @update:name="updateSection1Importer($event, '1', index)"
-                @update:address="updateSection1Importer($event, '2', index)"
-                @update:phone="updateSection1Importer($event, '3', index)"
+                v-if="
+                  products.length &&
+                  products[productIndex].sds_section1_importers.length
+                "
+                v-for="(importer, index) in products[productIndex]
+                  .sds_section1_importers"
+                :importer="importer"
+                @update:importer="updateSection1Importers($event, index)"
                 @deleteData="deleteSection1Importer(index)"
                 :isEditing="isEditing"
-                :length="data.section1.importer.length"
+                :length="products[productIndex].sds_section1_importers.length"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -184,61 +260,109 @@
                 <div class="content-subtitle">2. 危険有害性の要約</div>
               </v-card-text>
               <SdsTableSection2
-                :data="data.section2"
                 :isEditing="isEditing"
-                @update:explosives="updateSection2($event, '27')"
-                @update:flammableGases="updateSection2($event, '28')"
-                @update:aerosols="updateSection2($event, '29')"
-                @update:oxidizingGases="updateSection2($event, '30')"
-                @update:gasesUnderPressure="updateSection2($event, '31')"
-                @update:flammableLiquids="updateSection2($event, '32')"
-                @update:flammableSolids="updateSection2($event, '33')"
-                @update:selfReactive="updateSection2($event, '34')"
-                @update:pyrophoricLiquids="updateSection2($event, '35')"
-                @update:pyrophoricSolids="updateSection2($event, '36')"
-                @update:selfHeating="updateSection2($event, '37')"
-                @update:substancesAndMixtures="updateSection2($event, '38')"
-                @update:oxidizingLiquids="updateSection2($event, '39')"
-                @update:oxidizingSolids="updateSection2($event, '40')"
-                @update:organicPeroxides="updateSection2($event, '41')"
-                @update:corrosiveToMetals="updateSection2($event, '42')"
-                @update:desensitizedExplosives="updateSection2($event, '43')"
-                @update:acuteToxicityOral="updateSection2($event, '44')"
-                @update:acuteToxicityDermal="updateSection2($event, '45')"
+                :explosives="explosives"
+                :flammableGases="flammableGases"
+                :aerosols="aerosols"
+                :oxidizingGases="oxidizingGases"
+                :gasesUnderPressure="gasesUnderPressure"
+                :flammableLiquids="flammableLiquids"
+                :flammableSolids="flammableSolids"
+                :selfReactive="selfReactive"
+                :pyrophoricLiquids="pyrophoricLiquids"
+                :pyrophoricSolids="pyrophoricSolids"
+                :selfHeating="selfHeating"
+                :substancesAndMixtures="substancesAndMixtures"
+                :oxidizingLiquids="oxidizingLiquids"
+                :oxidizingSolids="oxidizingSolids"
+                :organicPeroxides="organicPeroxides"
+                :corrosiveToMetals="corrosiveToMetals"
+                :desensitizedExplosives="desensitizedExplosives"
+                :acuteToxicityOral="acuteToxicityOral"
+                :acuteToxicityDermal="acuteToxicityDermal"
+                :acuteToxicityInhalationGases="acuteToxicityInhalationGases"
+                :acuteToxicityInhalationVapours="acuteToxicityInhalationVapours"
+                :acuteToxicityInhalationDusts="acuteToxicityInhalationDusts"
+                :acuteToxicityInhalationMists="acuteToxicityInhalationMists"
+                :skinCorrosionIrritation="skinCorrosionIrritation"
+                :seriousEyeDamageIrritation="seriousEyeDamageIrritation"
+                :respiratorySensitization="respiratorySensitization"
+                :skinSensitization="skinSensitization"
+                :germCellMutagenicity="germCellMutagenicity"
+                :carcinogenicity="carcinogenicity"
+                :reproductiveToxicities="reproductiveToxicities"
+                :specificTargetOrganToxicitySingleExposures="
+                  specificTargetOrganToxicitySingleExposures
+                "
+                :specificTargetOrganToxicityRepeatedExposures="
+                  specificTargetOrganToxicityRepeatedExposures
+                "
+                :aspirationHazard="aspirationHazard"
+                :hazardousToTheAquaticEnvironmentAcute="
+                  hazardousToTheAquaticEnvironmentAcute
+                "
+                :hazardousToTheAquaticEnvironmentLongTerm="
+                  hazardousToTheAquaticEnvironmentLongTerm
+                "
+                :hazardousToTheOzoneLayer="hazardousToTheOzoneLayer"
+                @update:explosives="updateExplosives"
+                @update:flammableGases="updateFlammableGases"
+                @update:aerosols="updateAerosols"
+                @update:oxidizingGases="updateOxidizingGases"
+                @update:gasesUnderPressure="updateGasesUnderPressure"
+                @update:flammableLiquids="updateFlammableLiquids"
+                @update:flammableSolids="updateFlammableSolids"
+                @update:selfReactive="updateSelfReactive"
+                @update:pyrophoricLiquids="updatePyrophoricLiquids"
+                @update:pyrophoricSolids="updatePyrophoricSolids"
+                @update:selfHeating="updateSelfHeating"
+                @update:substancesAndMixtures="updateSubstancesAndMixtures"
+                @update:oxidizingLiquids="updateOxidizingLiquids"
+                @update:oxidizingSolids="updateOxidizingSolids"
+                @update:organicPeroxides="updateOrganicPeroxides"
+                @update:corrosiveToMetals="updateCorrosiveToMetals"
+                @update:desensitizedExplosives="updateDesensitizedExplosives"
+                @update:acuteToxicityOral="updateAcuteToxicityOral"
+                @update:acuteToxicityDermal="updateAcuteToxicityDermal"
                 @update:acuteToxicityInhalationGases="
-                  updateSection2($event, '46')
+                  updateAcuteToxicityInhalationGases
                 "
                 @update:acuteToxicityInhalationVapours="
-                  updateSection2($event, '47')
+                  updateAcuteToxicityInhalationVapours
                 "
-                @update:acuteToxicityInhalationDustsAndMists="
-                  updateSection2($event, '48')
+                @update:acuteToxicityInhalationDusts="
+                  updateAcuteToxicityInhalationDusts
                 "
-                @update:skinCorrosionIrritation="updateSection2($event, '49')"
+                @update:acuteToxicityInhalationMists="
+                  updateAcuteToxicityInhalationMists
+                "
+                @update:skinCorrosionIrritation="updateSkinCorrosionIrritation"
                 @update:seriousEyeDamageIrritation="
-                  updateSection2($event, '50')
+                  updateSeriousEyeDamageIrritation
                 "
-                @update:respiratorySensitization="updateSection2($event, '51')"
-                @update:skinSensitization="updateSection2($event, '52')"
-                @update:germCellMutagenicity="updateSection2($event, '53')"
-                @update:carcinogenicity="updateSection2($event, '54')"
-                @update:reproductiveToxicity="
-                  updateSection2ListItem($event, '55')
+                @update:respiratorySensitization="
+                  updateRespiratorySensitization
                 "
-                @update:specificTargetOrganToxicitySingleExposure="
-                  updateSection2ListItem($event, '56')
+                @update:skinSensitization="updateSkinSensitization"
+                @update:germCellMutagenicity="updateGermCellMutagenicity"
+                @update:carcinogenicity="updateCarcinogenicity"
+                @update:reproductiveToxicities="updateReproductiveToxicities"
+                @update:specificTargetOrganToxicitySingleExposures="
+                  updateSpecificTargetOrganToxicitySingleExposures
                 "
-                @update:specificTargetOrganToxicityRepeatedExposure="
-                  updateSection2ListItem($event, '57')
+                @update:specificTargetOrganToxicityRepeatedExposures="
+                  updateSpecificTargetOrganToxicityRepeatedExposures
                 "
-                @update:aspirationHazard="updateSection2($event, '58')"
+                @update:aspirationHazard="updateAspirationHazard"
                 @update:hazardousToTheAquaticEnvironmentAcute="
-                  updateSection2($event, '59')
+                  updateHazardousToTheAquaticEnvironmentAcute
                 "
                 @update:hazardousToTheAquaticEnvironmentLongTerm="
-                  updateSection2($event, '60')
+                  updateHazardousToTheAquaticEnvironmentLongTerm
                 "
-                @update:hazardousToTheOzoneLayer="updateSection2($event, '61')"
+                @update:hazardousToTheOzoneLayer="
+                  updateHazardousToTheOzoneLayer
+                "
               />
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -246,32 +370,42 @@
                 <div class="content-subtitle">2. GHSラベル</div>
               </v-card-text>
               <SdsTableSection2GHS
-                :data="data.section2_ghs"
-                @update:bomb="updateSection2GHS($event, 'bomb')"
-                @update:fire="updateSection2GHS($event, 'fire')"
-                @update:fireCircle="updateSection2GHS($event, 'fire_circle')"
-                @update:gas="updateSection2GHS($event, 'gas')"
-                @update:toxic="updateSection2GHS($event, 'toxic')"
-                @update:corrosion="updateSection2GHS($event, 'corrosion')"
-                @update:exclamation="updateSection2GHS($event, 'exclamation')"
-                @update:health="updateSection2GHS($event, 'health')"
-                @update:environment="updateSection2GHS($event, 'environment')"
+                :bomb="bomb"
+                :fire="fire"
+                :fireCircle="fireCircle"
+                :gas="gas"
+                :toxic="toxic"
+                :corrosion="corrosion"
+                :exclamation="exclamation"
+                :health="health"
+                :environment="environment"
+                @update:bomb="updateBomb"
+                @update:fire="updateFire"
+                @update:fireCircle="updateFireCircle"
+                @update:gas="updateGas"
+                @update:toxic="updateToxic"
+                @update:corrosion="updateCorrosion"
+                @update:exclamation="updateExclamation"
+                @update:health="updateHealth"
+                @update:environment="updateEnvironment"
                 :isEditing="isEditing"
               />
             </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
               <v-card-text>
                 <div class="content-subtitle">3. 組成及び成分情報</div>
               </v-card-text>
               <SdsTableSection3
-                v-for="(d, index) in data.section3"
-                :data="d"
+                v-for="(section3, index) in products[productIndex]
+                  .sds_section3_list"
+                :data="section3"
                 :isEditing="isEditing"
-                :length="data.section3.length"
-                @update:name="updateSection3($event, '9', index)"
-                @update:cscl="updateSection3($event, '10', index)"
-                @update:cas="updateSection3Cas($event, '11', index)"
-                @update:percentage="updateSection3($event, '12', index)"
+                :length="products[productIndex].sds_section3_list.length"
+                @update:data="updateSection3($event, index)"
                 @deleteData="deleteSection3(index)"
               />
               <v-card-actions class="d-flex justify-center">
@@ -286,19 +420,34 @@
                 </v-btn>
               </v-card-actions>
             </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
               <v-card-text>
                 <div class="content-subtitle">9. 物理的及び化学的性質</div>
               </v-card-text>
               <SdsTableSection9
-                :data="data.section9"
+                v-for="(section9, index) in products[productIndex]
+                  .sds_section9_list"
+                :data="section9"
                 :isEditing="isEditing"
-                @update:condition="updateSection9($event, '19')"
-                @update:flashPoint="updateSection9($event, '20')"
-                @update:physicalCondition="updateSection9($event, '23')"
-                @update:form="updateSection9($event, '24')"
-                @update:measurementMethod="updateSection9($event, '25')"
+                :length="products[productIndex].sds_section9_list.length"
+                @update:data="updateSection9($event, index)"
+                @deleteData="deleteSection9(index)"
               />
+              <v-card-actions class="d-flex justify-center">
+                <v-btn
+                  fab
+                  color="primary"
+                  v-if="isEditing"
+                  x-small
+                  @click="addSection9"
+                >
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
 
             <!-- Section14 -->
@@ -307,9 +456,9 @@
                 <div class="content-subtitle">14. 輸送上の注意</div>
               </v-card-text>
               <SdsTableSection14
-                :data="data.section14"
                 :isEditing="isEditing"
-                @update:unNumber="updateSection14($event, '21')"
+                :unNumber="unNumber"
+                @update:unNumber="updateUnNumber"
               />
             </v-card>
           </div>
@@ -344,17 +493,101 @@ import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
-import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
-import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
-import SdsTableSection2 from '@/views/components/views/dashboard/SdsTableSection2.vue';
+import SdsTableSection1Manufacturer, {
+  SdsSection1Manufacturer,
+} from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
+import SdsTableSection1Importer, {
+  SdsSection1Importer,
+} from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
+import SdsTableSection2, {
+  ReproductiveToxicity,
+  ToxicityRepeatedExposure,
+  ToxicitySingleExposure,
+} from '@/views/components/views/dashboard/SdsTableSection2.vue';
 import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection3, {
-  SdsDataDetail,
+  SdsSection3,
 } from '@/views/components/views/dashboard/SdsTableSection3.vue';
-import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
+import SdsTableSection9, {
+  SdsSection9,
+} from '@/views/components/views/dashboard/SdsTableSection9.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 
+export interface SdsProduct {
+  id: number;
+  name: string;
+  sds_id: string;
+  sds_section3_list: Array<{
+    id: number;
+    material_name: string;
+    concentration: string;
+    encs_number: string;
+    ishl_number: string;
+    sds_id: string;
+    sds_product_id: number;
+    sds_section3_cas_list: Array<{
+      id: number;
+      cas_number: string;
+      sds_id: string;
+      sds_section3_id: number;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section1_manufacturers: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    name: string;
+    address: string;
+    phone: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section1_importers: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    name: string;
+    address: string;
+    phone: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section9_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    condition: string;
+    flash_point: string;
+    physical_condition: string;
+    form: string;
+    measurement_method: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface FormItem {
+  text: string;
+  value: number;
+}
+
 const props = defineProps({
+  productFormItems: {
+    type: Array as PropType<Array<FormItem>>,
+    value: () => [],
+  },
   showSdsDetailView: {
     type: Boolean,
     defalt: false,
@@ -380,10 +613,6 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  productName: {
-    type: String,
-    required: true,
-  },
   updatedAt: {
     type: String,
     required: true,
@@ -396,8 +625,202 @@ const props = defineProps({
     type: String,
     required: true,
   },
-  data: {
-    type: Object,
+  products: {
+    type: Array as PropType<Array<SdsProduct>>,
+    default: () => [],
+  },
+  bomb: { type: Boolean, default: false },
+  fire: { type: Boolean, default: false },
+  fireCircle: { type: Boolean, default: false },
+  gas: { type: Boolean, default: false },
+  toxic: { type: Boolean, default: false },
+  corrosion: { type: Boolean, default: false },
+  exclamation: { type: Boolean, default: false },
+  health: { type: Boolean, default: false },
+  environment: { type: Boolean, default: false },
+  explosives: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  flammableGases: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  aerosols: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  oxidizingGases: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  gasesUnderPressure: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  flammableLiquids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  flammableSolids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  selfReactive: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  pyrophoricLiquids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  pyrophoricSolids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  selfHeating: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  substancesAndMixtures: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  oxidizingLiquids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  oxidizingSolids: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  organicPeroxides: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  corrosiveToMetals: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  desensitizedExplosives: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityOral: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityDermal: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityInhalationGases: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityInhalationVapours: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityInhalationDusts: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  acuteToxicityInhalationMists: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  skinCorrosionIrritation: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  seriousEyeDamageIrritation: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  respiratorySensitization: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  skinSensitization: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  germCellMutagenicity: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  carcinogenicity: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  reproductiveToxicities: {
+    type: Array as PropType<Array<ReproductiveToxicity>>,
+    required: true,
+    default: () => [],
+  },
+  specificTargetOrganToxicitySingleExposures: {
+    type: Array as PropType<Array<ToxicitySingleExposure>>,
+    required: true,
+    default: () => [],
+  },
+  specificTargetOrganToxicityRepeatedExposures: {
+    type: Array as PropType<Array<ToxicityRepeatedExposure>>,
+    required: true,
+    default: () => [],
+  },
+  aspirationHazard: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  hazardousToTheAquaticEnvironmentAcute: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  hazardousToTheAquaticEnvironmentLongTerm: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  hazardousToTheOzoneLayer: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  unNumber: {
+    type: String,
+    required: true,
   },
   hasPrevSds: {
     type: Boolean,
@@ -411,6 +834,7 @@ const emits = defineEmits<{
   (e: 'showPrevSds'): void;
   (e: 'showNextSds'): void;
   (e: 'update:showSdsDetailView', bool: boolean): void;
+  (e: 'update:productFormItems', data: Array<FormItem>): void;
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
@@ -422,11 +846,65 @@ const emits = defineEmits<{
   (e: 'update:pdf', d: Object): void;
   (e: 'updateCompanySds'): void;
   (e: 'deleteCompanySds'): void;
+  (e: 'update:products', d: Array<SdsProduct>): void;
+  (e: 'update:bomb', data: Object): void;
+  (e: 'update:fire', data: Object): void;
+  (e: 'update:fireCircle', data: Object): void;
+  (e: 'update:gas', data: Object): void;
+  (e: 'update:toxic', data: Object): void;
+  (e: 'update:corrosion', data: Object): void;
+  (e: 'update:exclamation', data: Object): void;
+  (e: 'update:health', data: Object): void;
+  (e: 'update:environment', data: Object): void;
+  (e: 'update:explosives', data: string): void;
+  (e: 'update:flammableGases', data: string): void;
+  (e: 'update:aerosols', data: string): void;
+  (e: 'update:oxidizingGases', data: string): void;
+  (e: 'update:gasesUnderPressure', data: string): void;
+  (e: 'update:flammableLiquids', data: string): void;
+  (e: 'update:flammableSolids', data: string): void;
+  (e: 'update:selfReactive', data: string): void;
+  (e: 'update:pyrophoricLiquids', data: string): void;
+  (e: 'update:pyrophoricSolids', data: string): void;
+  (e: 'update:selfHeating', data: string): void;
+  (e: 'update:substancesAndMixtures', data: string): void;
+  (e: 'update:oxidizingLiquids', data: string): void;
+  (e: 'update:oxidizingSolids', data: string): void;
+  (e: 'update:organicPeroxides', data: string): void;
+  (e: 'update:corrosiveToMetals', data: string): void;
+  (e: 'update:desensitizedExplosives', data: string): void;
+  (e: 'update:acuteToxicityOral', data: string): void;
+  (e: 'update:acuteToxicityDermal', data: string): void;
+  (e: 'update:acuteToxicityInhalationGases', data: string): void;
+  (e: 'update:acuteToxicityInhalationVapours', data: string): void;
+  (e: 'update:acuteToxicityInhalationDusts', data: string): void;
+  (e: 'update:acuteToxicityInhalationMists', data: string): void;
+  (e: 'update:skinCorrosionIrritation', data: string): void;
+  (e: 'update:seriousEyeDamageIrritation', data: string): void;
+  (e: 'update:respiratorySensitization', data: string): void;
+  (e: 'update:skinSensitization', data: string): void;
+  (e: 'update:germCellMutagenicity', data: string): void;
+  (e: 'update:carcinogenicity', data: string): void;
+  (e: 'update:reproductiveToxicities', data: Array<ReproductiveToxicity>): void;
+  (
+    e: 'update:specificTargetOrganToxicitySingleExposures',
+    data: Array<ToxicitySingleExposure>
+  ): void;
+  (
+    e: 'update:specificTargetOrganToxicityRepeatedExposures',
+    data: Array<ToxicityRepeatedExposure>
+  ): void;
+  (e: 'update:aspirationHazard', data: string): void;
+  (e: 'update:hazardousToTheAquaticEnvironmentAcute', data: string): void;
+  (e: 'update:hazardousToTheAquaticEnvironmentLongTerm', data: string): void;
+  (e: 'update:hazardousToTheOzoneLayer', data: string): void;
+  (e: 'update:unNumber', data: string): void;
 }>();
 
 const dialog = ref<boolean>(false);
 let isEditing = ref<boolean>(false);
 const selectedPdfDisplayDetailViewOption = ref<string>('none');
+const productIndex = ref<number>(0);
 
 const closeModal = (): void => {
   dialog.value = false;
@@ -455,182 +933,187 @@ const closeSdsDetail = () => {
   isEditing.value = false;
 };
 
+const addProduct = (): void => {
+  const updatedData = [...props.products];
+  updatedData.push({
+    id: 0,
+    name: '追加された製品',
+    sds_id: '',
+    sds_section3_list: [],
+    sds_section1_manufacturers: [],
+    sds_section1_importers: [],
+    sds_section9_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  emits('update:products', updatedData);
+
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
+};
+
+const deleteProduct = (index: number): void => {
+  const updatedData = [...props.products];
+  updatedData.splice(index, 1);
+  emits('update:products', updatedData);
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
+};
+
 const addSection1Manufacturer = (): void => {
-  const updatedData = { ...props.data };
-  updatedData['section1']['manufacturer'].push({
-    '1': {
-      text: '',
-      label: '1_Manufacturer_Supplier_name',
-      section: 1,
-      char_range: [0, 0, 0, 0],
-    },
-    '2': {
-      text: '',
-      label: '2_Manufacturer_Supplier_address',
-      section: 1,
-      char_range: [0, 0, 0, 0],
-    },
-    '3': {
-      text: '',
-      label: '3_Manufacturer_Supplier_phone_number',
-      section: 1,
-      char_range: [0, 0, 0, 0],
-    },
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section1_manufacturers.push({
+    id: 0,
+    sds_id: '',
+    sds_product_id: 0,
+    name: '',
+    address: '',
+    phone: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
   });
 
-  emits('update:data', updatedData);
+  emits('update:products', updatedData);
 };
 
 const addSection1Importer = (): void => {
-  const updatedData = { ...props.data };
-  updatedData['section1']['importer'].push({
-    '1': {
-      text: '',
-      label: '1_Manufacturer_Supplier_name',
-      section: 1,
-      char_range: [0, 0, 0, 0],
-    },
-    '2': {
-      text: '',
-      label: '2_Manufacturer_Supplier_address',
-      section: 1,
-      char_range: [0, 0, 0, 0],
-    },
-    '3': {
-      text: '',
-      label: '3_Manufacturer_Supplier_phone_number',
-      section: 1,
-      char_range: [0, 0, 0, 0],
-    },
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section1_importers.push({
+    id: 0,
+    sds_id: '',
+    sds_product_id: 0,
+    name: '',
+    address: '',
+    phone: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
   });
 
-  emits('update:data', updatedData);
+  emits('update:products', updatedData);
 };
 
 const deleteSection1Manufacturer = (index: number): void => {
-  const updatedData = { ...props.data };
-  updatedData['section1']['manufacturer'].splice(index, 1);
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section1_manufacturers.splice(index, 1);
 
-  emits('update:data', updatedData);
+  emits('update:products', updatedData);
 };
 
 const deleteSection1Importer = (index: number): void => {
-  const updatedData = { ...props.data };
-  updatedData['section1']['importer'].splice(index, 1);
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section1_importers.splice(index, 1);
 
-  emits('update:data', updatedData);
+  emits('update:products', updatedData);
 };
 
-const updateSection1Manufacturer = (e: Object, key: string, index: number) => {
-  const updatedData = { ...props.data };
-  updatedData['section1']['manufacturer'][index][key].text = e;
-
-  emits('update:data', updatedData);
-};
-
-const updateSection1Importer = (e: Object, key: string, index: number) => {
-  const updatedData = { ...props.data };
-  updatedData['section1']['importer'][index][key].text = e;
-
-  emits('update:data', updatedData);
-};
-
-const updateSection2 = (e: Object, key: string) => {
-  const updatedData = { ...props.data };
-  updatedData['section2'][key].text = e;
-
-  emits('update:data', updatedData);
-};
-
-const updateSection2ListItem = (e: Object, key: string) => {
-  const updatedData = { ...props.data };
-  updatedData['section2'][key] = e;
-
-  emits('update:data', updatedData);
-};
-
-const updateSection2GHS = (e: Object, key: string) => {
-  const updatedData = { ...props.data };
-  updatedData['section2_ghs'][key].text = e;
-
-  emits('update:data', updatedData);
-};
-
-const updateSection3 = (e: Object, key: string, index: number) => {
-  const updatedData = { ...props.data };
-  updatedData['section3'][index][key].text = e;
-
-  emits('update:data', updatedData);
-};
-
-const updateSection3Cas = (
-  e: Array<SdsDataDetail>,
-  key: string,
+const updateSection1Manufacturers = (
+  e: SdsSection1Manufacturer,
   index: number
 ) => {
-  const updatedData = { ...props.data };
-  updatedData['section3'][index][key] = e;
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section1_manufacturers[index] = e;
 
-  emits('update:data', updatedData);
+  emits('update:products', updatedData);
+};
+
+const updateSection1Importers = (e: SdsSection1Importer, index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section1_importers[index] = e;
+
+  emits('update:products', updatedData);
+};
+
+const updateSection3 = (e: SdsSection3, index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section3_list[index] = e;
+
+  emits('update:products', updatedData);
 };
 
 const deleteSection3 = (index: number): void => {
-  const updatedData = { ...props.data };
-  updatedData['section3'].splice(index, 1);
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section3_list.splice(index, 1);
 
   emits('update:data', updatedData);
 };
 
 const addSection3 = (): void => {
-  const updatedData = { ...props.data };
-  updatedData['section3'].push({
-    '9': {
-      text: '',
-      label: '9_Chemical_name',
-      section: 3,
-      bbox: [0, 0, 0, 0],
-      page: 0,
-    },
-    '10': {
-      bbox: [0, 0, 0, 0],
-      text: '',
-      label: '10_CSCL_number',
-      section: 3,
-      page: 0,
-    },
-    '11': [
-      {
-        bbox: [0, 0, 0, 0],
-        page: 0,
-        text: '',
-        label: '11_CAS_number',
-        section: 3,
-      },
-    ],
-    '12': {
-      page: 0,
-      text: '',
-      label: '12_Content_percentage',
-      section: 3,
-      bbox: [0, 0, 0, 0],
-    },
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section3_list.push({
+    id: 0,
+    material_name: '',
+    concentration: '',
+    encs_number: '',
+    ishl_number: '',
+    sds_id: '',
+    sds_product_id: 0,
+    sds_section3_cas_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
+  });
+  emits('update:data', updatedData);
+};
+
+const deleteSection9 = (index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_list.splice(index, 1);
+
+  emits('update:products', updatedData);
+};
+
+const updateSection9 = (e: SdsSection9, index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_list[index] = e;
+
+  emits('update:products', updatedData);
+};
+
+const addSection9 = (): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_list.push({
+    id: 0,
+    sds_id: '',
+    sds_product_id: 0,
+    condition: '',
+    flash_point: '',
+    physical_condition: '',
+    form: '',
+    measurement_method: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
   });
 
-  emits('update:data', updatedData);
+  emits('update:products', updatedData);
 };
 
-const updateSection9 = (e: Object, key: string) => {
-  const updatedData = { ...props.data };
-  updatedData['section9'][key].text = e;
+const updateProductName = (e: string) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].name = e;
 
-  emits('update:data', updatedData);
-};
+  emits('update:products', updatedData);
 
-const updateSection14 = (e: Object, key: string) => {
-  const updatedData = { ...props.data };
-  updatedData['section14'][key].text = e;
-
-  emits('update:data', updatedData);
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
 };
 
 const updateCompanySds = () => {
@@ -653,10 +1136,6 @@ const updateCompanyName = (e: Object) => {
   emits('update:companyName', e);
 };
 
-const updateProductName = (e: Object) => {
-  emits('update:productName', e);
-};
-
 const updateStatusId = (e: Object) => {
   emits('update:statusId', e);
 };
@@ -667,6 +1146,180 @@ const updateNote = (e: Object) => {
 
 const updatePdf = (e: Object) => {
   emits('update:pdf', e);
+};
+
+const updateBomb = (e: Object) => {
+  emits('update:bomb', e);
+};
+
+const updateFire = (e: Object) => {
+  emits('update:fire', e);
+};
+
+const updateFireCircle = (e: Object) => {
+  emits('update:fireCircle', e);
+};
+
+const updateGas = (e: Object) => {
+  emits('update:gas', e);
+};
+
+const updateToxic = (e: Object) => {
+  emits('update:toxic', e);
+};
+
+const updateCorrosion = (e: Object) => {
+  emits('update:corrosion', e);
+};
+
+const updateExclamation = (e: Object) => {
+  emits('update:exclamation', e);
+};
+
+const updateHealth = (e: Object) => {
+  emits('update:health', e);
+};
+
+const updateEnvironment = (e: Object) => {
+  emits('update:environment', e);
+};
+
+const updateExplosives = (e: string) => {
+  emits('update:explosives', e);
+};
+
+const updateFlammableGases = (e: string) => {
+  emits('update:flammableGases', e);
+};
+const updateAerosols = (e: string) => {
+  emits('update:aerosols', e);
+};
+const updateOxidizingGases = (e: string) => {
+  emits('update:oxidizingGases', e);
+};
+const updateGasesUnderPressure = (e: string) => {
+  emits('update:gasesUnderPressure', e);
+};
+const updateFlammableLiquids = (e: string) => {
+  emits('update:flammableLiquids', e);
+};
+const updateFlammableSolids = (e: string) => {
+  emits('update:flammableSolids', e);
+};
+const updateSelfReactive = (e: string) => {
+  emits('update:selfReactive', e);
+};
+const updatePyrophoricLiquids = (e: string) => {
+  emits('update:pyrophoricLiquids', e);
+};
+const updatePyrophoricSolids = (e: string) => {
+  emits('update:pyrophoricSolids', e);
+};
+const updateSelfHeating = (e: string) => {
+  emits('update:selfHeating', e);
+};
+const updateSubstancesAndMixtures = (e: string) => {
+  emits('update:substancesAndMixtures', e);
+};
+const updateOxidizingLiquids = (e: string) => {
+  emits('update:oxidizingLiquids', e);
+};
+const updateOxidizingSolids = (e: string) => {
+  emits('update:oxidizingSolids', e);
+};
+const updateOrganicPeroxides = (e: string) => {
+  emits('update:organicPeroxides', e);
+};
+const updateCorrosiveToMetals = (e: string) => {
+  emits('update:corrosiveToMetals', e);
+};
+const updateDesensitizedExplosives = (e: string) => {
+  emits('update:desensitizedExplosives', e);
+};
+const updateAcuteToxicityOral = (e: string) => {
+  emits('update:acuteToxicityOral', e);
+};
+const updateAcuteToxicityDermal = (e: string) => {
+  emits('update:acuteToxicityDermal', e);
+};
+const updateAcuteToxicityInhalationGases = (e: string) => {
+  emits('update:acuteToxicityInhalationGases', e);
+};
+const updateAcuteToxicityInhalationVapours = (e: string) => {
+  emits('update:acuteToxicityInhalationVapours', e);
+};
+const updateAcuteToxicityInhalationDusts = (e: string) => {
+  emits('update:acuteToxicityInhalationDusts', e);
+};
+const updateAcuteToxicityInhalationMists = (e: string) => {
+  emits('update:acuteToxicityInhalationMists', e);
+};
+const updateSkinCorrosionIrritation = (e: string) => {
+  emits('update:skinCorrosionIrritation', e);
+};
+const updateSeriousEyeDamageIrritation = (e: string) => {
+  emits('update:seriousEyeDamageIrritation', e);
+};
+const updateRespiratorySensitization = (e: string) => {
+  emits('update:respiratorySensitization', e);
+};
+const updateSkinSensitization = (e: string) => {
+  emits('update:skinSensitization', e);
+};
+const updateGermCellMutagenicity = (e: string) => {
+  emits('update:germCellMutagenicity', e);
+};
+const updateCarcinogenicity = (e: string) => {
+  emits('update:carcinogenicity', e);
+};
+const updateAspirationHazard = (e: string) => {
+  emits('update:aspirationHazard', e);
+};
+const updateHazardousToTheAquaticEnvironmentAcute = (e: string) => {
+  emits('update:hazardousToTheAquaticEnvironmentAcute', e);
+};
+const updateHazardousToTheAquaticEnvironmentLongTerm = (e: string) => {
+  emits('update:hazardousToTheAquaticEnvironmentLongTerm', e);
+};
+const updateHazardousToTheOzoneLayer = (e: string) => {
+  emits('update:hazardousToTheOzoneLayer', e);
+};
+
+const bindData = (
+  dataList: Array<
+    ReproductiveToxicity | ToxicitySingleExposure | ToxicityRepeatedExposure
+  >
+): Array<string> => {
+  return dataList.map(
+    (
+      x:
+        | ReproductiveToxicity
+        | ToxicitySingleExposure
+        | ToxicityRepeatedExposure
+    ) => {
+      return x.text;
+    }
+  );
+};
+
+const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
+  emits('update:reproductiveToxicities', e);
+};
+
+const updateSpecificTargetOrganToxicitySingleExposures = (
+  e: Array<ToxicitySingleExposure>
+) => {
+  emits('update:specificTargetOrganToxicitySingleExposures', e);
+};
+
+const updateSpecificTargetOrganToxicityRepeatedExposures = (
+  e: Array<ToxicityRepeatedExposure>
+) => {
+  emits('update:specificTargetOrganToxicityRepeatedExposures', e);
+};
+
+const updateUnNumber = (e: string) => {
+  emits('update:unNumber', e);
 };
 
 const pdpageScalefApp = computed((): string => {

@@ -1,20 +1,17 @@
 <template>
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
-      <tr v-for="(value, key) in data">
-        <td class="content-item-title col-4">
-          {{ LABEL_DICT[value.label] }}
-        </td>
+      <tr>
+        <td class="content-item-title col-4">UN番号</td>
         <td v-if="!isEditing">
-          <div>{{ value.text }}</div>
+          <div>{{ unNumber }}</div>
         </td>
         <td v-else>
           <v-text-field
-            v-if="key == '21'"
-            :value="value.text"
-            @input="updateUnNumber($event)"
+            :value="unNumber"
+            @input="updateUnNumber"
             name="name"
-            :label="LABEL_DICT[value.label]"
+            label="UN番号"
             type="text"
             :hint="hint"
           />
@@ -25,19 +22,9 @@
 </template>
 
 <script setup lang="ts">
-import { LABEL_DICT } from '@/lib/constant';
-
-export interface DataItem {
-  text: string;
-  label: string;
-  section: number;
-  page: number;
-  bbox: Array<number>;
-}
-
 defineProps({
-  data: {
-    type: Object,
+  unNumber: {
+    type: String,
     required: true,
   },
   isEditing: {
@@ -49,7 +36,7 @@ defineProps({
 const hint = '|(半角バーティカルバー)区切りでCSV出力時に複数の値を保持できます';
 
 const emits = defineEmits<{
-  (e: 'update:unNumber', data: Object): void;
+  (e: 'update:unNumber', data: string): void;
 }>();
 
 const updateUnNumber = (e: string) => {
