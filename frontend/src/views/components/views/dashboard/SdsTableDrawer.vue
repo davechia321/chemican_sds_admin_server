@@ -111,7 +111,6 @@
                 :publishedAt="publishedAt"
                 :revisedAt="revisedAt"
                 :companyName="companyName"
-                :productName="productName"
                 :statusId="statusId"
                 :note="note"
                 :isEditing="isEditing"
@@ -119,13 +118,39 @@
                 @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
                 @update:companyName="updateCompanyName"
-                @update:productName="updateProductName"
                 @update:note="updateNote"
               />
               <v-select
                 v-model="productIndex"
                 :items="productFormItems"
                 label="仮置き商品選択"
+                :disabled="!isEditing"
+              >
+                <template v-slot:prepend-item>
+                  <v-list-item
+                    v-if="isEditing"
+                    ripple
+                    @mousedown.prevent
+                    @click="addProduct"
+                    style="cursor: pointer"
+                  >
+                    <v-list-item-action>
+                      <v-icon> mdi-plus-circle-outline </v-icon>
+                    </v-list-item-action>
+                    <v-list-item-content>
+                      <v-list-item-title> 製品を追加する </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                  <v-divider class="mt-2"></v-divider>
+                </template>
+              </v-select>
+              <v-text-field
+                v-if="isEditing"
+                :value="products[productIndex].name"
+                @input="updateProductName"
+                name="productName"
+                label="製品名"
+                type="text"
               />
             </v-card>
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -503,9 +528,14 @@ export interface SdsProduct {
   deleted_at: string | null;
 }
 
+export interface FormItem {
+  text: string;
+  value: number;
+}
+
 const props = defineProps({
   productFormItems: {
-    type: Array as PropType<Array<{ text: string; value: number }>>,
+    type: Array as PropType<Array<FormItem>>,
     value: () => [],
   },
   showSdsDetailView: {
@@ -530,10 +560,6 @@ const props = defineProps({
     default: null,
   },
   companyName: {
-    type: String,
-    required: true,
-  },
-  productName: {
     type: String,
     required: true,
   },
@@ -758,6 +784,7 @@ const emits = defineEmits<{
   (e: 'showPrevSds'): void;
   (e: 'showNextSds'): void;
   (e: 'update:showSdsDetailView', bool: boolean): void;
+  (e: 'update:productFormItems', data: Array<FormItem>): void;
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
@@ -854,6 +881,31 @@ const showNextSds = () => {
 const closeSdsDetail = () => {
   emits('update:showSdsDetailView', false);
   isEditing.value = false;
+};
+
+const addProduct = (): void => {
+  const updatedData = [...props.products];
+  updatedData.push({
+    id: 0,
+    name: '追加された製品',
+    sds_id: '',
+    sds_section3_list: [],
+    sds_section1_manufacturers: [],
+    sds_section1_importers: [],
+    sds_section9_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  emits('update:products', updatedData);
+
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
 };
 
 const addSection1Manufacturer = (): void => {
@@ -986,6 +1038,21 @@ const addSection9 = (): void => {
   emits('update:products', updatedData);
 };
 
+const updateProductName = (e: string) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].name = e;
+
+  emits('update:products', updatedData);
+
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
+};
+
 const updateCompanySds = () => {
   emits('updateCompanySds');
 };
@@ -1004,10 +1071,6 @@ const updateRevisedAt = (e: Object) => {
 
 const updateCompanyName = (e: Object) => {
   emits('update:companyName', e);
-};
-
-const updateProductName = (e: Object) => {
-  emits('update:productName', e);
 };
 
 const updateStatusId = (e: Object) => {

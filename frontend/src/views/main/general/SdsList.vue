@@ -80,7 +80,6 @@
       :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
       :companyName.sync="sdsDetailItem.company_name"
-      :productName.sync="productName"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
       :bomb.sync="sdsDetailItem.sds_section2_label.bomb"
@@ -167,7 +166,7 @@
       :unNumber.sync="sdsDetailItem.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
-      :productFormItems="productFormItems"
+      :productFormItems.sync="productFormItems"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
@@ -377,7 +376,6 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
       };
     })
   );
-  console.log(sdsDetailItem);
 };
 
 const showPdf = async (item): Promise<void> => {
