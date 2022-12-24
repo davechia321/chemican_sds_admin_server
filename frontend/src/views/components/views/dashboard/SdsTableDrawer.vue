@@ -329,14 +329,12 @@
                 <div class="content-subtitle">3. 組成及び成分情報</div>
               </v-card-text>
               <SdsTableSection3
-                v-for="(d, index) in products[productIndex].sds_section3_list"
-                :data="d"
+                v-for="(section3, index) in products[productIndex]
+                  .sds_section3_list"
+                :data="section3"
                 :isEditing="isEditing"
                 :length="products[productIndex].sds_section3_list.length"
-                @update:name="updateSection3($event, '9', index)"
-                @update:cscl="updateSection3($event, '10', index)"
-                @update:cas="updateSection3Cas($event, '11', index)"
-                @update:percentage="updateSection3($event, '12', index)"
+                @update:data="updateSection3($event, index)"
                 @deleteData="deleteSection3(index)"
               />
               <v-card-actions class="d-flex justify-center">
@@ -433,7 +431,7 @@ import SdsTableSection2, {
 } from '@/views/components/views/dashboard/SdsTableSection2.vue';
 import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection3, {
-  SdsDataDetail,
+  SdsSection3,
 } from '@/views/components/views/dashboard/SdsTableSection3.vue';
 import SdsTableSection9, {
   SdsSection9,
@@ -451,12 +449,12 @@ export interface SdsProduct {
     encs_number: string;
     ishl_number: string;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     sds_section3_cas_list: Array<{
       id: number;
       cas_number: string;
       sds_id: string;
-      sds_section3_id: string;
+      sds_section3_id: number;
       created_at: string;
       updated_at: string;
       deleted_at: string | null;
@@ -923,66 +921,35 @@ const updateSection1Importers = (e: SdsSection1Importer, index: number) => {
   emits('update:products', updatedData);
 };
 
-const updateSection3 = (e: Object, key: string, index: number) => {
-  const updatedData = { ...props.data };
-  updatedData['section3'][index][key].text = e;
+const updateSection3 = (e: SdsSection3, index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section3_list[index] = e;
 
-  emits('update:data', updatedData);
-};
-
-const updateSection3Cas = (
-  e: Array<SdsDataDetail>,
-  key: string,
-  index: number
-) => {
-  const updatedData = { ...props.data };
-  updatedData['section3'][index][key] = e;
-
-  emits('update:data', updatedData);
+  emits('update:products', updatedData);
 };
 
 const deleteSection3 = (index: number): void => {
-  const updatedData = { ...props.data };
-  updatedData['section3'].splice(index, 1);
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section3_list.splice(index, 1);
 
   emits('update:data', updatedData);
 };
 
 const addSection3 = (): void => {
-  const updatedData = { ...props.data };
-  updatedData['section3'].push({
-    '9': {
-      text: '',
-      label: '9_Chemical_name',
-      section: 3,
-      bbox: [0, 0, 0, 0],
-      page: 0,
-    },
-    '10': {
-      bbox: [0, 0, 0, 0],
-      text: '',
-      label: '10_CSCL_number',
-      section: 3,
-      page: 0,
-    },
-    '11': [
-      {
-        bbox: [0, 0, 0, 0],
-        page: 0,
-        text: '',
-        label: '11_CAS_number',
-        section: 3,
-      },
-    ],
-    '12': {
-      page: 0,
-      text: '',
-      label: '12_Content_percentage',
-      section: 3,
-      bbox: [0, 0, 0, 0],
-    },
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section3_list.push({
+    id: 0,
+    material_name: '',
+    concentration: '',
+    encs_number: '',
+    ishl_number: '',
+    sds_id: '',
+    sds_product_id: 0,
+    sds_section3_cas_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
   });
-
   emits('update:data', updatedData);
 };
 
