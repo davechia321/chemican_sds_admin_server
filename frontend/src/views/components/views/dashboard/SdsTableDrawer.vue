@@ -356,14 +356,25 @@
                 <div class="content-subtitle">9. 物理的及び化学的性質</div>
               </v-card-text>
               <SdsTableSection9
-                :data="products[productIndex].sds_section9"
+                v-for="(section9, index) in products[productIndex]
+                  .sds_section9_list"
+                :data="section9"
                 :isEditing="isEditing"
-                @update:condition="updateSection9($event, '19')"
-                @update:flashPoint="updateSection9($event, '20')"
-                @update:physicalCondition="updateSection9($event, '23')"
-                @update:form="updateSection9($event, '24')"
-                @update:measurementMethod="updateSection9($event, '25')"
+                :length="products[productIndex].sds_section9_list.length"
+                @update:data="updateSection9($event, index)"
+                @deleteData="deleteSection9(index)"
               />
+              <v-card-actions class="d-flex justify-center">
+                <v-btn
+                  fab
+                  color="primary"
+                  v-if="isEditing"
+                  x-small
+                  @click="addSection9"
+                >
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-card-actions>
             </v-card>
 
             <!-- Section14 -->
@@ -424,7 +435,9 @@ import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSect
 import SdsTableSection3, {
   SdsDataDetail,
 } from '@/views/components/views/dashboard/SdsTableSection3.vue';
-import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
+import SdsTableSection9, {
+  SdsSection9,
+} from '@/views/components/views/dashboard/SdsTableSection9.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 
 export interface SdsProduct {
@@ -474,7 +487,7 @@ export interface SdsProduct {
     updated_at: string;
     deleted_at: string | null;
   }>;
-  sds_section9: Array<{
+  sds_section9_list: Array<{
     id: number;
     sds_id: string;
     sds_product_id: number;
@@ -973,11 +986,37 @@ const addSection3 = (): void => {
   emits('update:data', updatedData);
 };
 
-const updateSection9 = (e: Object, key: string) => {
-  const updatedData = { ...props.data };
-  updatedData['section9'][key].text = e;
+const deleteSection9 = (index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_list.splice(index, 1);
 
-  emits('update:data', updatedData);
+  emits('update:products', updatedData);
+};
+
+const updateSection9 = (e: SdsSection9, index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_list[index] = e;
+
+  emits('update:products', updatedData);
+};
+
+const addSection9 = (): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_list.push({
+    id: 0,
+    sds_id: '',
+    sds_product_id: 0,
+    condition: '',
+    flash_point: '',
+    physical_condition: '',
+    form: '',
+    measurement_method: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
+  });
+
+  emits('update:products', updatedData);
 };
 
 const updateCompanySds = () => {
