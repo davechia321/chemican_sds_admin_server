@@ -203,6 +203,19 @@ export interface SdsProduct {
     updated_at: string;
     deleted_at: string | null;
   }>;
+  sds_section9_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    condition: string;
+    flash_point: string;
+    physical_condition: string;
+    form: string;
+    measurement_method: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -217,19 +230,6 @@ export interface SdsSection3 {
   sds_id: string;
   sds_product_id: string;
   sds_section3_cas_list: Array<SdsSection3Cas>;
-  sds_section9_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    condition: string;
-    flash_point: string;
-    physical_condition: string;
-    form: string;
-    measurement_method: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
