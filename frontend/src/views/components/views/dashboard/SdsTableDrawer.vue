@@ -124,7 +124,6 @@
                 v-model="productIndex"
                 :items="productFormItems"
                 label="仮置き商品選択"
-                :disabled="!isEditing"
               >
                 <template v-slot:prepend-item>
                   <v-list-item
@@ -155,7 +154,7 @@
                         <v-row no-gutters align="center">
                           <span>{{ vSelectActivator.item.text }}</span>
                           <v-spacer></v-spacer>
-                          <v-tooltip top>
+                          <v-tooltip top v-if="isEditing">
                             <template v-slot:activator="tooltipActivator">
                               <v-icon
                                 color="red"
@@ -330,6 +329,12 @@
                 "
                 @update:acuteToxicityInhalationVapours="
                   updateAcuteToxicityInhalationVapours
+                "
+                @update:acuteToxicityInhalationDusts="
+                  updateAcuteToxicityInhalationDusts
+                "
+                @update:acuteToxicityInhalationMists="
+                  updateAcuteToxicityInhalationMists
                 "
                 @update:skinCorrosionIrritation="updateSkinCorrosionIrritation"
                 @update:seriousEyeDamageIrritation="
@@ -1297,48 +1302,20 @@ const bindData = (
   );
 };
 
-const updateReproductiveToxicities = (e: Array<string>) => {
-  const emitData: Array<ReproductiveToxicity> = e.map((text: string) => {
-    return {
-      id: 0,
-      sds_id: '',
-      text: text,
-      created_at: '',
-      updated_at: '',
-      deleted_at: '',
-    };
-  });
-  emits('update:reproductiveToxicities', emitData);
+const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
+  emits('update:reproductiveToxicities', e);
 };
 
-const updateSpecificTargetOrganToxicitySingleExposures = (e: Array<string>) => {
-  const emitData: Array<ToxicitySingleExposure> = e.map((text: string) => {
-    return {
-      id: 0,
-      sds_id: '',
-      text: text,
-      created_at: '',
-      updated_at: '',
-      deleted_at: '',
-    };
-  });
-  emits('update:specificTargetOrganToxicitySingleExposures', emitData);
+const updateSpecificTargetOrganToxicitySingleExposures = (
+  e: Array<ToxicitySingleExposure>
+) => {
+  emits('update:specificTargetOrganToxicitySingleExposures', e);
 };
 
 const updateSpecificTargetOrganToxicityRepeatedExposures = (
-  e: Array<string>
+  e: Array<ToxicityRepeatedExposure>
 ) => {
-  const emitData: Array<ToxicityRepeatedExposure> = e.map((text: string) => {
-    return {
-      id: 0,
-      sds_id: '',
-      text: text,
-      created_at: '',
-      updated_at: '',
-      deleted_at: '',
-    };
-  });
-  emits('update:specificTargetOrganToxicityRepeatedExposures', emitData);
+  emits('update:specificTargetOrganToxicityRepeatedExposures', e);
 };
 
 const updateUnNumber = (e: string) => {

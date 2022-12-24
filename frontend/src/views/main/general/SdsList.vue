@@ -321,7 +321,71 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.revised_at = item.revised_at;
 
   sdsDetailItem.sds_section2_label = item.sds_section2_label;
-  sdsDetailItem.sds_section2_ghs = item.sds_section2_ghs;
+
+  sdsDetailItem.sds_section2_ghs.explosives = item.sds_section2_ghs.explosives;
+  sdsDetailItem.sds_section2_ghs.flammableGases =
+    item.sds_section2_ghs.flammable_gases;
+  sdsDetailItem.sds_section2_ghs.aerosols = item.sds_section2_ghs.aerosols;
+  sdsDetailItem.sds_section2_ghs.oxidizingGases =
+    item.sds_section2_ghs.oxidizing_gases;
+  sdsDetailItem.sds_section2_ghs.gasesUnderPressure =
+    item.sds_section2_ghs.gases_under_pressure;
+  sdsDetailItem.sds_section2_ghs.flammableLiquids =
+    item.sds_section2_ghs.flammable_liquids;
+  sdsDetailItem.sds_section2_ghs.flammableSolids =
+    item.sds_section2_ghs.flammable_solids;
+  sdsDetailItem.sds_section2_ghs.selfReactive =
+    item.sds_section2_ghs.self_reactive;
+  sdsDetailItem.sds_section2_ghs.pyrophoricLiquids =
+    item.sds_section2_ghs.pyrophoric_liquids;
+  sdsDetailItem.sds_section2_ghs.pyrophoricSolids =
+    item.sds_section2_ghs.pyrophoric_solids;
+  sdsDetailItem.sds_section2_ghs.selfHeating =
+    item.sds_section2_ghs.self_heating;
+  sdsDetailItem.sds_section2_ghs.substancesAndMixtures =
+    item.sds_section2_ghs.substances_and_mixtures;
+  sdsDetailItem.sds_section2_ghs.oxidizingLiquids =
+    item.sds_section2_ghs.oxidizing_liquids;
+  sdsDetailItem.sds_section2_ghs.oxidizingSolids =
+    item.sds_section2_ghs.oxidizing_solids;
+  sdsDetailItem.sds_section2_ghs.organicPeroxides =
+    item.sds_section2_ghs.organic_peroxides;
+  sdsDetailItem.sds_section2_ghs.corrosiveToMetals =
+    item.sds_section2_ghs.corrosive_to_metals;
+  sdsDetailItem.sds_section2_ghs.desensitizedExplosives =
+    item.sds_section2_ghs.desensitized_explosives;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityOral =
+    item.sds_section2_ghs.acute_toxicity_oral;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityDermal =
+    item.sds_section2_ghs.acute_toxicity_dermal;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationGases =
+    item.sds_section2_ghs.acute_toxicity_inhalation_gases;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationVapours =
+    item.sds_section2_ghs.acute_toxicity_inhalation_vapours;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationDusts =
+    item.sds_section2_ghs.acute_toxicity_inhalation_dusts;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationMists =
+    item.sds_section2_ghs.acute_toxicity_inhalation_mists;
+  sdsDetailItem.sds_section2_ghs.skinCorrosionIrritation =
+    item.sds_section2_ghs.skin_corrosion_irritation;
+  sdsDetailItem.sds_section2_ghs.seriousEyeDamageIrritation =
+    item.sds_section2_ghs.serious_eye_damage_irritation;
+  sdsDetailItem.sds_section2_ghs.respiratorySensitization =
+    item.sds_section2_ghs.respiratory_sensitization;
+  sdsDetailItem.sds_section2_ghs.skinSensitization =
+    item.sds_section2_ghs.skin_sensitization;
+  sdsDetailItem.sds_section2_ghs.germCellMutagenicity =
+    item.sds_section2_ghs.germ_cell_mutagenicity;
+  sdsDetailItem.sds_section2_ghs.carcinogenicity =
+    item.sds_section2_ghs.carcinogenicity;
+  sdsDetailItem.sds_section2_ghs.aspirationHazard =
+    item.sds_section2_ghs.aspiration_hazard;
+  sdsDetailItem.sds_section2_ghs.hazardousToTheAquaticEnvironmentAcute =
+    item.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute;
+  sdsDetailItem.sds_section2_ghs.hazardousToTheAquaticEnvironmentLongTerm =
+    item.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term;
+  sdsDetailItem.sds_section2_ghs.hazardousToTheOzoneLayer =
+    item.sds_section2_ghs.hazardous_to_the_ozone_layer;
   sdsDetailItem.sds_section2_ghs_reproductive_toxicities =
     item.sds_section2_ghs_reproductive_toxicities;
   sdsDetailItem.sds_section2_ghs_toxicity_single_exposures =
@@ -363,6 +427,7 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
   await fetchPdfData(item.uuid);
 
   bindSdsData(item);
+  console.log(sdsDetailItem);
   selectedPdfDisplayOption.value = 'none';
   showSdsDetailView.value = true;
   currentIndex.value = index;
@@ -460,6 +525,7 @@ const updateCompanySds = async (
   fileId: string,
   data: CompanySds
 ): Promise<void> => {
+  console.log(data);
   const res = await dispatchUpdateCompanySds(store, {
     companyId: store.state.main.company.uuid,
     fileId: fileId,
@@ -527,7 +593,47 @@ const updateCompanySds = async (
         data.sds_section2_ghs_toxicity_single_exposures.map((x) => x.text),
       specific_target_organ_toxicity_repeated_exposures:
         data.sds_section2_ghs_toxicity_repeated_exposures.map((x) => x.text),
-      products: [],
+      products: data.sds_products.map((x) => {
+        return {
+          name: x.name,
+          sds_section3_list: x.sds_section3_list.map((s3) => {
+            return {
+              material_name: s3.material_name,
+              concentration: s3.concentration,
+              encs_number: s3.encs_number,
+              ishl_number: s3.ishl_number,
+              sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+                return {
+                  cas_number: cas.cas_number,
+                };
+              }),
+            };
+          }),
+          sds_section9_list: x.sds_section9_list.map((s9) => {
+            return {
+              condition: s9.condition,
+              flash_point: s9.flash_point,
+              physical_condition: s9.physical_condition,
+              form: s9.form,
+              measurement_method: s9.measurement_method,
+            };
+          }),
+          importers: x.sds_section1_importers.map((im) => {
+            return {
+              name: im.name,
+              phone: im.phone,
+              address: im.address,
+            };
+          }),
+          manufacturers: x.sds_section1_manufacturers.map((im) => {
+            return {
+              name: im.name,
+              phone: im.phone,
+              address: im.address,
+            };
+          }),
+        };
+      }),
     },
   });
   if (res) {
