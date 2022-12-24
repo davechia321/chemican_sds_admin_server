@@ -143,9 +143,41 @@
                   </v-list-item>
                   <v-divider class="mt-2"></v-divider>
                 </template>
+
+                <template v-slot:item="vSelectActivator">
+                  <v-list-item
+                    v-on="vSelectActivator.on"
+                    v-bind="vSelectActivator.attrs"
+                    #default="{ active }"
+                  >
+                    <v-list-item-content>
+                      <v-list-item-title>
+                        <v-row no-gutters align="center">
+                          <span>{{ vSelectActivator.item.text }}</span>
+                          <v-spacer></v-spacer>
+                          <v-tooltip top>
+                            <template v-slot:activator="tooltipActivator">
+                              <v-icon
+                                color="red"
+                                @click.stop.prevent="
+                                  deleteProduct(vSelectActivator.item.value)
+                                "
+                                v-on="tooltipActivator.on"
+                                v-bind="tooltipActivator.attr"
+                              >
+                                mdi-close-circle-outline
+                              </v-icon>
+                            </template>
+                            <span>この製品を削除します</span>
+                          </v-tooltip>
+                        </v-row>
+                      </v-list-item-title>
+                    </v-list-item-content>
+                  </v-list-item>
+                </template>
               </v-select>
               <v-text-field
-                v-if="isEditing"
+                v-if="isEditing && products.length"
                 :value="products[productIndex].name"
                 @input="updateProductName"
                 name="productName"
@@ -153,17 +185,18 @@
                 type="text"
               />
             </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
               <v-card-text>
                 <div class="content-subtitle">
                   1. 化学品及び会社情報(製造者)
                 </div>
               </v-card-text>
               <SdsTableSection1Manufacturer
-                v-if="
-                  products.length &&
-                  products[productIndex].sds_section1_manufacturers.length
-                "
+                v-if="!!products.length"
                 v-for="(manufacturer, index) in products[productIndex]
                   .sds_section1_manufacturers"
                 :manufacturer="manufacturer"
@@ -188,7 +221,11 @@
                 </v-btn>
               </v-card-actions>
             </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
               <v-card-text>
                 <div class="content-subtitle">
                   1. 化学品及び会社情報(輸入者)
@@ -349,7 +386,11 @@
                 :isEditing="isEditing"
               />
             </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
               <v-card-text>
                 <div class="content-subtitle">3. 組成及び成分情報</div>
               </v-card-text>
@@ -374,7 +415,11 @@
                 </v-btn>
               </v-card-actions>
             </v-card>
-            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
               <v-card-text>
                 <div class="content-subtitle">9. 物理的及び化学的性質</div>
               </v-card-text>
@@ -899,6 +944,19 @@ const addProduct = (): void => {
   });
   emits('update:products', updatedData);
 
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
+};
+
+const deleteProduct = (index: number): void => {
+  const updatedData = [...props.products];
+  updatedData.splice(index, 1);
+  emits('update:products', updatedData);
   const formItems = updatedData.map((x, idx) => {
     return {
       text: x.name,
