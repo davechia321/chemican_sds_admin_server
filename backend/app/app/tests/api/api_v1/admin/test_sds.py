@@ -306,7 +306,7 @@ def test_update_by_excel_success_1(
     assert sds.status_id == StatusId.PROCESSED
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
     assert sds.published_at == datetime.date(2022, 5, 1)
-    assert sds.revised_at is None
+    assert sds.revised_at == datetime.date(2022, 7, 1)
     assert sds.note == create_sdses_analisys_completed[0].note
 
     assert len(sds.sds_products) == 2
@@ -372,17 +372,17 @@ def test_update_by_excel_success_1(
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
     assert (
         sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)"
+        == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
     )
     assert (
         sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)"
+        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
     )
 
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
     assert (
         sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
+        == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
     )
 
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
@@ -563,17 +563,17 @@ def test_update_by_excel_success_2(
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 1
     assert (
         sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "イレギュラーデータ(イレギュラーデータ/イレギュラーデータ/イレギュラーデータ/イレギュラーデータ/イレギュラーデータ)"
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
     )
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
     assert (
         sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "イレギュラーデータ(イレギュラーデータ/イレギュラーデータ/イレギュラーデータ/イレギュラーデータ/イレギュラーデータ)"
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
     )
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
     assert (
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "イレギュラーデータ(イレギュラーデータ/イレギュラーデータ/イレギュラーデータ/イレギュラーデータ/イレギュラーデータ)"
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
     )
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "HDPE"
@@ -586,11 +586,11 @@ def test_update_by_excel_success_2(
     assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
     assert (
         sds.sds_products[0].sds_section3_list[1].encs_number
-        == "123-333|123-333|123-333|123-333|123-333|123-333"
+        == "123-333|123-333|123-333|123-333"
     )
     assert (
         sds.sds_products[0].sds_section3_list[1].ishl_number
-        == "123-333|123-333|123-333|123-333|123-333|123-333"
+        == "123-333|123-333|123-333|123-333"
     )
     assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 1
     assert (
@@ -605,11 +605,11 @@ def test_update_by_excel_success_2(
     assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
     assert (
         sds.sds_products[0].sds_section3_list[0].encs_number
-        == "123-333|123-333|123-333|123-333|123-333|123-333"
+        == "123-333|123-333|123-333|123-333"
     )
     assert (
         sds.sds_products[0].sds_section3_list[0].ishl_number
-        == "123-333|123-333|123-333|123-333|123-333|123-333"
+        == "123-333|123-333|123-333|123-333"
     )
     assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
     assert (
@@ -625,7 +625,7 @@ def test_update_by_excel_success_2(
         assert section9.form == "50℃"
         assert section9.measurement_method == "COC"
 
-    assert sds.sds_section14.un_number == ""
+    assert sds.sds_section14.un_number == "1299-2"
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -710,37 +710,37 @@ def test_update_by_excel_success_3(
         sds.sds_section2_ghs.flammable_gases
         == "区分2 / Category2|区分1 / Category1|イレギュラーデータ"
     )
-    assert sds.sds_section2_ghs.aerosols == ""
-    assert sds.sds_section2_ghs.oxidizing_gases == ""
-    assert sds.sds_section2_ghs.gases_under_pressure == ""
+    assert sds.sds_section2_ghs.aerosols == "-"
+    assert sds.sds_section2_ghs.oxidizing_gases == "-"
+    assert sds.sds_section2_ghs.gases_under_pressure == "-"
     assert sds.sds_section2_ghs.flammable_liquids == "区分3 / Category3|イレギュラーデータ"
-    assert sds.sds_section2_ghs.flammable_solids == ""
-    assert sds.sds_section2_ghs.self_reactive == ""
-    assert sds.sds_section2_ghs.pyrophoric_liquids == ""
-    assert sds.sds_section2_ghs.pyrophoric_solids == ""
-    assert sds.sds_section2_ghs.self_heating == ""
-    assert sds.sds_section2_ghs.substances_and_mixtures == ""
+    assert sds.sds_section2_ghs.flammable_solids == "-"
+    assert sds.sds_section2_ghs.self_reactive == "-"
+    assert sds.sds_section2_ghs.pyrophoric_liquids == "-"
+    assert sds.sds_section2_ghs.pyrophoric_solids == "-"
+    assert sds.sds_section2_ghs.self_heating == "-"
+    assert sds.sds_section2_ghs.substances_and_mixtures == "-"
     assert sds.sds_section2_ghs.oxidizing_liquids == "区分3 / Category3|イレギュラーデータ"
-    assert sds.sds_section2_ghs.oxidizing_solids == ""
-    assert sds.sds_section2_ghs.organic_peroxides == ""
-    assert sds.sds_section2_ghs.corrosive_to_metals == ""
-    assert sds.sds_section2_ghs.desensitized_explosives == ""
+    assert sds.sds_section2_ghs.oxidizing_solids == "-"
+    assert sds.sds_section2_ghs.organic_peroxides == "-"
+    assert sds.sds_section2_ghs.corrosive_to_metals == "-"
+    assert sds.sds_section2_ghs.desensitized_explosives == "-"
     assert sds.sds_section2_ghs.acute_toxicity_oral == "区分2 / Category2|イレギュラーデータ"
     assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分4 / Category4|イレギュラーデータ"
     assert (
         sds.sds_section2_ghs.acute_toxicity_inhalation_gases
         == "区分3 / Category3|イレギュラーデータ"
     )
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == ""
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == ""
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == ""
-    assert sds.sds_section2_ghs.skin_corrosion_irritation == ""
-    assert sds.sds_section2_ghs.serious_eye_damage_irritation == ""
-    assert sds.sds_section2_ghs.respiratory_sensitization == ""
-    assert sds.sds_section2_ghs.skin_sensitization == ""
-    assert sds.sds_section2_ghs.germ_cell_mutagenicity == ""
-    assert sds.sds_section2_ghs.carcinogenicity == ""
-    assert sds.sds_section2_ghs.aspiration_hazard == ""
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
+    assert sds.sds_section2_ghs.skin_corrosion_irritation == "-"
+    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "-"
+    assert sds.sds_section2_ghs.respiratory_sensitization == "-"
+    assert sds.sds_section2_ghs.skin_sensitization == "-"
+    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "-"
+    assert sds.sds_section2_ghs.carcinogenicity == "-"
+    assert sds.sds_section2_ghs.aspiration_hazard == "-"
     assert (
         sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
         == "区分1 / Category1|区分3 / Category3|イレギュラーデータ"
@@ -749,7 +749,7 @@ def test_update_by_excel_success_3(
         sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
         == "区分1 / Category1|区分3 / Category3|イレギュラーデータ"
     )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == ""
+    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
 
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
@@ -766,11 +766,11 @@ def test_update_by_excel_success_3(
     assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
     assert (
         sds.sds_products[0].sds_section3_list[0].encs_number
-        == "123-333|123-333|123-333|123-333|123-333|123-333"
+        == "123-333|123-333|123-333|123-333"
     )
     assert (
         sds.sds_products[0].sds_section3_list[0].ishl_number
-        == "123-333|123-333|123-333|123-333|123-333|123-333"
+        == "123-333|123-333|123-333|123-333"
     )
     assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 5
     assert (
@@ -798,11 +798,11 @@ def test_update_by_excel_success_3(
     assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
     assert (
         sds.sds_products[0].sds_section3_list[1].encs_number
-        == "123-333|123-333|123-333|123-333|123-333|123-333"
+        == "123-333|123-333|123-333|123-333"
     )
     assert (
         sds.sds_products[0].sds_section3_list[1].ishl_number
-        == "123-333|123-333|123-333|123-333|123-333|123-333"
+        == "123-333|123-333|123-333|123-333"
     )
     assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 5
     assert (
