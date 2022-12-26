@@ -306,7 +306,7 @@ def test_update_by_excel_success_1(
     assert sds.status_id == StatusId.PROCESSED
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
     assert sds.published_at == datetime.date(2022, 5, 1)
-    assert sds.revised_at is None
+    assert sds.revised_at == datetime.date(2022, 7, 1)
     assert sds.note == create_sdses_analisys_completed[0].note
 
     assert len(sds.sds_products) == 2
@@ -625,7 +625,7 @@ def test_update_by_excel_success_2(
         assert section9.form == "50℃"
         assert section9.measurement_method == "COC"
 
-    assert sds.sds_section14.un_number == ""
+    assert sds.sds_section14.un_number == "1299-2"
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
