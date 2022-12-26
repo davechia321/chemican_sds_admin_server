@@ -274,45 +274,105 @@ def update_admin_sds_by_excel(
         sds_section2_ghs = SdsSection2GhsUpdate(
             sds_id=sds_uuid,
             deleted_at=None,
-            explosives=df_ghs.iloc[2:, 0].str.cat(sep=SEPARATOR),
-            flammable_gases=df_ghs.iloc[2:, 1].str.cat(sep=SEPARATOR),
-            aerosols=df_ghs.iloc[2:, 2].str.cat(sep=SEPARATOR),
-            oxidizing_gases=df_ghs.iloc[2:, 3].str.cat(sep=SEPARATOR),
-            gases_under_pressure=df_ghs.iloc[2:, 4].str.cat(sep=SEPARATOR),
-            flammable_liquids=df_ghs.iloc[2:, 5].str.cat(sep=SEPARATOR),
-            flammable_solids=df_ghs.iloc[2:, 6].str.cat(sep=SEPARATOR),
-            self_reactive=df_ghs.iloc[2:, 7].str.cat(sep=SEPARATOR),
-            pyrophoric_liquids=df_ghs.iloc[2:, 8].str.cat(sep=SEPARATOR),
-            pyrophoric_solids=df_ghs.iloc[2:, 9].str.cat(sep=SEPARATOR),
-            self_heating=df_ghs.iloc[2:, 10].str.cat(sep=SEPARATOR),
-            substances_and_mixtures=df_ghs.iloc[2:, 11].str.cat(sep=SEPARATOR),
-            oxidizing_liquids=df_ghs.iloc[2:, 12].str.cat(sep=SEPARATOR),
-            oxidizing_solids=df_ghs.iloc[2:, 13].str.cat(sep=SEPARATOR),
-            organic_peroxides=df_ghs.iloc[2:, 14].str.cat(sep=SEPARATOR),
-            corrosive_to_metals=df_ghs.iloc[2:, 15].str.cat(sep=SEPARATOR),
-            desensitized_explosives=df_ghs.iloc[2:, 16].str.cat(sep=SEPARATOR),
-            acute_toxicity_oral=df_ghs.iloc[2:, 17].str.cat(sep=SEPARATOR),
-            acute_toxicity_dermal=df_ghs.iloc[2:, 18].str.cat(sep=SEPARATOR),
-            acute_toxicity_inhalation_gases=df_ghs.iloc[2:, 19].str.cat(sep=SEPARATOR),
-            acute_toxicity_inhalation_vapours=df_ghs.iloc[2:, 20].str.cat(
-                sep=SEPARATOR
-            ),
-            acute_toxicity_inhalation_dusts=df_ghs.iloc[2:, 21].str.cat(sep=SEPARATOR),
-            acute_toxicity_inhalation_mists=df_ghs.iloc[2:, 22].str.cat(sep=SEPARATOR),
-            skin_corrosion_irritation=df_ghs.iloc[2:, 23].str.cat(sep=SEPARATOR),
-            serious_eye_damage_irritation=df_ghs.iloc[2:, 24].str.cat(sep=SEPARATOR),
-            respiratory_sensitization=df_ghs.iloc[2:, 25].str.cat(sep=SEPARATOR),
-            skin_sensitization=df_ghs.iloc[2:, 26].str.cat(sep=SEPARATOR),
-            germ_cell_mutagenicity=df_ghs.iloc[2:, 27].str.cat(sep=SEPARATOR),
-            carcinogenicity=df_ghs.iloc[2:, 28].str.cat(sep=SEPARATOR),
-            aspiration_hazard=df_ghs.iloc[2:, 47].str.cat(sep=SEPARATOR),
-            hazardous_to_the_aquatic_environment_acute=df_ghs.iloc[2:, 48].str.cat(
-                sep=SEPARATOR
-            ),
-            hazardous_to_the_aquatic_environment_long_term=df_ghs.iloc[2:, 49].str.cat(
-                sep=SEPARATOR
-            ),
-            hazardous_to_the_ozone_layer=df_ghs.iloc[2:, 50].str.cat(sep=SEPARATOR),
+            explosives=df_ghs.iloc[2:, 0]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            flammable_gases=df_ghs.iloc[2:, 1]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            aerosols=df_ghs.iloc[2:, 2]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            oxidizing_gases=df_ghs.iloc[2:, 3]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            gases_under_pressure=df_ghs.iloc[2:, 4]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            flammable_liquids=df_ghs.iloc[2:, 5]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            flammable_solids=df_ghs.iloc[2:, 6]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            self_reactive=df_ghs.iloc[2:, 7]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            pyrophoric_liquids=df_ghs.iloc[2:, 8]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            pyrophoric_solids=df_ghs.iloc[2:, 9]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            self_heating=df_ghs.iloc[2:, 10]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            substances_and_mixtures=df_ghs.iloc[2:, 11]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            oxidizing_liquids=df_ghs.iloc[2:, 12]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            oxidizing_solids=df_ghs.iloc[2:, 13]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            organic_peroxides=df_ghs.iloc[2:, 14]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            corrosive_to_metals=df_ghs.iloc[2:, 15]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            desensitized_explosives=df_ghs.iloc[2:, 16]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            acute_toxicity_oral=df_ghs.iloc[2:, 17]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            acute_toxicity_dermal=df_ghs.iloc[2:, 18]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            acute_toxicity_inhalation_gases=df_ghs.iloc[2:, 19]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            acute_toxicity_inhalation_vapours=df_ghs.iloc[2:, 20]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            acute_toxicity_inhalation_dusts=df_ghs.iloc[2:, 21]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            acute_toxicity_inhalation_mists=df_ghs.iloc[2:, 22]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            skin_corrosion_irritation=df_ghs.iloc[2:, 23]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            serious_eye_damage_irritation=df_ghs.iloc[2:, 24]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            respiratory_sensitization=df_ghs.iloc[2:, 25]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            skin_sensitization=df_ghs.iloc[2:, 26]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            germ_cell_mutagenicity=df_ghs.iloc[2:, 27]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            carcinogenicity=df_ghs.iloc[2:, 28]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            aspiration_hazard=df_ghs.iloc[2:, 47]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            hazardous_to_the_aquatic_environment_acute=df_ghs.iloc[2:, 48]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            hazardous_to_the_aquatic_environment_long_term=df_ghs.iloc[2:, 49]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
+            hazardous_to_the_ozone_layer=df_ghs.iloc[2:, 50]
+            .replace(NO_CATEGORY_DATA, "-")
+            .str.cat(sep=SEPARATOR),
         )
 
         sds_section2_ghs_reproductive_toxicities: List[

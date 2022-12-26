@@ -710,106 +710,37 @@ def test_update_by_excel_success_3(
         sds.sds_section2_ghs.flammable_gases
         == "区分2 / Category2|区分1 / Category1|イレギュラーデータ"
     )
-    assert (
-        sds.sds_section2_ghs.aerosols
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.oxidizing_gases
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.gases_under_pressure
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
+    assert sds.sds_section2_ghs.aerosols == "-"
+    assert sds.sds_section2_ghs.oxidizing_gases == "-"
+    assert sds.sds_section2_ghs.gases_under_pressure == "-"
     assert sds.sds_section2_ghs.flammable_liquids == "区分3 / Category3|イレギュラーデータ"
-    assert (
-        sds.sds_section2_ghs.flammable_solids
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.self_reactive
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.pyrophoric_liquids
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.pyrophoric_solids
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.self_heating
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.substances_and_mixtures
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
+    assert sds.sds_section2_ghs.flammable_solids == "-"
+    assert sds.sds_section2_ghs.self_reactive == "-"
+    assert sds.sds_section2_ghs.pyrophoric_liquids == "-"
+    assert sds.sds_section2_ghs.pyrophoric_solids == "-"
+    assert sds.sds_section2_ghs.self_heating == "-"
+    assert sds.sds_section2_ghs.substances_and_mixtures == "-"
     assert sds.sds_section2_ghs.oxidizing_liquids == "区分3 / Category3|イレギュラーデータ"
-    assert (
-        sds.sds_section2_ghs.oxidizing_solids
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.organic_peroxides
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.corrosive_to_metals
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.desensitized_explosives
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
+    assert sds.sds_section2_ghs.oxidizing_solids == "-"
+    assert sds.sds_section2_ghs.organic_peroxides == "-"
+    assert sds.sds_section2_ghs.corrosive_to_metals == "-"
+    assert sds.sds_section2_ghs.desensitized_explosives == "-"
     assert sds.sds_section2_ghs.acute_toxicity_oral == "区分2 / Category2|イレギュラーデータ"
     assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分4 / Category4|イレギュラーデータ"
     assert (
         sds.sds_section2_ghs.acute_toxicity_inhalation_gases
         == "区分3 / Category3|イレギュラーデータ"
     )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_vapours
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_dusts
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_mists
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.skin_corrosion_irritation
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.serious_eye_damage_irritation
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.respiratory_sensitization
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.skin_sensitization
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.germ_cell_mutagenicity
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.carcinogenicity
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
-    assert (
-        sds.sds_section2_ghs.aspiration_hazard
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
+    assert sds.sds_section2_ghs.skin_corrosion_irritation == "-"
+    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "-"
+    assert sds.sds_section2_ghs.respiratory_sensitization == "-"
+    assert sds.sds_section2_ghs.skin_sensitization == "-"
+    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "-"
+    assert sds.sds_section2_ghs.carcinogenicity == "-"
+    assert sds.sds_section2_ghs.aspiration_hazard == "-"
     assert (
         sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
         == "区分1 / Category1|区分3 / Category3|イレギュラーデータ"
@@ -818,10 +749,7 @@ def test_update_by_excel_success_3(
         sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
         == "区分1 / Category1|区分3 / Category3|イレギュラーデータ"
     )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_ozone_layer
-        == "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
-    )
+    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
 
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
