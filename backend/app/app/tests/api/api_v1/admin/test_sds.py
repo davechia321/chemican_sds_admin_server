@@ -704,32 +704,32 @@ def test_update_by_excel_success_3(
 
     assert (
         sds.sds_section2_ghs.explosives
-        == "等級 1.6 / Division 1.6|等級 1.4 / Division 1.4|等級 1.2 / Division 1.2|イレギュラーデータ"
+        == "等級 1.6 / Division 1.6|等級 1.4 / Division 1.4|等級 1.2 / Division 1.2"
     )
     assert (
         sds.sds_section2_ghs.flammable_gases
-        == "区分2 / Category2|区分1 / Category1|イレギュラーデータ"
+        == "区分2 / Category2|区分1 / Category1"
     )
     assert sds.sds_section2_ghs.aerosols == "-"
     assert sds.sds_section2_ghs.oxidizing_gases == "-"
     assert sds.sds_section2_ghs.gases_under_pressure == "-"
-    assert sds.sds_section2_ghs.flammable_liquids == "区分3 / Category3|イレギュラーデータ"
+    assert sds.sds_section2_ghs.flammable_liquids == "区分3 / Category3"
     assert sds.sds_section2_ghs.flammable_solids == "-"
     assert sds.sds_section2_ghs.self_reactive == "-"
     assert sds.sds_section2_ghs.pyrophoric_liquids == "-"
     assert sds.sds_section2_ghs.pyrophoric_solids == "-"
     assert sds.sds_section2_ghs.self_heating == "-"
     assert sds.sds_section2_ghs.substances_and_mixtures == "-"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "区分3 / Category3|イレギュラーデータ"
+    assert sds.sds_section2_ghs.oxidizing_liquids == "区分3 / Category3"
     assert sds.sds_section2_ghs.oxidizing_solids == "-"
     assert sds.sds_section2_ghs.organic_peroxides == "-"
     assert sds.sds_section2_ghs.corrosive_to_metals == "-"
     assert sds.sds_section2_ghs.desensitized_explosives == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分2 / Category2|イレギュラーデータ"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分4 / Category4|イレギュラーデータ"
+    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分2 / Category2"
+    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分4 / Category4"
     assert (
         sds.sds_section2_ghs.acute_toxicity_inhalation_gases
-        == "区分3 / Category3|イレギュラーデータ"
+        == "区分3 / Category3"
     )
     assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
     assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
@@ -743,11 +743,11 @@ def test_update_by_excel_success_3(
     assert sds.sds_section2_ghs.aspiration_hazard == "-"
     assert (
         sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 / Category1|区分3 / Category3|イレギュラーデータ"
+        == "区分1 / Category1|区分3 / Category3"
     )
     assert (
         sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 / Category1|区分3 / Category3|イレギュラーデータ"
+        == "区分1 / Category1|区分3 / Category3"
     )
     assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
 
