@@ -1,5 +1,6 @@
 MAX_FILE_SIZE = 5 * 1024 * 1024
 SEPARATOR = "|"
+NO_CATEGORY = "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
 IS_LABEL_EXIST = "ラベルあり"
 NO_CATEGORY_DATA = "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)"
 

@@ -8,6 +8,14 @@ from app.api import deps
 from app.constant.constant import IS_LABEL_EXIST, NO_CATEGORY_DATA, SEPARATOR
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
+from app.libs.validator import (
+    filename_date_validation,
+    section1_validation,
+    section2_validation,
+    section3_validation,
+    section9_validation,
+    section14_validation,
+)
 from app.plugin.dateparser import convertDate
 from app.schemas.assistant_log import (
     AssistantLogUpdate,
@@ -74,30 +82,18 @@ def get_sdses(
             page = 0
 
         sdses = crud.sds.get_sdses(
-            db=db,
-            skip=page * limit,
-            limit=limit,
-            status_id_list=status_id_list,
+            db=db, skip=page * limit, limit=limit, status_id_list=status_id_list,
         )
 
-        total = crud.sds.count_sdses(
-            db=db,
-            status_id_list=status_id_list,
-        )
+        total = crud.sds.count_sdses(db=db, status_id_list=status_id_list,)
 
-        res = jsonable_encoder(
-            {
-                "sdses": sdses,
-                "total": total,
-            }
-        )
+        res = jsonable_encoder({"sdses": sdses, "total": total,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -112,22 +108,16 @@ def get_sds(
         sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
         if sds is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
-        res = jsonable_encoder(
-            {
-                "sds": sds,
-            }
-        )
+        res = jsonable_encoder({"sds": sds,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -143,6 +133,32 @@ def update_admin_sds_by_excel(
 ) -> Any:
     try:
         excel_bytes = file.file.read()
+
+        filename_and_date_error = filename_date_validation(excel_bytes)
+        section1_error = section1_validation(excel_bytes)
+        section2_error = section2_validation(excel_bytes)
+        section3_error = section3_validation(excel_bytes)
+        section9_error = section9_validation(excel_bytes)
+        section14_error = section14_validation(excel_bytes)
+        if (
+            any(filename_and_date_error["filename_and_date"])
+            or any(section1_error["section_1"])
+            or any(section2_error["section_2"])
+            or any(section3_error["section_3"])
+            or any(section9_error["section_9"])
+            or any(section14_error["section_14"])
+        ):
+            res = jsonable_encoder(
+                {
+                    **filename_and_date_error,
+                    **section1_error,
+                    **section2_error,
+                    **section3_error,
+                    **section9_error,
+                    **section14_error,
+                }
+            )
+            return JSONResponse(content=res, status_code=400)
 
         df_section0 = pd.read_excel(
             excel_bytes, sheet_name="日時 - ファイル名", engine="openpyxl"
@@ -395,9 +411,7 @@ def update_admin_sds_by_excel(
 
                 sds_section2_ghs_reproductive_toxicities.append(
                     SdsSection2GhsReproductiveToxicityUpdate(
-                        sds_id=sds_uuid,
-                        text=data,
-                        deleted_at=None,
+                        sds_id=sds_uuid, text=data, deleted_at=None,
                     )
                 )
 
@@ -411,9 +425,7 @@ def update_admin_sds_by_excel(
 
                 sds_section2_ghs_toxicity_single_exposures.append(
                     SdsSection2GhsToxicitySingleExposureUpdate(
-                        sds_id=sds_uuid,
-                        text=data,
-                        deleted_at=None,
+                        sds_id=sds_uuid, text=data, deleted_at=None,
                     )
                 )
 
@@ -427,17 +439,12 @@ def update_admin_sds_by_excel(
 
                 sds_section2_ghs_toxicity_repeated_exposures.append(
                     SdsSection2GhsToxicityRepeatedExposureUpdate(
-                        sds_id=sds_uuid,
-                        text=data,
-                        deleted_at=None,
+                        sds_id=sds_uuid, text=data, deleted_at=None,
                     )
                 )
 
         # section3のパース
-        len_data = max(
-            df_section3.iloc[:, 0].fillna(0).astype(int).max(),
-            1,
-        )
+        len_data = max(df_section3.iloc[:, 0].fillna(0).astype(int).max(), 1,)
         for i in range(len_data):
             # 製品名
             product_name = ""
@@ -455,10 +462,15 @@ def update_admin_sds_by_excel(
             if df_section3.iloc[i, 2:3].count() > 0:
                 material_name = df_section3.iloc[i, 2]
 
-            # 法令
-            law = ""
-            if df_section3.iloc[i, 9:13].count() > 0:
-                law = df_section3.iloc[i, 9:15].str.cat(sep=SEPARATOR)
+            # ENCS
+            encs = ""
+            if df_section3.iloc[i, 9:11].count() > 0:
+                encs = df_section3.iloc[i, 9:11].str.cat(sep=SEPARATOR)
+
+            # ISHL
+            ishl = ""
+            if df_section3.iloc[i, 11:13].count() > 0:
+                ishl = df_section3.iloc[i, 11:13].str.cat(sep=SEPARATOR)
 
             # CAS
             cas = []
@@ -473,23 +485,16 @@ def update_admin_sds_by_excel(
             sds_section3 = SdsSection3Update(
                 material_name=str(material_name),
                 concentration=str(density),
-                encs_number=law,
-                ishl_number=law,
+                encs_number=encs,
+                ishl_number=ishl,
                 sds_section3_cas_list=[
-                    SdsSection3CasUpdate(
-                        cas_number=c,
-                        deleted_at=None,
-                    )
-                    for c in cas
+                    SdsSection3CasUpdate(cas_number=c, deleted_at=None,) for c in cas
                 ],
             )
             sds_products[index].sds_section3_list.append(sds_section3)
 
         # section9のパース
-        len_data = max(
-            df_section9.iloc[:, 0].fillna(0).astype(int).max(),
-            1,
-        )
+        len_data = max(df_section9.iloc[:, 0].fillna(0).astype(int).max(), 1,)
 
         # section14のパース
         unNumber = df_section14.iloc[0:2, 1].str.cat(sep=SEPARATOR)
@@ -497,8 +502,7 @@ def update_admin_sds_by_excel(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
         if prev_sds is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # DBに保存
@@ -532,9 +536,7 @@ def update_admin_sds_by_excel(
                 for p in sds_section2_ghs_toxicity_repeated_exposures
             ],
             sds_section14=SdsSection14Update(
-                sds_id=sds_uuid,
-                un_number=unNumber,
-                deleted_at=None,
+                sds_id=sds_uuid, un_number=unNumber, deleted_at=None,
             ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
@@ -553,19 +555,14 @@ def update_admin_sds_by_excel(
         )
         next_sds = crud.assistant_log.update(db=db, id=assistant_log_id, obj_in=obj_in)
 
-        res = jsonable_encoder(
-            {
-                "sds": next_sds,
-            }
-        )
+        res = jsonable_encoder({"sds": next_sds,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -580,8 +577,7 @@ def update_admin_sds_assistant_log(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
         if prev_sds is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
@@ -708,25 +704,19 @@ def update_admin_sds_assistant_log(
             ),
             sds_section2_ghs_reproductive_toxicities=[
                 SdsSection2GhsReproductiveToxicityUpdate(
-                    sds_id=rt.sds_id,
-                    text=rt.text,
-                    deleted_at=rt.deleted_at,
+                    sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
                 )
                 for rt in prev_sds.sds_section2_ghs_reproductive_toxicities
             ],
             sds_section2_ghs_toxicity_single_exposures=[
                 SdsSection2GhsToxicitySingleExposureUpdate(
-                    sds_id=tse.sds_id,
-                    text=tse.text,
-                    deleted_at=tse.deleted_at,
+                    sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
                 )
                 for tse in prev_sds.sds_section2_ghs_toxicity_single_exposures
             ],
             sds_section2_ghs_toxicity_repeated_exposures=[
                 SdsSection2GhsToxicityRepeatedExposureUpdate(
-                    sds_id=tre.sds_id,
-                    text=tre.text,
-                    deleted_at=tre.deleted_at,
+                    sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
                 )
                 for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
             ],
@@ -748,18 +738,13 @@ def update_admin_sds_assistant_log(
         )
         assistant_log = crud.assistant_log.create(db=db, obj_in=obj_in_assistant_log)
 
-        res = jsonable_encoder(
-            {
-                "sds": next_sds,
-                "assistant_log": assistant_log,
-            }
-        )
+        res = jsonable_encoder({"sds": next_sds, "assistant_log": assistant_log,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
+
