@@ -8,7 +8,6 @@ from app import crud, schemas
 from app.core.config import settings
 from app.constant.enum import StatusId
 from app.models import User
-from app.tests.constant.excel import upload_excel_1, upload_excel_2, upload_excel_3
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -399,8 +398,8 @@ def test_update_by_excel_success_1(
     assert len(sds.sds_products[0].sds_section3_list) == 2
     assert sds.sds_products[0].sds_section3_list[0].material_name == "オキソメタン"
     assert sds.sds_products[0].sds_section3_list[0].concentration == "1% <"
-    assert sds.sds_products[0].sds_section3_list[0].encs_number == ""
-    assert sds.sds_products[0].sds_section3_list[0].ishl_number == ""
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == "1111-22"
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == "2222-11"
     assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
@@ -412,8 +411,8 @@ def test_update_by_excel_success_1(
         == "デキサメタゾン（別名：９α－フルオロー１１β，１７α，２１－トリヒドロキシ－１６α－メチルプレグナ－１，４－ジエン－３，２０－ジオン）"
     )
     assert sds.sds_products[0].sds_section3_list[1].concentration == "1% <"
-    assert sds.sds_products[0].sds_section3_list[1].encs_number == ""
-    assert sds.sds_products[0].sds_section3_list[1].ishl_number == ""
+    assert sds.sds_products[0].sds_section3_list[1].encs_number == "1111-22"
+    assert sds.sds_products[0].sds_section3_list[1].ishl_number == "2222-11"
     assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
@@ -427,8 +426,8 @@ def test_update_by_excel_success_1(
         == "その他のもの：アルプラゾラム（ＩＮＮ）、カマゼパム（ＩＮＮ）、クロルジアゼポキシド（ＩＮＮ）、クロナゼパム（ＩＮＮ）、クロラゼペート、デロラゼパム（ＩＮＮ）、ジアゼパム（ＩＮＮ）、エスタゾラム（ＩＮＮ）、ロフラゼプ酸エチル（ＩＮＮ）、フルジアゼパム（ＩＮＮ）、フルニトラゼパム（ＩＮＮ）、フルラゼパム（ＩＮＮ）、ハラゼパム（ＩＮＮ）、ロラゼパム（ＩＮＮ）、ロルメタゼパム（ＩＮＮ）、マジンドール（ＩＮＮ）、メダゼパム（ＩＮＮ）、ミダゾラム（ＩＮＮ）、ニメタゼパム（ＩＮＮ）、ニトラゼパム（ＩＮＮ）、ノルダゼパム"  # noqa
     )
     assert sds.sds_products[1].sds_section3_list[0].concentration == "1% <"
-    assert sds.sds_products[1].sds_section3_list[0].encs_number == ""
-    assert sds.sds_products[1].sds_section3_list[0].ishl_number == ""
+    assert sds.sds_products[1].sds_section3_list[0].encs_number == "1111-22"
+    assert sds.sds_products[1].sds_section3_list[0].ishl_number == "2222-11"
     assert len(sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list[0].cas_number
@@ -584,14 +583,8 @@ def test_update_by_excel_success_2(
         == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"  # noqa
     )
     assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
-    assert (
-        sds.sds_products[0].sds_section3_list[1].encs_number
-        == "123-333|123-333|123-333|123-333"
-    )
-    assert (
-        sds.sds_products[0].sds_section3_list[1].ishl_number
-        == "123-333|123-333|123-333|123-333"
-    )
+    assert sds.sds_products[0].sds_section3_list[1].encs_number == "123-333|123-333"
+    assert sds.sds_products[0].sds_section3_list[1].ishl_number == "123-333|123-333"
     assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
@@ -603,14 +596,8 @@ def test_update_by_excel_success_2(
         == "砒素化合物及びこれを含有する製剤。ただし、次に掲げるものを除く。イ　ゲルマニウム、セレン及び砒素から成るガラス状態の物質並びにこれを含有する製剤、ロ　砒化インジウム及びこれを含有する製剤、ハ　砒化ガリウム及びこれを含有する製剤、ニ　メタンアルソン酸カルシウム及びこれを含有する製剤、ホ　メタンアルソン酸鉄及びこれを含有する製剤"  # noqa
     )
     assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
-    assert (
-        sds.sds_products[0].sds_section3_list[0].encs_number
-        == "123-333|123-333|123-333|123-333"
-    )
-    assert (
-        sds.sds_products[0].sds_section3_list[0].ishl_number
-        == "123-333|123-333|123-333|123-333"
-    )
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == "123-333|123-333"
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == "123-333|123-333"
     assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
@@ -706,10 +693,7 @@ def test_update_by_excel_success_3(
         sds.sds_section2_ghs.explosives
         == "等級 1.6 / Division 1.6|等級 1.4 / Division 1.4|等級 1.2 / Division 1.2"
     )
-    assert (
-        sds.sds_section2_ghs.flammable_gases
-        == "区分2 / Category2|区分1 / Category1"
-    )
+    assert sds.sds_section2_ghs.flammable_gases == "区分2 / Category2|区分1 / Category1"
     assert sds.sds_section2_ghs.aerosols == "-"
     assert sds.sds_section2_ghs.oxidizing_gases == "-"
     assert sds.sds_section2_ghs.gases_under_pressure == "-"
@@ -727,10 +711,7 @@ def test_update_by_excel_success_3(
     assert sds.sds_section2_ghs.desensitized_explosives == "-"
     assert sds.sds_section2_ghs.acute_toxicity_oral == "区分2 / Category2"
     assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分4 / Category4"
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_gases
-        == "区分3 / Category3"
-    )
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "区分3 / Category3"
     assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
     assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
     assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
@@ -764,14 +745,8 @@ def test_update_by_excel_success_3(
         == "水素、アセチレン、エチレン、メタン、エタン、プロパン、ブタンその他の温度一五度、一気圧において気体である可燃性の物をいう。"
     )  # noqa
     assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
-    assert (
-        sds.sds_products[0].sds_section3_list[0].encs_number
-        == "123-333|123-333|123-333|123-333"
-    )
-    assert (
-        sds.sds_products[0].sds_section3_list[0].ishl_number
-        == "123-333|123-333|123-333|123-333"
-    )
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == "123-333|123-333"
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == "123-333|123-333"
     assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 5
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
@@ -796,14 +771,8 @@ def test_update_by_excel_success_3(
 
     assert sds.sds_products[0].sds_section3_list[1].material_name == "メタン"  # noqa
     assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
-    assert (
-        sds.sds_products[0].sds_section3_list[1].encs_number
-        == "123-333|123-333|123-333|123-333"
-    )
-    assert (
-        sds.sds_products[0].sds_section3_list[1].ishl_number
-        == "123-333|123-333|123-333|123-333"
-    )
+    assert sds.sds_products[0].sds_section3_list[1].encs_number == "123-333|123-333"
+    assert sds.sds_products[0].sds_section3_list[1].ishl_number == "123-333|123-333"
     assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 5
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
