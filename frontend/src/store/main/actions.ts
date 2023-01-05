@@ -977,6 +977,7 @@ export const actions = {
           'アップロードに失敗しました。アップロード内容に間違いがないかご確認ください。',
         color: 'error',
       });
+      return error.response;
     }
   },
 

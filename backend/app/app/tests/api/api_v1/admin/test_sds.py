@@ -8,7 +8,6 @@ from app import crud, schemas
 from app.core.config import settings
 from app.constant.enum import StatusId
 from app.models import User
-from app.tests.constant.excel import upload_excel_1, upload_excel_2, upload_excel_3
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -399,8 +398,8 @@ def test_update_by_excel_success_1(
     assert len(sds.sds_products[0].sds_section3_list) == 2
     assert sds.sds_products[0].sds_section3_list[0].material_name == "オキソメタン"
     assert sds.sds_products[0].sds_section3_list[0].concentration == "1% <"
-    assert sds.sds_products[0].sds_section3_list[0].encs_number == ""
-    assert sds.sds_products[0].sds_section3_list[0].ishl_number == ""
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == "1111-22"
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == "2222-11"
     assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
@@ -412,8 +411,8 @@ def test_update_by_excel_success_1(
         == "デキサメタゾン（別名：９α－フルオロー１１β，１７α，２１－トリヒドロキシ－１６α－メチルプレグナ－１，４－ジエン－３，２０－ジオン）"
     )
     assert sds.sds_products[0].sds_section3_list[1].concentration == "1% <"
-    assert sds.sds_products[0].sds_section3_list[1].encs_number == ""
-    assert sds.sds_products[0].sds_section3_list[1].ishl_number == ""
+    assert sds.sds_products[0].sds_section3_list[1].encs_number == "1111-22"
+    assert sds.sds_products[0].sds_section3_list[1].ishl_number == "2222-11"
     assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
@@ -427,8 +426,8 @@ def test_update_by_excel_success_1(
         == "その他のもの：アルプラゾラム（ＩＮＮ）、カマゼパム（ＩＮＮ）、クロルジアゼポキシド（ＩＮＮ）、クロナゼパム（ＩＮＮ）、クロラゼペート、デロラゼパム（ＩＮＮ）、ジアゼパム（ＩＮＮ）、エスタゾラム（ＩＮＮ）、ロフラゼプ酸エチル（ＩＮＮ）、フルジアゼパム（ＩＮＮ）、フルニトラゼパム（ＩＮＮ）、フルラゼパム（ＩＮＮ）、ハラゼパム（ＩＮＮ）、ロラゼパム（ＩＮＮ）、ロルメタゼパム（ＩＮＮ）、マジンドール（ＩＮＮ）、メダゼパム（ＩＮＮ）、ミダゾラム（ＩＮＮ）、ニメタゼパム（ＩＮＮ）、ニトラゼパム（ＩＮＮ）、ノルダゼパム"  # noqa
     )
     assert sds.sds_products[1].sds_section3_list[0].concentration == "1% <"
-    assert sds.sds_products[1].sds_section3_list[0].encs_number == ""
-    assert sds.sds_products[1].sds_section3_list[0].ishl_number == ""
+    assert sds.sds_products[1].sds_section3_list[0].encs_number == "1111-22"
+    assert sds.sds_products[1].sds_section3_list[0].ishl_number == "2222-11"
     assert len(sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list[0].cas_number
@@ -584,14 +583,8 @@ def test_update_by_excel_success_2(
         == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"  # noqa
     )
     assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
-    assert (
-        sds.sds_products[0].sds_section3_list[1].encs_number
-        == "123-333|123-333|123-333|123-333"
-    )
-    assert (
-        sds.sds_products[0].sds_section3_list[1].ishl_number
-        == "123-333|123-333|123-333|123-333"
-    )
+    assert sds.sds_products[0].sds_section3_list[1].encs_number == "123-333|123-333"
+    assert sds.sds_products[0].sds_section3_list[1].ishl_number == "123-333|123-333"
     assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
@@ -603,14 +596,8 @@ def test_update_by_excel_success_2(
         == "砒素化合物及びこれを含有する製剤。ただし、次に掲げるものを除く。イ　ゲルマニウム、セレン及び砒素から成るガラス状態の物質並びにこれを含有する製剤、ロ　砒化インジウム及びこれを含有する製剤、ハ　砒化ガリウム及びこれを含有する製剤、ニ　メタンアルソン酸カルシウム及びこれを含有する製剤、ホ　メタンアルソン酸鉄及びこれを含有する製剤"  # noqa
     )
     assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
-    assert (
-        sds.sds_products[0].sds_section3_list[0].encs_number
-        == "123-333|123-333|123-333|123-333"
-    )
-    assert (
-        sds.sds_products[0].sds_section3_list[0].ishl_number
-        == "123-333|123-333|123-333|123-333"
-    )
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == "123-333|123-333"
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == "123-333|123-333"
     assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
@@ -704,33 +691,27 @@ def test_update_by_excel_success_3(
 
     assert (
         sds.sds_section2_ghs.explosives
-        == "等級 1.6 / Division 1.6|等級 1.4 / Division 1.4|等級 1.2 / Division 1.2|イレギュラーデータ"
+        == "等級 1.6 / Division 1.6|等級 1.4 / Division 1.4|等級 1.2 / Division 1.2"
     )
-    assert (
-        sds.sds_section2_ghs.flammable_gases
-        == "区分2 / Category2|区分1 / Category1|イレギュラーデータ"
-    )
+    assert sds.sds_section2_ghs.flammable_gases == "区分2 / Category2|区分1 / Category1"
     assert sds.sds_section2_ghs.aerosols == "-"
     assert sds.sds_section2_ghs.oxidizing_gases == "-"
     assert sds.sds_section2_ghs.gases_under_pressure == "-"
-    assert sds.sds_section2_ghs.flammable_liquids == "区分3 / Category3|イレギュラーデータ"
+    assert sds.sds_section2_ghs.flammable_liquids == "区分3 / Category3"
     assert sds.sds_section2_ghs.flammable_solids == "-"
     assert sds.sds_section2_ghs.self_reactive == "-"
     assert sds.sds_section2_ghs.pyrophoric_liquids == "-"
     assert sds.sds_section2_ghs.pyrophoric_solids == "-"
     assert sds.sds_section2_ghs.self_heating == "-"
     assert sds.sds_section2_ghs.substances_and_mixtures == "-"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "区分3 / Category3|イレギュラーデータ"
+    assert sds.sds_section2_ghs.oxidizing_liquids == "区分3 / Category3"
     assert sds.sds_section2_ghs.oxidizing_solids == "-"
     assert sds.sds_section2_ghs.organic_peroxides == "-"
     assert sds.sds_section2_ghs.corrosive_to_metals == "-"
     assert sds.sds_section2_ghs.desensitized_explosives == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分2 / Category2|イレギュラーデータ"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分4 / Category4|イレギュラーデータ"
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_gases
-        == "区分3 / Category3|イレギュラーデータ"
-    )
+    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分2 / Category2"
+    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分4 / Category4"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "区分3 / Category3"
     assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
     assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
     assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
@@ -743,11 +724,11 @@ def test_update_by_excel_success_3(
     assert sds.sds_section2_ghs.aspiration_hazard == "-"
     assert (
         sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 / Category1|区分3 / Category3|イレギュラーデータ"
+        == "区分1 / Category1|区分3 / Category3"
     )
     assert (
         sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 / Category1|区分3 / Category3|イレギュラーデータ"
+        == "区分1 / Category1|区分3 / Category3"
     )
     assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
 
@@ -764,14 +745,8 @@ def test_update_by_excel_success_3(
         == "水素、アセチレン、エチレン、メタン、エタン、プロパン、ブタンその他の温度一五度、一気圧において気体である可燃性の物をいう。"
     )  # noqa
     assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
-    assert (
-        sds.sds_products[0].sds_section3_list[0].encs_number
-        == "123-333|123-333|123-333|123-333"
-    )
-    assert (
-        sds.sds_products[0].sds_section3_list[0].ishl_number
-        == "123-333|123-333|123-333|123-333"
-    )
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == "123-333|123-333"
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == "123-333|123-333"
     assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 5
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
@@ -796,14 +771,8 @@ def test_update_by_excel_success_3(
 
     assert sds.sds_products[0].sds_section3_list[1].material_name == "メタン"  # noqa
     assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
-    assert (
-        sds.sds_products[0].sds_section3_list[1].encs_number
-        == "123-333|123-333|123-333|123-333"
-    )
-    assert (
-        sds.sds_products[0].sds_section3_list[1].ishl_number
-        == "123-333|123-333|123-333|123-333"
-    )
+    assert sds.sds_products[0].sds_section3_list[1].encs_number == "123-333|123-333"
+    assert sds.sds_products[0].sds_section3_list[1].ishl_number == "123-333|123-333"
     assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 5
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
@@ -835,3 +804,114 @@ def test_update_by_excel_success_3(
         assert section9.measurement_method == "COC"
 
     assert sds.sds_section14.un_number == "1294"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_success_4(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sdses_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=create_assistant_user.uuid,
+        sds_id="1",
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    with open("app/tests/files/upload_4.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sdses_analisys_completed[0].uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_4.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    sds = crud.sds.get_sds(db=db, uuid=create_sdses_analisys_completed[0].uuid)
+    if sds is None:
+        raise Exception
+
+    assert r.status_code == 400
+    response = r.json()
+    assert response["filename_and_date"]["1"]["file_name"]["error_message"] == "値が空です"
+
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_1"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_2"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_3"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_4"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_5"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_1"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_2"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_3"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_4"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_5"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+
+    assert response["section_3"]["1"]["chemical_name"]["error_message"] == "値が空です"
+    assert response["section_3"]["1"]["concentration"]["error_message"] == "値が空です"
+    assert response["section_3"]["1"]["cas_number_1"]["error_message"] == "値が空です"
+    assert response["section_3"]["1"]["encs_number_1"]["error_message"] == "値が空です"
+    assert response["section_3"]["1"]["ishl_number_1"]["error_message"] == "値が空です"
+
+    assert response["section_3"]["2"]["chemical_name"]["error_message"] == "値が空です"
+    assert response["section_3"]["2"]["concentration"]["error_message"] == "値が空です"
+    assert response["section_3"]["2"]["cas_number_1"]["error_message"] == "値が空です"
+    assert response["section_3"]["2"]["encs_number_1"]["error_message"] == "値が空です"
+    assert response["section_3"]["2"]["ishl_number_1"]["error_message"] == "値が空です"
+
+    assert response["section_9"]["1"]["appearance"]["error_message"] == "値が空です"
+    assert response["section_9"]["1"]["flashPoint"]["error_message"] == "値が空です"
+    assert response["section_9"]["1"]["physicalState"]["error_message"] == "値が空です"
+    assert response["section_9"]["1"]["form"]["error_message"] == "値が空です"
+    assert response["section_9"]["1"]["measurementMethod"]["error_message"] == "値が空です"
+
+    assert response["section_14"]["1"]["unNumber"]["error_message"] == "値が空です"
+

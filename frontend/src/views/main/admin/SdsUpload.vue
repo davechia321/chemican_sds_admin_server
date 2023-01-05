@@ -13,12 +13,68 @@
           @downloadSds="downloadSds"
         />
       </div>
+      <v-alert
+        class="mt-2"
+        v-model="hasError"
+        type="error"
+        border="left"
+        dismissible
+        colored-border
+      >
+        <p class="my-0">[filename_and_date]</p>
+        <div v-for="(value, key) in error.filename_and_date">
+          行番号: {{ key }}<br />
+          <p v-for="(value, key) in value" class="my-0">
+            {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+          </p>
+        </div>
+        <br />
+        <p class="my-0">[section_1]</p>
+        <div v-for="(value, key) in error.section_1">
+          行番号: {{ key }}<br />
+          <p v-for="(value, key) in value" class="my-0">
+            {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+          </p>
+        </div>
+        <br />
+        <p class="my-0">[section_2]</p>
+        <div v-for="(value, key) in error.section_2">
+          行番号: {{ key }}<br />
+          <p v-for="(value, key) in value" class="my-0">
+            {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+          </p>
+        </div>
+        <br />
+        <p class="my-0">[section_3]</p>
+        <div v-for="(value, key) in error.section_3">
+          行番号: {{ key }}<br />
+          <p v-for="(value, key) in value" class="my-0">
+            {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+          </p>
+        </div>
+        <br />
+        <p class="my-0">[section_9]</p>
+        <div v-for="(value, key) in error.section_9">
+          行番号: {{ key }}<br />
+          <p v-for="(value, key) in value" class="my-0">
+            {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+          </p>
+        </div>
+        <br />
+        <p class="my-0">[section_14]</p>
+        <div v-for="(value, key) in error.section_14">
+          行番号: {{ key }}<br />
+          <p v-for="(value, key) in value" class="my-0">
+            {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+          </p>
+        </div>
+      </v-alert>
     </div>
   </v-main>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, reactive } from 'vue';
 
 import { StatusId } from '@/lib/enum';
 import router from '@/router';
@@ -49,6 +105,15 @@ const companyFile = ref<CompanySds>({
 });
 const files = ref<Array<File>>([]);
 const isUploading = ref<boolean>(false);
+const hasError = ref<boolean>(false);
+const error = reactive<Object>({
+  filename_and_date: {},
+  section_1: {},
+  section_2: {},
+  section_3: {},
+  section_9: {},
+  section_14: {},
+});
 
 const props = defineProps({
   fileUuid: {
@@ -99,13 +164,21 @@ const updateAdminFileByExcel = async (): Promise<void> => {
   if (res?.status == 200) {
     router.push({ name: 'adminSdsCompleted' });
   }
+  if (res.status == 400 && res.data) {
+    hasError.value = true;
+    error.filename_and_date = res.data.filename_and_date;
+    error.section_1 = res.data.section_1;
+    error.section_2 = res.data.section_2;
+    error.section_3 = res.data.section_3;
+    error.section_9 = res.data.section_9;
+    error.section_14 = res.data.section_14;
+    updateFiles([]);
+  }
 
   isUploading.value = false;
 };
 
 const updateFiles = (e: any): void => {
-  console.log(e);
-
   files.value.splice(0);
   files.value.push(...e);
 };

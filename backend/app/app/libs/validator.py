@@ -1,0 +1,1434 @@
+import pandas as pd
+import pandera as pa
+import datetime
+import math
+import re
+
+
+def is_date(date_str):
+    """
+    「日付として解釈が可能であること」を確認する関数。
+    """
+    date_format = "%Y-%m-%d"
+    try:
+        # 空欄にはnanが自動的に入る
+        if pd.isna(date_str):
+            return True
+        else:
+            return bool(datetime.datetime.strptime(date_str, date_format))
+    except ValueError:
+        return False
+
+
+def is_phone_number(phone_number):
+    """
+    電話番号のフォーマットが半角数字とハイフンであることを確認する関数。
+    """
+    try:
+        # 空欄にはnanが自動的に入る
+        if pd.isna(phone_number):
+            return True
+        else:
+            return bool(re.match(r"^[0-9\-]+$", phone_number))
+    except ValueError:
+        return False
+
+
+def drop_no_id_rows(df):
+    """
+    idが連番の数字であることを確認する関数。
+    """
+    drop_row_index = []
+    for idx, id in enumerate(list(df["id"])):
+        try:
+            # indexとidの差が１かどうかで見分ける
+            if int(id) - idx != 1:
+                drop_row_index.append(idx)
+        except ValueError:
+            # そもそもidが空など数字出ない場合は例外となる
+            drop_row_index.append(idx)
+    return df.drop(drop_row_index)
+
+
+def is_alphabets_and_numbers(text):
+    """
+    半角英数字とハイフンのみであることを確認する関数。
+    """
+    try:
+        # 空欄にはnanが自動的に入る
+        if pd.isna(text):
+            return True
+        else:
+            return bool(re.match(r"^[0-9a-zA-Z\-]+$", str(text)))
+    except ValueError:
+        return False
+
+
+def error_to_dict(err):
+    sorted_errors = {}
+    for row in err.failure_cases.itertuples():
+        # どの値がエラーを出したか
+        error_dict = {
+            "value": ""
+            if math.isnan(getattr(row, "failure_case"))
+            else getattr(row, "failure_case")
+        }
+        # checkの値でエラーメッセージの出し分け
+        if getattr(row, "check") == "not_nullable":
+            error_message = "値が空です"
+        # 自前バリデーション
+        elif getattr(row, "check") == "<lambda>":
+            error_message = "フォーマットが間違っています"
+        #  選択肢にあるものを選んでいるか
+        elif re.match("isin.+", getattr(row, "check")):
+            error_message = f'{getattr(row, "column")}には{getattr(row, "check").lstrip("isin")}のいずれかを選択してください'
+        else:
+            error_message = getattr(row, "check")
+        error_dict["error_message"] = error_message
+        # index=Noneの場合
+        if getattr(row, "index") is None:
+            if 0 not in sorted_errors:
+                sorted_errors[0] = {getattr(row, "column"): error_dict}
+            else:
+                sorted_errors[0][getattr(row, "column")] = error_dict
+        # indexごとにエラーをまとめる
+        else:
+            if getattr(row, "index") + 1 not in sorted_errors:
+                sorted_errors[getattr(row, "index") + 1] = {
+                    getattr(row, "column"): error_dict
+                }
+            else:
+                sorted_errors[getattr(row, "index") + 1][
+                    getattr(row, "column")
+                ] = error_dict
+    # indexでエラーをソートする
+    sorted_errors = dict(sorted(sorted_errors.items()))
+    return sorted_errors
+
+
+def filename_date_validation(file_path):
+    sheet_name = "日時 - ファイル名"
+    skiprows = 2
+    usecols = ["file_name", "issue_date", "updated_date"]
+    nrows = 1
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        file_path,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=usecols,
+        nrows=nrows,
+        engine="openpyxl",
+        dtype="str",
+    )
+    error_msg = "日付は%Y-%m-%d形式で入力してください"
+    # バリデーション
+    filename_and_date_schema = pa.DataFrameSchema(
+        {
+            "file_name": pa.Column(nullable=False),
+            "issue_date": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_date(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "updated_date": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_date(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+        },
+        strict=True,
+    )
+    try:
+        result_df = filename_and_date_schema.validate(df, lazy=True)
+        return {"filename_and_date": {}}
+    except pa.errors.SchemaErrors as err:
+        return {"filename_and_date": error_to_dict(err)}
+
+
+def section1_validation(file_path):
+    sheet_name = "第1章 - Section 1"
+    skiprows = 2
+    usecols = [
+        "id",
+        "product_name",
+        "manufacturer_name",
+        "manufacturer_address",
+        "manufacturer_phone_number_1",
+        "manufacturer_phone_number_2",
+        "manufacturer_phone_number_3",
+        "manufacturer_phone_number_4",
+        "manufacturer_phone_number_5",
+        "supplier_name",
+        "supplier_address",
+        "supplier_phone_number_1",
+        "supplier_phone_number_2",
+        "supplier_phone_number_3",
+        "supplier_phone_number_4",
+        "supplier_phone_number_5",
+    ]
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        file_path,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=usecols,
+        engine="openpyxl",
+        dtype="str",
+    )
+    # idが連番になっていない行を削除
+    df = drop_no_id_rows(df)
+    nrows = len(df.index)
+    error_msg = "電話番号は半角数字とハイフンのみで入力してください"
+    # バリデーション
+    section3_schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(nullable=False),
+            "product_name": pa.Column(nullable=False),
+            "manufacturer_name": pa.Column(nullable=False),
+            "manufacturer_address": pa.Column(nullable=False),
+            "manufacturer_phone_number_1": pa.Column(
+                nullable=False,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "manufacturer_phone_number_2": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "manufacturer_phone_number_3": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "manufacturer_phone_number_4": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "manufacturer_phone_number_5": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "supplier_name": pa.Column(nullable=True),
+            "supplier_address": pa.Column(nullable=True),
+            "supplier_phone_number_1": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "supplier_phone_number_2": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "supplier_phone_number_3": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "supplier_phone_number_4": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "supplier_phone_number_5": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_phone_number(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+        },
+        strict=True,
+    )
+    try:
+        result_df = section3_schema.validate(df, lazy=True)
+        return {"section_1": {}}
+    except pa.errors.SchemaErrors as err:
+        return {"section_1": error_to_dict(err)}
+
+
+def section2_validation(file_path):
+    sheet_name = "第2章 - Section 2"
+    skiprows = 2
+    # GHS labels
+    ghs_label_cols = [
+        "bomb",
+        "fire",
+        "fireCircle",
+        "gas",
+        "toxic",
+        "corrosion",
+        "exclamation",
+        "health",
+        "environment",
+    ]
+    ghs_labels = ["なし", "ラベルあり"]
+    # Hazards
+    hazard_cols = [
+        # 物理化学的危険性 / Physical and Chemical Hazards
+        "explosives",
+        "flammableGases",
+        "aerosols",
+        "oxidizingGases",
+        "gasesUnderPressure",
+        "flammableLiquids",
+        "flammableSolids",
+        "selfReactive",
+        "pyrophoricLiquids",
+        "pyrophoricSolids",
+        "selfHeating",
+        "substancesAndMixtures",
+        "oxidizingLiquids",
+        "oxidizingSolids",
+        "organicPeroxides",
+        "corrosiveToMetals",
+        "desensitizedExplosives",
+        # 健康に対する有害性 / Health Hazards
+        "acuteToxicityOral",
+        "acuteToxicityDermal",
+        "acuteToxicityInhalationGases",
+        "acuteToxicityInhalationVapours",
+        "acuteToxicityInhalationDusts",
+        "acuteToxicityInhalationMists",
+        "skinCorrosionIrritation",
+        "seriousEyeDamageIrritation",
+        "respiratorySensitization",
+        "skinSensitization",
+        "germCellMutagenicity",
+        "carcinogenicity",
+        "reproductiveToxicity",
+        "reproductiveToxicity_hazard1",
+        "reproductiveToxicity_hazard2",
+        "reproductiveToxicity_hazard3",
+        "reproductiveToxicity_hazard4",
+        # "reproductiveToxicity_hazard5",自由記述なのでバリデーションがいらない
+        "specificTargetOrganToxicitySingleExposure",
+        "specificTargetOrganToxicitySingleExposure_hazard1",
+        "specificTargetOrganToxicitySingleExposure_hazard2",
+        "specificTargetOrganToxicitySingleExposure_hazard3",
+        "specificTargetOrganToxicitySingleExposure_hazard4",
+        # "specificTargetOrganToxicitySingleExposure_hazard5", 自由記述なのでバリデーションがいらない
+        "specificTargetOrganToxicityRepeatedExposure",
+        "specificTargetOrganToxicityRepeatedExposure_hazard1",
+        "specificTargetOrganToxicityRepeatedExposure_hazard2",
+        "specificTargetOrganToxicityRepeatedExposure_hazard3",
+        "specificTargetOrganToxicityRepeatedExposure_hazard4",
+        # "specificTargetOrganToxicityRepeatedExposure_hazard5", 自由記述なのでバリデーションがいらない
+        "aspirationHazard",
+        # 環境に対する有害性 / Environmental Hazards
+        "hazardousToTheAquaticEnvironmentAcute",
+        "hazardousToTheAquaticEnvironmentLongTerm",
+        "hazardousToTheOzoneLayer",
+    ]
+    # explosives_categories
+    explosives_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "不安定爆発物 / Unstable Explosive",
+        "等級 1.1 / Division 1.1",
+        "等級 1.2 / Division 1.2",
+        "等級 1.3 / Division 1.3",
+        "等級 1.4 / Division 1.4",
+        "等級 1.5 / Division 1.5",
+        "等級 1.6 / Division 1.6",
+    ]
+    # flammableGases_categories
+    flammableGases_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+    ]
+    # aerosols_categories
+    aerosols_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+    ]
+    # oxidizingGases_categories
+    oxidizingGases_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+    ]
+    # gasesUnderPressure_categories
+    gasesUnderPressure_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "圧縮ガス / Compressed gas",
+        "液化ガス / Liquefied gas",
+        "深冷液化ガス / Refrigerated liquefied gas",
+        "溶解ガス / Dissolved gas",
+    ]
+    # flammableLiquids_categories
+    flammableLiquids_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+        "区分4 / Category4",
+    ]
+    # flammableSolids_categories
+    flammableSolids_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+    ]
+    # selfReactive_categories
+    selfReactive_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "タイプ A / TypeA",
+        "タイプ B / TypeB",
+        "タイプ C / TypeC",
+        "タイプ D / TypeD",
+        "タイプ E / TypeE",
+        "タイプ F / TypeF",
+        "タイプ G / TypeG",
+    ]
+    # pyrophoricLiquids_categories
+    pyrophoricLiquids_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+    ]
+    # pyrophoricLiquids_categories
+    pyrophoricLiquids_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+    ]
+    # pyrophoricSolids_categories
+    pyrophoricSolids_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+    ]
+    # selfHeating_categories
+    selfHeating_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+    ]
+    # selfHeating_categories
+    selfHeating_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+    ]
+    # substancesAndMixtures_categories
+    substancesAndMixtures_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+    ]
+    # oxidizingLiquids_categories
+    oxidizingLiquids_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+    ]
+    # oxidizingSolids_categories
+    oxidizingSolids_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+    ]
+    # organicPeroxides_categories
+    organicPeroxides_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "タイプ A / TypeA",
+        "タイプ B / TypeB",
+        "タイプ C / TypeC",
+        "タイプ D / TypeD",
+        "タイプ E / TypeE",
+        "タイプ F / TypeF",
+        "タイプ G / TypeG",
+    ]
+    # corrosiveToMetals_categories
+    corrosiveToMetals_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+    ]
+    # desensitizedExplosives_categories
+    desensitizedExplosives_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+        "区分4 / Category4",
+    ]
+    # acuteToxicity_categories
+    acuteToxicity_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+        "区分4 / Category4",
+        "区分5 / Category5",
+    ]
+    # skinCorrosionIrritation_categories
+    skinCorrosionIrritation_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分1A / Category1A",
+        "区分1B / Category1B",
+        "区分1C / Category1C",
+        "区分2 / Category2",
+        "区分3 / Category3",
+    ]
+    # seriousEyeDamageIrritation_categories
+    seriousEyeDamageIrritation_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分2A / Category2A",
+        "区分2B / Category2B",
+    ]
+    # respiratorySensitization_categories
+    respiratorySensitization_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分1A / Category1A",
+        "区分1B / Category1B",
+    ]
+    # skinSensitization_categories
+    skinSensitization_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+    ]
+    # germCellMutagenicity_categories
+    germCellMutagenicity_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分1A / Category1A",
+        "区分1B / Category1B",
+        "区分2 / Category2",
+    ]
+    # carcinogenicity_categories
+    carcinogenicity_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分1A / Category1A",
+        "区分1B / Category1B",
+        "区分2 / Category2",
+    ]
+    # reproductiveToxicity_categories
+    reproductiveToxicity_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分1A / Category1A",
+        "区分1B / Category1B",
+        "区分2 / Category2",
+    ]
+    # reproductiveToxicity_hazards
+    reproductiveToxicity_hazards = [
+        "授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation",
+        "授乳影響 / Lactation Effects",
+        "奇形 / Malformations",
+        "体重減少 / Weight Loss",
+        "水頭症 / Hydrocephalus",
+        "骨化遅延 / Ossification Delay",
+        "発生への影響 / Developmental Effects",
+    ]
+    # specificTargetOrganToxicityExposure_categories
+    specificTargetOrganToxicityExposure_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+    ]
+    # specificTargetOrganToxicityExposure_hazards
+    specificTargetOrganToxicityExposure_hazards = [
+        "呼吸器 / Respiratory Tract",
+        "呼吸器系 / Respiratory System",
+        "肺 / Lung",
+        "気道刺激性 / Airway Irritability",
+        "神経系 / Nervous System",
+        "中枢神経系 / Central Nervous System",
+        "腎臓 / Kidney",
+        "全身毒性 / Systemic Toxicity",
+        "肝臓 / Liver",
+        "血液 / Blood",
+        "気管支 / Bronchial",
+        "血液系 / Blood System",
+        "副腎 / Adrenal Gland",
+        "聴覚器 / Auditory System" "自律神経系 / Autonomic Nervous System",
+        "血液凝固系 / Blood Coagulation System",
+        "造血系 / Hematopoietic System",
+        "心血管系 / Cardiovascular System",
+        "血管系 / Vascular System",
+        "骨 / Bone",
+        "脳 / Brain",
+        "じん肺 / Pneumoconiosis",
+        "麻酔性・麻酔作用 / Anesthetic Properties/Anesthetic Effects",
+        "麻酔効果 / Anesthetic Effect",
+        "骨化遅延 / Ossification Delay",
+    ]
+    # aspirationHazard_categories
+    aspirationHazard_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+    ]
+    # hazardousToTheAquaticEnvironmentAcute_categories
+    hazardousToTheAquaticEnvironmentAcute_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+    ]
+    # hazardousToTheAquaticEnvironmentLongTerm_categories
+    hazardousToTheAquaticEnvironmentLongTerm_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+        "区分2 / Category2",
+        "区分3 / Category3",
+        "区分4 / Category4",
+    ]
+    # hazardousToTheOzoneLayer_categories
+    hazardousToTheOzoneLayer_categories = [
+        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
+        "区分1 / Category1",
+    ]
+    """
+    GHSラベルのバリデーション
+    """
+    nrows = 1
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        file_path,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=ghs_label_cols,
+        nrows=nrows,
+        engine="openpyxl",
+        dtype="str",
+    )
+    # バリデーション
+    section2_schema = pa.DataFrameSchema(
+        {
+            # GHSラベル / GHS label
+            "bomb": pa.Column(nullable=False, checks=pa.Check.isin(ghs_labels)),
+            "fire": pa.Column(nullable=True, checks=pa.Check.isin(ghs_labels)),
+            "fireCircle": pa.Column(nullable=True, checks=pa.Check.isin(ghs_labels)),
+            "gas": pa.Column(nullable=True, checks=pa.Check.isin(ghs_labels)),
+            "toxic": pa.Column(nullable=True, checks=pa.Check.isin(ghs_labels)),
+            "corrosion": pa.Column(nullable=True, checks=pa.Check.isin(ghs_labels)),
+            "exclamation": pa.Column(nullable=True, checks=pa.Check.isin(ghs_labels)),
+            "health": pa.Column(nullable=True, checks=pa.Check.isin(ghs_labels)),
+            "environment": pa.Column(nullable=True, checks=pa.Check.isin(ghs_labels)),
+        },
+        strict=True,
+    )
+    section2_error = {"section_2": {}}
+    try:
+        result_df = section2_schema.validate(df, lazy=True)
+    except pa.errors.SchemaErrors as err:
+        section2_error["section_2"] = error_to_dict(err)
+    """
+    Hazards区分のバリデーション（element_wise=False）
+    """
+    nrows = 5
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        file_path,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=hazard_cols,
+        nrows=nrows,
+        engine="openpyxl",
+        dtype="str",
+    )
+    error_msg = "自由記述欄か選択肢のどちらかを入力してください。"
+    # バリデーション
+    section2_schema = pa.DataFrameSchema(
+        {
+            # 物理化学的危険性 / Physical and Chemical Hazards
+            "explosives": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "flammableGases": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "aerosols": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "oxidizingGases": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "gasesUnderPressure": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "flammableLiquids": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "flammableSolids": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "selfReactive": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "pyrophoricLiquids": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "pyrophoricSolids": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "selfHeating": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "substancesAndMixtures": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "oxidizingLiquids": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "oxidizingSolids": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "organicPeroxides": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "corrosiveToMetals": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "desensitizedExplosives": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            # 健康に対する有害性 / Health Hazards
+            # acuteToxicityの区分はすべて同じ
+            "acuteToxicityOral": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "acuteToxicityDermal": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "acuteToxicityInhalationGases": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "acuteToxicityInhalationVapours": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "acuteToxicityInhalationDusts": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "acuteToxicityInhalationMists": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "skinCorrosionIrritation": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "seriousEyeDamageIrritation": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "respiratorySensitization": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "skinSensitization": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "germCellMutagenicity": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "carcinogenicity": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "reproductiveToxicity": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            # reproductiveToxicity_hazardは任意
+            "reproductiveToxicity_hazard1": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "reproductiveToxicity_hazard2": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "reproductiveToxicity_hazard3": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "reproductiveToxicity_hazard4": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "specificTargetOrganToxicitySingleExposure": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            # specificTargetOrganToxicitySingleExposure_hazardは任意
+            "specificTargetOrganToxicitySingleExposure_hazard1": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard2": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard3": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard4": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            # specificTargetOrganToxicityRepeatedExposure_hazardは任意
+            "specificTargetOrganToxicityRepeatedExposure_hazard1": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard2": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard3": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard4": pa.Column(
+                nullable=True
+            ),
+            "aspirationHazard": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            # 環境に対する有害 / Environmental Hazards
+            "hazardousToTheAquaticEnvironmentAcute": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "hazardousToTheAquaticEnvironmentLongTerm": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "hazardousToTheOzoneLayer": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+        },
+        strict=True,
+    )
+    try:
+        result_df = section2_schema.validate(df, lazy=True)
+    except pa.errors.SchemaErrors as err:
+        section2_error["section_2"] = error_merge(
+            error_to_dict(err), section2_error["section_2"]
+        )
+        return section2_error
+    """
+    Hazards区分のバリデーション（element_wise=True）
+    """
+    nrows = 4
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        file_path,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=hazard_cols,
+        nrows=nrows,
+        engine="openpyxl",
+        dtype="str",
+    )
+    # バリデーション
+    section2_schema = pa.DataFrameSchema(
+        {
+            # 物理化学的危険性 / Physical and Chemical Hazards
+            "explosives": pa.Column(
+                nullable=True, checks=pa.Check.isin(explosives_categories)
+            ),
+            "flammableGases": pa.Column(
+                nullable=True, checks=pa.Check.isin(flammableGases_categories)
+            ),
+            "aerosols": pa.Column(
+                nullable=True, checks=pa.Check.isin(aerosols_categories)
+            ),
+            "oxidizingGases": pa.Column(
+                nullable=True, checks=pa.Check.isin(oxidizingGases_categories)
+            ),
+            "gasesUnderPressure": pa.Column(
+                nullable=True, checks=pa.Check.isin(gasesUnderPressure_categories)
+            ),
+            "flammableLiquids": pa.Column(
+                nullable=True, checks=pa.Check.isin(flammableLiquids_categories)
+            ),
+            "flammableSolids": pa.Column(
+                nullable=True, checks=pa.Check.isin(flammableSolids_categories)
+            ),
+            "selfReactive": pa.Column(
+                nullable=True, checks=pa.Check.isin(selfReactive_categories)
+            ),
+            "pyrophoricLiquids": pa.Column(
+                nullable=True, checks=pa.Check.isin(pyrophoricLiquids_categories)
+            ),
+            "pyrophoricSolids": pa.Column(
+                nullable=True, checks=pa.Check.isin(pyrophoricSolids_categories)
+            ),
+            "selfHeating": pa.Column(
+                nullable=True, checks=pa.Check.isin(selfHeating_categories)
+            ),
+            "substancesAndMixtures": pa.Column(
+                nullable=True, checks=pa.Check.isin(substancesAndMixtures_categories)
+            ),
+            "oxidizingLiquids": pa.Column(
+                nullable=True, checks=pa.Check.isin(oxidizingLiquids_categories)
+            ),
+            "oxidizingSolids": pa.Column(
+                nullable=True, checks=pa.Check.isin(oxidizingSolids_categories)
+            ),
+            "organicPeroxides": pa.Column(
+                nullable=True, checks=pa.Check.isin(organicPeroxides_categories)
+            ),
+            "corrosiveToMetals": pa.Column(
+                nullable=True, checks=pa.Check.isin(corrosiveToMetals_categories)
+            ),
+            "desensitizedExplosives": pa.Column(
+                nullable=True, checks=pa.Check.isin(desensitizedExplosives_categories)
+            ),
+            # 健康に対する有害性 / Health Hazards
+            # acuteToxicityの区分はすべて同じ
+            "acuteToxicityOral": pa.Column(
+                nullable=True, checks=pa.Check.isin(acuteToxicity_categories)
+            ),
+            "acuteToxicityDermal": pa.Column(
+                nullable=True, checks=pa.Check.isin(acuteToxicity_categories)
+            ),
+            "acuteToxicityInhalationGases": pa.Column(
+                nullable=True, checks=pa.Check.isin(acuteToxicity_categories)
+            ),
+            "acuteToxicityInhalationVapours": pa.Column(
+                nullable=True, checks=pa.Check.isin(acuteToxicity_categories)
+            ),
+            "acuteToxicityInhalationDusts": pa.Column(
+                nullable=True, checks=pa.Check.isin(acuteToxicity_categories)
+            ),
+            "acuteToxicityInhalationMists": pa.Column(
+                nullable=True, checks=pa.Check.isin(acuteToxicity_categories)
+            ),
+            "skinCorrosionIrritation": pa.Column(
+                nullable=True, checks=pa.Check.isin(skinCorrosionIrritation_categories)
+            ),
+            "seriousEyeDamageIrritation": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(seriousEyeDamageIrritation_categories),
+            ),
+            "respiratorySensitization": pa.Column(
+                nullable=True, checks=pa.Check.isin(respiratorySensitization_categories)
+            ),
+            "skinSensitization": pa.Column(
+                nullable=True, checks=pa.Check.isin(skinSensitization_categories)
+            ),
+            "germCellMutagenicity": pa.Column(
+                nullable=True, checks=pa.Check.isin(germCellMutagenicity_categories)
+            ),
+            "carcinogenicity": pa.Column(
+                nullable=True, checks=pa.Check.isin(carcinogenicity_categories)
+            ),
+            "reproductiveToxicity": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_categories)
+            ),
+            # reproductiveToxicity_hazardは任意
+            "reproductiveToxicity_hazard1": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
+            "reproductiveToxicity_hazard2": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
+            "reproductiveToxicity_hazard3": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
+            "reproductiveToxicity_hazard4": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
+            "specificTargetOrganToxicitySingleExposure": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_categories),
+            ),
+            # specificTargetOrganToxicitySingleExposure_hazardは任意
+            "specificTargetOrganToxicitySingleExposure_hazard1": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard2": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard3": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard4": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_categories),
+            ),
+            # specificTargetOrganToxicityRepeatedExposure_hazardは任意
+            "specificTargetOrganToxicityRepeatedExposure_hazard1": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard2": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard3": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard4": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "aspirationHazard": pa.Column(
+                nullable=True, checks=pa.Check.isin(aspirationHazard_categories)
+            ),
+            # 環境に対する有害 / Environmental Hazards
+            "hazardousToTheAquaticEnvironmentAcute": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(hazardousToTheAquaticEnvironmentAcute_categories),
+            ),
+            "hazardousToTheAquaticEnvironmentLongTerm": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(
+                    hazardousToTheAquaticEnvironmentLongTerm_categories
+                ),
+            ),
+            "hazardousToTheOzoneLayer": pa.Column(
+                nullable=True, checks=pa.Check.isin(hazardousToTheOzoneLayer_categories)
+            ),
+        },
+        strict=True,
+    )
+    try:
+        result_df = section2_schema.validate(df, lazy=True)
+        return {"section_2": {}}
+    except pa.errors.SchemaErrors as err:
+        section2_error["section_2"] = error_merge(
+            error_to_dict(err), section2_error["section_2"]
+        )
+        return section2_error
+
+
+def section3_validation(file_path):
+    sheet_name = "第3章 - Section 3"
+    skiprows = 2
+    usecols = [
+        "id",
+        "product_name",
+        "chemical_name",
+        "concentration",
+        "cas_number_1",
+        "cas_number_2",
+        "cas_number_3",
+        "cas_number_4",
+        "cas_number_5",
+        "encs_number_1",
+        "encs_number_2",
+        "ishl_number_1",
+        "ishl_number_2",
+    ]
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        file_path,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=usecols,
+        engine="openpyxl",
+        dtype="str",
+    )
+    # idが連番になっていない行を削除
+    df = drop_no_id_rows(df)
+    nrows = len(df.index)
+    error_msg = "半角英数字とハイフンのみ使用可能です"
+    # バリデーション
+    section3_schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(nullable=False),
+            "product_name": pa.Column(nullable=True),
+            "chemical_name": pa.Column(nullable=False),
+            "concentration": pa.Column(nullable=False),
+            "cas_number_1": pa.Column(
+                nullable=False,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "cas_number_2": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "cas_number_3": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "cas_number_4": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "cas_number_5": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "encs_number_1": pa.Column(
+                nullable=False,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "encs_number_2": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "ishl_number_1": pa.Column(
+                nullable=False,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    ),
+                ],
+            ),
+            "ishl_number_2": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+        },
+        strict=True,
+    )
+    try:
+        result_df = section3_schema.validate(df, lazy=True)
+        return {"section_3": {}}
+    except pa.errors.SchemaErrors as err:
+        return {"section_3": error_to_dict(err)}
+
+
+def section9_validation(file_path):
+    sheet_name = "第9章 - Section 9"
+    skiprows = 2
+    usecols = [
+        "id",
+        "product_name",
+        "appearance",
+        "flashPoint",
+        "physicalState",
+        "form",
+        "measurementMethod",
+    ]
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        file_path,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=usecols,
+        engine="openpyxl",
+        dtype="str",
+    )
+    # idが連番になっていない行を削除
+    df = drop_no_id_rows(df)
+    # バリデーション
+    validation9_schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(nullable=False),
+            "product_name": pa.Column(nullable=True),
+            "appearance": pa.Column(nullable=False),
+            "flashPoint": pa.Column(nullable=False),
+            "physicalState": pa.Column(nullable=False),
+            "form": pa.Column(nullable=False),
+            "measurementMethod": pa.Column(nullable=False),
+        },
+        strict=True,
+    )
+    try:
+        result_df = validation9_schema.validate(df, lazy=True)
+        return {"section_9": {}}
+    except pa.errors.SchemaErrors as err:
+        return {"section_9": error_to_dict(err)}
+
+
+def section14_validation(file_path):
+    sheet_name = "第14章 - Section 14"
+    skiprows = 2
+    usecols = ["id", "unNumber"]
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        file_path,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=usecols,
+        engine="openpyxl",
+        dtype="str",
+    )
+    # idが連番になっていない行を削除
+    df = drop_no_id_rows(df)
+    nrows = len(df.index)
+    error_msg = "半角英数字とハイフンのみ使用可能です"
+    # バリデーション
+    section14_schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(nullable=False),
+            "unNumber": pa.Column(
+                nullable=False,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+        },
+        strict=True,
+    )
+    try:
+        result_df = section14_schema.validate(df, lazy=True)
+        return {"section_14": {}}
+    except pa.errors.SchemaErrors as err:
+        return {"section_14": error_to_dict(err)}
+
+
+def is_properly_filled(cells):
+    """
+    正しく入力されているか調べる
+    """
+    try:
+        # 1行目がない場合
+        if pd.isna(cells[0]):
+            # すべての選択肢が空欄である必要がある
+            for cell in cells[0:3]:
+                if not pd.isna(cell):
+                    return False
+            # 自由記述欄は必ず記載
+            if (4 in cells) and pd.isna(cells[4]):
+                return False
+        # 1行目がある場合
+        else:
+            # 自由記述欄は必ず空欄
+            if (4 in cells) and not pd.isna(cells[4]):
+                return False
+        return True
+    except ValueError:
+        return False
+
+
+def error_merge(target, source):
+    merged_error = dict(list(target.items()) + list(source.items()))
+    # 上記の方法では同じindexの内容が上書きされてしまう
+    for key, value in merged_error.items():
+        if key in target:
+            merged_error[key].update(target[key])
+    # indexでソート
+    return dict(sorted(merged_error.items()))
