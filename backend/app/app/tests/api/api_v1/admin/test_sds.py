@@ -804,3 +804,114 @@ def test_update_by_excel_success_3(
         assert section9.measurement_method == "COC"
 
     assert sds.sds_section14.un_number == "1294"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_success_4(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sdses_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=create_assistant_user.uuid,
+        sds_id="1",
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    with open("app/tests/files/upload_4.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sdses_analisys_completed[0].uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_4.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    sds = crud.sds.get_sds(db=db, uuid=create_sdses_analisys_completed[0].uuid)
+    if sds is None:
+        raise Exception
+
+    assert r.status_code == 400
+    response = r.json()
+    assert response["filename_and_date"]["1"]["file_name"]["error_message"] == "値が空です"
+
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_1"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_2"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_3"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_4"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["manufacturer_phone_number_5"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_1"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_2"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_3"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_4"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+    assert (
+        response["section_1"]["0"]["supplier_phone_number_5"]["error_message"]
+        == "電話番号は半角数字とハイフンのみで入力してください"
+    )
+
+    assert response["section_3"]["1"]["chemical_name"]["error_message"] == "値が空です"
+    assert response["section_3"]["1"]["concentration"]["error_message"] == "値が空です"
+    assert response["section_3"]["1"]["cas_number_1"]["error_message"] == "値が空です"
+    assert response["section_3"]["1"]["encs_number_1"]["error_message"] == "値が空です"
+    assert response["section_3"]["1"]["ishl_number_1"]["error_message"] == "値が空です"
+
+    assert response["section_3"]["2"]["chemical_name"]["error_message"] == "値が空です"
+    assert response["section_3"]["2"]["concentration"]["error_message"] == "値が空です"
+    assert response["section_3"]["2"]["cas_number_1"]["error_message"] == "値が空です"
+    assert response["section_3"]["2"]["encs_number_1"]["error_message"] == "値が空です"
+    assert response["section_3"]["2"]["ishl_number_1"]["error_message"] == "値が空です"
+
+    assert response["section_9"]["1"]["appearance"]["error_message"] == "値が空です"
+    assert response["section_9"]["1"]["flashPoint"]["error_message"] == "値が空です"
+    assert response["section_9"]["1"]["physicalState"]["error_message"] == "値が空です"
+    assert response["section_9"]["1"]["form"]["error_message"] == "値が空です"
+    assert response["section_9"]["1"]["measurementMethod"]["error_message"] == "値が空です"
+
+    assert response["section_14"]["1"]["unNumber"]["error_message"] == "値が空です"
+
