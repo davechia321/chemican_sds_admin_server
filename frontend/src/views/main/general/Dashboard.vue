@@ -10,7 +10,7 @@
     />
     <div class="main-container">
       <StatusBar></StatusBar>
-      <div class="fill-height">
+      <div>
         <router-view></router-view>
       </div>
     </div>

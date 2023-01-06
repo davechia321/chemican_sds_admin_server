@@ -2,7 +2,7 @@
   <v-main>
     <AdminAppBar @logout="logout"></AdminAppBar>
     <div class="main-container">
-      <div class="fill-height">
+      <div>
         <router-view></router-view>
       </div>
     </div>
