@@ -40,10 +40,11 @@
 
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <CompanyFileTable
+          <CompanySdsTable
             class="mt-2"
-            :pageLength="1"
-            :page="1"
+            :itemsPerPage.sync="limit"
+            :page.sync="page"
+            :total="total"
             :safetyDataSheets="companyFiles"
             :allSdsCheck.sync="allSdsCheck"
             @showSdsDetail="showSdsDetail"
@@ -197,7 +198,7 @@ import {
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
-import CompanyFileTable, {
+import CompanySdsTable, {
   CompanySds,
 } from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
@@ -210,6 +211,9 @@ const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
 const productName = ref('');
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
+const total = ref<number>(0);
+const page = ref<number>(1);
+const limit = ref<number>(50);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -488,6 +492,7 @@ const fetchCompanySdsesCount = async (): Promise<void> => {
       ...readCompany(store),
       uploaded_file_number: res.data.total,
     });
+    total.value = res.data.total;
   }
 };
 

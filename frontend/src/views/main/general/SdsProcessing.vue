@@ -42,8 +42,9 @@
         <div class="col sds-list-table">
           <CompanySdsTable
             class="mt-2"
-            :pageLength="1"
-            :page="1"
+            :itemsPerPage.sync="limit"
+            :page.sync="page"
+            :total="total"
             :safetyDataSheets="companyFiles"
             :allSdsCheck.sync="allSdsCheck"
             @showSdsDetail="showSdsDetail"
@@ -110,6 +111,9 @@ const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
+const total = ref<number>(0);
+const page = ref<number>(1);
+const limit = ref<number>(50);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -217,6 +221,7 @@ const fetchCompanySdsesCount = async (): Promise<void> => {
       ...readCompany(store),
       uploaded_file_number: res.data.total,
     });
+    total.value = res.data.total;
   }
 };
 

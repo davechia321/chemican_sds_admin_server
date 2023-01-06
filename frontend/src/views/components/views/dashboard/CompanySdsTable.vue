@@ -1,55 +1,46 @@
 <template>
   <div>
-    <v-pagination
-      :length="pageLength"
-      :value="page"
-      @input="$emit('update:page', $event)"
-    />
-
-    <v-simple-table class="table-content">
-      <thead>
-        <tr>
-          <th class="text-left sds-list-checkbox">
-            <v-checkbox
-              @change="$emit('update:allSdsCheck', !!$event)"
-              :indeterminate="allSdsCheck"
-              :value="allSdsCheck"
-            >
-            </v-checkbox>
-          </th>
-          <th class="text-left">詳細</th>
-          <th class="text-left">PDF名</th>
-          <th class="text-left">製品名</th>
-          <th class="text-left">発行企業</th>
-          <th class="text-left">ステータス</th>
-          <th class="text-left">最終更新日</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="(item, index) in safetyDataSheets" :key="item.uuid">
-          <td>
-            <v-checkbox v-model="item.check"> </v-checkbox>
-          </td>
-          <td>
-            <v-icon @click.stop="$emit('showSdsDetail', item, index)"
-              >mdi-file-document-outline</v-icon
-            >
-          </td>
-          <td @click="$emit('showPdf', item)">{{ item.name }}</td>
-          <td @click="$emit('showPdf', item)">{{ `製品名: ${item.uuid}` }}</td>
-          <td @click="$emit('showPdf', item)">{{ item.company_name }}</td>
-          <td @click="$emit('showPdf', item)">
-            {{ StatusId.fromStatusId(item.status_id).text }}
-          </td>
-          <td @click="$emit('showPdf', item)">
-            {{ revisedAt(item.revised_at) }}
-            <v-chip label class="date-orber-chip">{{
-              overageWarning(item.revised_at)
-            }}</v-chip>
-          </td>
-        </tr>
-      </tbody>
-    </v-simple-table>
+    <v-data-table
+      class="shades transparent"
+      :headers="headers"
+      :items="safetyDataSheets"
+      :items-per-page="itemsPerPage"
+      :page="page"
+      :server-items-length="total"
+      @toggle-select-all="emits('toggleSelectAll', $event)"
+      @item-selected="emits('itemSelected', $event)"
+      @update:page="updatePage($event), fetchItems()"
+      @update:items-per-page="updateItemsPerPage($event), fetchItems()"
+      :footer-props="footerProps"
+    >
+      <template v-slot:item.detail="{ item, index }">
+        <v-icon @click.stop="emits('showSdsDetail', item, index)"
+          >mdi-file-document-outline</v-icon
+        >
+      </template>
+      <template v-slot:item.name="{ item }">
+        <div @click="emits('showPdf', item)">{{ item.name }}</div>
+      </template>
+      <template v-slot:item.uuid="{ item }">
+        <div @click="emits('showPdf', item)">{{ `製品名: ${item.uuid}` }}</div>
+      </template>
+      <template v-slot:item.company_name="{ item }">
+        <div @click="emits('showPdf', item)">{{ item.company_name }}</div>
+      </template>
+      <template v-slot:item.status_id="{ item }">
+        <div @click="emits('showPdf', item)">{{
+          StatusId.fromStatusId(item.status_id).text
+        }}</div>
+      </template>
+      <template v-slot:item.revised_at="{ item }">
+        <div @click="emits('showPdf', item)"
+          >{{ revisedAt(item.revised_at) }}
+          <v-chip label class="date-orber-chip">{{
+            overageWarning(item.revised_at)
+          }}</v-chip></div
+        >
+      </template>
+    </v-data-table>
   </div>
 </template>
 
@@ -255,6 +246,15 @@ export interface CompanySdsDetailItem {
   text: string;
 }
 
+export interface SelectSdsItems {
+  items: Array<CompanySds>;
+  value: boolean;
+}
+export interface SelectSdsItem {
+  item: CompanySds;
+  value: boolean;
+}
+
 const props = defineProps({
   safetyDataSheets: {
     type: Array as PropType<Array<CompanySds>>,
@@ -279,6 +279,10 @@ const props = defineProps({
       },
     ],
   },
+  total: {
+    type: Number,
+    default: 1,
+  },
   allSdsCheck: {
     type: Boolean,
     default: false,
@@ -294,7 +298,46 @@ const props = defineProps({
     type: Number,
     default: 1,
   },
+  itemsPerPage: {
+    type: Number,
+    default: 50,
+  },
 });
+
+const emits = defineEmits<{
+  (e: 'showSdsDetail', item: CompanySds, index: number): void;
+  (e: 'showPdf', item: CompanySds);
+  (e: 'toggleSelectAll', event: SelectSdsItems): void;
+  (e: 'itemSelected', event: SelectSdsItem): void;
+  (e: 'update:page', page: number): void;
+  (e: 'update:itemsPerPage', itemsPerPage: number): void;
+  (e: 'fetchItems'): void;
+}>();
+
+const updatePage = (e: number) => {
+  emits('update:page', e);
+};
+
+const updateItemsPerPage = (e: number) => {
+  emits('update:itemsPerPage', e);
+};
+
+const fetchItems = () => {
+  emits('fetchItems');
+};
+
+const headers = [
+  { text: '詳細', value: 'detail' },
+  { text: 'PDF名', value: 'name' },
+  { text: '製品名', value: 'uuid' },
+  { text: '発行企業', value: 'company_name' },
+  { text: 'ステータス', value: 'status_id' },
+  { text: '最終更新日', value: 'revised_at' },
+];
+
+const footerProps = {
+  'items-per-page-options': [50, 100, 200],
+};
 
 const revisedAt = (reviseDate: string | undefined): string => {
   if (!reviseDate) {
