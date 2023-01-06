@@ -1,73 +1,80 @@
 <template>
-  <v-main class="d-flex flex-row fill-height">
-    <div
-      class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
-    >
-      <div class="d-flex flex-row align-center">
-        <v-text-field
-          class="custom-form-item"
-          label="◯◯◯で検索"
-          prepend-inner-icon="mdi-magnify"
-          single-line
-          outlined
-          hide-details
-          dense
-          autocomplete="off"
-        >
-        </v-text-field>
-        <v-btn class="ml-5 custom-form-item" outlined>
-          <v-icon left> mdi-filter-outline </v-icon>
-          詳細検索
-        </v-btn>
-        <v-spacer></v-spacer>
-        <div
-          class="d-flex flex-row align-center text-center pdf-display-selector"
-        >
-          <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-          <v-select
-            class="custom-form-item overflow-visible"
-            :items="pdfDisplayOptions"
-            item-text="name"
-            item-value="value"
-            v-model="selectedPdfDisplayOption"
+  <div>
+    <v-main class="d-flex flex-row fill-height">
+      <div
+        class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
+      >
+        <div class="d-flex flex-row align-center">
+          <v-text-field
+            class="custom-form-item"
+            label="◯◯◯で検索"
+            prepend-inner-icon="mdi-magnify"
+            single-line
+            outlined
             hide-details
             dense
-            outlined
+            autocomplete="off"
           >
-          </v-select>
+          </v-text-field>
+          <v-btn class="ml-5 custom-form-item" outlined>
+            <v-icon left> mdi-filter-outline </v-icon>
+            詳細検索
+          </v-btn>
+          <v-spacer></v-spacer>
+          <div
+            class="d-flex flex-row align-center text-center pdf-display-selector"
+          >
+            <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
+            <v-select
+              class="custom-form-item overflow-visible"
+              :items="pdfDisplayOptions"
+              item-text="name"
+              item-value="value"
+              v-model="selectedPdfDisplayOption"
+              hide-details
+              dense
+              outlined
+            >
+            </v-select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-row fill-height">
+          <div class="col sds-list-table">
+            <CompanySdsTable
+              class="mt-2"
+              :itemsPerPage.sync="limit"
+              :page.sync="page"
+              :total="total"
+              :safetyDataSheets="companyFiles"
+              :allSdsCheck.sync="allSdsCheck"
+              @showSdsDetail="showSdsDetail"
+              @showPdf="showPdf"
+            />
+          </div>
+          <div
+            v-bind:class="{
+              'd-none': selectedPdfDisplayOption === 'none',
+              'col-6': selectedPdfDisplayOption === 'default',
+              'col-4': selectedPdfDisplayOption === 'min',
+              'col-8': selectedPdfDisplayOption === 'max',
+            }"
+          >
+            <PdfViewer
+              v-if="selectedPdfDisplayOption != 'none'"
+              :pdf="pdfBlob"
+              :fileName="sdsDetailItem.name"
+              :pdpageScalefApp="pdpageScalefApp"
+            />
+          </div>
         </div>
       </div>
 
-      <div class="d-flex flex-row fill-height">
-        <div class="col sds-list-table">
-          <CompanySdsTable
-            class="mt-2"
-            :itemsPerPage.sync="limit"
-            :page.sync="page"
-            :total="total"
-            :safetyDataSheets="companyFiles"
-            :allSdsCheck.sync="allSdsCheck"
-            @showSdsDetail="showSdsDetail"
-            @showPdf="showPdf"
-          />
-        </div>
-        <div
-          v-bind:class="{
-            'd-none': selectedPdfDisplayOption === 'none',
-            'col-6': selectedPdfDisplayOption === 'default',
-            'col-4': selectedPdfDisplayOption === 'min',
-            'col-8': selectedPdfDisplayOption === 'max',
-          }"
-        >
-          <PdfViewer
-            v-if="selectedPdfDisplayOption != 'none'"
-            :pdf="pdfBlob"
-            :fileName="sdsDetailItem.name"
-            :pdpageScalefApp="pdpageScalefApp"
-          />
-        </div>
-      </div>
-    </div>
+      <BottomSheet
+        :selectedSds="sdsSelectedBottomSheetCheckedSum"
+        :isDownloadable="false"
+      />
+    </v-main>
 
     <SdsTableDrawer
       v-if="showSdsDetailView"
@@ -78,12 +85,7 @@
       :check="sdsDetailItem.check"
       :details="sdsDetailItem.data"
     />
-
-    <BottomSheet
-      :selectedSds="sdsSelectedBottomSheetCheckedSum"
-      :isDownloadable="false"
-    />
-  </v-main>
+  </div>
 </template>
 
 <script setup lang="ts">
