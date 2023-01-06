@@ -29,7 +29,7 @@ import {
 } from '@/store/main/actions';
 import CompanySdsTable, {
   AssistantLog,
-} from '@/views/components/views/dashboard/AdminCompanyFileTableCompleted.vue';
+} from '@/views/components/views/dashboard/AdminCompanySdsTableCompleted.vue';
 import { onMounted, ref } from 'vue';
 export interface PdfItem {
   id: string | undefined;

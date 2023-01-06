@@ -84,7 +84,7 @@ import {
 } from '@/store/main/actions';
 import CompanySdsTable, {
   Sds,
-} from '@/views/components/views/dashboard/AdminCompanyFileTableBeforeStart.vue';
+} from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStart.vue';
 import { onMounted, ref } from 'vue';
 
 export interface PdfItem {

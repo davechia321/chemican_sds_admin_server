@@ -86,22 +86,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch, onMounted } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 
-import {
-  dispatchGetCompanySdses,
-  dispatchGetCompanySdsesCount,
-  dispatchGetCompanySdsData,
-} from '@/store/main/actions';
-import { commitSetCompany } from '@/store/main/mutations';
-import { readCompany } from '@/store/main/getters';
-import { store } from '@/store/index';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { store } from '@/store/index';
+import {
+  dispatchGetCompanySdsData,
+  dispatchGetCompanySdses,
+  dispatchGetCompanySdsesCount,
+} from '@/store/main/actions';
+import { readCompany } from '@/store/main/getters';
+import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable, {
   CompanySds,
-} from '@/views/components/views/dashboard/CompanyFileTable.vue';
+} from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 

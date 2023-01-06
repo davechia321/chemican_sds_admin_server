@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, reactive } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 
 import { StatusId } from '@/lib/enum';
 import router from '@/router';
@@ -84,8 +84,8 @@ import {
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySds,
 } from '@/store/main/actions';
-import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
+import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';
 
 const companyFile = ref<CompanySds>({
   id: 0,

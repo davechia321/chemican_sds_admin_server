@@ -29,7 +29,7 @@ import {
 } from '@/store/main/actions';
 import CompanySdsTable, {
   AssistantLog,
-} from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
+} from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';
 import { onMounted, ref } from 'vue';
 
 const assistantLogs = ref<AssistantLog[]>([]);

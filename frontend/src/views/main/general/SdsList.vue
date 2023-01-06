@@ -183,24 +183,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch, onMounted } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 
-import { apiUrl } from '@/env';
+import { pdfDisplayOptions } from '@/lib/formItem';
+import { store } from '@/store/index';
 import {
+  dispatchDeleteCompanySdses,
+  dispatchGetCompanySdsData,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchGetCompanySdsData,
-  dispatchDeleteCompanySdses,
   dispatchUpdateCompanySds,
 } from '@/store/main/actions';
-import { commitSetCompany } from '@/store/main/mutations';
 import { readCompany } from '@/store/main/getters';
-import { store } from '@/store/index';
-import { pdfDisplayOptions } from '@/lib/formItem';
+import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanyFileTable, {
   CompanySds,
-} from '@/views/components/views/dashboard/CompanyFileTable.vue';
+} from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 

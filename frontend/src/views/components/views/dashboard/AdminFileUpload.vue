@@ -152,7 +152,7 @@ import {
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
+import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import UploadFileTable from '@/views/components/views/dashboard/UploadFileTable.vue';
 
 defineProps({
