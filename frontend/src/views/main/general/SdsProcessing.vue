@@ -40,7 +40,7 @@
         </div>
 
         <div class="d-flex flex-row fill-height">
-          <div class="col sds-list-table">
+          <div class="col sds-list-table mr-2">
             <CompanySdsTable
               class="mt-2"
               :itemsPerPage.sync="limit"
@@ -52,21 +52,23 @@
               @showPdf="showPdf"
             />
           </div>
-          <div
+          <v-card
+            class="mt-4 ml-2"
             v-bind:class="{
               'd-none': selectedPdfDisplayOption === 'none',
               'col-6': selectedPdfDisplayOption === 'default',
               'col-4': selectedPdfDisplayOption === 'min',
-              'col-8': selectedPdfDisplayOption === 'max',
+              'col-7': selectedPdfDisplayOption === 'max',
             }"
           >
             <PdfViewer
+              class="sds-pdf-container"
               v-if="selectedPdfDisplayOption != 'none'"
               :pdf="pdfBlob"
               :fileName="sdsDetailItem.name"
               :pdpageScalefApp="pdpageScalefApp"
             />
-          </div>
+          </v-card>
         </div>
       </div>
 

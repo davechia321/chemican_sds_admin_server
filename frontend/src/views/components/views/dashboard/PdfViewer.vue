@@ -2,12 +2,13 @@
   <div>
     <link rel="resource" type="application/l10n" href="/pdfviewer.properties" />
     <vue-pdf-app
-      style="height: 70vh"
+      style="height: 88vh"
       :config="pdfConfig"
       @open="openPdfHandler"
       @pages-rendered="pdfPagesRenderedHandler"
       :pdf="pdf"
       :file-name="fileName"
+      :page-scale="pdpageScalefApp"
     ></vue-pdf-app>
   </div>
 </template>
@@ -49,14 +50,13 @@ defineExpose({
 let _pdfApp: any;
 
 const openPdfHandler = (pdfApp: any) => {
-  _pdfApp = pdfApp;
-  setTimeout(() => (_pdfApp.pdfViewer.currentScaleValue = 'auto'));
+  const pdpageScalefApp = props.pdpageScalefApp;
+  setTimeout(() => (pdfApp.pdfViewer.currentScaleValue = pdpageScalefApp));
 };
 
 const pdfPagesRenderedHandler = (pdfApp: any) => {
-  setTimeout(() => {
-    // handl page renderd
-  });
+  const pdpageScalefApp = props.pdpageScalefApp;
+  setTimeout(() => (pdfApp.pdfViewer.currentScaleValue = pdpageScalefApp));
 };
 
 const pdfConfig = {
