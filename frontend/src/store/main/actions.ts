@@ -13,6 +13,12 @@ import {
 } from '@/interfaces/api/company';
 import { DemoRequestBody } from '@/interfaces/api/sds';
 import {
+  AdminCreateUserRequestBody,
+  AdminCreateUserResponse,
+  AdminUpdateUserRequestBody,
+  AdminUpdateUserResponse,
+} from '@/interfaces/api/user';
+import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/info';
@@ -1008,6 +1014,104 @@ export const actions = {
       });
     }
   },
+  async actionAdminGetUsers(
+    context: MainContext,
+    payload: {
+      page: number;
+      limit: number;
+    }
+  ) {
+    try {
+      return await api.adminGetUsers(
+        context.state.token,
+        payload.page,
+        payload.limit
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+  async actionAdminCreateUser(
+    context: MainContext,
+    payload: {
+      payload: AdminCreateUserRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.adminCreateUser(
+        context.state.token,
+        payload.payload
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'ユーザーを招待しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+  async actionAdminUpdateUser(
+    context: MainContext,
+    payload: {
+      userId: string;
+      payload: AdminUpdateUserRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.adminUpdateUser(
+        context.state.token,
+        payload.userId,
+        payload.payload
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'ユーザーデータを更新しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionAdminDeleteUser(
+    context: MainContext,
+    payload: {
+      userId: string;
+    }
+  ) {
+    try {
+      const response = await api.adminDeleteUser(
+        context.state.token,
+        payload.userId
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'ユーザーを削除しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionAdminGetCompanies(context: MainContext) {
+    try {
+      const response = await api.adminGetCompanies(context.state.token);
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -1096,4 +1200,11 @@ export const dispatchAdminUpdateCompanySds = dispatch(
 );
 export const dispatchUpdateAdminSdsWorkingStart = dispatch(
   actions.actionUpdateAdminSdsWorkingStart
+);
+export const dispatchAdminGetUsers = dispatch(actions.actionAdminGetUsers);
+export const dispatchAdminCreateUser = dispatch(actions.actionAdminCreateUser);
+export const dispatchAdminUpdateUser = dispatch(actions.actionAdminUpdateUser);
+export const dispatchAdminDeleteUser = dispatch(actions.actionAdminDeleteUser);
+export const dispatchAdminGetCompanies = dispatch(
+  actions.actionAdminGetCompanies
 );

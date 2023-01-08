@@ -16,6 +16,7 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
+  AdminGetCompaniesResponseUnit,
 } from '@/interfaces/api/company';
 import {
   DemoRequestBody,
@@ -36,6 +37,12 @@ import {
   UserShowResponse,
   UserUpdateRequestBody,
   UserUpdateResponse,
+  AdminCreateUserRequestBody,
+  AdminCreateUserResponse,
+  AdminUpdateUserRequestBody,
+  AdminUpdateUserResponse,
+  AdminDeleteUserResponse,
+  AdminGetUsers,
 } from '@/interfaces/api/user';
 import axios from 'axios';
 import {
@@ -81,6 +88,12 @@ export const api = {
       authHeaders(token)
     );
   },
+  async adminGetCompanies(token: string) {
+    return axios.get<Array<AdminGetCompaniesResponseUnit>>(
+      `${apiUrl}/api/v1/admin/companies/`,
+      authHeaders(token)
+    );
+  },
   async updateCompany(
     token: string,
     params: CompanyUpdateRequestParams,
@@ -111,6 +124,17 @@ export const api = {
       authHeaders(token)
     );
   },
+  async adminGetUsers(token: string, page: number, limit: number) {
+    const query = qs.stringify(
+      { page: page, limit: limit },
+      { indices: false }
+    );
+
+    return axios.get<AdminGetUsers>(
+      `${apiUrl}/api/v1/admin/users?${query}`,
+      authHeaders(token)
+    );
+  },
   async getUsers(token: string) {
     return axios.get<UserIndexResponseUnit[]>(
       `${apiUrl}/api/v1/users/`,
@@ -132,6 +156,30 @@ export const api = {
     return axios.post<UserCreateResponse>(
       `${apiUrl}/api/v1/users/`,
       data,
+      authHeaders(token)
+    );
+  },
+  async adminCreateUser(token: string, data: AdminCreateUserRequestBody) {
+    return axios.post<AdminCreateUserResponse>(
+      `${apiUrl}/api/v1/admin/users`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async adminUpdateUser(
+    token: string,
+    userId: string,
+    data: AdminUpdateUserRequestBody
+  ) {
+    return axios.put<AdminUpdateUserResponse>(
+      `${apiUrl}/api/v1/admin/users/${userId}`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteUser(token: string, userId: string) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/users/${userId}`,
       authHeaders(token)
     );
   },
