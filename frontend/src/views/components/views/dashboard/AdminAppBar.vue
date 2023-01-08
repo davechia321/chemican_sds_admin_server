@@ -21,6 +21,7 @@
         <v-tab :to="{ name: 'adminSdsBeforeStart' }">作業前SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsProcessing' }">作業中SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsCompleted' }">完了済みSDS </v-tab>
+        <v-tab v-if="isAdmin" :to="{ name: 'adminUsers' }">ユーザー管理 </v-tab>
       </v-tabs>
     </div>
 
@@ -30,15 +31,17 @@
   </v-app-bar>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { computed } from 'vue';
 
 import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
+import { store } from '@/store/index';
+import { RoleId } from '@/lib/enum';
+import { readUserProfile } from '@/store/main/getters';
 
-@Component({
-  components: {
-    DashboardMenu,
-  },
-})
-export default class AppBar extends Vue {}
+const isAdmin = computed((): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId == RoleId.ADMIN.value;
+});
 </script>
