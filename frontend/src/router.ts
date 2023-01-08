@@ -1,7 +1,30 @@
 import Vue from 'vue';
-import Router from 'vue-router';
+import Router, { Route } from 'vue-router';
+
+import { store } from '@/store/index';
+import { readIsLoggedIn, readUserProfile } from '@/store/main/getters';
+import { RoleId } from '@/lib/enum';
+import { dispatchCheckLoggedIn } from '@/store/main/actions';
 
 Vue.use(Router);
+
+const isLogin = async (): Promise<boolean> => {
+  await dispatchCheckLoggedIn(store);
+
+  return !!readIsLoggedIn(store);
+};
+
+const isAdmin = (): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId == RoleId.ADMIN.value;
+};
+
+const isAdminOrAssistant = (): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId >= RoleId.ASSISTANT.value;
+};
 
 export default new Router({
   mode: 'hash',
@@ -100,6 +123,14 @@ export default new Router({
         import(
           /* webpackChunkName: "start" */ './views/main/general/Start.vue'
         ),
+      beforeEnter: async (to: Route, from: Route, next) => {
+        const isLoggedIn = await isLogin();
+        if (isLoggedIn) {
+          next();
+        } else {
+          next({ name: 'login' });
+        }
+      },
       children: [
         {
           path: '/dashboard',
@@ -203,6 +234,16 @@ export default new Router({
       path: '/admin',
       component: () =>
         import(/* webpackChunkName: "start" */ './views/main/admin/Start.vue'),
+      beforeEnter: async (to: Route, from: Route, next) => {
+        const isLoggedIn = await isLogin();
+        const hasAdminOrAssistantRole = await isAdminOrAssistant();
+
+        if (isLoggedIn && hasAdminOrAssistantRole) {
+          next();
+        } else {
+          next({ name: 'sdsList' });
+        }
+      },
       children: [
         {
           path: '/admin/dashboard',
@@ -212,6 +253,15 @@ export default new Router({
             {
               path: 'users',
               name: 'adminUsers',
+              beforeEnter: async (to: Route, from: Route, next) => {
+                const hasAdminRole = await isAdmin();
+
+                if (hasAdminRole) {
+                  next();
+                } else {
+                  next({ name: 'adminSdsBeforeStart' });
+                }
+              },
               component: () =>
                 import(
                   /* webpackChunkName: "sds-list" */ './views/main/admin/AdminUsers.vue'
