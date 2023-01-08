@@ -116,13 +116,10 @@ export default new Router({
         },
       ],
     },
-    // Temporarily created `Router` for visual design
     {
-      path: '/',
-      component: () =>
-        import(
-          /* webpackChunkName: "start" */ './views/main/general/Start.vue'
-        ),
+      path: '/dashboard',
+      name: 'dashboard',
+      component: () => import('./views/main/general/Dashboard.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
         if (isLoggedIn) {
@@ -133,83 +130,76 @@ export default new Router({
       },
       children: [
         {
-          path: '/dashboard',
-          name: 'dashboard',
-          component: () => import('./views/main/general/Dashboard.vue'),
-          children: [
-            {
-              path: 'sds/upload',
-              name: 'sdsUpload',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/general/SdsUpload.vue'
-                ),
-            },
-            {
-              path: 'sds/index',
-              name: 'sdsList',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/general/SdsList.vue'
-                ),
-            },
-            {
-              path: 'sds/index/processing',
-              name: 'sdsProcessing',
-              component: () =>
-                import(
-                  /* webpackChunkName: "processing-sds" */ './views/main/general/SdsProcessing.vue'
-                ),
-            },
-            {
-              path: 'company/users',
-              name: 'companyUsers',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/general/CompanyUsers.vue'
-                ),
-            },
-            {
-              path: 'company/subscription/confirm',
-              name: 'companySubscriptionConfirm',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscriptionConfirm.vue'
-                ),
-            },
-            {
-              path: 'company/subscription',
-              name: 'companySubscription',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscription.vue'
-                ),
-            },
-            {
-              path: 'company/plan',
-              name: 'companyPlan',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/general/CompanyPlan.vue'
-                ),
-            },
-            {
-              path: 'company',
-              name: 'company',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/general/Company.vue'
-                ),
-            },
-            {
-              path: 'user',
-              name: 'user',
-              component: () =>
-                import(
-                  /* webpackChunkName: "user" */ './views/main/general/User.vue'
-                ),
-            },
-          ],
+          path: 'sds/upload',
+          name: 'sdsUpload',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/general/SdsUpload.vue'
+            ),
+        },
+        {
+          path: 'sds/index',
+          name: 'sdsList',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/general/SdsList.vue'
+            ),
+        },
+        {
+          path: 'sds/index/processing',
+          name: 'sdsProcessing',
+          component: () =>
+            import(
+              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsProcessing.vue'
+            ),
+        },
+        {
+          path: 'company/users',
+          name: 'companyUsers',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/general/CompanyUsers.vue'
+            ),
+        },
+        {
+          path: 'company/subscription/confirm',
+          name: 'companySubscriptionConfirm',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscriptionConfirm.vue'
+            ),
+        },
+        {
+          path: 'company/subscription',
+          name: 'companySubscription',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscription.vue'
+            ),
+        },
+        {
+          path: 'company/plan',
+          name: 'companyPlan',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/general/CompanyPlan.vue'
+            ),
+        },
+        {
+          path: 'company',
+          name: 'company',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/general/Company.vue'
+            ),
+        },
+        {
+          path: 'user',
+          name: 'user',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/main/general/User.vue'
+            ),
         },
       ],
     },
@@ -231,9 +221,9 @@ export default new Router({
       ],
     },
     {
-      path: '/admin',
-      component: () =>
-        import(/* webpackChunkName: "start" */ './views/main/admin/Start.vue'),
+      path: '/admin/dashboard',
+      name: 'adminDashboard',
+      component: () => import('./views/main/admin/Dashboard.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
         const hasAdminOrAssistantRole = await isAdminOrAssistant();
@@ -246,70 +236,63 @@ export default new Router({
       },
       children: [
         {
-          path: '/admin/dashboard',
-          name: 'adminDashboard',
-          component: () => import('./views/main/admin/Dashboard.vue'),
-          children: [
-            {
-              path: 'users',
-              name: 'adminUsers',
-              beforeEnter: async (to: Route, from: Route, next) => {
-                const hasAdminRole = await isAdmin();
+          path: 'users',
+          name: 'adminUsers',
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const hasAdminRole = await isAdmin();
 
-                if (hasAdminRole) {
-                  next();
-                } else {
-                  next({ name: 'adminSdsBeforeStart' });
-                }
-              },
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/admin/AdminUsers.vue'
-                ),
-            },
-            {
-              path: 'sds/index/before-start',
-              name: 'adminSdsBeforeStart',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListBeforeStart.vue'
-                ),
-            },
-            {
-              path: 'sds/index/processing',
-              name: 'adminSdsProcessing',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListProcessing.vue'
-                ),
-            },
-            {
-              path: 'sds/index/completed',
-              name: 'adminSdsCompleted',
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCompleted.vue'
-                ),
-            },
-            {
-              path: 'sds/upload/:fileUuid',
-              name: 'adminSdsUpload',
-              props: true,
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsUpload.vue'
-                ),
-            },
-            {
-              path: 'sds/completed/:fileUuid',
-              name: 'adminSdsCompletedDetail',
-              props: true,
-              component: () =>
-                import(
-                  /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCompleted.vue'
-                ),
-            },
-          ],
+            if (hasAdminRole) {
+              next();
+            } else {
+              next({ name: 'adminSdsBeforeStart' });
+            }
+          },
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/AdminUsers.vue'
+            ),
+        },
+        {
+          path: 'sds/index/before-start',
+          name: 'adminSdsBeforeStart',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListBeforeStart.vue'
+            ),
+        },
+        {
+          path: 'sds/index/processing',
+          name: 'adminSdsProcessing',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListProcessing.vue'
+            ),
+        },
+        {
+          path: 'sds/index/completed',
+          name: 'adminSdsCompleted',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCompleted.vue'
+            ),
+        },
+        {
+          path: 'sds/upload/:fileUuid',
+          name: 'adminSdsUpload',
+          props: true,
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsUpload.vue'
+            ),
+        },
+        {
+          path: 'sds/completed/:fileUuid',
+          name: 'adminSdsCompletedDetail',
+          props: true,
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCompleted.vue'
+            ),
         },
       ],
     },
