@@ -52,9 +52,7 @@
           </div>
         </div>
         <div class="text-body1 text-left ma-5">
-          このPDFのテンプレートは<a
-            href="https://docs.google.com/spreadsheets/u/1/d/1ZGWMkq685zAzyXmuaQBMyc9biXdoveI7g-NpDG-Iy4g/edit?usp=drive_web&ouid=101165837143205351274"
-            target="_blank"
+          このPDFのテンプレートは<a :href="templateUrl" target="_blank"
             >こちら</a
           >からダウンロードしてください。
         </div>
@@ -189,6 +187,7 @@ defineProps({
   },
 });
 
+const templateUrl = process.env.VUE_APP_UPLOAD_EXCEL_TEMPLATE;
 const input = ref<null | HTMLInputElement>(null);
 
 const emits = defineEmits<{
