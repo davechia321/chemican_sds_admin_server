@@ -1,5 +1,5 @@
 import { FormItem } from '@/interfaces/lib/model';
-import { PlanId, StatusId } from '@/lib/enum';
+import { PlanId, StatusId, RoleId } from '@/lib/enum';
 
 export const prices: Array<FormItem> = [
   {
@@ -41,4 +41,10 @@ export const pdfDisplayOptions: Array<Object> = [
   { value: 'default', name: '標準' },
   { value: 'max', name: '拡大' },
   { value: 'min', name: '縮小' },
+];
+
+export const roleList: Array<FormItem> = [
+  { value: RoleId.DEFAULT.value, text: RoleId.DEFAULT.text },
+  { value: RoleId.ASSISTANT.value, text: RoleId.ASSISTANT.text },
+  { value: RoleId.ADMIN.value, text: RoleId.ADMIN.text },
 ];
