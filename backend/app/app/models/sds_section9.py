@@ -20,7 +20,7 @@ class SdsSection9(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_product_id = Column(String, ForeignKey("sds_product.id"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     condition = Column(String, server_default="", nullable=False)
     flash_point = Column(String, server_default="", nullable=False)
     physical_condition = Column(String, server_default="", nullable=False)

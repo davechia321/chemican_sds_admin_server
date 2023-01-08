@@ -454,3 +454,18 @@ export interface CompanySdsAdminIndexResponseAssistantLogUser {
   name: string;
   email: string;
 }
+
+export interface AdminGetCompaniesResponseUnit {
+  uuid: string;
+  name: string;
+  phone: string;
+  customer_id: string;
+  subscription_id: string;
+  plan_id: number;
+  next_paid_at: string | null;
+  renewed_at: string | null;
+  subscribed_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  deleted_at: string | null;
+}

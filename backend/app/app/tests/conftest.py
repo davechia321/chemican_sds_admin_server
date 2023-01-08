@@ -89,30 +89,21 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=customer_company_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def assistant_user_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def assistant_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def assistant_user2_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def assistant_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user2_email, db=db
     )
@@ -120,8 +111,7 @@ def assistant_user2_token_headers(
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient,
-    db: Session,
+    client: TestClient, db: Session,
 ) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=other_customer_company_user_email, db=db
@@ -175,6 +165,21 @@ def create_admin_company():
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
     return company
+
+
+@pytest.fixture(scope="function")
+def create_admin_user():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        uuid=super_user_uuid,
+        name="アドミン太郎",
+        email=settings.FIRST_SUPERUSER,
+        password=settings.FIRST_SUPERUSER_PASSWORD,
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.ADMIN,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    return user
 
 
 @pytest.fixture(scope="function")
@@ -256,12 +261,8 @@ def create_subscribed_standard_company():
         plan_id=PlanId.STARTER,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -279,12 +280,8 @@ def create_subscribed_special_company():
         plan_id=PlanId.BUSINESS,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -302,12 +299,8 @@ def create_subscribed_enterprise_company():
         plan_id=PlanId.ENTERPRISE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -450,8 +443,7 @@ def create_sds_analisys_completed() -> Sds:
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -540,9 +532,7 @@ def create_sds_analisys_completed() -> Sds:
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -578,8 +568,7 @@ def create_sds_analisys_checking():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -668,9 +657,7 @@ def create_sds_analisys_checking():
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -706,8 +693,7 @@ def create_sds_analisys_assistant_done():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -796,9 +782,7 @@ def create_sds_analisys_assistant_done():
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -835,8 +819,7 @@ def create_sdses_analisys_completed():
                             ishl_number="9876",
                             sds_section3_cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444",
-                                    deleted_at=None,
+                                    cas_number="123-111-4444", deleted_at=None,
                                 ),
                             ],
                         )
@@ -925,9 +908,7 @@ def create_sdses_analisys_completed():
             sds_section2_ghs_toxicity_repeated_exposures=[],
             sds_section2_ghs_toxicity_single_exposures=[],
             sds_section14=schemas.sds_section14.SdsSection14Create(
-                sds_id=str(i),
-                un_number="1294",
-                deleted_at=None,
+                sds_id=str(i), un_number="1294", deleted_at=None,
             ),
         )
         for i in range(50)
@@ -1007,26 +988,21 @@ def create_sds_analisys_not_completed():
         ),
         sds_section2_ghs_reproductive_toxicities=[
             schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
-                text="",
-                sds_id=customer_company_sds_uuid,
+                text="", sds_id=customer_company_sds_uuid,
             )
         ],
         sds_section2_ghs_toxicity_repeated_exposures=[
             schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                text="",
-                sds_id=customer_company_sds_uuid,
+                text="", sds_id=customer_company_sds_uuid,
             )
         ],
         sds_section2_ghs_toxicity_single_exposures=[
             schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                text="",
-                sds_id=customer_company_sds_uuid,
+                text="", sds_id=customer_company_sds_uuid,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -1062,8 +1038,7 @@ def create_other_company_sds_analisys_completed():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -1150,26 +1125,21 @@ def create_other_company_sds_analisys_completed():
         ),
         sds_section2_ghs_reproductive_toxicities=[
             schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
-                text="",
-                sds_id=other_customer_company_sds_uuid,
+                text="", sds_id=other_customer_company_sds_uuid,
             )
         ],
         sds_section2_ghs_toxicity_repeated_exposures=[
             schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                text="",
-                sds_id=other_customer_company_sds_uuid,
+                text="", sds_id=other_customer_company_sds_uuid,
             )
         ],
         sds_section2_ghs_toxicity_single_exposures=[
             schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                text="",
-                sds_id=other_customer_company_sds_uuid,
+                text="", sds_id=other_customer_company_sds_uuid,
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=other_customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=other_customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -2260,8 +2230,7 @@ def mock_stripe_subscription_delete_success(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_delete_fail(mocker):
     mocker.patch(
-        "stripe.Subscription.delete",
-        side_effect=Exception,
+        "stripe.Subscription.delete", side_effect=Exception,
     )
     yield
 
@@ -2687,10 +2656,7 @@ def mock_webhook_payment_intent_succeed(mocker):
                                 "discounts": [],
                                 "livemode": False,
                                 "metadata": {},
-                                "period": {
-                                    "end": 1665064032,
-                                    "start": 1662472032,
-                                },
+                                "period": {"end": 1665064032, "start": 1662472032,},
                                 "plan": {
                                     "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
                                     "object": "plan",
@@ -3071,8 +3037,7 @@ def mock_get_scan_data_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_get_signed_url_success(mocker):
     mocker.patch(
-        "app.crud.crud_storage.get_signed_url",
-        return_value=customer_company_sds_url,
+        "app.crud.crud_storage.get_signed_url", return_value=customer_company_sds_url,
     )
     yield
 
@@ -3092,8 +3057,7 @@ def mock_get_file_success(mocker):
 @pytest.fixture(scope="function")
 def mock_get_file_fail(mocker):
     mocker.patch(
-        "app.crud.crud_storage.get_file",
-        side_effect=Exception,
+        "app.crud.crud_storage.get_file", side_effect=Exception,
     )
     yield
 
@@ -3101,8 +3065,7 @@ def mock_get_file_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_free_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses",
-        return_value=9,
+        "app.crud.sds.count_company_sdses", return_value=9,
     )
     yield
 
@@ -3110,8 +3073,7 @@ def mock_count_company_sdses_free_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_free_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses",
-        return_value=10,
+        "app.crud.sds.count_company_sdses", return_value=10,
     )
     yield
 
@@ -3119,8 +3081,7 @@ def mock_count_company_sdses_free_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_starter_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses",
-        return_value=999,
+        "app.crud.sds.count_company_sdses", return_value=999,
     )
     yield
 
@@ -3128,8 +3089,7 @@ def mock_count_company_sdses_starter_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_starter_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses",
-        return_value=1000,
+        "app.crud.sds.count_company_sdses", return_value=1000,
     )
     yield
 
@@ -3137,8 +3097,7 @@ def mock_count_company_sdses_starter_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_business_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses",
-        return_value=3999,
+        "app.crud.sds.count_company_sdses", return_value=3999,
     )
     yield
 
@@ -3146,8 +3105,7 @@ def mock_count_company_sdses_business_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_business_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses",
-        return_value=4000,
+        "app.crud.sds.count_company_sdses", return_value=4000,
     )
     yield
 
@@ -3155,7 +3113,7 @@ def mock_count_company_sdses_business_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_enterprise_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses",
-        return_value=10000000,
+        "app.crud.sds.count_company_sdses", return_value=10000000,
     )
     yield
+

@@ -20,7 +20,7 @@ class SdsSection3Cas(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_section3_id = Column(String, ForeignKey("sds_section3.id"))
+    sds_section3_id = Column(Integer, ForeignKey("sds_section3.id"))
     cas_number = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
@@ -59,7 +59,7 @@ class SdsSection3(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_product_id = Column(String, ForeignKey("sds_product.id"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     material_name = Column(String, server_default="", nullable=False)
     concentration = Column(String, server_default="", nullable=False)
     encs_number = Column(String, server_default="", nullable=False)

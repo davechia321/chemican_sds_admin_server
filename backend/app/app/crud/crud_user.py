@@ -2,7 +2,7 @@ import datetime
 from typing import Any, Dict, Optional, Union, List
 
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.security import get_password_hash, verify_password
 from app.constant.enum import RoleId
@@ -12,6 +12,20 @@ from app.schemas.user import UserCreate, UserUpdate
 
 
 class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
+    def get_all(self, db: Session, *, skip: int = 0, limit: int = 15,) -> List[User]:
+        return (
+            db.query(User)
+            .filter(User.deleted_at.is_(None))
+            .options(joinedload(User.company))
+            .order_by(User.created_at.asc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
+    def count(self, db: Session) -> int:
+        return db.query(User).filter(User.deleted_at.is_(None)).count()
+
     def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
         return (
             db.query(User)

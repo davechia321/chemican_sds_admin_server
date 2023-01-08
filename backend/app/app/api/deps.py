@@ -38,7 +38,7 @@ def get_current_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials",
         )
-    user = crud.user.get(db, uuid=token_data.sub)
+    user = crud.user.get_by_uuid(db, uuid=token_data.sub)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
@@ -71,15 +71,21 @@ def is_assistant_and_more(
     return current_user
 
 
+def is_admin(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> models.User:
+    if current_user.role_id < RoleId.ADMIN:
+        raise HTTPException(status_code=403, detail="Not Authorized Role")
+    return current_user
+
+
 def is_company_user(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
     company_id: str = "",
 ) -> models.Company:
-    company = crud.company.get_by_uuid(
-        db=db,
-        uuid=current_user.company_id,
-    )
+    company = crud.company.get_by_uuid(db=db, uuid=current_user.company_id,)
 
     if company.uuid != company_id:
         raise HTTPException(status_code=403, detail="Not Company User")
@@ -91,10 +97,7 @@ def is_auth(
     current_user: models.User = Depends(get_current_user),
     user_id: str = "",
 ) -> models.User:
-    user = crud.user.get_by_uuid(
-        db=db,
-        uuid=user_id,
-    )
+    user = crud.user.get_by_uuid(db=db, uuid=user_id,)
     if user is None:
         raise HTTPException(status_code=403, detail="Not User")
 
