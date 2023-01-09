@@ -159,6 +159,7 @@ import {
   dispatchCreateCompanySdses,
   dispatchGetCompanySdsesCount,
 } from '@/store/main/actions';
+import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 import router from '@/router';
 import { pdfDisplayOptions } from '@/lib/formItem';
@@ -222,7 +223,9 @@ const selectFile = (e): void => {
     return file.size <= 5 * 1024 * 1024;
   });
   res = res.filter((file: File) => {
-    return file.name.split('.').pop() == 'pdf';
+    return (
+      file.name.split('.').pop() == 'pdf' || file.name.split('.').pop() == 'PDF'
+    );
   });
 
   files.value.splice(0);
@@ -235,25 +238,43 @@ const reset = (): void => {
   selectedPdfDisplayOption.value = 'none';
 };
 
+// Task: GCSへのアップロードをフロント側で行ってから、サーバーにfile以外のデータをPOSTする
 const createFiles = async (): Promise<void> => {
   if (!files.value.length) {
     return;
   }
-
   isUploading.value = true;
+  const requestUnit = 6;
 
-  const res = await dispatchCreateCompanySdses(store, {
-    companyId: store.state.main.company.uuid,
-    form: {
-      sdses: files.value,
-      note: '',
-    },
-  });
-  if (res?.status == 200) {
-    router.push({ name: 'sdsList' });
-  }
+  const requestLength = Math.ceil(files.value.length / requestUnit);
+  const array = Array.from(Array(requestLength).keys());
 
-  isUploading.value = false;
+  Promise.all(
+    array.map((x: number) => {
+      return dispatchCreateCompanySdses(store, {
+        companyId: store.state.main.company.uuid,
+        form: {
+          sdses: files.value.slice(x * requestUnit, (x + 1) * requestUnit),
+          note: '',
+        },
+      });
+    })
+  )
+    .then((res) => {
+      commitAddNotification(store, {
+        content:
+          'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
+        color: 'success',
+      });
+
+      router.push({ name: 'sdsList' });
+    })
+    .catch((e) => {
+      console.log(e);
+    })
+    .finally(() => {
+      isUploading.value = false;
+    });
 };
 
 onMounted((): void => {

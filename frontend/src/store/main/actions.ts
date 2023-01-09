@@ -868,17 +868,11 @@ export const actions = {
     }
   ) {
     try {
-      console.log(payload);
       const response = await api.createSdses(
         context.state.token,
         payload.companyId,
         payload.form
       );
-      commitAddNotification(context, {
-        content:
-          'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-        color: 'success',
-      });
 
       return response;
     } catch (error) {
