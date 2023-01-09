@@ -159,6 +159,7 @@ import {
   dispatchCreateCompanySdses,
   dispatchGetCompanySdsesCount,
 } from '@/store/main/actions';
+import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 import router from '@/router';
 import { pdfDisplayOptions } from '@/lib/formItem';
@@ -222,7 +223,9 @@ const selectFile = (e): void => {
     return file.size <= 5 * 1024 * 1024;
   });
   res = res.filter((file: File) => {
-    return file.name.split('.').pop() == 'pdf';
+    return (
+      file.name.split('.').pop() == 'pdf' || file.name.split('.').pop() == 'PDF'
+    );
   });
 
   files.value.splice(0);
@@ -258,6 +261,12 @@ const createFiles = async (): Promise<void> => {
     })
   )
     .then((res) => {
+      commitAddNotification(store, {
+        content:
+          'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
+        color: 'success',
+      });
+
       router.push({ name: 'sdsList' });
     })
     .catch((e) => {

@@ -873,11 +873,6 @@ export const actions = {
         payload.companyId,
         payload.form
       );
-      commitAddNotification(context, {
-        content:
-          'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-        color: 'success',
-      });
 
       return response;
     } catch (error) {
