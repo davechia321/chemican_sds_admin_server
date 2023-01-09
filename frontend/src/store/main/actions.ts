@@ -868,7 +868,6 @@ export const actions = {
     }
   ) {
     try {
-      console.log(payload);
       const response = await api.createSdses(
         context.state.token,
         payload.companyId,

@@ -235,25 +235,37 @@ const reset = (): void => {
   selectedPdfDisplayOption.value = 'none';
 };
 
+// Task: GCSへのアップロードをフロント側で行ってから、サーバーにfile以外のデータをPOSTする
 const createFiles = async (): Promise<void> => {
   if (!files.value.length) {
     return;
   }
-
   isUploading.value = true;
+  const requestUnit = 6;
 
-  const res = await dispatchCreateCompanySdses(store, {
-    companyId: store.state.main.company.uuid,
-    form: {
-      sdses: files.value,
-      note: '',
-    },
-  });
-  if (res?.status == 200) {
-    router.push({ name: 'sdsList' });
-  }
+  const requestLength = Math.ceil(files.value.length / requestUnit);
+  const array = Array.from(Array(requestLength).keys());
 
-  isUploading.value = false;
+  Promise.all(
+    array.map((x: number) => {
+      return dispatchCreateCompanySdses(store, {
+        companyId: store.state.main.company.uuid,
+        form: {
+          sdses: files.value.slice(x * requestUnit, (x + 1) * requestUnit),
+          note: '',
+        },
+      });
+    })
+  )
+    .then((res) => {
+      router.push({ name: 'sdsList' });
+    })
+    .catch((e) => {
+      console.log(e);
+    })
+    .finally(() => {
+      isUploading.value = false;
+    });
 };
 
 onMounted((): void => {
