@@ -69,6 +69,71 @@ from sqlalchemy.orm import Session
 router = APIRouter()
 
 
+class GetPaymentMethodsDataUnitCardChecks(BaseModel):
+    address_line1_check: Any
+    address_postal_code_check: Any
+    cvc_check: str
+
+
+class GetPaymentMethodsDataUnitCardNetworks(BaseModel):
+    available: List[str]
+    preferred: Any
+
+
+class GetPaymentMethodsDataUnitCardThreeDSecureUsage(BaseModel):
+    supported: bool
+
+
+class GetPaymentMethodsDataUnitCard(BaseModel):
+    brand: str
+    checks: GetPaymentMethodsDataUnitCardChecks
+    country: str
+    exp_month: int
+    exp_year: int
+    fingerprint: str
+    funding: str
+    generated_from: Any
+    last4: str
+    networks: GetPaymentMethodsDataUnitCardNetworks
+    three_d_secure_usage: GetPaymentMethodsDataUnitCardThreeDSecureUsage
+    wallet: Any
+
+
+class GetPaymentMethodsDataUnitBillingDetailsAddress(BaseModel):
+    city: str
+    country: str
+    line1: str
+    line2: str
+    postal_code: str
+    state: str
+
+
+class GetPaymentMethodsDataUnitBillingDetails(BaseModel):
+    address: GetPaymentMethodsDataUnitBillingDetailsAddress
+    email: str
+    name: str
+    phone: str
+
+
+class GetPaymentMethodsDataUnit(BaseModel):
+    id: str
+    object: str
+    billing_details: GetPaymentMethodsDataUnitBillingDetails
+    card: GetPaymentMethodsDataUnitCard
+    created: int
+    customer: str
+    livemode: bool
+    metadata: Any
+    type: str
+
+
+class GetPaymentMethods(BaseModel):
+    object: str
+    data: List
+    has_more: bool
+    url: str
+
+
 class SdsUpdateBodySection3Cas(BaseModel):
     cas_number: str
 
@@ -117,10 +182,7 @@ def get_company(
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(company)
         return JSONResponse(content=res)
@@ -128,8 +190,33 @@ def get_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.get(
+    "/{company_id}/payment/methods", response_model=GetPaymentMethods,
+)
+def get_company_payment_methods(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+):
+    try:
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
+        if company is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+        customer = stripe_payment_method_index(customer_id=company.customer_id,)
+
+        res = jsonable_encoder(customer)
+        return JSONResponse(content=res)
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=500, detail="Server error",
         )
 
 
@@ -142,14 +229,10 @@ def get_company_customer_portal(
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         session = stripe_billing_portal_session_create(
@@ -162,8 +245,7 @@ def get_company_customer_portal(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -183,8 +265,7 @@ def get_company_users(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -196,14 +277,10 @@ def get_company_subscription(
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # サブスクリプションデータを取得
@@ -217,8 +294,7 @@ def get_company_subscription(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -235,16 +311,13 @@ def create_company_with_user(
         user = crud.user.get_by_email(db, email=email)
         if user:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         company_id = str(uuid.uuid4())
         user_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id,
-            company_name=company_name,
-            email=email,
+            company_id=company_id, company_name=company_name, email=email,
         )
 
         obj_in_company = CompanyCreate(
@@ -268,9 +341,7 @@ def create_company_with_user(
             role_id=RoleId.DEFAULT,
         )
         company = crud.company.create_with_user(
-            db,
-            obj_in_company=obj_in_company,
-            obj_in_user=obj_in_user,
+            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
         )
 
         res = jsonable_encoder(company)
@@ -279,8 +350,7 @@ def create_company_with_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -347,10 +417,7 @@ def create_company_user(
             """,
         )
 
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -361,14 +428,12 @@ def create_company_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.put(
-    "/{company_id}",
-    response_model=schemas.Company,
+    "/{company_id}", response_model=schemas.Company,
 )
 def update_company(
     *,
@@ -391,15 +456,11 @@ def update_company(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         obj_in_company = CompanyUpdate(
@@ -417,9 +478,7 @@ def update_company(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
         res = jsonable_encoder(next_company)
         return JSONResponse(content=res)
@@ -427,8 +486,7 @@ def update_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -451,16 +509,12 @@ def delete_company_user(
         user = crud.user.get_by_email(db, email=email)
         if user is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         user = crud.user.delete(db, email=email)
 
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -471,8 +525,7 @@ def delete_company_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -502,19 +555,14 @@ def create_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         if prev_company.plan_id != PlanId.FREE:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         prev_plan_id = prev_company.plan_id
 
@@ -525,20 +573,13 @@ def create_company_subscription_schedule(
             phases=[
                 {
                     "items": [
-                        {
-                            "price": PlanId(plan_id).to_price_id(),
-                            "quantity": 1,
-                        },
+                        {"price": PlanId(plan_id).to_price_id(), "quantity": 1,},
                     ],
                     "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
                 },
             ],
-            metadata={
-                "company_id": company_id,
-            },
-            default_settings={
-                "description": description,
-            },
+            metadata={"company_id": company_id,},
+            default_settings={"description": description,},
         )
 
         # クーポンのID(promo_xxxxxx)を取得
@@ -552,9 +593,7 @@ def create_company_subscription_schedule(
                 ]  # type: ignore
 
         # サブスクリプションのスケジュールを作成
-        schedule = stripe_subscription_schedule_create(
-            obj_in_subscription_schedule,
-        )
+        schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule,)
 
         # 作成したサブスクリプションのデータを取得し、current_period_end(次の支払日)を取得する
         subscription = stripe_subscription_show(
@@ -582,9 +621,7 @@ def create_company_subscription_schedule(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         sendSlackNotification(
@@ -598,14 +635,12 @@ def create_company_subscription_schedule(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.put(
-    "/{company_id}/subscription/schedule",
-    response_model=schemas.Company,
+    "/{company_id}/subscription/schedule", response_model=schemas.Company,
 )
 def update_company_subscription_schedule(
     *,
@@ -627,27 +662,21 @@ def update_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 購読してなければエラー
         if prev_company.subscription_id == "":
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 同じプランでリクエストをしようとするとエラーにする
         if prev_company.plan_id == plan_id:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         prev_plan_id = prev_company.plan_id
 
@@ -705,9 +734,7 @@ def update_company_subscription_schedule(
 
             # DBのアップデート
             next_company = crud.company.update(
-                db,
-                db_obj=prev_company,
-                obj_in=obj_in_company,
+                db, db_obj=prev_company, obj_in=obj_in_company,
             )
 
             sendSlackNotification(
@@ -740,10 +767,7 @@ def update_company_subscription_schedule(
                 ),
             )
             # DBはアップデートしないが、返却する値を一定にするために、fetchする
-            next_company = crud.company.get_by_uuid(
-                db=db,
-                uuid=company_id,
-            )
+            next_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
             sendSlackNotification(
                 url=settings.SLACK_WEBHOOK_URL_PLAN,
@@ -756,14 +780,12 @@ def update_company_subscription_schedule(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.delete(
-    "/{company_id}",
-    response_model=schemas.Stripe,
+    "/{company_id}", response_model=schemas.Stripe,
 )
 def delete_company(
     *,
@@ -782,27 +804,20 @@ def delete_company(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 有料アカウントならエラー
         if prev_company.plan_id >= PlanId.STARTER:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         if prev_company.subscription_id != "":
-            stripe_subscription_delete(
-                subscription_id=prev_company.subscription_id,
-            )
+            stripe_subscription_delete(subscription_id=prev_company.subscription_id,)
 
         payments = stripe_payment_method_index(customer_id=prev_company.customer_id)
 
@@ -827,13 +842,10 @@ def delete_company(
 
         # DBのアップデート: 企業に属するuserにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
         crud.user.delete_company_users(
-            db,
-            company_id=prev_company.uuid,
+            db, company_id=prev_company.uuid,
         )
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         res = jsonable_encoder(next_company)
@@ -842,8 +854,7 @@ def delete_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -873,8 +884,7 @@ async def post_sds_sdses(
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         obj_in_list: list[SdsCreate] = []
         for file in sds_list:
@@ -986,8 +996,7 @@ async def post_sds_sdses(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1019,8 +1028,7 @@ def delete_company_sdses(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1102,8 +1110,7 @@ async def update_sds(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if prev_sds is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # Admin用のデータは隠す
         prev_sds.assistant_logs = []
@@ -1135,8 +1142,7 @@ async def update_sds(
                             deleted_at=None,
                             sds_section3_cas_list=[
                                 SdsSection3CasUpdate(
-                                    cas_number=cas.cas_number,
-                                    deleted_at=None,
+                                    cas_number=cas.cas_number, deleted_at=None,
                                 )
                                 for cas in sec3.sds_section3_cas_list
                             ],
@@ -1241,9 +1247,7 @@ async def update_sds(
                 for text in specific_target_organ_toxicity_repeated_exposures
             ],
             sds_section14=SdsSection14Update(
-                sds_id=sds_id,
-                un_number=un_number,
-                deleted_at=None,
+                sds_id=sds_id, un_number=un_number, deleted_at=None,
             ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
@@ -1254,8 +1258,7 @@ async def update_sds(
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1269,14 +1272,10 @@ def get_company_sds_data(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        sds = crud.sds.get_sds(
-            db,
-            uuid=uuid,
-        )
+        sds = crud.sds.get_sds(db, uuid=uuid,)
         if sds is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         sds.assistant_logs = []
 
@@ -1286,18 +1285,13 @@ def get_company_sds_data(
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
 
-        res = jsonable_encoder(
-            {
-                "data": base64.b64encode(content),
-            }
-        )
+        res = jsonable_encoder({"data": base64.b64encode(content),})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1315,25 +1309,18 @@ def get_company_sdses(
             status_id_list = StatusId.to_list()
 
         sdses = crud.sds.get_company_sdses(
-            db,
-            company_id=company_id,
-            status_id_list=status_id_list,
+            db, company_id=company_id, status_id_list=status_id_list,
         )
         for i in range(len(sdses)):
             sdses[i].assistant_logs = []
 
-        res = jsonable_encoder(
-            {
-                "sdses": sdses,
-            }
-        )
+        res = jsonable_encoder({"sdses": sdses,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1351,21 +1338,15 @@ def get_company_sdses_count(
             status_id_list = StatusId.to_list()
 
         count = crud.sds.count_company_sdses(
-            db,
-            company_id=company_id,
-            status_id_list=status_id_list,
+            db, company_id=company_id, status_id_list=status_id_list,
         )
 
-        res = jsonable_encoder(
-            {
-                "total": count,
-            }
-        )
+        res = jsonable_encoder({"total": count,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
+
