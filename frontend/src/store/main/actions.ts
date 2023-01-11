@@ -110,7 +110,7 @@ export const actions = {
           companyId: context.state.userProfile?.company_id ?? '',
         });
         await dispatchGetPaymentMethods(context, {
-          customerId: context.state.company?.customer_id ?? '',
+          companyId: context.state.userProfile?.company_id ?? '',
         });
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
@@ -150,7 +150,7 @@ export const actions = {
           companyId: context.state.userProfile?.company_id ?? '',
         });
         await dispatchGetPaymentMethods(context, {
-          customerId: context.state.company?.customer_id ?? '',
+          companyId: context.state.userProfile?.company_id ?? '',
         });
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
@@ -190,7 +190,7 @@ export const actions = {
           companyId: context.state.userProfile?.company_id ?? '',
         });
         await dispatchGetPaymentMethods(context, {
-          customerId: context.state.company?.customer_id ?? '',
+          companyId: context.state.userProfile?.company_id ?? '',
         });
         await dispatchRouteAdminLoggedIn(context);
         commitAddNotification(context, {
@@ -364,7 +364,7 @@ export const actions = {
             companyId: context.state.userProfile?.company_id ?? '',
           });
           await dispatchGetPaymentMethods(context, {
-            customerId: context.state.company?.customer_id ?? '',
+            companyId: context.state.userProfile?.company_id ?? '',
           });
         } catch (error) {
           await dispatchRemoveLogIn(context);
@@ -498,12 +498,12 @@ export const actions = {
   },
   async actionGetPaymentMethods(
     context: MainContext,
-    payload: { customerId: string }
+    payload: { companyId: string }
   ) {
     try {
       const response = await api.getPaymentMethods(
         context.state.token,
-        payload.customerId
+        payload.companyId
       );
       if (response.data as Array<StripePaymentMethodResponseUnit>) {
         commitSetPaymentMethods(context, [...response.data.data]);

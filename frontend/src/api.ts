@@ -192,9 +192,9 @@ export const api = {
       token,
     });
   },
-  async getPaymentMethods(token: string, customerId: string) {
+  async getPaymentMethods(token: string, companyId: string) {
     return axios.get(
-      `${apiUrl}/api/v1/stripe/customer/${customerId}/payment/method`,
+      `${apiUrl}/api/v1/companies/${companyId}/payment/methods`,
       authHeaders(token)
     );
   },
