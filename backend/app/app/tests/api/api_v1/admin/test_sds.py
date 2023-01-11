@@ -313,7 +313,16 @@ def test_update_by_excel_success_1(
         assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
         assert sds_product.name != ""
         assert len(sds_product.sds_section1_importers) == 1
+        for importer in sds_product.sds_section1_importers:
+            assert importer.name == "三菱ガス化学株式会社"
+            assert importer.address == "東京都千代田区大手町1-2-3"
+            assert importer.phone == "03-1234-5678||||"
+
         assert len(sds_product.sds_section1_manufacturers) == 1
+        for manufacturer in sds_product.sds_section1_manufacturers:
+            assert manufacturer.name == "三菱ガス化学株式会社"
+            assert manufacturer.address == "東京都千代田区大手町1-2-3"
+            assert manufacturer.phone == "03-1234-5678||||"
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
@@ -508,6 +517,10 @@ def test_update_by_excel_success_2(
         assert sds_product.name != ""
         assert len(sds_product.sds_section1_importers) == 0
         assert len(sds_product.sds_section1_manufacturers) == 1
+        for manufacturer in sds_product.sds_section1_manufacturers:
+            assert manufacturer.name == "三井化学株式会社"
+            assert manufacturer.address == "東京都港区東新橋一丁目5番2号"
+            assert manufacturer.phone == "03-9999-9999||||"
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
@@ -675,7 +688,22 @@ def test_update_by_excel_success_3(
         assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
         assert sds_product.name != ""
         assert len(sds_product.sds_section1_importers) == 1
+        for importer in sds_product.sds_section1_importers:
+            assert importer.name == "TORAY"
+            assert importer.address == "〒103-8666東京都中央区日本橋室町2-1-1日本橋三井タワー"
+            assert (
+                importer.phone
+                == "0120-011-1111|0120-011-1111|0120-011-1111|0120-011-1111|0120-011-1111"
+            )
+
         assert len(sds_product.sds_section1_manufacturers) == 1
+        for manufacturer in sds_product.sds_section1_manufacturers:
+            assert manufacturer.name == "TORAY"
+            assert manufacturer.address == "〒103-8666東京都中央区日本橋室町2-1-1日本橋三井タワー"
+            assert (
+                manufacturer.phone
+                == "0120-011-1111|0120-011-1111|0120-011-1111|0120-011-1111|0120-011-1111"
+            )
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
