@@ -135,12 +135,10 @@ const fetchSdses = async (): Promise<void> => {
 const PdfToWorkWith = ref<PdfItem>();
 
 const updateCompanyFile = async (sdsId: string): Promise<void> => {
-  const res = await dispatchUpdateAdminSdsWorkingStart(store, {
+  await dispatchUpdateAdminSdsWorkingStart(store, {
     sdsId: sdsId,
   });
-  if (res) {
-    await fetchSdses();
-  }
+  await fetchSdses();
 };
 
 const startOfWork = (
