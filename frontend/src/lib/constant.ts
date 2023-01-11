@@ -1,3 +1,5 @@
+export const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
 export const LABEL_DICT = {
   '0_Product_name': '製品名称',
   '1_Manufacturer_Supplier_name': '製造者または輸入者の名称',

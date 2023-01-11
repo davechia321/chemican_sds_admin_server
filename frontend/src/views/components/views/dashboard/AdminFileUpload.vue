@@ -149,6 +149,7 @@ import {
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
+import { MAX_FILE_SIZE } from '@/lib/constant';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
@@ -217,7 +218,7 @@ const selectFile = (e): void => {
   }
 
   let res = targetFiles.filter((file: File) => {
-    return file.size <= 5 * 1024 * 1024;
+    return file.size <= MAX_FILE_SIZE;
   });
   res = res.filter((file: File) => {
     return file.name.split('.').pop() == 'xlsx';

@@ -43,7 +43,7 @@
                   docx等のファイル形式は正常に登録できません。
                 </li>
                 <li>
-                  アップロードできるファイル容量は、最大5MB(5,120KB)です。超過するとアップロードできません。
+                  アップロードできるファイル容量は、1ファイルあたり最大10MBです。超過するとアップロードできません。
                 </li>
                 <li>PDFは複数枚まとめてアップロードできます。</li>
               </ul>
@@ -163,6 +163,7 @@ import { commitAddNotification } from '@/store/main/mutations';
 import { store } from '@/store/index';
 import router from '@/router';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { MAX_FILE_SIZE } from '@/lib/constant';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
@@ -220,12 +221,10 @@ const selectFile = (e): void => {
   }
 
   let res = targetFiles.filter((file: File) => {
-    return file.size <= 5 * 1024 * 1024;
+    return file.size <= MAX_FILE_SIZE;
   });
   res = res.filter((file: File) => {
-    return (
-      file.name.split('.').pop() == 'pdf' || file.name.split('.').pop() == 'PDF'
-    );
+    return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
   });
 
   files.value.splice(0);

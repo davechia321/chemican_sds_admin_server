@@ -1,11 +1,13 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 
+import { MAX_FILE_SIZE } from '@/lib/constant';
+
 const pattern = /\w{8,}/g;
 export const required = (value: any): boolean | string => !!value || '必須';
 export const fileSize = (file) =>
   !file ||
-  !(file.size > 5 * 1024 * 1024) ||
-  'File size should be less than 5 MB!';
+  !(file.size > MAX_FILE_SIZE) ||
+  'File size should be less than 10 MB!';
 export const isRightLengthPassword = (value: any): boolean | string =>
   !!value.match(pattern) || '8文字以上の大文字小文字英数字で入力してください';
 export const isComfirmed = (
