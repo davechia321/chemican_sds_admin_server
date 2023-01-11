@@ -46,6 +46,39 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_assistant_user
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_sdses_with_assistant_log_start_fail_with_assistant_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_user2,
+    create_assistant_log,
+    assistant_user2_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        headers=assistant_user2_token_headers,
+    )
+    assert r.status_code == 400
+
+    # 先にアシスタントデータを登録した方が残っている
+    assistant_logs = crud.assistant_log.get_by_sds_id(
+        db=db, sds_id=create_sds_analisys_completed.uuid
+    )
+    assert len(assistant_logs) == 1
+    assert assistant_logs[0].user_id == create_assistant_user.uuid
+    assert assistant_logs[0].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs[0].started_at == datetime.datetime.now()
+    assert assistant_logs[0].ended_at is None
+    assert assistant_logs[0].deleted_at is None
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
     client: TestClient,
     teardown_before_test,
