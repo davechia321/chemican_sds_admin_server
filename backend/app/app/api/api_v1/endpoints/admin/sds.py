@@ -166,7 +166,7 @@ def update_admin_sds_by_excel(
         df_section0 = df_section0.where(df_section0.notnull(), None)
         df_section1 = pd.read_excel(
             excel_bytes, sheet_name="第1章 - Section 1", engine="openpyxl"
-        ).iloc[2:7, 0:16]
+        ).iloc[2:7, 0:17]
         df_section2 = pd.read_excel(
             excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl"
         ).iloc[0:7, 0:62]
@@ -202,9 +202,9 @@ def update_admin_sds_by_excel(
                 .fillna("")
                 .itertuples(name=None)
             ):
-                manufacturer_name = row[2]
-                manufacturer_address = row[3]
-                manufacturer_phone = "|".join(list(row[4:9]))
+                manufacturer_name = row[3]
+                manufacturer_address = row[4]
+                manufacturer_phone = "|".join(list(row[5:10]))
                 if manufacturer_name != "":
                     sds_section1_manufacturers.append(
                         SdsSection1ManufacturerUpdate(
