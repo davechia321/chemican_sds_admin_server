@@ -580,6 +580,12 @@ def update_admin_sds_assistant_log(
                 status_code=400, detail="Bad Request",
             )
 
+        # 複数人へのアサインはできないようにする
+        if len(prev_sds.assistant_logs) > 0:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
         obj_in = SdsUpdate(
             uuid=str(prev_sds.uuid),
