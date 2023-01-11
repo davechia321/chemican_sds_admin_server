@@ -1003,7 +1003,7 @@ export const actions = {
       await dispatchCheckApiError(context, error);
       commitAddNotification(context, {
         content:
-          'アップロードに失敗しました。アップロード内容に間違いがないかご確認ください。',
+          '作業開始に失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
         color: 'error',
       });
     }
