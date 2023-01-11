@@ -11,6 +11,9 @@
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
       :footer-props="footerProps"
     >
+      <template v-slot:item.id="{ item }">
+        {{ item.sds.id }}
+      </template>
       <template v-slot:item.name="{ item }">
         <div
           class="primary--text text-decoration-underline"
