@@ -458,15 +458,22 @@ def update_admin_sds_by_excel(
 
         for i in range(len_data):
             # 製品名
-            product_name = ""
             index = 0
-            if df_section3.iloc[i, 1:2].count() > 0:
-                product_name = df_section3.iloc[i, 1]
-            if product_name not in product_names:
-                product_names.append(product_name)
-                index = len(product_names)
-            else:
+            product_name = df_section3.fillna("").iloc[i, 1]
+
+            if product_name in product_names:
                 index = product_names.index(product_name)
+            else:
+                section3_error["section_3"] = {
+                    **section3_error["section_3"],
+                    f"{i}": {},
+                }
+                section3_error["section_3"][f"{i}"] = {
+                    "product_name": {
+                        "error_message": "section1の商品名と値が一致しません",
+                        "value": product_name,
+                    }
+                }
 
             # 化学物質名
             material_name = ""
@@ -518,6 +525,26 @@ def update_admin_sds_by_excel(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
+
+        if (
+            any(filename_and_date_error["filename_and_date"])
+            or any(section1_error["section_1"])
+            or any(section2_error["section_2"])
+            or any(section3_error["section_3"])
+            or any(section9_error["section_9"])
+            or any(section14_error["section_14"])
+        ):
+            res = jsonable_encoder(
+                {
+                    **filename_and_date_error,
+                    **section1_error,
+                    **section2_error,
+                    **section3_error,
+                    **section9_error,
+                    **section14_error,
+                }
+            )
+            return JSONResponse(content=res, status_code=400)
 
         # DBに保存
         obj_in = SdsUpdate(
