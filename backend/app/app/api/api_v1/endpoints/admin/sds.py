@@ -166,19 +166,19 @@ def update_admin_sds_by_excel(
         df_section0 = df_section0.where(df_section0.notnull(), None)
         df_section1 = pd.read_excel(
             excel_bytes, sheet_name="第1章 - Section 1", engine="openpyxl"
-        ).iloc[2:7, 0:17]
+        ).iloc[2:, 0:17]
         df_section2 = pd.read_excel(
             excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl"
         ).iloc[0:7, 0:62]
         df_section3 = pd.read_excel(
             excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
-        ).iloc[2:22, 0:13]
+        ).iloc[2:, 0:13]
         df_section9 = pd.read_excel(
             excel_bytes, sheet_name="第9章 - Section 9", engine="openpyxl"
-        ).iloc[2:5, 0:7]
+        ).iloc[2:, 0:7]
         df_section14 = pd.read_excel(
             excel_bytes, sheet_name="第14章 - Section 14", engine="openpyxl"
-        ).iloc[2:4, 0:2]
+        ).iloc[2:, 0:2]
 
         # section0のパース
         published_at = df_section0.iloc[0, 1]
@@ -192,7 +192,13 @@ def update_admin_sds_by_excel(
 
         # section1のパース
         sds_products: List[SdsProductUpdate] = []
-        product_names = df_section1.iloc[:, 1].dropna(how="any").to_list()
+        len_data = 0
+        for index, id in enumerate(df_section1.iloc[:, 0].fillna(0)):
+            if id == 0:
+                len_data = int(df_section1.iat[index - 1, 0])
+                break
+
+        product_names = df_section1.iloc[:len_data, 1].dropna(how="any").to_list()
 
         for product_name in product_names:
             sds_section1_importers: List[SdsSection1ImporterUpdate] = []
@@ -444,7 +450,12 @@ def update_admin_sds_by_excel(
                 )
 
         # section3のパース
-        len_data = max(df_section3.iloc[:, 0].fillna(0).astype(int).max(), 1,)
+        len_data = 0
+        for index, id in enumerate(df_section3.iloc[:, 0].fillna(0)):
+            if id == 0:
+                len_data = int(df_section3.iat[index - 1, 0])
+                break
+
         for i in range(len_data):
             # 製品名
             product_name = ""
@@ -493,11 +504,14 @@ def update_admin_sds_by_excel(
             )
             sds_products[index].sds_section3_list.append(sds_section3)
 
-        # section9のパース
-        len_data = max(df_section9.iloc[:, 0].fillna(0).astype(int).max(), 1,)
-
         # section14のパース
-        unNumber = df_section14.iloc[0:2, 1].str.cat(sep=SEPARATOR)
+        len_data = 0
+        for index, id in enumerate(df_section14.iloc[:, 0].fillna(0)):
+            if id == 0:
+                len_data = int(df_section14.iat[index - 1, 0])
+                break
+
+        unNumber = df_section14.iloc[0:len_data, 1].str.cat(sep=SEPARATOR)
 
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
         if prev_sds is None:

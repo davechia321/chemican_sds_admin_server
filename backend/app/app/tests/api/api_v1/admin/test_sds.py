@@ -1,4 +1,5 @@
 import datetime
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -975,4 +976,151 @@ def test_update_by_excel_success_4(
     assert response["section_9"]["1"]["measurementMethod"]["error_message"] == "値が空です"
 
     assert response["section_14"]["1"]["unNumber"]["error_message"] == "値が空です"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_success_5(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sdses_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=create_assistant_user.uuid,
+        sds_id="1",
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    with open("app/tests/files/upload_5.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sdses_analisys_completed[0].uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_5.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    sds = crud.sds.get_sds(db=db, uuid=create_sdses_analisys_completed[0].uuid)
+    if sds is None:
+        raise Exception
+
+    assert r.status_code == 200
+    response = r.json()
+
+    assert sds.uuid == create_sdses_analisys_completed[0].uuid
+    assert sds.name == create_sdses_analisys_completed[0].name
+    assert sds.timestamp == create_sdses_analisys_completed[0].timestamp
+    assert sds.company_id == create_sdses_analisys_completed[0].company_id
+    assert sds.updated_by == create_sdses_analisys_completed[0].updated_by
+    assert sds.status_id == StatusId.PROCESSED
+    assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
+    assert sds.published_at == datetime.date(2023, 1, 12)
+    assert sds.revised_at == datetime.date(2023, 1, 12)
+    assert sds.note == create_sdses_analisys_completed[0].note
+    assert len(sds.sds_products) == 50
+    for sds_product in sds.sds_products:
+        assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
+        assert sds_product.name != ""
+        assert len(sds_product.sds_section1_importers) == 1
+
+        assert len(sds_product.sds_section1_manufacturers) == 1
+        for manufacturer in sds_product.sds_section1_manufacturers:
+            assert manufacturer.name == "株式会社やおきん"
+            assert manufacturer.address == "〒130-0003 東京都墨田区横川5-3-2"
+            assert manufacturer.phone == "03-5608-7233||||"
+
+    assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
+
+    assert sds.sds_section2_label.bomb is False
+    assert sds.sds_section2_label.fire is False
+    assert sds.sds_section2_label.fire_circle is False
+    assert sds.sds_section2_label.gas is False
+    assert sds.sds_section2_label.toxic is False
+    assert sds.sds_section2_label.corrosion is False
+    assert sds.sds_section2_label.exclamation is False
+    assert sds.sds_section2_label.health is False
+    assert sds.sds_section2_label.environment is False
+
+    assert sds.sds_section2_ghs.explosives == "-"
+    assert sds.sds_section2_ghs.flammable_gases == "-"
+    assert sds.sds_section2_ghs.aerosols == "-"
+    assert sds.sds_section2_ghs.oxidizing_gases == "-"
+    assert sds.sds_section2_ghs.gases_under_pressure == "-"
+    assert sds.sds_section2_ghs.flammable_liquids == "-"
+    assert sds.sds_section2_ghs.flammable_solids == "-"
+    assert sds.sds_section2_ghs.self_reactive == "-"
+    assert sds.sds_section2_ghs.pyrophoric_liquids == "-"
+    assert sds.sds_section2_ghs.pyrophoric_solids == "-"
+    assert sds.sds_section2_ghs.self_heating == "-"
+    assert sds.sds_section2_ghs.substances_and_mixtures == "-"
+    assert sds.sds_section2_ghs.oxidizing_liquids == "-"
+    assert sds.sds_section2_ghs.oxidizing_solids == "-"
+    assert sds.sds_section2_ghs.organic_peroxides == "-"
+    assert sds.sds_section2_ghs.corrosive_to_metals == "-"
+    assert sds.sds_section2_ghs.desensitized_explosives == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_oral == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_dermal == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
+    assert sds.sds_section2_ghs.skin_corrosion_irritation == "-"
+    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "-"
+    assert sds.sds_section2_ghs.respiratory_sensitization == "-"
+    assert sds.sds_section2_ghs.skin_sensitization == "-"
+    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "-"
+    assert sds.sds_section2_ghs.carcinogenicity == "-"
+    assert sds.sds_section2_ghs.aspiration_hazard == "-"
+    assert sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute == "-"
+    assert sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term == "-"
+    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
+
+    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
+    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
+    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
+
+    assert len(sds.sds_products) == 50
+    for i, product in enumerate(sds.sds_products):
+        assert re.match(r"うまい棒[0-9]{0,1}", product.name)
+
+        product.sds_section3_list.sort(key=lambda x: x.id)
+        assert len(product.sds_section3_list) == 1
+        for section3 in product.sds_section3_list:
+            assert section3.material_name == "小麦粉"  # noqa
+            assert section3.concentration == "80%"
+            assert section3.encs_number == "-"
+            assert section3.ishl_number == "-"
+            assert len(section3.sds_section3_cas_list) == 1
+            assert section3.sds_section3_cas_list[0].cas_number == "123-111-333"
+
+        assert len(product.sds_section3_list) == 1
+        for section9 in sds.sds_products[0].sds_section9_list:
+            assert section9.condition == "個体"
+            assert section9.flash_point == "個体"
+            assert section9.physical_condition == "個体"
+            assert section9.form == "100℃"
+            assert section9.measurement_method == "COC"
+
+    assert (
+        sds.sds_section14.un_number
+        == "1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111|1111"
+    )
 
