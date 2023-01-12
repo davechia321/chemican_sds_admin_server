@@ -45,7 +45,9 @@
                 <li>
                   アップロードできるファイル容量は、1ファイルあたり最大10MBです。超過するとアップロードできません。
                 </li>
-                <li>PDFは複数枚まとめてアップロードできます。</li>
+                <li>
+                  PDFは複数枚まとめて(上限100枚まで)アップロードできます。
+                </li>
               </ul>
               <div class="text-body1 text-left my-5">
                 詳細は<router-link :to="{ name: 'help' }"
@@ -164,6 +166,7 @@ import { store } from '@/store/index';
 import router from '@/router';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { MAX_FILE_SIZE } from '@/lib/constant';
+import { Parallel } from '@/plugins/promise';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
@@ -223,6 +226,7 @@ const selectFile = (e): void => {
   let res = targetFiles.filter((file: File) => {
     return file.size <= MAX_FILE_SIZE;
   });
+  res = res.splice(0, 100);
   res = res.filter((file: File) => {
     return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
   });
@@ -246,34 +250,34 @@ const createFiles = async (): Promise<void> => {
   const requestUnit = 6;
 
   const requestLength = Math.ceil(files.value.length / requestUnit);
-  const array = Array.from(Array(requestLength).keys());
 
-  Promise.all(
-    array.map((x: number) => {
-      return dispatchCreateCompanySdses(store, {
-        companyId: store.state.main.company.uuid,
-        form: {
-          sdses: files.value.slice(x * requestUnit, (x + 1) * requestUnit),
-          note: '',
-        },
-      });
-    })
-  )
-    .then((res) => {
-      commitAddNotification(store, {
-        content:
-          'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-        color: 'success',
-      });
+  const ps = Parallel();
+  for (let i = 0; i < requestLength; i++) {
+    ps.add(
+      new Promise((resolve) => {
+        dispatchCreateCompanySdses(store, {
+          companyId: store.state.main.company.uuid,
+          form: {
+            sdses: files.value.slice(i * requestUnit, (i + 1) * requestUnit),
+            note: '',
+          },
+        });
+        resolve(i);
+      })
+    );
+    await ps.wait(3);
+  }
 
-      router.push({ name: 'sdsList' });
-    })
-    .catch((e) => {
-      console.log(e);
-    })
-    .finally(() => {
-      isUploading.value = false;
-    });
+  await ps.all();
+
+  commitAddNotification(store, {
+    content:
+      'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
+    color: 'success',
+  });
+
+  router.push({ name: 'sdsList' });
+  isUploading.value = false;
 };
 
 onMounted((): void => {
