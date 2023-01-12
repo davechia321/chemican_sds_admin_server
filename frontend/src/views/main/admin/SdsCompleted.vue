@@ -15,9 +15,13 @@
           @downloadSds="downloadSds"
         />
       </div>
-      <v-btn @click="showData = true"
-        >データを表示する(削除・編集機能は使わないでください)</v-btn
+      <v-btn
+        @click="showData = true"
+        :loading="isLoading"
+        :disabled="isLoading"
       >
+        データを表示する(削除・編集機能は使わないでください)
+      </v-btn>
 
       <SdsTableDrawer
         v-if="showData"
@@ -216,6 +220,7 @@ const uploadAreaShow = ref<boolean>(false);
 const files = ref<Array<File>>([]);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
 const isUploading = ref<boolean>(false);
+const isLoading = ref<boolean>(false);
 const showData = ref<boolean>(false);
 const pdfBlob = ref<string>('');
 
@@ -231,6 +236,8 @@ const uploadAreaShowToggle = (): void => {
 };
 
 const fetchAdminCompanySds = async (): Promise<void> => {
+  isLoading.value = true;
+
   const fileUuid = props.fileUuid;
   const res = await dispatchAdminGetCompanySds(store, {
     fileUuid: fileUuid,
@@ -340,6 +347,8 @@ const fetchAdminCompanySds = async (): Promise<void> => {
       })
     );
   }
+
+  isLoading.value = false;
 };
 
 const updateAdminFileByExcel = async (): Promise<void> => {
