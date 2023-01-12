@@ -292,11 +292,66 @@ export interface CompanySdsAdminShowResponseSds {
   company_id: string;
   published_at: string | null;
   revised_at: string | null;
-  sds_section2_ghs: CompanySdsAdminShowResponseSdsSection2Ghs;
+  sds_section2_label: CompanySdsAdminShowResponseSdsSection2Label;
+  sds_section2_ghs: {
+    id: number;
+    sds_id: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    oxidizing_gases: string;
+    substances_and_mixtures: string;
+    acute_toxicity_dermal: string;
+    respiratory_sensitization: string;
+    gases_under_pressure: string;
+    oxidizing_liquids: string;
+    acute_toxicity_inhalation_gases: string;
+    skin_sensitization: string;
+    flammable_liquids: string;
+    oxidizing_solids: string;
+    acute_toxicity_inhalation_vapours: string;
+    germ_cell_mutagenicity: string;
+    flammable_solids: string;
+    organic_peroxides: string;
+    acute_toxicity_inhalation_dusts: string;
+    carcinogenicity: string;
+    explosives: string;
+    self_reactive: string;
+    corrosive_to_metals: string;
+    acute_toxicity_inhalation_mists: string;
+    aspiration_hazard: string;
+    flammable_gases: string;
+    pyrophoric_liquids: string;
+    desensitized_explosives: string;
+    hazardous_to_the_aquatic_environment_acute: string;
+    hazardous_to_the_aquatic_environment_long_term: string;
+    aerosols: string;
+    pyrophoric_solids: string;
+    acute_toxicity_oral: string;
+    skin_corrosion_irritation: string;
+    hazardous_to_the_ozone_layer: string;
+    self_heating: string;
+    serious_eye_damage_irritation: string;
+  };
   sds_section2_ghs_reproductive_toxicities: Array<CompanySdsAdminShowResponseSdsSection2GhsReproductiveToxicity>;
-  sds_section2_ghs_toxicity_single_exposure: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
-  sds_section2_ghs_toxicity_repeated_exposure: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
+  sds_section2_ghs_toxicity_single_exposures: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
+  sds_section2_ghs_toxicity_repeated_exposures: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
   sds_section14: CompanySdsAdminShowResponseSdsSection14;
+  assistant_logs: Array<{
+    id: number;
+    file_id: string;
+    user_id: string;
+    started_at: string | null;
+    ended_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    user: {
+      uuid: string;
+      name: string;
+      email: string;
+    };
+  }>;
   sds_products: Array<CompanySdsAdminShowResponseSdsProduct>;
   created_at: string;
   deleted_at: string | null;
@@ -319,6 +374,23 @@ export interface CompanySdsAdminShowResponseAssistantLogUser {
   uuid: string;
   name: string;
   email: string;
+}
+
+export interface CompanySdsAdminShowResponseSdsSection2Label {
+  id: number;
+  sds_id: string;
+  bomb: boolean;
+  fire: boolean;
+  fire_circle: boolean;
+  gas: boolean;
+  toxic: boolean;
+  corrosion: boolean;
+  exclamation: boolean;
+  health: boolean;
+  environment: boolean;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
 export interface CompanySdsAdminShowResponseSdsSection2Ghs {
