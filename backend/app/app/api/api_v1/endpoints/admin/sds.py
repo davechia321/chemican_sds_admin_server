@@ -172,10 +172,10 @@ def update_admin_sds_by_excel(
         ).iloc[0:7, 0:62]
         df_section3 = pd.read_excel(
             excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
-        ).iloc[2:, 0:13]
+        ).iloc[2:, 0:19]
         df_section9 = pd.read_excel(
             excel_bytes, sheet_name="第9章 - Section 9", engine="openpyxl"
-        ).iloc[2:, 0:7]
+        ).iloc[2:, 0:15]
         df_section14 = pd.read_excel(
             excel_bytes, sheet_name="第14章 - Section 14", engine="openpyxl"
         ).iloc[2:, 0:2]
@@ -248,10 +248,10 @@ def update_admin_sds_by_excel(
                 .itertuples(name=None)
             ):
                 condition = row[3]
-                flash_point = row[4]
-                physical_condition = row[5]
-                form = row[6]
-                measurement_method = row[7]
+                physical_condition = row[4]
+                form = row[5]
+                flash_point = f"{row[6]}|{row[8]}|{row[10]}|{row[12]}|{row[14]}"
+                measurement_method = f"{row[7]}|{row[9]}|{row[11]}|{row[13]}|{row[15]}"
                 sds_section9_list.append(
                     SdsSection9Update(
                         sds_id=sds_uuid,
@@ -482,13 +482,13 @@ def update_admin_sds_by_excel(
 
             # ENCS
             encs = ""
-            if df_section3.iloc[i, 9:11].count() > 0:
-                encs = df_section3.iloc[i, 9:11].str.cat(sep=SEPARATOR)
+            if df_section3.iloc[i, 9:14].count() > 0:
+                encs = df_section3.iloc[i, 9:14].str.cat(sep=SEPARATOR)
 
             # ISHL
             ishl = ""
-            if df_section3.iloc[i, 11:13].count() > 0:
-                ishl = df_section3.iloc[i, 11:13].str.cat(sep=SEPARATOR)
+            if df_section3.iloc[i, 14:19].count() > 0:
+                ishl = df_section3.iloc[i, 14:19].str.cat(sep=SEPARATOR)
 
             # CAS
             cas = []
