@@ -480,10 +480,10 @@ def test_update_by_excel_success_1(
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "個体"
-        assert section9.flash_point == "1000℃"
+        assert section9.flash_point == "1000℃||||"
         assert section9.physical_condition == "粉末"
         assert section9.form == "粉末"
-        assert section9.measurement_method == "COC"
+        assert section9.measurement_method == "COC||||"
 
     assert len(sds.sds_products[1].sds_section9_list) == 0
 
@@ -654,10 +654,10 @@ def test_update_by_excel_success_2(
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "気体"
-        assert section9.flash_point == "50℃"
+        assert section9.flash_point == "50℃||||"
         assert section9.physical_condition == "気体"
         assert section9.form == "ガス状"
-        assert section9.measurement_method == "COC"
+        assert section9.measurement_method == "COC||||"
 
     assert sds.sds_section14.un_number == "1299-2"
 
@@ -860,10 +860,10 @@ def test_update_by_excel_success_3(
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "気体"
-        assert section9.flash_point == "50℃"
+        assert section9.flash_point == "50℃||||"
         assert section9.physical_condition == "気体"
         assert section9.form == "ガス状"
-        assert section9.measurement_method == "COC"
+        assert section9.measurement_method == "COC||||"
 
     assert sds.sds_section14.un_number == "1294"
 
@@ -1077,10 +1077,10 @@ def test_update_by_excel_success_5(
         assert len(product.sds_section3_list) == 1
         for section9 in sds.sds_products[0].sds_section9_list:
             assert section9.condition == "個体"
-            assert section9.flash_point == "100℃"
+            assert section9.flash_point == "100℃||||"
             assert section9.physical_condition == "個体"
             assert section9.form == "個体"
-            assert section9.measurement_method == "COC"
+            assert section9.measurement_method == "COC||||"
 
     assert (
         sds.sds_section14.un_number
@@ -1311,6 +1311,7 @@ def test_update_by_excel_success_6(
         == "区分3 / Category3(呼吸器 / Respiratory Tract|呼吸器系 / Respiratory System|肺 / Lung|気道刺激性 / Airway Irritability)"
     )
 
+    sds.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 2
     assert (
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
@@ -1403,7 +1404,7 @@ def test_update_by_excel_success_6(
         assert section9.condition == "個体"
         assert section9.physical_condition == "個体"
         assert section9.form == "箱"
-        assert section9.flash_point == "100℃"
-        assert section9.measurement_method == "COC1"
+        assert section9.flash_point == "100℃|200℃|300℃|400℃|500℃"
+        assert section9.measurement_method == "COC1|COC2|COC3|COC4|COC5"
 
     assert sds.sds_section14.un_number == "1234"
