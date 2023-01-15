@@ -115,8 +115,9 @@ def get_subdata_list(text: str) -> List[str]:
 
 
 def parseSdsSection1(sdses: List[Sds]):
-    sectoin1 = [
+    section1 = [
         [
+            0,
             i,
             sds.name,
             formatDate(sds.published_at),
@@ -190,13 +191,16 @@ def parseSdsSection1(sdses: List[Sds]):
         for i, sds in enumerate(sdses)
         for product in sds.sds_products
     ]
+    for i in range(len(section1)):
+        section1[i][0] = i
 
-    return sectoin1
+    return section1
 
 
 def parseSdsSection2(sdses: List[Sds]):
-    sectoin2 = [
+    section2 = [
         [
+            0,
             i,
             sds.name,
             formatDate(sds.published_at),
@@ -284,6 +288,46 @@ def parseSdsSection2(sdses: List[Sds]):
                 ),
                 4,
             ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                    ).text
+                ),
+                9,
+            ),
             get_reproductive_toxicities_from_list(
                 sds.sds_section2_ghs_reproductive_toxicities, 1
             ).text.split("(")[0],
@@ -326,6 +370,46 @@ def parseSdsSection2(sdses: List[Sds]):
                     ).text
                 ),
                 4,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                    ).text
+                ),
+                9,
             ),
             get_reproductive_toxicities_from_list(
                 sds.sds_section2_ghs_reproductive_toxicities, 2
@@ -370,6 +454,46 @@ def parseSdsSection2(sdses: List[Sds]):
                 ),
                 4,
             ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                    ).text
+                ),
+                9,
+            ),
             get_reproductive_toxicities_from_list(
                 sds.sds_section2_ghs_reproductive_toxicities, 3
             ).text.split("(")[0],
@@ -412,6 +536,46 @@ def parseSdsSection2(sdses: List[Sds]):
                     ).text
                 ),
                 4,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_reproductive_toxicities_from_list(
+                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                    ).text
+                ),
+                9,
             ),
             # 単回暴露
             get_single_exposure_from_list(
@@ -457,6 +621,46 @@ def parseSdsSection2(sdses: List[Sds]):
                 ),
                 4,
             ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                    ).text
+                ),
+                9,
+            ),
             get_single_exposure_from_list(
                 sds.sds_section2_ghs_toxicity_single_exposures, 1
             ).text.split("(")[0],
@@ -500,6 +704,46 @@ def parseSdsSection2(sdses: List[Sds]):
                 ),
                 4,
             ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                    ).text
+                ),
+                9,
+            ),
             get_single_exposure_from_list(
                 sds.sds_section2_ghs_toxicity_single_exposures, 2
             ).text.split("(")[0],
@@ -542,6 +786,46 @@ def parseSdsSection2(sdses: List[Sds]):
                     ).text
                 ),
                 4,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_single_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                    ).text
+                ),
+                9,
             ),
             # 複数暴露
             get_multiple_exposure_from_list(
@@ -587,6 +871,46 @@ def parseSdsSection2(sdses: List[Sds]):
                 ),
                 4,
             ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                    ).text
+                ),
+                9,
+            ),
             get_multiple_exposure_from_list(
                 sds.sds_section2_ghs_toxicity_repeated_exposures, 1
             ).text.split("(")[0],
@@ -630,6 +954,46 @@ def parseSdsSection2(sdses: List[Sds]):
                 ),
                 4,
             ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                    ).text
+                ),
+                5,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                    ).text
+                ),
+                6,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                    ).text
+                ),
+                7,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                    ).text
+                ),
+                8,
+            ),
+            get_item_from_list(
+                get_subdata_list(
+                    get_multiple_exposure_from_list(
+                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                    ).text
+                ),
+                9,
+            ),
             sds.sds_section2_ghs.aspiration_hazard,
             sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
             sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
@@ -638,13 +1002,16 @@ def parseSdsSection2(sdses: List[Sds]):
         for i, sds in enumerate(sdses)
         for product in sds.sds_products
     ]
+    for i in range(len(section2)):
+        section2[i][0] = i
 
-    return sectoin2
+    return section2
 
 
 def parseSdsSection3(sdses: List[Sds]):
     section3 = [
         [
+            0,
             i,
             sds.name,
             formatDate(sds.published_at),
@@ -659,13 +1026,21 @@ def parseSdsSection3(sdses: List[Sds]):
             get_section3_cas_from_list(section3.sds_section3_cas_list, 4).cas_number,
             get_item_from_list(section3.encs_number.split("|"), 0),
             get_item_from_list(section3.encs_number.split("|"), 1),
+            get_item_from_list(section3.encs_number.split("|"), 2),
+            get_item_from_list(section3.encs_number.split("|"), 3),
+            get_item_from_list(section3.encs_number.split("|"), 4),
             get_item_from_list(section3.ishl_number.split("|"), 0),
             get_item_from_list(section3.ishl_number.split("|"), 1),
+            get_item_from_list(section3.ishl_number.split("|"), 2),
+            get_item_from_list(section3.ishl_number.split("|"), 3),
+            get_item_from_list(section3.ishl_number.split("|"), 4),
         ]
         for i, sds in enumerate(sdses)
         for product in sds.sds_products
         for section3 in product.sds_section3_list
     ]
+    for i in range(len(section3)):
+        section3[i][0] = i
 
     return section3
 
@@ -673,6 +1048,7 @@ def parseSdsSection3(sdses: List[Sds]):
 def parseSdsSection9(sdses: List[Sds]):
     section9 = [
         [
+            0,
             i,
             sds.name,
             formatDate(sds.published_at),
@@ -696,6 +1072,8 @@ def parseSdsSection9(sdses: List[Sds]):
         for product in sds.sds_products
         for section9 in product.sds_section9_list
     ]
+    for i in range(len(section9)):
+        section9[i][0] = i
 
     return section9
 
@@ -703,6 +1081,7 @@ def parseSdsSection9(sdses: List[Sds]):
 def parseSdsSection14(sdses: List[Sds]):
     section14 = [
         [
+            0,
             i,
             sds.name,
             formatDate(sds.published_at),
@@ -713,5 +1092,7 @@ def parseSdsSection14(sdses: List[Sds]):
         for i, sds in enumerate(sdses)
         for product in sds.sds_products
     ]
+    for i in range(len(section14)):
+        section14[i][0] = i
 
     return section14
