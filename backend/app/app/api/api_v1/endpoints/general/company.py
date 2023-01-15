@@ -79,7 +79,12 @@ from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-import openpyxl
+from openpyxl import load_workbook
+from openpyxl.styles import PatternFill
+from openpyxl.styles.alignment import Alignment
+from openpyxl.styles.borders import Side
+from openpyxl.styles.borders import Border
+from openpyxl.styles.fonts import Font
 
 router = APIRouter()
 
@@ -1402,7 +1407,7 @@ def get_sds_export(
         section9 = parseSdsSection9(sdses)
         section14 = parseSdsSection14(sdses)
 
-        wb = openpyxl.load_workbook("./export.xlsx")
+        wb = load_workbook("./export.xlsx")
         wb_section1 = wb["第1章 - Section 1"]
         wb_section2 = wb["第2章 - Section 2"]
         wb_section3 = wb["第3章 - Section 3"]
@@ -1415,17 +1420,11 @@ def get_sds_export(
         write_list_2d(wb_section9, section9, 5, 1)
         write_list_2d(wb_section14, section14, 5, 1)
 
-        border = openpyxl.styles.borders.Side(style="thin", color="000000")
-        border_aro = openpyxl.styles.borders.Border(
-            top=border, bottom=border, left=border, right=border
-        )
-        font = openpyxl.styles.fonts.Font(size=9)
-        right_alignment = openpyxl.styles.alignment.Alignment(
-            horizontal="right", vertical="center"
-        )
-        center_alignment = openpyxl.styles.alignment.Alignment(
-            horizontal="center", vertical="center"
-        )
+        border = Side(style="thin", color="000000")
+        border_aro = Border(top=border, bottom=border, left=border, right=border)
+        font = Font(size=9)
+        right_alignment = Alignment(horizontal="right", vertical="center")
+        center_alignment = Alignment(horizontal="center", vertical="center")
 
         wb_section1.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section1):
@@ -1433,12 +1432,12 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 3:
-                    wb_section1[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j <= 4:
+                    wb_section1[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j >= 4:
-                    wb_section1[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j >= 5:
+                    wb_section1[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
                 if i >= 4:
@@ -1456,28 +1455,28 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 3:
-                    wb_section2[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j <= 4:
+                    wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j == 4:
-                    wb_section2[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j == 5:
+                    wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
-                if i <= 3 and j >= 5:
-                    wb_section2[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j >= 6:
+                    wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i >= 1 and i <= 3 and j >= 14 and j <= 30:
-                    wb_section2[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i >= 1 and i <= 3 and j >= 15 and j <= 31:
+                    wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GRAY
                     )
-                if i >= 1 and i <= 3 and j >= 98:
-                    wb_section2[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i >= 1 and i <= 3 and j >= 144:
+                    wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GRAY
                     )
-                if i == 3 and j >= 44 and j <= 96:
-                    wb_section2[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i == 3 and j >= 44 and j <= 142:
+                    wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GRAY
                     )
                 if i >= 4:
@@ -1495,16 +1494,16 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 3:
-                    wb_section3[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j <= 4:
+                    wb_section3[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j == 4:
-                    wb_section3[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j == 5:
+                    wb_section3[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
-                if i <= 3 and j >= 5:
-                    wb_section3[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j >= 6:
+                    wb_section3[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_YELLOW
                     )
                 if i >= 4:
@@ -1522,16 +1521,16 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 3:
-                    wb_section9[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j <= 4:
+                    wb_section9[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j == 4:
-                    wb_section9[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j == 5:
+                    wb_section9[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
-                if i <= 3 and j >= 5:
-                    wb_section9[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j >= 6:
+                    wb_section9[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
                 if i >= 4:
@@ -1549,16 +1548,16 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 3:
-                    wb_section14[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j <= 4:
+                    wb_section14[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j == 4:
-                    wb_section14[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j == 5:
+                    wb_section14[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
-                if i <= 3 and j >= 5:
-                    wb_section14[cell.coordinate].fill = openpyxl.styles.PatternFill(
+                if i <= 3 and j >= 6:
+                    wb_section14[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_YELLOW
                     )
                 if i >= 4:
@@ -1591,26 +1590,29 @@ def get_sds_export(
 
         # Cloud Storageから署名付きURLを取得
         url = crud.crud_storage.get_signed_url(
-            filepath=file_path, filename=filename, expiration=60
+            filepath=file_path, filename=filename, expiration=120
         )
 
         send_email(
             toList=[current_user.email],
             subject=f"[ケミカンSDS-OCR]SDSデータのエクスポートが完了しました",  # noqa
             content=f"""
-お世話になります。
+いつもお世話になっております。
 ケミカンです。
 
 SDSデータのエクスポートが完了しましたので、以下のURLからダウンロードをお願いいたします。
-リンクの有効期限は1時間です。
+リンクの有効期限は2時間です。
 
-{url}
+{settings.API_SERVER_HOST}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}
 
-===================================
+有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。
+
+このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+あらかじめご了承ください。
+
 株式会社Good Moneyger（グッドマネージャー）
-〒104-0045
-東京都中央区築地 3-7-1
-===================================
+ケミカン運営事務局
             """,
         )
 
