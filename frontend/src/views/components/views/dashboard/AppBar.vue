@@ -92,7 +92,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
 
 defineProps({
