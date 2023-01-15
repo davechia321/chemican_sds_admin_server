@@ -25,7 +25,9 @@ def upload(
 
 
 def get_signed_url(
-    filepath: str = "path/to/file.pdf", filename: str = "timestamp.filename.pdf"
+    filepath: str = "path/to/file.pdf",
+    filename: str = "timestamp.filename.pdf",
+    expiration=3,
 ) -> str:
     storage_client = storage.Client()
     bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
@@ -34,7 +36,7 @@ def get_signed_url(
     blob = bucket.blob(filepath)
     url = blob.generate_signed_url(
         version="v4",
-        expiration=datetime.timedelta(minutes=3),
+        expiration=datetime.timedelta(minutes=expiration),
         method="GET",
         response_type=f"content-disposition=inline;filename={filename}",
     )
