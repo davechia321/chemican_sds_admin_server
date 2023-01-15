@@ -17,32 +17,58 @@
           </v-layout>
         </v-container>
       </v-content>
-      <router-view v-else />
+      <router-view
+        @exportToExcel="exportToExcel"
+        @logout="logout"
+        :isExporting.sync="isExporting"
+        :exportDialog.sync="exportDialog"
+        v-else
+      />
       <BaseNotificationsManager />
     </v-app>
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 
 import BaseNotificationsManager from '@/views/components/base/BaseNotificationsManager.vue';
-import { dispatchCheckLoggedIn } from '@/store/main/actions';
+import { store } from '@/store/index';
+import {
+  dispatchGetCompanySdsesAsExcel,
+  dispatchUserLogOut,
+} from '@/store/main/actions';
+import { StatusId } from '@/lib/enum';
 import { readIsLoggedIn } from '@/store/main/getters';
+import { commitAddNotification } from '@/store/main/mutations';
 
-// eslint-disable-next-line
-@Component({
-  components: {
-    BaseNotificationsManager,
-  },
-})
-export default class App extends Vue {
-  get loggedIn() {
-    return readIsLoggedIn(this.$store);
-  }
+const loggedIn = () => {
+  return readIsLoggedIn(store);
+};
 
-  public async created() {
-    await dispatchCheckLoggedIn(this.$store);
+const logout = async (): Promise<void> => {
+  await dispatchUserLogOut(store);
+};
+
+const isExporting = ref(false);
+const exportDialog = ref(false);
+
+const exportToExcel = async (): Promise<void> => {
+  isExporting.value = true;
+  const res = await dispatchGetCompanySdsesAsExcel(store, {
+    companyId: store.state.main.company.uuid,
+    statusIdList: [StatusId.PROCESSED.value, StatusId.COMPLETED.value],
+  });
+  if (res && res.data) {
+    commitAddNotification(store, {
+      content:
+        'ご登録されているメールアドレスにExcelファイルのURLを送付しました。URLからExcelファイルをダウンロードしてください。',
+      color: 'success',
+    });
   }
-}
+  isExporting.value = false;
+  exportDialog.value = false;
+
+  return;
+};
 </script>
