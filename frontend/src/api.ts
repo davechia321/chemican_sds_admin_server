@@ -340,6 +340,22 @@ export const api = {
     );
   },
 
+  async getCompanySdsesAsExcel(
+    token: string,
+    companyId: string,
+    statusIdList: Array<number>
+  ) {
+    const query = qs.stringify(
+      { status_id_list: statusIdList },
+      { indices: false }
+    );
+
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/export?${query}`,
+      authHeaders(token)
+    );
+  },
+
   async getAdminCompanySds(token: string, sdsUuid: string) {
     return axios.get<CompanySdsAdminShowResponse>(
       `${apiUrl}/api/v1/admin/sdses/${sdsUuid}`,
