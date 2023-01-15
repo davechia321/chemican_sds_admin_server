@@ -185,6 +185,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch, onMounted } from 'vue';
 
+import { apiUrl } from '@/env';
 import {
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
@@ -666,7 +667,35 @@ const downloadSelectedData = (): void => {
   }
 };
 
+const downloadExportData = (): void => {
+  const params = new URLSearchParams(location.href.split('?')[1]);
+  const isExport = params.get('export');
+
+  if (!!isExport) {
+    const link = document.createElement('a');
+    const bucket = params.get('bucket');
+    const companyId = params.get('companyId');
+    const filename = params.get('filename');
+    const query = {
+      'X-Goog-Algorithm': params.get('X-Goog-Algorithm') ?? '',
+      'X-Goog-Credential': params.get('X-Goog-Credential') ?? '',
+      'X-Goog-Date': params.get('X-Goog-Date') ?? '',
+      'X-Goog-Expires': params.get('X-Goog-Expires') ?? '',
+      'X-Goog-SignedHeaders': params.get('X-Goog-SignedHeaders') ?? '',
+      'response-content-type': params.get('response-content-type') ?? '',
+      'X-Goog-Signature': params.get('X-Goog-Signature') ?? '',
+    };
+    const urlSearchParam = new URLSearchParams(query).toString();
+
+    const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}.xlsx?${urlSearchParam}`;
+    link.href = url;
+    link.download = `export.xlsx`;
+    link.click();
+  }
+};
+
 onMounted(async (): Promise<void> => {
+  downloadExportData();
   await fetchCompanySdses();
   await fetchCompanySdsesCount();
 });
