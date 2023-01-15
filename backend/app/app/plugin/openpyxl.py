@@ -21,7 +21,7 @@ def write_list_2d(sheet, l_2d, start_row=1, start_col=1):
 
 def get_item_from_list(array: List, index: int) -> str:
     if index >= len(array):
-        return ""
+        return "-"
     else:
         return array[index]
 
@@ -31,7 +31,7 @@ def get_manufacturer_from_list(
 ) -> SdsSection1Manufacturer:
     if index >= len(array):
         return SdsSection1Manufacturer(
-            sds_id="", sds_product_id=0, name="", address="", phone=""
+            sds_id="", sds_product_id=0, name="-", address="-", phone="-"
         )
     else:
         return array[index]
@@ -42,7 +42,7 @@ def get_importer_from_list(
 ) -> SdsSection1Importer:
     if index >= len(array):
         return SdsSection1Importer(
-            sds_id="", sds_product_id=0, name="", address="", phone=""
+            sds_id="", sds_product_id=0, name="-", address="-", phone="-"
         )
     else:
         return array[index]
@@ -52,7 +52,7 @@ def get_reproductive_toxicities_from_list(
     array: List[SdsSection2GhsReproductiveToxicity], index: int
 ) -> SdsSection2GhsReproductiveToxicity:
     if index >= len(array):
-        return SdsSection2GhsReproductiveToxicity(sds_id="", text="", deleted_at=None)
+        return SdsSection2GhsReproductiveToxicity(sds_id="", text="-", deleted_at=None)
     else:
         return array[index]
 
@@ -61,7 +61,9 @@ def get_single_exposure_from_list(
     array: List[SdsSection2GhsToxicitySingleExposure], index: int
 ) -> SdsSection2GhsToxicitySingleExposure:
     if index >= len(array):
-        return SdsSection2GhsToxicitySingleExposure(sds_id="", text="", deleted_at=None)
+        return SdsSection2GhsToxicitySingleExposure(
+            sds_id="", text="-", deleted_at=None
+        )
     else:
         return array[index]
 
@@ -71,7 +73,7 @@ def get_multiple_exposure_from_list(
 ) -> SdsSection2GhsToxicityRepeatedExposure:
     if index >= len(array):
         return SdsSection2GhsToxicityRepeatedExposure(
-            sds_id="", text="", deleted_at=None
+            sds_id="", text="-", deleted_at=None
         )
     else:
         return array[index]
@@ -82,7 +84,7 @@ def get_section3_cas_from_list(
 ) -> SdsSection3Cas:
     if index >= len(array):
         return SdsSection3Cas(
-            sds_id="", sds_section3_id=0, cas_number="", deleted_at=None
+            sds_id="", sds_section3_id=0, cas_number="-", deleted_at=None
         )
     else:
         return array[index]
@@ -97,7 +99,7 @@ def convertBoolToLabel(boolean: bool) -> str:
 
 def formatDate(timestamp: Optional[datetime.date]) -> str:
     if timestamp is None:
-        return ""
+        return "-"
     else:
         return timestamp.isoformat()
 

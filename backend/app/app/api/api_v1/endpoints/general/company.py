@@ -1430,6 +1430,9 @@ def get_sds_export(
         wb_section1.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section1):
             for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
                 if i <= 3 and j <= 3:
                     wb_section1[cell.coordinate].fill = openpyxl.styles.PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
@@ -1450,6 +1453,9 @@ def get_sds_export(
         wb_section2.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section2):
             for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
                 if i <= 3 and j <= 3:
                     wb_section2[cell.coordinate].fill = openpyxl.styles.PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
@@ -1486,6 +1492,9 @@ def get_sds_export(
         wb_section3.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section3):
             for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
                 if i <= 3 and j <= 3:
                     wb_section3[cell.coordinate].fill = openpyxl.styles.PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
@@ -1510,6 +1519,9 @@ def get_sds_export(
         wb_section9.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section9):
             for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
                 if i <= 3 and j <= 3:
                     wb_section9[cell.coordinate].fill = openpyxl.styles.PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
@@ -1534,6 +1546,9 @@ def get_sds_export(
         wb_section14.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section14):
             for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
                 if i <= 3 and j <= 3:
                     wb_section14[cell.coordinate].fill = openpyxl.styles.PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
