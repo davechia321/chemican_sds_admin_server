@@ -1325,10 +1325,21 @@ def section3_validation(file_path):
         "cas_number_3",
         "cas_number_4",
         "cas_number_5",
+        "cas_number_6",
+        "cas_number_7",
+        "cas_number_8",
+        "cas_number_9",
+        "cas_number_10",
         "encs_number_1",
         "encs_number_2",
+        "encs_number_3",
+        "encs_number_4",
+        "encs_number_5",
         "ishl_number_1",
         "ishl_number_2",
+        "ishl_number_3",
+        "ishl_number_4",
+        "ishl_number_5",
     ]
     # dtype='str'で型指定
     df = pd.read_excel(
@@ -1400,6 +1411,56 @@ def section3_validation(file_path):
                     )
                 ],
             ),
+            "cas_number_6": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "cas_number_7": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "cas_number_8": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "cas_number_9": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "cas_number_10": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
             "encs_number_1": pa.Column(
                 nullable=False,
                 checks=[
@@ -1420,6 +1481,36 @@ def section3_validation(file_path):
                     )
                 ],
             ),
+            "encs_number_3": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "encs_number_4": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "encs_number_5": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
             "ishl_number_1": pa.Column(
                 nullable=False,
                 checks=[
@@ -1431,6 +1522,36 @@ def section3_validation(file_path):
                 ],
             ),
             "ishl_number_2": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "ishl_number_3": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "ishl_number_4": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(
+                        lambda g: is_alphabets_and_numbers(g) == True,
+                        element_wise=[True] * nrows,
+                        error=error_msg,
+                    )
+                ],
+            ),
+            "ishl_number_5": pa.Column(
                 nullable=True,
                 checks=[
                     pa.Check(
