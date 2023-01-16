@@ -169,7 +169,7 @@ def update_admin_sds_by_excel(
         ).iloc[2:, 0:17]
         df_section2 = pd.read_excel(
             excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl"
-        ).iloc[0:7, 0:62]
+        ).iloc[0:7, 0:77]
         df_section3 = pd.read_excel(
             excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
         ).iloc[2:, 0:19]
@@ -292,7 +292,7 @@ def update_admin_sds_by_excel(
         )
 
         # section2 ghsのパース
-        df_ghs = df_section2.iloc[0:7, 9:62]
+        df_ghs = df_section2.iloc[0:7, 9:77]
         sds_section2_ghs = SdsSection2GhsUpdate(
             sds_id=sds_uuid,
             deleted_at=None,
@@ -383,16 +383,16 @@ def update_admin_sds_by_excel(
             carcinogenicity=df_ghs.iloc[2:, 28]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR),
-            aspiration_hazard=df_ghs.iloc[2:, 47]
+            aspiration_hazard=df_ghs.iloc[2:, 62]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR),
-            hazardous_to_the_aquatic_environment_acute=df_ghs.iloc[2:, 48]
+            hazardous_to_the_aquatic_environment_acute=df_ghs.iloc[2:, 63]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR),
-            hazardous_to_the_aquatic_environment_long_term=df_ghs.iloc[2:, 49]
+            hazardous_to_the_aquatic_environment_long_term=df_ghs.iloc[2:, 64]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR),
-            hazardous_to_the_ozone_layer=df_ghs.iloc[2:, 50]
+            hazardous_to_the_ozone_layer=df_ghs.iloc[2:, 65]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR),
         )
@@ -407,7 +407,7 @@ def update_admin_sds_by_excel(
             SdsSection2GhsToxicityRepeatedExposureUpdate
         ] = []
 
-        df_ = df_ghs.iloc[2:, 29:35].replace(NO_CATEGORY_DATA, None).transpose()
+        df_ = df_ghs.iloc[2:, 29:40].replace(NO_CATEGORY_DATA, None).transpose()
         data = ""
         for k in range(5):
             if df_.iloc[:, k].count().max() > 0:
@@ -421,7 +421,7 @@ def update_admin_sds_by_excel(
                     )
                 )
 
-        df_ = df_ghs.iloc[2:, 35:41].replace(NO_CATEGORY_DATA, None).transpose()
+        df_ = df_ghs.iloc[2:, 40:51].replace(NO_CATEGORY_DATA, None).transpose()
         data = ""
         for k in range(5):
             if df_.iloc[:, k].count().max() > 0:
@@ -435,7 +435,7 @@ def update_admin_sds_by_excel(
                     )
                 )
 
-        df_ = df_ghs.iloc[2:, 41:47].replace(NO_CATEGORY_DATA, None).transpose()
+        df_ = df_ghs.iloc[2:, 51:62].replace(NO_CATEGORY_DATA, None).transpose()
         data = ""
         for k in range(5):
             if df_.iloc[:, k].count().max() > 0:
