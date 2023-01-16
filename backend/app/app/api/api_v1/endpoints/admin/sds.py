@@ -172,7 +172,7 @@ def update_admin_sds_by_excel(
         ).iloc[0:7, 0:77]
         df_section3 = pd.read_excel(
             excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
-        ).iloc[2:, 0:19]
+        ).iloc[2:, 0:24]
         df_section9 = pd.read_excel(
             excel_bytes, sheet_name="第9章 - Section 9", engine="openpyxl"
         ).iloc[2:, 0:15]
@@ -482,17 +482,17 @@ def update_admin_sds_by_excel(
 
             # ENCS
             encs = ""
-            if df_section3.iloc[i, 9:14].count() > 0:
-                encs = df_section3.iloc[i, 9:14].str.cat(sep=SEPARATOR)
+            if df_section3.iloc[i, 14:19].count() > 0:
+                encs = df_section3.iloc[i, 14:19].str.cat(sep=SEPARATOR)
 
             # ISHL
             ishl = ""
-            if df_section3.iloc[i, 14:19].count() > 0:
-                ishl = df_section3.iloc[i, 14:19].str.cat(sep=SEPARATOR)
+            if df_section3.iloc[i, 19:24].count() > 0:
+                ishl = df_section3.iloc[i, 19:24].str.cat(sep=SEPARATOR)
 
             # CAS
             cas = []
-            for j in range(df_section3.iloc[i, 4:9].count()):
+            for j in range(df_section3.iloc[i, 4:14].count()):
                 cas.append(df_section3.iloc[i, 4 + j])
 
             # 濃度
