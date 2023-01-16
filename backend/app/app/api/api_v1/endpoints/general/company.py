@@ -1,15 +1,21 @@
 import base64
-import copy
 import datetime
-import json
+import os
 import time
 import uuid
 import traceback
 from typing import Any, List, Optional
+from tempfile import TemporaryDirectory
 
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId, StatusId
+from app.constant.constant import (
+    EXCEL_BLUE,
+    EXCEL_GREEN,
+    EXCEL_YELLOW,
+    EXCEL_GRAY,
+)
 from app.core.config import settings
 from app.crud.crud_stripe import (
     stripe_billing_portal_session_create,
@@ -25,6 +31,14 @@ from app.crud.crud_stripe import (
 )
 from app.models.user import User
 from app.plugin.aws import send_email
+from app.plugin.openpyxl import (
+    write_list_2d,
+    parseSdsSection1,
+    parseSdsSection2,
+    parseSdsSection3,
+    parseSdsSection9,
+    parseSdsSection14,
+)
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
@@ -65,6 +79,12 @@ from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from openpyxl import load_workbook
+from openpyxl.styles import PatternFill
+from openpyxl.styles.alignment import Alignment
+from openpyxl.styles.borders import Side
+from openpyxl.styles.borders import Border
+from openpyxl.styles.fonts import Font
 
 router = APIRouter()
 
@@ -172,6 +192,18 @@ class SdsUpdateBodyProduct(BaseModel):
     sds_section9_list: List[SdsUpdateBodySection9]
     importers: List[SdsUpdateBodyImporter]
     manufacturers: List[SdsUpdateBodyManufacturer]
+
+
+class GetSdsExportUnit(BaseModel):
+    section1: List[List[str]]
+    section2: List[List[str]]
+    section3: List[List[str]]
+    section9: List[List[str]]
+    section14: List[List[str]]
+
+
+class GetSdsExport(BaseModel):
+    sdses: List[GetSdsExportUnit]
 
 
 @router.get("/{company_id}", response_model=schemas.Company)
@@ -1346,6 +1378,250 @@ def get_company_sdses_count(
 
     except Exception as e:
         print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.get("/{company_id}/sdses/export", response_model=GetSdsExport)
+def get_sds_export(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    keyword: Optional[list[str]] = Query(default=[StatusId.PROCESSED]),
+    status_id_list: Optional[List[int]] = Query(default=[StatusId.PROCESSED]),
+    company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+) -> Any:
+    try:
+        if status_id_list is None:
+            status_id_list = [StatusId.PROCESSED]
+
+        sdses = crud.sds.get_company_sdses(
+            db, company_id=company_id, status_id_list=status_id_list,
+        )
+
+        section1 = parseSdsSection1(sdses)
+        section2 = parseSdsSection2(sdses)
+        section3 = parseSdsSection3(sdses)
+        section9 = parseSdsSection9(sdses)
+        section14 = parseSdsSection14(sdses)
+
+        wb = load_workbook("./export.xlsx")
+        wb_section1 = wb["第1章 - Section 1"]
+        wb_section2 = wb["第2章 - Section 2"]
+        wb_section3 = wb["第3章 - Section 3"]
+        wb_section9 = wb["第9章 - Section 9"]
+        wb_section14 = wb["第14章 - Section 14"]
+
+        write_list_2d(wb_section1, section1, 5, 1)
+        write_list_2d(wb_section2, section2, 5, 1)
+        write_list_2d(wb_section3, section3, 5, 1)
+        write_list_2d(wb_section9, section9, 5, 1)
+        write_list_2d(wb_section14, section14, 5, 1)
+
+        border = Side(style="thin", color="000000")
+        border_aro = Border(top=border, bottom=border, left=border, right=border)
+        font = Font(size=9)
+        right_alignment = Alignment(horizontal="right", vertical="center")
+        center_alignment = Alignment(horizontal="center", vertical="center")
+
+        wb_section1.row_dimensions[3].height = 200
+        for i, row in enumerate(wb_section1):
+            for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
+                if i <= 3 and j <= 4:
+                    wb_section1[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_BLUE
+                    )
+                if i <= 3 and j >= 5:
+                    wb_section1[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_GREEN
+                    )
+                if i >= 4:
+                    wb_section1.row_dimensions[i + 1].height = 20
+                    cell.border = border_aro
+                    cell.font = font
+                    if cell.value == "-":
+                        cell.alignment = center_alignment
+                    else:
+                        cell.alignment = right_alignment
+
+        wb_section2.row_dimensions[3].height = 200
+        for i, row in enumerate(wb_section2):
+            for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
+                if i <= 3 and j <= 4:
+                    wb_section2[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_BLUE
+                    )
+                if i <= 3 and j == 5:
+                    wb_section2[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_GREEN
+                    )
+                if i <= 3 and j >= 6:
+                    wb_section2[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_BLUE
+                    )
+                if i >= 1 and i <= 3 and j >= 15 and j <= 31:
+                    wb_section2[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_GRAY
+                    )
+                if i >= 1 and i <= 3 and j >= 144:
+                    wb_section2[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_GRAY
+                    )
+                if i == 3 and j >= 44 and j <= 142:
+                    wb_section2[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_GRAY
+                    )
+                if i >= 4:
+                    wb_section1.row_dimensions[i + 1].height = 20
+                    cell.border = border_aro
+                    cell.font = font
+                    if cell.value == "-":
+                        cell.alignment = center_alignment
+                    else:
+                        cell.alignment = right_alignment
+
+        wb_section3.row_dimensions[3].height = 200
+        for i, row in enumerate(wb_section3):
+            for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
+                if i <= 3 and j <= 4:
+                    wb_section3[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_BLUE
+                    )
+                if i <= 3 and j == 5:
+                    wb_section3[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_GREEN
+                    )
+                if i <= 3 and j >= 6:
+                    wb_section3[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_YELLOW
+                    )
+                if i >= 4:
+                    wb_section1.row_dimensions[i + 1].height = 20
+                    cell.border = border_aro
+                    cell.font = font
+                    if cell.value == "-":
+                        cell.alignment = center_alignment
+                    else:
+                        cell.alignment = right_alignment
+
+        wb_section9.row_dimensions[3].height = 200
+        for i, row in enumerate(wb_section9):
+            for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
+                if i <= 3 and j <= 4:
+                    wb_section9[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_BLUE
+                    )
+                if i <= 3 and j == 5:
+                    wb_section9[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_GREEN
+                    )
+                if i <= 3 and j >= 6:
+                    wb_section9[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_BLUE
+                    )
+                if i >= 4:
+                    wb_section1.row_dimensions[i + 1].height = 20
+                    cell.border = border_aro
+                    cell.font = font
+                    if cell.value == "-":
+                        cell.alignment = center_alignment
+                    else:
+                        cell.alignment = right_alignment
+
+        wb_section14.row_dimensions[3].height = 200
+        for i, row in enumerate(wb_section14):
+            for j, cell in enumerate(row):
+                if cell.value == "":
+                    cell.value = "-"
+
+                if i <= 3 and j <= 4:
+                    wb_section14[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_BLUE
+                    )
+                if i <= 3 and j == 5:
+                    wb_section14[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_GREEN
+                    )
+                if i <= 3 and j >= 6:
+                    wb_section14[cell.coordinate].fill = PatternFill(
+                        patternType="solid", fgColor=EXCEL_YELLOW
+                    )
+                if i >= 4:
+                    wb_section1.row_dimensions[i + 1].height = 20
+                    cell.border = border_aro
+                    cell.font = font
+                    if cell.value == "-":
+                        cell.alignment = center_alignment
+                    else:
+                        cell.alignment = right_alignment
+
+        filename = ""
+        file_path = ""
+        with TemporaryDirectory() as tmpdir:
+            wb.save(os.path.join(tmpdir, "export.xlsx"))
+
+            with open(os.path.join(tmpdir, "export.xlsx"), mode="rb") as f:
+                stream = f.read()
+            filename = str(int(datetime.datetime.now().timestamp()))
+            file_path = f"export/{company_id}/{filename}.xlsx"
+
+            # ファイルをstorageにアップロード
+            crud.crud_storage.upload(
+                bucket=settings.GOOGLE_STORAGE_BUCKET,
+                filebytes=stream,
+                path=file_path,
+                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                metadata={"filename": filename, "company_id": company_id,},
+            )
+
+        # Cloud Storageから署名付きURLを取得
+        url = crud.crud_storage.get_signed_url(
+            filepath=file_path, filename=filename, expiration=120
+        )
+
+        send_email(
+            toList=[current_user.email],
+            subject=f"[ケミカンSDS-OCR]SDSデータのエクスポートが完了しました",  # noqa
+            content=f"""
+いつもお世話になっております。
+ケミカンです。
+
+SDSデータのエクスポートが完了しましたので、以下のURLからダウンロードをお願いいたします。
+リンクの有効期限は2時間です。
+
+{settings.API_SERVER_HOST}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}
+
+有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。
+
+このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+あらかじめご了承ください。
+
+株式会社Good Moneyger（グッドマネージャー）
+ケミカン運営事務局
+            """,
+        )
+
+        res = jsonable_encoder(GetSdsExport(sdses=[]))
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )

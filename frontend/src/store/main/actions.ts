@@ -44,6 +44,7 @@ import {
 } from './mutations';
 import { AppNotification, MainState } from './state';
 import { StringLiteral } from 'typescript';
+import { statusList } from '@/lib/formItem';
 
 type MainContext = ActionContext<MainState, State>;
 
@@ -734,6 +735,27 @@ export const actions = {
     }
   },
 
+  async actionGetCompanySdsesAsExcel(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      statusIdList: Array<number>;
+    }
+  ) {
+    try {
+      const response = await api.getCompanySdsesAsExcel(
+        context.state.token,
+        payload.companyId,
+        payload.statusIdList
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionGetAdminSdses(
     context: MainContext,
     payload: {
@@ -1164,6 +1186,9 @@ export const dispatchCreateBillingPortalSession = dispatch(
 );
 export const dispatchPostDemo = dispatch(actions.actionPostDemo);
 export const dispatchGetCompanySdses = dispatch(actions.actionGetCompanySdses);
+export const dispatchGetCompanySdsesAsExcel = dispatch(
+  actions.actionGetCompanySdsesAsExcel
+);
 export const dispatchAdminGetCompanySds = dispatch(
   actions.actionAdminGetCompanySds
 );
