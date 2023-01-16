@@ -809,7 +809,7 @@ def test_update_by_excel_success_3(
     assert sds.sds_products[0].sds_section3_list[0].concentration == "20% <"
     assert sds.sds_products[0].sds_section3_list[0].encs_number == "123-333|123-333"
     assert sds.sds_products[0].sds_section3_list[0].ishl_number == "123-333|123-333"
-    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 5
+    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 10
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
         == "74-84-0"
@@ -835,7 +835,7 @@ def test_update_by_excel_success_3(
     assert sds.sds_products[0].sds_section3_list[1].concentration == "5% <"
     assert sds.sds_products[0].sds_section3_list[1].encs_number == "123-333|123-333"
     assert sds.sds_products[0].sds_section3_list[1].ishl_number == "123-333|123-333"
-    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 5
+    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 10
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
         == "74-82-8"
@@ -1341,26 +1341,46 @@ def test_update_by_excel_success_6(
     sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list.sort(
         key=lambda x: x.cas_number
     )
-    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 5
+    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 10
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
-        == "111-111-111"
+        == "000-000-000"
     )
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[1].cas_number
-        == "222-222-222"
+        == "111-111-111"
     )
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[2].cas_number
-        == "333-333-333"
+        == "222-222-222"
     )
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[3].cas_number
-        == "444-444-444"
+        == "333-333-333"
     )
     assert (
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[4].cas_number
+        == "444-444-444"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[5].cas_number
         == "555-555-555"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[6].cas_number
+        == "666-666-666"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[7].cas_number
+        == "777-777-777"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[8].cas_number
+        == "888-888-888"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[9].cas_number
+        == "999-999-999"
     )
 
     assert sds.sds_products[0].sds_section3_list[1].material_name == "高密度ポリエチレン"  # noqa
@@ -1377,26 +1397,46 @@ def test_update_by_excel_success_6(
     sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list.sort(
         key=lambda x: x.cas_number
     )
-    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 5
+    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 10
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
-        == "111-111-111"
+        == "000-000-000"
     )
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[1].cas_number
-        == "222-222-222"
+        == "111-111-111"
     )
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[2].cas_number
-        == "333-333-333"
+        == "222-222-222"
     )
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[3].cas_number
-        == "444-444-444"
+        == "333-333-333"
     )
     assert (
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[4].cas_number
+        == "444-444-444"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[5].cas_number
         == "555-555-555"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[6].cas_number
+        == "666-666-666"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[7].cas_number
+        == "777-777-777"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[8].cas_number
+        == "888-888-888"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[9].cas_number
+        == "999-999-999"
     )
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
