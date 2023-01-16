@@ -363,19 +363,34 @@ def section2_validation(file_path):
         "reproductiveToxicity_hazard2",
         "reproductiveToxicity_hazard3",
         "reproductiveToxicity_hazard4",
-        # "reproductiveToxicity_hazard5",自由記述なのでバリデーションがいらない
+        "reproductiveToxicity_hazard5",
+        "reproductiveToxicity_hazard6",
+        "reproductiveToxicity_hazard7",
+        "reproductiveToxicity_hazard8",
+        "reproductiveToxicity_hazard9",
+        # "reproductiveToxicity_hazard10",自由記述なのでバリデーションがいらない
         "specificTargetOrganToxicitySingleExposure",
         "specificTargetOrganToxicitySingleExposure_hazard1",
         "specificTargetOrganToxicitySingleExposure_hazard2",
         "specificTargetOrganToxicitySingleExposure_hazard3",
         "specificTargetOrganToxicitySingleExposure_hazard4",
-        # "specificTargetOrganToxicitySingleExposure_hazard5", 自由記述なのでバリデーションがいらない
+        "specificTargetOrganToxicitySingleExposure_hazard5",
+        "specificTargetOrganToxicitySingleExposure_hazard6",
+        "specificTargetOrganToxicitySingleExposure_hazard7",
+        "specificTargetOrganToxicitySingleExposure_hazard8",
+        "specificTargetOrganToxicitySingleExposure_hazard9",
+        # "specificTargetOrganToxicitySingleExposure_hazard10", 自由記述なのでバリデーションがいらない
         "specificTargetOrganToxicityRepeatedExposure",
         "specificTargetOrganToxicityRepeatedExposure_hazard1",
         "specificTargetOrganToxicityRepeatedExposure_hazard2",
         "specificTargetOrganToxicityRepeatedExposure_hazard3",
         "specificTargetOrganToxicityRepeatedExposure_hazard4",
-        # "specificTargetOrganToxicityRepeatedExposure_hazard5", 自由記述なのでバリデーションがいらない
+        "specificTargetOrganToxicityRepeatedExposure_hazard5",
+        "specificTargetOrganToxicityRepeatedExposure_hazard6",
+        "specificTargetOrganToxicityRepeatedExposure_hazard7",
+        "specificTargetOrganToxicityRepeatedExposure_hazard8",
+        "specificTargetOrganToxicityRepeatedExposure_hazard9",
+        # "specificTargetOrganToxicityRepeatedExposure_hazard10", 自由記述なのでバリデーションがいらない
         "aspirationHazard",
         # 環境に対する有害性 / Environmental Hazards
         "hazardousToTheAquaticEnvironmentAcute",
@@ -384,270 +399,272 @@ def section2_validation(file_path):
     ]
     # explosives_categories
     explosives_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "不安定爆発物 / Unstable Explosive",
-        "等級 1.1 / Division 1.1",
-        "等級 1.2 / Division 1.2",
-        "等級 1.3 / Division 1.3",
-        "等級 1.4 / Division 1.4",
-        "等級 1.5 / Division 1.5",
-        "等級 1.6 / Division 1.6",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "不安定爆発物 ; Unstable Explosive",
+        "等級 1.1 ; Division 1.1",
+        "等級 1.2 ; Division 1.2",
+        "等級 1.3 ; Division 1.3",
+        "等級 1.4 ; Division 1.4",
+        "等級 1.5 ; Division 1.5",
+        "等級 1.6 ; Division 1.6",
     ]
     # flammableGases_categories
     flammableGases_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
     ]
     # aerosols_categories
     aerosols_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
     ]
     # oxidizingGases_categories
     oxidizingGases_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
     ]
     # gasesUnderPressure_categories
     gasesUnderPressure_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "圧縮ガス / Compressed gas",
-        "液化ガス / Liquefied gas",
-        "深冷液化ガス / Refrigerated liquefied gas",
-        "溶解ガス / Dissolved gas",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "圧縮ガス ; Compressed gas",
+        "液化ガス ; Liquefied gas",
+        "深冷液化ガス ; Refrigerated liquefied gas",
+        "溶解ガス ; Dissolved gas",
     ]
     # flammableLiquids_categories
     flammableLiquids_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
-        "区分4 / Category4",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
+        "区分4 ; Category4",
     ]
     # flammableSolids_categories
     flammableSolids_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
     ]
     # selfReactive_categories
     selfReactive_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "タイプ A / TypeA",
-        "タイプ B / TypeB",
-        "タイプ C / TypeC",
-        "タイプ D / TypeD",
-        "タイプ E / TypeE",
-        "タイプ F / TypeF",
-        "タイプ G / TypeG",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "タイプ A ; TypeA",
+        "タイプ B ; TypeB",
+        "タイプ C ; TypeC",
+        "タイプ D ; TypeD",
+        "タイプ E ; TypeE",
+        "タイプ F ; TypeF",
+        "タイプ G ; TypeG",
     ]
     # pyrophoricLiquids_categories
     pyrophoricLiquids_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
     ]
     # pyrophoricLiquids_categories
     pyrophoricLiquids_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
     ]
     # pyrophoricSolids_categories
     pyrophoricSolids_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
     ]
     # selfHeating_categories
     selfHeating_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
     ]
     # selfHeating_categories
     selfHeating_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
     ]
     # substancesAndMixtures_categories
     substancesAndMixtures_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
     ]
     # oxidizingLiquids_categories
     oxidizingLiquids_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
     ]
     # oxidizingSolids_categories
     oxidizingSolids_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
     ]
     # organicPeroxides_categories
     organicPeroxides_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "タイプ A / TypeA",
-        "タイプ B / TypeB",
-        "タイプ C / TypeC",
-        "タイプ D / TypeD",
-        "タイプ E / TypeE",
-        "タイプ F / TypeF",
-        "タイプ G / TypeG",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "タイプ A ; TypeA",
+        "タイプ B ; TypeB",
+        "タイプ C ; TypeC",
+        "タイプ D ; TypeD",
+        "タイプ E ; TypeE",
+        "タイプ F ; TypeF",
+        "タイプ G ; TypeG",
     ]
     # corrosiveToMetals_categories
     corrosiveToMetals_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
     ]
     # desensitizedExplosives_categories
     desensitizedExplosives_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
-        "区分4 / Category4",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
+        "区分4 ; Category4",
     ]
     # acuteToxicity_categories
     acuteToxicity_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
-        "区分4 / Category4",
-        "区分5 / Category5",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
+        "区分4 ; Category4",
+        "区分5 ; Category5",
     ]
     # skinCorrosionIrritation_categories
     skinCorrosionIrritation_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分1A / Category1A",
-        "区分1B / Category1B",
-        "区分1C / Category1C",
-        "区分2 / Category2",
-        "区分3 / Category3",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分1A ; Category1A",
+        "区分1B ; Category1B",
+        "区分1C ; Category1C",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
     ]
     # seriousEyeDamageIrritation_categories
     seriousEyeDamageIrritation_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分2A / Category2A",
-        "区分2B / Category2B",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分2A ; Category2A",
+        "区分2B ; Category2B",
     ]
     # respiratorySensitization_categories
     respiratorySensitization_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分1A / Category1A",
-        "区分1B / Category1B",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分1A ; Category1A",
+        "区分1B ; Category1B",
     ]
     # skinSensitization_categories
     skinSensitization_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
     ]
     # germCellMutagenicity_categories
     germCellMutagenicity_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分1A / Category1A",
-        "区分1B / Category1B",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分1A ; Category1A",
+        "区分1B ; Category1B",
+        "区分2 ; Category2",
     ]
     # carcinogenicity_categories
     carcinogenicity_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分1A / Category1A",
-        "区分1B / Category1B",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分1A ; Category1A",
+        "区分1B ; Category1B",
+        "区分2 ; Category2",
     ]
     # reproductiveToxicity_categories
     reproductiveToxicity_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分1A / Category1A",
-        "区分1B / Category1B",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分1A ; Category1A",
+        "区分1B ; Category1B",
+        "区分2 ; Category2",
     ]
     # reproductiveToxicity_hazards
     reproductiveToxicity_hazards = [
-        "授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation",
-        "授乳影響 / Lactation Effects",
-        "奇形 / Malformations",
-        "体重減少 / Weight Loss",
-        "水頭症 / Hydrocephalus",
-        "骨化遅延 / Ossification Delay",
-        "発生への影響 / Developmental Effects",
+        "授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation",
+        "授乳影響 ; Lactation Effects",
+        "奇形 ; Malformations",
+        "体重減少 ; Weight Loss",
+        "水頭症 ; Hydrocephalus",
+        "骨化遅延 ; Ossification Delay",
+        "発生への影響 ; Developmental Effects",
     ]
     # specificTargetOrganToxicityExposure_categories
     specificTargetOrganToxicityExposure_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
     ]
     # specificTargetOrganToxicityExposure_hazards
     specificTargetOrganToxicityExposure_hazards = [
-        "呼吸器 / Respiratory Tract",
-        "呼吸器系 / Respiratory System",
-        "肺 / Lung",
-        "気道刺激性 / Airway Irritability",
-        "神経系 / Nervous System",
-        "中枢神経系 / Central Nervous System",
-        "腎臓 / Kidney",
-        "全身毒性 / Systemic Toxicity",
-        "肝臓 / Liver",
-        "血液 / Blood",
-        "気管支 / Bronchial",
-        "血液系 / Blood System",
-        "副腎 / Adrenal Gland",
-        "聴覚器 / Auditory System",
-        "自律神経系 / Autonomic Nervous System",
-        "血液凝固系 / Blood Coagulation System",
-        "造血系 / Hematopoietic System",
-        "心血管系 / Cardiovascular System",
-        "血管系 / Vascular System",
-        "骨 / Bone",
-        "脳 / Brain",
-        "じん肺 / Pneumoconiosis",
-        "麻酔性・麻酔作用 / Anesthetic Properties/Anesthetic Effects",
-        "麻酔効果 / Anesthetic Effect",
-        "骨化遅延 / Ossification Delay",
+        "呼吸器 ; Respiratory Tract",
+        "呼吸器系 ; Respiratory System",
+        "肺 ; Lung",
+        "気道刺激性 ; Airway Irritability",
+        "神経系 ; Nervous System",
+        "中枢神経系 ; Central Nervous System",
+        "末梢神経系 ; Peripheral Nervous System",
+        "腎臓 ; Kidney",
+        "全身毒性 ; Systemic Toxicity",
+        "肝臓 ; Liver",
+        "血液 ; Blood",
+        "気管支 ; Bronchial",
+        "血液系 ; Blood System",
+        "副腎 ; Adrenal Gland",
+        "聴覚器 ; Auditory System",
+        "自律神経系 ; Autonomic Nervous System",
+        "血液凝固系 ; Blood Coagulation System",
+        "造血系 ; Hematopoietic System",
+        "心血管系 ; Cardiovascular System",
+        "血管系 ; Vascular System",
+        "骨 ; Bone",
+        "脳 ; Brain",
+        "じん肺 ; Pneumoconiosis",
+        "麻酔性 ; Anesthetic Properties",
+        "麻酔作用 ; Anesthetic Effects",
+        "麻酔効果 ; Anesthetic Effect",
+        "骨化遅延 ; Ossification Delay",
     ]
     # aspirationHazard_categories
     aspirationHazard_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
     ]
     # hazardousToTheAquaticEnvironmentAcute_categories
     hazardousToTheAquaticEnvironmentAcute_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
     ]
     # hazardousToTheAquaticEnvironmentLongTerm_categories
     hazardousToTheAquaticEnvironmentLongTerm_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
-        "区分2 / Category2",
-        "区分3 / Category3",
-        "区分4 / Category4",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
+        "区分2 ; Category2",
+        "区分3 ; Category3",
+        "区分4 ; Category4",
     ]
     # hazardousToTheOzoneLayer_categories
     hazardousToTheOzoneLayer_categories = [
-        "区分外・分類できない・分類対象外・該当データなし / Classification not possible・Not classified (Not applicable)",
-        "区分1 / Category1",
+        "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)",
+        "区分1 ; Category1",
     ]
     """
     GHSラベルのバリデーション
@@ -910,6 +927,36 @@ def section2_validation(file_path):
                     pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
                 ],
             ),
+            "reproductiveToxicity_hazard5": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "reproductiveToxicity_hazard6": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "reproductiveToxicity_hazard7": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "reproductiveToxicity_hazard8": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
+            "reproductiveToxicity_hazard9": pa.Column(
+                nullable=True,
+                checks=[
+                    pa.Check(lambda g: is_properly_filled(g) == True, error=error_msg)
+                ],
+            ),
             "specificTargetOrganToxicitySingleExposure": pa.Column(
                 nullable=True,
                 checks=[
@@ -929,6 +976,21 @@ def section2_validation(file_path):
             "specificTargetOrganToxicitySingleExposure_hazard4": pa.Column(
                 nullable=True
             ),
+            "specificTargetOrganToxicitySingleExposure_hazard5": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard6": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard7": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard8": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard9": pa.Column(
+                nullable=True
+            ),
             "specificTargetOrganToxicityRepeatedExposure": pa.Column(
                 nullable=True,
                 checks=[
@@ -946,6 +1008,21 @@ def section2_validation(file_path):
                 nullable=True
             ),
             "specificTargetOrganToxicityRepeatedExposure_hazard4": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard5": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard6": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard7": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard8": pa.Column(
+                nullable=True
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard9": pa.Column(
                 nullable=True
             ),
             "aspirationHazard": pa.Column(
@@ -1107,6 +1184,21 @@ def section2_validation(file_path):
             "reproductiveToxicity_hazard4": pa.Column(
                 nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
             ),
+            "reproductiveToxicity_hazard5": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
+            "reproductiveToxicity_hazard6": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
+            "reproductiveToxicity_hazard7": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
+            "reproductiveToxicity_hazard8": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
+            "reproductiveToxicity_hazard9": pa.Column(
+                nullable=True, checks=pa.Check.isin(reproductiveToxicity_hazards)
+            ),
             "specificTargetOrganToxicitySingleExposure": pa.Column(
                 nullable=True,
                 checks=pa.Check.isin(specificTargetOrganToxicityExposure_categories),
@@ -1128,6 +1220,26 @@ def section2_validation(file_path):
                 nullable=True,
                 checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
             ),
+            "specificTargetOrganToxicitySingleExposure_hazard5": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard6": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard7": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard8": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicitySingleExposure_hazard9": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
             "specificTargetOrganToxicityRepeatedExposure": pa.Column(
                 nullable=True,
                 checks=pa.Check.isin(specificTargetOrganToxicityExposure_categories),
@@ -1146,6 +1258,26 @@ def section2_validation(file_path):
                 checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
             ),
             "specificTargetOrganToxicityRepeatedExposure_hazard4": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard5": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard6": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard7": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard8": pa.Column(
+                nullable=True,
+                checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
+            ),
+            "specificTargetOrganToxicityRepeatedExposure_hazard9": pa.Column(
                 nullable=True,
                 checks=pa.Check.isin(specificTargetOrganToxicityExposure_hazards),
             ),
