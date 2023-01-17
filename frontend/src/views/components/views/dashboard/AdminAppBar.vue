@@ -27,14 +27,14 @@
 
     <v-spacer></v-spacer>
 
-    <DashboardMenu v-on:logout="$emit('logout')" />
+    <AdminDashboardMenu v-on:logout="$emit('logout')" />
   </v-app-bar>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
+import AdminDashboardMenu from '@/views/components/common/AdminDashboardMenu.vue';
 import { store } from '@/store/index';
 import { RoleId } from '@/lib/enum';
 import { readUserProfile } from '@/store/main/getters';
