@@ -50,6 +50,7 @@
               :allSdsCheck.sync="allSdsCheck"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
+              @fetchItems="fetchCompanySdses"
             />
           </div>
           <v-card
@@ -117,7 +118,7 @@ const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
-const limit = ref<number>(50);
+const limit = ref<number>(100);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -133,7 +134,6 @@ const sdsDetailItem = reactive<CompanySds>({
   name: 'document.pdf',
   company_name: '株式会社架空',
   status_id: 20000,
-  data: [],
   timestamp: 1671151105,
   note: '',
   file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
@@ -144,6 +144,74 @@ const sdsDetailItem = reactive<CompanySds>({
   created_at: '2022-10-03T06:40:48.580289',
   updated_at: '2022-10-03T06:40:48.580289',
   deleted_at: null,
+  sds_section2_label: {
+    id: 0,
+    sds_id: '',
+    bomb: false,
+    fire: false,
+    fire_circle: false,
+    gas: false,
+    toxic: false,
+    corrosion: false,
+    exclamation: false,
+    health: false,
+    environment: false,
+    created_at: '2022-10-03T06:40:48.580289',
+    updated_at: '2022-10-03T06:40:48.580289',
+    deleted_at: null,
+  },
+  sds_section2_ghs: {
+    id: 0,
+    sds_id: '',
+    explosives: '',
+    flammableGases: '',
+    aerosols: '',
+    oxidizingGases: '',
+    gasesUnderPressure: '',
+    flammableLiquids: '',
+    flammableSolids: '',
+    selfReactive: '',
+    pyrophoricLiquids: '',
+    pyrophoricSolids: '',
+    selfHeating: '',
+    substancesAndMixtures: '',
+    oxidizingLiquids: '',
+    oxidizingSolids: '',
+    organicPeroxides: '',
+    corrosiveToMetals: '',
+    desensitizedExplosives: '',
+    acuteToxicityOral: '',
+    acuteToxicityDermal: '',
+    acuteToxicityInhalationGases: '',
+    acuteToxicityInhalationVapours: '',
+    acuteToxicityInhalationDusts: '',
+    acuteToxicityInhalationMists: '',
+    skinCorrosionIrritation: '',
+    seriousEyeDamageIrritation: '',
+    respiratorySensitization: '',
+    skinSensitization: '',
+    germCellMutagenicity: '',
+    carcinogenicity: '',
+    aspirationHazard: '',
+    hazardousToTheAquaticEnvironmentAcute: '',
+    hazardousToTheAquaticEnvironmentLongTerm: '',
+    hazardousToTheOzoneLayer: '',
+    created_at: '2022-10-03T06:40:48.580289',
+    updated_at: '2022-10-03T06:40:48.580289',
+    deleted_at: '',
+  },
+  sds_section2_ghs_reproductive_toxicities: [],
+  sds_section2_ghs_toxicity_single_exposures: [],
+  sds_section2_ghs_toxicity_repeated_exposures: [],
+  sds_products: [],
+  sds_section14: {
+    id: 0,
+    sds_id: '',
+    un_number: '',
+    created_at: '2022-10-03T06:40:48.580289',
+    updated_at: '2022-10-03T06:40:48.580289',
+    deleted_at: null,
+  },
 });
 
 const bindSdsData = (item: any): void => {
@@ -151,6 +219,7 @@ const bindSdsData = (item: any): void => {
 
   sdsDetailItem.id = item.id;
   sdsDetailItem.uuid = item.uuid;
+  sdsDetailItem.name = item.name;
   sdsDetailItem.company_name = item.company_name;
   sdsDetailItem.updated_by = item.updated_by;
   sdsDetailItem.timestamp = item.timestamp;
@@ -158,7 +227,6 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.status_id = item.status_id;
   sdsDetailItem.file_id = item.file_id;
   sdsDetailItem.company_id = item.company_id;
-  sdsDetailItem.data = item.data;
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;
   sdsDetailItem.created_at = item.created_at;
@@ -200,6 +268,8 @@ const fetchCompanySdses = async (): Promise<void> => {
 
   const res = await dispatchGetCompanySdses(store, {
     companyId: store.state.main.company.uuid,
+    limit: limit.value,
+    page: page.value,
     statusIdList: [
       StatusId.PROCESSING.value,
       StatusId.ANALIZED.value,

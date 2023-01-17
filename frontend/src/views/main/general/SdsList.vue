@@ -48,8 +48,10 @@
               :total="total"
               :safetyDataSheets="companyFiles"
               :allSdsCheck.sync="allSdsCheck"
+              :isLoading="isLoadingSdses"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
+              @fetchItems="fetchCompanySdses"
             />
           </div>
           <v-card
@@ -215,7 +217,8 @@ const productName = ref('');
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
-const limit = ref<number>(50);
+const limit = ref<number>(100);
+const isLoadingSdses = ref<boolean>(false);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -434,7 +437,6 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
   await fetchPdfData(item.uuid);
 
   bindSdsData(item);
-  console.log(sdsDetailItem);
   selectedPdfDisplayOption.value = 'none';
   showSdsDetailView.value = true;
   currentIndex.value = index;
@@ -452,7 +454,7 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
 
 const showPdf = async (item): Promise<void> => {
   await fetchPdfData(item.uuid);
-  console.log(item);
+
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
 };
@@ -472,9 +474,12 @@ const fetchPdfData = async (fileUuid: string): Promise<void> => {
 };
 
 const fetchCompanySdses = async (): Promise<void> => {
+  isLoadingSdses.value = true;
   companyFiles.value.splice(0);
 
   const res = await dispatchGetCompanySdses(store, {
+    limit: limit.value,
+    page: page.value - 1,
     companyId: store.state.main.company.uuid,
   });
   if (res) {
@@ -484,19 +489,26 @@ const fetchCompanySdses = async (): Promise<void> => {
       })
     );
   }
+
+  isLoadingSdses.value = false;
 };
 
 const fetchCompanySdsesCount = async (): Promise<void> => {
+  isLoadingSdses.value = true;
+
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
   });
   if (res) {
+    total.value = res.data.total;
     commitSetCompany(store, {
       ...readCompany(store),
       uploaded_file_number: res.data.total,
     });
     total.value = res.data.total;
   }
+
+  isLoadingSdses.value = false;
 };
 
 const deleteCompanySds = async (fileUuid: string): Promise<void> => {
