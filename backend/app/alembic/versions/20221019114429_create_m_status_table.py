@@ -23,49 +23,39 @@ def upgrade():
         "m_status",
         sa.Column("id", sa.Integer(), nullable=False, autoincrement=True),
         sa.Column("name", sa.String(), nullable=False, default=""),
-        sa.Column(
-            "created_at",
-            sa.DateTime(),
-            nullable=False,
-            default=datetime.now(),
-        ),
-        sa.Column(
-            "updated_at",
-            sa.DateTime(),
-            nullable=False,
-            default=datetime.now(),
-        ),
+        sa.Column("created_at", sa.DateTime(), nullable=False, default=datetime.now(),),
+        sa.Column("updated_at", sa.DateTime(), nullable=False, default=datetime.now(),),
         sa.PrimaryKeyConstraint("id"),
     )
     op.bulk_insert(
         m_status_table,
         [
             {
-                "id": StatusId.DEFAULT,
+                "id": StatusId.DEFAULT,  # 0
                 "name": "",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": StatusId.PROCESSING,
+                "id": StatusId.PROCESSING,  # 1000
                 "name": "処理中",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": StatusId.PROCESSED,
+                "id": StatusId.ANALIZED,  # 2000
                 "name": "処理完了",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": StatusId.CHECK_COMPLETED,
+                "id": StatusId.ASSISTANT_CHECKING,  # 3000
                 "name": "完了",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": StatusId.ERROR,
+                "id": StatusId.ERROR,  # 9000
                 "name": "エラー発生",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
