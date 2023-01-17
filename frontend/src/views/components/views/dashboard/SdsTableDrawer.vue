@@ -114,74 +114,16 @@
                 :statusId="statusId"
                 :note="note"
                 :isEditing="isEditing"
+                :productFormItems="productFormItems"
+                :productIndex.sync="productIndex"
+                :products="products"
                 @update:publishedAt="updatePublishedAt"
                 @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
                 @update:companyName="updateCompanyName"
                 @update:note="updateNote"
-              />
-              <v-select
-                v-model="productIndex"
-                :items="productFormItems"
-                label="仮置き商品選択"
-              >
-                <template v-slot:prepend-item>
-                  <v-list-item
-                    v-if="isEditing"
-                    ripple
-                    @mousedown.prevent
-                    @click="addProduct"
-                    style="cursor: pointer"
-                  >
-                    <v-list-item-action>
-                      <v-icon> mdi-plus-circle-outline </v-icon>
-                    </v-list-item-action>
-                    <v-list-item-content>
-                      <v-list-item-title> 製品を追加する </v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                  <v-divider class="mt-2"></v-divider>
-                </template>
-
-                <template v-slot:item="vSelectActivator">
-                  <v-list-item
-                    v-on="vSelectActivator.on"
-                    v-bind="vSelectActivator.attrs"
-                    #default="{ active }"
-                  >
-                    <v-list-item-content>
-                      <v-list-item-title>
-                        <v-row no-gutters align="center">
-                          <span>{{ vSelectActivator.item.text }}</span>
-                          <v-spacer></v-spacer>
-                          <v-tooltip top v-if="isEditing">
-                            <template v-slot:activator="tooltipActivator">
-                              <v-icon
-                                color="red"
-                                @click.stop.prevent="
-                                  deleteProduct(vSelectActivator.item.value)
-                                "
-                                v-on="tooltipActivator.on"
-                                v-bind="tooltipActivator.attr"
-                              >
-                                mdi-close-circle-outline
-                              </v-icon>
-                            </template>
-                            <span>この製品を削除します</span>
-                          </v-tooltip>
-                        </v-row>
-                      </v-list-item-title>
-                    </v-list-item-content>
-                  </v-list-item>
-                </template>
-              </v-select>
-              <v-text-field
-                v-if="isEditing && products.length"
-                :value="products[productIndex].name"
-                @input="updateProductName"
-                name="productName"
-                label="製品名"
-                type="text"
+                @update:products="updateProducts"
+                @update:productFormItems="updateProductFormItems"
               />
             </v-card>
             <v-card
@@ -839,8 +781,6 @@ const emits = defineEmits<{
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
   (e: 'update:companyName', d: Object): void;
-  (e: 'update:productName', d: Object): void;
-  (e: 'update:productName', d: Object): void;
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
   (e: 'update:pdf', d: Object): void;
@@ -933,42 +873,12 @@ const closeSdsDetail = () => {
   isEditing.value = false;
 };
 
-const addProduct = (): void => {
-  const updatedData = [...props.products];
-  updatedData.push({
-    id: 0,
-    name: '追加された製品',
-    sds_id: '',
-    sds_section3_list: [],
-    sds_section1_manufacturers: [],
-    sds_section1_importers: [],
-    sds_section9_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
-  emits('update:products', updatedData);
-
-  const formItems = updatedData.map((x, idx) => {
-    return {
-      text: x.name,
-      value: idx,
-    };
-  });
-  emits('update:productFormItems', formItems);
+const updateProductFormItems = (data: Array<FormItem>): void => {
+  emits('update:productFormItems', data);
 };
 
-const deleteProduct = (index: number): void => {
-  const updatedData = [...props.products];
-  updatedData.splice(index, 1);
-  emits('update:products', updatedData);
-  const formItems = updatedData.map((x, idx) => {
-    return {
-      text: x.name,
-      value: idx,
-    };
-  });
-  emits('update:productFormItems', formItems);
+const updateProducts = (data: Array<SdsProduct>): void => {
+  emits('update:products', data);
 };
 
 const addSection1Manufacturer = (): void => {
@@ -1099,21 +1009,6 @@ const addSection9 = (): void => {
   });
 
   emits('update:products', updatedData);
-};
-
-const updateProductName = (e: string) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].name = e;
-
-  emits('update:products', updatedData);
-
-  const formItems = updatedData.map((x, idx) => {
-    return {
-      text: x.name,
-      value: idx,
-    };
-  });
-  emits('update:productFormItems', formItems);
 };
 
 const updateCompanySds = () => {
@@ -1283,23 +1178,6 @@ const updateHazardousToTheAquaticEnvironmentLongTerm = (e: string) => {
 };
 const updateHazardousToTheOzoneLayer = (e: string) => {
   emits('update:hazardousToTheOzoneLayer', e);
-};
-
-const bindData = (
-  dataList: Array<
-    ReproductiveToxicity | ToxicitySingleExposure | ToxicityRepeatedExposure
-  >
-): Array<string> => {
-  return dataList.map(
-    (
-      x:
-        | ReproductiveToxicity
-        | ToxicitySingleExposure
-        | ToxicityRepeatedExposure
-    ) => {
-      return x.text;
-    }
-  );
 };
 
 const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {

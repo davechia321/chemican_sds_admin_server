@@ -7,6 +7,7 @@
       :items-per-page="itemsPerPage"
       :page="page"
       :server-items-length="total"
+      :loading="isLoading"
       @toggle-select-all="emits('toggleSelectAll', $event)"
       @item-selected="emits('itemSelected', $event)"
       @update:page="updatePage($event), fetchItems()"
@@ -21,24 +22,43 @@
       <template v-slot:item.name="{ item }">
         <div @click="emits('showPdf', item)">{{ item.name }}</div>
       </template>
-      <template v-slot:item.uuid="{ item }">
-        <div @click="emits('showPdf', item)">{{ `製品名: ${item.uuid}` }}</div>
+      <template v-slot:item.uuid="{ item }" @click="emits('showPdf', item)">
+        <v-chip
+          label
+          class="date-orber-chip mx-1"
+          x-small
+          v-for="product in item.sds_products.slice(0, 3)"
+        >
+          {{ product.name }}
+        </v-chip>
+        <v-chip
+          label
+          class="date-orber-chip mx-1"
+          x-small
+          v-if="item.sds_products.length >= 4"
+        >
+          +{{ item.sds_products.length - 3 }}件
+        </v-chip>
       </template>
       <template v-slot:item.company_name="{ item }">
         <div @click="emits('showPdf', item)">{{ item.company_name }}</div>
       </template>
       <template v-slot:item.status_id="{ item }">
-        <div @click="emits('showPdf', item)">{{
-          StatusId.fromStatusId(item.status_id).text
-        }}</div>
+        <div @click="emits('showPdf', item)">
+          {{ StatusId.fromStatusId(item.status_id).text }}
+        </div>
       </template>
       <template v-slot:item.revised_at="{ item }">
-        <div @click="emits('showPdf', item)"
-          >{{ revisedAt(item.revised_at) }}
-          <v-chip label class="date-orber-chip">{{
-            overageWarning(item.revised_at)
-          }}</v-chip></div
-        >
+        <div @click="emits('showPdf', item)">
+          {{ revisedAt(item.revised_at) }}
+          <v-chip
+            label
+            class="date-orber-chip"
+            v-if="!!overageWarning(item.revised_at)"
+          >
+            {{ overageWarning(item.revised_at) }}
+          </v-chip>
+        </div>
       </template>
     </v-data-table>
   </div>
@@ -302,6 +322,10 @@ const props = defineProps({
     type: Number,
     default: 50,
   },
+  isLoading: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emits = defineEmits<{
@@ -327,12 +351,12 @@ const fetchItems = () => {
 };
 
 const headers = [
-  { text: '詳細', value: 'detail' },
-  { text: 'PDF名', value: 'name' },
-  { text: '製品名', value: 'uuid' },
-  { text: '発行企業', value: 'company_name' },
-  { text: 'ステータス', value: 'status_id' },
-  { text: '最終更新日', value: 'revised_at' },
+  { text: '詳細', value: 'detail', sortable: false },
+  { text: 'PDF名', value: 'name', sortable: true },
+  { text: '製品名', value: 'uuid', sortable: false },
+  { text: '発行企業', value: 'company_name', sortable: true },
+  { text: 'ステータス', value: 'status_id', sortable: true },
+  { text: '最終更新日', value: 'revised_at', sortable: true },
 ];
 
 const footerProps = {
