@@ -101,10 +101,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
 
     def count_sdses(
-        self,
-        db: Session,
-        *,
-        status_id_list: list[int] = StatusId.to_list(),
+        self, db: Session, *, status_id_list: list[int] = StatusId.to_list(),
     ) -> int:
         return (
             db.query(Sds)
@@ -118,6 +115,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db: Session,
         *,
         company_id: str,
+        skip: int = 0,
+        limit: int = 100,
         status_id_list: list[int] = StatusId.to_list(),
     ) -> List[Sds]:
         return (
@@ -143,6 +142,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section14))
             .order_by(Sds.created_at.desc())
+            .offset(skip)
+            .limit(limit)
             .all()
         )
 
@@ -461,13 +462,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.close()
         return list_db_obj
 
-    def update(
-        self,
-        db: Session,
-        *,
-        db_obj: Sds,
-        obj_in: SdsUpdate,
-    ) -> Sds:
+    def update(self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,) -> Sds:
         sds: Optional[Sds] = (
             db.query(Sds)
             .filter(Sds.uuid == db_obj.uuid)

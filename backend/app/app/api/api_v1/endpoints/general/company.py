@@ -1334,6 +1334,8 @@ def get_company_sdses(
     company_id: str = "",
     keyword: Optional[list[str]] = Query(default=None),
     status_id_list: Optional[List[int]] = Query(None),
+    limit: int = Query(default=100),
+    page: int = Query(default=0),
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
@@ -1341,7 +1343,11 @@ def get_company_sdses(
             status_id_list = StatusId.to_list()
 
         sdses = crud.sds.get_company_sdses(
-            db, company_id=company_id, status_id_list=status_id_list,
+            db,
+            company_id=company_id,
+            status_id_list=status_id_list,
+            limit=limit,
+            skip=page * limit,
         )
         for i in range(len(sdses)):
             sdses[i].assistant_logs = []

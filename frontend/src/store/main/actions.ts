@@ -718,6 +718,8 @@ export const actions = {
     context: MainContext,
     payload: {
       companyId: string;
+      page: number;
+      limit: number;
       statusIdList?: Array<number>;
     }
   ) {
@@ -725,6 +727,8 @@ export const actions = {
       const response = await api.getCompanySdses(
         context.state.token,
         payload.companyId,
+        payload.page,
+        payload.limit,
         payload.statusIdList
       );
 
