@@ -1,5 +1,5 @@
 <template>
-  <v-app-bar flat class="top-bar wrap-container">
+  <v-app-bar app class="top-bar wrap-container">
     <div class="d-flex justify-start align-center">
       <div class="pr-md-9">
         <router-link

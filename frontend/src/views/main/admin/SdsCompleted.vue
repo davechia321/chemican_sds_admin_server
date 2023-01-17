@@ -127,9 +127,9 @@ import {
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySds,
 } from '@/store/main/actions';
-import { CompanySds } from '@/views/components/views/dashboard/AdminCompanyFileTableProcessing.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';
 
 const sds = ref<CompanySds>({
   id: 0,

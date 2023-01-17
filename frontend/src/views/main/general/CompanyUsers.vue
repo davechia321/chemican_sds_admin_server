@@ -30,8 +30,6 @@
             <CompanyUserForm
               :email.sync="email"
               :name.sync="name"
-              :password.sync="password"
-              :passwordComfirmation.sync="passwordComfirmation"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>

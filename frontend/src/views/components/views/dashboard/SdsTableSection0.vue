@@ -107,18 +107,162 @@
           <v-textarea :value="note" @input="updateNote" label="備考欄" />
         </td>
       </tr>
+      <tr>
+        <td class="content-item-title col-4">製品情報</td>
+        <td>
+          <v-select
+            :value="productIndex"
+            @input="updateProductIndex"
+            :items="productFormItems"
+            label="現在表示している製品情報"
+          >
+            <template v-slot:prepend-item>
+              <v-list-item
+                v-if="isEditing"
+                ripple
+                @mousedown.prevent
+                @click="addProduct"
+                style="cursor: pointer"
+              >
+                <v-list-item-action>
+                  <v-icon> mdi-plus-circle-outline </v-icon>
+                </v-list-item-action>
+                <v-list-item-content>
+                  <v-list-item-title> 製品を追加する </v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-divider class="mt-2"></v-divider>
+            </template>
+
+            <template v-slot:item="vSelectActivator">
+              <v-list-item
+                v-on="vSelectActivator.on"
+                v-bind="vSelectActivator.attrs"
+                #default="{ active }"
+              >
+                <v-list-item-content>
+                  <v-list-item-title>
+                    <v-row no-gutters align="center">
+                      <span>{{ vSelectActivator.item.text }}</span>
+                      <v-spacer></v-spacer>
+                      <v-tooltip top v-if="isEditing">
+                        <template v-slot:activator="tooltipActivator">
+                          <v-icon
+                            color="red"
+                            @click.stop.prevent="
+                              deleteProduct(vSelectActivator.item.value)
+                            "
+                            v-on="tooltipActivator.on"
+                            v-bind="tooltipActivator.attr"
+                          >
+                            mdi-close-circle-outline
+                          </v-icon>
+                        </template>
+                        <span>この製品を削除します</span>
+                      </v-tooltip>
+                    </v-row>
+                  </v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </template>
+          </v-select>
+          <v-text-field
+            v-if="isEditing && products.length"
+            :value="products[productIndex].name"
+            @input="updateProductName"
+            name="productName"
+            label="製品名"
+            hint="製品名を変更できます"
+            type="text"
+          />
+        </td>
+      </tr>
     </tbody>
   </v-simple-table>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, PropType } from 'vue';
 
 import { formatToDate } from '@/lib/formatter';
 import { statusList } from '@/lib/formItem';
 import { StatusId } from '@/lib/enum';
 
-defineProps({
+export interface SdsProduct {
+  id: number;
+  name: string;
+  sds_id: string;
+  sds_section3_list: Array<{
+    id: number;
+    material_name: string;
+    concentration: string;
+    encs_number: string;
+    ishl_number: string;
+    sds_id: string;
+    sds_product_id: number;
+    sds_section3_cas_list: Array<{
+      id: number;
+      cas_number: string;
+      sds_id: string;
+      sds_section3_id: number;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section1_manufacturers: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    name: string;
+    address: string;
+    phone: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section1_importers: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    name: string;
+    address: string;
+    phone: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section9_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    condition: string;
+    flash_point: string;
+    physical_condition: string;
+    form: string;
+    measurement_method: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface FormItem {
+  text: string;
+  value: number;
+}
+
+const props = defineProps({
+  productFormItems: {
+    type: Array as PropType<Array<FormItem>>,
+    value: () => [],
+  },
   statusId: {
     type: Number,
     default: null,
@@ -143,6 +287,14 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  productIndex: {
+    type: Number,
+    default: 0,
+  },
+  products: {
+    type: Array as PropType<Array<SdsProduct>>,
+    default: () => [],
+  },
 });
 
 const modalPublishedAt = ref<boolean>(false);
@@ -159,6 +311,9 @@ const emits = defineEmits<{
   (e: 'update:companyName', data: Object): void;
   (e: 'update:statusId', data: Object): void;
   (e: 'update:note', data: Object): void;
+  (e: 'update:products', data: Array<SdsProduct>): void;
+  (e: 'update:productIndex', data: number): void;
+  (e: 'update:productFormItems', data: Array<FormItem>): void;
 }>();
 
 const updatePublishedAt = (e: string) => {
@@ -179,5 +334,62 @@ const updateStatusId = (e: string) => {
 
 const updateNote = (e: string) => {
   emits('update:note', e);
+};
+
+const updateProductIndex = (e: number) => {
+  emits('update:productIndex', e);
+};
+
+const addProduct = (): void => {
+  const updatedData = [...props.products];
+  updatedData.push({
+    id: 0,
+    name: '追加された製品',
+    sds_id: '',
+    sds_section3_list: [],
+    sds_section1_manufacturers: [],
+    sds_section1_importers: [],
+    sds_section9_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  emits('update:products', updatedData);
+
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
+};
+
+const deleteProduct = (index: number): void => {
+  const updatedData = [...props.products];
+  updatedData.splice(index, 1);
+  emits('update:products', updatedData);
+
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
+};
+
+const updateProductName = (e: string) => {
+  const updatedData = [...props.products];
+  updatedData[props.productIndex].name = e;
+  emits('update:products', updatedData);
+
+  const formItems = updatedData.map((x, idx) => {
+    return {
+      text: x.name,
+      value: idx,
+    };
+  });
+  emits('update:productFormItems', formItems);
 };
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <v-app-bar flat class="top-bar wrap-container">
+  <v-app-bar app class="top-bar wrap-container">
     <div class="d-flex justify-start align-center">
       <div class="pr-md-9">
         <router-link
@@ -27,14 +27,14 @@
 
     <v-spacer></v-spacer>
 
-    <DashboardMenu v-on:logout="$emit('logout')" />
+    <AdminDashboardMenu v-on:logout="$emit('logout')" />
   </v-app-bar>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import DashboardMenu from '@/views/components/common/DashboardMenu.vue';
+import AdminDashboardMenu from '@/views/components/common/AdminDashboardMenu.vue';
 import { store } from '@/store/index';
 import { RoleId } from '@/lib/enum';
 import { readUserProfile } from '@/store/main/getters';

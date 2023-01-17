@@ -1,254 +1,254 @@
 @media only screen and (min-width: 600px) {
-    .wrap-main {
-        padding: 0 20px 0 20px !important;
-    }
+  .wrap-main {
+    padding: 0 20px 0 20px !important;
+  }
 }
 
 @media only screen and (min-width: 960px) {
-    .wrap-main {
-        padding: 0 40px 0 40px !important;
-    }
+  .wrap-main {
+    padding: 0 40px 0 40px !important;
+  }
 }
 
 @media only screen and (min-width: 1264px) {
-    .wrap-main {
-        padding: 0 60px 0 60px !important;
-    }
+  .wrap-main {
+    padding: 0 60px 0 60px !important;
+  }
 }
 
 @media only screen and (min-width: 1904px) {
-    .wrap-main {
-        padding: 0 60px 0 60px !important;
-    }
+  .wrap-main {
+    padding: 0 60px 0 60px !important;
+  }
 }
 
 .top-bar {
-    background-color: $color-primary-bg-color  !important;
-    border-bottom: 1px solid $color-divide-line  !important;
+  background-color: $color-primary-bg-color !important;
+  border-bottom: 1px solid $color-divide-line !important;
 
-    .bell-dot .primary {
-        border-color: $color-primary  !important;
-        background-color: $color-primary  !important;
+  .bell-dot .primary {
+    border-color: $color-primary !important;
+    background-color: $color-primary !important;
+  }
+
+  .top-menu-tabs {
+    .v-tabs-bar {
+      border-left-width: 1px !important;
+      height: 64px !important;
+      border-color: $color-divide-line !important;
     }
 
-    .top-menu-tabs {
-        .v-tabs-bar {
-            border-left-width: 1px !important;
-            height: 64px !important;
-            border-color: $color-divide-line  !important;
-        }
-
-        .v-tabs-bar__content {
-            height: 64px !important;
-            border-bottom: 1px solid $color-divide-line  !important;
-        }
-
-        .v-tab {
-            border-left: 1px solid $color-divide-line  !important;
-        }
-
-        .v-tab-end {
-            border-right: 1px solid $color-divide-line  !important;
-        }
-
-        .tips {
-            background: $color-primary  !important;
-            color: $color-primary-font-color  !important;
-            margin: 0 8px 0 8px !important;
-        }
-
-        .tips.theme--light.v-chip:hover:before {
-            opacity: 0 !important
-        }
+    .v-tabs-bar__content {
+      height: 64px !important;
+      border-bottom: 1px solid $color-divide-line !important;
     }
+
+    .v-tab {
+      border-left: 1px solid $color-divide-line !important;
+    }
+
+    .v-tab-end {
+      border-right: 1px solid $color-divide-line !important;
+    }
+
+    .tips {
+      background: $color-primary !important;
+      color: $color-primary-font-color !important;
+      margin: 0 8px 0 8px !important;
+    }
+
+    .tips.theme--light.v-chip:hover:before {
+      opacity: 0 !important;
+    }
+  }
 }
 
 .side-space {
-    width: 100px !important;
+  width: 100px !important;
 }
 
 .status-bar {
-    height: 66px !important;
-    background-color: $color-primary-bg-color  !important;
-    margin: 0 12px 0 12px !important;
+  height: 66px !important;
+  background-color: $color-primary-bg-color !important;
+  margin: 0 12px 0 12px !important;
 
-    .status {
-        background-color: $color-primary-reverse  !important;
+  .status {
+    background-color: $color-primary-reverse !important;
 
-        .v-chip__underlay {
-            background: none !important;
-        }
-
-        .accent-font {
-            color: $color-primary;
-            font-weight: bold;
-        }
+    .v-chip__underlay {
+      background: none !important;
     }
 
-    .theme--light.v-chip:hover:before {
-        opacity: 0 !important
+    .accent-font {
+      color: $color-primary;
+      font-weight: bold;
     }
+  }
+
+  .theme--light.v-chip:hover:before {
+    opacity: 0 !important;
+  }
 }
 
 .pdf-display-selector {
-    width: 260px !important;
+  width: 260px !important;
 }
 
 .pdf-app .toolbar {
-    z-index: 5 !important;
+  z-index: 5 !important;
 }
 
 .pdf-app #sidebarContainer {
-    z-index: 3 !important;
+  z-index: 3 !important;
 }
 
 .pdf-display-selector {
-    width: 260px !important;
+  width: 260px !important;
 }
 
 .wrap-main {
-    padding: 10px !important;
+  padding: 10px !important;
 }
 
 .main-container {
-    height: 100%;
-    background-color: $color-main-background  !important;
+  height: 100%;
+  background-color: $color-main-background !important;
 }
 
 .main-lp-container {
-    background-color: $color-main-background;
+  background-color: $color-main-background;
 }
 
 .wrap-container {
-    padding: 0 50px 0 50px !important;
+  padding: 0 50px 0 50px !important;
 }
 
 .sds-list-table {
-    padding: 0 !important;
+  padding: 0 !important;
 }
 
 .global-message-container {
-    height: 40px;
-    color: $color-primary-font-color;
-    background-color: $color-primary  !important;
+  height: 40px;
+  color: $color-primary-font-color;
+  background-color: $color-primary !important;
 
-    .global-message {
-        margin: 0 12px 0 12px !important;
-    }
+  .global-message {
+    margin: 0 12px 0 12px !important;
+  }
 }
 
 .v-btn.form-item {
-    border-color: $color-divide-line  !important;
-    color: $color-primary;
-    background-color: $color-primary-bg-color  !important;
-    font-weight: bold;
-    height: calc(var(--v-btn-height) + 4px) !important;
+  border-color: $color-divide-line !important;
+  color: $color-primary;
+  background-color: $color-primary-bg-color !important;
+  font-weight: bold;
+  height: calc(var(--v-btn-height) + 4px) !important;
 }
 
 .table-content {
-    thead {
-        background-color: $color-main-background  !important;
-        color: $color-secondary-font-color;
+  thead {
+    background-color: $color-main-background !important;
+    color: $color-secondary-font-color;
+  }
+
+  tbody {
+    tr:hover {
+      background-color: $color-primary-reverse !important;
     }
 
-    tbody {
-        tr:hover {
-            background-color: $color-primary-reverse  !important;
-        }
-
-        .v-icon {
-            color: $color-primary;
-        }
-
-        .date-orber-chip {
-            background-color: #F2D9D9 !important;
-            color: #DD3031 !important;
-            padding: 0 3px 0 3px !important;
-            margin-left: 15px;
-            height: calc(var(--v-chip-height) - 7px) !important;
-        }
+    .v-icon {
+      color: $color-primary;
     }
+
+    .date-orber-chip {
+      background-color: #f2d9d9 !important;
+      color: #dd3031 !important;
+      padding: 0 3px 0 3px !important;
+      margin-left: 15px;
+      height: calc(var(--v-chip-height) - 7px) !important;
+    }
+  }
 }
 
 .v-input.form-item {
-
-    display: block !important;
-
+  display: block !important;
 }
 
 .content-title {
-    font-size: 26px;
-    font-weight: 600;
+  font-size: 26px;
+  font-weight: 600;
 }
 
 .content-subtitle {
-    font-size: 22px;
-    font-weight: 600;
-    color: initial !important;
+  font-size: 22px;
+  font-weight: 600;
+  color: initial !important;
 }
 
 .content-item-title {
-    font-weight: 600;
+  font-weight: 600;
 }
 
 .custom-form-item {
+  background-color: $color-primary-bg-color !important;
+  border-color: $color-divide-line;
+  border-width: 1px;
 
-    background-color: $color-primary-bg-color  !important;
+  .v-input__control {
+    background-color: $color-primary-bg-color !important;
     border-color: $color-divide-line;
     border-width: 1px;
+  }
 
-    .v-input__control {
-        background-color: $color-primary-bg-color  !important;
-        border-color: $color-divide-line;
-        border-width: 1px;
-    }
-
-    .v-field__outline {
-        --v-field-border-width: 1px !important;
-        --v-field-border-opacity: 0.20 !important;
-    }
+  .v-field__outline {
+    --v-field-border-width: 1px !important;
+    --v-field-border-opacity: 0.2 !important;
+  }
 }
 
 .v-btn.custom-form-item {
-    border-color: $color-divide-line  !important;
-    color: $color-primary;
-    background-color: $color-primary-bg-color  !important;
-    font-weight: bold;
+  border-color: $color-divide-line !important;
+  color: $color-primary;
+  background-color: $color-primary-bg-color !important;
+  font-weight: bold;
 }
-
 
 .sds-detail-table {
-    border: 2px solid #eee !important;
+  border: 2px solid #eee !important;
 
-    .v-data-table td {
-        background: #eee !important;
-    }
+  .v-data-table td {
+    background: #eee !important;
+  }
 
-    .v-data-table tr:nth-child(odd) td {
-        background: #fff !important;
-    }
+  .v-data-table tr:nth-child(odd) td {
+    background: #fff !important;
+  }
 
-    .v-data-table tr:first-child td {
-        border-top: 1px solid #eee !important;
-    }
+  .v-data-table tr:first-child td {
+    border-top: 1px solid #eee !important;
+  }
 
-    .v-data-table tr:last-child td {
-        border-bottom: 1px solid #eee !important;
-    }
+  .v-data-table tr:last-child td {
+    border-bottom: 1px solid #eee !important;
+  }
 }
 
-.sds-list-checkbox{
-    width: 60px !important;
+.sds-list-checkbox {
+  width: 60px !important;
 }
 
 .sds-selected-bottom-sheet .sds-selected-bottom-sheet-child {
-    //height: 100px !important;
-    background-color: $color-primary  !important;
-    padding-top: 10px;
-    padding-bottom: 10px;
+  //height: 100px !important;
+  background-color: $color-primary !important;
+  padding-top: 10px;
+  padding-bottom: 10px;
 
-    .sds-selected-bottom-sheet-message {
-        color: $color-primary-font-color !important;
-        margin: 0 12px 0 12px !important;
-    }
+  .sds-selected-bottom-sheet-message {
+    color: $color-primary-font-color !important;
+    margin: 0 12px 0 12px !important;
+  }
+}
+.sds-pdf-container {
+  top: 80px;
+  position: sticky;
 }

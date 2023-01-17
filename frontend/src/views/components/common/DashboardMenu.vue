@@ -6,6 +6,14 @@
       </v-btn>
     </template>
     <v-list>
+      <v-list-item
+        v-for="(page, idx) in pages"
+        :key="idx"
+        :to="page.to"
+        :exact="page.exact"
+      >
+        <v-list-item-title>{{ page.title }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link>
         <v-list-item-title @click="$emit('logout')"
           >ログアウト</v-list-item-title
@@ -15,13 +23,29 @@
   </v-menu>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
-
-@Component({
-  components: {},
-})
-export default class DashboardMenu extends Vue {}
+<script setup lang="ts">
+const pages = [
+  {
+    title: '契約中のプラン',
+    to: { name: 'companyPlan' },
+    exact: true,
+  },
+  {
+    title: '企業ページ',
+    to: { name: 'company' },
+    exact: true,
+  },
+  {
+    title: 'ユーザー一覧',
+    to: { name: 'companyUsers' },
+    exact: true,
+  },
+  {
+    title: 'ユーザーページ',
+    to: { name: 'user' },
+    exact: true,
+  },
+];
 </script>
 
 <style lang="scss" scoped></style>

@@ -274,10 +274,12 @@ export const api = {
   async getCompanySdses(
     token: string,
     companyId: string,
+    page: number,
+    limit: number,
     statusIdList?: Array<number>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList },
+      { status_id_list: statusIdList, page: page, limit: limit },
       { indices: false }
     );
 

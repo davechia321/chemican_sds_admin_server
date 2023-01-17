@@ -1,74 +1,86 @@
 <template>
-  <v-main class="d-flex flex-row fill-height">
-    <div
-      class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
-    >
-      <div class="d-flex flex-row align-center">
-        <v-text-field
-          class="custom-form-item"
-          label="◯◯◯で検索"
-          prepend-inner-icon="mdi-magnify"
-          single-line
-          outlined
-          hide-details
-          dense
-          autocomplete="off"
-        >
-        </v-text-field>
-        <v-btn class="ml-5 custom-form-item" outlined>
-          <v-icon left> mdi-filter-outline </v-icon>
-          詳細検索
-        </v-btn>
-        <v-spacer></v-spacer>
-        <div
-          class="d-flex flex-row align-center text-center pdf-display-selector"
-        >
-          <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
-          <v-select
-            class="custom-form-item overflow-visible"
-            :items="pdfDisplayOptions"
-            item-text="name"
-            item-value="value"
-            v-model="selectedPdfDisplayOption"
+  <div>
+    <v-main class="d-flex flex-row fill-height">
+      <div
+        class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
+      >
+        <div class="d-flex flex-row align-center">
+          <v-text-field
+            class="custom-form-item"
+            label="◯◯◯で検索"
+            prepend-inner-icon="mdi-magnify"
+            single-line
+            outlined
             hide-details
             dense
-            outlined
+            autocomplete="off"
           >
-          </v-select>
+          </v-text-field>
+          <v-btn class="ml-5 custom-form-item" outlined>
+            <v-icon left> mdi-filter-outline </v-icon>
+            詳細検索
+          </v-btn>
+          <v-spacer></v-spacer>
+          <div
+            class="d-flex flex-row align-center text-center pdf-display-selector"
+          >
+            <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
+            <v-select
+              class="custom-form-item overflow-visible"
+              :items="pdfDisplayOptions"
+              item-text="name"
+              item-value="value"
+              v-model="selectedPdfDisplayOption"
+              hide-details
+              dense
+              outlined
+            >
+            </v-select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-row fill-height">
+          <div class="col sds-list-table mr-2">
+            <CompanySdsTable
+              class="mt-2"
+              :itemsPerPage.sync="limit"
+              :page.sync="page"
+              :total="total"
+              :safetyDataSheets="companyFiles"
+              :allSdsCheck.sync="allSdsCheck"
+              :isLoading="isLoadingSdses"
+              @showSdsDetail="showSdsDetail"
+              @showPdf="showPdf"
+              @fetchItems="fetchCompanySdses"
+            />
+          </div>
+          <v-card
+            class="mt-4 ml-2"
+            v-bind:class="{
+              'd-none': selectedPdfDisplayOption === 'none',
+              'col-6': selectedPdfDisplayOption === 'default',
+              'col-4': selectedPdfDisplayOption === 'min',
+              'col-7': selectedPdfDisplayOption === 'max',
+            }"
+          >
+            <PdfViewer
+              class="sds-pdf-container"
+              v-if="selectedPdfDisplayOption != 'none'"
+              :pdf="pdfBlob"
+              :fileName="sdsDetailItem.name"
+              :pdpageScalefApp="pdpageScalefApp"
+            />
+          </v-card>
         </div>
       </div>
 
-      <div class="d-flex flex-row fill-height">
-        <div class="col sds-list-table">
-          <CompanyFileTable
-            class="mt-2"
-            :pageLength="1"
-            :page="1"
-            :safetyDataSheets="companyFiles"
-            :allSdsCheck.sync="allSdsCheck"
-            @showSdsDetail="showSdsDetail"
-            @showPdf="showPdf"
-          />
-        </div>
-        <div
-          v-bind:class="{
-            'd-none': selectedPdfDisplayOption === 'none',
-            'col-6': selectedPdfDisplayOption === 'default',
-            'col-4': selectedPdfDisplayOption === 'min',
-            'col-8': selectedPdfDisplayOption === 'max',
-          }"
-        >
-          <PdfViewer
-            v-if="selectedPdfDisplayOption != 'none'"
-            :pdf="pdfBlob"
-            :fileName="sdsDetailItem.name"
-            :pdpageScalefApp="pdpageScalefApp"
-          >
-          </PdfViewer>
-        </div>
-      </div>
-    </div>
-
+      <BottomSheet
+        :selectedSds="sdsSelectedBottomSheetCheckedSum"
+        @delete="deleteCompanySdses"
+        @download="downloadSelectedData"
+        isDownloadable
+      />
+    </v-main>
     <SdsTableDrawer
       v-if="showSdsDetailView"
       :showSdsDetailView.sync="showSdsDetailView"
@@ -172,35 +184,27 @@
       @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
       @deleteCompanySds="deleteCompanySds(sdsDetailItem.uuid)"
     />
-
-    <BottomSheet
-      :selectedSds="sdsSelectedBottomSheetCheckedSum"
-      @delete="deleteCompanySdses"
-      @download="downloadSelectedData"
-      isDownloadable
-    />
-  </v-main>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch, onMounted } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 
-import { apiUrl } from '@/env';
+import { pdfDisplayOptions } from '@/lib/formItem';
+import { store } from '@/store/index';
 import {
+  dispatchDeleteCompanySdses,
+  dispatchGetCompanySdsData,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchGetCompanySdsData,
-  dispatchDeleteCompanySdses,
   dispatchUpdateCompanySds,
 } from '@/store/main/actions';
-import { commitSetCompany } from '@/store/main/mutations';
 import { readCompany } from '@/store/main/getters';
-import { store } from '@/store/index';
-import { pdfDisplayOptions } from '@/lib/formItem';
+import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
-import CompanyFileTable, {
+import CompanySdsTable, {
   CompanySds,
-} from '@/views/components/views/dashboard/CompanyFileTable.vue';
+} from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 
@@ -211,6 +215,10 @@ const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
 const productName = ref('');
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
+const total = ref<number>(0);
+const page = ref<number>(1);
+const limit = ref<number>(100);
+const isLoadingSdses = ref<boolean>(false);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -310,6 +318,7 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.check = item.check;
 
   sdsDetailItem.id = item.id;
+  sdsDetailItem.name = item.name;
   sdsDetailItem.uuid = item.uuid;
   sdsDetailItem.company_name = item.company_name;
   sdsDetailItem.updated_by = item.updated_by;
@@ -428,7 +437,6 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
   await fetchPdfData(item.uuid);
 
   bindSdsData(item);
-  console.log(sdsDetailItem);
   selectedPdfDisplayOption.value = 'none';
   showSdsDetailView.value = true;
   currentIndex.value = index;
@@ -446,7 +454,7 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
 
 const showPdf = async (item): Promise<void> => {
   await fetchPdfData(item.uuid);
-  console.log(item);
+
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
 };
@@ -466,9 +474,12 @@ const fetchPdfData = async (fileUuid: string): Promise<void> => {
 };
 
 const fetchCompanySdses = async (): Promise<void> => {
+  isLoadingSdses.value = true;
   companyFiles.value.splice(0);
 
   const res = await dispatchGetCompanySdses(store, {
+    limit: limit.value,
+    page: page.value - 1,
     companyId: store.state.main.company.uuid,
   });
   if (res) {
@@ -478,18 +489,26 @@ const fetchCompanySdses = async (): Promise<void> => {
       })
     );
   }
+
+  isLoadingSdses.value = false;
 };
 
 const fetchCompanySdsesCount = async (): Promise<void> => {
+  isLoadingSdses.value = true;
+
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
   });
   if (res) {
+    total.value = res.data.total;
     commitSetCompany(store, {
       ...readCompany(store),
       uploaded_file_number: res.data.total,
     });
+    total.value = res.data.total;
   }
+
+  isLoadingSdses.value = false;
 };
 
 const deleteCompanySds = async (fileUuid: string): Promise<void> => {
