@@ -315,6 +315,7 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.check = item.check;
 
   sdsDetailItem.id = item.id;
+  sdsDetailItem.name = item.name;
   sdsDetailItem.uuid = item.uuid;
   sdsDetailItem.company_name = item.company_name;
   sdsDetailItem.updated_by = item.updated_by;
