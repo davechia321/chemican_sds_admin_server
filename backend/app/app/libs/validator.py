@@ -615,7 +615,7 @@ def section2_validation(file_path):
         "呼吸器 ; Respiratory Tract",
         "呼吸器系 ; Respiratory System",
         "肺 ; Lung",
-        "気道刺激性 ; Airway Irritability",
+        "気道刺激性 ; Respiratory Tract Irritation",
         "神経系 ; Nervous System",
         "中枢神経系 ; Central Nervous System",
         "末梢神経系 ; Peripheral Nervous System",
