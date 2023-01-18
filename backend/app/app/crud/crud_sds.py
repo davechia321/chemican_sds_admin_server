@@ -21,7 +21,7 @@ from app.models import (
     User,
 )
 from app.schemas.sds import SdsCreate, SdsUpdate
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, noload
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -56,6 +56,40 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
             .order_by(Sds.created_at.asc())
             .first()
+        )
+
+    def admin_get_sdses(
+        self,
+        db: Session,
+        *,
+        skip: int = 0,
+        limit: int = 15,
+        status_id_list: list[int] = StatusId.to_list(),
+    ) -> List[Sds]:
+        return (
+            db.query(Sds)
+            .filter(Sds.deleted_at.is_(None))
+            .filter(Sds.status_id.in_(status_id_list))
+            .options(
+                joinedload(Sds.assistant_logs).options(
+                    joinedload(AssistantLog.user).load_only(
+                        User.uuid, User.email, User.name
+                    )
+                )
+            )
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section2_label))
+            .options(noload(Sds.sds_section2_ghs))
+            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(noload(Sds.sds_section3_list))
+            .options(noload(Sds.sds_section9_list))
+            .options(noload(Sds.sds_section14))
+            .order_by(Sds.created_at.asc())
+            .offset(skip)
+            .limit(limit)
+            .all()
         )
 
     def get_sdses(
@@ -110,20 +144,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .count()
         )
 
-    def get_company_sdses(
-        self,
-        db: Session,
-        *,
-        company_id: str,
-        skip: int = 0,
-        limit: int = 100,
-        status_id_list: list[int] = StatusId.to_list(),
-    ) -> List[Sds]:
+    def get_company_sds(
+        self, db: Session, *, sds_id: str, company_id: str
+    ) -> Optional[Sds]:
         return (
             db.query(Sds)
+            .filter(Sds.uuid == sds_id)
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
-            .filter(Sds.status_id.in_(status_id_list))
             .options(
                 joinedload(Sds.sds_products)
                 .options(
@@ -141,6 +169,44 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section14))
+            .options(noload(Sds.assistant_logs))
+            .first()
+        )
+
+    def get_company_sdses(
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        skip: int = 0,
+        limit: int = 100,
+        status_id_list: list[int] = StatusId.to_list(),
+    ) -> List[Sds]:
+        return (
+            db.query(Sds)
+            .filter(Sds.company_id == company_id)
+            .filter(Sds.deleted_at.is_(None))
+            .filter(Sds.status_id.in_(status_id_list))
+            .options(
+                joinedload(Sds.sds_products)
+                .options(
+                    noload(SdsProduct.sds_section3_list).options(
+                        noload(SdsSection3.sds_section3_cas_list)
+                    )
+                )
+                .options(noload(SdsProduct.sds_section9_list))
+                .options(noload(SdsProduct.sds_section1_manufacturers))
+                .options(noload(SdsProduct.sds_section1_importers))
+            )
+            .options(noload(Sds.sds_section2_label))
+            .options(noload(Sds.sds_section2_ghs))
+            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(noload(Sds.sds_section3_list))
+            .options(noload(Sds.sds_section9_list))
+            .options(noload(Sds.sds_section14))
+            .options(noload(Sds.assistant_logs))
             .order_by(Sds.created_at.desc())
             .offset(skip)
             .limit(limit)
@@ -159,7 +225,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
-            .order_by(Sds.created_at.desc())
             .count()
         )
 

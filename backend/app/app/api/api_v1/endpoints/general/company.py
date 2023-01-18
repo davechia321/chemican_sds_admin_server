@@ -206,6 +206,207 @@ class GetSdsExport(BaseModel):
     sdses: List[GetSdsExportUnit]
 
 
+class GetSdsSdsProductSection3Cas(BaseModel):
+    id: int
+    cas_number: str
+    sds_id: str
+    sds_section3_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsProductSection3(BaseModel):
+    id: int
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_id: str
+    sds_product_id: str
+    sds_section3_cas_list: List[GetSdsSdsProductSection3Cas]
+
+
+class GetSdsSdsProductSection9(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: str
+    condition: str
+    flash_point: str
+    physical_condition: str
+    form: str
+    measurement_method: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsProductSection1Importer(BaseModel):
+    id: int
+    name: str
+    address: str
+    phone: str
+    sds_id: str
+    sds_product_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsProductSection1Manufacturer(BaseModel):
+    id: int
+    name: str
+    address: str
+    phone: str
+    sds_id: str
+    sds_product_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsProduct(BaseModel):
+    id: int
+    name: str
+    sds_id: str
+    sds_section3_list: List[GetSdsSdsProductSection3]
+    sds_section9_list: List[GetSdsSdsProductSection9]
+    sds_section1_importers: List[GetSdsSdsProductSection1Importer]
+    sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsSection14(BaseModel):
+    id: int
+    sds_id: str
+    un_number: str
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsSection2GhsReproductiveToxicity(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsSection2GhsToxicitySingleExposure(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsSection2Ghs(BaseModel):
+    id: int
+    sds_id: str
+    oxidizing_gases: str
+    substances_and_mixtures: str
+    acute_toxicity_dermal: str
+    respiratory_sensitization: str
+    gases_under_pressure: str
+    oxidizing_liquids: str
+    acute_toxicity_inhalation_gases: str
+    skin_sensitization: str
+    flammable_liquids: str
+    oxidizing_solids: str
+    acute_toxicity_inhalation_vapours: str
+    germ_cell_mutagenicity: str
+    flammable_solids: str
+    organic_peroxides: str
+    acute_toxicity_inhalation_dusts: str
+    carcinogenicity: str
+    explosives: str
+    self_reactive: str
+    corrosive_to_metals: str
+    acute_toxicity_inhalation_mists: str
+    aspiration_hazard: str
+    flammable_gases: str
+    pyrophoric_liquids: str
+    desensitized_explosives: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    aerosols: str
+    pyrophoric_solids: str
+    acute_toxicity_oral: str
+    skin_corrosion_irritation: str
+    hazardous_to_the_ozone_layer: str
+    self_heating: str
+    serious_eye_damage_irritation: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsSection2Label(BaseModel):
+    id: int
+    sds_id: str
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSds(BaseModel):
+    id: int
+    uuid: str
+    name: str
+    company_name: str
+    note: str
+    status_id: int
+    timestamp: int
+    updated_by: str
+    file_id: str
+    company_id: str
+    published_at: Optional[datetime.datetime]
+    revised_at: Optional[datetime.datetime]
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: Optional[datetime.datetime]
+    sds_section2_ghs: GetSdsSdsSection2Ghs
+    sds_section2_label: GetSdsSdsSection2Label
+    sds_section2_ghs_reproductive_toxicities: List[
+        GetSdsSdsSection2GhsReproductiveToxicity
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        GetSdsSdsSection2GhsToxicitySingleExposure
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        GetSdsSdsSection2GhsToxicityRepeatedExposure
+    ]
+    sds_section14: GetSdsSdsSection14
+    sds_products: List[GetSdsSdsProduct]
+
+
+class GetSds(BaseModel):
+    sds: GetSdsExportUnit
+
+
 @router.get("/{company_id}", response_model=schemas.Company)
 def get_company(
     *,
@@ -1632,3 +1833,27 @@ SDSデータのエクスポートが完了しましたので、以下のURLか�
             status_code=400, detail="Bad Request",
         )
 
+
+@router.get("/{company_id}/sdses/{sds_id}", response_model=GetSdsSds)
+def get_company_sds(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_id: str = "",
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        sds = crud.sds.get_company_sds(db, sds_id=sds_id, company_id=company_id)
+        if sds is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        res = jsonable_encoder({"sds": sds,})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )

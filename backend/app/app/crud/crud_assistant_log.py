@@ -1,6 +1,6 @@
 from typing import Optional, List
 
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, noload
 
 from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
@@ -39,6 +39,24 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .join(Sds)
             .join(User)
             .options(joinedload(AssistantLog.sds))
+            .options(noload(AssistantLog.sds, Sds.assistant_logs))
+            .options(noload(AssistantLog.sds, Sds.sds_products))
+            .options(noload(AssistantLog.sds, Sds.sds_section2_label))
+            .options(noload(AssistantLog.sds, Sds.sds_section2_ghs))
+            .options(
+                noload(AssistantLog.sds, Sds.sds_section2_ghs_reproductive_toxicities)
+            )
+            .options(
+                noload(
+                    AssistantLog.sds, Sds.sds_section2_ghs_toxicity_repeated_exposures
+                )
+            )
+            .options(
+                noload(AssistantLog.sds, Sds.sds_section2_ghs_toxicity_single_exposures)
+            )
+            .options(noload(AssistantLog.sds, Sds.sds_section3_list))
+            .options(noload(AssistantLog.sds, Sds.sds_section9_list))
+            .options(noload(AssistantLog.sds, Sds.sds_section14))
             .options(joinedload(AssistantLog.user))
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
@@ -60,6 +78,24 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds)
             .options(joinedload(AssistantLog.sds))
+            .options(noload(AssistantLog.sds, Sds.assistant_logs))
+            .options(noload(AssistantLog.sds, Sds.sds_products))
+            .options(noload(AssistantLog.sds, Sds.sds_section2_label))
+            .options(noload(AssistantLog.sds, Sds.sds_section2_ghs))
+            .options(
+                noload(AssistantLog.sds, Sds.sds_section2_ghs_reproductive_toxicities)
+            )
+            .options(
+                noload(
+                    AssistantLog.sds, Sds.sds_section2_ghs_toxicity_repeated_exposures
+                )
+            )
+            .options(
+                noload(AssistantLog.sds, Sds.sds_section2_ghs_toxicity_single_exposures)
+            )
+            .options(noload(AssistantLog.sds, Sds.sds_section3_list))
+            .options(noload(AssistantLog.sds, Sds.sds_section9_list))
+            .options(noload(AssistantLog.sds, Sds.sds_section14))
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
             .count()
@@ -87,11 +123,7 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         return db_obj
 
     def update(
-        self,
-        db: Session,
-        *,
-        id: int,
-        obj_in: AssistantLogUpdate,
+        self, db: Session, *, id: int, obj_in: AssistantLogUpdate,
     ) -> AssistantLog:
         assistant_log: Optional[AssistantLog] = (
             db.query(AssistantLog)
