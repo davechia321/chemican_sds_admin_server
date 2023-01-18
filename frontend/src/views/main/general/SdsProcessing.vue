@@ -83,10 +83,104 @@
       v-if="showSdsDetailView"
       :showSdsDetailView.sync="showSdsDetailView"
       :pdf="pdfBlob"
-      :publishedAt="sdsDetailItem.published_at"
-      :fileName="sdsDetailItem.name"
+      :statusId.sync="sdsDetailItem.status_id"
+      :publishedAt.sync="sdsDetailItem.published_at"
+      :revisedAt.sync="sdsDetailItem.revised_at"
+      :updatedAt="sdsDetailItem.updated_at"
+      :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
-      :details="sdsDetailItem.data"
+      :companyName.sync="sdsDetailItem.company_name"
+      :products.sync="sdsDetailItem.sds_products"
+      :note.sync="sdsDetailItem.note"
+      :bomb.sync="sdsDetailItem.sds_section2_label.bomb"
+      :fire.sync="sdsDetailItem.sds_section2_label.fire"
+      :fireCircle.sync="sdsDetailItem.sds_section2_label.fire_circle"
+      :gas.sync="sdsDetailItem.sds_section2_label.gas"
+      :toxic.sync="sdsDetailItem.sds_section2_label.toxic"
+      :corrosion.sync="sdsDetailItem.sds_section2_label.corrosion"
+      :exclamation.sync="sdsDetailItem.sds_section2_label.exclamation"
+      :health.sync="sdsDetailItem.sds_section2_label.health"
+      :environment.sync="sdsDetailItem.sds_section2_label.environment"
+      :explosives.sync="sdsDetailItem.sds_section2_ghs.explosives"
+      :flammableGases.sync="sdsDetailItem.sds_section2_ghs.flammableGases"
+      :aerosols.sync="sdsDetailItem.sds_section2_ghs.aerosols"
+      :oxidizingGases.sync="sdsDetailItem.sds_section2_ghs.oxidizingGases"
+      :gasesUnderPressure.sync="
+        sdsDetailItem.sds_section2_ghs.gasesUnderPressure
+      "
+      :flammableLiquids.sync="sdsDetailItem.sds_section2_ghs.flammableLiquids"
+      :flammableSolids.sync="sdsDetailItem.sds_section2_ghs.flammableSolids"
+      :selfReactive.sync="sdsDetailItem.sds_section2_ghs.selfReactive"
+      :pyrophoricLiquids.sync="sdsDetailItem.sds_section2_ghs.pyrophoricLiquids"
+      :pyrophoricSolids.sync="sdsDetailItem.sds_section2_ghs.pyrophoricSolids"
+      :selfHeating.sync="sdsDetailItem.sds_section2_ghs.selfHeating"
+      :substancesAndMixtures.sync="
+        sdsDetailItem.sds_section2_ghs.substancesAndMixtures
+      "
+      :oxidizingLiquids.sync="sdsDetailItem.sds_section2_ghs.oxidizingLiquids"
+      :oxidizingSolids.sync="sdsDetailItem.sds_section2_ghs.oxidizingSolids"
+      :organicPeroxides.sync="sdsDetailItem.sds_section2_ghs.organicPeroxides"
+      :corrosiveToMetals.sync="sdsDetailItem.sds_section2_ghs.corrosiveToMetals"
+      :desensitizedExplosives.sync="
+        sdsDetailItem.sds_section2_ghs.desensitizedExplosives
+      "
+      :acuteToxicityOral.sync="sdsDetailItem.sds_section2_ghs.acuteToxicityOral"
+      :acuteToxicityDermal.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityDermal
+      "
+      :acuteToxicityInhalationGases.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationGases
+      "
+      :acuteToxicityInhalationVapours.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationVapours
+      "
+      :acuteToxicityInhalationDusts.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationDusts
+      "
+      :acuteToxicityInhalationMists.sync="
+        sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationMists
+      "
+      :skinCorrosionIrritation.sync="
+        sdsDetailItem.sds_section2_ghs.skinCorrosionIrritation
+      "
+      :seriousEyeDamageIrritation.sync="
+        sdsDetailItem.sds_section2_ghs.seriousEyeDamageIrritation
+      "
+      :respiratorySensitization.sync="
+        sdsDetailItem.sds_section2_ghs.respiratorySensitization
+      "
+      :skinSensitization.sync="sdsDetailItem.sds_section2_ghs.skinSensitization"
+      :germCellMutagenicity.sync="
+        sdsDetailItem.sds_section2_ghs.germCellMutagenicity
+      "
+      :carcinogenicity.sync="sdsDetailItem.sds_section2_ghs.carcinogenicity"
+      :reproductiveToxicities.sync="
+        sdsDetailItem.sds_section2_ghs_reproductive_toxicities
+      "
+      :specificTargetOrganToxicitySingleExposures.sync="
+        sdsDetailItem.sds_section2_ghs_toxicity_single_exposures
+      "
+      :specificTargetOrganToxicityRepeatedExposures.sync="
+        sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposures
+      "
+      :aspirationHazard.sync="sdsDetailItem.sds_section2_ghs.aspirationHazard"
+      :hazardousToTheAquaticEnvironmentAcute.sync="
+        sdsDetailItem.sds_section2_ghs.hazardousToTheAquaticEnvironmentAcute
+      "
+      :hazardousToTheAquaticEnvironmentLongTerm.sync="
+        sdsDetailItem.sds_section2_ghs.hazardousToTheAquaticEnvironmentLongTerm
+      "
+      :hazardousToTheOzoneLayer.sync="
+        sdsDetailItem.sds_section2_ghs.hazardousToTheOzoneLayer
+      "
+      :unNumber.sync="sdsDetailItem.sds_section14.un_number"
+      :hasPrevSds="hasPrevSds"
+      :hasNextSds="hasNextSds"
+      :productFormItems.sync="productFormItems"
+      @showPrevSds="showPrevSds"
+      @showNextSds="showNextSds"
+      @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
+      @deleteCompanySds="deleteCompanySds(sdsDetailItem.uuid)"
     />
   </div>
 </template>
@@ -98,9 +192,12 @@ import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
+  dispatchDeleteCompanySdses,
   dispatchGetCompanySdsData,
+  dispatchGetCompanySds,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
+  dispatchUpdateCompanySds,
 } from '@/store/main/actions';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
@@ -119,6 +216,8 @@ const companyFiles = ref<CompanySds[]>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(100);
+const productFormItems = ref<Array<{ text: string; value: number }>>([]);
+const currentIndex = ref(0);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -215,11 +314,12 @@ const sdsDetailItem = reactive<CompanySds>({
 });
 
 const bindSdsData = (item: any): void => {
+  console.log(item);
   sdsDetailItem.check = item.check;
 
   sdsDetailItem.id = item.id;
-  sdsDetailItem.uuid = item.uuid;
   sdsDetailItem.name = item.name;
+  sdsDetailItem.uuid = item.uuid;
   sdsDetailItem.company_name = item.company_name;
   sdsDetailItem.updated_by = item.updated_by;
   sdsDetailItem.timestamp = item.timestamp;
@@ -229,17 +329,126 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.company_id = item.company_id;
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;
+
+  sdsDetailItem.sds_section2_label = item.sds_section2_label;
+
+  sdsDetailItem.sds_section2_ghs.explosives = item.sds_section2_ghs.explosives;
+  sdsDetailItem.sds_section2_ghs.flammableGases =
+    item.sds_section2_ghs.flammable_gases;
+  sdsDetailItem.sds_section2_ghs.aerosols = item.sds_section2_ghs.aerosols;
+  sdsDetailItem.sds_section2_ghs.oxidizingGases =
+    item.sds_section2_ghs.oxidizing_gases;
+  sdsDetailItem.sds_section2_ghs.gasesUnderPressure =
+    item.sds_section2_ghs.gases_under_pressure;
+  sdsDetailItem.sds_section2_ghs.flammableLiquids =
+    item.sds_section2_ghs.flammable_liquids;
+  sdsDetailItem.sds_section2_ghs.flammableSolids =
+    item.sds_section2_ghs.flammable_solids;
+  sdsDetailItem.sds_section2_ghs.selfReactive =
+    item.sds_section2_ghs.self_reactive;
+  sdsDetailItem.sds_section2_ghs.pyrophoricLiquids =
+    item.sds_section2_ghs.pyrophoric_liquids;
+  sdsDetailItem.sds_section2_ghs.pyrophoricSolids =
+    item.sds_section2_ghs.pyrophoric_solids;
+  sdsDetailItem.sds_section2_ghs.selfHeating =
+    item.sds_section2_ghs.self_heating;
+  sdsDetailItem.sds_section2_ghs.substancesAndMixtures =
+    item.sds_section2_ghs.substances_and_mixtures;
+  sdsDetailItem.sds_section2_ghs.oxidizingLiquids =
+    item.sds_section2_ghs.oxidizing_liquids;
+  sdsDetailItem.sds_section2_ghs.oxidizingSolids =
+    item.sds_section2_ghs.oxidizing_solids;
+  sdsDetailItem.sds_section2_ghs.organicPeroxides =
+    item.sds_section2_ghs.organic_peroxides;
+  sdsDetailItem.sds_section2_ghs.corrosiveToMetals =
+    item.sds_section2_ghs.corrosive_to_metals;
+  sdsDetailItem.sds_section2_ghs.desensitizedExplosives =
+    item.sds_section2_ghs.desensitized_explosives;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityOral =
+    item.sds_section2_ghs.acute_toxicity_oral;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityDermal =
+    item.sds_section2_ghs.acute_toxicity_dermal;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationGases =
+    item.sds_section2_ghs.acute_toxicity_inhalation_gases;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationVapours =
+    item.sds_section2_ghs.acute_toxicity_inhalation_vapours;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationDusts =
+    item.sds_section2_ghs.acute_toxicity_inhalation_dusts;
+  sdsDetailItem.sds_section2_ghs.acuteToxicityInhalationMists =
+    item.sds_section2_ghs.acute_toxicity_inhalation_mists;
+  sdsDetailItem.sds_section2_ghs.skinCorrosionIrritation =
+    item.sds_section2_ghs.skin_corrosion_irritation;
+  sdsDetailItem.sds_section2_ghs.seriousEyeDamageIrritation =
+    item.sds_section2_ghs.serious_eye_damage_irritation;
+  sdsDetailItem.sds_section2_ghs.respiratorySensitization =
+    item.sds_section2_ghs.respiratory_sensitization;
+  sdsDetailItem.sds_section2_ghs.skinSensitization =
+    item.sds_section2_ghs.skin_sensitization;
+  sdsDetailItem.sds_section2_ghs.germCellMutagenicity =
+    item.sds_section2_ghs.germ_cell_mutagenicity;
+  sdsDetailItem.sds_section2_ghs.carcinogenicity =
+    item.sds_section2_ghs.carcinogenicity;
+  sdsDetailItem.sds_section2_ghs.aspirationHazard =
+    item.sds_section2_ghs.aspiration_hazard;
+  sdsDetailItem.sds_section2_ghs.hazardousToTheAquaticEnvironmentAcute =
+    item.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute;
+  sdsDetailItem.sds_section2_ghs.hazardousToTheAquaticEnvironmentLongTerm =
+    item.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term;
+  sdsDetailItem.sds_section2_ghs.hazardousToTheOzoneLayer =
+    item.sds_section2_ghs.hazardous_to_the_ozone_layer;
+  sdsDetailItem.sds_section2_ghs_reproductive_toxicities =
+    item.sds_section2_ghs_reproductive_toxicities;
+  sdsDetailItem.sds_section2_ghs_toxicity_single_exposures =
+    item.sds_section2_ghs_toxicity_single_exposures;
+  sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposures =
+    item.sds_section2_ghs_toxicity_repeated_exposures;
+
+  sdsDetailItem.sds_section14 = item.sds_section14;
+
   sdsDetailItem.created_at = item.created_at;
   sdsDetailItem.updated_at = item.updated_at;
   sdsDetailItem.deleted_at = item.deleted_at;
+
+  sdsDetailItem.sds_products = item.sds_products;
 };
 
-const showSdsDetail = async (item): Promise<void> => {
+const hasPrevSds = computed((): boolean => {
+  return currentIndex.value > 0;
+});
+
+const hasNextSds = computed((): boolean => {
+  return currentIndex.value < companyFiles.value.length - 1;
+});
+
+const showPrevSds = async (): Promise<void> => {
+  const index = currentIndex.value - 1;
+
+  showSdsDetail(companyFiles.value[index], index);
+};
+
+const showNextSds = async (): Promise<void> => {
+  const index = currentIndex.value + 1;
+
+  showSdsDetail(companyFiles.value[index], index);
+};
+
+const showSdsDetail = async (item: any, index: number): Promise<void> => {
+  await fetchCompanySds(item.uuid);
   await fetchPdfData(item.uuid);
 
-  bindSdsData(item);
   selectedPdfDisplayOption.value = 'none';
   showSdsDetailView.value = true;
+  currentIndex.value = index;
+
+  productFormItems.value.splice(0);
+  productFormItems.value.push(
+    ...sdsDetailItem.sds_products.map((x, idx) => {
+      return {
+        text: x.name,
+        value: idx,
+      };
+    })
+  );
 };
 
 const showPdf = async (item): Promise<void> => {
@@ -260,6 +469,17 @@ const fetchPdfData = async (fileUuid: string): Promise<void> => {
   });
   if (res) {
     pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
+  }
+};
+
+const fetchCompanySds = async (sdsId: string): Promise<void> => {
+  const res = await dispatchGetCompanySds(store, {
+    sdsId: sdsId,
+    companyId: store.state.main.company.uuid,
+  });
+
+  if (res) {
+    bindSdsData(res.data.sds);
   }
 };
 
@@ -296,6 +516,140 @@ const fetchCompanySdsesCount = async (): Promise<void> => {
       uploaded_file_number: res.data.total,
     });
     total.value = res.data.total;
+  }
+};
+
+const updateCompanySds = async (
+  fileId: string,
+  data: CompanySds
+): Promise<void> => {
+  console.log(data);
+  const res = await dispatchUpdateCompanySds(store, {
+    companyId: store.state.main.company.uuid,
+    fileId: fileId,
+    form: {
+      name: data.name,
+      note: data.note,
+      status_id: data.status_id,
+      company_name: data.company_name,
+      published_at: data.published_at,
+      revised_at: data.revised_at,
+      bomb: data.sds_section2_label.bomb,
+      fire: data.sds_section2_label.fire,
+      fire_circle: data.sds_section2_label.fire_circle,
+      gas: data.sds_section2_label.gas,
+      corrosion: data.sds_section2_label.corrosion,
+      toxic: data.sds_section2_label.toxic,
+      exclamation: data.sds_section2_label.exclamation,
+      health: data.sds_section2_label.health,
+      environment: data.sds_section2_label.environment,
+      explosives: data.sds_section2_ghs.explosives,
+      flammable_gases: data.sds_section2_ghs.flammableGases,
+      aerosols: data.sds_section2_ghs.aerosols,
+      oxidizing_gases: data.sds_section2_ghs.oxidizingGases,
+      gases_under_pressure: data.sds_section2_ghs.gasesUnderPressure,
+      flammable_liquids: data.sds_section2_ghs.flammableLiquids,
+      flammable_solids: data.sds_section2_ghs.flammableSolids,
+      self_reactive: data.sds_section2_ghs.selfReactive,
+      pyrophoric_liquids: data.sds_section2_ghs.pyrophoricLiquids,
+      pyrophoric_solids: data.sds_section2_ghs.pyrophoricSolids,
+      self_heating: data.sds_section2_ghs.selfHeating,
+      substances_and_mixtures: data.sds_section2_ghs.substancesAndMixtures,
+      oxidizing_liquids: data.sds_section2_ghs.oxidizingLiquids,
+      oxidizing_solids: data.sds_section2_ghs.oxidizingSolids,
+      organic_peroxides: data.sds_section2_ghs.organicPeroxides,
+      corrosive_to_metals: data.sds_section2_ghs.corrosiveToMetals,
+      desensitized_explosives: data.sds_section2_ghs.desensitizedExplosives,
+      acute_toxicity_oral: data.sds_section2_ghs.acuteToxicityOral,
+      acute_toxicity_dermal: data.sds_section2_ghs.acuteToxicityDermal,
+      acute_toxicity_inhalation_gases:
+        data.sds_section2_ghs.acuteToxicityInhalationGases,
+      acute_toxicity_inhalation_vapours:
+        data.sds_section2_ghs.acuteToxicityInhalationVapours,
+      acute_toxicity_inhalation_dusts:
+        data.sds_section2_ghs.acuteToxicityInhalationDusts,
+      acute_toxicity_inhalation_mists:
+        data.sds_section2_ghs.acuteToxicityInhalationMists,
+      skin_corrosion_irritation: data.sds_section2_ghs.skinCorrosionIrritation,
+      serious_eye_damage_irritation:
+        data.sds_section2_ghs.seriousEyeDamageIrritation,
+      respiratory_sensitization: data.sds_section2_ghs.respiratorySensitization,
+      skin_sensitization: data.sds_section2_ghs.skinSensitization,
+      germ_cell_mutagenicity: data.sds_section2_ghs.germCellMutagenicity,
+      carcinogenicity: data.sds_section2_ghs.carcinogenicity,
+      aspiration_hazard: data.sds_section2_ghs.aspirationHazard,
+      hazardous_to_the_aquatic_environment_acute:
+        data.sds_section2_ghs.hazardousToTheAquaticEnvironmentAcute,
+      hazardous_to_the_aquatic_environment_long_term:
+        data.sds_section2_ghs.hazardousToTheAquaticEnvironmentLongTerm,
+      hazardous_to_the_ozone_layer:
+        data.sds_section2_ghs.hazardousToTheOzoneLayer,
+      un_number: data.sds_section14.un_number,
+      reproductive_toxicities:
+        data.sds_section2_ghs_reproductive_toxicities.map((x) => x.text),
+      specific_target_organ_toxicity_single_exposures:
+        data.sds_section2_ghs_toxicity_single_exposures.map((x) => x.text),
+      specific_target_organ_toxicity_repeated_exposures:
+        data.sds_section2_ghs_toxicity_repeated_exposures.map((x) => x.text),
+      products: data.sds_products.map((x) => {
+        return {
+          name: x.name,
+          sds_section3_list: x.sds_section3_list.map((s3) => {
+            return {
+              material_name: s3.material_name,
+              concentration: s3.concentration,
+              encs_number: s3.encs_number,
+              ishl_number: s3.ishl_number,
+              sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+                return {
+                  cas_number: cas.cas_number,
+                };
+              }),
+            };
+          }),
+          sds_section9_list: x.sds_section9_list.map((s9) => {
+            return {
+              condition: s9.condition,
+              flash_point: s9.flash_point,
+              physical_condition: s9.physical_condition,
+              form: s9.form,
+              measurement_method: s9.measurement_method,
+            };
+          }),
+          importers: x.sds_section1_importers.map((im) => {
+            return {
+              name: im.name,
+              phone: im.phone,
+              address: im.address,
+            };
+          }),
+          manufacturers: x.sds_section1_manufacturers.map((im) => {
+            return {
+              name: im.name,
+              phone: im.phone,
+              address: im.address,
+            };
+          }),
+        };
+      }),
+    },
+  });
+  if (res) {
+    await fetchCompanySdses();
+    await fetchCompanySdsesCount();
+  }
+};
+
+const deleteCompanySds = async (fileUuid: string): Promise<void> => {
+  const res = await dispatchDeleteCompanySdses(store, {
+    companyId: store.state.main.company.uuid,
+    form: {
+      sds_uuid_list: [fileUuid],
+    },
+  });
+  if (res) {
+    await fetchCompanySdses();
+    await fetchCompanySdsesCount();
   }
 };
 

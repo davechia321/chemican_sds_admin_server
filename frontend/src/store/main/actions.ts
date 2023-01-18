@@ -714,6 +714,27 @@ export const actions = {
     }
   },
 
+  async actionGetCompanySds(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      sdsId: string;
+    }
+  ) {
+    try {
+      const response = await api.getCompanySds(
+        context.state.token,
+        payload.companyId,
+        payload.sdsId
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionGetCompanySdses(
     context: MainContext,
     payload: {
@@ -1189,6 +1210,7 @@ export const dispatchCreateBillingPortalSession = dispatch(
   actions.actionCreateBillingPortalSession
 );
 export const dispatchPostDemo = dispatch(actions.actionPostDemo);
+export const dispatchGetCompanySds = dispatch(actions.actionGetCompanySds);
 export const dispatchGetCompanySdses = dispatch(actions.actionGetCompanySdses);
 export const dispatchGetCompanySdsesAsExcel = dispatch(
   actions.actionGetCompanySdsesAsExcel

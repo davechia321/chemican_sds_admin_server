@@ -195,6 +195,7 @@ import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
   dispatchGetCompanySdsData,
+  dispatchGetCompanySds,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
   dispatchUpdateCompanySds,
@@ -434,9 +435,9 @@ const showNextSds = async (): Promise<void> => {
 };
 
 const showSdsDetail = async (item: any, index: number): Promise<void> => {
+  await fetchCompanySds(item.uuid);
   await fetchPdfData(item.uuid);
 
-  bindSdsData(item);
   selectedPdfDisplayOption.value = 'none';
   showSdsDetailView.value = true;
   currentIndex.value = index;
@@ -470,6 +471,17 @@ const fetchPdfData = async (fileUuid: string): Promise<void> => {
   });
   if (res) {
     pdfBlob.value = `data:application/pdf;base64,${res.data.data}`;
+  }
+};
+
+const fetchCompanySds = async (sdsId: string): Promise<void> => {
+  const res = await dispatchGetCompanySds(store, {
+    sdsId: sdsId,
+    companyId: store.state.main.company.uuid,
+  });
+
+  if (res) {
+    bindSdsData(res.data.sds);
   }
 };
 

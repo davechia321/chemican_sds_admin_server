@@ -1296,6 +1296,15 @@ def test_get_company_sdses_success(
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
+        assert len(sds["sds_section2_ghs_reproductive_toxicities"]) == 0
+        assert len(sds["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
+        assert len(sds["sds_section2_ghs_toxicity_single_exposures"]) == 0
+        assert len(sds["sds_section3_list"]) == 0
+        assert len(sds["sds_section9_list"]) == 0
+
+        assert sds["sds_section2_label"] is None
+        assert sds["sds_section2_ghs"] is None
+        assert sds["sds_section14"] is None
 
 
 def test_get_company_sdses_success_without_assistant_log(
@@ -2179,3 +2188,143 @@ def test_update_company_sds_fail_with_other_company_user(
     )
 
     assert r.status_code == 403
+
+
+def test_get_company_sds_success(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+
+    assert response["sds"]["name"] == create_sds_analisys_completed.name
+    assert response["sds"]["timestamp"] == create_sds_analisys_completed.timestamp
+    assert response["sds"]["company_id"] == create_sds_analisys_completed.company_id
+    assert response["sds"][
+        "published_at"
+    ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+    assert response["sds"][
+        "revised_at"
+    ] == create_sds_analisys_completed.revised_at.strftime("%Y-%m-%d")
+    assert response["sds"]["uuid"] == create_sds_analisys_completed.uuid
+    assert response["sds"]["updated_by"] == create_sds_analisys_completed.updated_by
+    assert response["sds"]["status_id"] == create_sds_analisys_completed.status_id
+    assert response["sds"]["note"] == create_sds_analisys_completed.note
+
+    assert len(response["sds"]["assistant_logs"]) == 0
+    assert len(response["sds"]["sds_section2_ghs_reproductive_toxicities"]) == 0
+    assert len(response["sds"]["sds_section2_ghs_reproductive_toxicities"]) == 0
+    assert len(response["sds"]["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
+    assert len(response["sds"]["sds_section2_ghs_toxicity_single_exposures"]) == 0
+    assert len(response["sds"]["sds_products"]) == 1
+
+    assert response["sds"]["sds_section2_label"]["bomb"] == False
+    assert response["sds"]["sds_section2_label"]["fire"] == False
+    assert response["sds"]["sds_section2_label"]["fire_circle"] == False
+    assert response["sds"]["sds_section2_label"]["gas"] == False
+    assert response["sds"]["sds_section2_label"]["corrosion"] == False
+    assert response["sds"]["sds_section2_label"]["toxic"] == False
+    assert response["sds"]["sds_section2_label"]["exclamation"] == False
+    assert response["sds"]["sds_section2_label"]["health"] == False
+    assert response["sds"]["sds_section2_label"]["environment"] == False
+
+    assert response["sds"]["sds_section2_ghs"]["explosives"] == ""
+    assert response["sds"]["sds_section2_ghs"]["flammable_gases"] == ""
+    assert response["sds"]["sds_section2_ghs"]["aerosols"] == ""
+    assert response["sds"]["sds_section2_ghs"]["oxidizing_gases"] == ""
+    assert response["sds"]["sds_section2_ghs"]["gases_under_pressure"] == ""
+    assert response["sds"]["sds_section2_ghs"]["flammable_liquids"] == ""
+    assert response["sds"]["sds_section2_ghs"]["flammable_solids"] == ""
+    assert response["sds"]["sds_section2_ghs"]["self_reactive"] == ""
+    assert response["sds"]["sds_section2_ghs"]["pyrophoric_liquids"] == ""
+    assert response["sds"]["sds_section2_ghs"]["pyrophoric_solids"] == ""
+    assert response["sds"]["sds_section2_ghs"]["self_heating"] == ""
+    assert response["sds"]["sds_section2_ghs"]["substances_and_mixtures"] == ""
+    assert response["sds"]["sds_section2_ghs"]["oxidizing_liquids"] == ""
+    assert response["sds"]["sds_section2_ghs"]["oxidizing_solids"] == ""
+    assert response["sds"]["sds_section2_ghs"]["organic_peroxides"] == ""
+    assert response["sds"]["sds_section2_ghs"]["corrosive_to_metals"] == ""
+    assert response["sds"]["sds_section2_ghs"]["desensitized_explosives"] == ""
+    assert response["sds"]["sds_section2_ghs"]["acute_toxicity_oral"] == ""
+    assert response["sds"]["sds_section2_ghs"]["acute_toxicity_dermal"] == ""
+    assert response["sds"]["sds_section2_ghs"]["acute_toxicity_inhalation_gases"] == ""
+    assert (
+        response["sds"]["sds_section2_ghs"]["acute_toxicity_inhalation_vapours"] == ""
+    )
+    assert response["sds"]["sds_section2_ghs"]["acute_toxicity_inhalation_dusts"] == ""
+    assert response["sds"]["sds_section2_ghs"]["acute_toxicity_inhalation_mists"] == ""
+    assert response["sds"]["sds_section2_ghs"]["skin_corrosion_irritation"] == ""
+    assert response["sds"]["sds_section2_ghs"]["serious_eye_damage_irritation"] == ""
+    assert response["sds"]["sds_section2_ghs"]["respiratory_sensitization"] == ""
+    assert response["sds"]["sds_section2_ghs"]["skin_sensitization"] == ""
+    assert response["sds"]["sds_section2_ghs"]["germ_cell_mutagenicity"] == ""
+    assert response["sds"]["sds_section2_ghs"]["carcinogenicity"] == ""
+    assert response["sds"]["sds_section2_ghs"]["aspiration_hazard"] == ""
+    assert (
+        response["sds"]["sds_section2_ghs"][
+            "hazardous_to_the_aquatic_environment_acute"
+        ]
+        == ""
+    )
+    assert (
+        response["sds"]["sds_section2_ghs"][
+            "hazardous_to_the_aquatic_environment_long_term"
+        ]
+        == ""
+    )
+    assert response["sds"]["sds_section2_ghs"]["hazardous_to_the_ozone_layer"] == ""
+    assert response["sds"]["sds_section14"]["un_number"] == "1294"
+
+
+def test_get_company_sds_fail_from_other_company(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        headers=other_company_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+def test_get_company_sds_fail_from_other_company_id(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    other_company_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        headers=other_company_user_token_headers,
+    )
+
+    assert r.status_code == 400
