@@ -17,6 +17,7 @@ import {
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
   AdminGetCompaniesResponseUnit,
+  CompanySdsShowResponse,
 } from '@/interfaces/api/company';
 import {
   DemoRequestBody,
@@ -269,6 +270,13 @@ export const api = {
     const form = new FormData();
     form.append('file', data.file);
     return axios.post<DemoResponseBody>(`${apiUrl}/api/v1/sdses/demo`, form);
+  },
+
+  async getCompanySds(token: string, companyId: string, sdsId: string) {
+    return axios.get<CompanySdsShowResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
+      authHeaders(token)
+    );
   },
 
   async getCompanySdses(
