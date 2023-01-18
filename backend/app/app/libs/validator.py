@@ -639,6 +639,7 @@ def section2_validation(file_path):
         "麻酔作用 ; Anesthetic Effects",
         "麻酔効果 ; Anesthetic Effect",
         "骨化遅延 ; Ossification Delay",
+        "脾臓 ; Spleen",
     ]
     # aspirationHazard_categories
     aspirationHazard_categories = [
