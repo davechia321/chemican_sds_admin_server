@@ -5,20 +5,28 @@
         class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
       >
         <div class="d-flex flex-row align-center">
-          <v-text-field
+          <v-combobox
+            v-model="keywordList"
             class="custom-form-item"
-            label="◯◯◯で検索"
+            label="キーワードによる絞り込み検索"
+            hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます"
             prepend-inner-icon="mdi-magnify"
             single-line
             outlined
+            multiple
             hide-details
             dense
-            autocomplete="off"
+            chips
+            small-chips
+            deletable-chips
+          />
+
+          <v-btn
+            class="ml-5 custom-form-item"
+            outlined
+            @click="fetchCompanySdses(), fetchCompanySdsesCountWithCondition()"
           >
-          </v-text-field>
-          <v-btn class="ml-5 custom-form-item" outlined>
-            <v-icon left> mdi-filter-outline </v-icon>
-            詳細検索
+            検索する
           </v-btn>
           <v-spacer></v-spacer>
           <div
@@ -51,7 +59,9 @@
               :isLoading="isLoadingSdses"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"
-              @fetchItems="fetchCompanySdses"
+              @fetchItems="
+                fetchCompanySdses(), fetchCompanySdsesCountWithCondition()
+              "
             />
           </div>
           <v-card
@@ -214,11 +224,11 @@ const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
-const productName = ref('');
+const keywordList = ref<Array<string>>([]);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
-const limit = ref<number>(100);
+const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
 
 watch(allSdsCheck, (next, prev) => {
@@ -492,6 +502,7 @@ const fetchCompanySdses = async (): Promise<void> => {
   const res = await dispatchGetCompanySdses(store, {
     limit: limit.value,
     page: page.value - 1,
+    keywordList: keywordList.value,
     companyId: store.state.main.company.uuid,
   });
   if (res) {
@@ -505,19 +516,32 @@ const fetchCompanySdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
+const fetchCompanySdsesCountWithCondition = async (): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  const res = await dispatchGetCompanySdsesCount(store, {
+    companyId: store.state.main.company.uuid,
+    keywordList: keywordList.value,
+  });
+  if (res) {
+    total.value = res.data.total;
+  }
+
+  isLoadingSdses.value = false;
+};
+
 const fetchCompanySdsesCount = async (): Promise<void> => {
   isLoadingSdses.value = true;
 
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
+    keywordList: [],
   });
   if (res) {
-    total.value = res.data.total;
     commitSetCompany(store, {
       ...readCompany(store),
       uploaded_file_number: res.data.total,
     });
-    total.value = res.data.total;
   }
 
   isLoadingSdses.value = false;
@@ -533,6 +557,7 @@ const deleteCompanySds = async (fileUuid: string): Promise<void> => {
   if (res) {
     await fetchCompanySdses();
     await fetchCompanySdsesCount();
+    await fetchCompanySdsesCountWithCondition();
   }
 };
 
@@ -550,6 +575,7 @@ const deleteCompanySdses = async (): Promise<void> => {
   if (res) {
     await fetchCompanySdses();
     await fetchCompanySdsesCount();
+    await fetchCompanySdsesCountWithCondition();
   }
 };
 
@@ -557,7 +583,6 @@ const updateCompanySds = async (
   fileId: string,
   data: CompanySds
 ): Promise<void> => {
-  console.log(data);
   const res = await dispatchUpdateCompanySds(store, {
     companyId: store.state.main.company.uuid,
     fileId: fileId,
@@ -671,6 +696,7 @@ const updateCompanySds = async (
   if (res) {
     await fetchCompanySdses();
     await fetchCompanySdsesCount();
+    await fetchCompanySdsesCountWithCondition();
   }
 };
 
@@ -729,5 +755,6 @@ onMounted(async (): Promise<void> => {
   downloadExportData();
   await fetchCompanySdses();
   await fetchCompanySdsesCount();
+  await fetchCompanySdsesCountWithCondition();
 });
 </script>
