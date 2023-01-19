@@ -1769,7 +1769,7 @@ def test_update_company_sds_success(
             "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
         ],
         "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Airway Irritability)"
+            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
         "products": [
             {
@@ -1914,7 +1914,7 @@ def test_update_company_sds_success(
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
     assert (
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 / Category1(気道刺激性 / Airway Irritability)"
+        == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
     )
 
     assert len(sds.sds_products) == 1
@@ -2019,7 +2019,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
             "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
         ],
         "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Airway Irritability)"
+            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
         "products": [
             {
@@ -2141,7 +2141,7 @@ def test_update_company_sds_fail_with_other_company_user(
             "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
         ],
         "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Airway Irritability)"
+            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
         "products": [
             {

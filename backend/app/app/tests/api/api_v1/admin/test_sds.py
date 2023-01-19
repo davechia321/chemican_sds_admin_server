@@ -430,7 +430,7 @@ def test_update_by_excel_success_1(
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
     assert (
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(気道刺激性 ; Airway Irritability)"
+        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
     )
     sds.sds_products.sort(key=lambda x: x.id)
     assert len(sds.sds_products) == 2
@@ -1300,26 +1300,26 @@ def test_update_by_excel_success_6(
     sds.sds_section2_ghs_toxicity_single_exposures.sort(key=lambda x: x.text)
     assert (
         sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Airway Irritability|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
     )
     assert (
         sds.sds_section2_ghs_toxicity_single_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Airway Irritability|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
     )
     assert (
         sds.sds_section2_ghs_toxicity_single_exposures[2].text
-        == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Airway Irritability|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
     )
 
     sds.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 2
     assert (
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Airway Irritability|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
     )
     assert (
         sds.sds_section2_ghs_toxicity_repeated_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Airway Irritability|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
     )
 
     assert len(sds.sds_products) == 1
