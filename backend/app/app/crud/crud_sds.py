@@ -181,12 +181,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         skip: int = 0,
         limit: int = 100,
         status_id_list: list[int] = StatusId.to_list(),
+        query: str = ".*",
     ) -> List[Sds]:
         return (
             db.query(Sds)
+            .join(Sds.sds_products)
+            .join(SdsProduct.sds_section3_list)
+            .join(SdsSection3.sds_section3_cas_list)
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
+            .filter(
+                (
+                    Sds.name
+                    + SdsProduct.name
+                    + SdsSection3.material_name
+                    + SdsSection3Cas.cas_number
+                ).regexp_match(query)
+            )
             .options(
                 joinedload(Sds.sds_products)
                 .options(
@@ -219,12 +231,25 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         *,
         company_id: str,
         status_id_list: list[int] = StatusId.to_list(),
+        query: str = ".*",
     ) -> int:
         return (
             db.query(Sds)
+            .join(Sds.sds_products)
+            .join(SdsProduct.sds_section3_list)
+            .join(SdsSection3.sds_section3_cas_list)
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
+            .filter(
+                (
+                    Sds.name
+                    + SdsProduct.name
+                    + SdsSection3.material_name
+                    + SdsSection3Cas.cas_number
+                ).regexp_match(query)
+            )
+            .group_by(Sds)
             .count()
         )
 
