@@ -24,7 +24,11 @@
           <v-btn
             class="ml-5 custom-form-item"
             outlined
-            @click="fetchCompanySdses(), fetchCompanySdsesCountWithCondition()"
+            @click="
+              resetPagenation(),
+                fetchCompanySdses(),
+                fetchCompanySdsesCountWithCondition()
+            "
           >
             検索する
           </v-btn>
@@ -421,6 +425,10 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.deleted_at = item.deleted_at;
 
   sdsDetailItem.sds_products = item.sds_products;
+};
+
+const resetPagenation = (): void => {
+  page.value = 1;
 };
 
 const hasPrevSds = computed((): boolean => {

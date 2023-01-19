@@ -24,7 +24,11 @@
           <v-btn
             class="ml-5 custom-form-item"
             outlined
-            @click="fetchCompanySdses(), fetchCompanySdsesCountWithCondition()"
+            @click="
+              resetPagenation(),
+                fetchCompanySdses(),
+                fetchCompanySdsesCountWithCondition()
+            "
           >
             検索する
           </v-btn>
@@ -200,6 +204,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
+import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
@@ -230,6 +235,16 @@ const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
+const statusIdList = ref<Array<number>>([
+  StatusId.DEFAULT.value,
+  StatusId.PROCESSING.value,
+  StatusId.ANALIZED.value,
+  StatusId.ASSISTANT_CHECKING.value,
+  StatusId.ASSISTANT_DONE.value,
+  StatusId.PROCESSED.value,
+  StatusId.COMPLETED.value,
+  StatusId.ERROR.value,
+]);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -444,6 +459,10 @@ const showNextSds = async (): Promise<void> => {
   showSdsDetail(companyFiles.value[index], index);
 };
 
+const resetPagenation = (): void => {
+  page.value = 1;
+};
+
 const showSdsDetail = async (item: any, index: number): Promise<void> => {
   await fetchCompanySds(item.uuid);
   await fetchPdfData(item.uuid);
@@ -504,6 +523,7 @@ const fetchCompanySdses = async (): Promise<void> => {
     page: page.value - 1,
     keywordList: keywordList.value,
     companyId: store.state.main.company.uuid,
+    statusIdList: statusIdList.value,
   });
   if (res) {
     companyFiles.value.push(
@@ -522,6 +542,7 @@ const fetchCompanySdsesCountWithCondition = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
     keywordList: keywordList.value,
+    statusIdList: statusIdList.value,
   });
   if (res) {
     total.value = res.data.total;

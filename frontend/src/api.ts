@@ -296,7 +296,6 @@ export const api = {
       },
       { indices: false }
     );
-    console.log(query);
 
     return axios.get<CompanySdsAdminShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses?${query}`,
