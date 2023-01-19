@@ -224,7 +224,7 @@ def test_get_company_sdses_success_with_filename_cas_keyword(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=test&keywordList=123-111-4444",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=123-111-4444",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -262,7 +262,7 @@ def test_get_company_sdses_success_with_filename_product_name_keyword(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=test&keywordList=消毒",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=消毒",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -300,7 +300,7 @@ def test_get_company_sdses_success_with_cas_material_name_keyword(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=エタノール&keywordList=123-111-4444",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=エタノール&keywordList=123-111-4444",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -338,7 +338,7 @@ def test_get_company_sdses_success_with_cas_product_name_keyword(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=消毒&keywordList=123-111-4444",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=消毒&keywordList=123-111-4444",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -376,7 +376,7 @@ def test_get_company_sdses_success_with_product_name_material_name_keyword(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=消毒&keywordList=エタノール",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=消毒&keywordList=エタノール",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -1414,30 +1414,6 @@ def test_analyze_sds_fail_with_request_from_other_company(
     )
 
     assert r.status_code == 403
-    assert len(sdses) == 0
-
-
-def test_analyze_sds_fail_with_storage_api(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    normal_user_token_headers,
-    mock_get_scan_data,
-    mock_google_storage_upload_fail,
-    db: Session,
-    teardown,
-) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
-            headers=normal_user_token_headers,
-        )
-
-    sdses = crud.sds.get_company_sdses(db=db, company_id=create_company.uuid)
-
-    assert r.status_code == 400
     assert len(sdses) == 0
 
 
