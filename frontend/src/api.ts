@@ -284,12 +284,19 @@ export const api = {
     companyId: string,
     page: number,
     limit: number,
+    keywordList: Array<string>,
     statusIdList?: Array<number>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, page: page, limit: limit },
+      {
+        page: page,
+        limit: limit,
+        status_id_list: statusIdList,
+        keywordList: keywordList,
+      },
       { indices: false }
     );
+    console.log(query);
 
     return axios.get<CompanySdsAdminShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses?${query}`,
@@ -312,10 +319,11 @@ export const api = {
   async getCompanySdsesCount(
     token: string,
     companyId: string,
+    keywordList: Array<string>,
     statusIdList?: Array<number>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList },
+      { status_id_list: statusIdList, keywordList: keywordList },
       { indices: false }
     );
 

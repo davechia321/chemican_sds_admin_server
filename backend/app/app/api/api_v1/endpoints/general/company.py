@@ -40,6 +40,7 @@ from app.plugin.openpyxl import (
     parseSdsSection14,
 )
 from app.plugin.slack import sendSlackNotification
+from app.libs.query import generateRegexQuery
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductUpdate
@@ -1533,7 +1534,7 @@ def get_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    keyword: Optional[list[str]] = Query(default=None),
+    keywordList: List[str] = Query(default=[]),
     status_id_list: Optional[List[int]] = Query(None),
     limit: int = Query(default=100),
     page: int = Query(default=0),
@@ -1543,12 +1544,15 @@ def get_company_sdses(
         if status_id_list is None:
             status_id_list = StatusId.to_list()
 
+        query = generateRegexQuery(keywordList)
+
         sdses = crud.sds.get_company_sdses(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
             limit=limit,
             skip=page * limit,
+            query=query,
         )
         for i in range(len(sdses)):
             sdses[i].assistant_logs = []
@@ -1568,7 +1572,7 @@ def get_company_sdses_count(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    keyword: Optional[list[str]] = Query(default=None),
+    keywordList: List[str] = Query(default=[]),
     status_id_list: Optional[List[int]] = Query(None),
     company=Depends(deps.is_company_user),
 ) -> Any:
@@ -1576,8 +1580,10 @@ def get_company_sdses_count(
         if status_id_list is None:
             status_id_list = StatusId.to_list()
 
+        query = generateRegexQuery(keywordList)
+
         count = crud.sds.count_company_sdses(
-            db, company_id=company_id, status_id_list=status_id_list,
+            db, company_id=company_id, status_id_list=status_id_list, query=query
         )
 
         res = jsonable_encoder({"total": count,})

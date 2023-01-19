@@ -432,7 +432,7 @@ def create_sds_analisys_completed() -> Sds:
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
-                name="customer_company_sds_uuid",
+                name="手のひら用消毒液",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
                 sds_section3_list=[
