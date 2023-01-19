@@ -22,6 +22,7 @@ from app.models import (
 )
 from app.schemas.sds import SdsCreate, SdsUpdate
 from sqlalchemy.orm import Session, joinedload, noload
+from sqlalchemy.sql.functions import coalesce
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -185,18 +186,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> List[Sds]:
         return (
             db.query(Sds)
-            .join(Sds.sds_products)
-            .join(SdsProduct.sds_section3_list)
-            .join(SdsSection3.sds_section3_cas_list)
+            .join(Sds.sds_products, isouter=True)
+            .join(SdsProduct.sds_section3_list, isouter=True)
+            .join(SdsSection3.sds_section3_cas_list, isouter=True)
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
             .filter(
                 (
-                    Sds.name
-                    + SdsProduct.name
-                    + SdsSection3.material_name
-                    + SdsSection3Cas.cas_number
+                    coalesce(Sds.name, "")
+                    + coalesce(SdsProduct.name, "")
+                    + coalesce(SdsSection3.material_name, "")
+                    + coalesce(SdsSection3Cas.cas_number, "")
                 ).regexp_match(query)
             )
             .options(
@@ -235,18 +236,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> int:
         return (
             db.query(Sds)
-            .join(Sds.sds_products)
-            .join(SdsProduct.sds_section3_list)
-            .join(SdsSection3.sds_section3_cas_list)
+            .join(Sds.sds_products, isouter=True)
+            .join(SdsProduct.sds_section3_list, isouter=True)
+            .join(SdsSection3.sds_section3_cas_list, isouter=True)
             .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
             .filter(
                 (
-                    Sds.name
-                    + SdsProduct.name
-                    + SdsSection3.material_name
-                    + SdsSection3Cas.cas_number
+                    coalesce(Sds.name, "")
+                    + coalesce(SdsProduct.name, "")
+                    + coalesce(SdsSection3.material_name, "")
+                    + coalesce(SdsSection3Cas.cas_number, "")
                 ).regexp_match(query)
             )
             .group_by(Sds)

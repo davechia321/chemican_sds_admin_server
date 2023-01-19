@@ -1535,13 +1535,13 @@ def get_company_sdses(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     keywordList: List[str] = Query(default=[]),
-    status_id_list: Optional[List[int]] = Query(None),
+    status_id_list: List[int] = Query(default=[]),
     limit: int = Query(default=100),
     page: int = Query(default=0),
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        if status_id_list is None:
+        if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
 
         query = generateRegexQuery(keywordList)
@@ -1573,11 +1573,11 @@ def get_company_sdses_count(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     keywordList: List[str] = Query(default=[]),
-    status_id_list: Optional[List[int]] = Query(None),
+    status_id_list: List[int] = Query(default=[]),
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        if status_id_list is None:
+        if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
 
         query = generateRegexQuery(keywordList)
