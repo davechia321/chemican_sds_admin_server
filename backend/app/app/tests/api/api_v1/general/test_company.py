@@ -1,6 +1,5 @@
 import base64
 import datetime
-import json
 import re
 
 import pytest
@@ -22,6 +21,426 @@ from app.tests.constant.seed import (
     customer_company_subscription_id,
 )
 from app.tests.utils.utils import random_email, random_lower_string
+
+
+def test_get_company_sdses_success_with_keyword_from_name_column(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=消毒液",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_keyword_from_cas_number_column(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=123-111-4444",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_keyword_from_chemical_name_column(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=エタノール",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_keyword_from_filename_column(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_filename_material_name_keyword(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=エタノール",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_filename_cas_keyword(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=test&keywordList=123-111-4444",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_filename_product_name_keyword(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=test&keywordList=消毒",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_cas_material_name_keyword(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=エタノール&keywordList=123-111-4444",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_cas_product_name_keyword(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=消毒&keywordList=123-111-4444",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_success_with_product_name_material_name_keyword(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=消毒&keywordList=エタノール",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 1
+
+    for sds in response["sdses"]:
+        assert sds["name"] == create_sds_analisys_completed.name
+        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
+        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds[
+            "published_at"
+        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+            "%Y-%m-%d"
+        )
+        assert sds["uuid"] == create_sds_analisys_completed.uuid
+        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
+        assert sds["status_id"] == create_sds_analisys_completed.status_id
+        assert sds["note"] == create_sds_analisys_completed.note
+
+        assert len(sds["assistant_logs"]) == 0
+        assert len(sds["sds_products"]) == 1
+
+
+def test_get_company_sdses_fail_with_double_keyword(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=thisisnotmatch&keywordList=エタノール",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 0
+
+
+def test_get_company_sdses_fail_with_keyword(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=no_data",  # noqa
+        headers=normal_user_token_headers,
+    )
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response["sdses"]) == 0
 
 
 def test_get_company_payment_methods_success(
@@ -1019,7 +1438,7 @@ def test_analyze_sds_fail_with_storage_api(
     sdses = crud.sds.get_company_sdses(db=db, company_id=create_company.uuid)
 
     assert r.status_code == 400
-    assert len(sdses) == 1
+    assert len(sdses) == 0
 
 
 def test_analyze_sds_success_with_free_and_pass_maximum(
