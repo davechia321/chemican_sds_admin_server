@@ -3,15 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve  --mode development",
+    "serve": "vue-cli-service serve",
     "build:dev": "vue-cli-service build --mode development",
     "build:stg": "vue-cli-service build --mode staging",
     "build:prod": "vue-cli-service build --mode production",
     "test:unit": "vue-cli-service test:unit",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "move-pdfjs-express-static": "cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress"
   },
   "dependencies": {
     "@babel/polyfill": "^7.2.5",
+    "@pdftron/pdfjs-express-viewer": "^8.7.0",
     "@typescript-eslint/eslint-plugin": "^5.38.1",
     "@typescript-eslint/parser": "^5.38.1",
     "axios": "^0.18.0",
@@ -44,10 +46,10 @@
     "@vue/cli-service": "^4.1.1",
     "@vue/test-utils": "^1.0.0-beta.28",
     "babel-core": "7.0.0-bridge.0",
-    "sass": "~1.32.12",
-    "sass-loader": "^7.1.0",
     "eslint": "^8.23.0",
     "eslint-plugin-vue": "^9.4.0",
+    "sass": "~1.32.12",
+    "sass-loader": "^7.1.0",
     "ts-jest": "^23.10.5",
     "typescript": "^3.2.4",
     "vue-cli-plugin-vuetify": "^2.0.2",
