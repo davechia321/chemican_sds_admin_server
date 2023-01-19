@@ -741,6 +741,7 @@ export const actions = {
       companyId: string;
       page: number;
       limit: number;
+      keywordList: Array<string>;
       statusIdList?: Array<number>;
     }
   ) {
@@ -750,6 +751,7 @@ export const actions = {
         payload.companyId,
         payload.page,
         payload.limit,
+        payload.keywordList,
         payload.statusIdList
       );
 
@@ -830,12 +832,14 @@ export const actions = {
     payload: {
       companyId: string;
       statusIdList?: Array<number>;
+      keywordList: Array<string>;
     }
   ) {
     try {
       const response = await api.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
+        payload.keywordList,
         payload.statusIdList
       );
 
