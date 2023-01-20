@@ -91,8 +91,6 @@
       <BottomSheet
         :selectedSds="sdsSelectedBottomSheetCheckedSum"
         @delete="deleteCompanySdses"
-        @download="downloadSelectedData"
-        isDownloadable
       />
     </v-main>
     <SdsTableDrawer
@@ -718,30 +716,6 @@ const updateCompanySds = async (
     await fetchCompanySdses();
     await fetchCompanySdsesCount();
     await fetchCompanySdsesCountWithCondition();
-  }
-};
-
-const downloadSelectedData = (): void => {
-  const checkedFileList = companyFiles.value.filter(
-    (row) => row.check === true
-  );
-
-  for (let file of checkedFileList) {
-    let csvContent = '';
-
-    let rowData = `Label,Text,Section`;
-    csvContent += rowData + '\r\n';
-
-    // @ts-ignore
-    file.sds.data.forEach((row) => {
-      let rowData = `"${row.label}","${row.text}","${row?.section ?? ''}"`;
-      csvContent += rowData + '\r\n';
-    });
-    var blob = new Blob([csvContent], { type: 'text/csv' }); //配列に上記の文字列(str)を設定
-    var link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `${file.name.split('.')[0]}.csv`;
-    link.click();
   }
 };
 
