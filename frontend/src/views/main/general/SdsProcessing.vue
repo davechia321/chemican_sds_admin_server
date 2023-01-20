@@ -58,7 +58,7 @@
               :itemsPerPage.sync="limit"
               :page.sync="page"
               :total="total"
-              :safetyDataSheets="companyFiles"
+              :safetyDataSheets.sync="companyFiles"
               :allSdsCheck.sync="allSdsCheck"
               @showSdsDetail="showSdsDetail"
               @showPdf="showPdf"

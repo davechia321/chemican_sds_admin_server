@@ -8,12 +8,19 @@
       :page="page"
       :server-items-length="total"
       :loading="isLoading"
-      @toggle-select-all="emits('toggleSelectAll', $event)"
-      @item-selected="emits('itemSelected', $event)"
       @update:page="updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
       :footer-props="footerProps"
     >
+      <template v-slot:header.check>
+        <v-simple-checkbox :value="allSdsCheck" @input="updateAllSdsCheck" />
+      </template>
+      <template v-slot:item.check="{ item, index }">
+        <v-simple-checkbox
+          :value="item.check"
+          @input="updatesafetyDataSheets(index, $event)"
+        />
+      </template>
       <template v-slot:item.detail="{ item, index }">
         <v-icon @click.stop="emits('showSdsDetail', item, index)"
           >mdi-file-document-outline</v-icon
@@ -66,7 +73,7 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { PropType } from 'vue';
+import { PropType, ref } from 'vue';
 
 import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
@@ -331,12 +338,20 @@ const props = defineProps({
 const emits = defineEmits<{
   (e: 'showSdsDetail', item: CompanySds, index: number): void;
   (e: 'showPdf', item: CompanySds);
-  (e: 'toggleSelectAll', event: SelectSdsItems): void;
   (e: 'itemSelected', event: SelectSdsItem): void;
+  (e: 'update:safetyDataSheets', event: Array<CompanySds>): void;
+  (e: 'update:allSdsCheck', event: boolean): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
   (e: 'fetchItems'): void;
 }>();
+
+const updatesafetyDataSheets = (index: number, e: boolean) => {
+  const data = [...props.safetyDataSheets];
+  data[index].check = e;
+
+  emits('update:safetyDataSheets', data);
+};
 
 const updatePage = (e: number) => {
   emits('update:page', e);
@@ -346,11 +361,16 @@ const updateItemsPerPage = (e: number) => {
   emits('update:itemsPerPage', e);
 };
 
+const updateAllSdsCheck = (e: boolean) => {
+  emits('update:allSdsCheck', e);
+};
+
 const fetchItems = () => {
   emits('fetchItems');
 };
 
 const headers = [
+  { text: '', value: 'check', sortable: false },
   { text: '詳細', value: 'detail', sortable: false },
   { text: 'PDF名', value: 'name', sortable: true },
   { text: '製品名', value: 'uuid', sortable: false },
