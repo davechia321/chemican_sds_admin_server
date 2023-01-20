@@ -13,7 +13,11 @@
       :footer-props="footerProps"
     >
       <template v-slot:header.check>
-        <v-simple-checkbox :value="allSdsCheck" @input="updateAllSdsCheck" />
+        <v-simple-checkbox
+          :indeterminate="allSdsCheck"
+          :value="allSdsCheck"
+          @input="updateAllSdsCheck"
+        />
       </template>
       <template v-slot:item.check="{ item, index }">
         <v-simple-checkbox
