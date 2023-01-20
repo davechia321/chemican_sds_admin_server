@@ -1,6 +1,6 @@
 <template>
   <div>
-    <v-main class="d-flex flex-row fill-height">
+    <v-main class="d-flex flex-row fill-height pt-0">
       <div
         class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
       >
