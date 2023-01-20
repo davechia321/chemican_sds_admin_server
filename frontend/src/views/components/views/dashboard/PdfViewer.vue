@@ -1,10 +1,10 @@
 <template>
-  <div ref="pdfview" style="height: 70vh"></div>
+  <div ref="pdfview" style="height: 100vh"></div>
 </template>
 
 <script setup lang="ts">
 import WebViewer from '@pdftron/pdfjs-express-viewer';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 // https://pdfjs.express/
 const props = defineProps({
   pdf: String,
@@ -14,6 +14,8 @@ const props = defineProps({
   },
 });
 const pdfview = ref('');
+const instance = ref();
+
 const base64ToBlob = (base64): any => {
   const bin = atob(base64.replace(/^.*,/, ''));
   const buffer = new Uint8Array(bin.length);
@@ -33,18 +35,34 @@ const base64ToBlob = (base64): any => {
 const pdfjsExpressViewerApiKey =
   process.env.VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY;
 
-onMounted((): void => {
-  WebViewer(
+const initPdfjsExpressInstance = async () => {
+  const inst = await WebViewer(
     {
       path: './pdfjsexpress',
       licenseKey: pdfjsExpressViewerApiKey,
     },
     pdfview.value
-  ).then((instance) => {
-    instance.UI.loadDocument(base64ToBlob(props.pdf), {
-      filename: props.fileName,
-    });
-    instance.setFitMode(instance.FitMode.FitWidth);
+  );
+  instance.value = inst;
+  return;
+};
+
+const renderPdf = () => {
+  instance.value.UI.loadDocument(base64ToBlob(props.pdf), {
+    filename: props.fileName,
   });
+  instance.value.setFitMode(instance.value.FitMode.FitWidth);
+};
+
+onMounted(async () => {
+  await initPdfjsExpressInstance();
+  renderPdf();
 });
+
+watch(
+  () => props.pdf,
+  () => {
+    renderPdf();
+  }
+);
 </script>
