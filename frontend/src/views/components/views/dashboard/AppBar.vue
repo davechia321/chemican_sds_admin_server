@@ -19,10 +19,7 @@
       </div>
       <v-tabs class="top-menu-tabs" color="#057857">
         <v-tab :to="{ name: 'sdsList' }">SDS一覧</v-tab>
-        <v-tab :to="{ name: 'sdsProcessing' }"
-          >処理中SDS
-          <v-chip class="tips">1756</v-chip>
-        </v-tab>
+        <v-tab :to="{ name: 'sdsProcessing' }">処理中SDS</v-tab>
         <v-tab :to="{ name: 'sdsUpload' }">SDS登録</v-tab>
         <v-dialog :value="exportDialog" width="500" :retain-focus="false">
           <template v-slot:activator="dialogActivator">
@@ -80,12 +77,6 @@
     </div>
 
     <v-spacer></v-spacer>
-
-    <v-btn icon>
-      <v-badge dot overlap class="bell-dot">
-        <v-icon>mdi-bell-outline</v-icon>
-      </v-badge>
-    </v-btn>
 
     <DashboardMenu v-on:logout="$emit('logout')" />
   </v-app-bar>

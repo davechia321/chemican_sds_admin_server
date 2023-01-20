@@ -16,9 +16,9 @@
       </v-chip>
     </div>
 
-    <div class="global-message-container wrap-container d-flex align-center">
+    <!-- <div class="global-message-container wrap-container d-flex align-center">
       <div class="global-message">2022/6/5 システムメンテナンスのお知らせ</div>
-    </div>
+    </div> -->
   </div>
 </template>
 
