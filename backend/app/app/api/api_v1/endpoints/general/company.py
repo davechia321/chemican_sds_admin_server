@@ -1610,7 +1610,7 @@ def get_sds_export(
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
 
-        sdses = crud.sds.get_company_sdses(
+        sdses = crud.sds.get_company_sdses_load_children(
             db, company_id=company_id, status_id_list=status_id_list,
         )
 
