@@ -6,23 +6,21 @@ import {
   CompanyUpdateRequestParams,
   CompanyUserCreateRequestBody,
   CreateBillingPortalSessionRequestBody,
-  CreateCompanySdsRequestBody,
+  CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/company';
-import { DemoRequestBody } from '@/interfaces/api/sds';
-import {
-  AdminCreateUserRequestBody,
-  AdminCreateUserResponse,
-  AdminUpdateUserRequestBody,
-  AdminUpdateUserResponse,
-} from '@/interfaces/api/user';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/info';
+import { DemoRequestBody } from '@/interfaces/api/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
+import {
+  AdminCreateUserRequestBody,
+  AdminUpdateUserRequestBody,
+} from '@/interfaces/api/user';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
@@ -43,8 +41,6 @@ import {
   commitSetUserProfile,
 } from './mutations';
 import { AppNotification, MainState } from './state';
-import { StringLiteral } from 'typescript';
-import { statusList } from '@/lib/formItem';
 
 type MainContext = ActionContext<MainState, State>;
 
@@ -911,18 +907,39 @@ export const actions = {
     }
   },
 
+  async actionGetGcsSignedUrl(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      sdsList: Array<CreateCompanySdsRequestUnit>;
+    }
+  ) {
+    try {
+      const response = await api.getGcsSignedUrl(
+        context.state.token,
+        payload.companyId,
+        payload.sdsList
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionCreateCompanySdses(
     context: MainContext,
     payload: {
       companyId: string;
-      form: CreateCompanySdsRequestBody;
+      sdsList: Array<CreateCompanySdsRequestUnit>;
     }
   ) {
     try {
       const response = await api.createSdses(
         context.state.token,
         payload.companyId,
-        payload.form
+        payload.sdsList
       );
 
       return response;
@@ -1257,3 +1274,4 @@ export const dispatchAdminDeleteUser = dispatch(actions.actionAdminDeleteUser);
 export const dispatchAdminGetCompanies = dispatch(
   actions.actionAdminGetCompanies
 );
+export const dispatchGetGcsSignedUrl = dispatch(actions.actionGetGcsSignedUrl);

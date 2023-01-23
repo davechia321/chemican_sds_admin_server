@@ -164,9 +164,17 @@ export interface CompanySdsDataResponse {
   data: string;
 }
 
+export interface CreateCompanySdsRequestUnit {
+  sds_uuid: string;
+  filename: string;
+  upload_filename: string;
+  timestamp: number;
+  gcs_signed_url: string | null;
+  note: string | null;
+}
+
 export interface CreateCompanySdsRequestBody {
-  sdses: Array<File>;
-  note: string;
+  sdses: Array<CreateCompanySdsRequestUnit>;
 }
 
 export interface CompanySdsCountResponse {
