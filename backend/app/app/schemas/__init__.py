@@ -2,7 +2,16 @@ from .assistant_log import AssistantLogCreate  # noqa
 from .assistant_log import AssistantLogBase, AssistantLogUpdate  # noqa
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate  # noqa
 from .msg import Msg  # noqa
-from .sds import Sds, SdsBase, SdsCreate, SdsInDB, SdsInDBBase, SdsUpdate  # noqa
+from .sds import (
+    Sds,
+    SdsBase,
+    SdsCreate,
+    SdsFile,
+    SdsFileResponse,  # noqa
+    SdsInDB,
+    SdsInDBBase,
+    SdsUpdate,
+)
 from .sds_product import SdsProductCreate  # noqa
 from .sds_product import (  # noqa
     SdsProduct,
