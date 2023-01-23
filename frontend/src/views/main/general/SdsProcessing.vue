@@ -515,6 +515,8 @@ const fetchCompanySdses = async (): Promise<void> => {
       StatusId.ANALIZED.value,
       StatusId.ASSISTANT_CHECKING.value,
       StatusId.ASSISTANT_DONE.value,
+      StatusId.CROSSCHECKING.value,
+      StatusId.CROSSCHECK_DONE.value,
     ],
   });
   if (res) {

@@ -73,8 +73,10 @@ class StatusId(IntEnum):
     ANALIZED = 20000
     ASSISTANT_CHECKING = 30000
     ASSISTANT_DONE = 40000
-    PROCESSED = 50000
-    COMPLETED = 60000
+    CROSSCHECKING = 50000
+    CROSSCHECK_DONE = 60000
+    PROCESSED = 70000
+    COMPLETED = 80000
     ERROR = 90000
 
     @classmethod
@@ -85,6 +87,8 @@ class StatusId(IntEnum):
             cls.ANALIZED,
             cls.ASSISTANT_CHECKING,
             cls.ASSISTANT_DONE,
+            cls.CROSSCHECKING,
+            cls.CROSSCHECK_DONE,
             cls.PROCESSED,
             cls.COMPLETED,
             cls.ERROR,
