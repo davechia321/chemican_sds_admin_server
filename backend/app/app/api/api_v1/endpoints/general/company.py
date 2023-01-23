@@ -1097,17 +1097,14 @@ async def post_sds_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    sds_list: list[UploadFile] = File(...),
-    note: str = Form(default=""),
+    sds_list: list[schemas.SdsFile],
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
     Form: sds_list(list[UploadFile]): スキャンするファイルのデータ
-
     Returns: None
-
     Note:
         スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
         Cloud Storageに読み取るSDSをアップロードする
@@ -1121,14 +1118,13 @@ async def post_sds_sdses(
                 status_code=400, detail="Bad Request",
             )
         obj_in_list: list[SdsCreate] = []
-        for file in sds_list:
-            filename = file.filename
+        for sds in sds_list:
 
             # アップロードするデータを初期化
-            sds_uuid: str = str(uuid.uuid4())
-            timestamp: int = int(datetime.datetime.now().timestamp())
-            upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
-            file_path = f"sds/{company_id}/{upload_filename}"
+            filename: str = sds.filename
+            sds_uuid: str = sds.sds_uuid
+            timestamp: int = sds.timestamp
+            note: str = sds.note
 
             # DBに保存
             sds = SdsCreate(
@@ -1202,30 +1198,58 @@ async def post_sds_sdses(
             obj_in_list.append(sds)
         crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
 
-        for i, file in enumerate(sds_list):
-            filename = obj_in_list[i].name
-            pdf_bytes = file.file.read()
-            sds_uuid: str = obj_in_list[i].uuid
-            timestamp: int = obj_in_list[i].timestamp
-            upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
-            file_path = f"sds/{company_id}/{upload_filename}"
+        return JSONResponse(content=jsonable_encoder({}))
 
-            # ファイルをstorageにアップロード
-            crud.crud_storage.upload(
-                bucket=settings.GOOGLE_STORAGE_BUCKET,
-                filebytes=pdf_bytes,
-                path=file_path,
-                metadata={
-                    "sds_uuid": sds_uuid,
-                    "filename": filename,
-                    "upload_filename": upload_filename,
-                    "timestamp": timestamp,
-                    "company_id": company_id,
-                },
-                content_type=file.content_type,
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.post(
+    "/{company_id}/get_signed_url", response_model=list[schemas.SdsFileResponse]
+)
+async def post_sds_get_signed_url(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_list: list[schemas.SdsFile],
+    company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+) -> Any:
+    """
+    Args: company_id(str): companyテーブルのuuid。
+    Form: sds_list(list[SdsFileList]): スキャンするファイルのメタデータ
+    Returns SdsFileListにCloud Storageの署名付きURLを追加
+    Note:
+        スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
+        Cloud Storageへアップロードする署名付きURLを取得する
+    """
+    try:
+        # ファイルの数をカウントする
+        count_sdses = crud.sds.count_company_sdses(db=db, company_id=company_id)
+        # プランごとに設定されたファイル数を超えていたらエラー
+        if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
             )
 
-        return JSONResponse(content=jsonable_encoder({}))
+        res = []
+        for sds in sds_list:
+            metadata = {
+                "x-goog-meta-sds_uuid": sds.sds_uuid,
+                "x-goog-meta-timestamp": str(sds.timestamp),
+                "x-goog-meta-company_id": company_id,
+            }
+            gcs_signed_url = crud.crud_storage.put_signed_url(
+                metadata=metadata,
+                filepath=f"sds/{company_id}/{sds.upload_filename}",
+                filename=f"{sds.upload_filename}",
+            )
+            sds.gcs_signed_url = gcs_signed_url
+            res.append(sds)
+        return res
 
     except Exception as e:
         print(e)
@@ -1863,3 +1887,4 @@ def get_company_sds(
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )
+
