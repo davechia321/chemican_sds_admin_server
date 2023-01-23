@@ -46,5 +46,6 @@ export const pdfDisplayOptions: Array<Object> = [
 export const roleList: Array<FormItem> = [
   { value: RoleId.DEFAULT.value, text: RoleId.DEFAULT.text },
   { value: RoleId.ASSISTANT.value, text: RoleId.ASSISTANT.text },
+  { value: RoleId.SUPERVISOR.value, text: RoleId.SUPERVISOR.text },
   { value: RoleId.ADMIN.value, text: RoleId.ADMIN.text },
 ];

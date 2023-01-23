@@ -87,6 +87,7 @@ export class RoleId {
 
   static readonly DEFAULT = new RoleId(0, 'ユーザー');
   static readonly ASSISTANT = new RoleId(7000000, 'アルバイト');
+  static readonly SUPERVISOR = new RoleId(8000000, '監督者');
   static readonly ADMIN = new RoleId(9000000, '管理者');
 
   private constructor(readonly value: number, readonly text: string) {
