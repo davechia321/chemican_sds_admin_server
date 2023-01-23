@@ -19,7 +19,7 @@ def test_get_assistant_logs_with_sds_status_assistant_done(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=40000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id_list=40000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -72,7 +72,7 @@ def test_get_assistant_logs_empty_with_sds_completed(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=60000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id_list=60000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -96,7 +96,7 @@ def test_get_assistant_logs_empty_with_sds_processed(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=50000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id_list=50000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -120,7 +120,7 @@ def test_get_assistant_logs_empty_with_sds_processing(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=10000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id_list=10000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -144,7 +144,7 @@ def test_get_assistant_logs_empty_with_sds_assistant_checking(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=30000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id_list=30000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -168,7 +168,7 @@ def test_get_assistant_logs_empty_with_sds_analyzed(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id_list=20000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id_list=20000",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -193,7 +193,7 @@ def test_get_assistant_logs_with_sds_fail_with_other_assistant(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=1&limit=50&status_id=20000",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_user.uuid}?page=0&limit=50&status_id=20000",  # noqa
         headers=assistant_user2_token_headers,
     )
 
