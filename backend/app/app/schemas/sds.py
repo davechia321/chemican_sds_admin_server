@@ -111,6 +111,20 @@ class SdsUpdate(SdsBase):
     deleted_at: Optional[datetime] = None
 
 
+class SdsFile(BaseModel):
+    sds_uuid: str
+    filename: str
+    upload_filename: str
+    timestamp: int
+    gcs_signed_url: Optional[str] = None
+    note: Optional[str] = None
+
+
+class SdsFileResponse(SdsFile):
+    class Config:
+        orm_mode = True
+
+
 class SdsInDBBase(SdsBase):
     uuid: Optional[int] = None
 

@@ -1,10 +1,13 @@
 import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
+import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
 import {
+  AdminGetCompaniesResponseUnit,
   CompanySdsAdminShowResponse,
   CompanySdsCountResponse,
   CompanySdsDataResponse,
+  CompanySdsShowResponse,
   CompanySdsSingleResponse,
   CompanyShowResponse,
   CompanyUpdateRequestBody,
@@ -12,38 +15,34 @@ import {
   CompanyUserCreateRequestBody,
   CompanyUserCreateResponse,
   CreateBillingPortalSessionRequestBody,
-  CreateCompanySdsRequestBody,
+  CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
-  AdminGetCompaniesResponseUnit,
-  CompanySdsShowResponse,
 } from '@/interfaces/api/company';
+import {
+  InquiryRequestBody,
+  QuotationRequestBody,
+} from '@/interfaces/api/info';
 import {
   DemoRequestBody,
   DemoResponseBody,
   IndexAdminSds,
   UpdateAdminCompanySdsAssistantLogResponse,
 } from '@/interfaces/api/sds';
-import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
-import {
-  InquiryRequestBody,
-  QuotationRequestBody,
-} from '@/interfaces/api/info';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
+  AdminCreateUserRequestBody,
+  AdminCreateUserResponse,
+  AdminGetUsers,
+  AdminUpdateUserRequestBody,
+  AdminUpdateUserResponse,
   UserCreateRequestBody,
   UserCreateResponse,
   UserIndexResponseUnit,
   UserShowResponse,
   UserUpdateRequestBody,
   UserUpdateResponse,
-  AdminCreateUserRequestBody,
-  AdminCreateUserResponse,
-  AdminUpdateUserRequestBody,
-  AdminUpdateUserResponse,
-  AdminDeleteUserResponse,
-  AdminGetUsers,
 } from '@/interfaces/api/user';
 import axios from 'axios';
 import {
@@ -391,19 +390,26 @@ export const api = {
     );
   },
 
+  async getGcsSignedUrl(
+    token: string,
+    companyId: string,
+    sdsList: Array<CreateCompanySdsRequestUnit>
+  ) {
+    return axios.post<Array<CreateCompanySdsRequestUnit>>(
+      `${apiUrl}/api/v1/companies/${companyId}/get_signed_url`,
+      sdsList,
+      authHeaders(token)
+    );
+  },
+
   async createSdses(
     token: string,
     companyId: string,
-    formData: CreateCompanySdsRequestBody
+    sdsList: Array<CreateCompanySdsRequestUnit>
   ) {
-    const form = new FormData();
-    for (const sds of formData.sdses) {
-      form.append('sds_list', sds);
-    }
-    form.append('note', formData.note);
     return axios.post(
       `${apiUrl}/api/v1/companies/${companyId}/analisys`,
-      form,
+      sdsList,
       authHeaders(token)
     );
   },

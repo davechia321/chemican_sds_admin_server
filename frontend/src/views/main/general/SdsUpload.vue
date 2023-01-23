@@ -131,6 +131,9 @@
               :isLoading="isUploading"
             />
           </div>
+          <div v-if="isUploading" class="text-body1 text-left my-2">
+            {{ uploaded }} / {{ files.length }}件のファイルアップロード中
+          </div>
         </div>
 
         <div
@@ -155,30 +158,32 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, reactive, onMounted } from 'vue';
-
+import { CreateCompanySdsRequestUnit } from '@/interfaces/api/company';
+import { MAX_FILE_SIZE } from '@/lib/constant';
+import { pdfDisplayOptions } from '@/lib/formItem';
+import router from '@/router';
+import { store } from '@/store/index';
 import {
   dispatchCreateCompanySdses,
-  dispatchGetCompanySdsesCount,
+  dispatchGetGcsSignedUrl,
 } from '@/store/main/actions';
 import { commitAddNotification } from '@/store/main/mutations';
-import { store } from '@/store/index';
-import router from '@/router';
-import { pdfDisplayOptions } from '@/lib/formItem';
-import { MAX_FILE_SIZE } from '@/lib/constant';
-import { Parallel } from '@/plugins/promise';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import UploadFileTable, {
   UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
+import UUID from 'uuidjs';
+import { computed, onMounted, reactive, ref } from 'vue';
 
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const files = ref<Array<File>>([]);
+const fileMetas = ref<Array<CreateCompanySdsRequestUnit>>([]);
 const input = ref<null | HTMLInputElement>(null);
 const isUploading = ref<boolean>(false);
+const uploaded = ref<number>(0);
 const pdfFile = reactive<UploadFile>({
   lastModified: 0,
   lastModifiedDate: {},
@@ -231,8 +236,24 @@ const selectFile = (e): void => {
     return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
   });
 
+  const metas: Array<CreateCompanySdsRequestUnit> = res.map((file: File) => {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const filename = file.name;
+
+    const obj: CreateCompanySdsRequestUnit = {
+      sds_uuid: UUID.generate(),
+      filename: filename,
+      timestamp: timestamp,
+      upload_filename: `${timestamp}.${filename}`,
+      gcs_signed_url: '',
+      note: '',
+    };
+    return obj;
+  });
   files.value.splice(0);
   files.value.push(...res);
+  fileMetas.value.splice(0);
+  fileMetas.value.push(...metas);
 };
 
 const reset = (): void => {
@@ -241,43 +262,49 @@ const reset = (): void => {
   selectedPdfDisplayOption.value = 'none';
 };
 
-// Task: GCSへのアップロードをフロント側で行ってから、サーバーにfile以外のデータをPOSTする
-const createFiles = async (): Promise<void> => {
+const createFiles = async () => {
   if (!files.value.length) {
     return;
   }
   isUploading.value = true;
-  const requestUnit = 6;
-
-  const requestLength = Math.ceil(files.value.length / requestUnit);
-
-  const ps = Parallel();
-  for (let i = 0; i < requestLength; i++) {
-    ps.add(
-      new Promise((resolve) => {
-        dispatchCreateCompanySdses(store, {
-          companyId: store.state.main.company.uuid,
-          form: {
-            sdses: files.value.slice(i * requestUnit, (i + 1) * requestUnit),
-            note: '',
+  try {
+    const res: any = await dispatchGetGcsSignedUrl(store, {
+      companyId: store.state.main.company.uuid,
+      sdsList: fileMetas.value,
+    });
+    const gcsPromises = files.value.map((file, index) => {
+      return new Promise(async (resolve) => {
+        const body = files.value[index];
+        const url: any = res.data[index].gcs_signed_url;
+        const metadata = res.data[index];
+        await fetch(url, {
+          headers: {
+            'x-goog-meta-sds_uuid': metadata.sds_uuid,
+            'x-goog-meta-timestamp': metadata.timestamp,
+            'x-goog-meta-company_id': store.state.main.company.uuid,
           },
+          method: 'PUT',
+          body: body,
         });
-        resolve(i);
-      })
-    );
-    await ps.wait(3);
+        resolve(uploaded.value++);
+      });
+    });
+    await Promise.all(gcsPromises);
+    await dispatchCreateCompanySdses(store, {
+      companyId: store.state.main.company.uuid,
+      sdsList: fileMetas.value,
+    });
+    commitAddNotification(store, {
+      content:
+        'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
+      color: 'success',
+    });
+    router.push({ name: 'sdsList' });
+  } catch (e) {
+    console.log(e);
+  } finally {
+    isUploading.value = false;
   }
-
-  await ps.all();
-
-  commitAddNotification(store, {
-    content:
-      'SDSファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-    color: 'success',
-  });
-
-  router.push({ name: 'sdsList' });
-  isUploading.value = false;
 };
 
 onMounted((): void => {
