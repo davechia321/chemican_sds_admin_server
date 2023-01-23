@@ -27,37 +27,28 @@ def get_assistant_files(
         # Assistantユーザーが他のユーザーの情報を閲覧しようとしたらエラーになる
         if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:
             return JSONResponse(
-                status_code=403,
-                content={"message": "Not Authenticated"},
+                status_code=403, content={"message": "Not Authenticated"},
             )
 
         assistant_log_list = crud.assistant_log.get_by_user_id(
             db=db,
             user_id=user_id,
-            offset=(page - 1) * limit,
+            offset=page * limit,
             limit=limit,
             status_id_list=status_id_list,
         )
 
         total = crud.assistant_log.count_by_user_id(
-            db=db,
-            user_id=user_id,
-            status_id_list=status_id_list,
+            db=db, user_id=user_id, status_id_list=status_id_list,
         )
 
-        res = jsonable_encoder(
-            {
-                "assistant_logs": assistant_log_list,
-                "total": total,
-            }
-        )
+        res = jsonable_encoder({"assistant_logs": assistant_log_list, "total": total,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -72,22 +63,16 @@ def get_assistant_files_count(
         # Assistantユーザーが他のユーザーの情報を閲覧しようとしたらエラーになる
         if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:
             return JSONResponse(
-                status_code=403,
-                content={"message": "Not Authenticated"},
+                status_code=403, content={"message": "Not Authenticated"},
             )
 
         result = crud.assistant_log.count_by_user_id(db=db, user_id=user_id)
 
-        res = jsonable_encoder(
-            {
-                "total": result,
-            }
-        )
+        res = jsonable_encoder({"total": result,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )

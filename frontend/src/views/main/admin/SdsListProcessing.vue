@@ -42,7 +42,7 @@ const fetchSdses = async (): Promise<void> => {
   const statusIdList = [StatusId.ASSISTANT_CHECKING.value];
   const res = await dispatchGetAdminAssistantLogsWithSds(store, {
     userId: store.state.main.userProfile.uuid,
-    page: page.value,
+    page: page.value - 1,
     limit: limit.value,
     statusIdList: statusIdList,
   });
