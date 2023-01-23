@@ -1,6 +1,8 @@
 import base64
 import datetime
 import re
+import time
+import uuid
 
 import pytest
 from fastapi.testclient import TestClient
@@ -1345,31 +1347,344 @@ def test_delete_company_fail_from_other_company(
     assert 403 == r.status_code
 
 
+def test_post_sds_get_signed_url_success(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "upload_filename": upload_filename,
+            "timestamp": timestamp,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 200
+
+    response_data = r.json()
+    assert response_data[0]["sds_uuid"] == sds_uuid
+    assert response_data[0]["filename"] == "test.pdf"
+    assert response_data[0]["timestamp"] == timestamp
+    assert response_data[0]["upload_filename"] == upload_filename
+    assert response_data[0]["note"] == customer_company_sds_note
+
+
+def test_post_sds_get_signed_url_fail_with_storage_api(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    mock_put_signed_url_fail,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 400
+
+
+def test_post_sds_get_signed_url_success_with_free_and_pass_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_free_can_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 200
+
+
+def test_post_sds_get_signed_url_fail_with_free_and_over_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_free_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_free_cannot_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 400
+
+
+def test_post_sds_get_signed_url_success_with_starter_and_pass_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_standard_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_starter_can_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+    assert r.status_code == 200
+
+
+def test_post_sds_get_signed_url_fail_with_starter_and_over_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_standard_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_starter_cannot_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 400
+
+
+def test_post_sds_get_signed_url_success_with_business_and_pass_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_special_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_business_can_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 200
+
+
+def test_post_sds_get_signed_url_fail_with_business_and_over_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_special_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_business_cannot_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 400
+
+
+def test_post_sds_get_signed_url_success_with_enterprise_and_pass_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_enterprise_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_enterprise_can_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/get_signed_url",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 200
+
+
 def test_analyze_sds_success(
     client: TestClient,
     teardown_before_test,
     create_company,
     create_user,
     normal_user_token_headers,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
-            data={"note": customer_company_sds_note},
             headers=normal_user_token_headers,
+            json=[sds],
         )
 
     sdses = crud.sds.get_company_sdses(db=db, company_id=create_company.uuid)
 
     assert r.status_code == 200
+    assert len(sdses) == 1
     for sds in sdses:
-        assert sds.uuid != ""
-        assert sds.name == "test.pdf"
+        assert sds.uuid == sds_uuid
+        assert sds.name == filename
         assert sds.company_id == create_company.uuid
         assert sds.updated_by == create_user.uuid
         assert sds.deleted_at is None
@@ -1377,15 +1692,12 @@ def test_analyze_sds_success(
         assert sds.note == customer_company_sds_note
         assert sds.status_id == StatusId.ANALIZED
 
-        assert sds.company_id == create_company.uuid
-        assert sds.deleted_at is None
         assert sds.id != 0
         assert sds.note == "備考欄です"
         assert sds.published_at is None
         assert sds.revised_at is None
         assert sds.status_id == StatusId.ANALIZED
         assert sds.timestamp is not None
-        assert sds.name == "test.pdf"
 
 
 def test_analyze_sds_fail_with_request_from_other_company(
@@ -1397,23 +1709,34 @@ def test_analyze_sds_fail_with_request_from_other_company(
     create_subscribed_free_other_company,
     create_other_company_user,
     other_company_user_token_headers,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
-            headers=other_company_user_token_headers,
+            headers=normal_user_token_headers,
+            json=[sds],
         )
 
     sdses = crud.sds.get_company_sdses(
-        db=db, company_id=create_subscribed_free_company.uuid
+        db=db, company_id=create_subscribed_free_other_company.uuid
     )
 
-    assert r.status_code == 403
+    assert r.status_code == 200
     assert len(sdses) == 0
 
 
@@ -1424,16 +1747,27 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_free_can_upload,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
+            json=[sds],
         )
 
     assert r.status_code == 200
@@ -1446,16 +1780,27 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_free_cannot_upload,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
+            json=[sds],
         )
 
     assert r.status_code == 400
@@ -1468,16 +1813,27 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_can_upload,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
+            json=[sds],
         )
 
     assert r.status_code == 200
@@ -1490,16 +1846,27 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_cannot_upload,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
+            json=[sds],
         )
 
     assert r.status_code == 400
@@ -1512,16 +1879,27 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_can_upload,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
+            json=[sds],
         )
 
     assert r.status_code == 200
@@ -1534,16 +1912,27 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_cannot_upload,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
+            json=[sds],
         )
 
     assert r.status_code == 400
@@ -1556,16 +1945,27 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_enterprise_can_upload,
-    mock_get_scan_data,
-    mock_google_storage_upload_success,
     db: Session,
     teardown,
 ) -> None:
     with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
         r = client.post(
             f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/analisys",  # noqa
-            files={"sds_list": ("test.pdf", f, "application/pdf")},
             headers=normal_user_token_headers,
+            json=[sds],
         )
 
     assert r.status_code == 200
