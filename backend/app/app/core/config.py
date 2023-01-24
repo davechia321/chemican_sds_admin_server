@@ -69,6 +69,7 @@ class Settings(BaseSettings):
             )
         elif (
             os.getenv("ENV", "development") == "stg"
+            or os.getenv("ENV", "development") == "test-env"
             or os.getenv("ENV", "development") == "prod"
         ):
             url = engine.url.URL.create(
