@@ -31,9 +31,32 @@ export const statusList: Array<FormItem> = [
     value: StatusId.ASSISTANT_CHECKING.value,
     text: StatusId.ASSISTANT_CHECKING.text,
   },
+  { value: StatusId.CROSSCHECKING.value, text: StatusId.CROSSCHECKING.text },
+  {
+    value: StatusId.CROSSCHECK_DONE.value,
+    text: StatusId.CROSSCHECK_DONE.text,
+  },
   { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
   { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
-  { value: StatusId.ERROR.value, text: StatusId.ERROR.text },
+];
+
+export const adminStatusList: Array<FormItem> = [
+  { value: StatusId.PROCESSING.value, text: StatusId.PROCESSING.adminText },
+  { value: StatusId.ANALIZED.value, text: StatusId.ANALIZED.adminText },
+  {
+    value: StatusId.ASSISTANT_CHECKING.value,
+    text: StatusId.ASSISTANT_CHECKING.adminText,
+  },
+  {
+    value: StatusId.CROSSCHECKING.value,
+    text: StatusId.CROSSCHECKING.adminText,
+  },
+  {
+    value: StatusId.CROSSCHECK_DONE.value,
+    text: StatusId.CROSSCHECK_DONE.adminText,
+  },
+  { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.adminText },
+  { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.adminText },
 ];
 
 export const pdfDisplayOptions: Array<Object> = [

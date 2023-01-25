@@ -60,6 +60,7 @@
     </v-main>
     <SdsTableDrawer
       v-if="showData"
+      :statusList="adminStatusList"
       :productFormItems.sync="productFormItems"
       :showSdsDetailView.sync="showData"
       :pdf="pdfBlob"
@@ -153,6 +154,7 @@
 import { onMounted, ref } from 'vue';
 
 import { store } from '@/store/index';
+import { adminStatusList } from '@/lib/formItem';
 import {
   dispatchAdminGetCompanySds,
   dispatchAdminGetCompanySdsData,

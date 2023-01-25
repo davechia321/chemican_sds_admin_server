@@ -95,6 +95,7 @@
     </v-main>
     <SdsTableDrawer
       v-if="showSdsDetailView"
+      :statusList="statusList"
       :showSdsDetailView.sync="showSdsDetailView"
       :pdf="pdfBlob"
       :statusId.sync="sdsDetailItem.status_id"
@@ -203,7 +204,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { pdfDisplayOptions } from '@/lib/formItem';
+import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,

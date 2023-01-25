@@ -67,11 +67,11 @@ export class StatusId {
   );
   static readonly CROSSCHECK_DONE = new StatusId(
     60000,
-    '分析中',
+    '分析完了',
     'ダブルチェック完了'
   );
-  static readonly PROCESSED = new StatusId(70000, '分析完了', '処理完了');
-  static readonly COMPLETED = new StatusId(80000, '完了', '');
+  static readonly PROCESSED = new StatusId(70000, '編集中', 'ユーザー編集中');
+  static readonly COMPLETED = new StatusId(80000, '完了', '完了');
   static readonly ERROR = new StatusId(90000, 'エラー発生', '');
 
   private constructor(

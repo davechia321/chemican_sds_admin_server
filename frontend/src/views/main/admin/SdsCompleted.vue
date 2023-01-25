@@ -27,6 +27,7 @@
     </v-main>
     <SdsTableDrawer
       v-if="showData"
+      :statusList="adminStatusList"
       :productFormItems="productFormItems"
       :showSdsDetailView.sync="showData"
       :pdf="pdfBlob"
@@ -119,6 +120,7 @@
 import { onMounted, ref } from 'vue';
 
 import { StatusId } from '@/lib/enum';
+import { adminStatusList } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
