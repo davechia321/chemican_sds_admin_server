@@ -55,16 +55,20 @@ export class StatusId {
   static readonly PROCESSING = new StatusId(10000, '処理中', '');
   static readonly ANALIZED = new StatusId(20000, '分析中', '開始前');
   static readonly ASSISTANT_CHECKING = new StatusId(30000, '分析中', '作業中');
-  static readonly ASSISTANT_DONE = new StatusId(40000, '分析中', '作業完了');
+  static readonly ASSISTANT_DONE = new StatusId(
+    40000,
+    '分析中',
+    'エクセルアップロード完了'
+  );
   static readonly CROSSCHECKING = new StatusId(
     50000,
     '分析中',
-    'クロスチェック中'
+    'ダブルチェック中'
   );
   static readonly CROSSCHECK_DONE = new StatusId(
     60000,
     '分析中',
-    'クロスチェック完了'
+    'ダブルチェック完了'
   );
   static readonly PROCESSED = new StatusId(70000, '分析完了', '処理完了');
   static readonly COMPLETED = new StatusId(80000, '完了', '');
