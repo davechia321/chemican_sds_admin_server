@@ -7,7 +7,6 @@ Create Date: 2023-01-23 17:35:32.296965
 """
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
 revision = "c869ed071b98"
 down_revision = "156e969287e6"
@@ -22,8 +21,8 @@ def upgrade():
     op.execute(
         "INSERT INTO m_status (id, name, created_at, updated_at) VALUES (80000, '完了', '2022-09-01 00:00:00', '2022-09-01 00:00:00');"
     )
-    op.execute("UPDATE m_status SET name = 'クロスチェック完了' WHERE id = 60000;")
-    op.execute("UPDATE m_status SET name = 'クロスチェック中' WHERE id = 50000;")
+    op.execute("UPDATE m_status SET name = 'ダブルチェック完了' WHERE id = 60000;")
+    op.execute("UPDATE m_status SET name = 'ダブルチェック中' WHERE id = 50000;")
 
     # ### end Alembic commands ###
 
