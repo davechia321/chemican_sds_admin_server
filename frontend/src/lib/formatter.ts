@@ -23,7 +23,8 @@ export const formatPhoneNumber = (
 };
 
 export const formatToDate = (dateTime: string): string => {
-  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
+  const date = DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
+  return date == 'Invalid DateTime' ? '' : date;
 };
 
 export const formatToDateTime = (dateTime: string): string => {
