@@ -5,6 +5,7 @@ from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
 from app.models import (
     AssistantLog,
+    AssistantLogCrossCheck,
     Sds,
     SdsProduct,
     SdsSection1Importer,
@@ -55,6 +56,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
+            .options(
+                joinedload(Sds.assistant_log_cross_checks).options(
+                    joinedload(AssistantLogCrossCheck.user).load_only(
+                        User.uuid, User.email, User.name
+                    )
+                )
+            )
             .order_by(Sds.created_at.asc())
             .first()
         )
@@ -74,6 +82,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(
                 joinedload(Sds.assistant_logs).options(
                     joinedload(AssistantLog.user).load_only(
+                        User.uuid, User.email, User.name
+                    )
+                )
+            )
+            .options(
+                joinedload(Sds.assistant_log_cross_checks).options(
+                    joinedload(AssistantLogCrossCheck.user).load_only(
                         User.uuid, User.email, User.name
                     )
                 )
@@ -108,6 +123,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(
                 joinedload(Sds.assistant_logs).options(
                     joinedload(AssistantLog.user).load_only(
+                        User.uuid, User.email, User.name
+                    )
+                )
+            )
+            .options(
+                joinedload(Sds.assistant_log_cross_checks).options(
+                    joinedload(AssistantLogCrossCheck.user).load_only(
                         User.uuid, User.email, User.name
                     )
                 )
@@ -171,6 +193,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section14))
             .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.assistant_log_cross_checks))
             .first()
         )
 
@@ -220,6 +243,60 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section9_list))
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.assistant_log_cross_checks))
+            .order_by(Sds.created_at.desc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
+    def get_company_sdses_for_export(
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        skip: int = 0,
+        limit: int = 100,
+        status_id_list: list[int] = StatusId.to_list(),
+        query: str = ".*",
+    ) -> List[Sds]:
+        return (
+            db.query(Sds)
+            .join(Sds.sds_products, isouter=True)
+            .join(SdsProduct.sds_section3_list, isouter=True)
+            .join(SdsSection3.sds_section3_cas_list, isouter=True)
+            .filter(Sds.company_id == company_id)
+            .filter(Sds.deleted_at.is_(None))
+            .filter(Sds.status_id.in_(status_id_list))
+            .filter(
+                (
+                    coalesce(Sds.name, "")
+                    + coalesce(SdsProduct.name, "")
+                    + coalesce(SdsSection3.material_name, "")
+                    + coalesce(SdsSection3Cas.cas_number, "")
+                ).regexp_match(query)
+            )
+            .options(
+                joinedload(Sds.sds_products)
+                .options(
+                    noload(SdsProduct.sds_section3_list).options(
+                        noload(SdsSection3.sds_section3_cas_list)
+                    )
+                )
+                .options(noload(SdsProduct.sds_section9_list))
+                .options(noload(SdsProduct.sds_section1_manufacturers))
+                .options(noload(SdsProduct.sds_section1_importers))
+            )
+            .options(noload(Sds.sds_section2_label))
+            .options(noload(Sds.sds_section2_ghs))
+            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(noload(Sds.sds_section3_list))
+            .options(noload(Sds.sds_section9_list))
+            .options(noload(Sds.sds_section14))
+            .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.assistant_log_cross_checks))
             .order_by(Sds.created_at.desc())
             .offset(skip)
             .limit(limit)
