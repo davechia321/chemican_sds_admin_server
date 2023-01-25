@@ -1246,13 +1246,10 @@ def update_admin_sds_assistant_log_crosscheck(
 async def update_sds(
     *,
     db: Session = Depends(deps.get_db),
-    company_id: str = "",
     sds_id: str = "",
     note: str = Body(default=""),
     status_id: str = Body(default=""),
     company_name: str = Body(default=""),
-    product_name: str = Body(default=""),
-    data: str = Body(default=""),
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
     bomb: bool = Body(default=False),

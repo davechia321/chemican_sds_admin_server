@@ -17,9 +17,11 @@
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
                 :value="formatToDate(publishedAt)"
+                @click:clear="updatePublishedAt(null)"
                 label="作成日"
                 prepend-icon="mdi-calendar"
                 readonly
+                clearable
                 v-bind="attrs"
                 v-on="on"
               ></v-text-field>
@@ -52,9 +54,11 @@
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
                 :value="formatToDate(revisedAt)"
+                @click:clear="updateRevisedAt(null)"
                 label="更新日"
                 prepend-icon="mdi-calendar"
                 readonly
+                clearable
                 v-bind="attrs"
                 v-on="on"
               ></v-text-field>
@@ -309,8 +313,8 @@ const closeDatePicker = (): void => {
 };
 
 const emits = defineEmits<{
-  (e: 'update:publishedAt', data: Object): void;
-  (e: 'update:revisedAt', data: Object): void;
+  (e: 'update:publishedAt', data: string | null): void;
+  (e: 'update:revisedAt', data: string | null): void;
   (e: 'update:companyName', data: Object): void;
   (e: 'update:statusId', data: Object): void;
   (e: 'update:note', data: Object): void;
@@ -319,11 +323,11 @@ const emits = defineEmits<{
   (e: 'update:productFormItems', data: Array<FormItem>): void;
 }>();
 
-const updatePublishedAt = (e: string) => {
+const updatePublishedAt = (e: string | null) => {
   emits('update:publishedAt', e);
 };
 
-const updateRevisedAt = (e: string) => {
+const updateRevisedAt = (e: string | null) => {
   emits('update:revisedAt', e);
 };
 
