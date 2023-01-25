@@ -21,6 +21,21 @@
         <v-tab :to="{ name: 'adminSdsBeforeStart' }">作業前SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsProcessing' }">作業中SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsCompleted' }">完了済みSDS </v-tab>
+        <v-tab
+          v-if="isSupervisorAndMore"
+          :to="{ name: 'adminSdsCrossCheckBeforeStart' }"
+          >ダブルチェック前SDS</v-tab
+        >
+        <v-tab
+          v-if="isSupervisorAndMore"
+          :to="{ name: 'adminSdsCrossCheckProcessing' }"
+          >ダブルチェック中SDS</v-tab
+        >
+        <v-tab
+          v-if="isSupervisorAndMore"
+          :to="{ name: 'adminSdsCrossCheckCompleted' }"
+          >ダブルチェック完了SDS</v-tab
+        >
         <v-tab v-if="isAdmin" :to="{ name: 'adminUsers' }">ユーザー管理 </v-tab>
       </v-tabs>
     </div>
@@ -34,14 +49,20 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import AdminDashboardMenu from '@/views/components/common/AdminDashboardMenu.vue';
-import { store } from '@/store/index';
 import { RoleId } from '@/lib/enum';
+import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
+import AdminDashboardMenu from '@/views/components/common/AdminDashboardMenu.vue';
 
 const isAdmin = computed((): boolean => {
   const roleId = readUserProfile(store)['role_id'];
 
   return roleId == RoleId.ADMIN.value;
+});
+
+const isSupervisorAndMore = computed((): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId >= RoleId.SUPERVISOR.value;
 });
 </script>
