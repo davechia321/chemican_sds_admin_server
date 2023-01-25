@@ -1,0 +1,10 @@
+version: '3'
+services:
+  # FastAPI
+  api:
+    container_name: 'test-api-sds-ocr'
+    build: .
+    restart: always
+    tty: true
+    ports:
+      - 8080:8080

@@ -1,31 +1,39 @@
 # SDS_SCAN(仮): クライアントサイド
 
 ## 開発手順
-### 環境変数ファイル
-1. `/frontend`配下に`.env.**<各環境ファイル>`を配置(ファイル名の先頭の.(ドット)を忘れないこと)
-    1. .env: 環境毎に共通の環境変数を配置
-    2. .env.development: development環境用の環境変数
-    3. .env.staging: staging環境用の環境変数
-    4. .env.production: production環境用の環境変数
 
+### 環境変数ファイル
+
+1. `/frontend`配下に`.env.**<各環境ファイル>`を配置(ファイル名の先頭の.(ドット)を忘れないこと)
+   1. .env: 環境毎に共通の環境変数を配置
+   2. .env.development: development 環境用の環境変数
+   3. .env.staging: staging 環境用の環境変数
+   4. .env.production: production 環境用の環境変数
 
 ### 環境構築(mac)
-1. `brew install nvm`でNode.js管理パッケージをインストール
-2. `nvm i v10.16.0`を実行し、必要なNode.jsをインストールする
-3. `nvm use v10.16.0`でインストールしたNode.jsのバージョンに変更する
+
+1. `brew install nvm`で Node.js 管理パッケージをインストール
+2. `nvm i v10.16.0`を実行し、必要な Node.js をインストールする
+3. `nvm use v10.16.0`でインストールした Node.js のバージョンに変更する
 4. 初回は以下のコマンドでフロントに必要なパッケージをインストールする
+
 ```sh
 cd /frontend
 npm install
 ```
+
 5. `npm run build:dev`を使い問題なくビルドができるかを確認
 6. 環境毎に以下のコマンドでビルドやサーバーを立ち上げる
+
 ```sh
 # サーバーとの通信不要で開発したいとき
 npm run serve:dev
 
 # サーバーと接続しながら開発するとき(メインこっち)
 npm run build:dev
+
+# test環境へデプロイするとき
+npm run build:test
 
 # staging環境へデプロイするとき
 npm run build:stg
@@ -34,11 +42,9 @@ npm run build:stg
 npm run build:prod
 ```
 
-
 ### リリース
 
 ルートディレクトリの[README.md](/README.md)を参照。
-
 
 ## スタイルガイド
 
@@ -60,13 +66,13 @@ npm run build:prod
     - `views/` /src/views/以下のファイルコンポーネントから import されるコンポーネントを格納
   - `lib/` 汎用的な関数
     - `constructor/` 各種データの初期値を定義。値はスプレッド構文を使って、シャローコピーをする
-    - `enum.ts` サービス共通のenumを定義
+    - `enum.ts` サービス共通の enum を定義
     - `formItem.ts` 選択フォームの値を定義
     - `rule.ts` フォームのバリデーションルールを定義
   - `plugins/` ライブラリのラッパー
   - `router/` vue router のルーティング
   - `store/` vuex
-  - `interfaces/` APIのリクエストボディ・レスポンスやvuexなどの型を定義する
+  - `interfaces/` API のリクエストボディ・レスポンスや vuex などの型を定義する
   - `views/` url と 1:1 対応するコンポーネント
 
 ### 参考

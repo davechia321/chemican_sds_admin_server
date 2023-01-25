@@ -33,7 +33,7 @@ api_router.include_router(company.router, prefix="/companies", tags=["companies"
 if settings.ENV == "development" or settings.ENV == "test" or settings.ENV == "stg":
     api_router.include_router(utils.router, prefix="/utils", tags=["utils"])
     api_router.include_router(stripe.router, prefix="/stripe", tags=["stripe"])
-    api_router.include_router(webhook.router, prefix="/webhooks", tags=["webhooks"])
+    # api_router.include_router(webhook.router, prefix="/webhooks", tags=["webhooks"])
 
 # admin用API
 api_router.include_router(
