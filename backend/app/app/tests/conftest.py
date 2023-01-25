@@ -1215,6 +1215,22 @@ def create_assistant_log() -> AssistantLog:
 
 
 @pytest.fixture(scope="function")
+def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
+    session = SessionLocal()
+    obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
+        id=None,
+        user_id=super_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    log = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
+
+    return log
+
+
+@pytest.fixture(scope="function")
 def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
     session = SessionLocal()
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(

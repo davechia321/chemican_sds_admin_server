@@ -22,7 +22,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
     create_admin_company,
     create_admin_user,
     create_assistant_user,
-    create_assistant_log_cross_check,
+    create_assistant_log_cross_check_admin,
     superuser_token_headers,
     db,
     teardown,
