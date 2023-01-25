@@ -1,5 +1,13 @@
-from .assistant_log import AssistantLogCreate  # noqa
-from .assistant_log import AssistantLogBase, AssistantLogUpdate  # noqa
+from .assistant_log_cross_check import (
+    AssistantLogCrossCheckBase,
+    AssistantLogCrossCheckCreate,
+    AssistantLogCrossCheckUpdate,
+)  # noqa
+from .assistant_log import (
+    AssistantLogBase,
+    AssistantLogCreate,
+    AssistantLogUpdate,
+)  # noqa
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate  # noqa
 from .msg import Msg  # noqa
 from .sds import (

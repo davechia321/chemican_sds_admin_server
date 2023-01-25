@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.api_v1.endpoints.admin import (
+    assistant_log_cross_check as admin_assistant_log_cross_check,
     assistant_log as admin_assistant_log,
     login as admin_login,
     company as admin_company,
@@ -45,4 +46,9 @@ api_router.include_router(
     admin_assistant_log.router,
     prefix="/admin/assistant/logs",
     tags=["admin_assistant_logs"],
+)
+api_router.include_router(
+    admin_assistant_log_cross_check.router,
+    prefix="/admin/assistant/log/cross/checks",
+    tags=["admin_assistant_log_cross_checks"],
 )

@@ -27,6 +27,7 @@
     </v-main>
     <SdsTableDrawer
       v-if="showData"
+      :statusList="adminStatusList"
       :productFormItems="productFormItems"
       :showSdsDetailView.sync="showData"
       :pdf="pdfBlob"
@@ -119,6 +120,7 @@
 import { onMounted, ref } from 'vue';
 
 import { StatusId } from '@/lib/enum';
+import { adminStatusList } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
@@ -361,7 +363,7 @@ const updateAdminFileByExcel = async (): Promise<void> => {
     fileUuid: props.fileUuid,
     form: {
       file: files.value[0],
-      status_id: StatusId.PROCESSED.value,
+      status_id: StatusId.ASSISTANT_DONE.value,
       assistant_log_id: sds.value.assistant_logs[0].id,
     },
   };

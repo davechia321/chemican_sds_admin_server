@@ -44,7 +44,7 @@ const limit = ref<number>(50);
 
 const fetchSdses = async (): Promise<void> => {
   assistantLogs.value.splice(0);
-  const statusIdList = [StatusId.PROCESSED.value];
+  const statusIdList = [StatusId.ASSISTANT_DONE.value];
   const res = await dispatchGetAdminAssistantLogsWithSds(store, {
     userId: store.state.main.userProfile.uuid,
     page: page.value - 1,

@@ -135,14 +135,14 @@ export interface CompanySdsIndexResponseUnitSds {
 
 export interface CompanySdsIndexResponseUnitAssistantLog {
   id: number;
-  file_id: string;
+  sds_id: string;
   user_id: string;
   started_at: string | null;
   ended_at: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  user?: CompanySdsIndexResponseUnitAssistantLogUser;
+  user: CompanySdsIndexResponseUnitAssistantLogUser;
 }
 
 export interface CompanySdsIndexResponseUnitSdsProduct {
@@ -452,7 +452,7 @@ export interface CompanySdsAdminShowResponseSdsProduct {
   sds_section3_list: Array<CompanySdsAdminShowResponseSdsSection3>;
   sds_section9_list: Array<CompanySdsAdminShowResponseSdsSection9>;
   sds_section1_importers: Array<CompanySdsAdminShowResponseSdsSection1Importer>;
-  sds_section1_manufacturer: Array<CompanySdsAdminShowResponseSdsSection1Manufacturer>;
+  sds_section1_manufacturers: Array<CompanySdsAdminShowResponseSdsSection1Manufacturer>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

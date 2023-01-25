@@ -3,6 +3,7 @@ from .crud_sds import sds  # noqa
 from .crud_storage import storage  # noqa
 from .crud_user import user
 from .crud_assistant_log import assistant_log  # noqa
+from .crud_assistant_log_cross_check import assistant_log_cross_check  # noqa
 
 # For a new basic set of CRUD operations you could just do
 

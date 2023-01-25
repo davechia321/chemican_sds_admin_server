@@ -95,6 +95,7 @@
     </v-main>
     <SdsTableDrawer
       v-if="showSdsDetailView"
+      :statusList="statusList"
       :showSdsDetailView.sync="showSdsDetailView"
       :pdf="pdfBlob"
       :statusId.sync="sdsDetailItem.status_id"
@@ -203,7 +204,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { pdfDisplayOptions } from '@/lib/formItem';
+import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
@@ -233,16 +234,7 @@ const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
-const statusIdList = ref<Array<number>>([
-  StatusId.DEFAULT.value,
-  StatusId.PROCESSING.value,
-  StatusId.ANALIZED.value,
-  StatusId.ASSISTANT_CHECKING.value,
-  StatusId.ASSISTANT_DONE.value,
-  StatusId.PROCESSED.value,
-  StatusId.COMPLETED.value,
-  StatusId.ERROR.value,
-]);
+const statusIdList = ref<Array<number>>([...StatusId.values()]);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));

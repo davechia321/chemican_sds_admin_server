@@ -156,7 +156,7 @@ const updateAdminFileByExcel = async (): Promise<void> => {
     fileUuid: props.fileUuid,
     form: {
       file: files.value[0],
-      status_id: StatusId.PROCESSED.value,
+      status_id: StatusId.ASSISTANT_DONE.value,
       assistant_log_id: companyFile.value.assistant_logs[0].id,
     },
   };

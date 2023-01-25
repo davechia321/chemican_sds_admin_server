@@ -294,6 +294,39 @@ export default new Router({
               /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCompleted.vue'
             ),
         },
+        {
+          path: 'sds/index/crosscheck',
+          name: 'adminSdsCrossCheckBeforeStart',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListBeforeCrossCheck.vue'
+            ),
+        },
+        {
+          path: 'sds/index/crosscheck/processing',
+          name: 'adminSdsCrossCheckProcessing',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCrossCheckProcessing.vue'
+            ),
+        },
+        {
+          path: 'sds/index/crosscheck/completed',
+          name: 'adminSdsCrossCheckCompleted',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCrossCheckCompleted.vue'
+            ),
+        },
+        {
+          path: 'sds/index/crosscheck/processing/:sdsId',
+          name: 'adminSdsCrossCheckDetail',
+          props: true,
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCrossCheckDetail.vue'
+            ),
+        },
       ],
     },
     {

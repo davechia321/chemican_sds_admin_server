@@ -13,9 +13,7 @@ from app.models.sds_section2_ghs import (
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure,
 )
-from app.models.sds_section3 import (
-    SdsSection3,
-)
+from app.models.sds_section3 import SdsSection3
 from app.models.sds_section2_label import SdsSection2Label
 from sqlalchemy import (
     Column,
@@ -46,16 +44,16 @@ class Sds(Base):
     revised_at = Column(Date, default=None, nullable=True)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
-        DateTime,
-        default=datetime.now(),
-        onupdate=datetime.now(),
-        nullable=False,
+        DateTime, default=datetime.now(), onupdate=datetime.now(), nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
 
     company = relationship("Company", back_populates="sdses")
     user = relationship("User", back_populates="sdses", uselist=False)
     assistant_logs = relationship("AssistantLog", back_populates="sds", uselist=True)
+    assistant_log_cross_checks = relationship(
+        "AssistantLogCrossCheck", back_populates="sds", uselist=True
+    )
     sds_products = relationship(
         "SdsProduct", back_populates="sds", uselist=True, lazy="joined"
     )
@@ -96,22 +94,13 @@ class Sds(Base):
         lazy="joined",
     )
     sds_section3_list = relationship(
-        "SdsSection3",
-        back_populates="sds",
-        uselist=True,
-        lazy="joined",
+        "SdsSection3", back_populates="sds", uselist=True, lazy="joined",
     )
     sds_section9_list = relationship(
-        "SdsSection9",
-        back_populates="sds",
-        uselist=True,
-        lazy="joined",
+        "SdsSection9", back_populates="sds", uselist=True, lazy="joined",
     )
     sds_section14 = relationship(
-        "SdsSection14",
-        back_populates="sds",
-        uselist=False,
-        lazy="joined",
+        "SdsSection14", back_populates="sds", uselist=False, lazy="joined",
     )
 
     def __init__(

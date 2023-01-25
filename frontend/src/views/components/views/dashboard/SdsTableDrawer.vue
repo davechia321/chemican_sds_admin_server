@@ -115,6 +115,7 @@
                 :note="note"
                 :isEditing="isEditing"
                 :productFormItems="productFormItems"
+                :statusList="statusList"
                 :productIndex.sync="productIndex"
                 :products="products"
                 @update:publishedAt="updatePublishedAt"
@@ -529,6 +530,10 @@ const props = defineProps({
   productFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
+  },
+  statusList: {
+    type: Array as PropType<Array<FormItem>>,
+    default: () => [],
   },
   showSdsDetailView: {
     type: Boolean,

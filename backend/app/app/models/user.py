@@ -15,10 +15,7 @@ class User(Base):
     uuid = Column(String, primary_key=True, index=True)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
-        DateTime,
-        default=datetime.now(),
-        onupdate=datetime.now(),
-        nullable=False,
+        DateTime, default=datetime.now(), onupdate=datetime.now(), nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
     name = Column(String, index=True)
@@ -30,3 +27,6 @@ class User(Base):
     company = relationship("Company", back_populates="users")
     sdses = relationship("Sds", back_populates="user")
     assistant_logs = relationship("AssistantLog", back_populates="user", uselist=True)
+    assistant_log_cross_checks = relationship(
+        "AssistantLogCrossCheck", back_populates="user", uselist=True
+    )
