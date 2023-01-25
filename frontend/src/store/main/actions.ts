@@ -15,7 +15,10 @@ import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/info';
-import { DemoRequestBody } from '@/interfaces/api/sds';
+import {
+  DemoRequestBody,
+  AdminUpdateSdsRequestBody,
+} from '@/interfaces/api/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import {
   AdminCreateUserRequestBody,
@@ -823,6 +826,31 @@ export const actions = {
     }
   },
 
+  async actionAdminGetAssistantLogCrossChecksWithSds(
+    context: MainContext,
+    payload: {
+      userId: string;
+      page: number;
+      limit: number;
+      statusIdList: Array<number>;
+    }
+  ) {
+    try {
+      const response = await api.adminGetAssistantLogCrossChecksWithSds(
+        context.state.token,
+        payload.userId,
+        payload.page,
+        payload.limit,
+        payload.statusIdList
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionGetCompanySdsesCount(
     context: MainContext,
     payload: {
@@ -1076,6 +1104,34 @@ export const actions = {
       });
     }
   },
+
+  async actionUpdateAdminSdsCrossCheckingStart(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+    }
+  ) {
+    try {
+      const response = await api.updateAdminSdsCrossCheckingStart(
+        context.state.token,
+        payload.sdsId
+      );
+      commitAddNotification(context, {
+        content: '作業開始しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '作業開始に失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
+        color: 'error',
+      });
+    }
+  },
   async actionAdminGetUsers(
     context: MainContext,
     payload: {
@@ -1174,6 +1230,64 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
+
+  async actionAdminUpdateSds(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+      form: AdminUpdateSdsRequestBody;
+    }
+  ) {
+    try {
+      const response = await api.adminUpdateSds(
+        context.state.token,
+        payload.sdsId,
+        payload.form
+      );
+      commitAddNotification(context, {
+        content: '更新しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+    }
+  },
+
+  async actionAdminUpdateAssistantLogCrossCheckEnd(
+    context: MainContext,
+    payload: {
+      assistantLogCrossCheckId: number;
+    }
+  ) {
+    try {
+      const response = await api.adminUpdateAssistantLogCrossCheckEnd(
+        context.state.token,
+        payload.assistantLogCrossCheckId
+      );
+      commitAddNotification(context, {
+        content: '更新しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -1243,6 +1357,9 @@ export const dispatchGetAdminSdses = dispatch(actions.actionGetAdminSdses);
 export const dispatchGetAdminAssistantLogsWithSds = dispatch(
   actions.actionGetAdminAssistantLogsWithSds
 );
+export const dispatchAdminGetAssistantLogCrossChecksWithSds = dispatch(
+  actions.actionAdminGetAssistantLogCrossChecksWithSds
+);
 export const dispatchGetCompanySdsesCount = dispatch(
   actions.actionGetCompanySdsesCount
 );
@@ -1261,11 +1378,18 @@ export const dispatchDeleteCompanySdses = dispatch(
 export const dispatchUpdateCompanySds = dispatch(
   actions.actionUpdateCompanySds
 );
+export const dispatchAdminUpdateSds = dispatch(actions.actionAdminUpdateSds);
 export const dispatchAdminUpdateCompanySds = dispatch(
   actions.actionAdminUpdateCompanySds
 );
 export const dispatchUpdateAdminSdsWorkingStart = dispatch(
   actions.actionUpdateAdminSdsWorkingStart
+);
+export const dispatchUpdateAdminSdsCrossCheckingStart = dispatch(
+  actions.actionUpdateAdminSdsCrossCheckingStart
+);
+export const dispatchUpdateAdminSdsCrossCheckingEnd = dispatch(
+  actions.actionAdminUpdateAssistantLogCrossCheckEnd
 );
 export const dispatchAdminGetUsers = dispatch(actions.actionAdminGetUsers);
 export const dispatchAdminCreateUser = dispatch(actions.actionAdminCreateUser);

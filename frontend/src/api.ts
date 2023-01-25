@@ -2,6 +2,7 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
+import { AdminGetAssistantLogCrossChecksWithSdsResponse } from '@/interfaces/api/assistantLogCrossCheck';
 import {
   AdminGetCompaniesResponseUnit,
   CompanySdsAdminShowResponse,
@@ -29,6 +30,8 @@ import {
   DemoResponseBody,
   IndexAdminSds,
   UpdateAdminCompanySdsAssistantLogResponse,
+  AdminUpdateSdsRequestBody,
+  AdminUpdateSdsResponse,
 } from '@/interfaces/api/sds';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
@@ -466,6 +469,59 @@ export const api = {
 
     return axios.put<UpdateAdminCompanySdsAssistantLogResponse>(
       `${apiUrl}/api/v1/admin/sdses/${sdsId}/assistant/log/start`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
+  async updateAdminSdsCrossCheckingStart(token: string, sdsId: string) {
+    const formData = new FormData();
+
+    return axios.put<UpdateAdminCompanySdsAssistantLogResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/assistant/log/crosscheck/start`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
+  async adminGetAssistantLogCrossChecksWithSds(
+    token: string,
+    userId: string,
+    page: number,
+    limit: number,
+    statusIdList: Array<number>
+  ) {
+    const query = qs.stringify(
+      { status_id_list: statusIdList, page: page, limit: limit },
+      { indices: false }
+    );
+
+    return axios.get<AdminGetAssistantLogCrossChecksWithSdsResponse>(
+      `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${userId}?${query}`,
+      authHeaders(token)
+    );
+  },
+
+  async adminUpdateSds(
+    token: string,
+    sdsId: string,
+    formData: AdminUpdateSdsRequestBody
+  ) {
+    return axios.put<AdminUpdateSdsResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
+  async adminUpdateAssistantLogCrossCheckEnd(
+    token: string,
+    assistantLogCrossCheckId: number
+  ) {
+    const formData = new FormData();
+
+    return axios.put(
+      `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/end`,
       formData,
       authHeaders(token)
     );
