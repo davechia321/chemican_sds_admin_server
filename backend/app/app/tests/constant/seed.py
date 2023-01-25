@@ -4,6 +4,14 @@ super_company_phone = "09012345678"
 super_user_uuid = "0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b"
 super_user_email = "f-oda+superuser@good-mgr.com"
 
+supervisor_user_uuid = "ab976940-e90e-832a-005d-9770d7cc8777"
+supervisor_user_name = "スーパーバイザー太郎"
+supervisor_user_email = "f-oda+supervisor@good-mgr.com"
+
+supervisor_user2_uuid = "1382bff7-4864-d3af-fca1-70b53c896f55"
+supervisor_user2_name = "スーパーバイザー花子"
+supervisor_user2_email = "f-oda+supervisor2@good-mgr.com"
+
 assistant_user_uuid = "a1ce2027-6e9f-4fd4-b9a8-a9853996a98e"
 assistant_user_name = "アシスタント太郎"
 assistant_user_email = "f-oda+assistant@good-mgr.com"

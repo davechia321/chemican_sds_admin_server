@@ -8,6 +8,7 @@ from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
 from app.models.assistant_log import AssistantLog
+from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.company import Company
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
@@ -31,6 +32,12 @@ from app.tests.constant.seed import (
     assistant_user_email,
     assistant_user_name,
     assistant_user_uuid,
+    supervisor_user_uuid,
+    supervisor_user_name,
+    supervisor_user_email,
+    supervisor_user2_uuid,
+    supervisor_user2_name,
+    supervisor_user2_email,
     customer_company_customer_id,
     customer_company_other_user_email,
     customer_company_other_user_name,
@@ -99,6 +106,20 @@ def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str
 def assistant_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user_email, db=db
+    )
+
+
+@pytest.fixture(scope="function")
+def supervisor_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+    return authentication_token_from_email(
+        client=client, email=supervisor_user_email, db=db
+    )
+
+
+@pytest.fixture(scope="function")
+def supervisor_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+    return authentication_token_from_email(
+        client=client, email=supervisor_user2_email, db=db
     )
 
 
@@ -177,6 +198,36 @@ def create_admin_user():
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ADMIN,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    return user
+
+
+@pytest.fixture(scope="function")
+def create_supervisor_user():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        uuid=supervisor_user_uuid,
+        name=supervisor_user_name,
+        email=supervisor_user_email,
+        password="password",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.SUPERVISOR,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    return user
+
+
+@pytest.fixture(scope="function")
+def create_supervisor_user2():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        uuid=supervisor_user2_uuid,
+        name=supervisor_user2_name,
+        email=supervisor_user2_email,
+        password="password",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.SUPERVISOR,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
     return user
@@ -1164,7 +1215,27 @@ def create_assistant_log() -> AssistantLog:
 
 
 @pytest.fixture(scope="function")
+def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
+    session = SessionLocal()
+    obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
+        id=None,
+        user_id=supervisor_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    log = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
+
+    return log
+
+
+@pytest.fixture(scope="function")
 def teardown_before_test():
+    session = SessionLocal()
+    session.query(AssistantLogCrossCheck).delete()
+    session.commit()
+
     session = SessionLocal()
     session.query(AssistantLog).delete()
     session.commit()
@@ -1237,6 +1308,10 @@ def teardown_before_test():
 @pytest.fixture(scope="function")
 def teardown():
     yield
+
+    session = SessionLocal()
+    session.query(AssistantLogCrossCheck).delete()
+    session.commit()
 
     session = SessionLocal()
     session.query(AssistantLog).delete()
@@ -3051,8 +3126,7 @@ def mock_get_signed_url_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_put_signed_url_success(mocker):
     mocker.patch(
-        "app.crud.crud_storage.put_signed_url",
-        return_value=customer_company_sds_url,
+        "app.crud.crud_storage.put_signed_url", return_value=customer_company_sds_url,
     )
     yield
 
