@@ -1,4 +1,5 @@
 from .assistant_log import AssistantLog  # noqa
+from .assistant_log_cross_check import AssistantLogCrossCheck  # noqa
 from .company import Company  # noqa
 from .m_plan import MPlan  # noqa
 from .m_role import MRole  # noqa
