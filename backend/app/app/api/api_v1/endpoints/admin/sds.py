@@ -17,6 +17,7 @@ from app.libs.validator import (
     section14_validation,
 )
 from app.plugin.dateparser import convertDate
+from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.assistant_log import (
     AssistantLogUpdate,
     AssistantLogCreate,
@@ -38,7 +39,16 @@ from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    UploadFile,
+)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -59,6 +69,247 @@ class UpdateAdminSdsByExcel(BaseModel):
 class UpdateAdminSdsStartWork(BaseModel):
     sds: SdsBase
     assistant_log: AssistantLogBase
+
+
+class SdsUpdateBodySection3Cas(BaseModel):
+    cas_number: str
+
+
+class SdsUpdateBodySection3(BaseModel):
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
+
+
+class SdsUpdateBodySection9(BaseModel):
+    condition: str
+    flash_point: str
+    physical_condition: str
+    form: str
+    measurement_method: str
+
+
+class SdsUpdateBodyImporter(BaseModel):
+    name: str
+    address: str
+    phone: str
+
+
+class SdsUpdateBodyManufacturer(BaseModel):
+    name: str
+    address: str
+    phone: str
+
+
+class SdsUpdateBodyProduct(BaseModel):
+    name: str
+    sds_section3_list: List[SdsUpdateBodySection3]
+    sds_section9_list: List[SdsUpdateBodySection9]
+    importers: List[SdsUpdateBodyImporter]
+    manufacturers: List[SdsUpdateBodyManufacturer]
+
+
+class UpdateSdsSdsProductSection3Cas(BaseModel):
+    id: int
+    cas_number: str
+    sds_id: str
+    sds_section3_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsProductSection3(BaseModel):
+    id: int
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_id: str
+    sds_product_id: str
+    sds_section3_cas_list: List[UpdateSdsSdsProductSection3Cas]
+
+
+class UpdateSdsSdsProductSection9(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: str
+    condition: str
+    flash_point: str
+    physical_condition: str
+    form: str
+    measurement_method: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsProductSection1Importer(BaseModel):
+    id: int
+    name: str
+    address: str
+    phone: str
+    sds_id: str
+    sds_product_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsProductSection1Manufacturer(BaseModel):
+    id: int
+    name: str
+    address: str
+    phone: str
+    sds_id: str
+    sds_product_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsProduct(BaseModel):
+    id: int
+    name: str
+    sds_id: str
+    sds_section3_list: List[UpdateSdsSdsProductSection3]
+    sds_section9_list: List[UpdateSdsSdsProductSection9]
+    sds_section1_importers: List[UpdateSdsSdsProductSection1Importer]
+    sds_section1_manufacturer: List[UpdateSdsSdsProductSection1Manufacturer]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsSection14(BaseModel):
+    id: int
+    sds_id: str
+    un_number: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsSection2GhsReproductiveToxicity(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsSection2GhsToxicitySingleExposure(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsSection2Ghs(BaseModel):
+    id: int
+    sds_id: str
+    oxidizing_gases: str
+    substances_and_mixtures: str
+    acute_toxicity_dermal: str
+    respiratory_sensitization: str
+    gases_under_pressure: str
+    oxidizing_liquids: str
+    acute_toxicity_inhalation_gases: str
+    skin_sensitization: str
+    flammable_liquids: str
+    oxidizing_solids: str
+    acute_toxicity_inhalation_vapours: str
+    germ_cell_mutagenicity: str
+    flammable_solids: str
+    organic_peroxides: str
+    acute_toxicity_inhalation_dusts: str
+    carcinogenicity: str
+    explosives: str
+    self_reactive: str
+    corrosive_to_metals: str
+    acute_toxicity_inhalation_mists: str
+    aspiration_hazard: str
+    flammable_gases: str
+    pyrophoric_liquids: str
+    desensitized_explosives: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    aerosols: str
+    pyrophoric_solids: str
+    acute_toxicity_oral: str
+    skin_corrosion_irritation: str
+    hazardous_to_the_ozone_layer: str
+    self_heating: str
+    serious_eye_damage_irritation: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsSection2Label(BaseModel):
+    id: int
+    sds_id: str
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSds(BaseModel):
+    id: int
+    uuid: str
+    name: str
+    company_name: str
+    note: str
+    status_id: int
+    timestamp: int
+    updated_by: str
+    file_id: str
+    company_id: str
+    published_at: Optional[datetime]
+    revised_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+    sds_section2_ghs: UpdateSdsSdsSection2Ghs
+    sds_section2_label: UpdateSdsSdsSection2Label
+    sds_section2_ghs_reproductive_toxicities: List[
+        UpdateSdsSdsSection2GhsReproductiveToxicity
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        UpdateSdsSdsSection2GhsToxicitySingleExposure
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        UpdateSdsSdsSection2GhsToxicityRepeatedExposure
+    ]
+    sds_section14: UpdateSdsSdsSection14
+    sds_products: List[UpdateSdsSdsProduct]
+
+
+class UpdateSds(BaseModel):
+    sds: UpdateSdsSds
 
 
 @router.get("", response_model=GetSdses)
@@ -795,3 +1046,426 @@ def update_admin_sds_assistant_log(
             status_code=400, detail="Bad Request",
         )
 
+
+@router.put(
+    "/{sds_uuid}/assistant/log/crosscheck/start", response_model=UpdateAdminSdsStartWork
+)
+def update_admin_sds_assistant_log_crosscheck(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_uuid: str = "",
+    current_user: User = Depends(deps.is_supervisor_and_more),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
+        if prev_sds is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        # 複数人へのアサインはできないようにする
+        if len(prev_sds.assistant_log_cross_checks) > 0:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        # DBに保存(status_idだけ更新して、あとは元の値のまま)
+        obj_in = SdsUpdate(
+            uuid=str(prev_sds.uuid),
+            company_id=str(prev_sds.company_id),
+            deleted_at=prev_sds.deleted_at,
+            company_name=prev_sds.company_name,
+            name=prev_sds.name,
+            timestamp=prev_sds.timestamp,
+            updated_by=prev_sds.updated_by,
+            published_at=prev_sds.published_at,
+            revised_at=prev_sds.revised_at,
+            status_id=StatusId.CROSSCHECKING,
+            note=prev_sds.note,
+            sds_products=[
+                SdsProductUpdate(
+                    sds_id=product.sds_id,
+                    name=product.name,
+                    deleted_at=product.deleted_at,
+                    sds_section1_importers=[
+                        SdsSection1ImporterUpdate(
+                            sds_id=importer.sds_id,
+                            sds_product_id=importer.sds_product_id,
+                            name=importer.name,
+                            address=importer.address,
+                            phone=importer.phone,
+                            deleted_at=importer.deleted_at,
+                        )
+                        for importer in product.sds_section1_importers
+                    ],
+                    sds_section1_manufacturers=[
+                        SdsSection1ManufacturerUpdate(
+                            sds_id=manufacturer.sds_id,
+                            sds_product_id=manufacturer.sds_product_id,
+                            name=manufacturer.name,
+                            address=manufacturer.address,
+                            phone=manufacturer.phone,
+                            deleted_at=manufacturer.deleted_at,
+                        )
+                        for manufacturer in product.sds_section1_manufacturers
+                    ],
+                    sds_section3_list=[
+                        SdsSection3Update(
+                            material_name=section3.material_name,
+                            concentration=section3.concentration,
+                            encs_number=section3.encs_number,
+                            ishl_number=section3.ishl_number,
+                            deleted_at=section3.deleted_at,
+                            sds_section3_cas_list=[
+                                SdsSection3CasUpdate(
+                                    cas_number=cas.cas_number,
+                                    deleted_at=cas.deleted_at,
+                                )
+                                for cas in section3.sds_section3_cas_list
+                            ],
+                        )
+                        for section3 in product.sds_section3_list
+                    ],
+                    sds_section9_list=[
+                        SdsSection9Update(
+                            sds_id=section9.sds_id,
+                            sds_product_id=section9.sds_product_id,
+                            condition=section9.condition,
+                            flash_point=section9.flash_point,
+                            physical_condition=section9.physical_condition,
+                            form=section9.form,
+                            measurement_method=section9.measurement_method,
+                            deleted_at=section9.deleted_at,
+                        )
+                        for section9 in product.sds_section9_list
+                    ],
+                )
+                for product in prev_sds.sds_products
+            ],
+            sds_section2_label=SdsSection2LabelUpdate(
+                sds_id=prev_sds.sds_section2_label.sds_id,
+                bomb=prev_sds.sds_section2_label.bomb,
+                fire=prev_sds.sds_section2_label.fire,
+                fire_circle=prev_sds.sds_section2_label.fire_circle,
+                gas=prev_sds.sds_section2_label.gas,
+                toxic=prev_sds.sds_section2_label.toxic,
+                corrosion=prev_sds.sds_section2_label.corrosion,
+                exclamation=prev_sds.sds_section2_label.exclamation,
+                health=prev_sds.sds_section2_label.health,
+                environment=prev_sds.sds_section2_label.environment,
+            ),
+            sds_section2_ghs=SdsSection2GhsUpdate(
+                sds_id=prev_sds.sds_section2_ghs.sds_id,
+                deleted_at=prev_sds.sds_section2_ghs.deleted_at,
+                explosives=prev_sds.sds_section2_ghs.explosives,
+                flammable_gases=prev_sds.sds_section2_ghs.flammable_gases,
+                aerosols=prev_sds.sds_section2_ghs.aerosols,
+                oxidizing_gases=prev_sds.sds_section2_ghs.oxidizing_gases,
+                gases_under_pressure=prev_sds.sds_section2_ghs.gases_under_pressure,
+                flammable_liquids=prev_sds.sds_section2_ghs.flammable_liquids,
+                flammable_solids=prev_sds.sds_section2_ghs.flammable_solids,
+                self_reactive=prev_sds.sds_section2_ghs.self_reactive,
+                pyrophoric_liquids=prev_sds.sds_section2_ghs.pyrophoric_liquids,
+                pyrophoric_solids=prev_sds.sds_section2_ghs.pyrophoric_solids,
+                self_heating=prev_sds.sds_section2_ghs.self_heating,
+                substances_and_mixtures=prev_sds.sds_section2_ghs.substances_and_mixtures,
+                oxidizing_liquids=prev_sds.sds_section2_ghs.oxidizing_liquids,
+                oxidizing_solids=prev_sds.sds_section2_ghs.oxidizing_solids,
+                organic_peroxides=prev_sds.sds_section2_ghs.organic_peroxides,
+                corrosive_to_metals=prev_sds.sds_section2_ghs.corrosive_to_metals,
+                desensitized_explosives=prev_sds.sds_section2_ghs.desensitized_explosives,
+                acute_toxicity_oral=prev_sds.sds_section2_ghs.acute_toxicity_oral,
+                acute_toxicity_dermal=prev_sds.sds_section2_ghs.acute_toxicity_dermal,
+                acute_toxicity_inhalation_gases=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_gases,
+                acute_toxicity_inhalation_vapours=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+                acute_toxicity_inhalation_dusts=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+                acute_toxicity_inhalation_mists=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_mists,
+                skin_corrosion_irritation=prev_sds.sds_section2_ghs.skin_corrosion_irritation,
+                serious_eye_damage_irritation=prev_sds.sds_section2_ghs.serious_eye_damage_irritation,
+                respiratory_sensitization=prev_sds.sds_section2_ghs.respiratory_sensitization,
+                skin_sensitization=prev_sds.sds_section2_ghs.skin_sensitization,
+                germ_cell_mutagenicity=prev_sds.sds_section2_ghs.germ_cell_mutagenicity,
+                carcinogenicity=prev_sds.sds_section2_ghs.carcinogenicity,
+                aspiration_hazard=prev_sds.sds_section2_ghs.aspiration_hazard,
+                hazardous_to_the_aquatic_environment_acute=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
+                hazardous_to_the_aquatic_environment_long_term=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
+                hazardous_to_the_ozone_layer=prev_sds.sds_section2_ghs.hazardous_to_the_ozone_layer,
+            ),
+            sds_section2_ghs_reproductive_toxicities=[
+                SdsSection2GhsReproductiveToxicityUpdate(
+                    sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
+                )
+                for rt in prev_sds.sds_section2_ghs_reproductive_toxicities
+            ],
+            sds_section2_ghs_toxicity_single_exposures=[
+                SdsSection2GhsToxicitySingleExposureUpdate(
+                    sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
+                )
+                for tse in prev_sds.sds_section2_ghs_toxicity_single_exposures
+            ],
+            sds_section2_ghs_toxicity_repeated_exposures=[
+                SdsSection2GhsToxicityRepeatedExposureUpdate(
+                    sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
+                )
+                for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
+            ],
+            sds_section14=SdsSection14Update(
+                sds_id=prev_sds.sds_section14.sds_id,
+                un_number=prev_sds.sds_section14.un_number,
+                deleted_at=prev_sds.sds_section14.deleted_at,
+            ),
+        )
+        next_sds = crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
+
+        obj_in_assistant_log_cross_check = AssistantLogCrossCheckCreate(
+            id=None,
+            user_id=current_user.uuid,
+            sds_id=sds_uuid,
+            started_at=datetime.now(),
+            ended_at=None,
+            deleted_at=None,
+        )
+        assistant_log_cross_check = crud.assistant_log_cross_check.create(
+            db=db, obj_in=obj_in_assistant_log_cross_check
+        )
+
+        res = jsonable_encoder(
+            {"sds": next_sds, "assistant_log_cross_check": assistant_log_cross_check,}
+        )
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.put("/{sds_id}", response_model=UpdateSds)
+async def update_sds(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    sds_id: str = "",
+    note: str = Body(default=""),
+    status_id: str = Body(default=""),
+    company_name: str = Body(default=""),
+    product_name: str = Body(default=""),
+    data: str = Body(default=""),
+    published_at: str = Body(default=None),
+    revised_at: str = Body(default=None),
+    bomb: bool = Body(default=False),
+    fire: bool = Body(default=False),
+    fire_circle: bool = Body(default=False),
+    gas: bool = Body(default=False),
+    corrosion: bool = Body(default=False),
+    toxic: bool = Body(default=False),
+    exclamation: bool = Body(default=False),
+    health: bool = Body(default=False),
+    environment: bool = Body(default=False),
+    explosives: str = Body(default=""),
+    flammable_gases: str = Body(default=""),
+    aerosols: str = Body(default=""),
+    oxidizing_gases: str = Body(default=""),
+    gases_under_pressure: str = Body(default=""),
+    flammable_liquids: str = Body(default=""),
+    flammable_solids: str = Body(default=""),
+    self_reactive: str = Body(default=""),
+    pyrophoric_liquids: str = Body(default=""),
+    pyrophoric_solids: str = Body(default=""),
+    self_heating: str = Body(default=""),
+    substances_and_mixtures: str = Body(default=""),
+    oxidizing_liquids: str = Body(default=""),
+    oxidizing_solids: str = Body(default=""),
+    organic_peroxides: str = Body(default=""),
+    corrosive_to_metals: str = Body(default=""),
+    desensitized_explosives: str = Body(default=""),
+    acute_toxicity_oral: str = Body(default=""),
+    acute_toxicity_dermal: str = Body(default=""),
+    acute_toxicity_inhalation_gases: str = Body(default=""),
+    acute_toxicity_inhalation_vapours: str = Body(default=""),
+    acute_toxicity_inhalation_dusts: str = Body(default=""),
+    acute_toxicity_inhalation_mists: str = Body(default=""),
+    skin_corrosion_irritation: str = Body(default=""),
+    serious_eye_damage_irritation: str = Body(default=""),
+    respiratory_sensitization: str = Body(default=""),
+    skin_sensitization: str = Body(default=""),
+    germ_cell_mutagenicity: str = Body(default=""),
+    carcinogenicity: str = Body(default=""),
+    aspiration_hazard: str = Body(default=""),
+    hazardous_to_the_aquatic_environment_acute: str = Body(default=""),
+    hazardous_to_the_aquatic_environment_long_term: str = Body(default=""),
+    hazardous_to_the_ozone_layer: str = Body(default=""),
+    un_number: str = Body(default=""),
+    reproductive_toxicities: List[str] = Body(default=[]),
+    specific_target_organ_toxicity_single_exposures: List[str] = Body(default=[]),
+    specific_target_organ_toxicity_repeated_exposures: List[str] = Body(default=[]),
+    products: List[SdsUpdateBodyProduct] = Body(default=[]),
+    supervisor: User = Depends(deps.is_supervisor_and_more),
+) -> Any:
+    """
+    Args: company_id(str): companyテーブルのuuid。
+    Form: sds_list(list[UploadFile]): スキャンするファイルのデータ
+
+    Returns: None
+
+    Note:
+        スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
+        Cloud Storageに読み取るSDSをアップロードする
+        Cloud Functionsでスキャン処理をする
+    """
+    try:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
+        if prev_sds is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+        # Admin用のデータは隠す
+        prev_sds.assistant_logs = []
+
+        # DBに保存
+        obj_in = SdsUpdate(
+            uuid=prev_sds.uuid,
+            company_id=prev_sds.company_id,
+            deleted_at=None,
+            company_name=company_name,
+            name=prev_sds.name,
+            timestamp=prev_sds.timestamp,
+            updated_by=prev_sds.updated_by,
+            published_at=published_at,
+            revised_at=revised_at,
+            status_id=status_id,
+            note=note,
+            sds_products=[
+                SdsProductUpdate(
+                    name=p.name,
+                    sds_id=sds_id,
+                    deleted_at=None,
+                    sds_section3_list=[
+                        SdsSection3Update(
+                            material_name=sec3.material_name,
+                            concentration=sec3.concentration,
+                            encs_number=sec3.encs_number,
+                            ishl_number=sec3.ishl_number,
+                            deleted_at=None,
+                            sds_section3_cas_list=[
+                                SdsSection3CasUpdate(
+                                    cas_number=cas.cas_number, deleted_at=None,
+                                )
+                                for cas in sec3.sds_section3_cas_list
+                            ],
+                        )
+                        for sec3 in p.sds_section3_list
+                    ],
+                    sds_section1_importers=[
+                        SdsSection1ImporterUpdate(
+                            sds_id=sds_id,
+                            sds_product_id=0,
+                            name=importer.name,
+                            address=importer.address,
+                            phone=importer.phone,
+                        )
+                        for importer in p.importers
+                    ],
+                    sds_section1_manufacturers=[
+                        SdsSection1ManufacturerUpdate(
+                            sds_id=sds_id,
+                            sds_product_id=0,
+                            name=manufacturer.name,
+                            address=manufacturer.address,
+                            phone=manufacturer.phone,
+                        )
+                        for manufacturer in p.manufacturers
+                    ],
+                    sds_section9_list=[
+                        SdsSection9Update(
+                            sds_id=sds_id,
+                            sds_product_id=0,
+                            condition=section9.condition,
+                            flash_point=section9.flash_point,
+                            physical_condition=section9.physical_condition,
+                            form=section9.form,
+                            measurement_method=section9.measurement_method,
+                        )
+                        for section9 in p.sds_section9_list
+                    ],
+                )
+                for p in products
+            ],
+            sds_section2_label=SdsSection2LabelUpdate(
+                sds_id=prev_sds.uuid,
+                bomb=bomb,
+                fire=fire,
+                fire_circle=fire_circle,
+                gas=gas,
+                corrosion=corrosion,
+                toxic=toxic,
+                exclamation=exclamation,
+                health=health,
+                environment=environment,
+                deleted_at=None,
+            ),
+            sds_section2_ghs=SdsSection2GhsUpdate(
+                sds_id=sds_id,
+                deleted_at=None,
+                explosives=explosives,
+                flammable_gases=flammable_gases,
+                aerosols=aerosols,
+                oxidizing_gases=oxidizing_gases,
+                gases_under_pressure=gases_under_pressure,
+                flammable_liquids=flammable_liquids,
+                flammable_solids=flammable_solids,
+                self_reactive=self_reactive,
+                pyrophoric_liquids=pyrophoric_liquids,
+                pyrophoric_solids=pyrophoric_solids,
+                self_heating=self_heating,
+                substances_and_mixtures=substances_and_mixtures,
+                oxidizing_liquids=oxidizing_liquids,
+                oxidizing_solids=oxidizing_solids,
+                organic_peroxides=organic_peroxides,
+                corrosive_to_metals=corrosive_to_metals,
+                desensitized_explosives=desensitized_explosives,
+                acute_toxicity_oral=acute_toxicity_oral,
+                acute_toxicity_dermal=acute_toxicity_dermal,
+                acute_toxicity_inhalation_gases=acute_toxicity_inhalation_gases,
+                acute_toxicity_inhalation_vapours=acute_toxicity_inhalation_vapours,
+                acute_toxicity_inhalation_dusts=acute_toxicity_inhalation_dusts,
+                acute_toxicity_inhalation_mists=acute_toxicity_inhalation_mists,
+                skin_corrosion_irritation=skin_corrosion_irritation,
+                serious_eye_damage_irritation=serious_eye_damage_irritation,
+                respiratory_sensitization=respiratory_sensitization,
+                skin_sensitization=skin_sensitization,
+                germ_cell_mutagenicity=germ_cell_mutagenicity,
+                carcinogenicity=carcinogenicity,
+                aspiration_hazard=aspiration_hazard,
+                hazardous_to_the_aquatic_environment_acute=hazardous_to_the_aquatic_environment_acute,
+                hazardous_to_the_aquatic_environment_long_term=hazardous_to_the_aquatic_environment_long_term,
+                hazardous_to_the_ozone_layer=hazardous_to_the_ozone_layer,
+            ),
+            sds_section2_ghs_reproductive_toxicities=[
+                SdsSection2GhsReproductiveToxicityUpdate(text=text, sds_id=sds_id)
+                for text in reproductive_toxicities
+            ],
+            sds_section2_ghs_toxicity_single_exposures=[
+                SdsSection2GhsToxicitySingleExposureUpdate(text=text, sds_id=sds_id)
+                for text in specific_target_organ_toxicity_single_exposures
+            ],
+            sds_section2_ghs_toxicity_repeated_exposures=[
+                SdsSection2GhsToxicityRepeatedExposureUpdate(text=text, sds_id=sds_id)
+                for text in specific_target_organ_toxicity_repeated_exposures
+            ],
+            sds_section14=SdsSection14Update(
+                sds_id=sds_id, un_number=un_number, deleted_at=None,
+            ),
+        )
+        crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
+
+        return JSONResponse(content=jsonable_encoder({}))
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
