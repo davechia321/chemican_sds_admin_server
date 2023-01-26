@@ -39,7 +39,11 @@ const limit = ref<number>(50);
 
 const fetchSdses = async (): Promise<void> => {
   assistantLogCrossChecks.value.splice(0);
-  const statusIdList = [StatusId.CROSSCHECK_DONE.value];
+  const statusIdList = [
+    StatusId.CROSSCHECK_DONE.value,
+    StatusId.PROCESSED.value,
+    StatusId.COMPLETED.value,
+  ];
   const res = await dispatchAdminGetAssistantLogCrossChecksWithSds(store, {
     userId: store.state.main.userProfile.uuid,
     page: page.value - 1,

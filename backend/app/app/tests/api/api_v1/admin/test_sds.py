@@ -13,6 +13,438 @@ from app.models import Sds
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_admin_sds_fail_with_completed(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_completed,
+    create_admin_company,
+    create_supervisor_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    supervisor_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    data = {
+        "note": "test",
+        "status_id": StatusId.ASSISTANT_DONE,
+        "company_name": "株式会社テスト",
+        "product_name": "商品名",
+        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "bomb": True,
+        "fire": False,
+        "fire_circle": True,
+        "gas": False,
+        "corrosion": True,
+        "toxic": False,
+        "exclamation": True,
+        "health": False,
+        "environment": True,
+        "explosives": "不安定爆発物 / Unstable Explosive",
+        "flammable_gases": "区分1 / Category1",
+        "aerosols": "区分1 / Category1",
+        "oxidizing_gases": "区分1 / Category1",
+        "gases_under_pressure": "圧縮ガス / Compressed gas",
+        "flammable_liquids": "区分1 / Category1",
+        "flammable_solids": "区分1 / Category1",
+        "self_reactive": "タイプ A / TypeA",
+        "pyrophoric_liquids": "区分1 / Category1",
+        "pyrophoric_solids": "区分1 / Category1",
+        "self_heating": "区分1 / Category1",
+        "substances_and_mixtures": "区分1 / Category1",
+        "oxidizing_liquids": "区分1 / Category1",
+        "oxidizing_solids": "区分1 / Category1",
+        "organic_peroxides": "タイプ A / TypeA",
+        "corrosive_to_metals": "区分1 / Category1",
+        "desensitized_explosives": "区分1 / Category1",
+        "acute_toxicity_oral": "区分1 / Category1",
+        "acute_toxicity_dermal": "区分1 / Category1",
+        "acute_toxicity_inhalation_gases": "区分1 / Category1",
+        "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+        "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+        "acute_toxicity_inhalation_mists": "区分1 / Category1",
+        "skin_corrosion_irritation": "区分1A / Category1A",
+        "serious_eye_damage_irritation": "区分1 / Category1",
+        "respiratory_sensitization": "区分1 / Category1",
+        "skin_sensitization": "区分1 / Category1",
+        "germ_cell_mutagenicity": "区分1A / Category1A",
+        "carcinogenicity": "区分1A / Category1A",
+        "aspiration_hazard": "区分1 / Category1",
+        "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+        "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+        "hazardous_to_the_ozone_layer": "区分1 / Category1",
+        "un_number": "1294|1295",
+        "reproductive_toxicities": [
+            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
+        ],
+        "specific_target_organ_toxicity_single_exposures": [
+            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+        ],
+        "specific_target_organ_toxicity_repeated_exposures": [
+            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
+        ],
+        "products": [
+            {
+                "name": "乾燥剤0",
+                "sds_section3_list": [
+                    {
+                        "material_name": "生石灰00",
+                        "concentration": "00%",
+                        "encs_number": "1900",
+                        "ishl_number": "1900",
+                        "sds_section3_cas_list": [
+                            {"cas_number": "12-00-00",},
+                            {"cas_number": "12-00-01",},
+                        ],
+                    },
+                    {
+                        "material_name": "生石灰01",
+                        "concentration": "01%",
+                        "encs_number": "1901",
+                        "ishl_number": "1901",
+                        "sds_section3_cas_list": [
+                            {"cas_number": "12-01-10",},
+                            {"cas_number": "12-01-11",},
+                        ],
+                    },
+                ],
+                "sds_section9_list": [
+                    {
+                        "condition": "粉末00",
+                        "flash_point": "1200℃",
+                        "physical_condition": "粉末00",
+                        "form": "粉末00",
+                        "measurement_method": "COC00",
+                    },
+                    {
+                        "condition": "粉末01",
+                        "flash_point": "1201℃",
+                        "physical_condition": "粉末01",
+                        "form": "粉末01",
+                        "measurement_method": "COC01",
+                    },
+                ],
+                "importers": [
+                    {
+                        "name": "山下多商事株式会社00",
+                        "phone": "012230000100",
+                        "address": "東京都千代田区中央1-1-00",
+                    },
+                    {
+                        "name": "山下多商事株式会社01",
+                        "phone": "012230000101",
+                        "address": "東京都千代田区中央1-1-01",
+                    },
+                ],
+                "manufacturers": [
+                    {
+                        "name": "山下工業株式会社00",
+                        "phone": "012011122200",
+                        "address": "千葉県千葉市西区1-22-00",
+                    },
+                    {
+                        "name": "山下工業株式会社01",
+                        "phone": "012011122201",
+                        "address": "千葉県千葉市西区1-22-01",
+                    },
+                ],
+            },
+            {
+                "name": "乾燥剤1",
+                "sds_section3_list": [
+                    {
+                        "material_name": "生石灰10",
+                        "concentration": "10%",
+                        "encs_number": "1910",
+                        "ishl_number": "1910",
+                        "sds_section3_cas_list": [
+                            {"cas_number": "12-10-00",},
+                            {"cas_number": "12-10-01",},
+                        ],
+                    },
+                    {
+                        "material_name": "生石灰11",
+                        "concentration": "11%",
+                        "encs_number": "1911",
+                        "ishl_number": "1911",
+                        "sds_section3_cas_list": [
+                            {"cas_number": "12-11-10",},
+                            {"cas_number": "12-11-11",},
+                        ],
+                    },
+                ],
+                "sds_section9_list": [
+                    {
+                        "condition": "粉末10",
+                        "flash_point": "1210℃",
+                        "physical_condition": "粉末10",
+                        "form": "粉末10",
+                        "measurement_method": "COC10",
+                    },
+                    {
+                        "condition": "粉末11",
+                        "flash_point": "1211℃",
+                        "physical_condition": "粉末11",
+                        "form": "粉末11",
+                        "measurement_method": "COC11",
+                    },
+                ],
+                "importers": [
+                    {
+                        "name": "山下多商事株式会社10",
+                        "phone": "012230000110",
+                        "address": "東京都千代田区中央1-1-10",
+                    },
+                    {
+                        "name": "山下多商事株式会社11",
+                        "phone": "012230000111",
+                        "address": "東京都千代田区中央1-1-11",
+                    },
+                ],
+                "manufacturers": [
+                    {
+                        "name": "山下工業株式会社10",
+                        "phone": "012011122210",
+                        "address": "千葉県千葉市西区1-22-10",
+                    },
+                    {
+                        "name": "山下工業株式会社11",
+                        "phone": "012011122211",
+                        "address": "千葉県千葉市西区1-22-11",
+                    },
+                ],
+            },
+        ],
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_completed.uuid}",  # noqa
+        headers=supervisor_user_token_headers,
+        json=data,
+    )
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_admin_sds_fail_with_processed(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_processed,
+    create_admin_company,
+    create_supervisor_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    supervisor_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    data = {
+        "note": "test",
+        "status_id": StatusId.ASSISTANT_DONE,
+        "company_name": "株式会社テスト",
+        "product_name": "商品名",
+        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "bomb": True,
+        "fire": False,
+        "fire_circle": True,
+        "gas": False,
+        "corrosion": True,
+        "toxic": False,
+        "exclamation": True,
+        "health": False,
+        "environment": True,
+        "explosives": "不安定爆発物 / Unstable Explosive",
+        "flammable_gases": "区分1 / Category1",
+        "aerosols": "区分1 / Category1",
+        "oxidizing_gases": "区分1 / Category1",
+        "gases_under_pressure": "圧縮ガス / Compressed gas",
+        "flammable_liquids": "区分1 / Category1",
+        "flammable_solids": "区分1 / Category1",
+        "self_reactive": "タイプ A / TypeA",
+        "pyrophoric_liquids": "区分1 / Category1",
+        "pyrophoric_solids": "区分1 / Category1",
+        "self_heating": "区分1 / Category1",
+        "substances_and_mixtures": "区分1 / Category1",
+        "oxidizing_liquids": "区分1 / Category1",
+        "oxidizing_solids": "区分1 / Category1",
+        "organic_peroxides": "タイプ A / TypeA",
+        "corrosive_to_metals": "区分1 / Category1",
+        "desensitized_explosives": "区分1 / Category1",
+        "acute_toxicity_oral": "区分1 / Category1",
+        "acute_toxicity_dermal": "区分1 / Category1",
+        "acute_toxicity_inhalation_gases": "区分1 / Category1",
+        "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+        "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+        "acute_toxicity_inhalation_mists": "区分1 / Category1",
+        "skin_corrosion_irritation": "区分1A / Category1A",
+        "serious_eye_damage_irritation": "区分1 / Category1",
+        "respiratory_sensitization": "区分1 / Category1",
+        "skin_sensitization": "区分1 / Category1",
+        "germ_cell_mutagenicity": "区分1A / Category1A",
+        "carcinogenicity": "区分1A / Category1A",
+        "aspiration_hazard": "区分1 / Category1",
+        "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+        "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+        "hazardous_to_the_ozone_layer": "区分1 / Category1",
+        "un_number": "1294|1295",
+        "reproductive_toxicities": [
+            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
+        ],
+        "specific_target_organ_toxicity_single_exposures": [
+            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+        ],
+        "specific_target_organ_toxicity_repeated_exposures": [
+            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
+        ],
+        "products": [
+            {
+                "name": "乾燥剤0",
+                "sds_section3_list": [
+                    {
+                        "material_name": "生石灰00",
+                        "concentration": "00%",
+                        "encs_number": "1900",
+                        "ishl_number": "1900",
+                        "sds_section3_cas_list": [
+                            {"cas_number": "12-00-00",},
+                            {"cas_number": "12-00-01",},
+                        ],
+                    },
+                    {
+                        "material_name": "生石灰01",
+                        "concentration": "01%",
+                        "encs_number": "1901",
+                        "ishl_number": "1901",
+                        "sds_section3_cas_list": [
+                            {"cas_number": "12-01-10",},
+                            {"cas_number": "12-01-11",},
+                        ],
+                    },
+                ],
+                "sds_section9_list": [
+                    {
+                        "condition": "粉末00",
+                        "flash_point": "1200℃",
+                        "physical_condition": "粉末00",
+                        "form": "粉末00",
+                        "measurement_method": "COC00",
+                    },
+                    {
+                        "condition": "粉末01",
+                        "flash_point": "1201℃",
+                        "physical_condition": "粉末01",
+                        "form": "粉末01",
+                        "measurement_method": "COC01",
+                    },
+                ],
+                "importers": [
+                    {
+                        "name": "山下多商事株式会社00",
+                        "phone": "012230000100",
+                        "address": "東京都千代田区中央1-1-00",
+                    },
+                    {
+                        "name": "山下多商事株式会社01",
+                        "phone": "012230000101",
+                        "address": "東京都千代田区中央1-1-01",
+                    },
+                ],
+                "manufacturers": [
+                    {
+                        "name": "山下工業株式会社00",
+                        "phone": "012011122200",
+                        "address": "千葉県千葉市西区1-22-00",
+                    },
+                    {
+                        "name": "山下工業株式会社01",
+                        "phone": "012011122201",
+                        "address": "千葉県千葉市西区1-22-01",
+                    },
+                ],
+            },
+            {
+                "name": "乾燥剤1",
+                "sds_section3_list": [
+                    {
+                        "material_name": "生石灰10",
+                        "concentration": "10%",
+                        "encs_number": "1910",
+                        "ishl_number": "1910",
+                        "sds_section3_cas_list": [
+                            {"cas_number": "12-10-00",},
+                            {"cas_number": "12-10-01",},
+                        ],
+                    },
+                    {
+                        "material_name": "生石灰11",
+                        "concentration": "11%",
+                        "encs_number": "1911",
+                        "ishl_number": "1911",
+                        "sds_section3_cas_list": [
+                            {"cas_number": "12-11-10",},
+                            {"cas_number": "12-11-11",},
+                        ],
+                    },
+                ],
+                "sds_section9_list": [
+                    {
+                        "condition": "粉末10",
+                        "flash_point": "1210℃",
+                        "physical_condition": "粉末10",
+                        "form": "粉末10",
+                        "measurement_method": "COC10",
+                    },
+                    {
+                        "condition": "粉末11",
+                        "flash_point": "1211℃",
+                        "physical_condition": "粉末11",
+                        "form": "粉末11",
+                        "measurement_method": "COC11",
+                    },
+                ],
+                "importers": [
+                    {
+                        "name": "山下多商事株式会社10",
+                        "phone": "012230000110",
+                        "address": "東京都千代田区中央1-1-10",
+                    },
+                    {
+                        "name": "山下多商事株式会社11",
+                        "phone": "012230000111",
+                        "address": "東京都千代田区中央1-1-11",
+                    },
+                ],
+                "manufacturers": [
+                    {
+                        "name": "山下工業株式会社10",
+                        "phone": "012011122210",
+                        "address": "千葉県千葉市西区1-22-10",
+                    },
+                    {
+                        "name": "山下工業株式会社11",
+                        "phone": "012011122211",
+                        "address": "千葉県千葉市西区1-22-11",
+                    },
+                ],
+            },
+        ],
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_processed.uuid}",  # noqa
+        headers=supervisor_user_token_headers,
+        json=data,
+    )
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_admin_sds_success_with_admin_user(
     client: TestClient,
     teardown_before_test,
@@ -1534,6 +1966,96 @@ def test_admin_get_sdses_fail_with_success_with_assistant_with_limit(
     # ASSISTANTは15個だけしか見えない
     assert r.status_code == 200
     assert len(response["sdses"]) == 15
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_fail_with_cross_check_done(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_cross_check_done,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=create_assistant_user.uuid,
+        sds_id=create_sds_cross_check_done.uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    with open("app/tests/files/upload_1.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_cross_check_done.uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_1.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    assert r.status_code == 400
+    response = r.json()
+    assert response["message"] == "このSDSはデータが確定しているため、EXCELアップロードができません"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_fail_with_cross_checking(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_cross_checking,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=create_assistant_user.uuid,
+        sds_id=create_sds_cross_checking.uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    with open("app/tests/files/upload_1.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_cross_checking.uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_1.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    assert r.status_code == 400
+    response = r.json()
+    assert response["message"] == "このSDSはデータが確定しているため、EXCELアップロードができません"
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
