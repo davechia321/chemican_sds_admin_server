@@ -1343,8 +1343,11 @@ async def update_sds(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
-        # Admin用のデータは隠す
-        prev_sds.assistant_logs = []
+        # ユーザーが編集中または完了にした場合は編集できなくする
+        if prev_sds.status_id >= StatusId.PROCESSED:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
 
         # DBに保存
         obj_in = SdsUpdate(
