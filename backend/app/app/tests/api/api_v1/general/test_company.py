@@ -2184,7 +2184,7 @@ def test_get_company_sdses_fail_with_request_from_other_company(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_delete_company_sdses_success(
+def test_delete_company_sdses_success_with_analisys_completed(
     client: TestClient,
     teardown_before_test,
     create_company,
@@ -2228,6 +2228,213 @@ def test_delete_company_sdses_success(
         assert sds.timestamp == create_sds_analisys_completed.timestamp
         assert sds.name == create_sds_analisys_completed.name
         assert sds.company_name == create_sds_analisys_completed.company_name
+
+        assert len(sds.sds_products) == 1
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_sdses_success_with_cross_checking_done(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_cross_check_done,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_cross_check_done.uuid]},
+        headers=normal_user_token_headers,
+    )
+
+    sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_company.uuid)
+        .options(joinedload(Sds.sds_products))
+        .all()
+    )
+
+    now = datetime.datetime.now()
+    assert r.status_code == 200
+
+    for sds in sdses:
+        assert sds.id == create_sds_analisys_cross_check_done.id
+        assert sds.uuid == create_sds_analisys_cross_check_done.uuid
+        assert sds.name == create_sds_analisys_cross_check_done.name
+        assert sds.timestamp == create_sds_analisys_cross_check_done.timestamp
+        assert sds.company_id == create_sds_analisys_cross_check_done.company_id
+        assert sds.updated_by == create_sds_analisys_cross_check_done.updated_by
+        assert sds.published_at == create_sds_analisys_cross_check_done.published_at
+        assert sds.revised_at == create_sds_analisys_cross_check_done.revised_at
+        assert sds.note == create_sds_analisys_cross_check_done.note
+
+        # deleted_atだけは更新されている
+        assert sds.deleted_at == now
+
+        assert sds.status_id == create_sds_analisys_cross_check_done.status_id
+        assert sds.timestamp == create_sds_analisys_cross_check_done.timestamp
+        assert sds.name == create_sds_analisys_cross_check_done.name
+        assert sds.company_name == create_sds_analisys_cross_check_done.company_name
+
+        assert len(sds.sds_products) == 1
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_sdses_fail_with_assistant_checking(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_checking,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_checking.uuid]},
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_sdses_fail_with_assistant_done(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_assistant_done.uuid]},
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_sdses_fail_with_cross_checking(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_cross_checking,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_cross_checking.uuid]},
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_sdses_success_with_processed(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_processed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_processed.uuid]},
+        headers=normal_user_token_headers,
+    )
+
+    sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_company.uuid)
+        .options(joinedload(Sds.sds_products))
+        .all()
+    )
+
+    now = datetime.datetime.now()
+    assert r.status_code == 200
+
+    for sds in sdses:
+        assert sds.id == create_sds_analisys_processed.id
+        assert sds.uuid == create_sds_analisys_processed.uuid
+        assert sds.name == create_sds_analisys_processed.name
+        assert sds.timestamp == create_sds_analisys_processed.timestamp
+        assert sds.company_id == create_sds_analisys_processed.company_id
+        assert sds.updated_by == create_sds_analisys_processed.updated_by
+        assert sds.published_at == create_sds_analisys_processed.published_at
+        assert sds.revised_at == create_sds_analisys_processed.revised_at
+        assert sds.note == create_sds_analisys_processed.note
+
+        # deleted_atだけは更新されている
+        assert sds.deleted_at == now
+
+        assert sds.status_id == create_sds_analisys_processed.status_id
+        assert sds.timestamp == create_sds_analisys_processed.timestamp
+        assert sds.name == create_sds_analisys_processed.name
+        assert sds.company_name == create_sds_analisys_processed.company_name
+
+        assert len(sds.sds_products) == 1
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_company_sdses_success_with_completed(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_completed,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_completed.uuid]},
+        headers=normal_user_token_headers,
+    )
+
+    sdses = (
+        db.query(Sds)
+        .filter(Sds.company_id == create_company.uuid)
+        .options(joinedload(Sds.sds_products))
+        .all()
+    )
+
+    now = datetime.datetime.now()
+    assert r.status_code == 200
+
+    for sds in sdses:
+        assert sds.id == create_sds_completed.id
+        assert sds.uuid == create_sds_completed.uuid
+        assert sds.name == create_sds_completed.name
+        assert sds.timestamp == create_sds_completed.timestamp
+        assert sds.company_id == create_sds_completed.company_id
+        assert sds.updated_by == create_sds_completed.updated_by
+        assert sds.published_at == create_sds_completed.published_at
+        assert sds.revised_at == create_sds_completed.revised_at
+        assert sds.note == create_sds_completed.note
+
+        # deleted_atだけは更新されている
+        assert sds.deleted_at == now
+
+        assert sds.status_id == create_sds_completed.status_id
+        assert sds.timestamp == create_sds_completed.timestamp
+        assert sds.name == create_sds_completed.name
+        assert sds.company_name == create_sds_completed.company_name
 
         assert len(sds.sds_products) == 1
 
@@ -2501,14 +2708,14 @@ def test_update_company_sds_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_analisys_cross_check_done,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.PROCESSED,
         "company_name": "株式会社テスト",
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -2605,14 +2812,14 @@ def test_update_company_sds_success(
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_cross_check_done.uuid}",  # noqa
         json=data,
         headers=normal_user_token_headers,
     )
 
     sds: Sds = (
         db.query(Sds)
-        .filter(Sds.uuid == create_sds_analisys_completed.uuid)
+        .filter(Sds.uuid == create_sds_analisys_cross_check_done.uuid)
         .options(joinedload(Sds.sds_products))
         .options(joinedload(Sds.sds_section2_label))
         .first()
@@ -2620,12 +2827,12 @@ def test_update_company_sds_success(
 
     assert r.status_code == 200
 
-    assert sds.id == create_sds_analisys_completed.id
-    assert sds.uuid == create_sds_analisys_completed.uuid
-    assert sds.name == create_sds_analisys_completed.name
-    assert sds.timestamp == create_sds_analisys_completed.timestamp
-    assert sds.company_id == create_sds_analisys_completed.company_id
-    assert sds.updated_by == create_sds_analisys_completed.updated_by
+    assert sds.id == create_sds_analisys_cross_check_done.id
+    assert sds.uuid == create_sds_analisys_cross_check_done.uuid
+    assert sds.name == create_sds_analisys_cross_check_done.name
+    assert sds.timestamp == create_sds_analisys_cross_check_done.timestamp
+    assert sds.company_id == create_sds_analisys_cross_check_done.company_id
+    assert sds.updated_by == create_sds_analisys_cross_check_done.updated_by
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
     )
