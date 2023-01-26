@@ -19,7 +19,7 @@
           outlined
           color="primary"
         >
-          データを表示する
+          データを表示する(管理者以外ステータスの更新はできません)
         </v-btn>
         <v-dialog v-model="dialog" width="500" :retain-focus="false">
           <template v-slot:activator="dialogActivator">

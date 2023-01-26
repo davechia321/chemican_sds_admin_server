@@ -13,7 +13,7 @@
             <v-btn
               elevation="0"
               class="ml-3"
-              @click="$emit('download')"
+              @click="download"
               v-if="isDownloadable"
               >CSVダウンロード</v-btn
             >
@@ -39,7 +39,7 @@
                   <BaseCardAction
                     isDeletable
                     valid
-                    @delete="closeModal(), $emit('delete')"
+                    @delete="deleteSelectedSds(), closeModal()"
                     @deactivate="closeModal()"
                   />
                 </template>
@@ -69,6 +69,19 @@ defineProps({
     required: false,
   },
 });
+
+const emits = defineEmits<{
+  (e: 'download'): void;
+  (e: 'delete'): void;
+}>();
+
+const download = (): void => {
+  emits('download');
+};
+
+const deleteSelectedSds = (): void => {
+  emits('delete');
+};
 
 const dialog = ref<boolean>(false);
 

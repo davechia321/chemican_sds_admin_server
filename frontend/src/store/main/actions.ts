@@ -1006,8 +1006,8 @@ export const actions = {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
       commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        // @ts-ignore
+        content: error.response.data,
         color: 'error',
       });
     }
