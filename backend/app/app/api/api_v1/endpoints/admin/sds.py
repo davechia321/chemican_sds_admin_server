@@ -1349,6 +1349,13 @@ async def update_sds(
                 status_code=400, detail="Bad Request",
             )
 
+        # Admin以外はステータス変更をできなくする
+        if supervisor.role_id <= RoleId.SUPERVISOR:
+            status_id = prev_sds.status_id
+
+        # Admin用のデータは隠す
+        prev_sds.assistant_logs = []
+
         # DBに保存
         obj_in = SdsUpdate(
             uuid=prev_sds.uuid,

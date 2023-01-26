@@ -1045,7 +1045,8 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     assert sds.note == data["note"]
     assert sds.deleted_at is None
 
-    assert sds.status_id == data["status_id"]
+    # Admin以下はstatus_idを変えられないようにする
+    assert sds.status_id == create_sds_analisys_completed.status_id
 
     assert sds.company_name == data["company_name"]
 
