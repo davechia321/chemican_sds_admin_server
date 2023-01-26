@@ -119,7 +119,14 @@
       </div>
       <div class="wrap-container d-flex flex-row">
         <div class="row">
-          <div class="col">
+          <div
+            v-bind:class="{
+              'col-12': selectedPdfDisplayDetailViewOption === 'none',
+              'col-6': selectedPdfDisplayDetailViewOption === 'default',
+              'col-8': selectedPdfDisplayDetailViewOption === 'min',
+              'col-4': selectedPdfDisplayDetailViewOption === 'max',
+            }"
+          >
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">0. 基礎情報</div>
@@ -444,24 +451,25 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, PropType } from 'vue';
+import { computed, PropType, ref } from 'vue';
 
-import { pdfDisplayOptions } from '@/lib/formItem';
-import { formatToDateTime } from '@/lib/formatter';
 import { RoleId } from '@/lib/enum';
+import { formatToDateTime } from '@/lib/formatter';
+import { pdfDisplayOptions } from '@/lib/formItem';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
-import SdsTableSection1Manufacturer, {
-  SdsSection1Manufacturer,
-} from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
+import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 import SdsTableSection1Importer, {
   SdsSection1Importer,
 } from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
+import SdsTableSection1Manufacturer, {
+  SdsSection1Manufacturer,
+} from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
 import SdsTableSection2, {
   ReproductiveToxicity,
   ToxicityRepeatedExposure,
@@ -474,7 +482,6 @@ import SdsTableSection3, {
 import SdsTableSection9, {
   SdsSection9,
 } from '@/views/components/views/dashboard/SdsTableSection9.vue';
-import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 
 export interface SdsProduct {
   id: number;
