@@ -383,6 +383,35 @@ def update_admin_sds_by_excel(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
+        if prev_sds is None:
+            res = jsonable_encoder(
+                {
+                    "message": "このSDSは削除されたか存在していません",
+                    "filename_and_date": {},
+                    "section_1": {},
+                    "section_2": {},
+                    "section_3": {},
+                    "section_9": {},
+                    "section_14": {},
+                }
+            )
+            return JSONResponse(content=res, status_code=400)
+
+        if prev_sds.status_id >= StatusId.CROSSCHECKING:
+            res = jsonable_encoder(
+                {
+                    "message": "このSDSはデータが確定しているため、EXCELアップロードができません",
+                    "filename_and_date": {},
+                    "section_1": {},
+                    "section_2": {},
+                    "section_3": {},
+                    "section_9": {},
+                    "section_14": {},
+                }
+            )
+            return JSONResponse(content=res, status_code=400)
+
         excel_bytes = file.file.read()
 
         filename_and_date_error = filename_date_validation(excel_bytes)
@@ -401,6 +430,7 @@ def update_admin_sds_by_excel(
         ):
             res = jsonable_encoder(
                 {
+                    "message": "",
                     **filename_and_date_error,
                     **section1_error,
                     **section2_error,
@@ -771,12 +801,6 @@ def update_admin_sds_by_excel(
 
         unNumber = df_section14.iloc[0:len_data, 1].str.cat(sep=SEPARATOR)
 
-        prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
-        if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
-
         if (
             any(filename_and_date_error["filename_and_date"])
             or any(section1_error["section_1"])
@@ -787,6 +811,7 @@ def update_admin_sds_by_excel(
         ):
             res = jsonable_encoder(
                 {
+                    "message": "",
                     **filename_and_date_error,
                     **section1_error,
                     **section2_error,

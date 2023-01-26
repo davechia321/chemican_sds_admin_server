@@ -21,6 +21,10 @@
         dismissible
         colored-border
       >
+        <p class="my-0">[message]</p>
+        <div>
+          {{ error.message }}
+        </div>
         <p class="my-0">[filename_and_date]</p>
         <div v-for="(value, key) in error.filename_and_date">
           行番号: {{ key }}<br />
@@ -107,6 +111,7 @@ const files = ref<Array<File>>([]);
 const isUploading = ref<boolean>(false);
 const hasError = ref<boolean>(false);
 const error = reactive<Object>({
+  message: {},
   filename_and_date: {},
   section_1: {},
   section_2: {},
@@ -166,6 +171,7 @@ const updateAdminFileByExcel = async (): Promise<void> => {
   }
   if (res.status == 400 && res.data) {
     hasError.value = true;
+    error.message = res.data.message;
     error.filename_and_date = res.data.filename_and_date;
     error.section_1 = res.data.section_1;
     error.section_2 = res.data.section_2;

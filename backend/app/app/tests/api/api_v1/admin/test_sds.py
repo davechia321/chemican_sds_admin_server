@@ -1537,6 +1537,96 @@ def test_admin_get_sdses_fail_with_success_with_assistant_with_limit(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_fail_with_cross_check_done(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_cross_check_done,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=create_assistant_user.uuid,
+        sds_id=create_sds_cross_check_done.uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    with open("app/tests/files/upload_1.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_cross_check_done.uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_1.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    assert r.status_code == 400
+    response = r.json()
+    assert response["message"] == "このSDSはデータが確定しているため、EXCELアップロードができません"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_fail_with_cross_checking(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_cross_checking,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=create_assistant_user.uuid,
+        sds_id=create_sds_cross_checking.uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    with open("app/tests/files/upload_1.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_cross_checking.uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_1.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    assert r.status_code == 400
+    response = r.json()
+    assert response["message"] == "このSDSはデータが確定しているため、EXCELアップロードができません"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_by_excel_success_1(
     client: TestClient,
     teardown_before_test,

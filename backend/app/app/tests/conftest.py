@@ -467,6 +467,256 @@ def create_deleted_user():
 
 
 @pytest.fixture(scope="function")
+def create_sds_cross_check_done() -> Sds:
+    session = SessionLocal()
+    sds_in = schemas.sds.SdsCreate(
+        uuid=customer_company_sds_uuid,
+        company_id=customer_company_uuid,
+        deleted_at=None,
+        company_name=customer_company_sds_company_name,
+        name=customer_company_sds_name,
+        timestamp=customer_company_sds_timestamp,
+        updated_by=customer_company_user_uuid,
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
+        status_id=StatusId.CROSSCHECK_DONE,
+        note=customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="手のひら用消毒液",
+                sds_id=customer_company_sds_uuid,
+                deleted_at=None,
+                sds_section3_list=[
+                    schemas.sds_section3.SdsSection3Create(
+                        material_name="エタノール",
+                        concentration="10% >",
+                        encs_number="1234",
+                        ishl_number="9876",
+                        sds_section3_cas_list=[
+                            schemas.sds_section3.SdsSection3CasCreate(
+                                cas_number="123-111-4444", deleted_at=None,
+                            ),
+                        ],
+                    )
+                ],
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="田中商事株式会社",
+                        address="東京都中央区築地1-2-3",
+                        phone="012-333-333",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="富士陶業株式会社",
+                        address="静岡県大和1-3-3",
+                        phone="084-587-8201",
+                    ),
+                ],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    )
+                ],
+            ),
+        ],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=False,
+            fire=False,
+            fire_circle=False,
+            gas=False,
+            toxic=False,
+            corrosion=False,
+            exclamation=False,
+            health=False,
+            environment=False,
+        ),
+        sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+            sds_id=customer_company_sds_uuid,
+            deleted_at=None,
+            explosives="",
+            flammable_gases="",
+            aerosols="",
+            oxidizing_gases="",
+            gases_under_pressure="",
+            flammable_liquids="",
+            flammable_solids="",
+            self_reactive="",
+            pyrophoric_liquids="",
+            pyrophoric_solids="",
+            self_heating="",
+            substances_and_mixtures="",
+            oxidizing_liquids="",
+            oxidizing_solids="",
+            organic_peroxides="",
+            corrosive_to_metals="",
+            desensitized_explosives="",
+            acute_toxicity_oral="",
+            acute_toxicity_dermal="",
+            acute_toxicity_inhalation_gases="",
+            acute_toxicity_inhalation_vapours="",
+            acute_toxicity_inhalation_dusts="",
+            acute_toxicity_inhalation_mists="",
+            skin_corrosion_irritation="",
+            serious_eye_damage_irritation="",
+            respiratory_sensitization="",
+            skin_sensitization="",
+            germ_cell_mutagenicity="",
+            carcinogenicity="",
+            aspiration_hazard="",
+            hazardous_to_the_aquatic_environment_acute="",
+            hazardous_to_the_aquatic_environment_long_term="",
+            hazardous_to_the_ozone_layer="",
+        ),
+        sds_section2_ghs_reproductive_toxicities=[],
+        sds_section2_ghs_toxicity_repeated_exposures=[],
+        sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+    )
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+
+    return sds
+
+
+@pytest.fixture(scope="function")
+def create_sds_cross_checking() -> Sds:
+    session = SessionLocal()
+    sds_in = schemas.sds.SdsCreate(
+        uuid=customer_company_sds_uuid,
+        company_id=customer_company_uuid,
+        deleted_at=None,
+        company_name=customer_company_sds_company_name,
+        name=customer_company_sds_name,
+        timestamp=customer_company_sds_timestamp,
+        updated_by=customer_company_user_uuid,
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
+        status_id=StatusId.CROSSCHECKING,
+        note=customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="手のひら用消毒液",
+                sds_id=customer_company_sds_uuid,
+                deleted_at=None,
+                sds_section3_list=[
+                    schemas.sds_section3.SdsSection3Create(
+                        material_name="エタノール",
+                        concentration="10% >",
+                        encs_number="1234",
+                        ishl_number="9876",
+                        sds_section3_cas_list=[
+                            schemas.sds_section3.SdsSection3CasCreate(
+                                cas_number="123-111-4444", deleted_at=None,
+                            ),
+                        ],
+                    )
+                ],
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="田中商事株式会社",
+                        address="東京都中央区築地1-2-3",
+                        phone="012-333-333",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="富士陶業株式会社",
+                        address="静岡県大和1-3-3",
+                        phone="084-587-8201",
+                    ),
+                ],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    )
+                ],
+            ),
+        ],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=False,
+            fire=False,
+            fire_circle=False,
+            gas=False,
+            toxic=False,
+            corrosion=False,
+            exclamation=False,
+            health=False,
+            environment=False,
+        ),
+        sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+            sds_id=customer_company_sds_uuid,
+            deleted_at=None,
+            explosives="",
+            flammable_gases="",
+            aerosols="",
+            oxidizing_gases="",
+            gases_under_pressure="",
+            flammable_liquids="",
+            flammable_solids="",
+            self_reactive="",
+            pyrophoric_liquids="",
+            pyrophoric_solids="",
+            self_heating="",
+            substances_and_mixtures="",
+            oxidizing_liquids="",
+            oxidizing_solids="",
+            organic_peroxides="",
+            corrosive_to_metals="",
+            desensitized_explosives="",
+            acute_toxicity_oral="",
+            acute_toxicity_dermal="",
+            acute_toxicity_inhalation_gases="",
+            acute_toxicity_inhalation_vapours="",
+            acute_toxicity_inhalation_dusts="",
+            acute_toxicity_inhalation_mists="",
+            skin_corrosion_irritation="",
+            serious_eye_damage_irritation="",
+            respiratory_sensitization="",
+            skin_sensitization="",
+            germ_cell_mutagenicity="",
+            carcinogenicity="",
+            aspiration_hazard="",
+            hazardous_to_the_aquatic_environment_acute="",
+            hazardous_to_the_aquatic_environment_long_term="",
+            hazardous_to_the_ozone_layer="",
+        ),
+        sds_section2_ghs_reproductive_toxicities=[],
+        sds_section2_ghs_toxicity_repeated_exposures=[],
+        sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+    )
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+
+    return sds
+
+
+@pytest.fixture(scope="function")
 def create_sds_analisys_completed() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
