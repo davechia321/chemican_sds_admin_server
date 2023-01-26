@@ -56,8 +56,7 @@
               <span v-if="planId <= PlanId.BUSINESS.value">計</span>
               <span class="text-h4">{{
                 PlanId.fromPlanId(planId).maxUploadText
-              }}</span
-              ><span v-if="planId <= PlanId.BUSINESS.value">件</span>
+              }}</span>
             </div>
           </v-col>
         </v-row>
@@ -111,10 +110,10 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator';
+import { Component, Prop, Vue } from 'vue-property-decorator';
 
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { PlanId } from '@/lib/enum';
+import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 
 @Component({
   components: {
