@@ -179,6 +179,15 @@ def update_cross_checking_log_end(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
+        prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)
+        if prev_sds is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+        if prev_sds.status_id >= StatusId.PROCESSED:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
 
         obj_in = AssistantLogCrossCheckUpdate(
             id=assistant_log_cross_check_id,
@@ -191,12 +200,6 @@ def update_cross_checking_log_end(
         assistant_log_cross_check = crud.assistant_log_cross_check.update(
             db=db, id=assistant_log_cross_check_id, obj_in=obj_in
         )
-
-        prev_sds = crud.sds.get_sds(db=db, uuid=assistant_log_cross_check.sds_id)
-        if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
         obj_in = SdsUpdate(
