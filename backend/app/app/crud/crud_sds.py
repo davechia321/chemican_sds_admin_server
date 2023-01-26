@@ -22,7 +22,7 @@ from app.models import (
     User,
 )
 from app.schemas.sds import SdsCreate, SdsUpdate
-from sqlalchemy.orm import Session, joinedload, noload
+from sqlalchemy.orm import Session, joinedload, noload, lazyload
 from sqlalchemy.sql.functions import coalesce
 
 
@@ -154,6 +154,26 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .order_by(Sds.created_at.asc())
             .offset(skip)
             .limit(limit)
+            .all()
+        )
+
+    def get_sdses_by_uuid(
+        self, db: Session, *, uuid_list: List[str] = [],
+    ) -> List[Sds]:
+        return (
+            db.query(Sds)
+            .filter(Sds.deleted_at.is_(None))
+            .filter(Sds.uuid.in_(uuid_list))
+            .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.assistant_log_cross_checks))
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section2_label))
+            .options(noload(Sds.sds_section2_ghs))
+            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(noload(Sds.sds_section14))
+            .order_by(Sds.created_at.asc())
             .all()
         )
 
@@ -929,6 +949,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(joinedload(SdsProduct.sds_section1_importers))
             )
             .options(joinedload(Sds.sds_section2_label))
+            .options(joinedload(Sds.sds_section2_ghs))
+            .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section14))
             .all()
         )
@@ -938,6 +962,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds.sds_section2_label.deleted_at = deleted_at
             sds.sds_section2_ghs.deleted_at = deleted_at
             sds.sds_section14.deleted_at = deleted_at
+            for toxicity in sds.sds_section2_ghs_reproductive_toxicities:
+                toxicity.deleted_at = deleted_at
+            for exposure in sds.sds_section2_ghs_toxicity_repeated_exposures:
+                exposure.deleted_at = deleted_at
+            for exposure in sds.sds_section2_ghs_toxicity_single_exposures:
+                exposure.deleted_at = deleted_at
 
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at

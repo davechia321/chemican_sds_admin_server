@@ -1276,6 +1276,17 @@ def delete_company_sdses(
         None
     """
     try:
+        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+        # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
+        for sds in sdses:
+            if sds.status_id in [
+                StatusId.ASSISTANT_CHECKING,
+                StatusId.ASSISTANT_DONE,
+                StatusId.CROSSCHECKING,
+            ]:
+                return JSONResponse(content="分析中のデータは削除できません", status_code=400)
+
+        db.commit()
         sdses = crud.sds.updateDeletedAtBulk(
             db=db,
             uuid_list=sds_uuid_list,
@@ -1287,9 +1298,7 @@ def delete_company_sdses(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)
 
 
 @router.put("/{company_id}/sdses/{sds_id}", response_model=schemas.Company)
@@ -1299,7 +1308,7 @@ async def update_sds(
     company_id: str = "",
     sds_id: str = "",
     note: str = Body(default=""),
-    status_id: str = Body(default=""),
+    status_id: int = Body(default=0),
     company_name: str = Body(default=""),
     product_name: str = Body(default=""),
     data: str = Body(default=""),
@@ -1372,6 +1381,15 @@ async def update_sds(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
+        if prev_sds.status_id <= StatusId.CROSSCHECKING:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+        if status_id <= StatusId.CROSSCHECKING:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
         # Admin用のデータは隠す
         prev_sds.assistant_logs = []
 
