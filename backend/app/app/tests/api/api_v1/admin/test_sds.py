@@ -2517,8 +2517,8 @@ def test_update_by_excel_success_3(
     assert sds.sds_section2_label.fire == False
     assert sds.sds_section2_label.fire_circle == True
     assert sds.sds_section2_label.gas == False
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == False
+    assert sds.sds_section2_label.corrosion == True
+    assert sds.sds_section2_label.toxic == False
     assert sds.sds_section2_label.exclamation == True
     assert sds.sds_section2_label.health == False
     assert sds.sds_section2_label.environment == True
