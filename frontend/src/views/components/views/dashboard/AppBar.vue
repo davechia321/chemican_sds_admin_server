@@ -71,8 +71,8 @@
             </v-card-actions>
           </v-card>
         </v-dialog>
-        <v-tab>使い方ガイド</v-tab>
-        <v-tab class="v-tab-end">ヘルプ</v-tab>
+        <v-tab :disabled="true">使い方ガイド</v-tab>
+        <v-tab :disabled="true" class="v-tab-end">ヘルプ</v-tab>
       </v-tabs>
     </div>
 
