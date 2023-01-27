@@ -25,16 +25,30 @@ export const quotations: Array<FormItem> = [
 ];
 
 export const statusList: Array<FormItem> = [
-  { value: StatusId.PROCESSING.value, text: StatusId.PROCESSING.text },
-  { value: StatusId.ANALIZED.value, text: StatusId.ANALIZED.text },
+  {
+    value: StatusId.PROCESSING.value,
+    text: StatusId.PROCESSING.text,
+    disabled: true,
+  },
+  {
+    value: StatusId.ANALIZED.value,
+    text: StatusId.ANALIZED.text,
+    disabled: true,
+  },
   {
     value: StatusId.ASSISTANT_CHECKING.value,
     text: StatusId.ASSISTANT_CHECKING.text,
+    disabled: true,
   },
-  { value: StatusId.CROSSCHECKING.value, text: StatusId.CROSSCHECKING.text },
+  {
+    value: StatusId.CROSSCHECKING.value,
+    text: StatusId.CROSSCHECKING.text,
+    disabled: true,
+  },
   {
     value: StatusId.CROSSCHECK_DONE.value,
     text: StatusId.CROSSCHECK_DONE.text,
+    disabled: true,
   },
   { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
   { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
