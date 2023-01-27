@@ -209,8 +209,8 @@ import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
-  dispatchGetCompanySdsData,
   dispatchGetCompanySds,
+  dispatchGetCompanySdsData,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
   dispatchUpdateCompanySds,
