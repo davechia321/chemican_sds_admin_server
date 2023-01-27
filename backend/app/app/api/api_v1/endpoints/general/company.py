@@ -15,6 +15,7 @@ from app.constant.constant import (
     EXCEL_GREEN,
     EXCEL_YELLOW,
     EXCEL_GRAY,
+    EXCEL_RED,
 )
 from app.core.config import settings
 from app.crud.crud_stripe import (
@@ -1669,11 +1670,11 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 4:
+                if i <= 3 and j <= 5:
                     wb_section1[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j >= 5:
+                if i <= 3 and j >= 6:
                     wb_section1[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
@@ -1685,6 +1686,10 @@ def get_sds_export(
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                    if j == 5 and cell.value == "5年経過":
+                        wb_section1[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_RED
+                        )
                 if i >= 4 and j <= 1:
                     cell.number_format = "#,##0"
 
@@ -1694,38 +1699,42 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 4:
+                if i <= 3 and j <= 5:
                     wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j == 5:
+                if i <= 3 and j == 6:
                     wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
-                if i <= 3 and j >= 6:
+                if i <= 3 and j >= 7:
                     wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i >= 1 and i <= 3 and j >= 15 and j <= 31:
+                if i >= 1 and i <= 3 and j >= 16 and j <= 32:
                     wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GRAY
                     )
-                if i >= 1 and i <= 3 and j >= 144:
+                if i >= 1 and i <= 3 and j >= 145:
                     wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GRAY
                     )
-                if i == 3 and j >= 44 and j <= 142:
+                if i == 3 and j >= 45 and j <= 143:
                     wb_section2[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GRAY
                     )
                 if i >= 4:
-                    wb_section1.row_dimensions[i + 1].height = 20
+                    wb_section2.row_dimensions[i + 1].height = 20
                     cell.border = border_aro
                     cell.font = font
                     if cell.value == "-":
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                    if j == 5 and cell.value == "5年経過":
+                        wb_section2[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_RED
+                        )
                 if i >= 4 and j <= 1:
                     cell.number_format = "#,##0"
 
@@ -1735,26 +1744,30 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 4:
+                if i <= 3 and j <= 5:
                     wb_section3[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j == 5:
+                if i <= 3 and j == 6:
                     wb_section3[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
-                if i <= 3 and j >= 6:
+                if i <= 3 and j >= 7:
                     wb_section3[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_YELLOW
                     )
                 if i >= 4:
-                    wb_section1.row_dimensions[i + 1].height = 20
+                    wb_section3.row_dimensions[i + 1].height = 20
                     cell.border = border_aro
                     cell.font = font
                     if cell.value == "-":
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                    if j == 5 and cell.value == "5年経過":
+                        wb_section3[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_RED
+                        )
                 if i >= 4 and j <= 1:
                     cell.number_format = "#,##0"
 
@@ -1764,26 +1777,31 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 4:
+                if i <= 3 and j <= 5:
                     wb_section9[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j == 5:
+                if i <= 3 and j == 6:
                     wb_section9[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
-                if i <= 3 and j >= 6:
+                if i <= 3 and j >= 7:
                     wb_section9[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
                 if i >= 4:
-                    wb_section1.row_dimensions[i + 1].height = 20
+                    wb_section9.row_dimensions[i + 1].height = 20
                     cell.border = border_aro
                     cell.font = font
                     if cell.value == "-":
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                    if j == 5 and cell.value == "5年経過":
+                        wb_section9[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_RED
+                        )
+
                 if i >= 4 and j <= 1:
                     cell.number_format = "#,##0"
 
@@ -1793,26 +1811,30 @@ def get_sds_export(
                 if cell.value == "":
                     cell.value = "-"
 
-                if i <= 3 and j <= 4:
+                if i <= 3 and j <= 5:
                     wb_section14[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_BLUE
                     )
-                if i <= 3 and j == 5:
+                if i <= 3 and j == 6:
                     wb_section14[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_GREEN
                     )
-                if i <= 3 and j >= 6:
+                if i <= 3 and j >= 7:
                     wb_section14[cell.coordinate].fill = PatternFill(
                         patternType="solid", fgColor=EXCEL_YELLOW
                     )
                 if i >= 4:
-                    wb_section1.row_dimensions[i + 1].height = 20
+                    wb_section14.row_dimensions[i + 1].height = 20
                     cell.border = border_aro
                     cell.font = font
                     if cell.value == "-":
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                    if j == 5 and cell.value == "5年経過":
+                        wb_section14[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_RED
+                        )
                 if i >= 4 and j <= 1:
                     cell.number_format = "#,##0"
 

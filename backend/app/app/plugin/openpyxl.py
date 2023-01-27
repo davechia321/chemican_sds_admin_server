@@ -1,5 +1,6 @@
 import datetime
 import re
+from dateutil.relativedelta import relativedelta
 from typing import List, Optional
 
 
@@ -104,6 +105,16 @@ def formatDate(timestamp: Optional[datetime.date]) -> str:
         return timestamp.isoformat()
 
 
+def isExpired(date: Optional[datetime.date], text: str = "5年経過") -> str:
+    if date is None:
+        return "-"
+    fiveYearsAgo = datetime.datetime.now().date() - relativedelta(years=5)
+    if fiveYearsAgo > date:
+        return text
+    else:
+        return "-"
+
+
 def get_subdata_list(text: str) -> List[str]:
     m = re.findall(r"\(.+\)", text)
     if len(m) > 0:
@@ -122,6 +133,7 @@ def parseSdsSection1(sdses: List[Sds]):
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             get_manufacturer_from_list(product.sds_section1_manufacturers, 0).name,
             get_manufacturer_from_list(product.sds_section1_manufacturers, 0).address,
@@ -205,6 +217,7 @@ def parseSdsSection2(sdses: List[Sds]):
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             "ラベルあり" if sds.sds_section2_label.bomb is True else "-",
             "ラベルあり" if sds.sds_section2_label.fire is True else "-",
@@ -1016,6 +1029,7 @@ def parseSdsSection3(sdses: List[Sds]):
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             section3.material_name,
             section3.concentration,
@@ -1024,6 +1038,11 @@ def parseSdsSection3(sdses: List[Sds]):
             get_section3_cas_from_list(section3.sds_section3_cas_list, 2).cas_number,
             get_section3_cas_from_list(section3.sds_section3_cas_list, 3).cas_number,
             get_section3_cas_from_list(section3.sds_section3_cas_list, 4).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 5).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 6).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 7).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 8).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 9).cas_number,
             get_item_from_list(section3.encs_number.split("|"), 0),
             get_item_from_list(section3.encs_number.split("|"), 1),
             get_item_from_list(section3.encs_number.split("|"), 2),
@@ -1053,6 +1072,7 @@ def parseSdsSection9(sdses: List[Sds]):
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             section9.condition,
             section9.physical_condition,
@@ -1086,6 +1106,7 @@ def parseSdsSection14(sdses: List[Sds]):
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             sds.sds_section14.un_number,
         ]
