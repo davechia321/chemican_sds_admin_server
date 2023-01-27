@@ -376,11 +376,11 @@ const fetchItems = () => {
 const headers = [
   { text: '', value: 'check', sortable: false },
   { text: '詳細', value: 'detail', sortable: false },
-  { text: 'PDF名', value: 'name', sortable: true },
+  { text: 'PDF名', value: 'name', sortable: false },
   { text: '製品名', value: 'uuid', sortable: false },
-  { text: '発行企業', value: 'company_name', sortable: true },
-  { text: 'ステータス', value: 'status_id', sortable: true },
-  { text: '最終更新日', value: 'revised_at', sortable: true },
+  { text: '発行企業', value: 'company_name', sortable: false },
+  { text: 'ステータス', value: 'status_id', sortable: false },
+  { text: '最終更新日', value: 'revised_at', sortable: false },
 ];
 
 const footerProps = {

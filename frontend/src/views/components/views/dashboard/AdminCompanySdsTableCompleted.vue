@@ -142,14 +142,14 @@ const fetchItems = () => {
 };
 
 const headers = [
-  { text: 'ID', value: 'id' },
-  { text: 'PDF名', value: 'name' },
-  { text: '担当者名', value: 'assistant_name' },
-  { text: 'PDFアップロード日', value: 'created_at' },
-  { text: 'ステータス', value: 'status_id' },
-  { text: '作業開始日', value: 'started_at' },
-  { text: '作業完了日', value: 'ended_at' },
-  { text: '', value: 'detail' },
+  { text: 'ID', value: 'id', sortable: false },
+  { text: 'PDF名', value: 'name', sortable: false },
+  { text: '担当者名', value: 'assistant_name', sortable: false },
+  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
+  { text: 'ステータス', value: 'status_id', sortable: false },
+  { text: '作業開始日', value: 'started_at', sortable: false },
+  { text: '作業完了日', value: 'ended_at', sortable: false },
+  { text: '', value: 'detail', sortable: false },
 ];
 
 const footerProps = {
