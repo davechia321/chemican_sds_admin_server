@@ -237,6 +237,11 @@
   width: 60px !important;
 }
 
+.sds-list-pdf-name {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .sds-selected-bottom-sheet .sds-selected-bottom-sheet-child {
   //height: 100px !important;
   background-color: $color-primary !important;
@@ -251,4 +256,8 @@
 .sds-pdf-container {
   top: 80px;
   position: sticky;
+}
+
+.height-without-header {
+  height: calc(100vh - 130px)
 }
