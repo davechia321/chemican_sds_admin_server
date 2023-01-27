@@ -1653,7 +1653,7 @@ def get_sds_export(
         max_row_wb_section9 = 5
         max_row_wb_section14 = 5
 
-        for page in range(total // LIMIT):
+        for page in range((total // LIMIT) + 1):
             sdses = crud.sds.get_company_sdses_load_children(
                 db,
                 company_id=company_id,
