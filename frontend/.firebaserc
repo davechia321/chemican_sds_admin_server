@@ -1,5 +1,21 @@
 {
   "projects": {
     "default": "sds-ocr"
-  }
+  },
+  "targets": {
+    "sds-ocr": {
+      "hosting": {
+        "test-sds-ocr": [
+          "test-sds-ocr"
+        ],
+        "sds-ocr": [
+          "sds-ocr"
+        ],
+        "stg-sds-ocr": [
+          "stg-sds-ocr"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
