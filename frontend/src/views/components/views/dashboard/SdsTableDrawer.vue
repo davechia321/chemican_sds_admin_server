@@ -6,6 +6,17 @@
     width="70%"
     permanent
   >
+    <v-progress-linear
+      v-if="isLoadingSds"
+      indeterminate
+      color="primary"
+      height="10"
+    />
+    <v-overlay :value="isLoadingSds">
+      <div class="text-center text-h4 white--text">
+        データを読み込んでいます
+      </div>
+    </v-overlay>
     <v-toolbar elevation="0">
       <v-btn icon @click="updatePdf(''), closeSdsDetail()">
         <v-icon>mdi-close</v-icon>
@@ -534,6 +545,10 @@ const props = defineProps({
   statusList: {
     type: Array as PropType<Array<FormItem>>,
     default: () => [],
+  },
+  isLoadingSds: {
+    type: Boolean,
+    defalt: false,
   },
   showSdsDetailView: {
     type: Boolean,

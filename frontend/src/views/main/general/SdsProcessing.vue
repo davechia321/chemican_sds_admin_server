@@ -95,6 +95,7 @@
 
     <SdsTableDrawer
       v-if="showSdsDetailView"
+      :isLoadingSds="isLoadingSds"
       :statusList="statusList"
       :showSdsDetailView.sync="showSdsDetailView"
       :pdf="pdfBlob"
@@ -235,6 +236,7 @@ const limit = ref<number>(50);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
 const currentIndex = ref(0);
 const isLoadingSdses = ref<boolean>(false);
+const isLoadingSds = ref<boolean>(false);
 
 watch(allSdsCheck, (next, prev) => {
   companyFiles.value.forEach((row) => (row.check = next));
@@ -453,11 +455,14 @@ const showNextSds = async (): Promise<void> => {
 };
 
 const showSdsDetail = async (item: any, index: number): Promise<void> => {
+  // 一旦ビューを出す
+  showSdsDetailView.value = true;
+  isLoadingSds.value = true;
+
   await fetchCompanySds(item.uuid);
   await fetchPdfData(item.uuid);
 
   selectedPdfDisplayOption.value = 'none';
-  showSdsDetailView.value = true;
   currentIndex.value = index;
 
   productFormItems.value.splice(0);
@@ -469,6 +474,8 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
       };
     })
   );
+
+  isLoadingSds.value = false;
 };
 
 const showPdf = async (item): Promise<void> => {
