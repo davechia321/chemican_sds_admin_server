@@ -78,7 +78,13 @@
             </template>
           </BaseFormCard>
         </v-dialog>
-        <v-btn elevation="0" color="primary" class="ml-3" @click="startEdit">
+        <v-btn
+          v-if="isAssistantAndMore"
+          elevation="0"
+          color="primary"
+          class="ml-3"
+          @click="startEdit"
+        >
           編集
         </v-btn>
       </div>
@@ -442,6 +448,9 @@ import { ref, computed, PropType } from 'vue';
 
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { formatToDateTime } from '@/lib/formatter';
+import { RoleId } from '@/lib/enum';
+import { store } from '@/store/index';
+import { readUserProfile } from '@/store/main/getters';
 
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
@@ -860,6 +869,12 @@ const emits = defineEmits<{
   (e: 'update:hazardousToTheOzoneLayer', data: string): void;
   (e: 'update:unNumber', data: string): void;
 }>();
+
+const isAssistantAndMore = computed((): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId >= RoleId.ASSISTANT.value;
+});
 
 const dialog = ref<boolean>(false);
 let isEditing = ref<boolean>(false);
