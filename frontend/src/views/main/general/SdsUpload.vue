@@ -118,14 +118,15 @@
           <div v-if="files.length">
             <div class="text-body1 text-left my-2">全{{ files.length }}件</div>
             <BaseButtonOutlined
-              width="10%"
-              class="mr-2"
+              style="width: 150px"
+              class="mr-2 mb-2"
               text="キャンセル"
               @click="reset"
               :isLoading="isUploading"
             />
             <BaseButtonSubmit
-              width="10%"
+              style="width: 150px"
+              class="mb-2"
               text="登録"
               @click="createFiles"
               :isLoading="isUploading"
