@@ -1685,6 +1685,8 @@ def get_sds_export(
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                if i >= 4 and j <= 1:
+                    cell.number_format = "#,##0"
 
         wb_section2.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section2):
@@ -1724,6 +1726,8 @@ def get_sds_export(
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                if i >= 4 and j <= 1:
+                    cell.number_format = "#,##0"
 
         wb_section3.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section3):
@@ -1751,6 +1755,8 @@ def get_sds_export(
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                if i >= 4 and j <= 1:
+                    cell.number_format = "#,##0"
 
         wb_section9.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section9):
@@ -1778,6 +1784,8 @@ def get_sds_export(
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                if i >= 4 and j <= 1:
+                    cell.number_format = "#,##0"
 
         wb_section14.row_dimensions[3].height = 200
         for i, row in enumerate(wb_section14):
@@ -1805,6 +1813,8 @@ def get_sds_export(
                         cell.alignment = center_alignment
                     else:
                         cell.alignment = right_alignment
+                if i >= 4 and j <= 1:
+                    cell.number_format = "#,##0"
 
         filename = ""
         file_path = ""
