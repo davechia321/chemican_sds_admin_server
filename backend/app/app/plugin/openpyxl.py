@@ -125,11 +125,13 @@ def get_subdata_list(text: str) -> List[str]:
     return []
 
 
-def parseSdsSection1(sdses: List[Sds]):
+def parseSdsSection1(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section1 = [
         [
             0,
-            i + 1,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
@@ -204,16 +206,18 @@ def parseSdsSection1(sdses: List[Sds]):
         for product in sds.sds_products
     ]
     for i in range(len(section1)):
-        section1[i][0] = i + 1
+        section1[i][0] = start_row + i + 1
 
     return section1
 
 
-def parseSdsSection2(sdses: List[Sds]):
+def parseSdsSection2(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section2 = [
         [
             0,
-            i + 1,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
@@ -1016,16 +1020,18 @@ def parseSdsSection2(sdses: List[Sds]):
         for product in sds.sds_products
     ]
     for i in range(len(section2)):
-        section2[i][0] = i + 1
+        section2[i][0] = start_row + i + 1
 
     return section2
 
 
-def parseSdsSection3(sdses: List[Sds]):
+def parseSdsSection3(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section3 = [
         [
             0,
-            i + 1,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
@@ -1059,16 +1065,18 @@ def parseSdsSection3(sdses: List[Sds]):
         for section3 in product.sds_section3_list
     ]
     for i in range(len(section3)):
-        section3[i][0] = i + 1
+        section3[i][0] = start_row + i + 1
 
     return section3
 
 
-def parseSdsSection9(sdses: List[Sds]):
+def parseSdsSection9(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section9 = [
         [
             0,
-            i + 1,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
@@ -1093,16 +1101,18 @@ def parseSdsSection9(sdses: List[Sds]):
         for section9 in product.sds_section9_list
     ]
     for i in range(len(section9)):
-        section9[i][0] = i + 1
+        section9[i][0] = start_row + i + 1
 
     return section9
 
 
-def parseSdsSection14(sdses: List[Sds]):
+def parseSdsSection14(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section14 = [
         [
             0,
-            i + 1,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
@@ -1114,6 +1124,6 @@ def parseSdsSection14(sdses: List[Sds]):
         for product in sds.sds_products
     ]
     for i in range(len(section14)):
-        section14[i][0] = i + 1
+        section14[i][0] = start_row + i + 1
 
     return section14
