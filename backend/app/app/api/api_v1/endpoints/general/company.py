@@ -16,6 +16,7 @@ from app.constant.constant import (
     EXCEL_YELLOW,
     EXCEL_GRAY,
     EXCEL_RED,
+    LIMIT,
 )
 from app.core.config import settings
 from app.crud.crud_stripe import (
@@ -1561,7 +1562,7 @@ def get_company_sdses(
     company_id: str = "",
     keywordList: List[str] = Query(default=[]),
     status_id_list: List[int] = Query(default=[]),
-    limit: int = Query(default=100),
+    limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
     company=Depends(deps.is_company_user),
 ) -> Any:
@@ -1635,15 +1636,9 @@ def get_sds_export(
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
 
-        sdses = crud.sds.get_company_sdses_load_children(
+        total = crud.sds.count_company_sdses(
             db, company_id=company_id, status_id_list=status_id_list,
         )
-
-        section1 = parseSdsSection1(sdses)
-        section2 = parseSdsSection2(sdses)
-        section3 = parseSdsSection3(sdses)
-        section9 = parseSdsSection9(sdses)
-        section14 = parseSdsSection14(sdses)
 
         wb = load_workbook("./export.xlsx")
         wb_section1 = wb["第1章 - Section 1"]
@@ -1652,191 +1647,240 @@ def get_sds_export(
         wb_section9 = wb["第9章 - Section 9"]
         wb_section14 = wb["第14章 - Section 14"]
 
-        write_list_2d(wb_section1, section1, 5, 1)
-        write_list_2d(wb_section2, section2, 5, 1)
-        write_list_2d(wb_section3, section3, 5, 1)
-        write_list_2d(wb_section9, section9, 5, 1)
-        write_list_2d(wb_section14, section14, 5, 1)
+        max_row_wb_section1 = 5
+        max_row_wb_section2 = 5
+        max_row_wb_section3 = 5
+        max_row_wb_section9 = 5
+        max_row_wb_section14 = 5
 
-        border = Side(style="thin", color="000000")
-        border_aro = Border(top=border, bottom=border, left=border, right=border)
-        font = Font(size=9)
-        right_alignment = Alignment(horizontal="right", vertical="center")
-        center_alignment = Alignment(horizontal="center", vertical="center")
+        for page in range(total // LIMIT):
+            sdses = crud.sds.get_company_sdses_load_children(
+                db,
+                company_id=company_id,
+                status_id_list=status_id_list,
+                limit=LIMIT,
+                skip=page * LIMIT,
+            )
 
-        wb_section1.row_dimensions[3].height = 200
-        for i, row in enumerate(wb_section1):
-            for j, cell in enumerate(row):
-                if cell.value == "":
-                    cell.value = "-"
+            section1 = parseSdsSection1(
+                sdses,
+                start_row=max_row_wb_section1 - 5,
+                start_serial_number=page * LIMIT,
+            )
+            section2 = parseSdsSection2(
+                sdses,
+                start_row=max_row_wb_section2 - 5,
+                start_serial_number=page * LIMIT,
+            )
+            section3 = parseSdsSection3(
+                sdses,
+                start_row=max_row_wb_section3 - 5,
+                start_serial_number=page * LIMIT,
+            )
+            section9 = parseSdsSection9(
+                sdses,
+                start_row=max_row_wb_section9 - 5,
+                start_serial_number=page * LIMIT,
+            )
+            section14 = parseSdsSection14(
+                sdses,
+                start_row=max_row_wb_section14 - 5,
+                start_serial_number=page * LIMIT,
+            )
 
-                if i <= 3 and j <= 5:
-                    wb_section1[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_BLUE
-                    )
-                if i <= 3 and j >= 6:
-                    wb_section1[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_GREEN
-                    )
-                if i >= 4:
-                    wb_section1.row_dimensions[i + 1].height = 20
-                    cell.border = border_aro
-                    cell.font = font
-                    if cell.value == "-":
-                        cell.alignment = center_alignment
-                    else:
-                        cell.alignment = right_alignment
-                    if j == 5 and cell.value == "5年経過":
+            write_list_2d(wb_section1, section1, max_row_wb_section1, 1)
+            write_list_2d(wb_section2, section2, max_row_wb_section2, 1)
+            write_list_2d(wb_section3, section3, max_row_wb_section3, 1)
+            write_list_2d(wb_section9, section9, max_row_wb_section9, 1)
+            write_list_2d(wb_section14, section14, max_row_wb_section14, 1)
+
+            max_row_wb_section1 += len(section1)
+            max_row_wb_section2 += len(section2)
+            max_row_wb_section3 += len(section3)
+            max_row_wb_section9 += len(section9)
+            max_row_wb_section14 += len(section14)
+
+            border = Side(style="thin", color="000000")
+            border_aro = Border(top=border, bottom=border, left=border, right=border)
+            font = Font(size=9)
+            right_alignment = Alignment(horizontal="right", vertical="center")
+            center_alignment = Alignment(horizontal="center", vertical="center")
+
+            wb_section1.row_dimensions[3].height = 200
+            for i, row in enumerate(wb_section1):
+                for j, cell in enumerate(row):
+                    if cell.value == "":
+                        cell.value = "-"
+
+                    if i <= 3 and j <= 5:
                         wb_section1[cell.coordinate].fill = PatternFill(
-                            patternType="solid", fgColor=EXCEL_RED
+                            patternType="solid", fgColor=EXCEL_BLUE
                         )
-                if i >= 4 and j <= 1:
-                    cell.number_format = "#,##0"
+                    if i <= 3 and j >= 6:
+                        wb_section1[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GREEN
+                        )
+                    if i >= 4:
+                        wb_section1.row_dimensions[i + 1].height = 20
+                        cell.border = border_aro
+                        cell.font = font
+                        if cell.value == "-":
+                            cell.alignment = center_alignment
+                        else:
+                            cell.alignment = right_alignment
 
-        wb_section2.row_dimensions[3].height = 200
-        for i, row in enumerate(wb_section2):
-            for j, cell in enumerate(row):
-                if cell.value == "":
-                    cell.value = "-"
+                        if j == 5 and cell.value == "5年経過":
+                            wb_section1[cell.coordinate].fill = PatternFill(
+                                patternType="solid", fgColor=EXCEL_RED
+                            )
+                    if i >= 4 and j <= 1:
+                        cell.number_format = "#,##0"
 
-                if i <= 3 and j <= 5:
-                    wb_section2[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_BLUE
-                    )
-                if i <= 3 and j == 6:
-                    wb_section2[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_GREEN
-                    )
-                if i <= 3 and j >= 7:
-                    wb_section2[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_BLUE
-                    )
-                if i >= 1 and i <= 3 and j >= 16 and j <= 32:
-                    wb_section2[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_GRAY
-                    )
-                if i >= 1 and i <= 3 and j >= 145:
-                    wb_section2[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_GRAY
-                    )
-                if i == 3 and j >= 45 and j <= 143:
-                    wb_section2[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_GRAY
-                    )
-                if i >= 4:
-                    wb_section2.row_dimensions[i + 1].height = 20
-                    cell.border = border_aro
-                    cell.font = font
-                    if cell.value == "-":
-                        cell.alignment = center_alignment
-                    else:
-                        cell.alignment = right_alignment
-                    if j == 5 and cell.value == "5年経過":
+            wb_section2.row_dimensions[3].height = 200
+            for i, row in enumerate(wb_section2):
+                for j, cell in enumerate(row):
+                    if cell.value == "":
+                        cell.value = "-"
+
+                    if i <= 3 and j <= 5:
                         wb_section2[cell.coordinate].fill = PatternFill(
-                            patternType="solid", fgColor=EXCEL_RED
+                            patternType="solid", fgColor=EXCEL_BLUE
                         )
-                if i >= 4 and j <= 1:
-                    cell.number_format = "#,##0"
+                    if i <= 3 and j == 6:
+                        wb_section2[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GREEN
+                        )
+                    if i <= 3 and j >= 7:
+                        wb_section2[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_BLUE
+                        )
+                    if i >= 1 and i <= 3 and j >= 16 and j <= 32:
+                        wb_section2[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GRAY
+                        )
+                    if i >= 1 and i <= 3 and j >= 145:
+                        wb_section2[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GRAY
+                        )
+                    if i == 3 and j >= 45 and j <= 143:
+                        wb_section2[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GRAY
+                        )
+                    if i >= 4:
+                        wb_section2.row_dimensions[i + 1].height = 20
+                        cell.border = border_aro
+                        cell.font = font
+                        if cell.value == "-":
+                            cell.alignment = center_alignment
+                        else:
+                            cell.alignment = right_alignment
 
-        wb_section3.row_dimensions[3].height = 200
-        for i, row in enumerate(wb_section3):
-            for j, cell in enumerate(row):
-                if cell.value == "":
-                    cell.value = "-"
+                        if j == 5 and cell.value == "5年経過":
+                            wb_section2[cell.coordinate].fill = PatternFill(
+                                patternType="solid", fgColor=EXCEL_RED
+                            )
+                    if i >= 4 and j <= 1:
+                        cell.number_format = "#,##0"
 
-                if i <= 3 and j <= 5:
-                    wb_section3[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_BLUE
-                    )
-                if i <= 3 and j == 6:
-                    wb_section3[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_GREEN
-                    )
-                if i <= 3 and j >= 7:
-                    wb_section3[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_YELLOW
-                    )
-                if i >= 4:
-                    wb_section3.row_dimensions[i + 1].height = 20
-                    cell.border = border_aro
-                    cell.font = font
-                    if cell.value == "-":
-                        cell.alignment = center_alignment
-                    else:
-                        cell.alignment = right_alignment
-                    if j == 5 and cell.value == "5年経過":
+            wb_section3.row_dimensions[3].height = 200
+            for i, row in enumerate(wb_section3):
+                for j, cell in enumerate(row):
+                    if cell.value == "":
+                        cell.value = "-"
+
+                    if i <= 3 and j <= 5:
                         wb_section3[cell.coordinate].fill = PatternFill(
-                            patternType="solid", fgColor=EXCEL_RED
+                            patternType="solid", fgColor=EXCEL_BLUE
                         )
-                if i >= 4 and j <= 1:
-                    cell.number_format = "#,##0"
+                    if i <= 3 and j == 6:
+                        wb_section3[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GREEN
+                        )
+                    if i <= 3 and j >= 7:
+                        wb_section3[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_YELLOW
+                        )
+                    if i >= 4:
+                        wb_section3.row_dimensions[i + 1].height = 20
+                        cell.border = border_aro
+                        cell.font = font
+                        if cell.value == "-":
+                            cell.alignment = center_alignment
+                        else:
+                            cell.alignment = right_alignment
+                        if j == 5 and cell.value == "5年経過":
+                            wb_section3[cell.coordinate].fill = PatternFill(
+                                patternType="solid", fgColor=EXCEL_RED
+                            )
+                    if i >= 4 and j <= 1:
+                        cell.number_format = "#,##0"
 
-        wb_section9.row_dimensions[3].height = 200
-        for i, row in enumerate(wb_section9):
-            for j, cell in enumerate(row):
-                if cell.value == "":
-                    cell.value = "-"
+            wb_section9.row_dimensions[3].height = 200
+            for i, row in enumerate(wb_section9):
+                for j, cell in enumerate(row):
+                    if cell.value == "":
+                        cell.value = "-"
 
-                if i <= 3 and j <= 5:
-                    wb_section9[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_BLUE
-                    )
-                if i <= 3 and j == 6:
-                    wb_section9[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_GREEN
-                    )
-                if i <= 3 and j >= 7:
-                    wb_section9[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_BLUE
-                    )
-                if i >= 4:
-                    wb_section9.row_dimensions[i + 1].height = 20
-                    cell.border = border_aro
-                    cell.font = font
-                    if cell.value == "-":
-                        cell.alignment = center_alignment
-                    else:
-                        cell.alignment = right_alignment
-                    if j == 5 and cell.value == "5年経過":
+                    if i <= 3 and j <= 5:
                         wb_section9[cell.coordinate].fill = PatternFill(
-                            patternType="solid", fgColor=EXCEL_RED
+                            patternType="solid", fgColor=EXCEL_BLUE
                         )
+                    if i <= 3 and j == 6:
+                        wb_section9[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GREEN
+                        )
+                    if i <= 3 and j >= 7:
+                        wb_section9[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_BLUE
+                        )
+                    if i >= 4:
+                        wb_section9.row_dimensions[i + 1].height = 20
+                        cell.border = border_aro
+                        cell.font = font
+                        if cell.value == "-":
+                            cell.alignment = center_alignment
+                        else:
+                            cell.alignment = right_alignment
+                        if j == 5 and cell.value == "5年経過":
+                            wb_section9[cell.coordinate].fill = PatternFill(
+                                patternType="solid", fgColor=EXCEL_RED
+                            )
 
-                if i >= 4 and j <= 1:
-                    cell.number_format = "#,##0"
+                    if i >= 4 and j <= 1:
+                        cell.number_format = "#,##0"
 
-        wb_section14.row_dimensions[3].height = 200
-        for i, row in enumerate(wb_section14):
-            for j, cell in enumerate(row):
-                if cell.value == "":
-                    cell.value = "-"
+            wb_section14.row_dimensions[3].height = 200
+            for i, row in enumerate(wb_section14):
+                for j, cell in enumerate(row):
+                    if cell.value == "":
+                        cell.value = "-"
 
-                if i <= 3 and j <= 5:
-                    wb_section14[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_BLUE
-                    )
-                if i <= 3 and j == 6:
-                    wb_section14[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_GREEN
-                    )
-                if i <= 3 and j >= 7:
-                    wb_section14[cell.coordinate].fill = PatternFill(
-                        patternType="solid", fgColor=EXCEL_YELLOW
-                    )
-                if i >= 4:
-                    wb_section14.row_dimensions[i + 1].height = 20
-                    cell.border = border_aro
-                    cell.font = font
-                    if cell.value == "-":
-                        cell.alignment = center_alignment
-                    else:
-                        cell.alignment = right_alignment
-                    if j == 5 and cell.value == "5年経過":
+                    if i <= 3 and j <= 5:
                         wb_section14[cell.coordinate].fill = PatternFill(
-                            patternType="solid", fgColor=EXCEL_RED
+                            patternType="solid", fgColor=EXCEL_BLUE
                         )
-                if i >= 4 and j <= 1:
-                    cell.number_format = "#,##0"
+                    if i <= 3 and j == 6:
+                        wb_section14[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GREEN
+                        )
+                    if i <= 3 and j >= 7:
+                        wb_section14[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_YELLOW
+                        )
+                    if i >= 4:
+                        wb_section14.row_dimensions[i + 1].height = 20
+                        cell.border = border_aro
+                        cell.font = font
+                        if cell.value == "-":
+                            cell.alignment = center_alignment
+                        else:
+                            cell.alignment = right_alignment
+                        if j == 5 and cell.value == "5年経過":
+                            wb_section14[cell.coordinate].fill = PatternFill(
+                                patternType="solid", fgColor=EXCEL_RED
+                            )
+                    if i >= 4 and j <= 1:
+                        cell.number_format = "#,##0"
 
         filename = ""
         file_path = ""
