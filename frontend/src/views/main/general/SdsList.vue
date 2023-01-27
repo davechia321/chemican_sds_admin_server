@@ -4,7 +4,7 @@
       <div
         class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
       >
-        <div class="d-flex flex-row align-center">
+        <div class="d-flex flex-row align-center" v-if="false">
           <v-combobox
             v-model="keywordList"
             class="custom-form-item"
