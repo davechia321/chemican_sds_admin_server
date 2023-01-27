@@ -209,8 +209,8 @@ import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
-  dispatchGetCompanySdsData,
   dispatchGetCompanySds,
+  dispatchGetCompanySdsData,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
   dispatchUpdateCompanySds,
@@ -542,6 +542,14 @@ const fetchCompanySdsesCountWithCondition = async (): Promise<void> => {
   const res = await dispatchGetCompanySdsesCount(store, {
     companyId: store.state.main.company.uuid,
     keywordList: keywordList.value,
+    statusIdList: [
+      StatusId.PROCESSING.value,
+      StatusId.ANALIZED.value,
+      StatusId.ASSISTANT_CHECKING.value,
+      StatusId.ASSISTANT_DONE.value,
+      StatusId.CROSSCHECKING.value,
+      StatusId.CROSSCHECK_DONE.value,
+    ],
   });
   if (res) {
     total.value = res.data.total;
