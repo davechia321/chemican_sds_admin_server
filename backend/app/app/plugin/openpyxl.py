@@ -1,5 +1,6 @@
 import datetime
 import re
+from dateutil.relativedelta import relativedelta
 from typing import List, Optional
 
 
@@ -104,6 +105,16 @@ def formatDate(timestamp: Optional[datetime.date]) -> str:
         return timestamp.isoformat()
 
 
+def isExpired(date: Optional[datetime.date], text: str = "5年経過") -> str:
+    if date is None:
+        return "-"
+    fiveYearsAgo = datetime.datetime.now().date() - relativedelta(years=5)
+    if fiveYearsAgo > date:
+        return text
+    else:
+        return "-"
+
+
 def get_subdata_list(text: str) -> List[str]:
     m = re.findall(r"\(.+\)", text)
     if len(m) > 0:
@@ -114,14 +125,17 @@ def get_subdata_list(text: str) -> List[str]:
     return []
 
 
-def parseSdsSection1(sdses: List[Sds]):
+def parseSdsSection1(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section1 = [
         [
             0,
-            i,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             get_manufacturer_from_list(product.sds_section1_manufacturers, 0).name,
             get_manufacturer_from_list(product.sds_section1_manufacturers, 0).address,
@@ -192,19 +206,22 @@ def parseSdsSection1(sdses: List[Sds]):
         for product in sds.sds_products
     ]
     for i in range(len(section1)):
-        section1[i][0] = i
+        section1[i][0] = start_row + i + 1
 
     return section1
 
 
-def parseSdsSection2(sdses: List[Sds]):
+def parseSdsSection2(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section2 = [
         [
             0,
-            i,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             "ラベルあり" if sds.sds_section2_label.bomb is True else "-",
             "ラベルあり" if sds.sds_section2_label.fire is True else "-",
@@ -1003,19 +1020,22 @@ def parseSdsSection2(sdses: List[Sds]):
         for product in sds.sds_products
     ]
     for i in range(len(section2)):
-        section2[i][0] = i
+        section2[i][0] = start_row + i + 1
 
     return section2
 
 
-def parseSdsSection3(sdses: List[Sds]):
+def parseSdsSection3(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section3 = [
         [
             0,
-            i,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             section3.material_name,
             section3.concentration,
@@ -1024,6 +1044,11 @@ def parseSdsSection3(sdses: List[Sds]):
             get_section3_cas_from_list(section3.sds_section3_cas_list, 2).cas_number,
             get_section3_cas_from_list(section3.sds_section3_cas_list, 3).cas_number,
             get_section3_cas_from_list(section3.sds_section3_cas_list, 4).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 5).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 6).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 7).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 8).cas_number,
+            get_section3_cas_from_list(section3.sds_section3_cas_list, 9).cas_number,
             get_item_from_list(section3.encs_number.split("|"), 0),
             get_item_from_list(section3.encs_number.split("|"), 1),
             get_item_from_list(section3.encs_number.split("|"), 2),
@@ -1040,19 +1065,22 @@ def parseSdsSection3(sdses: List[Sds]):
         for section3 in product.sds_section3_list
     ]
     for i in range(len(section3)):
-        section3[i][0] = i
+        section3[i][0] = start_row + i + 1
 
     return section3
 
 
-def parseSdsSection9(sdses: List[Sds]):
+def parseSdsSection9(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section9 = [
         [
             0,
-            i,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             section9.condition,
             section9.physical_condition,
@@ -1073,19 +1101,22 @@ def parseSdsSection9(sdses: List[Sds]):
         for section9 in product.sds_section9_list
     ]
     for i in range(len(section9)):
-        section9[i][0] = i
+        section9[i][0] = start_row + i + 1
 
     return section9
 
 
-def parseSdsSection14(sdses: List[Sds]):
+def parseSdsSection14(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
     section14 = [
         [
             0,
-            i,
+            start_serial_number + i + 1,
             sds.name,
             formatDate(sds.published_at),
             formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
             product.name,
             sds.sds_section14.un_number,
         ]
@@ -1093,6 +1124,6 @@ def parseSdsSection14(sdses: List[Sds]):
         for product in sds.sds_products
     ]
     for i in range(len(section14)):
-        section14[i][0] = i
+        section14[i][0] = start_row + i + 1
 
     return section14
