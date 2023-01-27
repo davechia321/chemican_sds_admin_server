@@ -27,6 +27,7 @@
     </v-main>
     <SdsTableDrawer
       v-if="showData"
+      :isLoadingSds="isLoading"
       :statusList="adminStatusList"
       :productFormItems="productFormItems"
       :showSdsDetailView.sync="showData"
