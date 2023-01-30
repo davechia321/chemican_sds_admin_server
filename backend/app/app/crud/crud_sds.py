@@ -22,13 +22,13 @@ from app.models import (
     User,
 )
 from app.schemas.sds import SdsCreate, SdsUpdate
-from sqlalchemy.orm import Session, joinedload, noload, lazyload
+from sqlalchemy.orm import Session, joinedload, noload
 from sqlalchemy.sql.functions import coalesce
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def get_sds(self, db: Session, *, uuid: str) -> Optional[Sds]:
-        return (
+        sds: Optional[Sds] = (
             db.query(Sds)
             .filter(Sds.uuid == uuid)
             .filter(Sds.deleted_at.is_(None))
@@ -43,29 +43,90 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
             )
-            .options(joinedload(Sds.sds_section2_label))
-            .options(joinedload(Sds.sds_section2_ghs))
-            .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
-            .options(joinedload(Sds.sds_section14))
-            .options(
-                joinedload(Sds.assistant_logs).options(
-                    joinedload(AssistantLog.user).load_only(
-                        User.uuid, User.email, User.name
-                    )
-                )
-            )
-            .options(
-                joinedload(Sds.assistant_log_cross_checks).options(
-                    joinedload(AssistantLogCrossCheck.user).load_only(
-                        User.uuid, User.email, User.name
-                    )
-                )
-            )
-            .order_by(Sds.created_at.asc())
             .first()
         )
+        if sds is None:
+            return None
+        section14 = (
+            db.query(SdsSection14)
+            .filter(SdsSection14.sds_id == uuid)
+            .filter(SdsSection14.deleted_at.is_(None))
+            .first()
+        )
+        section2_ghs = (
+            db.query(SdsSection2Ghs)
+            .filter(SdsSection2Ghs.sds_id == uuid)
+            .filter(SdsSection2Ghs.deleted_at.is_(None))
+            .first()
+        )
+        section2_label = (
+            db.query(SdsSection2Label)
+            .filter(SdsSection2Label.sds_id == uuid)
+            .filter(SdsSection2Label.deleted_at.is_(None))
+            .first()
+        )
+        section2_ghs_reproductive_toxicity = (
+            db.query(SdsSection2GhsReproductiveToxicity)
+            .filter(SdsSection2GhsReproductiveToxicity.sds_id == uuid)
+            .filter(SdsSection2GhsReproductiveToxicity.deleted_at.is_(None))
+            .order_by(SdsSection2GhsReproductiveToxicity.id.asc())
+            .all()
+        )
+        section2_ghs_toxicity_single_exposure = (
+            db.query(SdsSection2GhsToxicitySingleExposure)
+            .filter(SdsSection2GhsToxicitySingleExposure.sds_id == uuid)
+            .filter(SdsSection2GhsToxicitySingleExposure.deleted_at.is_(None))
+            .order_by(SdsSection2GhsToxicitySingleExposure.id.asc())
+            .all()
+        )
+        section2_ghs_toxicity_repeated_exposure = (
+            db.query(SdsSection2GhsToxicityRepeatedExposure)
+            .filter(SdsSection2GhsToxicityRepeatedExposure.sds_id == uuid)
+            .filter(SdsSection2GhsToxicityRepeatedExposure.deleted_at.is_(None))
+            .order_by(SdsSection2GhsToxicityRepeatedExposure.id.asc())
+            .all()
+        )
+        assistant_logs = (
+            db.query(AssistantLog)
+            .filter(AssistantLog.sds_id == uuid)
+            .filter(AssistantLog.deleted_at.is_(None))
+            .order_by(AssistantLog.id.asc())
+            .options(
+                joinedload(AssistantLog.user).load_only(
+                    User.uuid, User.email, User.name
+                )
+            )
+            .all()
+        )
+        assistant_log_cross_checks = (
+            db.query(AssistantLogCrossCheck)
+            .filter(AssistantLogCrossCheck.sds_id == uuid)
+            .filter(AssistantLogCrossCheck.deleted_at.is_(None))
+            .order_by(AssistantLogCrossCheck.id.asc())
+            .options(
+                joinedload(AssistantLogCrossCheck.user).load_only(
+                    User.uuid, User.email, User.name
+                )
+            )
+            .all()
+        )
+
+        sds.assistant_logs = assistant_logs
+        sds.assistant_log_cross_checks = assistant_log_cross_checks
+        sds.sds_section14 = section14
+        sds.sds_section2_ghs = section2_ghs
+        sds.sds_section2_label = section2_label
+        sds.sds_section2_ghs_reproductive_toxicities = (
+            section2_ghs_reproductive_toxicity
+        )
+        sds.sds_section2_ghs_toxicity_single_exposures = (
+            section2_ghs_toxicity_single_exposure
+        )
+        sds.sds_section2_ghs_toxicity_repeated_exposures = (
+            section2_ghs_toxicity_repeated_exposure
+        )
+
+        return sds
 
     def admin_get_sdses(
         self,
