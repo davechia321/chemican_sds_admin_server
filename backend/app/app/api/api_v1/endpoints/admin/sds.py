@@ -491,7 +491,7 @@ def update_admin_sds_by_excel(
             ):
                 manufacturer_name = row[3]
                 manufacturer_address = row[4]
-                manufacturer_phone = "|".join(list(row[5:10]))
+                manufacturer_phone = SEPARATOR.join([x for x in row[5:10] if x])
                 if manufacturer_name != "":
                     sds_section1_manufacturers.append(
                         SdsSection1ManufacturerUpdate(
@@ -509,7 +509,7 @@ def update_admin_sds_by_excel(
             ):
                 importer_name = row[10]
                 importer_address = row[11]
-                importer_phone = "|".join(list(row[12:17]))
+                importer_phone = SEPARATOR.join([x for x in row[12:17] if x])
                 if importer_name != "":
                     sds_section1_importers.append(
                         SdsSection1ImporterUpdate(
@@ -531,8 +531,12 @@ def update_admin_sds_by_excel(
                 condition = row[3]
                 physical_condition = row[4]
                 form = row[5]
-                flash_point = f"{row[6]}|{row[8]}|{row[10]}|{row[12]}|{row[14]}"
-                measurement_method = f"{row[7]}|{row[9]}|{row[11]}|{row[13]}|{row[15]}"
+                flash_point = SEPARATOR.join(
+                    [x for x in [row[6], row[8], row[10], row[12], row[14]] if x]
+                )
+                measurement_method = SEPARATOR.join(
+                    [x for x in [row[7], row[9], row[11], row[13], row[15]] if x]
+                )
                 sds_section9_list.append(
                     SdsSection9Update(
                         sds_id=sds_uuid,
@@ -764,12 +768,16 @@ def update_admin_sds_by_excel(
             # ENCS
             encs = ""
             if df_section3.iloc[i, 14:19].count() > 0:
-                encs = df_section3.iloc[i, 14:19].str.cat(sep=SEPARATOR)
+                encs = SEPARATOR.join(
+                    [x for x in df_section3.iloc[i, 14:19].fillna("").to_list() if x]
+                )
 
             # ISHL
             ishl = ""
             if df_section3.iloc[i, 19:24].count() > 0:
-                ishl = df_section3.iloc[i, 19:24].str.cat(sep=SEPARATOR)
+                ishl = SEPARATOR.join(
+                    [x for x in df_section3.iloc[i, 19:24].fillna("").to_list() if x]
+                )
 
             # CAS
             cas = []
