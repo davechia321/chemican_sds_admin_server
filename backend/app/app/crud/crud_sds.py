@@ -248,36 +248,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .count()
         )
 
-    def get_company_sds(
-        self, db: Session, *, sds_id: str, company_id: str
-    ) -> Optional[Sds]:
-        return (
-            db.query(Sds)
-            .filter(Sds.uuid == sds_id)
-            .filter(Sds.company_id == company_id)
-            .filter(Sds.deleted_at.is_(None))
-            .options(
-                joinedload(Sds.sds_products)
-                .options(
-                    joinedload(SdsProduct.sds_section3_list).options(
-                        joinedload(SdsSection3.sds_section3_cas_list)
-                    )
-                )
-                .options(joinedload(SdsProduct.sds_section9_list))
-                .options(joinedload(SdsProduct.sds_section1_manufacturers))
-                .options(joinedload(SdsProduct.sds_section1_importers))
-            )
-            .options(joinedload(Sds.sds_section2_label))
-            .options(joinedload(Sds.sds_section2_ghs))
-            .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
-            .options(joinedload(Sds.sds_section14))
-            .options(noload(Sds.assistant_logs))
-            .options(noload(Sds.assistant_log_cross_checks))
-            .first()
-        )
-
     def get_company_sdses(
         self,
         db: Session,

@@ -1555,7 +1555,6 @@ def get_company_sds_data(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
-        sds.assistant_logs = []
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
         filename = f"{sds.timestamp}.{sds.name}"
@@ -1965,13 +1964,22 @@ def get_company_sds(
     company_id: str = "",
     sds_id: str = "",
     company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     try:
-        sds = crud.sds.get_company_sds(db, sds_id=sds_id, company_id=company_id)
+        sds = crud.sds.get_sds(db, uuid=sds_id)
         if sds is None:
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
+        # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
+        if current_user.company_id != sds.company_id:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        sds.assistant_log_cross_checks = []
+        sds.assistant_logs = []
 
         res = jsonable_encoder({"sds": sds,})
         return JSONResponse(content=res)
