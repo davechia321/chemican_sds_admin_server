@@ -2123,13 +2123,13 @@ def test_update_by_excel_success_1(
         for importer in sds_product.sds_section1_importers:
             assert importer.name == "三菱ガス化学株式会社"
             assert importer.address == "東京都千代田区大手町1-2-3"
-            assert importer.phone == "03-1234-5678||||"
+            assert importer.phone == "03-1234-5678"
 
         assert len(sds_product.sds_section1_manufacturers) == 1
         for manufacturer in sds_product.sds_section1_manufacturers:
             assert manufacturer.name == "三菱ガス化学株式会社"
             assert manufacturer.address == "東京都千代田区大手町1-2-3"
-            assert manufacturer.phone == "03-1234-5678||||"
+            assert manufacturer.phone == "03-1234-5678"
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
@@ -2253,10 +2253,10 @@ def test_update_by_excel_success_1(
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "個体"
-        assert section9.flash_point == "1000℃||||"
+        assert section9.flash_point == "1000℃"
         assert section9.physical_condition == "粉末"
         assert section9.form == "粉末"
-        assert section9.measurement_method == "COC||||"
+        assert section9.measurement_method == "COC"
 
     assert len(sds.sds_products[1].sds_section9_list) == 0
 
@@ -2327,7 +2327,7 @@ def test_update_by_excel_success_2(
         for manufacturer in sds_product.sds_section1_manufacturers:
             assert manufacturer.name == "三井化学株式会社"
             assert manufacturer.address == "東京都港区東新橋一丁目5番2号"
-            assert manufacturer.phone == "03-9999-9999||||"
+            assert manufacturer.phone == "03-9999-9999"
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
@@ -2427,10 +2427,10 @@ def test_update_by_excel_success_2(
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "気体"
-        assert section9.flash_point == "50℃||||"
+        assert section9.flash_point == "50℃"
         assert section9.physical_condition == "気体"
         assert section9.form == "ガス状"
-        assert section9.measurement_method == "COC||||"
+        assert section9.measurement_method == "COC"
 
     assert sds.sds_section14.un_number == "1299-2"
 
@@ -2633,10 +2633,10 @@ def test_update_by_excel_success_3(
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "気体"
-        assert section9.flash_point == "50℃||||"
+        assert section9.flash_point == "50℃"
         assert section9.physical_condition == "気体"
         assert section9.form == "ガス状"
-        assert section9.measurement_method == "COC||||"
+        assert section9.measurement_method == "COC"
 
     assert sds.sds_section14.un_number == "1294"
 
@@ -2781,7 +2781,7 @@ def test_update_by_excel_success_5(
         for manufacturer in sds_product.sds_section1_manufacturers:
             assert manufacturer.name == "株式会社やおきん"
             assert manufacturer.address == "〒130-0003 東京都墨田区横川5-3-2"
-            assert manufacturer.phone == "03-5608-7233||||"
+            assert manufacturer.phone == "03-5608-7233"
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
@@ -2850,10 +2850,10 @@ def test_update_by_excel_success_5(
         assert len(product.sds_section3_list) == 1
         for section9 in sds.sds_products[0].sds_section9_list:
             assert section9.condition == "個体"
-            assert section9.flash_point == "100℃||||"
+            assert section9.flash_point == "100℃"
             assert section9.physical_condition == "個体"
             assert section9.form == "個体"
-            assert section9.measurement_method == "COC||||"
+            assert section9.measurement_method == "COC"
 
     assert (
         sds.sds_section14.un_number

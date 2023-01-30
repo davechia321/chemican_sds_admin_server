@@ -966,6 +966,7 @@ def create_sds_cross_checking() -> Sds:
     return sds
 
 
+@pytest.fixture(scope="function")
 def create_sdses_analisys_completed():
     session = SessionLocal()
 
