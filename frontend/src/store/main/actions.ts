@@ -398,7 +398,10 @@ export const actions = {
   },
   async actionUserLogOut(context: MainContext) {
     await dispatchLogOut(context);
-    commitAddNotification(context, { content: 'Logged out', color: 'success' });
+    commitAddNotification(context, {
+      content: 'ログアウトしました',
+      color: 'success',
+    });
   },
   actionRouteLogOut(context: MainContext) {
     router.push({ name: 'login' });
@@ -468,7 +471,7 @@ export const actions = {
     payload: { password: string; token: string }
   ) {
     const loadingNotification = {
-      content: 'Resetting password',
+      content: 'パスワードをリセットしています',
       showProgress: true,
     };
     try {
@@ -484,7 +487,7 @@ export const actions = {
       )[0];
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
-        content: 'Password successfully reset',
+        content: 'パスワードのリセット処理が完了しました',
         color: 'success',
       });
       await dispatchLogOut(context);
@@ -492,7 +495,8 @@ export const actions = {
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
         color: 'error',
-        content: 'Error resetting password',
+        content:
+          'パスワードのリセット処理中にエラーが発生しました。時間をおいて再度リセットをお願いいたします。',
       });
     }
   },
