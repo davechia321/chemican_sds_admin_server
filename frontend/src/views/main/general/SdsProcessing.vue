@@ -4,7 +4,7 @@
       <div
         class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
       >
-        <div class="d-flex flex-row align-center" v-if="false">
+        <div class="d-flex flex-row align-center">
           <v-combobox
             v-model="keywordList"
             class="custom-form-item"
@@ -31,6 +31,18 @@
             "
           >
             検索する
+          </v-btn>
+          <v-btn
+            class="ml-5 custom-form-item"
+            outlined
+            @click="
+              resetSearchForm(),
+                resetPagenation(),
+                fetchCompanySdses(),
+                fetchCompanySdsesCountWithCondition()
+            "
+          >
+            リセット
           </v-btn>
           <v-spacer></v-spacer>
           <div
@@ -432,6 +444,10 @@ const bindSdsData = (item: any): void => {
 
 const resetPagenation = (): void => {
   page.value = 1;
+};
+
+const resetSearchForm = (): void => {
+  keywordList.value.splice(0);
 };
 
 const hasPrevSds = computed((): boolean => {
