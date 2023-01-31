@@ -21,6 +21,7 @@ from app.models import (
     SdsSection14,
     User,
 )
+from sqlalchemy import func
 from app.schemas.sds import SdsCreate, SdsUpdate
 from sqlalchemy.orm import Session, joinedload, noload
 from sqlalchemy.sql.functions import coalesce
@@ -268,10 +269,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.status_id.in_(status_id_list))
             .filter(
                 (
-                    coalesce(Sds.name, "")
-                    + coalesce(SdsProduct.name, "")
-                    + coalesce(SdsSection3.material_name, "")
-                    + coalesce(SdsSection3Cas.cas_number, "")
+                    coalesce(func.lower(Sds.name), "")
+                    + coalesce(func.lower(SdsProduct.name), "")
+                    + coalesce(func.lower(SdsSection3.material_name), "")
+                    + coalesce(func.lower(SdsSection3Cas.cas_number), "")
                 ).regexp_match(query)
             )
             .options(
@@ -412,10 +413,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.status_id.in_(status_id_list))
             .filter(
                 (
-                    coalesce(Sds.name, "")
-                    + coalesce(SdsProduct.name, "")
-                    + coalesce(SdsSection3.material_name, "")
-                    + coalesce(SdsSection3Cas.cas_number, "")
+                    coalesce(func.lower(Sds.name), "")
+                    + coalesce(func.lower(SdsProduct.name), "")
+                    + coalesce(func.lower(SdsSection3.material_name), "")
+                    + coalesce(func.lower(SdsSection3Cas.cas_number), "")
                 ).regexp_match(query)
             )
             .group_by(Sds)
