@@ -4,6 +4,7 @@ from dateutil.relativedelta import relativedelta
 from typing import List, Optional
 
 
+from app.constant.enum import StatusId
 from app.models.sds import Sds
 from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
 from app.models.sds_section3 import SdsSection3Cas
@@ -123,6 +124,30 @@ def get_subdata_list(text: str) -> List[str]:
         return res.split("|")
 
     return []
+
+
+def parseSdsSection0(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
+    section0 = [
+        [
+            0,
+            start_serial_number + i + 1,
+            sds.name,
+            formatDate(sds.published_at),
+            formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
+            product.name,
+            StatusId(sds.status_id).to_string(),
+            sds.note,
+        ]
+        for i, sds in enumerate(sdses)
+        for product in sds.sds_products
+    ]
+    for i in range(len(section0)):
+        section0[i][0] = start_row + i + 1
+
+    return section0
 
 
 def parseSdsSection1(

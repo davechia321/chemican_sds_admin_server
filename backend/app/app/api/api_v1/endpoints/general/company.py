@@ -35,6 +35,7 @@ from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.openpyxl import (
     write_list_2d,
+    parseSdsSection0,
     parseSdsSection1,
     parseSdsSection2,
     parseSdsSection3,
@@ -1658,12 +1659,14 @@ def get_sds_export(
         )
 
         wb = load_workbook("./export.xlsx")
+        wb_section0 = wb["0 - その他"]
         wb_section1 = wb["第1章 - Section 1"]
         wb_section2 = wb["第2章 - Section 2"]
         wb_section3 = wb["第3章 - Section 3"]
         wb_section9 = wb["第9章 - Section 9"]
         wb_section14 = wb["第14章 - Section 14"]
 
+        max_row_wb_section0 = 5
         max_row_wb_section1 = 5
         max_row_wb_section2 = 5
         max_row_wb_section3 = 5
@@ -1677,6 +1680,12 @@ def get_sds_export(
                 status_id_list=status_id_list,
                 limit=LIMIT,
                 skip=page * LIMIT,
+            )
+
+            section0 = parseSdsSection0(
+                sdses,
+                start_row=max_row_wb_section1 - 5,
+                start_serial_number=page * LIMIT,
             )
 
             section1 = parseSdsSection1(
@@ -1705,12 +1714,14 @@ def get_sds_export(
                 start_serial_number=page * LIMIT,
             )
 
+            write_list_2d(wb_section0, section0, max_row_wb_section0, 1)
             write_list_2d(wb_section1, section1, max_row_wb_section1, 1)
             write_list_2d(wb_section2, section2, max_row_wb_section2, 1)
             write_list_2d(wb_section3, section3, max_row_wb_section3, 1)
             write_list_2d(wb_section9, section9, max_row_wb_section9, 1)
             write_list_2d(wb_section14, section14, max_row_wb_section14, 1)
 
+            max_row_wb_section0 += len(section0)
             max_row_wb_section1 += len(section1)
             max_row_wb_section2 += len(section2)
             max_row_wb_section3 += len(section3)
@@ -1722,6 +1733,40 @@ def get_sds_export(
             font = Font(size=9)
             right_alignment = Alignment(horizontal="right", vertical="center")
             center_alignment = Alignment(horizontal="center", vertical="center")
+
+            wb_section0.row_dimensions[3].height = 200
+            for i, row in enumerate(wb_section1):
+                for j, cell in enumerate(row):
+                    if cell.value == "":
+                        cell.value = "-"
+
+                    if i <= 3 and j <= 5:
+                        wb_section0[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_BLUE
+                        )
+                    if i <= 3 and j == 6:
+                        wb_section0[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GREEN
+                        )
+                    if i <= 3 and j >= 7 and j <= 8:
+                        wb_section0[cell.coordinate].fill = PatternFill(
+                            patternType="solid", fgColor=EXCEL_GRAY
+                        )
+                    if i >= 4:
+                        wb_section0.row_dimensions[i + 1].height = 20
+                        cell.border = border_aro
+                        cell.font = font
+                        if cell.value == "-":
+                            cell.alignment = center_alignment
+                        else:
+                            cell.alignment = right_alignment
+
+                        if j == 5 and cell.value == "5年経過":
+                            wb_section0[cell.coordinate].fill = PatternFill(
+                                patternType="solid", fgColor=EXCEL_RED
+                            )
+                    if i >= 4 and j <= 1:
+                        cell.number_format = "#,##0"
 
             wb_section1.row_dimensions[3].height = 200
             for i, row in enumerate(wb_section1):
