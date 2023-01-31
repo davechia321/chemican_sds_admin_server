@@ -1588,7 +1588,7 @@ def get_company_sdses(
     try:
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
-        keywordList = [re.escape(k) for k in keywordList]
+        keywordList = [re.escape(k.lower()) for k in keywordList]
         query = generateRegexQuery(keywordList)
 
         sdses = crud.sds.get_company_sdses(
@@ -1625,7 +1625,7 @@ def get_company_sdses_count(
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
 
-        keywordList = [re.escape(k) for k in keywordList]
+        keywordList = [re.escape(k.lower()) for k in keywordList]
         query = generateRegexQuery(keywordList)
 
         count = crud.sds.count_company_sdses(
