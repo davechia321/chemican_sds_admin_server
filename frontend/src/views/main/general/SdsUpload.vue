@@ -45,9 +45,7 @@
                 <li>
                   アップロードできるファイル容量は、1ファイルあたり最大10MBです。超過するとアップロードできません。
                 </li>
-                <li>
-                  PDFは複数枚まとめて(上限100枚まで)アップロードできます。
-                </li>
+                <li>PDFは複数枚まとめて(上限50枚まで)アップロードできます。</li>
               </ul>
               <div class="text-body1 text-left my-5">
                 詳細は<router-link :to="{ name: 'help' }"
@@ -232,7 +230,7 @@ const selectFile = (e): void => {
   let res = targetFiles.filter((file: File) => {
     return file.size <= MAX_FILE_SIZE;
   });
-  res = res.splice(0, 100);
+  res = res.splice(0, 50);
   res = res.filter((file: File) => {
     return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
   });
