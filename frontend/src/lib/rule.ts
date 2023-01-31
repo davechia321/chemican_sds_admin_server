@@ -23,5 +23,8 @@ export const phoneNumber = (value: any): boolean | string => {
     return false;
   }
   const phoneNumber = parsePhoneNumberFromString(value, 'JP');
-  return (phoneNumber && phoneNumber.isValid()) || `電話番号を入力してください`;
+  return (
+    (phoneNumber && phoneNumber.isValid()) ||
+    `半角数字（半角ハイフンなし）で入力してください。半角数字＋半角ハイフンへ自動変換されます。`
+  );
 };

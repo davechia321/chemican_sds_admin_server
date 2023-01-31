@@ -31,9 +31,12 @@
         >
       </template>
       <template v-slot:item.name="{ item }">
-        <div @click="emits('showPdf', item)">{{ item.name }}</div>
+        <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
+          <v-icon>mdi-file-pdf-box</v-icon>
+          {{ item.name }}
+        </div>
       </template>
-      <template v-slot:item.uuid="{ item }" @click="emits('showPdf', item)">
+      <template v-slot:item.uuid="{ item }">
         <v-chip
           label
           class="date-orber-chip mx-1"
@@ -52,15 +55,15 @@
         </v-chip>
       </template>
       <template v-slot:item.company_name="{ item }">
-        <div @click="emits('showPdf', item)">{{ item.company_name }}</div>
+        <div>{{ item.company_name }}</div>
       </template>
       <template v-slot:item.status_id="{ item }">
-        <div @click="emits('showPdf', item)">
+        <div>
           {{ StatusId.fromStatusId(item.status_id).text }}
         </div>
       </template>
       <template v-slot:item.revised_at="{ item }">
-        <div @click="emits('showPdf', item)">
+        <div>
           {{ revisedAt(item.revised_at) }}
           <v-chip
             label
@@ -77,7 +80,7 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { PropType, ref } from 'vue';
+import { PropType } from 'vue';
 
 import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';

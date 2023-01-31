@@ -7,16 +7,16 @@
         v-show="showProgress"
       ></v-progress-circular
       >{{ currentNotificationContent }}
-      <v-btn text @click.native="close">Close</v-btn>
+      <v-btn text @click.native="close">閉じる</v-btn>
     </v-snackbar>
   </div>
 </template>
 <script lang="ts">
-import { Vue, Component, Prop, Watch } from 'vue-property-decorator';
-import { AppNotification } from '@/store/main/state';
-import { commitRemoveNotification } from '@/store/main/mutations';
-import { readFirstNotification } from '@/store/main/getters';
 import { dispatchRemoveNotification } from '@/store/main/actions';
+import { readFirstNotification } from '@/store/main/getters';
+import { commitRemoveNotification } from '@/store/main/mutations';
+import { AppNotification } from '@/store/main/state';
+import { Component, Vue, Watch } from 'vue-property-decorator';
 
 @Component
 export default class BaseNotificationsManager extends Vue {

@@ -11,7 +11,7 @@
         <span class="pl-3 accent-font">
           {{ store.state.main.company.uploaded_file_number.toLocaleString() }}
           /
-          {{ plan.maxUploadText }}件
+          {{ plan.maxUploadText }}
         </span>
       </v-chip>
     </div>
@@ -25,8 +25,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { store } from '@/store/index';
 import { PlanId } from '@/lib/enum';
+import { store } from '@/store/index';
 
 const plan = computed((): PlanId => {
   return PlanId.fromPlanId(store.state.main.company.plan_id);

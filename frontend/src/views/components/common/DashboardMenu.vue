@@ -11,6 +11,7 @@
         :key="idx"
         :to="page.to"
         :exact="page.exact"
+        :disabled="page.disabled"
       >
         <v-list-item-title>{{ page.title }}</v-list-item-title>
       </v-list-item>
@@ -29,21 +30,25 @@ const pages = [
     title: '契約中のプラン',
     to: { name: 'companyPlan' },
     exact: true,
+    disabled: true,
   },
   {
     title: '企業ページ',
     to: { name: 'company' },
     exact: true,
+    disabled: false,
   },
   {
     title: 'ユーザー一覧',
     to: { name: 'companyUsers' },
     exact: true,
+    disabled: false,
   },
   {
     title: 'ユーザーページ',
     to: { name: 'user' },
     exact: true,
+    disabled: false,
   },
 ];
 </script>

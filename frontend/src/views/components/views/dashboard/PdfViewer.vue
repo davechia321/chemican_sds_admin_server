@@ -1,5 +1,11 @@
 <template>
-  <div ref="pdfview" style="height: 100vh"></div>
+  <div ref="pdfview" class="height-without-header">
+    <v-progress-linear
+      v-if="loading"
+      indeterminate
+      color="green"
+    ></v-progress-linear>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -15,6 +21,7 @@ const props = defineProps({
 });
 const pdfview = ref('');
 const instance = ref();
+const loading = ref(true);
 
 const base64ToBlob = (base64): any => {
   const bin = atob(base64.replace(/^.*,/, ''));
@@ -48,10 +55,12 @@ const initPdfjsExpressInstance = async () => {
 };
 
 const renderPdf = () => {
+  loading.value = true;
   instance.value.UI.loadDocument(base64ToBlob(props.pdf), {
     filename: props.fileName,
   });
   instance.value.setFitMode(instance.value.FitMode.FitWidth);
+  loading.value = false;
 };
 
 onMounted(async () => {
