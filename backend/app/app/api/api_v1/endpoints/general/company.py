@@ -1684,7 +1684,7 @@ def get_sds_export(
 
             section0 = parseSdsSection0(
                 sdses,
-                start_row=max_row_wb_section1 - 5,
+                start_row=max_row_wb_section0 - 5,
                 start_serial_number=page * LIMIT,
             )
 
@@ -1735,7 +1735,7 @@ def get_sds_export(
             center_alignment = Alignment(horizontal="center", vertical="center")
 
             wb_section0.row_dimensions[3].height = 200
-            for i, row in enumerate(wb_section1):
+            for i, row in enumerate(wb_section0):
                 for j, cell in enumerate(row):
                     if cell.value == "":
                         cell.value = "-"
