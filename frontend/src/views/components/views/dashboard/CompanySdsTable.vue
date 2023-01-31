@@ -31,7 +31,7 @@
         >
       </template>
       <template v-slot:item.name="{ item }">
-        <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
+        <div class="sds-list-pdf-name">
           <v-icon>mdi-file-pdf-box</v-icon>
           {{ item.name }}
         </div>
