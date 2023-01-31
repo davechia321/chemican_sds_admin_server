@@ -94,6 +94,29 @@ class StatusId(IntEnum):
             cls.ERROR,
         ]
 
+    def to_string(self) -> str:
+        if self is self.DEFAULT:
+            return ""
+        if self is self.PROCESSING:
+            return "分析前"
+        if self is self.ANALIZED:
+            return "分析中"
+        if self is self.ASSISTANT_CHECKING:
+            return "分析中"
+        if self is self.ASSISTANT_DONE:
+            return "分析中"
+        if self is self.CROSSCHECKING:
+            return "分析中"
+        if self is self.CROSSCHECK_DONE:
+            return "分析完了"
+        if self is self.PROCESSED:
+            return "編集中"
+        if self is self.COMPLETED:
+            return "完了"
+        if self is self.ERROR:
+            return "エラー発生"
+        return ""
+
 
 class RoleId(IntEnum):
     DEFAULT = 0
