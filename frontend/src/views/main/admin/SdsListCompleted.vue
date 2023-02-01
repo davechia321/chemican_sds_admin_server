@@ -11,6 +11,7 @@
             :page.sync="page"
             :total="total"
             :safetyDataSheets="assistantLogs"
+            :isLoading="isLoadingSdses"
             @fetchItems="fetchSdses"
             @downloadSds="downloadSds"
           />
@@ -41,8 +42,11 @@ const assistantLogs = ref<AssistantLog[]>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
+const isLoadingSdses = ref<boolean>(false);
 
 const fetchSdses = async (): Promise<void> => {
+  isLoadingSdses.value = true;
+
   assistantLogs.value.splice(0);
   const statusIdList = [
     StatusId.ASSISTANT_DONE.value,
@@ -76,6 +80,8 @@ const fetchSdses = async (): Promise<void> => {
       }),
     ];
   }
+
+  isLoadingSdses.value = false;
 };
 
 const downloadSds = async (

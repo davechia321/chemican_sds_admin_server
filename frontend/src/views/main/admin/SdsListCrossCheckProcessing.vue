@@ -11,6 +11,7 @@
             :page.sync="page"
             :total="total"
             :safetyDataSheets="assistantLogCrossChecks"
+            :isLoading="isLoadingSdses"
             @fetchItems="fetchSdses"
             @downloadSds="downloadSds"
           />
@@ -36,8 +37,11 @@ const assistantLogCrossChecks = ref<Array<AssistantLogCrossCheck>>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
+const isLoadingSdses = ref<boolean>(false);
 
 const fetchSdses = async (): Promise<void> => {
+  isLoadingSdses.value = true;
+
   assistantLogCrossChecks.value.splice(0);
   const statusIdList = [StatusId.CROSSCHECKING.value];
   const res = await dispatchAdminGetAssistantLogCrossChecksWithSds(store, {
@@ -65,6 +69,8 @@ const fetchSdses = async (): Promise<void> => {
       }),
     ];
   }
+
+  isLoadingSdses.value = false;
 };
 
 const downloadSds = async (

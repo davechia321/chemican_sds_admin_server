@@ -11,6 +11,7 @@
             :page.sync="page"
             :total="total"
             :safetyDataSheets="sdses"
+            :isLoading="isLoadingSdses"
             @fetchItems="fetchSdses"
             @downloadSds="downloadSds"
             @startOfWork="startOfWork"
@@ -99,6 +100,7 @@ const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
 const dialogShow = ref<boolean>(false);
+const isLoadingSdses = ref<boolean>(false);
 const PdfToWorkWith = ref<PdfItem>({
   id: 0,
   uuid: '',
@@ -108,6 +110,8 @@ const PdfToWorkWith = ref<PdfItem>({
 });
 
 const fetchSdses = async (): Promise<void> => {
+  isLoadingSdses.value = true;
+
   sdses.value.splice(0);
   const statusIdList = [StatusId.ASSISTANT_DONE.value];
   const res = await dispatchGetAdminSdses(store, {
@@ -135,6 +139,8 @@ const fetchSdses = async (): Promise<void> => {
     ];
     total.value = res.data.total;
   }
+
+  isLoadingSdses.value = false;
 };
 const downloadSds = async (
   sdsId: string,
@@ -156,10 +162,14 @@ const downloadSds = async (
 };
 
 const updateCompanyFile = async (sdsId: string): Promise<void> => {
+  isLoadingSdses.value = true;
+
   await dispatchUpdateAdminSdsCrossCheckingStart(store, {
     sdsId: sdsId,
   });
-  console.log(sdsId);
+
+  isLoadingSdses.value = false;
+
   await fetchSdses();
 };
 

@@ -10,6 +10,7 @@
             :itemsPerPage.sync="limit"
             :page.sync="page"
             :total="total"
+            :isLoading="isLoadingSdses"
             @fetchItems="fetchSdses"
             :safetyDataSheets="sdses"
             @startOfWork="startOfWork"
@@ -99,10 +100,13 @@ const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
 const sdses = ref<Sds[]>([]);
+const isLoadingSdses = ref<boolean>(false);
 
 const dialogShow = ref<boolean>(false);
 
 const fetchSdses = async (): Promise<void> => {
+  isLoadingSdses.value = true;
+
   sdses.value.splice(0);
   const statusIdList = [StatusId.ANALIZED.value];
   const res = await dispatchGetAdminSdses(store, {
@@ -130,14 +134,21 @@ const fetchSdses = async (): Promise<void> => {
     ];
     total.value = res.data.total;
   }
+
+  isLoadingSdses.value = false;
 };
 
 const PdfToWorkWith = ref<PdfItem>();
 
 const updateCompanyFile = async (sdsId: string): Promise<void> => {
+  isLoadingSdses.value = true;
+
   await dispatchUpdateAdminSdsWorkingStart(store, {
     sdsId: sdsId,
   });
+
+  isLoadingSdses.value = false;
+
   await fetchSdses();
 };
 

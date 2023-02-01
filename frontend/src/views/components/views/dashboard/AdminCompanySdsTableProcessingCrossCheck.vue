@@ -7,6 +7,7 @@
       :items-per-page="itemsPerPage"
       :page="page"
       :server-items-length="total"
+      :loading="isLoading"
       @update:page="updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
       :footer-props="footerProps"
@@ -125,6 +126,10 @@ const props = defineProps({
   itemsPerPage: {
     type: Number,
     default: 50,
+  },
+  isLoading: {
+    type: Boolean,
+    default: false,
   },
 });
 
