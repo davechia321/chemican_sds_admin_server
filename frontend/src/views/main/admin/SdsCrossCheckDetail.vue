@@ -429,6 +429,8 @@ const downloadSds = async (
 };
 
 const updateCompanySds = async (sdsId: string, data: Sds): Promise<void> => {
+  isLoading.value = true;
+
   const res = await dispatchAdminUpdateSds(store, {
     sdsId: sdsId,
     form: {
@@ -538,15 +540,21 @@ const updateCompanySds = async (sdsId: string, data: Sds): Promise<void> => {
       }),
     },
   });
+  isLoading.value = false;
+
   if (res) {
     fetchAdminCompanySds();
   }
 };
 
 const updateCrossCheckLog = async (): Promise<void> => {
+  isLoading.value = true;
+
   await dispatchUpdateAdminSdsCrossCheckingEnd(store, {
     assistantLogCrossCheckId: sds.value.assistant_log_cross_checks[0].id,
   });
+
+  isLoading.value = false;
 };
 
 onMounted(async (): Promise<void> => {

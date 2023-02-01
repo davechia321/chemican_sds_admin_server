@@ -5,7 +5,7 @@
     >
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
-          <CompanySdsTable
+          <AdminCompanySdsTableProcessing
             class="mt-2"
             :itemsPerPage.sync="limit"
             :page.sync="page"
@@ -28,7 +28,7 @@ import {
   dispatchAdminGetCompanySdsData,
   dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actions';
-import CompanySdsTable, {
+import AdminCompanySdsTableProcessing, {
   AssistantLog,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';
 import { onMounted, ref } from 'vue';
