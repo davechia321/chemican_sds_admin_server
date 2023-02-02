@@ -19,6 +19,11 @@
             chips
             small-chips
             deletable-chips
+            @change="
+              resetPagenation(),
+                fetchCompanySdses(),
+                fetchCompanySdsesCountWithCondition()
+            "
           />
 
           <v-btn
