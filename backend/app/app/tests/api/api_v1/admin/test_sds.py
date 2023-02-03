@@ -3221,3 +3221,365 @@ def test_update_by_excel_success_6(
         assert section9.measurement_method == "COC1|COC2|COC3|COC4|COC5"
 
     assert sds.sds_section14.un_number == "1234"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_success_7(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sdses_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=create_assistant_user.uuid,
+        sds_id="1",
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    prev_assistant_log = crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+
+    with open("app/tests/files/upload_7.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sdses_analisys_completed[0].uuid}/excel",  # noqa
+            files={
+                "file": (
+                    "upload_7.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            data={
+                "status_id": int(StatusId.PROCESSED),
+                "assistant_log_id": prev_assistant_log.id,
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    sds = crud.sds.get_sds(db=db, uuid=create_sdses_analisys_completed[0].uuid)
+    if sds is None:
+        raise Exception
+
+    assert r.status_code == 200
+    assert sds.uuid == create_sdses_analisys_completed[0].uuid
+    assert sds.name == create_sdses_analisys_completed[0].name
+    assert sds.timestamp == create_sdses_analisys_completed[0].timestamp
+    assert sds.company_id == create_sdses_analisys_completed[0].company_id
+    assert sds.updated_by == create_sdses_analisys_completed[0].updated_by
+    assert sds.status_id == StatusId.PROCESSED
+    assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
+    assert sds.published_at == datetime.date(2022, 1, 1)
+    assert sds.revised_at == datetime.date(2022, 1, 1)
+    assert sds.note == create_sdses_analisys_completed[0].note
+    assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
+
+    assert len(sds.sds_products) == 1
+    for sds_product in sds.sds_products:
+        assert sds_product.sds_id == create_sdses_analisys_completed[0].uuid
+        assert sds_product.name == "カラーボックス"
+        assert len(sds_product.sds_section1_importers) == 1
+        for importer in sds_product.sds_section1_importers:
+            assert importer.name == "株式会社良品計画"
+            assert importer.address == "東京都豊島区東池袋 4-26-3"
+            assert (
+                importer.phone
+                == "03-1111-2222|03-3333-4444|03-5555-6666|03-7777-8888|03-9999-0000"
+            )
+
+        assert len(sds_product.sds_section1_manufacturers) == 1
+        for manufacturer in sds_product.sds_section1_manufacturers:
+            assert manufacturer.name == "株式会社良品計画"
+            assert manufacturer.address == "東京都豊島区東池袋 4-26-3"
+            assert (
+                manufacturer.phone
+                == "03-1111-2222|03-3333-4444|03-5555-6666|03-7777-8888|03-9999-0000"
+            )
+
+    assert sds.sds_section2_label.bomb == True
+    assert sds.sds_section2_label.fire == True
+    assert sds.sds_section2_label.fire_circle == True
+    assert sds.sds_section2_label.gas == True
+    assert sds.sds_section2_label.toxic == True
+    assert sds.sds_section2_label.corrosion == True
+    assert sds.sds_section2_label.exclamation == True
+    assert sds.sds_section2_label.health == True
+    assert sds.sds_section2_label.environment == True
+
+    assert (
+        sds.sds_section2_ghs.explosives
+        == "等級 1.1 ; Division 1.1|等級 1.2 ; Division 1.2|等級 1.3 ; Division 1.3|等級 1.4 ; Division 1.4"
+    )
+    assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1|区分2 ; Category2"
+    assert sds.sds_section2_ghs.aerosols == "区分1 ; Category1|区分2 ; Category2"
+    assert sds.sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
+    assert (
+        sds.sds_section2_ghs.gases_under_pressure
+        == "圧縮ガス ; Compressed gas|液化ガス ; Liquefied gas|深冷液化ガス ; Refrigerated liquefied gas|溶解ガス ; Dissolved gas"
+    )
+    assert (
+        sds.sds_section2_ghs.flammable_liquids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert sds.sds_section2_ghs.flammable_solids == "区分1 ; Category1|区分2 ; Category2"
+    assert (
+        sds.sds_section2_ghs.self_reactive
+        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
+    )
+    assert sds.sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.self_heating == "区分1 ; Category1|区分2 ; Category2"
+    assert (
+        sds.sds_section2_ghs.substances_and_mixtures
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_section2_ghs.oxidizing_liquids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_section2_ghs.oxidizing_solids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_section2_ghs.organic_peroxides
+        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
+    )
+    assert sds.sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
+    assert (
+        sds.sds_section2_ghs.desensitized_explosives
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_section2_ghs.acute_toxicity_oral
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_section2_ghs.acute_toxicity_dermal
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_section2_ghs.acute_toxicity_inhalation_gases
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_section2_ghs.acute_toxicity_inhalation_vapours
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_section2_ghs.acute_toxicity_inhalation_dusts
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_section2_ghs.acute_toxicity_inhalation_mists
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_section2_ghs.skin_corrosion_irritation
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分1C ; Category1C"
+    )
+    assert (
+        sds.sds_section2_ghs.serious_eye_damage_irritation
+        == "区分1 ; Category1|区分2 ; Category2|区分2A ; Category2A|区分2B ; Category2B"
+    )
+    assert (
+        sds.sds_section2_ghs.respiratory_sensitization
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B"
+    )
+    assert sds.sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
+    assert (
+        sds.sds_section2_ghs.germ_cell_mutagenicity
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_section2_ghs.carcinogenicity
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
+    )
+    assert sds.sds_section2_ghs.aspiration_hazard == "区分1 ; Category1|区分2 ; Category2"
+    assert (
+        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 ; Category1"
+
+    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 4
+    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
+    assert (
+        sds.sds_section2_ghs_reproductive_toxicities[0].text
+        == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+    )
+    assert (
+        sds.sds_section2_ghs_reproductive_toxicities[1].text
+        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+    )
+    assert (
+        sds.sds_section2_ghs_reproductive_toxicities[2].text
+        == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+    )
+    assert (
+        sds.sds_section2_ghs_reproductive_toxicities[3].text
+        == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+    )
+
+    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 3
+    sds.sds_section2_ghs_toxicity_single_exposures.sort(key=lambda x: x.text)
+    assert (
+        sds.sds_section2_ghs_toxicity_single_exposures[0].text
+        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+    )
+    assert (
+        sds.sds_section2_ghs_toxicity_single_exposures[1].text
+        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+    )
+    assert (
+        sds.sds_section2_ghs_toxicity_single_exposures[2].text
+        == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+    )
+
+    sds.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
+    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 2
+    assert (
+        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
+        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+    )
+    assert (
+        sds.sds_section2_ghs_toxicity_repeated_exposures[1].text
+        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+    )
+
+    assert len(sds.sds_products) == 1
+    assert sds.sds_products[0].name == "カラーボックス"
+
+    sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.material_name)
+    assert len(sds.sds_products[0].sds_section3_list) == 2
+    assert sds.sds_products[0].sds_section3_list[0].material_name == "食紅"  # noqa
+    assert sds.sds_products[0].sds_section3_list[0].concentration == "100%"
+    assert (
+        sds.sds_products[0].sds_section3_list[0].encs_number
+        == "1111|2222|3333|4444|5555"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].ishl_number
+        == "1111|2222|3333|4444|5555"
+    )
+
+    sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list.sort(
+        key=lambda x: x.cas_number
+    )
+    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 10
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
+        == "000-000-000"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[1].cas_number
+        == "111-111-111"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[2].cas_number
+        == "222-222-222"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[3].cas_number
+        == "333-333-333"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[4].cas_number
+        == "444-444-444"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[5].cas_number
+        == "555-555-555"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[6].cas_number
+        == "666-666-666"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[7].cas_number
+        == "777-777-777"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[8].cas_number
+        == "888-888-888"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[9].cas_number
+        == "999-999-999"
+    )
+
+    assert sds.sds_products[0].sds_section3_list[1].material_name == "高密度ポリエチレン"  # noqa
+    assert sds.sds_products[0].sds_section3_list[1].concentration == "100%"
+    assert (
+        sds.sds_products[0].sds_section3_list[1].encs_number
+        == "1111|2222|3333|4444|5555"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].ishl_number
+        == "1111|2222|3333|4444|5555"
+    )
+
+    sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list.sort(
+        key=lambda x: x.cas_number
+    )
+    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 10
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
+        == "000-000-000"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[1].cas_number
+        == "111-111-111"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[2].cas_number
+        == "222-222-222"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[3].cas_number
+        == "333-333-333"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[4].cas_number
+        == "444-444-444"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[5].cas_number
+        == "555-555-555"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[6].cas_number
+        == "666-666-666"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[7].cas_number
+        == "777-777-777"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[8].cas_number
+        == "888-888-888"
+    )
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[9].cas_number
+        == "999-999-999"
+    )
+
+    assert len(sds.sds_products[0].sds_section9_list) == 1
+    for section9 in sds.sds_products[0].sds_section9_list:
+        assert section9.condition == "個体"
+        assert section9.physical_condition == "個体"
+        assert section9.form == "箱"
+        assert section9.flash_point == "100℃|200℃|300℃|400℃|500℃"
+        assert section9.measurement_method == "COC1|COC2|COC3|COC4|COC5"
+
+    assert sds.sds_section14.un_number == "1234"
