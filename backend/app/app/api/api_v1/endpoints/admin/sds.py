@@ -671,6 +671,8 @@ def update_admin_sds_by_excel(
 
         if revised_at is not None:
             revised_at = convertDate(revised_at)
+        else:
+            revised_at = published_at
 
         # section1のパース
         sds_products: List[SdsProductUpdate] = []
