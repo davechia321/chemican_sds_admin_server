@@ -161,30 +161,30 @@ export default new Router({
               /* webpackChunkName: "sds-list" */ './views/main/general/CompanyUsers.vue'
             ),
         },
-        {
-          path: 'company/subscription/confirm',
-          name: 'companySubscriptionConfirm',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscriptionConfirm.vue'
-            ),
-        },
-        {
-          path: 'company/subscription',
-          name: 'companySubscription',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscription.vue'
-            ),
-        },
-        {
-          path: 'company/plan',
-          name: 'companyPlan',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/general/CompanyPlan.vue'
-            ),
-        },
+        // {
+        //   path: 'company/subscription/confirm',
+        //   name: 'companySubscriptionConfirm',
+        //   component: () =>
+        //     import(
+        //       /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscriptionConfirm.vue'
+        //     ),
+        // },
+        // {
+        //   path: 'company/subscription',
+        //   name: 'companySubscription',
+        //   component: () =>
+        //     import(
+        //       /* webpackChunkName: "sds-list" */ './views/main/general/CompanySubscription.vue'
+        //     ),
+        // },
+        // {
+        //   path: 'company/plan',
+        //   name: 'companyPlan',
+        //   component: () =>
+        //     import(
+        //       /* webpackChunkName: "sds-list" */ './views/main/general/CompanyPlan.vue'
+        //     ),
+        // },
         {
           path: 'company',
           name: 'company',
