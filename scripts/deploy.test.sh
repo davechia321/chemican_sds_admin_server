@@ -1,9 +1,12 @@
 #!/bin/bash
 cd frontend
+
+rm -rf dist
+mkdir dist
 npm run build:test
 
 firebase login
-firebase deploy --project=sds-ocr --only hosting:test-sds-ocr
+firebase deploy --project=sds-ocr --only hosting:test-sds-ocr,functions
 
 gcloud auth login
 gcloud config set project sds-scan

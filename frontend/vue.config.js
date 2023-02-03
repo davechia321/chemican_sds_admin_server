@@ -39,5 +39,6 @@ module.exports = {
         })
       );
   },
-  outputDir: 'dist',
+  outputDir:
+    process.env.VUE_APP_ENV === 'production' ? 'dist' : 'functions/dist',
 };

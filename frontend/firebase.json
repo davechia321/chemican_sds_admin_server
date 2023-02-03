@@ -3,6 +3,12 @@
     {
       "public": "dist",
       "target": "test-sds-ocr",
+      "rewrites": [
+        {
+          "source": "**",
+          "function": "firebaseAuth"
+        }
+      ],
       "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "headers": [
         {
@@ -37,6 +43,12 @@
     {
       "public": "dist",
       "target": "stg-sds-ocr",
+      "rewrites": [
+        {
+          "source": "**",
+          "function": "firebaseAuth"
+        }
+      ],
       "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "headers": [
         {
@@ -102,5 +114,23 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ],
+  "emulators": {
+    "functions": {
+      "host": "127.0.0.1",
+      "port": "8080"
+    }
+  }
 }
