@@ -4,17 +4,16 @@
       <div
         class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
       >
-        <div class="d-flex flex-row align-center">
+        <div class="d-flex flex-row align-start">
           <v-combobox
             v-model="keywordList"
             class="custom-form-item"
-            label="キーワードによる絞り込み検索"
+            label="ファイル名/製品名/化学物質名/CAS No.から検索できます"
             hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます"
             prepend-inner-icon="mdi-magnify"
             single-line
             outlined
             multiple
-            hide-details
             dense
             chips
             small-chips
@@ -51,7 +50,7 @@
           </v-btn>
           <v-spacer></v-spacer>
           <div
-            class="d-flex flex-row align-center text-center pdf-display-selector"
+            class="d-flex flex-row align-start text-start pdf-display-selector"
           >
             <v-subheader class="text-no-wrap">PDFの表示</v-subheader>
             <v-select
