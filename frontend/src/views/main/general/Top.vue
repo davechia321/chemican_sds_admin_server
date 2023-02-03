@@ -315,7 +315,7 @@
               </v-col>
 
               <!-- スタータープラン -->
-              <v-col cols="10" sm="6" md="3" align="center">
+              <!-- <v-col cols="10" sm="6" md="3" align="center">
                 <v-card height="100%" outlined>
                   <v-card-text>
                     <div
@@ -405,7 +405,7 @@
                     </div>
                   </v-card-text>
                 </v-card>
-              </v-col>
+              </v-col> -->
 
               <!-- ビジネスプラン -->
               <v-col cols="10" sm="6" md="3" align="center">

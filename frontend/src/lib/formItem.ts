@@ -7,7 +7,7 @@ export const prices: Array<FormItem> = [
     text: 'フリープラン',
     disabled: true,
   },
-  { value: PlanId.STARTER.value, text: 'スタータープラン' },
+  // { value: PlanId.STARTER.value, text: 'スタータープラン' },
   { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },
   {
     value: PlanId.ENTERPRISE.value,
@@ -16,7 +16,7 @@ export const prices: Array<FormItem> = [
 ];
 
 export const quotations: Array<FormItem> = [
-  { value: PlanId.STARTER.value, text: 'スタータープラン' },
+  // { value: PlanId.STARTER.value, text: 'スタータープラン' },
   { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },
   {
     value: PlanId.ENTERPRISE.value,

@@ -37,7 +37,7 @@
             </v-col>
 
             <!-- スタータープラン -->
-            <v-col cols="10" sm="6" md="3" align="center" class="px-1">
+            <!-- <v-col cols="10" sm="6" md="3" align="center" class="px-1">
               <PlanCard
                 planDescription="中小規模の組織やチームのプラン"
                 note="* 料金は税別です* SDSは5年に1回、記載内容に変更がないかを確認する義務があります"
@@ -48,7 +48,7 @@
                 @selectPlan="selectPlan"
                 isPrimaryColor
               />
-            </v-col>
+            </v-col> -->
 
             <!-- ビジネスプラン -->
             <v-col cols="10" sm="6" md="3" align="center" class="px-1">
