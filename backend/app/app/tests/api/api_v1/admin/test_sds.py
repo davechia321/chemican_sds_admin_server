@@ -455,6 +455,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
     create_admin_user,
     create_assistant_user,
     create_assistant_log_cross_check_admin,
+    create_assistant_log,
     superuser_token_headers,
     db,
     teardown,
@@ -804,6 +805,29 @@ def test_admin_update_admin_sds_success_with_admin_user(
 
     assert sds.sds_section14.un_number == "1294|1295"
 
+    assert len(sds.assistant_log_cross_checks) == 1
+    assert (
+        sds.assistant_log_cross_checks[0].started_at
+        == create_assistant_log_cross_check_admin.started_at
+    )
+    assert (
+        sds.assistant_log_cross_checks[0].user_id
+        == create_assistant_log_cross_check_admin.user_id
+    )
+    assert (
+        sds.assistant_log_cross_checks[0].sds_id
+        == create_assistant_log_cross_check_admin.sds_id
+    )
+    assert (
+        sds.assistant_log_cross_checks[0].ended_at
+        == create_assistant_log_cross_check_admin.ended_at
+    )
+    assert len(sds.assistant_logs) == 1
+    assert sds.assistant_logs[0].started_at == create_assistant_log.started_at
+    assert sds.assistant_logs[0].ended_at == create_assistant_log.ended_at
+    assert sds.assistant_logs[0].user_id == create_assistant_log.user_id
+    assert sds.assistant_logs[0].sds_id == create_assistant_log.sds_id
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_admin_sds_success_with_supervisor_user(
@@ -816,6 +840,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     create_supervisor_user,
     create_assistant_user,
     create_assistant_log_cross_check,
+    create_assistant_log,
     supervisor_user_token_headers,
     db,
     teardown,
@@ -1166,6 +1191,29 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
 
     assert sds.sds_section14.un_number == "1294|1295"
 
+    assert len(sds.assistant_log_cross_checks) == 1
+    assert (
+        sds.assistant_log_cross_checks[0].started_at
+        == create_assistant_log_cross_check.started_at
+    )
+    assert (
+        sds.assistant_log_cross_checks[0].user_id
+        == create_assistant_log_cross_check.user_id
+    )
+    assert (
+        sds.assistant_log_cross_checks[0].sds_id
+        == create_assistant_log_cross_check.sds_id
+    )
+    assert (
+        sds.assistant_log_cross_checks[0].ended_at
+        == create_assistant_log_cross_check.ended_at
+    )
+    assert len(sds.assistant_logs) == 1
+    assert sds.assistant_logs[0].started_at == create_assistant_log.started_at
+    assert sds.assistant_logs[0].ended_at == create_assistant_log.ended_at
+    assert sds.assistant_logs[0].user_id == create_assistant_log.user_id
+    assert sds.assistant_logs[0].sds_id == create_assistant_log.sds_id
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_admin_sds_fail_with_assistant_user(
@@ -1419,6 +1467,8 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     create_sds_analisys_completed,
     create_admin_company,
     create_supervisor_user,
+    create_assistant_user,
+    create_assistant_log,
     supervisor_user_token_headers,
     db,
     teardown,
@@ -1637,6 +1687,12 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
         == create_sds_analisys_completed.sds_products[0].sds_id
     )
 
+    assert len(sds.assistant_logs) == 1
+    assert sds.assistant_logs[0].started_at == create_assistant_log.started_at
+    assert sds.assistant_logs[0].ended_at == create_assistant_log.ended_at
+    assert sds.assistant_logs[0].user_id == create_assistant_log.user_id
+    assert sds.assistant_logs[0].sds_id == create_assistant_log.sds_id
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_admin_sds_assistant_log_crosscheck_fail_with_assistant_user(
@@ -1649,6 +1705,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_fail_with_assistant_use
     create_supervisor_user,
     create_assistant_user,
     create_assistant_log_cross_check,
+    create_assistant_log,
     assistant_user_token_headers,
     db,
     teardown,

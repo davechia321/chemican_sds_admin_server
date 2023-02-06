@@ -256,6 +256,8 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
+    create_assistant_user,
+    create_assistant_log,
     supervisor_user_token_headers,
     db,
     teardown,
@@ -473,6 +475,26 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
         sds.sds_products[0].sds_id
         == create_sds_analisys_completed.sds_products[0].sds_id
     )
+
+    assert len(sds.assistant_log_cross_checks) == 1
+    assert (
+        sds.assistant_log_cross_checks[0].started_at
+        == create_assistant_log_cross_check.started_at
+    )
+    assert (
+        sds.assistant_log_cross_checks[0].user_id
+        == create_assistant_log_cross_check.user_id
+    )
+    assert (
+        sds.assistant_log_cross_checks[0].sds_id
+        == create_assistant_log_cross_check.sds_id
+    )
+    assert sds.assistant_log_cross_checks[0].ended_at == datetime.datetime.now()
+    assert len(sds.assistant_logs) == 1
+    assert sds.assistant_logs[0].started_at == create_assistant_log.started_at
+    assert sds.assistant_logs[0].ended_at == create_assistant_log.ended_at
+    assert sds.assistant_logs[0].user_id == create_assistant_log.user_id
+    assert sds.assistant_logs[0].sds_id == create_assistant_log.sds_id
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
