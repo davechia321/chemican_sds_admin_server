@@ -15,6 +15,19 @@ export const prices: Array<FormItem> = [
   },
 ];
 
+export const adminPlans: Array<FormItem> = [
+  {
+    value: PlanId.FREE.value,
+    text: 'フリープラン',
+  },
+  // { value: PlanId.STARTER.value, text: 'スタータープラン' },
+  { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },
+  {
+    value: PlanId.ENTERPRISE.value,
+    text: 'エンタープライズプラン',
+  },
+];
+
 export const quotations: Array<FormItem> = [
   // { value: PlanId.STARTER.value, text: 'スタータープラン' },
   { value: PlanId.BUSINESS.value, text: 'ビジネスプラン' },

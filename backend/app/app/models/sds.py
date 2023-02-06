@@ -62,12 +62,14 @@ class Sds(Base):
         back_populates="sds",
         uselist=True,
         cascade="all, delete-orphan",
+        lazy="noload",
     )
     sds_section1_importers = relationship(
         "SdsSection1Importer",
         back_populates="sds",
         uselist=True,
         cascade="all, delete-orphan",
+        lazy="noload",
     )
     sds_section2_label = relationship(
         "SdsSection2Label", back_populates="sds", uselist=False, lazy="joined"
@@ -94,10 +96,10 @@ class Sds(Base):
         lazy="joined",
     )
     sds_section3_list = relationship(
-        "SdsSection3", back_populates="sds", uselist=True, lazy="joined",
+        "SdsSection3", back_populates="sds", uselist=True, lazy="noload",
     )
     sds_section9_list = relationship(
-        "SdsSection9", back_populates="sds", uselist=True, lazy="joined",
+        "SdsSection9", back_populates="sds", uselist=True, lazy="noload",
     )
     sds_section14 = relationship(
         "SdsSection14", back_populates="sds", uselist=False, lazy="joined",

@@ -1,22 +1,59 @@
 import base64
-from typing import Any, List
+import traceback
+from typing import Any, List, Optional
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
+import uuid
 
 from fastapi import (
     APIRouter,
+    Body,
     Depends,
     HTTPException,
     status,
 )
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import RoleId
+from app.constant.enum import PlanId, RoleId
+from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
+from app.core.config import settings
+from app.plugin.slack import sendSlackNotification
+from app.schemas.company import CompanyCreate
+from app.schemas.user import UserCreate
 
 router = APIRouter()
+
+
+class AdminCreateCompanyCompanyUser(BaseModel):
+    uuid: str
+    name: str
+    email: str
+    company_id: str
+    role_id: int
+
+
+class AdminCreateCompanyCompany(BaseModel):
+    uuid: str
+    name: str
+    phone: str
+    customer_id: str
+    subscription_id: str
+    plan_id: int
+    next_paid_at: Optional[datetime]
+    renewed_at: Optional[datetime]
+    subscribed_at: Optional[datetime]
+    users: List[AdminCreateCompanyCompanyUser]
+
+
+class AdminCreateCompany(BaseModel):
+    company: AdminCreateCompanyCompany
 
 
 @router.get("/", response_model=List[schemas.Company])
@@ -26,11 +63,7 @@ def get_companies(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        companies = crud.company.get_multi(
-            db=db,
-            skip=0,
-            limit=1000,
-        )
+        companies = crud.company.get_multi(db=db, skip=0, limit=1000,)
 
         # ASSISTANTは企業名が見えないようにする
         if current_user.role_id == RoleId.ASSISTANT:
@@ -42,8 +75,7 @@ def get_companies(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Bad Request",
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
         )
 
 
@@ -57,14 +89,10 @@ def get_admin_company_sds_data(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        sds = crud.sds.get_sds(
-            db,
-            uuid=uuid,
-        )
+        sds = crud.sds.get_sds(db, uuid=uuid,)
         if sds is None:
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Bad Request",
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
             )
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
@@ -73,16 +101,103 @@ def get_admin_company_sds_data(
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
 
-        res = jsonable_encoder(
-            {
-                "data": base64.b64encode(content),
-            }
-        )
+        res = jsonable_encoder({"data": base64.b64encode(content),})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Bad Request",
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
         )
+
+
+@router.post("", response_model=AdminCreateCompany)
+def create_company_with_user(
+    *,
+    db: Session = Depends(deps.get_db),
+    name: str = Body(...),
+    password: str = Body(...),
+    company_name: str = Body(...),
+    email: EmailStr = Body(...),
+    plan_id: int = Body(...),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        user = crud.user.get_by_email(db, email=email)
+        if user:
+            return JSONResponse(
+                content={"data": "このメールアドレスは登録済みです。メールアドレスに間違いがないかご確認ください。"},
+                status_code=400,
+            )
+
+        company_id = str(uuid.uuid4())
+        user_id = str(uuid.uuid4())
+        customer = stripe_customer_create(
+            company_id=company_id, company_name=company_name, email=email,
+        )
+
+        subscribed_at = None
+        renewed_at = None
+        if plan_id >= PlanId.STARTER.value:
+            subscribed_at = datetime.now()
+            renewed_at = datetime.now() + relativedelta(years=1)
+
+        obj_in_company = CompanyCreate(
+            uuid=company_id,
+            name=company_name,
+            phone="",
+            customer_id=customer["id"],
+            next_paid_at=None,
+            subscribed_at=subscribed_at,
+            renewed_at=renewed_at,
+            plan_id=plan_id,
+            subscription_id="",
+        )
+        obj_in_user = UserCreate(
+            uuid=user_id,
+            name=name,
+            email=email,
+            company_id=company_id,
+            password=password,
+            is_active=True,
+            role_id=RoleId.DEFAULT,
+        )
+        crud.company.create_with_user(
+            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
+        )
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"新規ユーザーが登録されました\n企業名: {company_name}\nユーザー名: {name}\nEmail: {email}",  # noqa
+        )
+
+        res = jsonable_encoder(
+            AdminCreateCompany(
+                company=AdminCreateCompanyCompany(
+                    uuid=company_id,
+                    name=company_name,
+                    phone="",
+                    customer_id=customer["id"],
+                    plan_id=plan_id,
+                    next_paid_at=None,
+                    renewed_at=renewed_at,
+                    subscribed_at=subscribed_at,
+                    subscription_id="",
+                    users=[
+                        AdminCreateCompanyCompanyUser(
+                            uuid=user_id,
+                            name=name,
+                            email=email,
+                            company_id=company_id,
+                            role_id=RoleId.DEFAULT,
+                        )
+                    ],
+                )
+            )
+        )
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
+        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)

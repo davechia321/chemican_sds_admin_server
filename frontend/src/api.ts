@@ -20,6 +20,8 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
+  AdminCreateCompanyRequestBody,
+  AdminCreateCompanyResponse,
 } from '@/interfaces/api/company';
 import {
   InquiryRequestBody,
@@ -523,6 +525,13 @@ export const api = {
     return axios.put(
       `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/end`,
       formData,
+      authHeaders(token)
+    );
+  },
+  async adminCreateCompany(token: string, data: AdminCreateCompanyRequestBody) {
+    return axios.post<AdminCreateCompanyResponse>(
+      `${apiUrl}/api/v1/admin/companies`,
+      data,
       authHeaders(token)
     );
   },

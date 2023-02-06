@@ -696,3 +696,18 @@ export interface CompanySdsShowResponse {
     }>;
   };
 }
+
+export interface AdminCreateCompanyRequestBody {
+  email: string;
+  name: string;
+  password: string;
+  company_name: string;
+  plan_id: number;
+}
+
+export interface AdminCreateCompanyResponse {
+  email: string;
+  name: string;
+  password: string;
+  company_name: string;
+}

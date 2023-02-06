@@ -10,6 +10,8 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
+  AdminCreateCompanyRequestBody,
+  AdminCreateCompanyResponse,
 } from '@/interfaces/api/company';
 import {
   InquiryRequestBody,
@@ -1292,6 +1294,25 @@ export const actions = {
       });
     }
   },
+  async actionAdminCreateCompany(
+    context: MainContext,
+    payload: {
+      name: string;
+      email: string;
+      password: string;
+      company_name: string;
+      plan_id: number;
+    }
+  ) {
+    try {
+      return await api.adminCreateCompany(context.state.token, payload);
+    } catch (err) {
+      commitAddNotification(context, {
+        content: '登録に失敗しました。',
+        color: 'error',
+      });
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -1403,3 +1424,6 @@ export const dispatchAdminGetCompanies = dispatch(
   actions.actionAdminGetCompanies
 );
 export const dispatchGetGcsSignedUrl = dispatch(actions.actionGetGcsSignedUrl);
+export const dispatchAdminCreateCompany = dispatch(
+  actions.actionAdminCreateCompany
+);

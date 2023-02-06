@@ -30,7 +30,7 @@ class SdsSection14(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section14")
+    sds = relationship("Sds", back_populates="sds_section14", lazy="noload")
 
     def __init__(
         self,

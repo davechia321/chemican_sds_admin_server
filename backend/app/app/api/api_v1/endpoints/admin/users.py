@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Optional, List
 
-from fastapi import APIRouter, Body, Depends, Form, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -14,9 +14,6 @@ from app.models import User
 from app.schemas import UserCreate, UserUpdate
 from app.api import deps
 from app.constant.enum import RoleId
-from app.core.config import settings
-from app.plugin.aws import send_email
-from app.utils import generate_password_reset_token
 
 router = APIRouter()
 
@@ -150,26 +147,6 @@ def admin_create_user(
             role_id=role_id,
         )
         user = crud.user.create(db, obj_in=user_in)
-
-        password_reset_token = generate_password_reset_token(email=email)
-        send_email(
-            toList=[email],
-            subject=f"[ケミカンSDS-OCR]{current_user.name}様からケミカンSDS-OCRに招待されています",  # noqa
-            content=f"""
-お世話になります。
-ケミカンSDS-OCRです。
-
-下記URLからパスワードを変更をお願いいたします。
-パスワード変更画面はこちらです。
-{settings.API_SERVER_HOST}/#/reset-password?token={password_reset_token}
-
-===================================
-株式会社Good Moneyger（グッドマネージャー）
-〒104-0045
-東京都中央区築地 3-7-1
-===================================
-            """,
-        )
 
         res = jsonable_encoder(
             AdminCreateUser(name=name, email=email, company_id=company_id,)
