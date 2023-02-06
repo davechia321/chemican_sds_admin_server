@@ -41,7 +41,7 @@ class SdsProduct(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_products")
+    sds = relationship("Sds", back_populates="sds_products", lazy="noload")
     sds_section1_manufacturers = relationship(
         "SdsSection1Manufacturer",
         back_populates="sds_product",

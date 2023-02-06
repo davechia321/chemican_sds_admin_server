@@ -144,7 +144,7 @@ class SdsSection2Ghs(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section2_ghs")
+    sds = relationship("Sds", back_populates="sds_section2_ghs", lazy="noload")
 
     def __init__(
         self,

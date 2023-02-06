@@ -34,10 +34,10 @@ class SdsSection1Manufacturer(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship(
-        "Sds", back_populates="sds_section1_manufacturers", uselist=True, lazy="joined"
+        "Sds", back_populates="sds_section1_manufacturers", uselist=True, lazy="noload"
     )
     sds_product = relationship(
-        "SdsProduct", back_populates="sds_section1_manufacturers"
+        "SdsProduct", back_populates="sds_section1_manufacturers", lazy="noload"
     )
 
     def __init__(
@@ -84,9 +84,9 @@ class SdsSection1Importer(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship(
-        "Sds", back_populates="sds_section1_importers", uselist=True, lazy="joined"
+        "Sds", back_populates="sds_section1_importers", uselist=True, lazy="noload"
     )
-    sds_product = relationship("SdsProduct", back_populates="sds_section1_importers")
+    sds_product = relationship("SdsProduct", back_populates="sds_section1_importers", lazy="noload")
 
     def __init__(
         self,

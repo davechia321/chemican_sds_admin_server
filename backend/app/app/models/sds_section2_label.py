@@ -45,7 +45,7 @@ class SdsSection2Label(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section2_label")
+    sds = relationship("Sds", back_populates="sds_section2_label", lazy="noload")
 
     def __init__(
         self,
