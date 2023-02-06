@@ -56,6 +56,63 @@
           </v-card-actions>
         </v-card>
       </v-dialog>
+
+      <v-dialog v-model="createCompanyDialog" width="500" :retain-focus="false">
+        <template v-slot:activator="dialogActivator">
+          <v-tooltip bottom>
+            <template v-slot:activator="tooltipActivator">
+              <v-btn
+                class="ml-5 custom-form-item"
+                outlined
+                v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
+                v-bind="{
+                  ...tooltipActivator.attrs,
+                  ...dialogActivator.attrs,
+                }"
+              >
+                <v-icon left>mdi-plus</v-icon>
+                企業を作成する
+              </v-btn>
+            </template>
+            <span>企業を作成します</span>
+          </v-tooltip>
+        </template>
+
+        <v-card>
+          <v-card-title class="text-h5 lighten-2">
+            企業を作成(作成後はメールは送信されません)
+          </v-card-title>
+          <v-card-text>
+            <SignUpForm
+              :email.sync="newCompany.email"
+              :userName.sync="newCompany.userName"
+              :companyName.sync="newCompany.companyName"
+              :password.sync="newCompany.password"
+              :passwordComfirmation.sync="newCompany.passwordComfirmation"
+              :planId.sync="newCompany.planId"
+              :isValidForm.sync="isValidCompanyForm"
+            />
+          </v-card-text>
+
+          <v-divider></v-divider>
+
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn color="cancel" text @click="closeCompanyCreateDialog">
+              キャンセル
+            </v-btn>
+            <v-btn
+              color="primary"
+              :disabled="!isValidCompanyForm"
+              text
+              @click="createCompany"
+            >
+              作成する
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+
       <v-dialog v-model="editUserDialog" width="500" :retain-focus="false">
         <v-card>
           <v-card-title class="text-h5 lighten-2">
@@ -115,23 +172,32 @@ import {
   dispatchAdminDeleteUser,
   dispatchAdminGetCompanies,
   dispatchAdminGetUsers,
+  dispatchAdminCreateCompany,
 } from '@/store/main/actions';
 
 import {
   AdminCreateUserRequestBody,
   AdminUpdateUserRequestBody,
 } from '@/interfaces/api/user';
-import { AdminGetCompaniesResponseUnit } from '@/interfaces/api/company';
-import { RoleId } from '@/lib/enum';
+import {
+  AdminGetCompaniesResponseUnit,
+  AdminCreateCompanyRequestBody,
+} from '@/interfaces/api/company';
+import { RoleId, PlanId } from '@/lib/enum';
 import AdminUserForm from '@/views/components/views/dashboard/AdminUserForm.vue';
 import AdminUserTable, {
   User,
 } from '@/views/components/views/dashboard/AdminUserTable.vue';
 import { FormItem } from '@/interfaces/lib/model';
+import SignUpForm, {
+  CompanyForm,
+} from '@/views/components/views/company/AdminCompanyForm.vue';
 
 const dialog = ref<boolean>(false);
+const createCompanyDialog = ref<boolean>(false);
 const editUserDialog = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
+const isValidCompanyForm = ref<boolean>(false);
 const isValidEditForm = ref<boolean>(false);
 const total = ref<number>(0);
 const page = ref<number>(1);
@@ -141,6 +207,14 @@ const email = ref<string>('');
 const roleId = ref<number>(RoleId.DEFAULT.value);
 const companyId = ref<string>('');
 const users = ref<Array<User>>([]);
+const newCompany = reactive<CompanyForm>({
+  email: '',
+  userName: '',
+  companyName: '',
+  password: '',
+  planId: PlanId.FREE.value,
+  passwordComfirmation: '',
+});
 const user = reactive<User>({
   uuid: '',
   name: '',
@@ -163,11 +237,24 @@ const closeUserEditDialog = () => {
   editUserDialog.value = false;
 };
 
+const closeCompanyCreateDialog = () => {
+  createCompanyDialog.value = false;
+};
+
 const resetForm = () => {
   name.value = '';
   email.value = '';
   companyId.value = '';
   roleId.value = RoleId.DEFAULT.value;
+};
+
+const resetCompanyForm = () => {
+  newCompany.email = '';
+  newCompany.userName = '';
+  newCompany.companyName = '';
+  newCompany.password = '';
+  newCompany.passwordComfirmation = '';
+  newCompany.planId = PlanId.FREE.value;
 };
 
 const getCompanies = async (): Promise<void> => {
@@ -229,6 +316,22 @@ const createUser = async (): Promise<void> => {
   });
   await getUsers();
   resetForm();
+};
+
+const createCompany = async (): Promise<void> => {
+  closeCompanyCreateDialog();
+
+  const form: AdminCreateCompanyRequestBody = {
+    name: newCompany.userName,
+    email: newCompany.email,
+    password: newCompany.password,
+    company_name: newCompany.companyName,
+    plan_id: newCompany.planId,
+  };
+
+  await dispatchAdminCreateCompany(store, form);
+  await getUsers();
+  resetCompanyForm();
 };
 
 const updateUser = async (): Promise<void> => {
