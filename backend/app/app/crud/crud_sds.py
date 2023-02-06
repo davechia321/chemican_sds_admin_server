@@ -65,77 +65,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds
 
-    def admin_get_sdses(
-        self,
-        db: Session,
-        *,
-        skip: int = 0,
-        limit: int = 15,
-        status_id_list: list[int] = StatusId.to_list(),
-    ) -> List[Sds]:
-        subquery = (
-            db.query(Sds)
-            .filter(Sds.deleted_at.is_(None))
-            .filter(Sds.status_id.in_(status_id_list))
-            .options(
-                joinedload(Sds.assistant_logs).options(
-                    joinedload(AssistantLog.user).load_only(
-                        User.uuid, User.email, User.name
-                    )
-                )
-            )
-            .options(
-                joinedload(Sds.assistant_log_cross_checks).options(
-                    joinedload(AssistantLogCrossCheck.user).load_only(
-                        User.uuid, User.email, User.name
-                    )
-                )
-            )
-            .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_label))
-            .options(noload(Sds.sds_section2_ghs))
-            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
-            .options(noload(Sds.sds_section3_list))
-            .options(noload(Sds.sds_section9_list))
-            .options(noload(Sds.sds_section14))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
-            .all()
-        )
-
-        id_list = [x.uuid for x in subquery[skip : skip + limit]]
-
-        return (
-            db.query(Sds)
-            .filter(Sds.uuid.in_(id_list))
-            .options(
-                joinedload(Sds.assistant_logs).options(
-                    joinedload(AssistantLog.user).load_only(
-                        User.uuid, User.email, User.name
-                    )
-                )
-            )
-            .options(
-                joinedload(Sds.assistant_log_cross_checks).options(
-                    joinedload(AssistantLogCrossCheck.user).load_only(
-                        User.uuid, User.email, User.name
-                    )
-                )
-            )
-            .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_label))
-            .options(noload(Sds.sds_section2_ghs))
-            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
-            .options(noload(Sds.sds_section3_list))
-            .options(noload(Sds.sds_section9_list))
-            .options(noload(Sds.sds_section14))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
-            .all()
-        )
-
     def get_sdses(
         self,
         db: Session,
@@ -189,36 +118,36 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             db.query(Sds)
             .filter(Sds.uuid.in_(id_list))
             .options(
-                joinedload(Sds.assistant_logs).options(
-                    joinedload(AssistantLog.user).load_only(
+                subqueryload(Sds.assistant_logs).options(
+                    subqueryload(AssistantLog.user).load_only(
                         User.uuid, User.email, User.name
                     )
                 )
             )
             .options(
-                joinedload(Sds.assistant_log_cross_checks).options(
-                    joinedload(AssistantLogCrossCheck.user).load_only(
+                subqueryload(Sds.assistant_log_cross_checks).options(
+                    subqueryload(AssistantLogCrossCheck.user).load_only(
                         User.uuid, User.email, User.name
                     )
                 )
             )
             .options(
-                joinedload(Sds.sds_products)
+                subqueryload(Sds.sds_products)
                 .options(
-                    joinedload(SdsProduct.sds_section3_list).options(
-                        joinedload(SdsSection3.sds_section3_cas_list)
+                    subqueryload(SdsProduct.sds_section3_list).options(
+                        subqueryload(SdsSection3.sds_section3_cas_list)
                     )
                 )
-                .options(joinedload(SdsProduct.sds_section9_list))
-                .options(joinedload(SdsProduct.sds_section1_manufacturers))
-                .options(joinedload(SdsProduct.sds_section1_importers))
+                .options(subqueryload(SdsProduct.sds_section9_list))
+                .options(subqueryload(SdsProduct.sds_section1_manufacturers))
+                .options(subqueryload(SdsProduct.sds_section1_importers))
             )
-            .options(joinedload(Sds.sds_section2_label))
-            .options(joinedload(Sds.sds_section2_ghs))
-            .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
-            .options(joinedload(Sds.sds_section14))
+            .options(subqueryload(Sds.sds_section2_label))
+            .options(subqueryload(Sds.sds_section2_ghs))
+            .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(subqueryload(Sds.sds_section14))
             .order_by(Sds.created_at.desc(), Sds.name.asc())
             .all()
         )

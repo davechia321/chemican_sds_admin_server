@@ -533,7 +533,7 @@ def get_sdses(
             limit = 15
             page = 0
 
-        sdses = crud.sds.admin_get_sdses(
+        sdses = crud.sds.get_sdses(
             db=db, skip=page * limit, limit=limit, status_id_list=status_id_list,
         )
 
