@@ -760,7 +760,7 @@ const downloadExportData = (): void => {
 
     const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}.xlsx?${urlSearchParam}`;
     link.href = url;
-    link.download = `export.xlsx`;
+    link.download = `SDS一覧.xlsx`;
     link.click();
   }
 };
