@@ -1980,7 +1980,7 @@ def get_sds_export(
 SDSデータのエクスポートが完了しましたので、以下のURLからダウンロードをお願いいたします。
 リンクの有効期限は2時間です。
 
-{settings.API_SERVER_HOST}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}
+{settings.ORIGIN_URL}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}
 
 有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。
 
