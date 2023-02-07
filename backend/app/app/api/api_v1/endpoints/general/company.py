@@ -1953,7 +1953,7 @@ def get_sds_export(
 
             with open(os.path.join(tmpdir, "export.xlsx"), mode="rb") as f:
                 stream = f.read()
-            filename = str(int(datetime.datetime.now().timestamp()))
+            filename = "SDS一覧"
             file_path = f"export/{company_id}/{filename}.xlsx"
 
             # ファイルをstorageにアップロード
