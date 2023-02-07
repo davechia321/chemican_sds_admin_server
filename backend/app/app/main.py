@@ -13,7 +13,6 @@ openapi_url = f"{settings.API_SERVER_PATH_PREFIX}/openapi.json"
 
 if (
     os.getenv("ENV") == "prod"
-    or os.getenv("ENV") == "test-env"
     or os.getenv("ENV") == "stg"
 ):
     redoc_url = None

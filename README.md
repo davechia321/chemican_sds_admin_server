@@ -59,9 +59,6 @@
 4. Cloud SQL が起動していることを確認
 
 ```terminal:sh
-# テスト環境(test)へのデプロイ
-bash scripts/deploy.test.sh
-
 # ステージング環境(staging)へのデプロイ
 bash scripts/deploy.stg.sh
 

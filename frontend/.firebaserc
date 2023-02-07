@@ -5,9 +5,6 @@
   "targets": {
     "sds-ocr": {
       "hosting": {
-        "test-sds-ocr": [
-          "test-sds-ocr"
-        ],
         "sds-ocr": [
           "sds-ocr"
         ],
