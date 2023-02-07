@@ -68,7 +68,15 @@
         </div>
 
         <div class="d-flex flex-row fill-height">
-          <div class="col sds-list-table mr-2">
+          <div
+            class="col sds-list-table mr-2"
+            v-bind:class="{
+              'col-12': selectedPdfDisplayOption === 'none',
+              'col-6': selectedPdfDisplayOption === 'default',
+              'col-8': selectedPdfDisplayOption === 'min',
+              'col-5': selectedPdfDisplayOption === 'max',
+            }"
+          >
             <CompanySdsTable
               class="mt-2"
               :itemsPerPage.sync="limit"

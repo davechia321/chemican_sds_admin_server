@@ -238,7 +238,7 @@
 }
 
 .sds-list-pdf-name {
-  //cursor: pointer;
+  cursor: pointer;
   white-space: nowrap;
 }
 
@@ -259,5 +259,5 @@
 }
 
 .height-without-header {
-  height: calc(100vh - 130px)
+  height: calc(100vh - 130px);
 }
