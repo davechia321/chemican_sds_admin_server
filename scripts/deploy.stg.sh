@@ -3,7 +3,7 @@ cd frontend
 
 rm -rf dist
 mkdir dist
-npm run build:test
+npm run build:stg
 
 firebase login
 firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
