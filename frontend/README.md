@@ -32,9 +32,6 @@ npm run serve:dev
 # サーバーと接続しながら開発するとき(メインこっち)
 npm run build:dev
 
-# test環境へデプロイするとき
-npm run build:test
-
 # staging環境へデプロイするとき
 npm run build:stg
 

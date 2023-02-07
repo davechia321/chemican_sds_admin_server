@@ -7,7 +7,6 @@
     "build:dev": "npm run move-pdfjs-express-static && vue-cli-service build --mode development",
     "build:stg": "npm run move-pdfjs-express-static && vue-cli-service build --mode staging",
     "build:prod": "npm run move-pdfjs-express-static && vue-cli-service build --mode production",
-    "build:test": "npm run move-pdfjs-express-static && vue-cli-service build --mode test",
     "test:unit": "vue-cli-service test:unit",
     "lint": "eslint src",
     "move-pdfjs-express-static": "cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress"
