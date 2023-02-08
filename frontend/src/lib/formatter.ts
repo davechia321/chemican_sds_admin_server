@@ -9,6 +9,10 @@ export const parsePhone = (phone: string, country?: CountryCode): string => {
   return '';
 };
 
+export const omitString = (text: string, number: number): string => {
+  return text.length > number ? text.slice(0, number) + '…' : text;
+};
+
 export const formatPhoneNumber = (
   phone: string,
   country?: CountryCode
