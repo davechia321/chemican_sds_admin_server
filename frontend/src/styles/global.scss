@@ -259,5 +259,9 @@
 }
 
 .height-without-header {
-  height: calc(100vh - 130px);
+  height: calc(100vh - 130px)
+}
+
+.v-navigation-drawer__content {
+  overflow-x: scroll;
 }
