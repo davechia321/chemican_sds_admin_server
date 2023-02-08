@@ -152,6 +152,30 @@
           </PdfViewer>
         </div>
       </div>
+
+      <v-dialog :value="uploadDialog" width="550">
+        <v-card>
+          <v-card-title class="text-h5 lighten-2">
+            （エラー）ファイルをご確認ください
+          </v-card-title>
+
+          <v-card-text>
+            <p>
+              アップロードできるファイル容量は、1ファイルあたり最大10MBです。
+              <br />アップロードできるファイル数の上限は50枚までです。
+            </p>
+          </v-card-text>
+
+          <v-divider></v-divider>
+
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn color="cancel" text @click="closeUploadDialog">
+              キャンセル
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
     </div>
   </v-main>
 </template>
@@ -191,6 +215,7 @@ const pdfFile = reactive<UploadFile>({
   type: '',
   webkitRelativePath: '',
 });
+const uploadDialog = ref<boolean>(false);
 
 const showPdf = async (file): Promise<void> => {
   pdfFile.name = file.name;
@@ -228,9 +253,13 @@ const selectFile = (e): void => {
   }
 
   let res = targetFiles.filter((file: File) => {
+    // アップロードバイト上限
+    if (file.size > MAX_FILE_SIZE) return showUploadDialog();
     return file.size <= MAX_FILE_SIZE;
   });
-  res = res.splice(0, 50);
+
+  //  アップロード数上限
+  if (res.length > 50) return showUploadDialog();
   res = res.filter((file: File) => {
     return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
   });
@@ -253,6 +282,14 @@ const selectFile = (e): void => {
   files.value.push(...res);
   fileMetas.value.splice(0);
   fileMetas.value.push(...metas);
+};
+
+const showUploadDialog = () => {
+  uploadDialog.value = true;
+};
+
+const closeUploadDialog = () => {
+  uploadDialog.value = false;
 };
 
 const reset = (): void => {
