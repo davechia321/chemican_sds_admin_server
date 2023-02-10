@@ -33,7 +33,9 @@
       <template v-slot:item.name="{ item }">
         <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
           <v-icon>mdi-file-pdf-box</v-icon>
-          {{ item.name }}
+          <span>
+            {{ omitString(item.name, 20) }}
+          </span>
         </div>
       </template>
       <template v-slot:item.uuid="{ item }">
@@ -43,7 +45,7 @@
           x-small
           v-for="product in item.sds_products.slice(0, 3)"
         >
-          {{ product.name }}
+          {{ omitString(product.name, 10) }}
         </v-chip>
         <v-chip
           label
@@ -55,7 +57,9 @@
         </v-chip>
       </template>
       <template v-slot:item.company_name="{ item }">
-        <div>{{ item.company_name }}</div>
+        <span>
+          {{ omitString(item.company_name, 10) }}
+        </span>
       </template>
       <template v-slot:item.status_id="{ item }">
         <div>
@@ -83,7 +87,7 @@ import { DateTime } from 'luxon';
 import { PropType } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { formatToDate } from '@/lib/formatter';
+import { formatToDate, omitString } from '@/lib/formatter';
 
 export interface CompanySds {
   id: number;
@@ -388,6 +392,7 @@ const headers = [
 
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
+  'items-per-page-text': '行/ページ:',
 };
 
 const revisedAt = (reviseDate: string | undefined): string => {
