@@ -26,6 +26,11 @@ from app.schemas.sds_section14 import (
     SdsSection14Create,
     SdsSection14Update,
 )
+from app.schemas.sds_type import (
+    SdsTypeBase,
+    SdsTypeCreate,
+    SdsTypeUpdate,
+)
 from pydantic import BaseModel
 
 
@@ -52,6 +57,7 @@ class SdsBase(BaseModel):
         SdsSection2GhsToxicitySingleExposureBase
     ]
     sds_section14: SdsSection14Base
+    sds_type: Optional[SdsTypeBase] = None
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -79,6 +85,7 @@ class SdsCreate(SdsBase):
         SdsSection2GhsToxicitySingleExposureCreate
     ]
     sds_section14: SdsSection14Create
+    sds_type: Optional[SdsTypeCreate] = None
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None
@@ -106,6 +113,7 @@ class SdsUpdate(SdsBase):
         SdsSection2GhsToxicitySingleExposureUpdate
     ]
     sds_section14: SdsSection14Update
+    sds_type: Optional[SdsTypeUpdate] = None
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
     deleted_at: Optional[datetime] = None

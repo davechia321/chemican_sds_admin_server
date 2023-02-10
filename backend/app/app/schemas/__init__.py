@@ -106,6 +106,11 @@ from .sds_section14 import (  # noqa
     SdsSection14InDBBase,
     SdsSection14Update,
 )
+from .sds_type import (  # noqa
+    SdsTypeBase,
+    SdsTypeCreate,
+    SdsTypeUpdate,
+)
 from .stripe import Stripe, StripeCreate  # noqa
 from .token import Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa
