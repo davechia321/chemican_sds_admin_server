@@ -1966,23 +1966,23 @@ def export_task(
         send_email(
             toList=[current_user.email],
             subject=f"[ケミカンSDS-OCR]SDSデータのエクスポートが完了しました",  # noqa
+            mime_type="html",
             content=f"""
-いつもお世話になっております。
-ケミカンです。
-
-SDSデータのエクスポートが完了しましたので、以下のURLからダウンロードをお願いいたします。
-リンクの有効期限は2時間です。
-
-{settings.ORIGIN_URL}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}
-
-有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。
-
-このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-あらかじめご了承ください。
-
-株式会社Good Moneyger（グッドマネージャー）
-ケミカン運営事務局
+いつもお世話になっております。<br>
+ケミカンです。<br>
+<br>
+SDSデータのエクスポートが完了しました。<br>
+<a href="{settings.ORIGIN_URL}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}">こちら</a>のリンクからダウンロードをお願いいたします。<br>
+リンクの有効期限は2時間です。<br>
+<br>
+有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。<br>
+<br>
+このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+あらかじめご了承ください。<br>
+<br>
+株式会社Good Moneyger（グッドマネージャー）<br>
+ケミカン運営事務局<br>
             """,
         )
 
