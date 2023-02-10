@@ -1,7 +1,7 @@
 import datetime
 from typing import List, Optional
 
-from app.constant.enum import StatusId
+from app.constant.enum import StatusId, LanguageId
 from app.crud.base import CRUDBase
 from app.models import (
     AssistantLog,
@@ -19,6 +19,7 @@ from app.models import (
     SdsSection3,
     SdsSection9,
     SdsSection14,
+    SdsType,
     User,
 )
 from sqlalchemy import func
@@ -108,6 +109,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section14))
+            .options(noload(Sds.sds_type))
             .order_by(Sds.created_at.desc(), Sds.name.asc())
             .all()
         )
@@ -148,6 +150,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(subqueryload(Sds.sds_section14))
+            .options(subqueryload(Sds.sds_type))
             .order_by(Sds.created_at.desc(), Sds.name.asc())
             .all()
         )
@@ -476,6 +479,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 un_number=obj_in.sds_section14.un_number,
                 deleted_at=None,
             ),
+            sds_type=SdsType(
+                sds_id=obj_in.uuid,
+                language_id=LanguageId.JA,
+                fee=0,
+                is_embedded=False,
+                deleted_at=None,
+            ),
         )
         db.add(db_obj)
         db.commit()
@@ -624,6 +634,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_section14=SdsSection14(
                     sds_id=obj_in.uuid,
                     un_number=obj_in.sds_section14.un_number,
+                    deleted_at=None,
+                ),
+                sds_type=SdsType(
+                    sds_id=obj_in.uuid,
+                    language_id=LanguageId.JA,
+                    fee=0,
+                    is_embedded=False,
                     deleted_at=None,
                 ),
             )
