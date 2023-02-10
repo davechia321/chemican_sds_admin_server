@@ -71,8 +71,205 @@ from sqlalchemy.orm import Session
 router = APIRouter()
 
 
+class GetSdsesSdsSdsProductSection3Cas(BaseModel):
+    id: int
+    cas_number: str
+    sds_id: str
+    sds_section3_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsProductSection3(BaseModel):
+    id: int
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_id: str
+    sds_product_id: str
+    sds_section3_cas_list: List[GetSdsesSdsSdsProductSection3Cas]
+
+
+class GetSdsesSdsSdsProductSection9(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: str
+    condition: str
+    flash_point: str
+    physical_condition: str
+    form: str
+    measurement_method: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsProductSection1Importer(BaseModel):
+    id: int
+    name: str
+    address: str
+    phone: str
+    sds_id: str
+    sds_product_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsProductSection1Manufacturer(BaseModel):
+    id: int
+    name: str
+    address: str
+    phone: str
+    sds_id: str
+    sds_product_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsProduct(BaseModel):
+    id: int
+    name: str
+    sds_id: str
+    sds_section3_list: List[GetSdsesSdsSdsProductSection3]
+    sds_section9_list: List[GetSdsesSdsSdsProductSection9]
+    sds_section1_importers: List[GetSdsesSdsSdsProductSection1Importer]
+    sds_section1_manufacturer: List[GetSdsesSdsSdsProductSection1Manufacturer]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection14(BaseModel):
+    id: int
+    sds_id: str
+    un_number: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2GhsReproductiveToxicity(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2GhsToxicitySingleExposure(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2Ghs(BaseModel):
+    id: int
+    sds_id: str
+    oxidizing_gases: str
+    substances_and_mixtures: str
+    acute_toxicity_dermal: str
+    respiratory_sensitization: str
+    gases_under_pressure: str
+    oxidizing_liquids: str
+    acute_toxicity_inhalation_gases: str
+    skin_sensitization: str
+    flammable_liquids: str
+    oxidizing_solids: str
+    acute_toxicity_inhalation_vapours: str
+    germ_cell_mutagenicity: str
+    flammable_solids: str
+    organic_peroxides: str
+    acute_toxicity_inhalation_dusts: str
+    carcinogenicity: str
+    explosives: str
+    self_reactive: str
+    corrosive_to_metals: str
+    acute_toxicity_inhalation_mists: str
+    aspiration_hazard: str
+    flammable_gases: str
+    pyrophoric_liquids: str
+    desensitized_explosives: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    aerosols: str
+    pyrophoric_solids: str
+    acute_toxicity_oral: str
+    skin_corrosion_irritation: str
+    hazardous_to_the_ozone_layer: str
+    self_heating: str
+    serious_eye_damage_irritation: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2Label(BaseModel):
+    id: int
+    sds_id: str
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSds(BaseModel):
+    id: int
+    uuid: str
+    name: str
+    company_name: str
+    note: str
+    status_id: int
+    timestamp: int
+    updated_by: str
+    file_id: str
+    company_id: str
+    published_at: Optional[datetime]
+    revised_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+    sds_section2_ghs: GetSdsesSdsSdsSection2Ghs
+    sds_section2_label: GetSdsesSdsSdsSection2Label
+    sds_section2_ghs_reproductive_toxicities: List[
+        GetSdsesSdsSdsSection2GhsReproductiveToxicity
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        GetSdsesSdsSdsSection2GhsToxicitySingleExposure
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        GetSdsesSdsSdsSection2GhsToxicityRepeatedExposure
+    ]
+    sds_section14: GetSdsesSdsSdsSection14
+    sds_products: List[GetSdsesSdsSdsProduct]
+
+
 class GetSdses(BaseModel):
-    sdses: List[SdsBase]
+    sdses: List[GetSdsesSds]
     total: int
 
 

@@ -6,6 +6,7 @@ from app.api.api_v1.endpoints.admin import (
     login as admin_login,
     company as admin_company,
     sds as admin_sds,
+    sds_type as admin_sds_type,
     users as admin_user,
 )
 from app.api.api_v1.endpoints.general import (
@@ -42,6 +43,9 @@ api_router.include_router(
 api_router.include_router(admin_sds.router, prefix="/admin/sdses", tags=["sdses"])
 api_router.include_router(admin_user.router, prefix="/admin/users", tags=["users"])
 api_router.include_router(admin_login.router, prefix="/admin", tags=["login"])
+api_router.include_router(
+    admin_sds_type.router, prefix="/admin/sds_types", tags=["sds_types"]
+)
 api_router.include_router(
     admin_assistant_log.router,
     prefix="/admin/assistant/logs",
