@@ -13,12 +13,11 @@
       :footer-props="footerProps"
     >
       <template v-slot:item.name="{ item }">
-        <div
-          class="primary--text text-decoration-underline"
-          style="cursor: pointer"
-          @click="emits('downloadSds', item.uuid, item.company_id, item.name)"
-        >
-          <v-icon class="mr-3">mdi-file-document-outline</v-icon>{{ item.name }}
+        <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
+          <v-icon>mdi-file-pdf-box</v-icon>
+          <span>
+            {{ omitString(item.name, 20) }}
+          </span>
         </div>
       </template>
       <template v-slot:item.assistant_name="{ item }">
@@ -27,6 +26,23 @@
       <template v-slot:item.created_at="{ item }">
         {{ formatToDate(item.created_at) }}
       </template>
+      <template v-slot:item.language_id="{ item }">
+        <v-chip
+          small
+          :text-color="languageChipTextColor(item.language_id)"
+          :color="languageChipBackgroundColor(item.language_id)"
+          >{{ LanguageId.fromLanguageId(item.language_id).text }}</v-chip
+        >
+      </template>
+      <template v-slot:item.is_embedded="{ item }">
+        <v-chip
+          small
+          :text-color="isEmbeddedChipTextColor(item.is_embedded)"
+          :color="isEmbeddedChipBackgroundColor(item.is_embedded)"
+          >{{ item.is_embedded ? '可' : '不可' }}</v-chip
+        >
+      </template>
+      <template v-slot:item.fee="{ item }"> {{ item.fee }}円 </template>
       <template v-slot:item.status_id="{ item }">
         <v-chip
           small
@@ -66,9 +82,10 @@
 <script setup lang="ts">
 import { PropType } from 'vue';
 
-import { StatusId } from '@/lib/enum';
+import { LanguageId, StatusId } from '@/lib/enum';
 import {
   formatToDate,
+  omitString,
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
@@ -135,7 +152,7 @@ const emits = defineEmits<{
     remainingDate: string,
     data: Sds
   ): void;
-  (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
+  (e: 'showPdf', item: Sds);
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
   (e: 'fetchItems'): void;
@@ -158,6 +175,9 @@ const headers = [
   { text: 'PDF名', value: 'name', sortable: false },
   { text: '担当者名', value: 'assistant_name', sortable: false },
   { text: 'PDFアップロード日', value: 'created_at', sortable: false },
+  { text: '言語', value: 'language_id', sortable: false },
+  { text: 'コピペ', value: 'is_embedded', sortable: false },
+  { text: '単価', value: 'fee', sortable: false },
   { text: 'ステータス', value: 'status_id', sortable: false },
   { text: '作業締切（残日数）', value: 'remaining_date', sortable: false },
   { text: '', value: 'start_of_work', sortable: false },
@@ -190,6 +210,36 @@ const chipBackgroundColor = (statusId: number): string => {
       return '#F2D9D9';
     default:
       return 'white';
+  }
+};
+
+const isEmbeddedChipTextColor = (isEmbedded: boolean): string => {
+  return isEmbedded ? 'primary' : 'red';
+};
+
+const isEmbeddedChipBackgroundColor = (isEmbedded: boolean): string => {
+  return isEmbedded ? '#AED2C8' : '#F2D9D9';
+};
+
+const languageChipTextColor = (languageId: number): string => {
+  switch (languageId) {
+    case LanguageId.JAPANESE.value:
+      return 'primary';
+    case LanguageId.ENGLISH.value:
+      return 'red';
+    default:
+      return 'red';
+  }
+};
+
+const languageChipBackgroundColor = (languageId: number): string => {
+  switch (languageId) {
+    case LanguageId.JAPANESE.value:
+      return '#AED2C8';
+    case LanguageId.ENGLISH.value:
+      return '#F2D9D9';
+    default:
+      return '#F2D9D9';
   }
 };
 </script>
