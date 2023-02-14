@@ -72,12 +72,11 @@ from fastapi import (
     APIRouter,
     Body,
     Depends,
-    File,
+    BackgroundTasks,
     Form,
     HTTPException,
     Path,
     Query,
-    UploadFile,
 )
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -1642,20 +1641,14 @@ def get_company_sdses_count(
         )
 
 
-@router.get("/{company_id}/sdses/export", response_model=GetSdsExport)
-def get_sds_export(
-    *,
+def export_task(
+    current_user: User,
+    company_id: str,
     db: Session = Depends(deps.get_db),
-    company_id: str = "",
     keyword: Optional[list[str]] = Query(default=[StatusId.PROCESSED]),
     status_id_list: Optional[List[int]] = Query(default=[StatusId.PROCESSED]),
-    company=Depends(deps.is_company_user),
-    current_user: User = Depends(deps.get_current_active_user),
-) -> Any:
+) -> None:
     try:
-        if status_id_list is None:
-            status_id_list = [StatusId.PROCESSED]
-
         total = crud.sds.count_company_sdses(
             db, company_id=company_id, status_id_list=status_id_list,
         )
@@ -1973,16 +1966,48 @@ def get_sds_export(
         send_email(
             toList=[current_user.email],
             subject=f"[ケミカンSDS-OCR]SDSデータのエクスポートが完了しました",  # noqa
+            mime_type="html",
+            content=f"""
+いつもお世話になっております。<br>
+ケミカンです。<br>
+<br>
+SDSデータのエクスポートが完了しました。<br>
+<a href="{settings.ORIGIN_URL}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}">こちら</a>のリンクからダウンロードをお願いいたします。<br>
+リンクの有効期限は2時間です。<br>
+<br>
+有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。<br>
+<br>
+このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+あらかじめご了承ください。<br>
+<br>
+株式会社Good Moneyger（グッドマネージャー）<br>
+ケミカン運営事務局<br>
+            """,
+        )
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
+
+        company = crud.company.get_by_uuid(db, uuid=company_id)
+        company_name = ""
+        if company:
+            company_name = company.name
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_LOG,
+            text=f"エクスポートに失敗しました\n企業名: {company_name}\nユーザー名: {current_user.name}\nEmail: {current_user.email}\nエラーログ:\n{traceback.format_exc()}",  # noqa
+        )
+        send_email(
+            toList=[current_user.email],
+            subject=f"[ケミカンSDS-OCR]SDSデータのエクスポートに失敗しました",  # noqa
             content=f"""
 いつもお世話になっております。
 ケミカンです。
 
-SDSデータのエクスポートが完了しましたので、以下のURLからダウンロードをお願いいたします。
-リンクの有効期限は2時間です。
-
-{settings.ORIGIN_URL}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}
-
-有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。
+SDSデータのエクスポートに失敗しました。
+再度エクスポートをお試しいただくか、下記サポート窓口までご連絡ください。
 
 このメールは ケミカン をご利用いただいているお客様に送信しています。
 送信専用アドレスのため、ご返信いただいてもお返事ができません。
@@ -1991,6 +2016,26 @@ SDSデータのエクスポートが完了しましたので、以下のURLか�
 株式会社Good Moneyger（グッドマネージャー）
 ケミカン運営事務局
             """,
+        )
+
+
+@router.get("/{company_id}/sdses/export", response_model=GetSdsExport)
+async def get_sds_export(
+    *,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    keyword: Optional[list[str]] = Query(default=[StatusId.PROCESSED]),
+    status_id_list: Optional[List[int]] = Query(default=[StatusId.PROCESSED]),
+    company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+) -> Any:
+    try:
+        if status_id_list is None:
+            status_id_list = [StatusId.PROCESSED]
+
+        background_tasks.add_task(
+            export_task, current_user, company_id, db, keyword, status_id_list,
         )
 
         res = jsonable_encoder(GetSdsExport(sdses=[]))

@@ -14,6 +14,7 @@ def send_email(
     ccList: list[str] = [],
     bccList: list[str] = [],
     files: list = [],
+    mime_type: str = "plain",
 ) -> None:
     """
     Form:
@@ -45,15 +46,13 @@ def send_email(
     msg["Cc"] = ",".join(ccList)
     msg["Bcc"] = ",".join(bccList)
 
-    body_msg = MIMEText(content, "plain")
+    body_msg = MIMEText(content, mime_type)
     msg.attach(body_msg)
 
     for file in files:
         att = MIMEApplication(file["data"])
         att.add_header(
-            "Content-Disposition",
-            "attachment",
-            filename=file["name"],
+            "Content-Disposition", "attachment", filename=file["name"],
         )
         msg.attach(att)
 
