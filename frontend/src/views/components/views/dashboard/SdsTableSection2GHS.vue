@@ -181,11 +181,32 @@
           />
         </td>
       </tr>
+      <tr>
+        <td class="content-item-title col-4">注意喚起語</td>
+        <td>
+          <v-combobox
+            v-if="isEditing"
+            :items="signalWordsList"
+            :value="signalWords"
+            @change="updateSignalWords($event)"
+            name="signalWords"
+            chips
+            label="注意喚起語"
+            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+          />
+          <span v-else>
+            {{ signalWords }}
+          </span>
+        </td>
+      </tr>
     </tbody>
   </v-simple-table>
 </template>
 
 <script setup lang="ts">
+import { signalWordsList } from '@/lib/formItem';
+import { FormItem } from '@/interfaces/lib/model';
+
 defineProps({
   isEditing: {
     type: Boolean,
@@ -200,6 +221,7 @@ defineProps({
   exclamation: { type: Boolean, default: false },
   health: { type: Boolean, default: false },
   environment: { type: Boolean, default: false },
+  signalWords: { type: String, default: false },
 });
 
 const falseValue: boolean = false;
@@ -221,6 +243,7 @@ const emits = defineEmits<{
   (e: 'update:exclamation', data: Object): void;
   (e: 'update:health', data: Object): void;
   (e: 'update:environment', data: Object): void;
+  (e: 'update:signalWords', data: string): void;
 }>();
 
 const updateBomb = (e: boolean) => {
@@ -257,5 +280,15 @@ const updateHealth = (e: boolean) => {
 
 const updateEnvironment = (e: boolean) => {
   emits('update:environment', e);
+};
+
+const updateSignalWords = (e: string | FormItem) => {
+  if (typeof e == 'string') {
+    emits('update:signalWords', e);
+  } else if (e?.text) {
+    emits('update:signalWords', e.text);
+  } else {
+    emits('update:signalWords', '');
+  }
 };
 </script>
