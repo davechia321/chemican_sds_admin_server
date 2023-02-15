@@ -173,6 +173,7 @@ export interface SdsSection2Label {
   exclamation: boolean;
   health: boolean;
   environment: boolean;
+  signal_words: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

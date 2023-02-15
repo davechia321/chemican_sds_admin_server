@@ -122,6 +122,7 @@ export interface Sds {
     exclamation: boolean;
     health: boolean;
     environment: boolean;
+    signal_words: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
