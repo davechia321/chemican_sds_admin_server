@@ -43,6 +43,7 @@ def test_admin_update_admin_sds_fail_with_completed(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "危険",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -259,6 +260,7 @@ def test_admin_update_admin_sds_fail_with_processed(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "警告",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -476,6 +478,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "危険",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -698,6 +701,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
     assert sds.sds_section2_label.exclamation == data["exclamation"]
     assert sds.sds_section2_label.health == data["health"]
     assert sds.sds_section2_label.environment == data["environment"]
+    assert sds.sds_section2_label.signal_words == data["signal_words"]
 
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 / Category1"
@@ -861,6 +865,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "危険",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -1084,6 +1089,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     assert sds.sds_section2_label.exclamation == data["exclamation"]
     assert sds.sds_section2_label.health == data["health"]
     assert sds.sds_section2_label.environment == data["environment"]
+    assert sds.sds_section2_label.signal_words == data["signal_words"]
 
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 / Category1"
@@ -1246,6 +1252,7 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "危険",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -1368,6 +1375,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "危険",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -1539,6 +1547,10 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     assert (
         sds.sds_section2_label.environment
         == create_sds_analisys_completed.sds_section2_label.environment
+    )
+    assert (
+        sds.sds_section2_label.signal_words
+        == create_sds_analisys_completed.sds_section2_label.signal_words
     )
 
     assert (
@@ -2199,6 +2211,7 @@ def test_update_by_excel_success_1(
     assert sds.sds_section2_label.exclamation == True
     assert sds.sds_section2_label.health == True
     assert sds.sds_section2_label.environment == True
+    assert sds.sds_section2_label.signal_words == "危険"
 
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1"
@@ -2397,6 +2410,7 @@ def test_update_by_excel_success_2(
     assert sds.sds_section2_label.exclamation == False
     assert sds.sds_section2_label.health == False
     assert sds.sds_section2_label.environment == False
+    assert sds.sds_section2_label.signal_words == ""
 
     assert sds.sds_section2_ghs.explosives == "イレギュラーデータ"
     assert sds.sds_section2_ghs.flammable_gases == "イレギュラーデータ"
@@ -2580,6 +2594,7 @@ def test_update_by_excel_success_3(
     assert sds.sds_section2_label.exclamation == True
     assert sds.sds_section2_label.health == False
     assert sds.sds_section2_label.environment == True
+    assert sds.sds_section2_label.signal_words == "警告"
 
     assert (
         sds.sds_section2_ghs.explosives
@@ -2851,6 +2866,7 @@ def test_update_by_excel_success_5(
     assert sds.sds_section2_label.exclamation is False
     assert sds.sds_section2_label.health is False
     assert sds.sds_section2_label.environment is False
+    assert sds.sds_section2_label.signal_words == ""
 
     assert sds.sds_section2_ghs.explosives == "-"
     assert sds.sds_section2_ghs.flammable_gases == "-"
@@ -3006,6 +3022,7 @@ def test_update_by_excel_success_6(
     assert sds.sds_section2_label.exclamation == True
     assert sds.sds_section2_label.health == True
     assert sds.sds_section2_label.environment == True
+    assert sds.sds_section2_label.signal_words == "警告"
 
     assert (
         sds.sds_section2_ghs.explosives
@@ -3368,6 +3385,7 @@ def test_update_by_excel_success_7(
     assert sds.sds_section2_label.exclamation == True
     assert sds.sds_section2_label.health == True
     assert sds.sds_section2_label.environment == True
+    assert sds.sds_section2_label.signal_words == "危険(高温条件下)"
 
     assert (
         sds.sds_section2_ghs.explosives
