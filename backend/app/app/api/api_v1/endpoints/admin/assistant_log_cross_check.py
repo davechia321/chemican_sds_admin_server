@@ -285,6 +285,7 @@ def update_cross_checking_log_end(
                 exclamation=prev_sds.sds_section2_label.exclamation,
                 health=prev_sds.sds_section2_label.health,
                 environment=prev_sds.sds_section2_label.environment,
+                signal_words=prev_sds.sds_section2_label.signal_words,
             ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=prev_sds.sds_section2_ghs.sds_id,
