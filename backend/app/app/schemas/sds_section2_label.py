@@ -15,6 +15,7 @@ class SdsSection2LabelBase(BaseModel):
     exclamation: bool
     health: bool
     environment: bool
+    signal_words: str
     sds_id: str
     deleted_at: Optional[datetime] = None
 
@@ -30,6 +31,7 @@ class SdsSection2LabelCreate(SdsSection2LabelBase):
     exclamation: bool
     health: bool
     environment: bool
+    signal_words: str
     sds_id: str
     deleted_at: Optional[datetime] = None
 
@@ -45,6 +47,7 @@ class SdsSection2LabelUpdate(SdsSection2LabelBase):
     exclamation: bool
     health: bool
     environment: bool
+    signal_words: str
     sds_id: str
     deleted_at: Optional[datetime] = None
 

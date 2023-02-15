@@ -99,3 +99,9 @@ export const roleList: Array<FormItem> = [
   { value: RoleId.SUPERVISOR.value, text: RoleId.SUPERVISOR.text },
   { value: RoleId.ADMIN.value, text: RoleId.ADMIN.text },
 ];
+
+export const signalWordsList: Array<FormItem> = [
+  { value: '', text: '' },
+  { value: '警告', text: '警告' },
+  { value: '危険', text: '危険' },
+];

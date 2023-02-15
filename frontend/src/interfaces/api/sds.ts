@@ -41,6 +41,7 @@ export interface IndexAdminSds {
       exclamation: boolean;
       health: boolean;
       environment: boolean;
+      signal_words: string;
       created_at: string;
       updated_at: string;
       deleted_at: string | null;
@@ -203,6 +204,7 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
       exclamation: boolean;
       health: boolean;
       environment: boolean;
+      signal_words: string;
       created_at: string;
       updated_at: string;
       deleted_at: string | null;
@@ -325,6 +327,7 @@ export interface AdminUpdateSdsRequestBody {
   exclamation: boolean;
   health: boolean;
   environment: boolean;
+  signal_words: string;
   explosives: string;
   flammable_gases: string;
   aerosols: string;
@@ -459,6 +462,7 @@ export interface AdminUpdateSdsResponse {
       exclamation: boolean;
       health: boolean;
       environment: boolean;
+      signal_words: string;
       created_at: string;
       updated_at: string;
       deleted_at: string | null;

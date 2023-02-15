@@ -2729,6 +2729,7 @@ def test_update_company_sds_success(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "危険",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -2855,6 +2856,7 @@ def test_update_company_sds_success(
     assert sds.sds_section2_label.exclamation == data["exclamation"]
     assert sds.sds_section2_label.health == data["health"]
     assert sds.sds_section2_label.environment == data["environment"]
+    assert sds.sds_section2_label.signal_words == data["signal_words"]
 
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 / Category1"
@@ -2979,6 +2981,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "危険",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -3101,6 +3104,7 @@ def test_update_company_sds_fail_with_other_company_user(
         "exclamation": True,
         "health": False,
         "environment": True,
+        "signal_words": "危険",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -3243,6 +3247,7 @@ def test_get_company_sds_success(
     assert response["sds"]["sds_section2_label"]["exclamation"] == False
     assert response["sds"]["sds_section2_label"]["health"] == False
     assert response["sds"]["sds_section2_label"]["environment"] == False
+    assert response["sds"]["sds_section2_label"]["signal_words"] == ""
 
     assert response["sds"]["sds_section2_ghs"]["explosives"] == ""
     assert response["sds"]["sds_section2_ghs"]["flammable_gases"] == ""

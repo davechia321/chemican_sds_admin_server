@@ -371,6 +371,7 @@ class GetSdsSdsSection2Label(BaseModel):
     exclamation: bool
     health: bool
     environment: bool
+    signal_words: str
     created_at: str
     updated_at: str
     deleted_at: Optional[datetime.datetime]
@@ -1153,6 +1154,7 @@ async def post_sds_sdses(
                     exclamation=False,
                     health=False,
                     environment=False,
+                    signal_words="",
                 ),
                 sds_section2_ghs_reproductive_toxicities=[],
                 sds_section2_ghs_toxicity_repeated_exposures=[],
@@ -1324,6 +1326,7 @@ async def update_sds(
     exclamation: bool = Body(default=False),
     health: bool = Body(default=False),
     environment: bool = Body(default=False),
+    signal_words: str = Body(default=""),
     explosives: str = Body(default=""),
     flammable_gases: str = Body(default=""),
     aerosols: str = Body(default=""),
@@ -1474,6 +1477,7 @@ async def update_sds(
                 exclamation=exclamation,
                 health=health,
                 environment=environment,
+                signal_words=signal_words,
                 deleted_at=None,
             ),
             sds_section2_ghs=SdsSection2GhsUpdate(

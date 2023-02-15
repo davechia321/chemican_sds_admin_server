@@ -5,8 +5,21 @@ from typing import Any, List, Optional
 import pandas as pd
 from app import crud
 from app.api import deps
-from app.constant.constant import IS_LABEL_EXIST, NO_CATEGORY_DATA, SEPARATOR
+from app.constant.constant import (
+    COLUMN_SECTION2,
+    COLUMN_SECTION2_GHS,
+    COLUMN_SECTION2_GHS_REPRODUCTIVE_TOXICITY,
+    COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,
+    COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,
+    COLUMN_SECTION2_LABEL,
+    IS_LABEL_EXIST,
+    IS_LABEL_NOT_EXIST,
+    NEED_CHECK,
+    NO_CATEGORY_DATA,
+    SEPARATOR,
+)
 from app.constant.enum import RoleId, StatusId
+from app.core.config import settings
 from app.models.user import User
 from app.libs.validator import (
     filename_date_validation,
@@ -17,6 +30,7 @@ from app.libs.validator import (
     section14_validation,
 )
 from app.plugin.dateparser import convertDate
+from app.plugin.slack import sendSlackNotification
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.assistant_log import (
     AssistantLogUpdate,
@@ -272,6 +286,7 @@ class UpdateSdsSdsSection2Label(BaseModel):
     exclamation: bool
     health: bool
     environment: bool
+    signal_words: str
     created_at: str
     updated_at: str
     deleted_at: Optional[datetime]
@@ -473,6 +488,7 @@ class GetSdsSdsSection2Label(BaseModel):
     exclamation: bool
     health: bool
     environment: bool
+    signal_words: str
     created_at: str
     updated_at: str
     deleted_at: Optional[datetime]
@@ -644,14 +660,18 @@ def update_admin_sds_by_excel(
 
         df_section0 = pd.read_excel(
             excel_bytes, sheet_name="日時 - ファイル名", engine="openpyxl"
-        ).iloc[2:3, 0:3]
+        ).iloc[2:3, 0:4]
         df_section0 = df_section0.where(df_section0.notnull(), None)
         df_section1 = pd.read_excel(
             excel_bytes, sheet_name="第1章 - Section 1", engine="openpyxl"
         ).iloc[2:, 0:17]
-        df_section2 = pd.read_excel(
-            excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl"
-        ).iloc[0:7, 0:77]
+        df_section2 = (
+            pd.read_excel(
+                excel_bytes, sheet_name="第2章 - Section 2", engine="openpyxl", header=2
+            )
+            .loc[:, COLUMN_SECTION2]
+            .reset_index()
+        )
         df_section3 = pd.read_excel(
             excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
         ).iloc[2:, 0:24]
@@ -665,6 +685,7 @@ def update_admin_sds_by_excel(
         # section0のパース
         published_at = df_section0.iloc[0, 1]
         revised_at = df_section0.iloc[0, 2]
+        need_check = df_section0.iloc[0, 3]
 
         if published_at is not None:
             published_at = convertDate(published_at)
@@ -765,156 +786,180 @@ def update_admin_sds_by_excel(
             )
 
         # section2 ghs labelのパース
-        df_ghs_label = df_section2.iloc[2:3, 0:9]
+        df_ghs_label = df_section2.loc[0:5, COLUMN_SECTION2_LABEL,].fillna("")
         sds_section2_label = SdsSection2LabelUpdate(
             sds_id=sds_uuid,
-            bomb=True if df_ghs_label.iloc[0, 0] == IS_LABEL_EXIST else False,
-            fire=True if df_ghs_label.iloc[0, 1] == IS_LABEL_EXIST else False,
-            fire_circle=True if df_ghs_label.iloc[0, 2] == IS_LABEL_EXIST else False,
-            gas=True if df_ghs_label.iloc[0, 3] == IS_LABEL_EXIST else False,
-            corrosion=True if df_ghs_label.iloc[0, 4] == IS_LABEL_EXIST else False,
-            toxic=True if df_ghs_label.iloc[0, 5] == IS_LABEL_EXIST else False,
-            exclamation=True if df_ghs_label.iloc[0, 6] == IS_LABEL_EXIST else False,
-            health=True if df_ghs_label.iloc[0, 7] == IS_LABEL_EXIST else False,
-            environment=True if df_ghs_label.iloc[0, 8] == IS_LABEL_EXIST else False,
+            bomb=True if df_ghs_label.at[0, "bomb"] == IS_LABEL_EXIST else False,
+            fire=True if df_ghs_label.at[0, "fire"] == IS_LABEL_EXIST else False,
+            fire_circle=True
+            if df_ghs_label.at[0, "fireCircle"] == IS_LABEL_EXIST
+            else False,
+            gas=True if df_ghs_label.at[0, "gas"] == IS_LABEL_EXIST else False,
+            corrosion=True
+            if df_ghs_label.at[0, "corrosion"] == IS_LABEL_EXIST
+            else False,
+            toxic=True if df_ghs_label.at[0, "toxic"] == IS_LABEL_EXIST else False,
+            exclamation=True
+            if df_ghs_label.at[0, "exclamation"] == IS_LABEL_EXIST
+            else False,
+            health=True if df_ghs_label.at[0, "health"] == IS_LABEL_EXIST else False,
+            environment=True
+            if df_ghs_label.at[0, "environment"] == IS_LABEL_EXIST
+            else False,
+            signal_words=df_ghs_label.at[4, "signalWords"]
+            if df_ghs_label.at[0, "signalWords"] == IS_LABEL_NOT_EXIST
+            else df_ghs_label.at[0, "signalWords"],
         )
 
         # section2 ghsのパース
-        df_ghs = df_section2.iloc[0:7, 9:77]
+        df_ghs = df_section2.loc[:, COLUMN_SECTION2_GHS]
         sds_section2_ghs = SdsSection2GhsUpdate(
             sds_id=sds_uuid,
             deleted_at=None,
-            explosives=df_ghs.iloc[2:, 0]
+            explosives=df_ghs.loc[0:5, "explosives"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            flammable_gases=df_ghs.iloc[2:, 1]
+            flammable_gases=df_ghs.loc[0:5, "flammableGases"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            aerosols=df_ghs.iloc[2:, 2]
+            aerosols=df_ghs.loc[0:5, "aerosols"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            oxidizing_gases=df_ghs.iloc[2:, 3]
+            oxidizing_gases=df_ghs.loc[0:5, "oxidizingGases"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            gases_under_pressure=df_ghs.iloc[2:, 4]
+            gases_under_pressure=df_ghs.loc[0:5, "gasesUnderPressure"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            flammable_liquids=df_ghs.iloc[2:, 5]
+            flammable_liquids=df_ghs.loc[0:5, "flammableLiquids"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            flammable_solids=df_ghs.iloc[2:, 6]
+            flammable_solids=df_ghs.loc[0:5, "flammableSolids"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            self_reactive=df_ghs.iloc[2:, 7]
+            self_reactive=df_ghs.loc[0:5, "selfReactive"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            pyrophoric_liquids=df_ghs.iloc[2:, 8]
+            pyrophoric_liquids=df_ghs.loc[0:5, "pyrophoricLiquids"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            pyrophoric_solids=df_ghs.iloc[2:, 9]
+            pyrophoric_solids=df_ghs.loc[0:5, "pyrophoricSolids"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            self_heating=df_ghs.iloc[2:, 10]
+            self_heating=df_ghs.loc[0:5, "selfHeating"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            substances_and_mixtures=df_ghs.iloc[2:, 11]
+            substances_and_mixtures=df_ghs.loc[0:5, "substancesAndMixtures"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            oxidizing_liquids=df_ghs.iloc[2:, 12]
+            oxidizing_liquids=df_ghs.loc[0:5, "oxidizingLiquids"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            oxidizing_solids=df_ghs.iloc[2:, 13]
+            oxidizing_solids=df_ghs.loc[0:5, "oxidizingSolids"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            organic_peroxides=df_ghs.iloc[2:, 14]
+            organic_peroxides=df_ghs.loc[0:5, "organicPeroxides"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            corrosive_to_metals=df_ghs.iloc[2:, 15]
+            corrosive_to_metals=df_ghs.loc[0:5, "corrosiveToMetals"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            desensitized_explosives=df_ghs.iloc[2:, 16]
+            desensitized_explosives=df_ghs.loc[0:5, "desensitizedExplosives"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            acute_toxicity_oral=df_ghs.iloc[2:, 17]
+            acute_toxicity_oral=df_ghs.loc[0:5, "acuteToxicityOral"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            acute_toxicity_dermal=df_ghs.iloc[2:, 18]
+            acute_toxicity_dermal=df_ghs.loc[0:5, "acuteToxicityDermal"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            acute_toxicity_inhalation_gases=df_ghs.iloc[2:, 19]
+            acute_toxicity_inhalation_gases=df_ghs.loc[
+                0:5, "acuteToxicityInhalationGases"
+            ]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            acute_toxicity_inhalation_vapours=df_ghs.iloc[2:, 20]
+            acute_toxicity_inhalation_vapours=df_ghs.loc[
+                0:5, "acuteToxicityInhalationVapours"
+            ]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            acute_toxicity_inhalation_dusts=df_ghs.iloc[2:, 21]
+            acute_toxicity_inhalation_dusts=df_ghs.loc[
+                0:5, "acuteToxicityInhalationDusts"
+            ]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            acute_toxicity_inhalation_mists=df_ghs.iloc[2:, 22]
+            acute_toxicity_inhalation_mists=df_ghs.loc[
+                0:5, "acuteToxicityInhalationMists"
+            ]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            skin_corrosion_irritation=df_ghs.iloc[2:, 23]
+            skin_corrosion_irritation=df_ghs.loc[0:5, "skinCorrosionIrritation"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            serious_eye_damage_irritation=df_ghs.iloc[2:, 24]
+            serious_eye_damage_irritation=df_ghs.loc[0:5, "seriousEyeDamageIrritation"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            respiratory_sensitization=df_ghs.iloc[2:, 25]
+            respiratory_sensitization=df_ghs.loc[0:5, "respiratorySensitization"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            skin_sensitization=df_ghs.iloc[2:, 26]
+            skin_sensitization=df_ghs.loc[0:5, "skinSensitization"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            germ_cell_mutagenicity=df_ghs.iloc[2:, 27]
+            germ_cell_mutagenicity=df_ghs.loc[0:5, "germCellMutagenicity"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            carcinogenicity=df_ghs.iloc[2:, 28]
+            carcinogenicity=df_ghs.loc[0:5, "carcinogenicity"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            aspiration_hazard=df_ghs.iloc[2:, 62]
+            aspiration_hazard=df_ghs.loc[0:5, "aspirationHazard"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            hazardous_to_the_aquatic_environment_acute=df_ghs.iloc[2:, 63]
+            hazardous_to_the_aquatic_environment_acute=df_ghs.loc[
+                0:5, "hazardousToTheAquaticEnvironmentAcute"
+            ]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            hazardous_to_the_aquatic_environment_long_term=df_ghs.iloc[2:, 64]
+            hazardous_to_the_aquatic_environment_long_term=df_ghs.loc[
+                0:5, "hazardousToTheAquaticEnvironmentLongTerm"
+            ]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
             .replace("-|", ""),
-            hazardous_to_the_ozone_layer=df_ghs.iloc[2:, 65]
+            hazardous_to_the_ozone_layer=df_ghs.loc[0:5, "hazardousToTheOzoneLayer"]
             .replace(NO_CATEGORY_DATA, "-")
             .str.cat(sep=SEPARATOR)
+            .replace("-|", "")
             .replace("-|", ""),
         )
 
@@ -928,7 +973,11 @@ def update_admin_sds_by_excel(
             SdsSection2GhsToxicityRepeatedExposureUpdate
         ] = []
 
-        df_ = df_ghs.iloc[2:, 29:40].replace(NO_CATEGORY_DATA, None).transpose()
+        df_ = (
+            df_ghs.loc[0:5, COLUMN_SECTION2_GHS_REPRODUCTIVE_TOXICITY,]
+            .replace(NO_CATEGORY_DATA, None)
+            .transpose()
+        )
         data = ""
         for k in range(5):
             if df_.iloc[:, k].count().max() > 0:
@@ -942,7 +991,11 @@ def update_admin_sds_by_excel(
                     )
                 )
 
-        df_ = df_ghs.iloc[2:, 40:51].replace(NO_CATEGORY_DATA, None).transpose()
+        df_ = (
+            df_ghs.loc[0:5, COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,]
+            .replace(NO_CATEGORY_DATA, None)
+            .transpose()
+        )
         data = ""
         for k in range(5):
             if df_.iloc[:, k].count().max() > 0:
@@ -956,7 +1009,11 @@ def update_admin_sds_by_excel(
                     )
                 )
 
-        df_ = df_ghs.iloc[2:, 51:62].replace(NO_CATEGORY_DATA, None).transpose()
+        df_ = (
+            df_ghs.loc[0:5, COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,]
+            .replace(NO_CATEGORY_DATA, None)
+            .transpose()
+        )
         data = ""
         for k in range(5):
             if df_.iloc[:, k].count().max() > 0:
@@ -1115,6 +1172,13 @@ def update_admin_sds_by_excel(
             ended_at=datetime.now(),
         )
         next_sds = crud.assistant_log.update(db=db, id=assistant_log_id, obj_in=obj_in)
+        company = crud.company.get_by_uuid(db=db, uuid=prev_sds.company_id)
+
+        if need_check == NEED_CHECK:
+            sendSlackNotification(
+                url=settings.SLACK_WEBHOOK_URL_LOG,
+                text=f"入力データのチェック依頼が届きました\nアルバイトさん: {prev_assistant_log.user.name}\nSDS名: {prev_sds.name}\nSDSを登録した企業: {company.name}\nアルバイトさんのuser_id: {prev_assistant_log.user_id}\nSDS ID: {prev_sds.uuid}",
+            )
 
         res = jsonable_encoder({"sds": next_sds,})
         return JSONResponse(content=res)
@@ -1231,6 +1295,7 @@ def update_admin_sds_assistant_log(
                 exclamation=prev_sds.sds_section2_label.exclamation,
                 health=prev_sds.sds_section2_label.health,
                 environment=prev_sds.sds_section2_label.environment,
+                signal_words=prev_sds.sds_section2_label.signal_words,
             ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=prev_sds.sds_section2_ghs.sds_id,
@@ -1422,6 +1487,7 @@ def update_admin_sds_assistant_log_crosscheck(
                 exclamation=prev_sds.sds_section2_label.exclamation,
                 health=prev_sds.sds_section2_label.health,
                 environment=prev_sds.sds_section2_label.environment,
+                signal_words=prev_sds.sds_section2_label.signal_words,
             ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=prev_sds.sds_section2_ghs.sds_id,
@@ -1530,6 +1596,7 @@ async def update_sds(
     exclamation: bool = Body(default=False),
     health: bool = Body(default=False),
     environment: bool = Body(default=False),
+    signal_words: str = Body(default=""),
     explosives: str = Body(default=""),
     flammable_gases: str = Body(default=""),
     aerosols: str = Body(default=""),
@@ -1677,6 +1744,7 @@ async def update_sds(
                 exclamation=exclamation,
                 health=health,
                 environment=environment,
+                signal_words=signal_words,
                 deleted_at=None,
             ),
             sds_section2_ghs=SdsSection2GhsUpdate(

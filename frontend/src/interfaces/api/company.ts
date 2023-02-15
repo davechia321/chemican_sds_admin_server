@@ -209,6 +209,7 @@ export interface UpdateCompanySdsRequestBody {
   exclamation: boolean;
   health: boolean;
   environment: boolean;
+  signal_words: string;
   explosives: string;
   flammable_gases: string;
   aerosols: string;
@@ -396,6 +397,7 @@ export interface CompanySdsAdminShowResponseSdsSection2Label {
   exclamation: boolean;
   health: boolean;
   environment: boolean;
+  signal_words: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -576,6 +578,7 @@ export interface CompanySdsShowResponse {
       exclamation: boolean;
       health: boolean;
       environment: boolean;
+      signal_words: string;
       created_at: string;
       updated_at: string;
       deleted_at: string | null;

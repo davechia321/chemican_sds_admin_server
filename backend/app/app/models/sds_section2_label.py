@@ -36,6 +36,7 @@ class SdsSection2Label(Base):
     exclamation = Column(Boolean, server_default="False", nullable=False)
     health = Column(Boolean, server_default="False", nullable=False)
     environment = Column(Boolean, server_default="False", nullable=False)
+    signal_words = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -59,6 +60,7 @@ class SdsSection2Label(Base):
         exclamation: bool = False,
         health: bool = False,
         environment: bool = False,
+        signal_words: str = "",
     ):
         self.sds_id = sds_id
         self.bomb = bomb
@@ -70,3 +72,4 @@ class SdsSection2Label(Base):
         self.exclamation = exclamation
         self.health = health
         self.environment = environment
+        self.signal_words = signal_words

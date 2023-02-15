@@ -141,6 +141,7 @@
       :exclamation.sync="sdsDetailItem.sds_section2_label.exclamation"
       :health.sync="sdsDetailItem.sds_section2_label.health"
       :environment.sync="sdsDetailItem.sds_section2_label.environment"
+      :signalWords.sync="sdsDetailItem.sds_section2_label.signal_words"
       :explosives.sync="sdsDetailItem.sds_section2_ghs.explosives"
       :flammableGases.sync="sdsDetailItem.sds_section2_ghs.flammableGases"
       :aerosols.sync="sdsDetailItem.sds_section2_ghs.aerosols"
@@ -298,6 +299,7 @@ const sdsDetailItem = reactive<CompanySds>({
     exclamation: false,
     health: false,
     environment: false,
+    signal_words: '',
     created_at: '2022-10-03T06:40:48.580289',
     updated_at: '2022-10-03T06:40:48.580289',
     deleted_at: null,
@@ -622,6 +624,7 @@ const updateCompanySds = async (
       exclamation: data.sds_section2_label.exclamation,
       health: data.sds_section2_label.health,
       environment: data.sds_section2_label.environment,
+      signal_words: data.sds_section2_label.signal_words,
       explosives: data.sds_section2_ghs.explosives,
       flammable_gases: data.sds_section2_ghs.flammableGases,
       aerosols: data.sds_section2_ghs.aerosols,

@@ -346,6 +346,7 @@
                 :exclamation="exclamation"
                 :health="health"
                 :environment="environment"
+                :signalWords="signalWords"
                 @update:bomb="updateBomb"
                 @update:fire="updateFire"
                 @update:fireCircle="updateFireCircle"
@@ -355,6 +356,7 @@
                 @update:exclamation="updateExclamation"
                 @update:health="updateHealth"
                 @update:environment="updateEnvironment"
+                @update:signalWords="updateSignalWords"
                 :isEditing="isEditing"
               />
             </v-card>
@@ -616,6 +618,7 @@ const props = defineProps({
   exclamation: { type: Boolean, default: false },
   health: { type: Boolean, default: false },
   environment: { type: Boolean, default: false },
+  signalWords: { type: String, default: false },
   explosives: {
     type: String,
     required: true,
@@ -832,6 +835,7 @@ const emits = defineEmits<{
   (e: 'update:exclamation', data: Object): void;
   (e: 'update:health', data: Object): void;
   (e: 'update:environment', data: Object): void;
+  (e: 'update:signalWords', data: string): void;
   (e: 'update:explosives', data: string): void;
   (e: 'update:flammableGases', data: string): void;
   (e: 'update:aerosols', data: string): void;
@@ -1119,6 +1123,10 @@ const updateHealth = (e: Object) => {
 
 const updateEnvironment = (e: Object) => {
   emits('update:environment', e);
+};
+
+const updateSignalWords = (e: string) => {
+  emits('update:signalWords', e);
 };
 
 const updateExplosives = (e: string) => {

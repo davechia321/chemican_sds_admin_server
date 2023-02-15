@@ -420,6 +420,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 exclamation=obj_in.sds_section2_label.exclamation,
                 health=obj_in.sds_section2_label.health,
                 environment=obj_in.sds_section2_label.environment,
+                signal_words=obj_in.sds_section2_label.signal_words,
             ),
             sds_section2_ghs=SdsSection2Ghs(
                 sds_id=obj_in.sds_section2_ghs.sds_id,
@@ -569,6 +570,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     exclamation=obj_in.sds_section2_label.exclamation,
                     health=obj_in.sds_section2_label.health,
                     environment=obj_in.sds_section2_label.environment,
+                    signal_words=obj_in.sds_section2_label.signal_words,
                 ),
                 sds_section2_ghs=SdsSection2Ghs(
                     sds_id=obj_in.sds_section2_ghs.sds_id,
@@ -701,6 +703,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.sds_section2_label.exclamation = obj_in.sds_section2_label.exclamation
         sds.sds_section2_label.health = obj_in.sds_section2_label.health
         sds.sds_section2_label.environment = obj_in.sds_section2_label.environment
+        sds.sds_section2_label.signal_words=obj_in.sds_section2_label.signal_words
         sds.sds_products = [
             SdsProduct(
                 name=p.name,
