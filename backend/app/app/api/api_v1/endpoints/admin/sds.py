@@ -14,10 +14,12 @@ from app.constant.constant import (
     COLUMN_SECTION2_LABEL,
     IS_LABEL_EXIST,
     IS_LABEL_NOT_EXIST,
+    NEED_CHECK,
     NO_CATEGORY_DATA,
     SEPARATOR,
 )
 from app.constant.enum import RoleId, StatusId
+from app.core.config import settings
 from app.models.user import User
 from app.libs.validator import (
     filename_date_validation,
@@ -28,6 +30,7 @@ from app.libs.validator import (
     section14_validation,
 )
 from app.plugin.dateparser import convertDate
+from app.plugin.slack import sendSlackNotification
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.assistant_log import (
     AssistantLogUpdate,
@@ -657,7 +660,7 @@ def update_admin_sds_by_excel(
 
         df_section0 = pd.read_excel(
             excel_bytes, sheet_name="日時 - ファイル名", engine="openpyxl"
-        ).iloc[2:3, 0:3]
+        ).iloc[2:3, 0:4]
         df_section0 = df_section0.where(df_section0.notnull(), None)
         df_section1 = pd.read_excel(
             excel_bytes, sheet_name="第1章 - Section 1", engine="openpyxl"
@@ -682,6 +685,7 @@ def update_admin_sds_by_excel(
         # section0のパース
         published_at = df_section0.iloc[0, 1]
         revised_at = df_section0.iloc[0, 2]
+        need_check = df_section0.iloc[0, 3]
 
         if published_at is not None:
             published_at = convertDate(published_at)
@@ -1168,6 +1172,13 @@ def update_admin_sds_by_excel(
             ended_at=datetime.now(),
         )
         next_sds = crud.assistant_log.update(db=db, id=assistant_log_id, obj_in=obj_in)
+        company = crud.company.get_by_uuid(db=db, uuid=prev_sds.company_id)
+
+        if need_check == NEED_CHECK:
+            sendSlackNotification(
+                url=settings.SLACK_WEBHOOK_URL_LOG,
+                text=f"入力データのチェック依頼が届きました\nアルバイトさん: {prev_assistant_log.user.name}\nSDS名: {prev_sds.name}\nSDSを登録した企業: {company.name}\nアルバイトさんのuser_id: {prev_assistant_log.user_id}\nSDS ID: {prev_sds.uuid}",
+            )
 
         res = jsonable_encoder({"sds": next_sds,})
         return JSONResponse(content=res)

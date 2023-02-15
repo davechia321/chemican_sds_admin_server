@@ -1,6 +1,6 @@
 from typing import Optional, List
 
-from sqlalchemy.orm import Session, joinedload, noload
+from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 
 from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
@@ -20,6 +20,11 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             db.query(AssistantLog)
             .filter(AssistantLog.id == id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
+            .options(
+                subqueryload(AssistantLog.user).load_only(
+                    User.uuid, User.email, User.name
+                )
+            )
             .first()
         )
         return data
