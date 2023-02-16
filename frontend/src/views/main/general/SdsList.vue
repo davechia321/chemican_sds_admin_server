@@ -126,6 +126,7 @@
       :statusId.sync="sdsDetailItem.status_id"
       :publishedAt.sync="sdsDetailItem.published_at"
       :revisedAt.sync="sdsDetailItem.revised_at"
+      :createdAt="sdsDetailItem.created_at"
       :updatedAt="sdsDetailItem.updated_at"
       :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"

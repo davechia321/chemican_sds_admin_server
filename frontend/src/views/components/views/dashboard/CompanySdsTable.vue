@@ -78,6 +78,11 @@
           </v-chip>
         </div>
       </template>
+      <template v-slot:item.created_at="{ item }">
+        <div>
+          {{ formatToDate(item.created_at) }}
+        </div>
+      </template>
     </v-data-table>
   </div>
 </template>
@@ -389,6 +394,7 @@ const headers = [
   { text: '発行企業', value: 'company_name', sortable: false },
   { text: 'ステータス', value: 'status_id', sortable: false },
   { text: 'SDS改訂日', value: 'revised_at', sortable: false },
+  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
 ];
 
 const footerProps = {

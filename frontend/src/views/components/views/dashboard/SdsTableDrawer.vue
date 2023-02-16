@@ -132,6 +132,7 @@
                 <div class="content-subtitle">0. 基礎情報</div>
               </v-card-text>
               <SdsTableSection0
+                :createdAt="createdAt"
                 :publishedAt="publishedAt"
                 :revisedAt="revisedAt"
                 :companyName="companyName"
@@ -590,6 +591,10 @@ const props = defineProps({
     default: null,
   },
   companyName: {
+    type: String,
+    required: true,
+  },
+  createdAt: {
     type: String,
     required: true,
   },
