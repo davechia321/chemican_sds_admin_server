@@ -68,7 +68,7 @@
       </template>
       <template v-slot:item.revised_at="{ item }">
         <div>
-          {{ revisedAt(item.revised_at) }}
+          {{ formatToDate(item.revised_at) }}
           <v-chip
             label
             class="date-orber-chip"
@@ -394,14 +394,6 @@ const headers = [
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
   'items-per-page-text': '行/ページ:',
-};
-
-const revisedAt = (reviseDate: string | undefined): string => {
-  if (!reviseDate) {
-    return '';
-  }
-
-  return formatToDate(reviseDate);
 };
 
 const overageWarning = (reviseDate: string | undefined): string => {
