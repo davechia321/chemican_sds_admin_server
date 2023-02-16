@@ -27,13 +27,16 @@ export const formatPhoneNumber = (
 };
 
 export const formatToDate = (dateTime: string): string => {
-  const date = DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
+  const date = DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).toFormat(
+    'yyyy年MM月dd日'
+  );
   return date == 'Invalid DateTime' ? '' : date;
 };
 
 export const formatToDateTime = (dateTime: string): string => {
-  console.log(dateTime);
-  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日 HH時mm分');
+  return DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).toFormat(
+    'yyyy年MM月dd日 HH時mm分'
+  );
 };
 
 export const formatByteToMB = (byte: number): number => {
@@ -46,7 +49,9 @@ export const remainingDate = (dateTime: string | undefined): string => {
   }
 
   return (
-    DateTime.fromISO(dateTime).plus({ days: 7 }).toFormat('yyyy年MM月dd日') +
+    DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' })
+      .plus({ days: 7 })
+      .toFormat('yyyy年MM月dd日') +
     `（残 ${parseInt(
       DateTime.fromISO(dateTime).plus({ days: 7 }).diffNow('days').days
     )}日）`
@@ -57,6 +62,8 @@ export const remainingDateWarning = (dateTime: string | undefined): string => {
   if (!dateTime) {
     return '';
   }
-  const remaining = parseInt(DateTime.fromISO(dateTime).diffNow('days').days);
+  const remaining = parseInt(
+    DateTime.fromISO(dateTime, { zone: 'Asia/Tokyo' }).diffNow('days').days
+  );
   return remaining <= 3 ? 'red--text' : '';
 };
