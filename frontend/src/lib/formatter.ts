@@ -32,7 +32,8 @@ export const formatToDate = (dateTime: string): string => {
 };
 
 export const formatToDateTime = (dateTime: string): string => {
-  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日 hh時mm分');
+  console.log(dateTime);
+  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日 HH時mm分');
 };
 
 export const formatByteToMB = (byte: number): number => {
