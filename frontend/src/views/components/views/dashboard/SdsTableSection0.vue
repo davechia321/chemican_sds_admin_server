@@ -39,7 +39,7 @@
         </td>
       </tr>
       <tr>
-        <td class="content-item-title col-4">更新日</td>
+        <td class="content-item-title col-4">SDS改訂日</td>
         <td v-if="!isEditing">
           <div>{{ !!revisedAt ? formatToDate(revisedAt) : '' }}</div>
         </td>
@@ -48,14 +48,14 @@
             ref="dialog"
             v-model="modalRevisedAt"
             persistent
-            label="更新日"
+            label="SDS改訂日"
             width="290px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
                 :value="formatToDate(revisedAt)"
                 @click:clear="updateRevisedAt(null)"
-                label="更新日"
+                label="SDS改訂日"
                 prepend-icon="mdi-calendar"
                 readonly
                 clearable
