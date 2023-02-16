@@ -26,6 +26,7 @@ from sqlalchemy import (
     Text,
 )
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql.functions import current_timestamp
 
 
 class Sds(Base):
@@ -44,7 +45,7 @@ class Sds(Base):
     revised_at = Column(Date, default=None, nullable=True)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=datetime.now(), nullable=False,
+        DateTime, default=datetime.now(), onupdate=current_timestamp(), nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
 
