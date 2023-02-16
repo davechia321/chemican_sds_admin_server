@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Integer
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql.functions import current_timestamp
 
 from app.constant.enum import RoleId
 from app.db.base_class import Base
@@ -15,7 +16,7 @@ class User(Base):
     uuid = Column(String, primary_key=True, index=True)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=datetime.now(), nullable=False,
+        DateTime, default=datetime.now(), onupdate=current_timestamp(), nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
     name = Column(String, index=True)

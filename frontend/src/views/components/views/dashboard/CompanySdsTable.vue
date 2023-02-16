@@ -68,7 +68,7 @@
       </template>
       <template v-slot:item.revised_at="{ item }">
         <div>
-          {{ revisedAt(item.revised_at) }}
+          {{ formatToDate(item.revised_at) }}
           <v-chip
             label
             class="date-orber-chip"
@@ -76,6 +76,11 @@
           >
             {{ overageWarning(item.revised_at) }}
           </v-chip>
+        </div>
+      </template>
+      <template v-slot:item.created_at="{ item }">
+        <div>
+          {{ formatToDate(item.created_at) }}
         </div>
       </template>
     </v-data-table>
@@ -388,20 +393,13 @@ const headers = [
   { text: '製品名', value: 'uuid', sortable: false },
   { text: '発行企業', value: 'company_name', sortable: false },
   { text: 'ステータス', value: 'status_id', sortable: false },
-  { text: '最終更新日', value: 'revised_at', sortable: false },
+  { text: 'SDS改訂日', value: 'revised_at', sortable: false },
+  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
 ];
 
 const footerProps = {
   'items-per-page-options': [50, 100, 200],
   'items-per-page-text': '行/ページ:',
-};
-
-const revisedAt = (reviseDate: string | undefined): string => {
-  if (!reviseDate) {
-    return '';
-  }
-
-  return formatToDate(reviseDate);
 };
 
 const overageWarning = (reviseDate: string | undefined): string => {

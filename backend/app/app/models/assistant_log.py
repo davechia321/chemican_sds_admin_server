@@ -10,6 +10,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declared_attr
+from sqlalchemy.sql.functions import current_timestamp
 
 from app.db.base_class import Base
 
@@ -39,7 +40,7 @@ class AssistantLog(Base):
     updated_at = Column(
         DateTime,
         default=datetime.now(),
-        onupdate=datetime.now(),
+        onupdate=current_timestamp(),
         nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)

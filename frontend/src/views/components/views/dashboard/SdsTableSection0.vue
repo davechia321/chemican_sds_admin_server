@@ -2,7 +2,13 @@
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
       <tr>
-        <td class="content-item-title col-4">作成日</td>
+        <td class="content-item-title col-4">PDFアップロード日</td>
+        <td>
+          <div>{{ !!createdAt ? formatToDate(createdAt) : '' }}</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="content-item-title col-4">SDS作成日</td>
         <td v-if="!isEditing">
           <div>{{ !!publishedAt ? formatToDate(publishedAt) : '' }}</div>
         </td>
@@ -11,14 +17,14 @@
             ref="dialog"
             v-model="modalPublishedAt"
             persistent
-            label="作成日"
+            label="SDS作成日"
             width="290px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
                 :value="formatToDate(publishedAt)"
                 @click:clear="updatePublishedAt(null)"
-                label="作成日"
+                label="SDS作成日"
                 prepend-icon="mdi-calendar"
                 readonly
                 clearable
@@ -39,7 +45,7 @@
         </td>
       </tr>
       <tr>
-        <td class="content-item-title col-4">更新日</td>
+        <td class="content-item-title col-4">SDS改訂日</td>
         <td v-if="!isEditing">
           <div>{{ !!revisedAt ? formatToDate(revisedAt) : '' }}</div>
         </td>
@@ -48,14 +54,14 @@
             ref="dialog"
             v-model="modalRevisedAt"
             persistent
-            label="更新日"
+            label="SDS改訂日"
             width="290px"
           >
             <template v-slot:activator="{ on, attrs }">
               <v-text-field
                 :value="formatToDate(revisedAt)"
                 @click:clear="updateRevisedAt(null)"
-                label="更新日"
+                label="SDS改訂日"
                 prepend-icon="mdi-calendar"
                 readonly
                 clearable
@@ -272,6 +278,10 @@ const props = defineProps({
   },
   statusId: {
     type: Number,
+    default: null,
+  },
+  createdAt: {
+    type: String,
     default: null,
   },
   publishedAt: {
