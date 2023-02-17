@@ -412,7 +412,11 @@ export const actions = {
     router.push({ name: 'admin-login' });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError) {
-    if (payload.response!.status === 401) {
+    if (payload.response!.status === 401 || payload.response!.status === 403) {
+      commitAddNotification(context, {
+        content: 'トークンの有効期限が切れました再度ログインしてください。',
+        color: 'error',
+      });
       await dispatchLogOut(context);
     }
   },
