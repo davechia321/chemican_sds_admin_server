@@ -36,7 +36,7 @@ def get_current_user(
     except (jwt.JWTError, ValidationError):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Could not validate credentials",
+            detail="ログインの有効期限が切れました。再度ログインをしてください",
         )
     user = crud.user.get_by_uuid(db, uuid=token_data.sub)
     if not user:
