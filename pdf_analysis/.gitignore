@@ -182,3 +182,4 @@ scripts/
 
 env.sh
 package/*.json
+app/font/

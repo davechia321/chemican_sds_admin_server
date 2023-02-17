@@ -58,3 +58,15 @@ def detect_language_and_is_text_extractable_judge(file):
         "language_id": detected_language,
         "is_embedded": is_text_extractable
     }
+
+
+def make_bucket_obj(bucket_name, service_account_info) -> Any:
+    credentials = service_account.Credentials.from_service_account_info(
+        service_account_info
+    )
+    client = storage.Client(
+        credentials=credentials,
+        project=credentials.project_id,
+    )
+    bucket = client.bucket(bucket_name)
+    return bucket
