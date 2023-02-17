@@ -1,12 +1,11 @@
 import os
 
 import sqlalchemy
-from api.core.config import settings
 from sqlalchemy.orm import sessionmaker
 
 from pydantic import PostgresDsn
 
-if os.getenv("ENVIRONMENT") == "prod" or os.getenv("ENVIRONMENT") == "stg":
+if os.getenv("ENV") == "prod" or os.getenv("ENV") == "stg":
     db_user = os.environ["DB_USER"]
     db_pass = os.environ["DB_PASS"]
     db_name = os.environ["DB_NAME"]

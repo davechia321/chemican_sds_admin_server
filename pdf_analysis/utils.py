@@ -18,6 +18,9 @@ from package.pdf_text_extractor import PdfTextExtractor
 from package.pdf_image_extractor import PdfImageExtractor
 from package.tesseract_ocr import TesseractOcr
 
+from google.cloud import storage
+from google.oauth2 import service_account
+
 from fastapi import UploadFile
 
 def save_upload_file_tmp(upload_file: UploadFile) -> Path:
@@ -60,7 +63,7 @@ def detect_language_and_is_text_extractable_judge(file):
     }
 
 
-def make_bucket_obj(bucket_name, service_account_info) -> Any:
+def make_bucket_obj(bucket_name, service_account_info):
     credentials = service_account.Credentials.from_service_account_info(
         service_account_info
     )
