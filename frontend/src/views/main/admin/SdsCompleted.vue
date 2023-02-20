@@ -35,6 +35,7 @@
       :statusId.sync="sds.status_id"
       :publishedAt.sync="sds.published_at"
       :revisedAt.sync="sds.revised_at"
+      :createdAt="sds.created_at"
       :updatedAt="sds.updated_at"
       :fileName.sync="sds.name"
       :check="sds.check"
