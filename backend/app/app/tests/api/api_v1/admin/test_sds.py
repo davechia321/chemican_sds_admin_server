@@ -2,14 +2,12 @@ import datetime
 import re
 
 import pytest
+from app import crud, schemas
+from app.constant.enum import StatusId
+from app.core.config import settings
+from app.models import Sds, User
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session, joinedload
-
-from app import crud, schemas
-from app.core.config import settings
-from app.constant.enum import StatusId
-from app.models import User
-from app.models import Sds
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -43,7 +41,7 @@ def test_admin_update_admin_sds_fail_with_completed(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "危険",
+        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -260,7 +258,7 @@ def test_admin_update_admin_sds_fail_with_processed(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "警告",
+        "signal_words": "警告 ; Warning",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -478,7 +476,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "危険",
+        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -865,7 +863,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "危険",
+        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -1252,7 +1250,7 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "危険",
+        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -1375,7 +1373,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "危険",
+        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -2211,7 +2209,7 @@ def test_update_by_excel_success_1(
     assert sds.sds_section2_label.exclamation == True
     assert sds.sds_section2_label.health == True
     assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "危険"
+    assert sds.sds_section2_label.signal_words == "危険 ; Danger"
 
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1"
@@ -2594,7 +2592,7 @@ def test_update_by_excel_success_3(
     assert sds.sds_section2_label.exclamation == True
     assert sds.sds_section2_label.health == False
     assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "警告"
+    assert sds.sds_section2_label.signal_words == "警告 ; Warning"
 
     assert (
         sds.sds_section2_ghs.explosives
@@ -3022,7 +3020,7 @@ def test_update_by_excel_success_6(
     assert sds.sds_section2_label.exclamation == True
     assert sds.sds_section2_label.health == True
     assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "警告"
+    assert sds.sds_section2_label.signal_words == "警告 ; Warning"
 
     assert (
         sds.sds_section2_ghs.explosives

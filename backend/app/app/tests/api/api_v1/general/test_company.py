@@ -5,9 +5,6 @@ import time
 import uuid
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session, joinedload
-
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
@@ -15,14 +12,16 @@ from app.models import Sds
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
-    customer_company_sds_note,
-    customer_company_sds_uuid,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_renewed_at,
+    customer_company_sds_note,
+    customer_company_sds_uuid,
     customer_company_subscription_id,
 )
 from app.tests.utils.utils import random_email, random_lower_string
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session, joinedload
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -2729,7 +2728,7 @@ def test_update_company_sds_success(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "危険",
+        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -2981,10 +2980,10 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "危険",
+        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
-        "aerosols": "区分1 / Category1",
+        "aerosols": "区分1 危険 ; DangerCategory1",
         "oxidizing_gases": "区分1 / Category1",
         "gases_under_pressure": "圧縮ガス / Compressed gas",
         "flammable_liquids": "区分1 / Category1",
@@ -3104,7 +3103,7 @@ def test_update_company_sds_fail_with_other_company_user(
         "exclamation": True,
         "health": False,
         "environment": True,
-        "signal_words": "危険",
+        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
