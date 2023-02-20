@@ -1,5 +1,5 @@
 import { FormItem } from '@/interfaces/lib/model';
-import { PlanId, StatusId, RoleId } from '@/lib/enum';
+import { PlanId, RoleId, StatusId } from '@/lib/enum';
 
 export const prices: Array<FormItem> = [
   {
@@ -101,7 +101,7 @@ export const roleList: Array<FormItem> = [
 ];
 
 export const signalWordsList: Array<FormItem> = [
-  { value: '', text: '' },
-  { value: '警告', text: '警告' },
-  { value: '危険', text: '危険' },
+  { value: 'なし', text: 'なし' },
+  { value: '警告 ; Warning', text: '警告 ; Warning' },
+  { value: '危険 ; Danger', text: '危険 ; Danger' },
 ];
