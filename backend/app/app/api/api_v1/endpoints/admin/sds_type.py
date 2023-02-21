@@ -58,7 +58,7 @@ def create_sds_type(
         )
 
         if authorization.credentials != access_token:
-            return JSONResponse(content={"data": "トークン不一致です"}, status_code=400)
+            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
 
         sds = crud.sds.get_sds_by_resource_name(db=db, resource_name=sds_type_obj.resource_name)
         if sds is None:
@@ -89,7 +89,6 @@ def create_sds_type(
             )
             sds_type = crud.sds_type.update(db=db, sds_id=sds.uuid, obj_in=obj_in)
 
-        res = jsonable_encoder({"sds_type": sds_type})
         return None
 
     except Exception as e:

@@ -1,6 +1,9 @@
 import datetime
 from typing import Dict, Generator
 
+import os
+from jose import jwt
+
 import pytest
 from app import crud, schemas
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
@@ -132,6 +135,35 @@ def other_company_user_token_headers(
     return authentication_token_from_email(
         client=client, email=other_customer_company_user_email, db=db
     )
+
+
+@pytest.fixture(scope="function")
+def language_detect_api_token_headers(
+    client: TestClient, db: Session,
+) -> Dict[str, str]:
+    access_payload = {"token_type": "access_token", "project": os.environ["PROJECT_NAME"]}
+    access_token = jwt.encode(
+        access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+    )
+
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    return headers
+
+
+@pytest.fixture(scope="function")
+def language_detect_api_wrong_token_headers(
+    client: TestClient, db: Session,
+) -> Dict[str, str]:
+    access_token = "wrong_token"
+
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    return headers
 
 
 @pytest.fixture(scope="function")
