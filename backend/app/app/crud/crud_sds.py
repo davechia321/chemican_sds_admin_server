@@ -175,6 +175,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .all()
         )
 
+
+    def get_sds_by_resource_name(
+        self, db: Session, *, resource_name: str = "",
+    ) -> Sds:
+        split_resource_name = resource_name.split("/")[-1]
+        split_file_name = split_resource_name.split(".")
+        timestamp = int(split_file_name[0])
+        name = f"{split_file_name[1]}.{split_file_name[2]}"
+        return (
+            db.query(Sds)
+            .filter(Sds.deleted_at.is_(None))
+            .filter(Sds.name == name)
+            .filter(Sds.timestamp == timestamp)
+            .first()
+        )
+
+
     def count_sdses(
         self, db: Session, *, status_id_list: list[int] = StatusId.to_list(),
     ) -> int:
