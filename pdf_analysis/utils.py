@@ -51,10 +51,6 @@ def detect_language_and_is_text_extractable_judge(filepath):
     if not is_text_extractable:
         print('Pdf text is NOT extractable')
         print('OCR text detection start')
-        # Tesseract OCR 言語判定
-        # tesseract_ocr = TesseractOcr()
-        # detected_language = tesseract_ocr.detect_language(filepath)
-        # print('Tesseract Detected_language: ' + detected_language)
         # Cloud Vision OCR 言語判定
         google_cloud_vision = GoogleCloudVision()
         detected_language = google_cloud_vision.detect_language(filepath)
@@ -69,7 +65,8 @@ def detect_language_and_is_text_extractable_judge(filepath):
 
 
 def make_bucket_obj(bucket_name):
-    credentials = service_account.Credentials.from_service_account_file(f'package/{os.environ["ENV"]}.json')
+    service_account_file = os.environ["GOOGLE_CLOUD_STORAGE_SERVICE_ACCOUNT"]
+    credentials = service_account.Credentials.from_service_account_info(json.loads(service_account_file))
 
     client = storage.Client(
         credentials=credentials,
