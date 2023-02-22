@@ -10,16 +10,14 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
-  AdminCreateCompanyRequestBody,
-  AdminCreateCompanyResponse,
 } from '@/interfaces/api/company';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/info';
 import {
-  DemoRequestBody,
   AdminUpdateSdsRequestBody,
+  DemoRequestBody,
 } from '@/interfaces/api/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import {
@@ -1055,6 +1053,73 @@ export const actions = {
     }
   },
 
+  async actionAdminUpdateCompanySdsType(
+    context: MainContext,
+    payload: {
+      id: number;
+      sds_id: string;
+      language_id: number;
+      fee: number;
+      is_embedded: boolean;
+    }
+  ) {
+    try {
+      const response = await api.updateAdminCompanySdsType(
+        context.state.token,
+        payload.id,
+        payload.sds_id,
+        payload.language_id,
+        payload.fee,
+        payload.is_embedded
+      );
+      commitAddNotification(context, {
+        content: 'PDF情報を変更しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: 'PDF情報の変更に失敗しました。',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
+  async actionAdminUpdateCompanySdsStatusId(
+    context: MainContext,
+    payload: {
+      fileUuid: string;
+      statusId: number;
+    }
+  ) {
+    try {
+      const response = await api.updateAdminCompanySdsStatusId(
+        context.state.token,
+        payload.fileUuid,
+        payload.statusId
+      );
+      commitAddNotification(context, {
+        content: 'ステータス変更しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          'ステータス変更に失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
   async actionAdminUpdateCompanySds(
     context: MainContext,
     payload: {
@@ -1080,7 +1145,7 @@ export const actions = {
       await dispatchCheckApiError(context, error);
       commitAddNotification(context, {
         content:
-          'アップロードに失敗しました。アップロード内容に間違いがないかご確認ください。',
+          'アップロードに失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
         color: 'error',
       });
       return error.response;
@@ -1410,6 +1475,12 @@ export const dispatchUpdateCompanySds = dispatch(
 export const dispatchAdminUpdateSds = dispatch(actions.actionAdminUpdateSds);
 export const dispatchAdminUpdateCompanySds = dispatch(
   actions.actionAdminUpdateCompanySds
+);
+export const dispatchAdminUpdateCompanySdsStatusId = dispatch(
+  actions.actionAdminUpdateCompanySdsStatusId
+);
+export const dispatchAdminUpdateCompanySdsType = dispatch(
+  actions.actionAdminUpdateCompanySdsType
 );
 export const dispatchUpdateAdminSdsWorkingStart = dispatch(
   actions.actionUpdateAdminSdsWorkingStart

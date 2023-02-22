@@ -4,6 +4,8 @@ import { apiUrl } from '@/env';
 import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
 import { AdminGetAssistantLogCrossChecksWithSdsResponse } from '@/interfaces/api/assistantLogCrossCheck';
 import {
+  AdminCreateCompanyRequestBody,
+  AdminCreateCompanyResponse,
   AdminGetCompaniesResponseUnit,
   CompanySdsAdminShowResponse,
   CompanySdsCountResponse,
@@ -20,20 +22,18 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
-  AdminCreateCompanyRequestBody,
-  AdminCreateCompanyResponse,
 } from '@/interfaces/api/company';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/info';
 import {
+  AdminUpdateSdsRequestBody,
+  AdminUpdateSdsResponse,
   DemoRequestBody,
   DemoResponseBody,
   IndexAdminSds,
   UpdateAdminCompanySdsAssistantLogResponse,
-  AdminUpdateSdsRequestBody,
-  AdminUpdateSdsResponse,
 } from '@/interfaces/api/sds';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
@@ -462,6 +462,43 @@ export const api = {
     return axios.put(
       `${apiUrl}/api/v1/admin/sdses/${sdsId}/excel`,
       formData,
+      authHeaders(token)
+    );
+  },
+
+  async updateAdminCompanySdsStatusId(
+    token: string,
+    sdsId: string,
+    statusId: number
+  ) {
+    const payload = { status_id: statusId };
+
+    return axios.put(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/status_id`,
+      payload,
+      authHeaders(token)
+    );
+  },
+
+  async updateAdminCompanySdsType(
+    token: string,
+    id: number,
+    sds_id: string,
+    language_id: number,
+    fee: number,
+    is_embedded: boolean
+  ) {
+    const payload = {
+      id: id,
+      sds_id: sds_id,
+      language_id: language_id,
+      fee: fee,
+      is_embedded: is_embedded,
+    };
+
+    return axios.put(
+      `${apiUrl}/api/v1/admin/sds_types/${sds_id}`,
+      payload,
       authHeaders(token)
     );
   },
