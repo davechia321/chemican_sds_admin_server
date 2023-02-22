@@ -16,6 +16,20 @@ from app.schemas.sds_section3 import (
     SdsSection3Create,
     SdsSection3Update,
 )
+from app.schemas.sds_section8 import (
+    SdsSection8Base,
+    SdsSection8Create,
+    SdsSection8Update,
+    SdsSection8ACGIHBase,
+    SdsSection8ACGIHCreate,
+    SdsSection8ACGIHUpdate,
+    SdsSection8DNELDMELBase,
+    SdsSection8DNELDMELCreate,
+    SdsSection8DNELDMELUpdate,
+    SdsSection8JSOHBase,
+    SdsSection8JSOHCreate,
+    SdsSection8JSOHUpdate,
+)
 from app.schemas.sds_section9 import (
     SdsSection9Base,
     SdsSection9Create,
@@ -31,6 +45,10 @@ class SdsProductBase(BaseModel):
     sds_section9_list: List[SdsSection9Base]
     sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
     sds_section1_importers: List[SdsSection1ImporterBase]
+    sds_section8_list: List[SdsSection8Base] = []
+    sds_section8_acgih_list: List[SdsSection8ACGIHBase] = []
+    sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELBase] = []
+    sds_section8_jsoh_list: List[SdsSection8JSOHBase] = []
     deleted_at: Optional[datetime] = None
 
 
@@ -42,6 +60,10 @@ class SdsProductCreate(SdsProductBase):
     sds_section9_list: List[SdsSection9Create]
     sds_section1_manufacturers: List[SdsSection1ManufacturerCreate]
     sds_section1_importers: List[SdsSection1ImporterCreate]
+    sds_section8_list: List[SdsSection8Create] = []
+    sds_section8_acgih_list: List[SdsSection8ACGIHCreate] = []
+    sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELCreate] = []
+    sds_section8_jsoh_list: List[SdsSection8JSOHCreate] = []
     deleted_at: Optional[datetime] = None
 
 
@@ -53,6 +75,10 @@ class SdsProductUpdate(SdsProductBase):
     sds_section9_list: List[SdsSection9Update]
     sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate]
     sds_section1_importers: List[SdsSection1ImporterUpdate]
+    sds_section8_list: List[SdsSection8Update] = []
+    sds_section8_acgih_list: List[SdsSection8ACGIHUpdate] = []
+    sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELUpdate] = []
+    sds_section8_jsoh_list: List[SdsSection8JSOHUpdate] = []
     deleted_at: Optional[datetime] = None
 
 
