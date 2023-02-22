@@ -70,6 +70,7 @@ class PlanId(IntEnum):
 class StatusId(IntEnum):
     DEFAULT = 0
     PROCESSING = 10000
+    ASSORT = 15000
     ANALIZED = 20000
     ASSISTANT_CHECKING = 30000
     ASSISTANT_DONE = 40000
@@ -84,6 +85,7 @@ class StatusId(IntEnum):
         return [
             cls.DEFAULT,
             cls.PROCESSING,
+            cls.ASSORT,
             cls.ANALIZED,
             cls.ASSISTANT_CHECKING,
             cls.ASSISTANT_DONE,
@@ -99,6 +101,8 @@ class StatusId(IntEnum):
             return ""
         if self is self.PROCESSING:
             return "分析前"
+        if self is self.ASSORT:
+            return "分析中"
         if self is self.ANALIZED:
             return "分析中"
         if self is self.ASSISTANT_CHECKING:
@@ -114,7 +118,7 @@ class StatusId(IntEnum):
         if self is self.COMPLETED:
             return "完了"
         if self is self.ERROR:
-            return "エラー発生"
+            return "分析不可"
         return ""
 
 
@@ -233,6 +237,7 @@ class LanguageId(IntEnum):
     ZH = 104
     ZH_LATN = 105
     ZU = 106
+    OTHER = 999
 
     @classmethod
     def from_name(cls, name):
@@ -451,4 +456,4 @@ class LanguageId(IntEnum):
         elif name == "zu":
             return cls.ZU
         else:
-            return cls.JA
+            return cls.OTHER
