@@ -62,6 +62,14 @@
           ></router-link
         >
       </template>
+      <template v-slot:item.skip="{ item }">
+        <v-btn
+          color="red"
+          class="mx-3 white--text"
+          @click="emits('skip', item.sds.uuid)"
+          >スキップ</v-btn
+        >
+      </template>
     </v-data-table>
   </div>
 </template>
@@ -75,6 +83,36 @@ import {
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
+
+export interface Sds {
+  uuid: string;
+  id: number;
+  name: string;
+  note: string;
+  company_id: string;
+  status_id: number;
+  updated_by: string;
+  timestamp: number;
+  published_at: string;
+  assistant_logs: Array<{
+    id: number;
+    file_id: string;
+    user_id: string;
+    started_at: string | null;
+    ended_at: string | null;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    user: {
+      uuid: string;
+      name: string;
+      email: string;
+    };
+  }>;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
 
 export interface AssistantLog {
   id: number;
@@ -131,6 +169,7 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
+  (e: 'skip', uuid: string): void;
   (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
@@ -158,6 +197,7 @@ const headers = [
   { text: '作業開始日', value: 'started_at', sortable: false },
   { text: '作業締切（残日数）', value: 'remaining_date', sortable: false },
   { text: '', value: 'resuming_work', sortable: false },
+  { text: '', value: 'skip', sortable: false },
 ];
 
 const footerProps = {
