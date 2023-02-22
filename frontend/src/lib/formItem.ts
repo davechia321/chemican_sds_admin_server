@@ -105,3 +105,86 @@ export const signalWordsList: Array<FormItem> = [
   { value: '警告 ; Warning', text: '警告 ; Warning' },
   { value: '危険 ; Danger', text: '危険 ; Danger' },
 ];
+
+export const skinProtectionList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  { value: 'あり', text: 'あり' },
+];
+
+export const section8ACGIHCateoryList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  { value: 'TLV-TWA', text: 'TLV-TWA' },
+  { value: 'TLV-STEL', text: 'TLV-STEL' },
+  { value: 'C(Ceiling)', text: 'C(Ceiling)' },
+];
+
+export const section8DNELDMELCateoryUserList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  { value: '作業者 ; Worker', text: '作業者 ; Worker' },
+  { value: '消費者 ; Consumer DNEL', text: '消費者 ; Consumer DNEL' },
+  { value: 'その他 ; Other', text: 'その他 ; Other' },
+];
+
+export const section8DNELDMELCateoryTermList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  { value: 'Long-term', text: 'Long-term' },
+  { value: 'Short-term', text: 'Short-term' },
+];
+
+export const section8DNELDMELCateoryDustRouteList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  { value: '経皮 ; Dermal', text: '経皮 ; Dermal' },
+  { value: '吸入 ; Inhalation', text: '吸入 ; Inhalation' },
+  { value: '経口 ; Oral', text: '経口 ; Oral' },
+  { value: 'その他 ; Other', text: 'その他 ; Other' },
+];
+
+export const section8DNELDMELCateoryMeasurementList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  { value: 'Systemic', text: 'Systemic' },
+  { value: 'Local', text: 'Local' },
+];
+
+export const section8JSOHCategoryConcentrationList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  {
+    value: '許容濃度 ; Allowable Concentration',
+    text: '許容濃度 ; Allowable Concentration',
+  },
+  {
+    value: '最大許容濃度 ; Maximum Permissible Concentration ; Ceiling',
+    text: '最大許容濃度 ; Maximum Permissible Concentration ; Ceiling',
+  },
+];
+
+export const section8JSOHCategoryDustList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  {
+    value: '第1種粉塵 ; Class1',
+    text: '第1種粉塵 ; Class1',
+  },
+  {
+    value: '第2種粉塵 ; Class2',
+    text: '第2種粉塵 ; Class2',
+  },
+  {
+    value: '第3種粉塵 ; Class3',
+    text: '第3種粉塵 ; Class3',
+  },
+];
+
+export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
+  { value: '', text: 'なし' },
+  {
+    value: '吸入性粉じん ; Inhalant',
+    text: '吸入性粉じん ; Inhalant',
+  },
+  {
+    value: '総粉じん ; Total',
+    text: '総粉じん ; Total',
+  },
+  {
+    value: 'その他 ; Other',
+    text: 'その他 ; Other',
+  },
+];
