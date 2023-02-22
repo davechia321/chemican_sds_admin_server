@@ -18,6 +18,10 @@ from app.models import (
     SdsSection2Label,
     SdsSection3Cas,
     SdsSection3,
+    SdsSection8,
+    SdsSection8ACGIH,
+    SdsSection8DNELDMEL,
+    SdsSection8JSOH,
     SdsSection9,
     SdsSection14,
     SdsType,
@@ -43,6 +47,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
                 .options(subqueryload(SdsProduct.sds_section9_list))
+                .options(subqueryload(SdsProduct.sds_section8_list))
+                .options(subqueryload(SdsProduct.sds_section8_acgih_list))
+                .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
+                .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
             )
@@ -144,6 +152,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section9_list))
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
+                .options(subqueryload(SdsProduct.sds_section8_list))
+                .options(subqueryload(SdsProduct.sds_section8_acgih_list))
+                .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
+                .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
             )
             .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
@@ -308,6 +320,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section9_list))
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
+                .options(subqueryload(SdsProduct.sds_section8_list))
+                .options(subqueryload(SdsProduct.sds_section8_acgih_list))
+                .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
+                .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
             )
             .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
@@ -409,6 +425,52 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             deleted_at=None,
                         )
                         for ssm in p.sds_section1_manufacturers
+                    ],
+                    sds_section8_list=[
+                        SdsSection8(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=None,
+                            skin_protection=section8.skin_protection,
+                        )
+                        for section8 in p.sds_section8_list
+                    ],
+                    sds_section8_jsoh_list=[
+                        SdsSection8JSOH(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=None,
+                            category_concentration=section8.category_concentration,
+                            category_dust=section8.category_dust,
+                            category_dust_respirable=section8.category_dust_respirable,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_jsoh_list
+                    ],
+                    sds_section8_dnel_dmel_list=[
+                        SdsSection8DNELDMEL(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=None,
+                            category_user=section8.category_user,
+                            category_term=section8.category_term,
+                            category_dust_route=section8.category_dust_route,
+                            category_measurement=section8.category_measurement,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_dnel_dmel_list
+                    ],
+                    sds_section8_acgih_list=[
+                        SdsSection8ACGIH(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=None,
+                            category=section8.category,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_acgih_list
                     ],
                     sds_section9_list=[
                         SdsSection9(
@@ -567,6 +629,52 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             )
                             for ssm in p.sds_section1_manufacturers
                         ],
+                        sds_section8_list=[
+                            SdsSection8(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=None,
+                                skin_protection=section8.skin_protection,
+                            )
+                            for section8 in p.sds_section8_list
+                        ],
+                        sds_section8_jsoh_list=[
+                            SdsSection8JSOH(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=None,
+                                category_concentration=section8.category_concentration,
+                                category_dust=section8.category_dust,
+                                category_dust_respirable=section8.category_dust_respirable,
+                                ppm=section8.ppm,
+                                amount=section8.amount,
+                                other=section8.other,
+                            )
+                            for section8 in p.sds_section8_jsoh_list
+                        ],
+                        sds_section8_dnel_dmel_list=[
+                            SdsSection8DNELDMEL(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=None,
+                                category_user=section8.category_user,
+                                category_term=section8.category_term,
+                                category_dust_route=section8.category_dust_route,
+                                category_measurement=section8.category_measurement,
+                                ppm=section8.ppm,
+                                amount=section8.amount,
+                                other=section8.other,
+                            )
+                            for section8 in p.sds_section8_dnel_dmel_list
+                        ],
+                        sds_section8_acgih_list=[
+                            SdsSection8ACGIH(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=None,
+                                category=section8.category,
+                                ppm=section8.ppm,
+                                amount=section8.amount,
+                                other=section8.other,
+                            )
+                            for section8 in p.sds_section8_acgih_list
+                        ],
                         sds_section9_list=[
                             SdsSection9(
                                 sds_id=obj_in.uuid,
@@ -681,6 +789,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section9_list))
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
+                .options(subqueryload(SdsProduct.sds_section8_list))
+                .options(subqueryload(SdsProduct.sds_section8_acgih_list))
+                .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
+                .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
             )
             .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
@@ -694,6 +806,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             raise Exception
 
         db.query(SdsSection9).filter(SdsSection9.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection8).filter(SdsSection8.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection8ACGIH).filter(
+            SdsSection8ACGIH.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection8DNELDMEL).filter(
+            SdsSection8DNELDMEL.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection8JSOH).filter(SdsSection8JSOH.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3).filter(SdsSection3.sds_id == obj_in.uuid).delete()
         db.query(SdsSection1Manufacturer).filter(
@@ -734,7 +854,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.sds_section2_label.exclamation = obj_in.sds_section2_label.exclamation
         sds.sds_section2_label.health = obj_in.sds_section2_label.health
         sds.sds_section2_label.environment = obj_in.sds_section2_label.environment
-        sds.sds_section2_label.signal_words=obj_in.sds_section2_label.signal_words
+        sds.sds_section2_label.signal_words = obj_in.sds_section2_label.signal_words
         sds.sds_products = [
             SdsProduct(
                 name=p.name,
@@ -780,6 +900,52 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         deleted_at=None,
                     )
                     for ssm in p.sds_section1_manufacturers
+                ],
+                sds_section8_list=[
+                    SdsSection8(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=None,
+                        skin_protection=section8.skin_protection,
+                    )
+                    for section8 in p.sds_section8_list
+                ],
+                sds_section8_jsoh_list=[
+                    SdsSection8JSOH(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=None,
+                        category_concentration=section8.category_concentration,
+                        category_dust=section8.category_dust,
+                        category_dust_respirable=section8.category_dust_respirable,
+                        ppm=section8.ppm,
+                        amount=section8.amount,
+                        other=section8.other,
+                    )
+                    for section8 in p.sds_section8_jsoh_list
+                ],
+                sds_section8_dnel_dmel_list=[
+                    SdsSection8DNELDMEL(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=None,
+                        category_user=section8.category_user,
+                        category_term=section8.category_term,
+                        category_dust_route=section8.category_dust_route,
+                        category_measurement=section8.category_measurement,
+                        ppm=section8.ppm,
+                        amount=section8.amount,
+                        other=section8.other,
+                    )
+                    for section8 in p.sds_section8_dnel_dmel_list
+                ],
+                sds_section8_acgih_list=[
+                    SdsSection8ACGIH(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=None,
+                        category=section8.category,
+                        ppm=section8.ppm,
+                        amount=section8.amount,
+                        other=section8.other,
+                    )
+                    for section8 in p.sds_section8_acgih_list
                 ],
                 sds_section9_list=[
                     SdsSection9(
@@ -939,6 +1105,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(joinedload(SdsProduct.sds_section9_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
+                .options(joinedload(SdsProduct.sds_section8_list))
+                .options(joinedload(SdsProduct.sds_section8_acgih_list))
+                .options(joinedload(SdsProduct.sds_section8_dnel_dmel_list))
+                .options(joinedload(SdsProduct.sds_section8_jsoh_list))
             )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
@@ -971,6 +1141,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     manufacturer.deleted_at = deleted_at
                 for importer in sds_product.sds_section1_importers:
                     importer.deleted_at = deleted_at
+                for section8 in sds_product.sds_section8_list:
+                    section8.deleted_at = deleted_at
+                for section8 in sds_product.sds_section8_acgih_list:
+                    section8.deleted_at = deleted_at
+                for section8 in sds_product.sds_section8_dnel_dmel_list:
+                    section8.deleted_at = deleted_at
+                for section8 in sds_product.sds_section8_jsoh_list:
+                    section8.deleted_at = deleted_at
                 for section9 in sds_product.sds_section9_list:
                     section9.deleted_at = deleted_at
 
