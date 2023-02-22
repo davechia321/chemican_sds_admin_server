@@ -119,6 +119,10 @@ class SdsUpdate(SdsBase):
     deleted_at: Optional[datetime] = None
 
 
+class SdsUpdateStatusId(BaseModel):
+    status_id: int
+
+
 class SdsFile(BaseModel):
     sds_uuid: str
     filename: str

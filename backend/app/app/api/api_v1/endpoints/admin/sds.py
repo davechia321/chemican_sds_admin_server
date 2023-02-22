@@ -37,7 +37,7 @@ from app.schemas.assistant_log import (
     AssistantLogCreate,
     AssistantLogBase,
 )
-from app.schemas.sds import SdsBase, SdsUpdate
+from app.schemas.sds import SdsBase, SdsUpdate, SdsUpdateStatusId
 from app.schemas.sds_type import SdsTypeBase
 from app.schemas.sds_section1 import (
     SdsSection1ManufacturerUpdate,
@@ -274,7 +274,7 @@ class GetSdses(BaseModel):
     sdses: List[GetSdsesSds]
     total: int
 
-    
+
 
 
 class UpdateAdminSdsByExcel(BaseModel):
@@ -2002,6 +2002,36 @@ async def update_sds(
             ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
+
+        return JSONResponse(content=jsonable_encoder({}))
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.put("/{sds_id}/status_id", response_model=UpdateSds)
+async def update_sds_status_id(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_id: str = "",
+    obj_in: SdsUpdateStatusId = None
+) -> Any:
+    """
+    SDSのステータスを更新する
+    """
+    try:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
+        if prev_sds is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        # DBに保存
+        crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         return JSONResponse(content=jsonable_encoder({}))
 

@@ -1,6 +1,7 @@
 import datetime
 from typing import List, Optional
 
+from fastapi.encoders import jsonable_encoder
 from app.constant.enum import StatusId, LanguageId
 from app.crud.base import CRUDBase
 from app.models import (
@@ -899,6 +900,21 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.refresh(sds)
 
         return sds
+
+    def update_sds_status_id(self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,) -> Sds:
+        obj_data = jsonable_encoder(db_obj)
+        if isinstance(obj_in, dict):
+            update_data = obj_in
+        else:
+            update_data = obj_in.dict(exclude_unset=True)
+        for field in obj_data:
+            if field in update_data:
+                setattr(db_obj, field, update_data[field])
+        db.add(db_obj)
+        db.commit()
+        db.refresh(db_obj)
+        return db_obj
+
 
     def updateDeletedAtBulk(
         self,

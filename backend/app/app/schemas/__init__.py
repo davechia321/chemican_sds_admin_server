@@ -19,6 +19,7 @@ from .sds import (
     SdsInDB,
     SdsInDBBase,
     SdsUpdate,
+    SdsUpdateStatusId
 )
 from .sds_product import SdsProductCreate  # noqa
 from .sds_product import (  # noqa
