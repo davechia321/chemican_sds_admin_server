@@ -64,6 +64,12 @@ from app.schemas.sds_section2_label import (
     SdsSection2LabelUpdate,
 )
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
+from app.schemas.sds_section8 import (
+    SdsSection8Update,
+    SdsSection8ACGIHUpdate,
+    SdsSection8DNELDMELUpdate,
+    SdsSection8JSOHUpdate,
+)
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Create, SdsSection14Update
 from app.schemas.sds_type import SdsTypeCreate
@@ -159,6 +165,36 @@ class GetPaymentMethods(BaseModel):
     url: str
 
 
+class SdsUpdateBodySection8(BaseModel):
+    skin_protection: str
+
+
+class SdsUpdateBodySection8ACGIH(BaseModel):
+    category: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class SdsUpdateBodySection8DNELDMEL(BaseModel):
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class SdsUpdateBodySection8JSOH(BaseModel):
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
+    ppm: str
+    amount: str
+    other: str
+
+
 class SdsUpdateBodySection3Cas(BaseModel):
     cas_number: str
 
@@ -194,6 +230,10 @@ class SdsUpdateBodyManufacturer(BaseModel):
 class SdsUpdateBodyProduct(BaseModel):
     name: str
     sds_section3_list: List[SdsUpdateBodySection3]
+    sds_section8_list: List[SdsUpdateBodySection8]
+    sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
+    sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
+    sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
     sds_section9_list: List[SdsUpdateBodySection9]
     importers: List[SdsUpdateBodyImporter]
     manufacturers: List[SdsUpdateBodyManufacturer]
@@ -211,6 +251,36 @@ class GetSdsExport(BaseModel):
     sdses: List[GetSdsExportUnit]
 
 
+class GetSdsSection8(BaseModel):
+    skin_protection: str
+
+
+class GetSdsSection8ACGIH(BaseModel):
+    category: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class GetSdsSection8DNELDMEL(BaseModel):
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class GetSdsSection8JSOH(BaseModel):
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
+    ppm: str
+    amount: str
+    other: str
+
+
 class GetSdsSdsProductSection3Cas(BaseModel):
     id: int
     cas_number: str
@@ -219,6 +289,10 @@ class GetSdsSdsProductSection3Cas(BaseModel):
     created_at: str
     updated_at: str
     deleted_at: Optional[datetime.datetime]
+    sds_section8_list: List[GetSdsSection8]
+    sds_section8_acgih_list: List[GetSdsSection8ACGIH]
+    sds_section8_dnel_dmel_list: List[GetSdsSection8DNELDMEL]
+    sds_section8_jsoh_list: List[GetSdsSection8JSOH]
 
 
 class GetSdsSdsProductSection3(BaseModel):
@@ -1458,6 +1532,42 @@ async def update_sds(
                             phone=manufacturer.phone,
                         )
                         for manufacturer in p.manufacturers
+                    ],
+                    sds_section8_list=[
+                        SdsSection8Update(skin_protection=section8.skin_protection,)
+                        for section8 in p.sds_section8_list
+                    ],
+                    sds_section8_jsoh_list=[
+                        SdsSection8JSOHUpdate(
+                            category_concentration=section8.category_concentration,
+                            category_dust=section8.category_dust,
+                            category_dust_respirable=section8.category_dust_respirable,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_jsoh_list
+                    ],
+                    sds_section8_dnel_dmel_list=[
+                        SdsSection8DNELDMELUpdate(
+                            category_user=section8.category_user,
+                            category_term=section8.category_term,
+                            category_dust_route=section8.category_dust_route,
+                            category_measurement=section8.category_measurement,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_dnel_dmel_list
+                    ],
+                    sds_section8_acgih_list=[
+                        SdsSection8ACGIHUpdate(
+                            category=section8.category,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_acgih_list
                     ],
                     sds_section9_list=[
                         SdsSection9Update(
