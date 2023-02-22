@@ -109,7 +109,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section14))
-            .options(noload(Sds.sds_type))
+            .options(joinedload(Sds.sds_type))
             .order_by(Sds.created_at.desc(), Sds.name.asc())
             .all()
         )

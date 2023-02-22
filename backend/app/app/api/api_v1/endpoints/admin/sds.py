@@ -38,6 +38,7 @@ from app.schemas.assistant_log import (
     AssistantLogBase,
 )
 from app.schemas.sds import SdsBase, SdsUpdate
+from app.schemas.sds_type import SdsTypeBase
 from app.schemas.sds_section1 import (
     SdsSection1ManufacturerUpdate,
     SdsSection1ImporterUpdate,
@@ -253,6 +254,7 @@ class GetSdsesSds(BaseModel):
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime]
+    sds_type: Optional[SdsTypeBase]
     sds_section2_ghs: GetSdsesSdsSdsSection2Ghs
     sds_section2_label: GetSdsesSdsSdsSection2Label
     sds_section2_ghs_reproductive_toxicities: List[
@@ -271,6 +273,8 @@ class GetSdsesSds(BaseModel):
 class GetSdses(BaseModel):
     sdses: List[GetSdsesSds]
     total: int
+
+    
 
 
 class UpdateAdminSdsByExcel(BaseModel):
