@@ -31,7 +31,9 @@ class SdsSection3Cas(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds_section3 = relationship("SdsSection3", back_populates="sds_section3_cas_list", lazy="noload")
+    sds_section3 = relationship(
+        "SdsSection3", back_populates="sds_section3_cas_list", lazy="noload"
+    )
 
     def __init__(
         self,
@@ -76,7 +78,9 @@ class SdsSection3(Base):
     sds = relationship(
         "Sds", back_populates="sds_section3_list", uselist=True, lazy="noload"
     )
-    sds_product = relationship("SdsProduct", back_populates="sds_section3_list", lazy="noload")
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section3_list", lazy="noload"
+    )
     sds_section3_cas_list = relationship(
         "SdsSection3Cas", back_populates="sds_section3", uselist=True, lazy="joined"
     )
