@@ -110,7 +110,14 @@
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
-                  <v-btn color="red darken-1" text @click="dialogShow = false">
+                  <v-btn
+                    color="red darken-1"
+                    text
+                    @click="
+                      dialogShow = false;
+                      updateCompanyFileToAssort(PdfToWorkWith.uuid);
+                    "
+                  >
                     再仕分けを依頼する
                   </v-btn>
                   <v-btn
@@ -145,6 +152,7 @@ import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
+  dispatchAdminUpdateCompanySdsStatusId,
   dispatchGetAdminSdses,
   dispatchGetCompanySdsData,
   dispatchUpdateAdminSdsWorkingStart,
@@ -200,10 +208,9 @@ const fetchSdses = async (): Promise<void> => {
           created_at: x.created_at,
           updated_at: x.updated_at,
           deleted_at: x.deleted_at,
-          // テスト
-          is_embedded: [true, false][Math.floor(Math.random() * 2)],
-          fee: [150, 200, 250][Math.floor(Math.random() * 3)],
-          language_id: [16, 44, 88][Math.floor(Math.random() * 3)],
+          is_embedded: x.sds_type.is_embedded,
+          fee: x.sds_type.fee,
+          language_id: x.sds_type.language_id,
         };
       }),
     ];
@@ -214,6 +221,20 @@ const fetchSdses = async (): Promise<void> => {
 };
 
 const PdfToWorkWith = ref<PdfItem>();
+
+const updateCompanyFileToAssort = async (sdsId: string): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  const payload = {
+    fileUuid: sdsId,
+    statusId: StatusId.ASSORT.value,
+  };
+  const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+
+  isLoadingSdses.value = false;
+
+  await fetchSdses();
+};
 
 const updateCompanyFile = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
