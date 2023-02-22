@@ -154,6 +154,14 @@ export default new Router({
             ),
         },
         {
+          path: 'sds/index/error',
+          name: 'sdsError',
+          component: () =>
+            import(
+              /* webpackChunkName: "error-sds" */ './views/main/general/SdsError.vue'
+            ),
+        },
+        {
           path: 'company/users',
           name: 'companyUsers',
           component: () =>
