@@ -5,10 +5,17 @@ import time
 import uuid
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session, joinedload, noload, subqueryload
+
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.models import Sds
+from app.models import (
+    Sds,
+    SdsProduct,
+    SdsSection3,
+)
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
@@ -20,8 +27,6 @@ from app.tests.constant.seed import (
     customer_company_subscription_id,
 )
 from app.tests.utils.utils import random_email, random_lower_string
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session, joinedload
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -2782,8 +2787,42 @@ def test_update_company_sds_success(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
                     },
+                ],
+                "sds_section8_list": [{"skin_protection": "あり",}],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -2820,8 +2859,29 @@ def test_update_company_sds_success(
     sds: Sds = (
         db.query(Sds)
         .filter(Sds.uuid == create_sds_analisys_cross_check_done.uuid)
-        .options(joinedload(Sds.sds_products))
-        .options(joinedload(Sds.sds_section2_label))
+        .options(
+            subqueryload(Sds.sds_products)
+            .options(
+                subqueryload(SdsProduct.sds_section3_list).options(
+                    subqueryload(SdsSection3.sds_section3_cas_list)
+                )
+            )
+            .options(subqueryload(SdsProduct.sds_section9_list))
+            .options(subqueryload(SdsProduct.sds_section8_list))
+            .options(subqueryload(SdsProduct.sds_section8_acgih_list))
+            .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
+            .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
+            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
+            .options(subqueryload(SdsProduct.sds_section1_importers))
+        )
+        .options(subqueryload(Sds.sds_section2_label))
+        .options(subqueryload(Sds.sds_section2_ghs))
+        .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
+        .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+        .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
+        .options(noload(Sds.sds_section3_list))
+        .options(noload(Sds.sds_section9_list))
+        .options(subqueryload(Sds.sds_section14))
         .first()
     )
 
@@ -2942,6 +3002,34 @@ def test_update_company_sds_success(
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
         == "12-34-55"
     )
+
+    assert len(sds.sds_products[0].sds_section8_list) == 1
+    for section8 in sds.sds_products[0].sds_section8_list:
+        assert section8.skin_protection == "あり"
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
+    for section8 in sds.sds_products[0].sds_section8_acgih_list:
+        assert section8.category == "TLV-TWA"
+        assert section8.ppm == "100ppm"
+        assert section8.amount == "10mg<"
+        assert section8.other == "メモ"
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
+    for section8 in sds.sds_products[0].sds_section8_dnel_dmel_list:
+        assert section8.category_user == "作業者"
+        assert section8.category_term == "Long-term"
+        assert section8.category_dust_route == "経皮 / Dermal"
+        assert section8.category_measurement == "Systemic"
+        assert section8.ppm == "10ppm"
+        assert section8.amount == "1mg <"
+        assert section8.other == "その他"
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
+    for section8 in sds.sds_products[0].sds_section8_jsoh_list:
+        assert section8.category_concentration == "許容濃度"
+        assert section8.category_dust == "第1種粉塵"
+        assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
+        assert section8.ppm == "200ppm"
+        assert section8.amount == "1ng <"
+        assert section8.other == "メモ"
+
     assert len(sds.sds_products[0].sds_section9_list) == 1
     assert sds.sds_products[0].sds_section9_list
     assert sds.sds_products[0].sds_section9_list[0].condition == "粉末"
@@ -3034,8 +3122,42 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
                     },
+                ],
+                "sds_section8_list": [{"skin_protection": "あり",}],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -3157,8 +3279,42 @@ def test_update_company_sds_fail_with_other_company_user(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
                     },
+                ],
+                "sds_section8_list": [{"skin_protection": "あり",}],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -3236,6 +3392,33 @@ def test_get_company_sds_success(
     assert len(response["sds"]["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
     assert len(response["sds"]["sds_section2_ghs_toxicity_single_exposures"]) == 0
     assert len(response["sds"]["sds_products"]) == 1
+    for product in response["sds"]["sds_products"]:
+        assert len(product["sds_section8_list"]) == 1
+        for section8 in product["sds_section8_list"]:
+            assert section8["skin_protection"] == "あり"
+        assert len(product["sds_section8_jsoh_list"]) == 1
+        for section8 in product["sds_section8_jsoh_list"]:
+            assert section8["category_concentration"] == "許容濃度の記載あり"
+            assert section8["category_dust"] == "第1種粉塵"
+            assert section8["category_dust_respirable"] == "吸引性粉塵・粉塵"
+            assert section8["ppm"] == "100ppm"
+            assert section8["amount"] == "10g<"
+            assert section8["other"] == "コメント"
+        assert len(product["sds_section8_dnel_dmel_list"]) == 1
+        for section8 in product["sds_section8_dnel_dmel_list"]:
+            assert section8["category_user"] == "作業者"
+            assert section8["category_term"] == "Long-term"
+            assert section8["category_dust_route"] == "経皮 / Dermal"
+            assert section8["category_measurement"] == "Systemic"
+            assert section8["ppm"] == "250ppm"
+            assert section8["amount"] == "10mg<"
+            assert section8["other"] == "その他"
+        assert len(product["sds_section8_acgih_list"]) == 1
+        for section8 in product["sds_section8_acgih_list"]:
+            assert section8["category"] == "TLV-TWA"
+            assert section8["ppm"] == "300ppm<"
+            assert section8["amount"] == "10mg以下"
+            assert section8["other"] == "コメント"
 
     assert response["sds"]["sds_section2_label"]["bomb"] == False
     assert response["sds"]["sds_section2_label"]["fire"] == False

@@ -23,6 +23,12 @@ from app.models.sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposure)
 from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import SdsSection3, SdsSection3Cas
+from app.models.sds_section8 import (
+    SdsSection8,
+    SdsSection8ACGIH,
+    SdsSection8DNELDMEL,
+    SdsSection8JSOH,
+)
 from app.models.sds_section9 import SdsSection9
 from app.models.sds_section14 import SdsSection14
 from app.models.sds_type import SdsType
@@ -544,6 +550,48 @@ def create_sds_completed() -> Sds:
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
+                ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -676,6 +724,48 @@ def create_sds_processed() -> Sds:
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
                     ),
+                ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
                 ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
@@ -810,6 +900,48 @@ def create_sds_cross_check_done() -> Sds:
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
+                ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -942,6 +1074,48 @@ def create_sds_cross_checking() -> Sds:
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
                     ),
+                ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
                 ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
@@ -1076,6 +1250,48 @@ def create_sdses_analisys_completed():
                             address="静岡県大和1-3-3",
                             phone="084-587-8201",
                         ),
+                    ],
+                    sds_section8_list=[
+                        schemas.sds_section8.SdsSection8Create(
+                            sds_id=customer_company_sds_uuid,
+                            sds_product_id=None,
+                            skin_protection="あり",
+                        )
+                    ],
+                    sds_section8_jsoh_list=[
+                        schemas.sds_section8.SdsSection8JSOHCreate(
+                            sds_id=customer_company_sds_uuid,
+                            sds_product_id=None,
+                            category_concentration="許容濃度の記載あり",
+                            category_dust="第1種粉塵",
+                            category_dust_respirable="吸引性粉塵・粉塵",
+                            ppm="100ppm",
+                            amount="10g<",
+                            other="コメント",
+                        )
+                    ],
+                    sds_section8_dnel_dmel_list=[
+                        schemas.sds_section8.SdsSection8DNELDMELCreate(
+                            sds_id=customer_company_sds_uuid,
+                            sds_product_id=None,
+                            category_user="作業者",
+                            category_term="Long-term",
+                            category_dust_route="経皮 / Dermal",
+                            category_measurement="Systemic",
+                            ppm="250ppm",
+                            amount="10mg<",
+                            other="その他",
+                        )
+                    ],
+                    sds_section8_acgih_list=[
+                        schemas.sds_section8.SdsSection8ACGIHCreate(
+                            sds_id=customer_company_sds_uuid,
+                            sds_product_id=None,
+                            category="TLV-TWA",
+                            ppm="300ppm<",
+                            amount="10mg以下",
+                            other="コメント",
+                        )
                     ],
                     sds_section9_list=[
                         schemas.sds_section9.SdsSection9Create(
@@ -1215,6 +1431,48 @@ def create_sds_analisys_completed() -> Sds:
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
+                ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -1349,6 +1607,48 @@ def create_sds_analisys_checking():
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
+                ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -1482,6 +1782,48 @@ def create_sds_analisys_assistant_done():
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
+                ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -1614,6 +1956,48 @@ def create_sds_analisys_cross_checking():
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
                     ),
+                ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
                 ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
@@ -1751,6 +2135,48 @@ def create_sds_analisys_cross_check_done():
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
+                ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -1883,6 +2309,48 @@ def create_sds_analisys_processed():
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
                     ),
+                ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
                 ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
@@ -2246,6 +2714,48 @@ def create_other_company_sds_analisys_completed():
                         phone="084-587-8201",
                     ),
                 ],
+                sds_section8_list=[
+                    schemas.sds_section8.SdsSection8Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        skin_protection="あり",
+                    )
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        ppm="100ppm",
+                        amount="10g<",
+                        other="コメント",
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        ppm="250ppm",
+                        amount="10mg<",
+                        other="その他",
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        ppm="300ppm<",
+                        amount="10mg以下",
+                        other="コメント",
+                    )
+                ],
                 sds_section9_list=[
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -2411,6 +2921,22 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection8).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8ACGIH).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8DNELDMEL).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8JSOH).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection3Cas).delete()
     session.commit()
 
@@ -2497,6 +3023,22 @@ def teardown():
 
     session = SessionLocal()
     session.query(SdsSection9).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8ACGIH).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8DNELDMEL).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8JSOH).delete()
     session.commit()
 
     session = SessionLocal()
