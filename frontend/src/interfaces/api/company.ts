@@ -258,6 +258,32 @@ export interface UpdateCompanySdsRequestBody {
         cas_number: string;
       }>;
     }>;
+    sds_section8_list: Array<{
+      skin_protection: string;
+    }>;
+    sds_section8_acgih_list: Array<{
+      category: string;
+      ppm: string;
+      amount: string;
+      other: string;
+    }>;
+    sds_section8_jsoh_list: Array<{
+      category_concentration: string;
+      category_dust: string;
+      category_dust_respirable: string;
+      ppm: string;
+      amount: string;
+      other: string;
+    }>;
+    sds_section8_dnel_dmel_list: Array<{
+      category_user: string;
+      category_term: string;
+      category_dust_route: string;
+      category_measurement: string;
+      ppm: string;
+      amount: string;
+      other: string;
+    }>;
     sds_section9_list: Array<{
       condition: string;
       flash_point: string;
@@ -455,6 +481,56 @@ export interface CompanySdsAdminShowResponseSdsProduct {
   sds_section9_list: Array<CompanySdsAdminShowResponseSdsSection9>;
   sds_section1_importers: Array<CompanySdsAdminShowResponseSdsSection1Importer>;
   sds_section1_manufacturers: Array<CompanySdsAdminShowResponseSdsSection1Manufacturer>;
+  sds_section8_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    skin_protection: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section8_acgih_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    category: string;
+    ppm: string;
+    amount: string;
+    other: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section8_jsoh_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    category_concentration: string;
+    category_dust: string;
+    category_dust_respirable: string;
+    ppm: string;
+    amount: string;
+    other: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section8_dnel_dmel_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    category_user: string;
+    category_term: string;
+    category_dust_route: string;
+    category_measurement: string;
+    ppm: string;
+    amount: string;
+    other: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -636,6 +712,56 @@ export interface CompanySdsShowResponse {
           updated_at: string;
           deleted_at: string | null;
         }>;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        skin_protection: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_acgih_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category: string;
+        ppm: string;
+        amount: string;
+        other: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_jsoh_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category_concentration: string;
+        category_dust: string;
+        category_dust_respirable: string;
+        ppm: string;
+        amount: string;
+        other: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_dnel_dmel_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category_user: string;
+        category_term: string;
+        category_dust_route: string;
+        category_measurement: string;
+        ppm: string;
+        amount: string;
+        other: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;

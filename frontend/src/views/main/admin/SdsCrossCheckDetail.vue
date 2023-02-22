@@ -513,49 +513,46 @@ const updateCompanySds = async (sdsId: string, data: Sds): Promise<void> => {
               sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
                 return {
                   cas_number: cas.cas_number,
-                  sds_section8_list: cas.sds_section8_list.map((section8) => {
-                    return {
-                      skin_protection: section8.skin_protection,
-                    };
-                  }),
-                  sds_section8_acgih_list: cas.sds_section8_acgih_list.map(
-                    (section8) => {
-                      return {
-                        category: section8.category,
-                        ppm: section8.ppm,
-                        amount: section8.amount,
-                        other: section8.other,
-                      };
-                    }
-                  ),
-                  sds_section8_jsoh_list: cas.sds_section8_jsoh_list.map(
-                    (section8) => {
-                      return {
-                        category_concentration: section8.category_concentration,
-                        category_dust: section8.category_dust,
-                        category_dust_respirable:
-                          section8.category_dust_respirable,
-                        ppm: section8.ppm,
-                        amount: section8.amount,
-                        other: section8.other,
-                      };
-                    }
-                  ),
-                  sds_section8_dnel_dmel_list:
-                    cas.sds_section8_dnel_dmel_list.map((section8) => {
-                      return {
-                        category_user: section8.category_user,
-                        category_term: section8.category_term,
-                        category_dust_route: section8.category_dust_route,
-                        ppm: section8.ppm,
-                        amount: section8.amount,
-                        other: section8.other,
-                      };
-                    }),
                 };
               }),
             };
           }),
+          sds_section8_list: x.sds_section8_list.map((section8) => {
+            return {
+              skin_protection: section8.skin_protection,
+            };
+          }),
+          sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
+            return {
+              category: section8.category,
+              ppm: section8.ppm,
+              amount: section8.amount,
+              other: section8.other,
+            };
+          }),
+          sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
+            return {
+              category_concentration: section8.category_concentration,
+              category_dust: section8.category_dust,
+              category_dust_respirable: section8.category_dust_respirable,
+              ppm: section8.ppm,
+              amount: section8.amount,
+              other: section8.other,
+            };
+          }),
+          sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
+            (section8) => {
+              return {
+                category_user: section8.category_user,
+                category_term: section8.category_term,
+                category_dust_route: section8.category_dust_route,
+                category_measurement: section8.category_measurement,
+                ppm: section8.ppm,
+                amount: section8.amount,
+                other: section8.other,
+              };
+            }
+          ),
           sds_section9_list: x.sds_section9_list.map((s9) => {
             return {
               condition: s9.condition,
