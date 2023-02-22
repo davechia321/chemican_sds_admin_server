@@ -105,7 +105,7 @@
                     </template>
                   </v-simple-table>
                   <p class="mt-5">言語</p>
-                  <v-radio-group row>
+                  <v-radio-group row v-model="assortItem.language_id">
                     <v-radio
                       v-for="item in LanguageId.values()"
                       :label="item.text"
@@ -113,14 +113,21 @@
                     ></v-radio>
                   </v-radio-group>
                   <p>コピペ</p>
-                  <v-radio-group row>
+                  <v-radio-group row v-model="assortItem.is_embedded">
                     <v-radio label="可" :value="true"></v-radio>
                     <v-radio label="不可" :value="false"></v-radio>
                   </v-radio-group>
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
-                  <v-btn color="red darken-1" text @click="dialogShow = false">
+                  <v-btn
+                    color="red darken-1"
+                    text
+                    @click="
+                      dialogShow = false;
+                      updateCompanyFileToCannotAnalysis(assortItem.sds_id);
+                    "
+                  >
                     分析不可PDFとして顧客へ通知する
                   </v-btn>
                   <v-btn
@@ -135,7 +142,7 @@
                     text
                     @click="
                       dialogShow = false;
-                      updateCompanyFile(PdfToWorkWith.uuid);
+                      updateCompanyFileToBeforeStart(assortItem.sds_id);
                     "
                   >
                     OK
@@ -155,6 +162,8 @@ import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
+  dispatchAdminUpdateCompanySdsStatusId,
+  dispatchAdminUpdateCompanySdsType,
   dispatchGetAdminSdses,
   dispatchGetCompanySdsData,
   dispatchUpdateAdminSdsWorkingStart,
@@ -173,6 +182,14 @@ export interface PdfItem {
   data: Sds | undefined;
 }
 
+export interface PdfType {
+  id: number | undefined;
+  sds_id: string | undefined;
+  language_id: number | undefined;
+  is_embedded: boolean | undefined;
+  fee: number | undefined;
+}
+
 const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
@@ -184,12 +201,19 @@ const dialogShow = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const pdfName = ref<string>('');
+const assortItem = ref<PdfType>({
+  id: 0,
+  sds_id: '',
+  language_id: 999,
+  is_embedded: false,
+  fee: 0,
+});
 
 const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
 
   sdses.value.splice(0);
-  const statusIdList = [StatusId.ANALIZED.value];
+  const statusIdList = [StatusId.ASSORT.value];
   const res = await dispatchGetAdminSdses(store, {
     statusIdList: statusIdList,
   });
@@ -210,10 +234,9 @@ const fetchSdses = async (): Promise<void> => {
           created_at: x.created_at,
           updated_at: x.updated_at,
           deleted_at: x.deleted_at,
-          // テスト
-          is_embedded: [true, false][Math.floor(Math.random() * 2)],
-          fee: [150, 200, 250][Math.floor(Math.random() * 3)],
-          language_id: [16, 44, 88][Math.floor(Math.random() * 3)],
+          is_embedded: x.sds_type.is_embedded,
+          fee: x.sds_type.fee,
+          language_id: x.sds_type.language_id,
         };
       }),
     ];
@@ -252,6 +275,50 @@ const assort = (
     remainingDate: remainingDate,
     data: data,
   };
+  assortItem.value = {
+    id: data.id ? data.id : 0,
+    sds_id: data.uuid ? data.uuid : '',
+    language_id: data.language_id ? data.language_id : 999,
+    is_embedded: data.is_embedded ? data.is_embedded : false,
+    fee: data.fee ? data.fee : 0,
+  };
+};
+
+const updateCompanyFileToCannotAnalysis = async (
+  sdsId: string
+): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  const payload = {
+    fileUuid: sdsId,
+    statusId: StatusId.ERROR.value,
+  };
+  const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+
+  isLoadingSdses.value = false;
+
+  await fetchSdses();
+};
+
+const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  const payload = {
+    fileUuid: sdsId,
+    statusId: StatusId.ANALIZED.value,
+  };
+  const resSdsType = await dispatchAdminUpdateCompanySdsType(
+    store,
+    assortItem.value
+  );
+  const resSdsStatusId = await dispatchAdminUpdateCompanySdsStatusId(
+    store,
+    payload
+  );
+
+  isLoadingSdses.value = false;
+
+  await fetchSdses();
 };
 
 const showPdf = async (item): Promise<void> => {

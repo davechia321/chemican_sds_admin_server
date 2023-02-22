@@ -58,7 +58,6 @@
       </template>
       <template v-slot:item.assort="{ item }">
         <v-btn
-          v-if="item.status_id === StatusId.ANALIZED.value"
           outlined
           color="primary"
           class="mx-3"
