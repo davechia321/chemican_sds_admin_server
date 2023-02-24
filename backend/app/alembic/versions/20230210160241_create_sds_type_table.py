@@ -9,6 +9,7 @@ from datetime import datetime
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.sql.functions import current_timestamp
 
 
 # revision identifiers, used by Alembic.
@@ -38,8 +39,8 @@ def upgrade():
             "updated_at",
             sa.DateTime(),
             nullable=False,
-            onupdate=f"{datetime.now()}",
-            server_default=f"{datetime.now()}",
+            onupdate=current_timestamp(),
+            server_default=current_timestamp(),
         ),
         sa.Column("deleted_at", sa.DateTime(), nullable=True, server_default=None,),
         sa.ForeignKeyConstraint(["sds_id"], ["sds.uuid"]),
