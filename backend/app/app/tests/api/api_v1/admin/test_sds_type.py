@@ -213,7 +213,7 @@ def test_admin_update_sds_type_success_with_admin(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_admin_update_sds_type_success_with_normal_user(
+def test_admin_update_sds_type_fail_with_normal_user(
     client: TestClient,
     teardown_before_test,
     create_company,
