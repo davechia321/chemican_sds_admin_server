@@ -14,7 +14,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.lib.units import mm
 import fitz
 import itertools
-from package.ghs_classificator import GhsClassificator
 import json
 import cld3
 
@@ -231,39 +230,3 @@ class PdfTextExtractor:
             return cld3.get_language(all_text)[0]
         else:
             return None
-        
-    def clasify_ghs(self, filepath, text_boxes_pdf_filepath=None, ghs_detection_pdf_filepath=None):
-        text_boxes_lines = self.extract_text_boxes(filepath, text_boxes_pdf_filepath)
-        ghs_classificator = GhsClassificator
-        ghs_classification = []
-        ghs_classification_pages = []
-        for pageNo, text_boxes_lines_per_page in enumerate(text_boxes_lines):
-            detected_hazard_list_per_page = []
-            for lineNo, text_boxes_per_line in enumerate(text_boxes_lines_per_page):
-                detected_hazard_list = []
-                # 危険有害性の記述があるかスキャン
-                for text_box in text_boxes_per_line:
-                    detected_hazard = ghs_classificator.detect_hazard(text_box.get_text().replace(' ', ''))
-                    if detected_hazard:
-                        detected_hazard_dict = {"page":pageNo, "section": 2, "hazard_text":text_box.get_text().replace(' ', ''), "hazard_bbox":text_box.bbox, "hazard":detected_hazard}
-                        detected_hazard_list.append(detected_hazard_dict)
-                # 危険有害性の区分を検出
-                if detected_hazard_list != []:
-                    for detected_hazard_dict in detected_hazard_list:
-                        for text_box in text_boxes_per_line:
-                            # 区分の表記は有害性の区分よりも左側にある前提
-                            if text_box.bbox[0] >= detected_hazard_dict["hazard_bbox"][0]:
-                                hazard_category = ghs_classificator.detect_hazard_category(text_box.get_text().replace(' ', ''), detected_hazard_dict["hazard"])
-                                if hazard_category:
-                                    detected_hazard_dict["hazard_category_text"] = text_box.get_text().replace(' ', '')
-                                    detected_hazard_dict["hazard_category_bbox"] = text_box.bbox
-                                    detected_hazard_dict["hazard_category"] = hazard_category           
-                    # 検出された危険有害性を追加
-                    ghs_classification.extend(detected_hazard_list)
-                    detected_hazard_list_per_page.extend(detected_hazard_list)
-            #1ページごとに検出されたGHSを追加
-            ghs_classification_pages.append(detected_hazard_list_per_page)
-        # 検出されたGHSをpdfに描画
-        if ghs_detection_pdf_filepath:
-            self.save_ghs_detection_pdf(filepath, ghs_classification_pages, ghs_detection_pdf_filepath)
-        return ghs_classification

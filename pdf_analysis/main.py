@@ -19,7 +19,7 @@ import requests
 app = FastAPI()
 
 
-@app.post("")
+@app.post("/")
 async def detect_language_and_is_text_extractable(request: Request):
     try:
         resource_name = request.headers["ce-subject"].replace("objects/", "")
