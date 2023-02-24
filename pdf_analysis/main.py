@@ -22,7 +22,6 @@ app = FastAPI()
 @app.post("")
 async def detect_language_and_is_text_extractable(request: Request):
     try:
-        print(request.headers)
         resource_name = request.headers["ce-subject"].replace("objects/", "")
         bucket_name = request.headers["ce-bucket"]
         file_name = resource_name.split("/")[-1]
@@ -36,7 +35,6 @@ async def detect_language_and_is_text_extractable(request: Request):
             filepath=source_file_path
         )
         detected["resource_name"] = resource_name
-        print(detected)
 
         access_payload = {"token_type": "access_token", "project": os.environ["PROJECT_NAME"]}
         access_token = jwt.encode(
@@ -53,7 +51,6 @@ async def detect_language_and_is_text_extractable(request: Request):
         return detected
 
     except Exception as e:
-        print(e)
         raise HTTPException(
             status_code=400,
             detail="Bad Request",

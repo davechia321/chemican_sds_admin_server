@@ -18,9 +18,7 @@ from fastapi import UploadFile
 from google.cloud import storage
 from google.oauth2 import service_account
 from package.google_cloud_vision import GoogleCloudVision
-from package.pdf_image_extractor import PdfImageExtractor
 from package.pdf_text_extractor import PdfTextExtractor
-from package.tesseract_ocr import TesseractOcr
 
 
 def save_upload_file_tmp(upload_file: UploadFile) -> Path:
@@ -36,7 +34,6 @@ def save_upload_file_tmp(upload_file: UploadFile) -> Path:
 
 
 def detect_language_and_is_text_extractable_judge(filepath):
-    print("------------------------------------")
     #PDFテキストがコピペ可能かどうか
     is_text_extractable = False
     # Text Extractorのインスタンス生成
@@ -45,18 +42,11 @@ def detect_language_and_is_text_extractable_judge(filepath):
     detected_language = pdf_text_extractor.detect_language(filepath)
     if detected_language:
         is_text_extractable = True
-        print('Detected_language: ' + detected_language)
-        print('Pdf text is extractable')
 
     if not is_text_extractable:
-        print('Pdf text is NOT extractable')
-        print('OCR text detection start')
         # Cloud Vision OCR 言語判定
         google_cloud_vision = GoogleCloudVision()
         detected_language = google_cloud_vision.detect_language(filepath)
-        print('Cloud Vision Detected_language: ' + detected_language)
-
-        print('Detected_language: ' + detected_language)
 
     return {
         "detected_language": detected_language,

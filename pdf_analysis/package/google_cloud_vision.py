@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[19]:
-
-
 import io
 import json
 import os
@@ -12,8 +9,6 @@ import cld3
 import pdf2image
 from google.cloud import vision
 from google.oauth2 import service_account
-
-# In[20]:pip 
 
 
 class GoogleCloudVision:

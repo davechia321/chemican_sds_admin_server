@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 # coding: utf-8
 
-# In[2]:
-
-
 from pdfminer.converter import PDFPageAggregator
 from pdfminer.layout import LAParams, LTContainer, LTTextBox, LTTextLine, LTChar
 from pdfminer.pdfinterp import PDFPageInterpreter, PDFResourceManager
@@ -20,9 +17,6 @@ import itertools
 from package.ghs_classificator import GhsClassificator
 import json
 import cld3
-
-
-# In[6]:
 
 
 class PdfTextExtractor:
@@ -216,7 +210,6 @@ class PdfTextExtractor:
                 #self.save_text_boxes_pdf(filepath, text_boxes, text_boxes_pdf_filepath)
                 self.save_text_boxes_fitz_pdf(filepath, text_boxes, text_boxes_pdf_filepath)
             except Exception as e:
-                print("Couldn't save text_boxes_pdf")
                 print(e)
                 import traceback
                 traceback.print_exc()
@@ -274,19 +267,3 @@ class PdfTextExtractor:
         if ghs_detection_pdf_filepath:
             self.save_ghs_detection_pdf(filepath, ghs_classification_pages, ghs_detection_pdf_filepath)
         return ghs_classification
-
-
-# In[87]:
-
-
-#pdf_text_extractor = PdfTextExtractor(line_overlap=0.5, word_margin=0.1, char_margin=2, line_margin=0.2, detect_vertical=False)
-#output_json = pdf_text_extractor.clasify_ghs('sample.pdf', 'sample-detect.pdf', 'sample-ghs-detection.pdf')
-#with open('output.json', 'w') as f:
-#    json.dump(output_json, f, ensure_ascii=False, indent=4)
-
-
-# In[ ]:
-
-
-
-
