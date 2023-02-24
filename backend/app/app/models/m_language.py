@@ -12,9 +12,12 @@ class MLanguage(Base):
         return "m_language"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=datetime.now(), nullable=False,
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
     )
-    deleted_at = Column(DateTime, default=None, nullable=True)
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
     name = Column(String, index=True)
