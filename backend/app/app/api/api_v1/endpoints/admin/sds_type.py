@@ -60,7 +60,13 @@ def create_sds_type(
         if authorization.credentials != access_token:
             return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
 
-        sds = crud.sds.get_sds_by_resource_name(db=db, resource_name=sds_type_obj.resource_name)
+        resource_name = sds_type_obj.resource_name
+        split_resource_name = resource_name.split("/")[-1]
+        split_file_name = split_resource_name.split(".")
+        timestamp = int(split_file_name[0])
+        name = f"{split_file_name[1]}.{split_file_name[2]}"
+
+        sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
         if sds is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
         
@@ -72,22 +78,15 @@ def create_sds_type(
         sds_type_obj.language_id = LanguageId.from_name(name=sds_type_obj.detected_language).value
 
         if sds_type is None:
-            obj_in = SdsTypeCreate(
-                sds_id=sds.uuid,
-                language_id=sds_type_obj.language_id,
-                is_embedded=sds_type_obj.is_embedded,
-                fee=sds_type_obj.fee,
-            )
-            sds_type = crud.sds_type.create(db=db, obj_in=obj_in)
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-        else:
-            obj_in = SdsTypeUpdate(
-                sds_id=sds.uuid,
-                language_id=sds_type_obj.language_id,
-                is_embedded=sds_type_obj.is_embedded,
-                fee=sds_type_obj.fee,
-            )
-            sds_type = crud.sds_type.update(db=db, sds_id=sds.uuid, obj_in=obj_in)
+        obj_in = SdsTypeUpdate(
+            sds_id=sds.uuid,
+            language_id=sds_type_obj.language_id,
+            is_embedded=sds_type_obj.is_embedded,
+            fee=sds_type_obj.fee,
+        )
+        sds_type = crud.sds_type.update(db=db, sds_id=sds.uuid, obj_in=obj_in)
 
         return None
 
