@@ -151,4 +151,11 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         return assistant_log
 
 
+    def remove(self, db: Session, *, id: int) -> AssistantLog:
+        obj = db.query(AssistantLog).get(id)
+        db.delete(obj)
+        db.commit()
+        return obj
+
+
 assistant_log = CRUDAssistantLog(AssistantLog)

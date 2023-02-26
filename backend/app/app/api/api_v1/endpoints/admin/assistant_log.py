@@ -76,3 +76,25 @@ def get_assistant_files_count(
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )
+
+
+@router.delete("/{assinstant_log_id}")
+def delete_assistant_files(
+    *,
+    db: Session = Depends(deps.get_db),
+    assinstant_log_id: int = 0,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        assistant_log = crud.assistant_log.remove(
+            db=db,
+            id=assinstant_log_id,
+        )
+
+        return assistant_log
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
