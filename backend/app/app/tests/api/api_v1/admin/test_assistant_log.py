@@ -3,7 +3,7 @@ import datetime
 import pytest
 from app.core.config import settings
 from fastapi.testclient import TestClient
-
+from app import crud
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_get_assistant_logs_with_sds_status_assistant_done(
@@ -267,3 +267,30 @@ def test_count_assistant_logs_with_sds_fail_with_other_assistant(
     )
 
     assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_assistant_logs_with_done(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+    db,
+) -> None:
+
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}",  # noqa
+        headers=assistant_user_token_headers,
+    )
+    response = r.json()
+
+    assistant_log = crud.assistant_log.get_by_id(db=db, id=create_assistant_log.id)
+
+    assert r.status_code == 200
+    assert assistant_log is None

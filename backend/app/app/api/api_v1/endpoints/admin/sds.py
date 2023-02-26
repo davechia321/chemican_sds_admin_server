@@ -2018,16 +2018,24 @@ async def update_sds_status_id(
     *,
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
-    obj_in: SdsUpdateStatusId = None
+    obj_in: SdsUpdateStatusId = None,
+    current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     """
     SDSのステータスを更新する
     """
     try:
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
+
         if prev_sds is None:
             raise HTTPException(
                 status_code=400, detail="Bad Request",
+            )
+
+        # Admin以外はステータス変更をできなくする
+        if current_user.role_id < RoleId.ASSISTANT:
+            raise HTTPException(
+                status_code=403, detail="Not Authorized",
             )
 
         # DBに保存
