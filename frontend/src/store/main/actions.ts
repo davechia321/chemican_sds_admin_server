@@ -1089,6 +1089,34 @@ export const actions = {
     }
   },
 
+  async actionAdminDeleteAssistantLogs(
+    context: MainContext,
+    payload: {
+      assistantLogId: number;
+    }
+  ) {
+    try {
+      const response = await api.updateAdminDeleteAssinstantLogs(
+        context.state.token,
+        payload.assistantLogId
+      );
+      commitAddNotification(context, {
+        content: '作業ログを変更しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: '作業ログ変更に失敗しました。',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
   async actionAdminUpdateCompanySdsStatusId(
     context: MainContext,
     payload: {
@@ -1475,6 +1503,9 @@ export const dispatchUpdateCompanySds = dispatch(
 export const dispatchAdminUpdateSds = dispatch(actions.actionAdminUpdateSds);
 export const dispatchAdminUpdateCompanySds = dispatch(
   actions.actionAdminUpdateCompanySds
+);
+export const dispatchAdminDeleteAssistantLogs = dispatch(
+  actions.actionAdminDeleteAssistantLogs
 );
 export const dispatchAdminUpdateCompanySdsStatusId = dispatch(
   actions.actionAdminUpdateCompanySdsStatusId

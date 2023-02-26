@@ -466,6 +466,13 @@ export const api = {
     );
   },
 
+  async updateAdminDeleteAssinstantLogs(token: string, assistantLogid: number) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/assistant/logs/${assistantLogid}`,
+      authHeaders(token)
+    );
+  },
+
   async updateAdminCompanySdsStatusId(
     token: string,
     sdsId: string,

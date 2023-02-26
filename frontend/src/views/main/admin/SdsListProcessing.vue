@@ -40,7 +40,10 @@
                     text
                     @click="
                       dialogShow = false;
-                      updateCompanyFileToAssort(skipPdf.uuid);
+                      updateCompanyFileToAssort(
+                        skipPdf.uuid,
+                        skipPdf.assistantLogId
+                      );
                     "
                   >
                     OK
@@ -59,6 +62,7 @@
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
+  dispatchAdminDeleteAssistantLogs,
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchGetAdminAssistantLogsWithSds,
@@ -70,6 +74,7 @@ import { onMounted, ref } from 'vue';
 
 export interface PdfItem {
   uuid: string | undefined;
+  assistantLogId: number | undefined;
 }
 
 const assistantLogs = ref<AssistantLog[]>([]);
@@ -114,14 +119,31 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
-const updateCompanyFileToAssort = async (sdsId: string): Promise<void> => {
+const updateCompanyFileToAssort = async (
+  sdsId: string,
+  assistantLogId: number
+): Promise<void> => {
   isLoadingSdses.value = true;
 
-  const payload = {
-    fileUuid: sdsId,
-    statusId: StatusId.ASSORT.value,
+  // assistant logを削除
+  const deletePayload = {
+    assistantLogId: assistantLogId,
   };
-  const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+  const deleteResponse = await dispatchAdminDeleteAssistantLogs(
+    store,
+    deletePayload
+  );
+
+  if (deleteResponse.status === 200) {
+    const updatePayload = {
+      fileUuid: sdsId,
+      statusId: StatusId.ASSORT.value,
+    };
+    const updateResponse = await dispatchAdminUpdateCompanySdsStatusId(
+      store,
+      updatePayload
+    );
+  }
 
   isLoadingSdses.value = false;
 
@@ -147,11 +169,11 @@ const downloadSds = async (
   }
 };
 
-const skip = (uuid?: string): void => {
+const skip = (uuid?: string, assistantLogId?: number): void => {
   dialogShow.value = true;
-  console.log(uuid);
   skipPdf.value = {
     uuid: uuid,
+    assistantLogId: assistantLogId,
   };
 };
 

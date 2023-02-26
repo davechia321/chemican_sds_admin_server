@@ -66,7 +66,7 @@
         <v-btn
           color="red"
           class="mx-3 white--text"
-          @click="emits('skip', item.sds.uuid)"
+          @click="emits('skip', item.sds.uuid, item.id)"
           >スキップ</v-btn
         >
       </template>
@@ -169,7 +169,7 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
-  (e: 'skip', uuid: string): void;
+  (e: 'skip', uuid: string, assistantLogId: number): void;
   (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
