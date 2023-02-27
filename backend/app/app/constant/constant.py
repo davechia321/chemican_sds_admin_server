@@ -223,3 +223,58 @@ COLUMN_SECTION2_LABEL = [
     "environment",
     "signalWords",
 ]
+
+COLUMN_SECTION8 = [
+    "id",
+    "product_name",
+    "chemical_name",
+    "cas_number",
+    "acgih_category",
+    "acgih_ppm",
+    "acgih_mg_m3",
+    "acgih_other",
+    "jsoh_category",
+    "jsoh_dustclass",
+    "jsoh_dusttype",
+    "jsoh_ppm",
+    "jsoh_mg_m3",
+    "jsoh_other",
+    "dnel_concerned",
+    "dnel_term",
+    "dnel_path",
+    "dnel_method",
+    "dnel_ppm",
+    "dnel_1_mg_m3",
+    "dnel_1_other",
+    "skin_protection",
+]
+
+COLUMN_SECTION8_ACGIH = [
+    "acgih_category",
+    "acgih_ppm",
+    "acgih_mg_m3",
+    "acgih_other",
+]
+
+COLUMN_SECTION8_JSOH = [
+    "jsoh_category",
+    "jsoh_dustclass",
+    "jsoh_dusttype",
+    "jsoh_ppm",
+    "jsoh_mg_m3",
+    "jsoh_other",
+]
+
+COLUMN_SECTION8_DNEL_DMEL = [
+    "dnel_concerned",
+    "dnel_term",
+    "dnel_path",
+    "dnel_method",
+    "dnel_ppm",
+    "dnel_1_mg_m3",
+    "dnel_1_other",
+]
+
+COLUMN_SECTION8_SKIN_PROTECTION = [
+    "skin_protection",
+]
