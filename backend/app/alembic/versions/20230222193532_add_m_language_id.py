@@ -1,4 +1,4 @@
-"""add_new_status_id_to_m_status
+"""add_new_status_id_to_m_language
 
 Revision ID: c861ed071b91
 Revises: 156e969287e6
