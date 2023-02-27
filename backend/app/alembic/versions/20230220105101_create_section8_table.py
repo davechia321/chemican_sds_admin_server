@@ -1,7 +1,7 @@
 """create_section8_table
 
 Revision ID: aa9dd496ab3b
-Revises: 3566f78098a8
+Revises: c991ed071b91
 Create Date: 2023-02-14 10:51:01.375750
 
 """
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = "aa9dd496ab3b"
-down_revision = "3566f78098a8"
+down_revision = "c991ed071b91"
 branch_labels = None
 depends_on = None
 
