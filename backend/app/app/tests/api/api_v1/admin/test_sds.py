@@ -2720,6 +2720,134 @@ def test_update_by_excel_success_1(
         == "58-25-3"
     )
 
+    assert len(sds.sds_products[0].sds_section8_list) == 1
+    assert sds.sds_products[0].sds_section8_list[0].skin_protection == "あり"
+
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "作業者 ; Worker"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経皮 ; Dermal"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+
+    assert len(sds.sds_products[1].sds_section8_list) == 0
+
+    sds.sds_products[1].sds_section8_acgih_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_acgih_list) == 2
+    assert sds.sds_products[1].sds_section8_acgih_list[0].category == "TLV-STEL"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].other == "other"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].category == "C(Ceiling)"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].other == "other"
+
+    sds.sds_products[1].sds_section8_jsoh_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_jsoh_list) == 2
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].other == "other"
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].other == "other"
+
+    sds.sds_products[1].sds_section8_dnel_dmel_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_dnel_dmel_list) == 2
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_user
+        == "消費者 ; Consumer DNEL"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_term == "Short-term"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "吸入 ; Inhalation"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Local"
+    )
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].other == "other"
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_user
+        == "その他 ; Other"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_dust_route
+        == "経口 ; Oral"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].other == "other"
+
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "個体"
@@ -2894,6 +3022,116 @@ def test_update_by_excel_success_2(
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
         == "58-36-6"
     )
+
+    assert len(sds.sds_products[0].sds_section8_list) == 0
+
+    sds.sds_products[0].sds_section8_acgih_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 3
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "1ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "1mg>"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "10cc"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].category == "TLV-STEL"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].ppm == "2ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].amount == "10mg<"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].other == "20cc"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].category == "C(Ceiling)"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].ppm == "3ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].amount == "100mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].other == "30ccc"
+
+    sds.sds_products[0].sds_section8_jsoh_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 5
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "1ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "1mg>"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "10cc"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].ppm == "2ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].amount == "10mg<"
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].other == "20cc"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].ppm == "1ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].amount == "1mg>"
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].other == "10cc"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[3].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[3].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[3].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[3].ppm == "2ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[3].amount == "10mg<"
+    assert sds.sds_products[0].sds_section8_jsoh_list[3].other == "20cc"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[4].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[4].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[4].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[4].ppm == "3ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[4].amount == "100mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[4].other == "30ccc"
+
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "作業者 ; Worker"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経皮 ; Dermal"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "1ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "1mg>"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "10cc"
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
@@ -3102,6 +3340,11 @@ def test_update_by_excel_success_3(
         == "74-82-8"
     )
 
+    assert len(sds.sds_products[0].sds_section8_list) == 0
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 0
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 0
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 0
+
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "気体"
@@ -3307,6 +3550,7 @@ def test_update_by_excel_success_5(
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
 
     assert len(sds.sds_products) == 50
+    sds.sds_products.sort(key=lambda x: x.id)
     for i, product in enumerate(sds.sds_products):
         assert re.match(r"うまい棒[0-9]{0,1}", product.name)
 
@@ -3319,6 +3563,55 @@ def test_update_by_excel_success_5(
             assert section3.ishl_number == "-"
             assert len(section3.sds_section3_cas_list) == 1
             assert section3.sds_section3_cas_list[0].cas_number == "123-111-333"
+
+        if i == 0:
+            assert len(product.sds_section8_list) == 1
+            assert sds.sds_products[0].sds_section8_list[0].skin_protection == "あり"
+        else:
+            assert len(product.sds_section8_list) == 0
+        assert len(product.sds_section8_acgih_list) == 1
+        assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+        assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+        assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+        assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+
+        assert len(product.sds_section8_jsoh_list) == 1
+        assert (
+            sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+            == "許容濃度 ; Allowable Concentration"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_jsoh_list[0].category_dust
+            == "第1種粉塵 ; Class1"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+            == "吸入性粉じん ; Inhalant"
+        )
+        assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+        assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+        assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+
+        assert len(product.sds_section8_dnel_dmel_list) == 1
+        assert (
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+            == "作業者 ; Worker"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term
+            == "Long-term"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+            == "経皮 ; Dermal"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+            == "Systemic"
+        )
+        assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+        assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+        assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
 
         assert len(product.sds_section3_list) == 1
         for section9 in sds.sds_products[0].sds_section9_list:
@@ -3686,6 +3979,125 @@ def test_update_by_excel_success_6(
         == "999-999-999"
     )
 
+    assert len(sds.sds_products[0].sds_section8_list) == 0
+
+    sds.sds_products[0].sds_section8_acgih_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 3
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].category == "TLV-STEL"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].ppm == "300ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].amount == "3mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].other == "other"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].category == "C(Ceiling)"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].ppm == "500ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].amount == "5mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].other == "other"
+
+    sds.sds_products[0].sds_section8_jsoh_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 3
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].ppm == "300ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].amount == "3mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].other == "other"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].ppm == "500ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].amount == "5mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].other == "other"
+
+    sds.sds_products[0].sds_section8_dnel_dmel_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 3
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "作業者 ; Worker"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経皮 ; Dermal"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_user
+        == "消費者 ; Consumer DNEL"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_term == "Short-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_dust_route
+        == "吸入 ; Inhalation"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_measurement
+        == "Local"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].ppm == "300ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].amount == "3mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].other == "other"
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_user
+        == "その他 ; Other"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_dust_route
+        == "経口 ; Oral"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].ppm == "500ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].amount == "5mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].other == "other"
+
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
         assert section9.condition == "個体"
@@ -4048,6 +4460,50 @@ def test_update_by_excel_success_7(
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[9].cas_number
         == "999-999-999"
     )
+
+    assert len(sds.sds_products[0].sds_section8_list) == 0
+
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "消費者 ; Consumer DNEL"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Short-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経口 ; Oral"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Local"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
