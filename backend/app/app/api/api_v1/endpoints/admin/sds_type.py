@@ -1,23 +1,16 @@
 import os
-from jose import jwt
 from typing import Any, Optional
 
 from app import crud
 from app.api import deps
-from app.constant.enum import RoleId, LanguageId
+from app.constant.enum import LanguageId, RoleId
 from app.models.user import User
-from app.schemas.sds_type import SdsTypeUpdate, SdsTypeCreate
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    HTTPException,
-)
+from app.schemas.sds_type import SdsTypeCreate, SdsTypeUpdate
+from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from fastapi import Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import jwt
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -29,7 +22,7 @@ class SdsTypeCreateByGcs(BaseModel):
     is_embedded: bool
     resource_name: str
     language_id: Optional[int] = None
-    fee: Optional[int] = 0
+    fee: int = 0
 
 
 class UpdateSdsTypeSdsType(BaseModel):
@@ -113,19 +106,12 @@ def update_sds_type(
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
 
         if sds_type is None:
-            obj_in = SdsTypeCreate(
-                sds_id=sds_type_obj.sds_id,
-                language_id=sds_type_obj.language_id,
-                is_embedded=sds_type_obj.is_embedded,
-                fee=sds_type_obj.fee,
-            )
-            sds_type = crud.sds_type.create(db=db, obj_in=obj_in)
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-        else:
-            obj_in = SdsTypeUpdate(
-                sds_id=sds_type_obj.sds_id, language_id=sds_type_obj.language_id, is_embedded=sds_type_obj.is_embedded, fee=sds_type_obj.fee,
-            )
-            sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
+        obj_in = SdsTypeUpdate(
+            sds_id=sds_type_obj.sds_id, language_id=sds_type_obj.language_id, is_embedded=sds_type_obj.is_embedded, fee=sds_type_obj.fee,
+        )
+        sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
         res = jsonable_encoder({"sds_type": sds_type})
         return JSONResponse(content=res)
