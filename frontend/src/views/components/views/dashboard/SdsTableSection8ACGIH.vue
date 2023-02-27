@@ -30,7 +30,6 @@
           <v-text-field
             :value="section8ACGIH.ppm"
             @input="updatePpm"
-            :hint="hint"
             name="ppm"
             label="ppm"
             type="text"
@@ -51,7 +50,6 @@
           <v-text-field
             :value="section8ACGIH.amount"
             @input="updateAmount"
-            :hint="hint"
             name="amount"
             label="許容量"
             type="text"
@@ -68,7 +66,6 @@
           <v-text-field
             :value="section8ACGIH.other"
             @input="updateOther"
-            :hint="hint"
             name="other"
             label="その他"
             type="text"
@@ -112,8 +109,6 @@ const props = defineProps({
     default: false,
   },
 });
-
-const hint = '|(半角バーティカルバー)区切りでCSV出力時に複数の値を保持できます';
 
 const emits = defineEmits<{
   (e: 'update:section8ACGIH', data: SdsSection8ACGIH): void;
