@@ -5,65 +5,39 @@ from typing import Any, List, Optional
 import pandas as pd
 from app import crud
 from app.api import deps
-from app.constant.constant import (
-    COLUMN_SECTION2,
-    COLUMN_SECTION2_GHS,
-    COLUMN_SECTION2_GHS_REPRODUCTIVE_TOXICITY,
-    COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,
-    COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,
-    COLUMN_SECTION2_LABEL,
-    IS_LABEL_EXIST,
-    IS_LABEL_NOT_EXIST,
-    NEED_CHECK,
-    NO_CATEGORY_DATA,
-    SEPARATOR,
-)
+from app.constant.constant import (COLUMN_SECTION2, COLUMN_SECTION2_GHS,
+                                   COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,
+                                   COLUMN_SECTION2_GHS_REPRODUCTIVE_TOXICITY,
+                                   COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,
+                                   COLUMN_SECTION2_LABEL, IS_LABEL_EXIST,
+                                   IS_LABEL_NOT_EXIST, NEED_CHECK,
+                                   NO_CATEGORY_DATA, SEPARATOR)
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
+from app.libs.validator import (filename_date_validation, section1_validation,
+                                section2_validation, section3_validation,
+                                section9_validation, section14_validation)
 from app.models.user import User
-from app.libs.validator import (
-    filename_date_validation,
-    section1_validation,
-    section2_validation,
-    section3_validation,
-    section9_validation,
-    section14_validation,
-)
 from app.plugin.dateparser import convertDate
 from app.plugin.slack import sendSlackNotification
+from app.schemas.assistant_log import (AssistantLogBase, AssistantLogCreate,
+                                       AssistantLogUpdate)
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
-from app.schemas.assistant_log import (
-    AssistantLogUpdate,
-    AssistantLogCreate,
-    AssistantLogBase,
-)
 from app.schemas.sds import SdsBase, SdsUpdate, SdsUpdateStatusId
-from app.schemas.sds_type import SdsTypeBase
-from app.schemas.sds_section1 import (
-    SdsSection1ManufacturerUpdate,
-    SdsSection1ImporterUpdate,
-)
 from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
+                                      SdsSection1ManufacturerUpdate)
 from app.schemas.sds_section2_ghs import (
     SdsSection2GhsReproductiveToxicityUpdate,
     SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
-)
+    SdsSection2GhsToxicitySingleExposureUpdate, SdsSection2GhsUpdate)
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-    Query,
-    UploadFile,
-)
+from app.schemas.sds_type import SdsTypeBase
+from fastapi import (APIRouter, Body, Depends, File, Form, HTTPException,
+                     Query, UploadFile)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -2019,7 +1993,7 @@ async def update_sds_status_id(
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
     obj_in: SdsUpdateStatusId = None,
-    current_user: User = Depends(deps.is_assistant_and_more),
+    current_user: User = Depends(deps.is_admin),
 ) -> Any:
     """
     SDSのステータスを更新する
@@ -2030,12 +2004,6 @@ async def update_sds_status_id(
         if prev_sds is None:
             raise HTTPException(
                 status_code=400, detail="Bad Request",
-            )
-
-        # Admin以外はステータス変更をできなくする
-        if current_user.role_id < RoleId.ASSISTANT:
-            raise HTTPException(
-                status_code=403, detail="Not Authorized",
             )
 
         # DBに保存
