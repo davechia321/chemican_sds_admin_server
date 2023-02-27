@@ -22,7 +22,6 @@ def upgrade():
         "sds_section8",
         sa.Column("id", sa.Integer(), nullable=False, autoincrement=True),
         sa.Column("sds_id", sa.String(45), nullable=False),
-        sa.Column("sds_product_id", sa.Integer(), nullable=True),
         sa.Column("skin_protection", sa.String(), server_default="", nullable=False,),
         sa.Column(
             "created_at",
@@ -39,10 +38,8 @@ def upgrade():
         ),
         sa.Column("deleted_at", sa.DateTime(), nullable=True, server_default=None,),
         sa.ForeignKeyConstraint(["sds_id"], ["sds.uuid"]),
-        sa.ForeignKeyConstraint(["sds_product_id"], ["sds_product.id"]),
         sa.PrimaryKeyConstraint("id"),
         sa.Index("idx_sds_section8_sds_id", "sds_id"),
-        sa.Index("idx_sds_section8_sds_product_id", "sds_product_id"),
     )
     op.create_table(
         "sds_section8_acgih",
