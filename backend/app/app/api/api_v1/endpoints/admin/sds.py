@@ -1993,7 +1993,7 @@ async def update_sds_status_id(
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
     obj_in: SdsUpdateStatusId = None,
-    current_user: User = Depends(deps.is_admin),
+    current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     """
     SDSのステータスを更新する
