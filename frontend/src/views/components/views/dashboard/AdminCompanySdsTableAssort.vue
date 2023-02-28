@@ -79,15 +79,17 @@
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue';
+import { onMounted, PropType, ref } from 'vue';
 
-import { LanguageId, StatusId } from '@/lib/enum';
+import { LanguageId, RoleId, StatusId } from '@/lib/enum';
 import {
   formatToDate,
   omitString,
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
+import { store } from '@/store/index';
+import { readUserProfile } from '@/store/main/getters';
 
 export interface Sds {
   uuid: string;
@@ -172,7 +174,7 @@ const fetchItems = () => {
   emits('fetchItems');
 };
 
-const headers = [
+const headers = ref([
   { text: 'ID', value: 'id', sortable: false },
   { text: 'PDF名', value: 'name', sortable: false },
   { text: '担当者名', value: 'assistant_name', sortable: false },
@@ -183,7 +185,12 @@ const headers = [
   { text: 'ステータス', value: 'status_id', sortable: false },
   { text: '作業締切（残日数）', value: 'remaining_date', sortable: false },
   { text: '', value: 'assort', sortable: false },
-];
+]);
+
+const isAdmin = (): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+  return roleId == RoleId.ADMIN.value;
+};
 
 const footerProps = {
   'items-per-page-options': [15],
@@ -244,4 +251,8 @@ const languageChipBackgroundColor = (languageId: number): string => {
       return '#F2D9D9';
   }
 };
+
+onMounted(() => {
+  if (!isAdmin()) headers.value.pop();
+});
 </script>
