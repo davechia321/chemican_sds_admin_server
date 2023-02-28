@@ -66,7 +66,7 @@ const exportToExcel = async (): Promise<void> => {
   if (res && res.data) {
     commitAddNotification(store, {
       content:
-        'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。処理が完了するまで数分かかりますので、しばらくお待ちください。',
+        'エクスポートを受け付けました。お客様のメールアドレスにエクセルファイルへのURLが記載されたメールが届きますので、そちらのURLからEXCELファイルをダウンロードしてください。データ出力には最大で60分程度かかる可能性があります',
       color: 'success',
     });
   }
