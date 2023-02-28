@@ -1,4 +1,4 @@
-"""create_m_create_sds_type_table
+"""create_sds_type_table
 
 Revision ID: daee97b70db6
 Revises: d705656e943c
