@@ -5,12 +5,9 @@ Revises: ec3c2bd2cf18
 Create Date: 2022-12-15 17:43:56.291245
 
 """
-from app.constant.enum import StatusId
-
-
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
+from app.constant.enum import StatusId
 
 # revision identifiers, used by Alembic.
 revision = "c9b5db9749a1"
@@ -22,7 +19,7 @@ depends_on = None
 def upgrade():
     op.drop_index(op.f("idx_sds_product_name"), table_name="sds")
     op.drop_column("sds", "product_name")
-    op.execute("CREATE SEQUENCE sds_id_seq AS integer;")
+    #op.execute("CREATE SEQUENCE sds_id_seq AS integer;")
     op.execute(
         "alter table sds add column id integer NOT NULL DEFAULT nextval('sds_id_seq')"
     )

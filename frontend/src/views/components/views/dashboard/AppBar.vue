@@ -20,6 +20,7 @@
       <v-tabs class="top-menu-tabs" color="#057857">
         <v-tab :to="{ name: 'sdsList' }">SDS一覧</v-tab>
         <v-tab :to="{ name: 'sdsProcessing' }">処理中SDS</v-tab>
+        <v-tab :to="{ name: 'sdsError' }">分析不可SDS</v-tab>
         <v-tab :to="{ name: 'sdsUpload' }">SDS登録</v-tab>
         <v-dialog :value="exportDialog" width="500" :retain-focus="false">
           <template v-slot:activator="dialogActivator">

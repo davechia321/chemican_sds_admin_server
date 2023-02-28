@@ -1,7 +1,8 @@
 import datetime
 from typing import List, Optional
 
-from app.constant.enum import StatusId
+from fastapi.encoders import jsonable_encoder
+from app.constant.enum import StatusId, LanguageId
 from app.crud.base import CRUDBase
 from app.models import (
     AssistantLog,
@@ -19,6 +20,7 @@ from app.models import (
     SdsSection3,
     SdsSection9,
     SdsSection14,
+    SdsType,
     User,
 )
 from sqlalchemy import func
@@ -108,6 +110,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section14))
+            .options(joinedload(Sds.sds_type))
             .order_by(Sds.created_at.desc(), Sds.name.asc())
             .all()
         )
@@ -148,6 +151,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
             .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(subqueryload(Sds.sds_section14))
+            .options(subqueryload(Sds.sds_type))
             .order_by(Sds.created_at.desc(), Sds.name.asc())
             .all()
         )
@@ -171,6 +175,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .order_by(Sds.created_at.desc(), Sds.name.asc())
             .all()
         )
+
+
+    def get_sds_by_timestamp_and_name(
+        self, db: Session, *, timestamp: int = 0, name: str = "",
+    ) -> Sds:
+        return (
+            db.query(Sds)
+            .filter(Sds.deleted_at.is_(None))
+            .filter(Sds.name == name)
+            .filter(Sds.timestamp == timestamp)
+            .first()
+        )
+
 
     def count_sdses(
         self, db: Session, *, status_id_list: list[int] = StatusId.to_list(),
@@ -476,6 +493,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 un_number=obj_in.sds_section14.un_number,
                 deleted_at=None,
             ),
+            sds_type=SdsType(
+                sds_id=obj_in.uuid,
+                language_id=LanguageId.JA,
+                fee=0,
+                is_embedded=False,
+                deleted_at=None,
+            ),
         )
         db.add(db_obj)
         db.commit()
@@ -624,6 +648,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_section14=SdsSection14(
                     sds_id=obj_in.uuid,
                     un_number=obj_in.sds_section14.un_number,
+                    deleted_at=None,
+                ),
+                sds_type=SdsType(
+                    sds_id=obj_in.uuid,
+                    language_id=LanguageId.JA,
+                    fee=0,
+                    is_embedded=False,
                     deleted_at=None,
                 ),
             )
@@ -869,6 +900,21 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.refresh(sds)
 
         return sds
+
+    def update_sds_status_id(self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,) -> Sds:
+        obj_data = jsonable_encoder(db_obj)
+        if isinstance(obj_in, dict):
+            update_data = obj_in
+        else:
+            update_data = obj_in.dict(exclude_unset=True)
+        for field in obj_data:
+            if field in update_data:
+                setattr(db_obj, field, update_data[field])
+        db.add(db_obj)
+        db.commit()
+        db.refresh(db_obj)
+        return db_obj
+
 
     def updateDeletedAtBulk(
         self,

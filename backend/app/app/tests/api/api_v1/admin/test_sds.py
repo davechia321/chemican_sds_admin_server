@@ -3656,3 +3656,67 @@ def test_update_by_excel_success_7(
         assert section9.measurement_method == "COC1|COC2|COC3|COC4|COC5"
 
     assert sds.sds_section14.un_number == "1234"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_admin_sds_status_id_success_with_assistant_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_supervisor_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    create_assistant_log,
+    assistant_user_token_headers,
+    db,
+    teardown,
+) -> None:
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/status_id",
+        json={
+            "status_id": int(StatusId.COMPLETED),
+        },
+        headers=assistant_user_token_headers,
+    )
+
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    if sds is None:
+        raise Exception
+    assert r.status_code == 200
+    assert sds.status_id == StatusId.COMPLETED
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_admin_sds_status_id_fail_with_normal_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_supervisor_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    create_assistant_log,
+    normal_user_token_headers,
+    db,
+    teardown,
+) -> None:
+
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/status_id",
+        json={
+            "status_id": int(StatusId.COMPLETED),
+        },
+        headers=normal_user_token_headers,
+    )
+
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    if sds is None:
+        raise Exception
+
+    assert r.status_code == 403

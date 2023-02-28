@@ -18,6 +18,7 @@
         </router-link>
       </div>
       <v-tabs class="top-menu-tabs" color="#057857">
+        <v-tab :to="{ name: 'adminSdsAssort' }">再仕分けSDS</v-tab>
         <v-tab :to="{ name: 'adminSdsBeforeStart' }">作業前SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsProcessing' }">作業中SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsCompleted' }">完了済みSDS </v-tab>

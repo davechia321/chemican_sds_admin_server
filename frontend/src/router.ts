@@ -1,10 +1,10 @@
 import Vue from 'vue';
 import Router, { Route } from 'vue-router';
 
-import { store } from '@/store/index';
-import { readIsLoggedIn, readUserProfile } from '@/store/main/getters';
 import { RoleId } from '@/lib/enum';
+import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actions';
+import { readIsLoggedIn, readUserProfile } from '@/store/main/getters';
 
 Vue.use(Router);
 
@@ -154,6 +154,14 @@ export default new Router({
             ),
         },
         {
+          path: 'sds/index/error',
+          name: 'sdsError',
+          component: () =>
+            import(
+              /* webpackChunkName: "error-sds" */ './views/main/general/SdsError.vue'
+            ),
+        },
+        {
           path: 'company/users',
           name: 'companyUsers',
           component: () =>
@@ -250,6 +258,14 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "sds-list" */ './views/main/admin/AdminUsers.vue'
+            ),
+        },
+        {
+          path: 'sds/index/assort',
+          name: 'adminSdsAssort',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAssort.vue'
             ),
         },
         {

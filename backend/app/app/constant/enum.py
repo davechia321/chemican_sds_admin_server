@@ -70,6 +70,7 @@ class PlanId(IntEnum):
 class StatusId(IntEnum):
     DEFAULT = 0
     PROCESSING = 10000
+    ASSORT = 15000
     ANALIZED = 20000
     ASSISTANT_CHECKING = 30000
     ASSISTANT_DONE = 40000
@@ -84,6 +85,7 @@ class StatusId(IntEnum):
         return [
             cls.DEFAULT,
             cls.PROCESSING,
+            cls.ASSORT,
             cls.ANALIZED,
             cls.ASSISTANT_CHECKING,
             cls.ASSISTANT_DONE,
@@ -99,6 +101,8 @@ class StatusId(IntEnum):
             return ""
         if self is self.PROCESSING:
             return "分析前"
+        if self is self.ASSORT:
+            return "分析中"
         if self is self.ANALIZED:
             return "分析中"
         if self is self.ASSISTANT_CHECKING:
@@ -114,7 +118,7 @@ class StatusId(IntEnum):
         if self is self.COMPLETED:
             return "完了"
         if self is self.ERROR:
-            return "エラー発生"
+            return "分析不可"
         return ""
 
 
@@ -123,3 +127,333 @@ class RoleId(IntEnum):
     ASSISTANT = 7000000
     SUPERVISOR = 8000000
     ADMIN = 9000000
+
+
+class LanguageId(IntEnum):
+    AF = 0
+    AM = 1
+    AR = 2
+    BG = 3
+    BG_LATN = 4
+    BN = 5
+    BS = 6
+    CA = 7
+    CEB = 8
+    CO = 9
+    CS = 10
+    CY = 11
+    DA = 12
+    DE = 13
+    EL = 14
+    EL_LATN = 15
+    EN = 16
+    EO = 17
+    ES = 18
+    ET = 19
+    EU = 20
+    FA = 21
+    FI = 22
+    FIL = 23
+    FR = 24
+    FY = 25
+    GA = 26
+    GD = 27
+    GL = 28
+    GU = 29
+    HA = 30
+    HAW = 31
+    HI = 32
+    HI_LATN = 33
+    HMN = 34
+    HR = 35
+    HT = 36
+    HU = 37
+    HY = 38
+    ID = 39
+    IG = 40
+    IS = 41
+    IT = 42
+    IW = 43
+    JA = 44
+    JA_LATN = 45
+    JV = 46
+    KA = 47
+    KK = 48
+    KM = 49
+    KN = 50
+    KO = 51
+    KU = 52
+    KY = 53
+    LA = 54
+    LB = 55
+    LO = 56
+    LT = 57
+    LV = 58
+    MG = 59
+    MI = 60
+    MK = 61
+    ML = 62
+    MN = 63
+    MR = 64
+    MS = 65
+    MT = 66
+    MY = 67
+    NE = 68
+    NL = 69
+    NO = 70
+    NY = 71
+    PA = 72
+    PL = 73
+    PS = 74
+    PT = 75
+    RO = 76
+    RU = 77
+    RU_LATN = 78
+    SD = 79
+    SI = 80
+    SK = 81
+    SL = 82
+    SM = 83
+    SN = 84
+    SO = 85
+    SQ = 86
+    SR = 87
+    ST = 88
+    SU = 89
+    SV = 90
+    SW = 91
+    TA = 92
+    TE = 93
+    TG = 94
+    TH = 95
+    TR = 96
+    UK = 97
+    UR = 98
+    UZ = 99
+    VI = 100
+    XH = 101
+    YI = 102
+    YO = 103
+    ZH = 104
+    ZH_LATN = 105
+    ZU = 106
+    OTHER = 999
+
+    @classmethod
+    def from_name(cls, name):
+        if name == "af":
+            return cls.AF
+        elif name == "am":
+            return cls.AM
+        elif name == "ar":
+            return cls.AR
+        elif name == "bg":
+            return cls.BG
+        elif name == "bg-Latn":
+            return cls.BG_LATN
+        elif name == "bn":
+            return cls.BN
+        elif name == "bs":
+            return cls.BS
+        elif name == "ca":
+            return cls.CA
+        elif name == "ceb":
+            return cls.CEB
+        elif name == "co":
+            return cls.CO
+        elif name == "cs":
+            return cls.CS
+        elif name == "cy":
+            return cls.CY
+        elif name == "da":
+            return cls.DA
+        elif name == "de":
+            return cls.DE
+        elif name == "el":
+            return cls.EL
+        elif name == "el-Latn":
+            return cls.EL_LATN
+        elif name == "en":
+            return cls.EN
+        elif name == "eo":
+            return cls.EO
+        elif name == "es":
+            return cls.ES
+        elif name == "et":
+            return cls.ET
+        elif name == "eu":
+            return cls.EU
+        elif name == "fa":
+            return cls.FA
+        elif name == "fi":
+            return cls.FI
+        elif name == "fil":
+            return cls.FIL
+        elif name == "fr":
+            return cls.FR
+        elif name == "fy":
+            return cls.FY
+        elif name == "ga":
+            return cls.GA
+        elif name == "gd":
+            return cls.GD
+        elif name == "gl":
+            return cls.GL
+        elif name == "gu":
+            return cls.GU
+        elif name == "ha":
+            return cls.HA
+        elif name == "haw":
+            return cls.HAW
+        elif name == "hi":
+            return cls.HI
+        elif name == "hi-Latn":
+            return cls.HI_LATN
+        elif name == "hmn":
+            return cls.HMN
+        elif name == "hr":
+            return cls.HR
+        elif name == "ht":
+            return cls.HT
+        elif name == "hu":
+            return cls.HU
+        elif name == "hy":
+            return cls.HY
+        elif name == "id":
+            return cls.ID
+        elif name == "ig":
+            return cls.IG
+        elif name == "is":
+            return cls.IS
+        elif name == "it":
+            return cls.IT
+        elif name == "iw":
+            return cls.IW
+        elif name == "ja":
+            return cls.JA
+        elif name == "ja-Latn":
+            return cls.JA_LATN
+        elif name == "jv":
+            return cls.JV
+        elif name == "ka":
+            return cls.KA
+        elif name == "kk":
+            return cls.KK
+        elif name == "km":
+            return cls.KM
+        elif name == "kn":
+            return cls.KN
+        elif name == "ko":
+            return cls.KO
+        elif name == "ku":
+            return cls.KU
+        elif name == "ky":
+            return cls.KY
+        elif name == "la":
+            return cls.LA
+        elif name == "lb":
+            return cls.LB
+        elif name == "lo":
+            return cls.LO
+        elif name == "lt":
+            return cls.LT
+        elif name == "lv":
+            return cls.LV
+        elif name == "mg":
+            return cls.MG
+        elif name == "mi":
+            return cls.MI
+        elif name == "mk":
+            return cls.MK
+        elif name == "ml":
+            return cls.ML
+        elif name == "mn":
+            return cls.MN
+        elif name == "mr":
+            return cls.MR
+        elif name == "ms":
+            return cls.MS
+        elif name == "mt":
+            return cls.MT
+        elif name == "my":
+            return cls.MY
+        elif name == "ne":
+            return cls.NE
+        elif name == "nl":
+            return cls.NL
+        elif name == "no":
+            return cls.NO
+        elif name == "ny":
+            return cls.NY
+        elif name == "pa":
+            return cls.PA
+        elif name == "pl":
+            return cls.PL
+        elif name == "ps":
+            return cls.PS
+        elif name == "pt":
+            return cls.PT
+        elif name == "ro":
+            return cls.RO
+        elif name == "ru":
+            return cls.RU
+        elif name == "ru-Latn":
+            return cls.RU_LATN
+        elif name == "sd":
+            return cls.SD
+        elif name == "si":
+            return cls.SI
+        elif name == "sk":
+            return cls.SK
+        elif name == "sl":
+            return cls.SL
+        elif name == "sm":
+            return cls.SM
+        elif name == "sn":
+            return cls.SN
+        elif name == "so":
+            return cls.SO
+        elif name == "sq":
+            return cls.SQ
+        elif name == "sr":
+            return cls.SR
+        elif name == "st":
+            return cls.ST
+        elif name == "su":
+            return cls.SU
+        elif name == "sv":
+            return cls.SV
+        elif name == "sw":
+            return cls.SW
+        elif name == "ta":
+            return cls.TA
+        elif name == "te":
+            return cls.TE
+        elif name == "tg":
+            return cls.TG
+        elif name == "th":
+            return cls.TH
+        elif name == "tr":
+            return cls.TR
+        elif name == "uk":
+            return cls.UK
+        elif name == "ur":
+            return cls.UR
+        elif name == "uz":
+            return cls.UZ
+        elif name == "vi":
+            return cls.VI
+        elif name == "xh":
+            return cls.XH
+        elif name == "yi":
+            return cls.YI
+        elif name == "yo":
+            return cls.YO
+        elif name == "zh":
+            return cls.ZH
+        elif name == "zh-Latn":
+            return cls.ZH_LATN
+        elif name == "zu":
+            return cls.ZU
+        else:
+            return cls.OTHER

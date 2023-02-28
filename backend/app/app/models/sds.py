@@ -15,6 +15,7 @@ from app.models.sds_section2_ghs import (
 )
 from app.models.sds_section3 import SdsSection3
 from app.models.sds_section2_label import SdsSection2Label
+from app.models.sds_type import SdsType
 from sqlalchemy import (
     Column,
     Date,
@@ -105,6 +106,9 @@ class Sds(Base):
     sds_section14 = relationship(
         "SdsSection14", back_populates="sds", uselist=False, lazy="joined",
     )
+    sds_type = relationship(
+        "SdsType", back_populates="sds", uselist=False, lazy="noload",
+    )
 
     def __init__(
         self,
@@ -136,6 +140,7 @@ class Sds(Base):
         ] = [],
         sds_section3_list: List[SdsSection3] = [],
         sds_section9_list: List[SdsSection9] = [],
+        sds_type: Optional[SdsType] = None,
     ):
         self.uuid = uuid
         self.company_id = company_id
@@ -165,3 +170,4 @@ class Sds(Base):
         self.sds_section3_list = sds_section3_list
         self.sds_section9_list = sds_section9_list
         self.sds_section14 = sds_section14
+        self.sds_type = sds_type

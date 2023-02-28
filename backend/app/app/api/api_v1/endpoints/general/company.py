@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import PlanId, RoleId, StatusId
+from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.constant.constant import (
     EXCEL_BLUE,
     EXCEL_GREEN,
@@ -66,6 +66,7 @@ from app.schemas.sds_section2_label import (
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Create, SdsSection14Update
+from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.utils import generate_password_reset_token
 from fastapi import (
@@ -1198,6 +1199,13 @@ async def post_sds_sdses(
                 ),
                 sds_section14=SdsSection14Create(
                     sds_id=sds_uuid, un_number="", deleted_at=None
+                ),
+                sds_type=SdsTypeCreate(
+                    sds_id=sds_uuid,
+                    language_id=LanguageId.JA,
+                    fee=0,
+                    is_embedded=False,
+                    deleted_at=None,
                 ),
             )
             obj_in_list.append(sds)

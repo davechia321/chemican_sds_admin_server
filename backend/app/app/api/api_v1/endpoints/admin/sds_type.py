@@ -1,0 +1,119 @@
+import os
+from typing import Any, Optional
+
+from app import crud
+from app.api import deps
+from app.constant.enum import LanguageId, RoleId
+from app.models.user import User
+from app.schemas.sds_type import SdsTypeCreate, SdsTypeUpdate
+from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import jwt
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+router = APIRouter()
+
+
+class SdsTypeCreateByGcs(BaseModel):
+    detected_language: str
+    is_embedded: bool
+    resource_name: str
+    language_id: Optional[int] = None
+    fee: int = 0
+
+
+class UpdateSdsTypeSdsType(BaseModel):
+    id: int
+    sds_id: str
+    language_id: int
+    fee: int
+    is_embedded: bool
+
+
+class UpdateSdsType(BaseModel):
+    sds_type: UpdateSdsTypeSdsType
+
+
+@router.post("/", response_model=None)
+def create_sds_type(
+    *,
+    sds_type_obj: SdsTypeCreateByGcs,
+    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    try:
+        access_payload = {"token_type": "access_token", "project": os.environ["PROJECT_NAME"]}
+        access_token = jwt.encode(
+            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+        )
+
+        if authorization.credentials != access_token:
+            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+
+        resource_name = sds_type_obj.resource_name
+        split_resource_name = resource_name.split("/")[-1]
+        split_file_name = split_resource_name.split(".")
+        timestamp = int(split_file_name[0])
+        name = f"{split_file_name[1]}.{split_file_name[2]}"
+
+        sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
+        if sds is None:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        
+        # Task: 日本語、英語以外はの場合は、SDSのstatus_idを変更する
+
+        # feeは仮で0を入れている
+        sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds.uuid)
+        sds_type_obj.fee = 0
+        sds_type_obj.language_id = LanguageId.from_name(name=sds_type_obj.detected_language).value
+
+        if sds_type is None:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+        obj_in = SdsTypeUpdate(
+            sds_id=sds.uuid,
+            language_id=sds_type_obj.language_id,
+            is_embedded=sds_type_obj.is_embedded,
+            fee=sds_type_obj.fee,
+        )
+        sds_type = crud.sds_type.update(db=db, sds_id=sds.uuid, obj_in=obj_in)
+
+        return None
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.put("/{sds_id}", response_model=UpdateSdsTypeSdsType)
+def update_sds_type(
+    *,
+    sds_id: str,
+    sds_type_obj: UpdateSdsTypeSdsType,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
+
+        if sds_type is None:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+        obj_in = SdsTypeUpdate(
+            sds_id=sds_type_obj.sds_id, language_id=sds_type_obj.language_id, is_embedded=sds_type_obj.is_embedded, fee=sds_type_obj.fee,
+        )
+        sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
+
+        res = jsonable_encoder({"sds_type": sds_type})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )

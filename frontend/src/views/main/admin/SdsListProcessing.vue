@@ -14,8 +14,45 @@
             :isLoading="isLoadingSdses"
             @fetchItems="fetchSdses"
             @downloadSds="downloadSds"
+            @skip="skip"
           />
         </div>
+      </div>
+      <div class="col">
+        <template>
+          <v-row justify="center">
+            <v-dialog v-model="dialogShow" persistent max-width="520">
+              <v-card>
+                <v-card-title class="text-h5"
+                  >本当にスキップしてもよろしいですか？</v-card-title
+                >
+                <v-card-actions>
+                  <v-spacer></v-spacer>
+                  <v-btn
+                    color="green darken-1"
+                    text
+                    @click="dialogShow = false"
+                  >
+                    キャンセル
+                  </v-btn>
+                  <v-btn
+                    color="green darken-1"
+                    text
+                    @click="
+                      dialogShow = false;
+                      updateCompanyFileToAssort(
+                        skipPdf.uuid,
+                        skipPdf.assistantLogId
+                      );
+                    "
+                  >
+                    OK
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
+          </v-row>
+        </template>
       </div>
     </div>
   </v-main>
@@ -25,7 +62,9 @@
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
+  dispatchAdminDeleteAssistantLogs,
   dispatchAdminGetCompanySdsData,
+  dispatchAdminUpdateCompanySdsStatusId,
   dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actions';
 import AdminCompanySdsTableProcessing, {
@@ -33,11 +72,18 @@ import AdminCompanySdsTableProcessing, {
 } from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';
 import { onMounted, ref } from 'vue';
 
+export interface PdfItem {
+  uuid: string | undefined;
+  assistantLogId: number | undefined;
+}
+
 const assistantLogs = ref<AssistantLog[]>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
+const dialogShow = ref<boolean>(false);
+const skipPdf = ref<PdfItem>();
 
 const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
@@ -73,6 +119,37 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
+const updateCompanyFileToAssort = async (
+  sdsId: string,
+  assistantLogId: number
+): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  // assistant logを削除
+  const deletePayload = {
+    assistantLogId: assistantLogId,
+  };
+  const deleteResponse = await dispatchAdminDeleteAssistantLogs(
+    store,
+    deletePayload
+  );
+
+  if (deleteResponse.status === 200) {
+    const updatePayload = {
+      fileUuid: sdsId,
+      statusId: StatusId.ASSORT.value,
+    };
+    const updateResponse = await dispatchAdminUpdateCompanySdsStatusId(
+      store,
+      updatePayload
+    );
+  }
+
+  isLoadingSdses.value = false;
+
+  await fetchSdses();
+};
+
 const downloadSds = async (
   sdsId: string,
   companyId: string,
@@ -90,6 +167,14 @@ const downloadSds = async (
     element.target = '_blank';
     element.click();
   }
+};
+
+const skip = (uuid?: string, assistantLogId?: number): void => {
+  dialogShow.value = true;
+  skipPdf.value = {
+    uuid: uuid,
+    assistantLogId: assistantLogId,
+  };
 };
 
 onMounted(async (): Promise<void> => {

@@ -1,9 +1,12 @@
 import datetime
 from typing import Dict, Generator
 
+import os
+from jose import jwt
+
 import pytest
 from app import crud, schemas
-from app.constant.enum import PlanId, RoleId, StatusId
+from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
@@ -12,66 +15,61 @@ from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.company import Company
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
-from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
+from app.models.sds_section1 import (SdsSection1Importer,
+                                     SdsSection1Manufacturer)
 from app.models.sds_section2_ghs import (
-    SdsSection2Ghs,
-    SdsSection2GhsReproductiveToxicity,
+    SdsSection2Ghs, SdsSection2GhsReproductiveToxicity,
     SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure,
-)
+    SdsSection2GhsToxicitySingleExposure)
 from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import SdsSection3, SdsSection3Cas
 from app.models.sds_section9 import SdsSection9
 from app.models.sds_section14 import SdsSection14
+from app.models.sds_type import SdsType
 from app.models.user import User
 from app.tests.constant.sds import sds_data
-from app.tests.constant.seed import (
-    assistant_user2_email,
-    assistant_user2_name,
-    assistant_user2_uuid,
-    assistant_user_email,
-    assistant_user_name,
-    assistant_user_uuid,
-    supervisor_user_uuid,
-    supervisor_user_name,
-    supervisor_user_email,
-    supervisor_user2_uuid,
-    supervisor_user2_name,
-    supervisor_user2_email,
-    customer_company_customer_id,
-    customer_company_other_user_email,
-    customer_company_other_user_name,
-    customer_company_other_user_uuid,
-    customer_company_payment_method_id,
-    customer_company_phone,
-    customer_company_renewed_at,
-    customer_company_sds_company_name,
-    customer_company_sds_name,
-    customer_company_sds_note,
-    customer_company_sds_timestamp,
-    customer_company_sds_url,
-    customer_company_sds_uuid,
-    customer_company_subscribed_at,
-    customer_company_subscription_id,
-    customer_company_subscription_schedule_id,
-    customer_company_user_email,
-    customer_company_user_uuid,
-    customer_company_uuid,
-    other_customer_company_customer_id,
-    other_customer_company_phone,
-    other_customer_company_sds_company_name,
-    other_customer_company_sds_name,
-    other_customer_company_sds_note,
-    other_customer_company_sds_timestamp,
-    other_customer_company_sds_uuid,
-    other_customer_company_subscription_id,
-    other_customer_company_user_email,
-    other_customer_company_user_uuid,
-    other_customer_company_uuid,
-    super_company_name,
-    super_company_phone,
-    super_user_uuid,
-)
+from app.tests.constant.seed import (assistant_user2_email,
+                                     assistant_user2_name,
+                                     assistant_user2_uuid,
+                                     assistant_user_email, assistant_user_name,
+                                     assistant_user_uuid,
+                                     customer_company_customer_id,
+                                     customer_company_other_user_email,
+                                     customer_company_other_user_name,
+                                     customer_company_other_user_uuid,
+                                     customer_company_payment_method_id,
+                                     customer_company_phone,
+                                     customer_company_renewed_at,
+                                     customer_company_sds_company_name,
+                                     customer_company_sds_name,
+                                     customer_company_sds_note,
+                                     customer_company_sds_timestamp,
+                                     customer_company_sds_url,
+                                     customer_company_sds_uuid,
+                                     customer_company_subscribed_at,
+                                     customer_company_subscription_id,
+                                     customer_company_subscription_schedule_id,
+                                     customer_company_user_email,
+                                     customer_company_user_uuid,
+                                     customer_company_uuid,
+                                     other_customer_company_customer_id,
+                                     other_customer_company_phone,
+                                     other_customer_company_sds_company_name,
+                                     other_customer_company_sds_name,
+                                     other_customer_company_sds_note,
+                                     other_customer_company_sds_timestamp,
+                                     other_customer_company_sds_uuid,
+                                     other_customer_company_subscription_id,
+                                     other_customer_company_user_email,
+                                     other_customer_company_user_uuid,
+                                     other_customer_company_uuid,
+                                     super_company_name, super_company_phone,
+                                     super_user_uuid, supervisor_user2_email,
+                                     supervisor_user2_name,
+                                     supervisor_user2_uuid,
+                                     supervisor_user_email,
+                                     supervisor_user_name,
+                                     supervisor_user_uuid)
 from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
@@ -137,6 +135,35 @@ def other_company_user_token_headers(
     return authentication_token_from_email(
         client=client, email=other_customer_company_user_email, db=db
     )
+
+
+@pytest.fixture(scope="function")
+def language_detect_api_token_headers(
+    client: TestClient, db: Session,
+) -> Dict[str, str]:
+    access_payload = {"token_type": "access_token", "project": os.environ["PROJECT_NAME"]}
+    access_token = jwt.encode(
+        access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+    )
+
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    return headers
+
+
+@pytest.fixture(scope="function")
+def language_detect_api_wrong_token_headers(
+    client: TestClient, db: Session,
+) -> Dict[str, str]:
+    access_token = "wrong_token"
+
+    headers = {
+        "Authorization": f"Bearer {access_token}",
+        "Content-Type": "application/json",
+    }
+    return headers
 
 
 @pytest.fixture(scope="function")
@@ -586,6 +613,13 @@ def create_sds_completed() -> Sds:
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -711,6 +745,13 @@ def create_sds_processed() -> Sds:
         sds_section2_ghs_toxicity_single_exposures=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -838,6 +879,13 @@ def create_sds_cross_check_done() -> Sds:
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -963,6 +1011,13 @@ def create_sds_cross_checking() -> Sds:
         sds_section2_ghs_toxicity_single_exposures=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -1090,6 +1145,13 @@ def create_sdses_analisys_completed():
             sds_section2_ghs_toxicity_single_exposures=[],
             sds_section14=schemas.sds_section14.SdsSection14Create(
                 sds_id=str(i), un_number="1294", deleted_at=None,
+            ),
+            sds_type=schemas.sds_type.SdsTypeCreate(
+                sds_id=str(i),
+                language_id=LanguageId.JA,
+                fee=0,
+                is_embedded=False,
+                deleted_at=None,
             ),
         )
         for i in range(50)
@@ -1223,6 +1285,13 @@ def create_sds_analisys_completed() -> Sds:
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -1348,6 +1417,13 @@ def create_sds_analisys_checking():
         sds_section2_ghs_toxicity_single_exposures=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -1475,6 +1551,13 @@ def create_sds_analisys_assistant_done():
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -1600,6 +1683,13 @@ def create_sds_analisys_cross_checking():
         sds_section2_ghs_toxicity_single_exposures=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -1730,6 +1820,13 @@ def create_sds_analisys_cross_check_done():
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -1856,6 +1953,145 @@ def create_sds_analisys_processed():
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
+    )
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+
+    return sds
+
+
+@pytest.fixture(scope="function")
+def create_sds_completed():
+    session = SessionLocal()
+    sds_in = schemas.sds.SdsCreate(
+        uuid=customer_company_sds_uuid,
+        company_id=customer_company_uuid,
+        deleted_at=None,
+        company_name=customer_company_sds_company_name,
+        name=customer_company_sds_name,
+        timestamp=customer_company_sds_timestamp,
+        updated_by=customer_company_user_uuid,
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
+        status_id=StatusId.COMPLETED,
+        note=customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="customer_company_sds_uuid",
+                sds_id=customer_company_sds_uuid,
+                deleted_at=None,
+                sds_section3_list=[
+                    schemas.sds_section3.SdsSection3Create(
+                        material_name="エタノール",
+                        concentration="10% >",
+                        encs_number="1234",
+                        ishl_number="9876",
+                        sds_section3_cas_list=[
+                            schemas.sds_section3.SdsSection3CasCreate(
+                                cas_number="123-111-4444", deleted_at=None,
+                            ),
+                        ],
+                    )
+                ],
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="田中商事株式会社",
+                        address="東京都中央区築地1-2-3",
+                        phone="012-333-333",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="富士陶業株式会社",
+                        address="静岡県大和1-3-3",
+                        phone="084-587-8201",
+                    ),
+                ],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    )
+                ],
+            ),
+        ],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=False,
+            fire=False,
+            fire_circle=False,
+            gas=False,
+            toxic=False,
+            corrosion=False,
+            exclamation=False,
+            health=False,
+            environment=False,
+        ),
+        sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+            sds_id=customer_company_sds_uuid,
+            deleted_at=None,
+            explosives="",
+            flammable_gases="",
+            aerosols="",
+            oxidizing_gases="",
+            gases_under_pressure="",
+            flammable_liquids="",
+            flammable_solids="",
+            self_reactive="",
+            pyrophoric_liquids="",
+            pyrophoric_solids="",
+            self_heating="",
+            substances_and_mixtures="",
+            oxidizing_liquids="",
+            oxidizing_solids="",
+            organic_peroxides="",
+            corrosive_to_metals="",
+            desensitized_explosives="",
+            acute_toxicity_oral="",
+            acute_toxicity_dermal="",
+            acute_toxicity_inhalation_gases="",
+            acute_toxicity_inhalation_vapours="",
+            acute_toxicity_inhalation_dusts="",
+            acute_toxicity_inhalation_mists="",
+            skin_corrosion_irritation="",
+            serious_eye_damage_irritation="",
+            respiratory_sensitization="",
+            skin_sensitization="",
+            germ_cell_mutagenicity="",
+            carcinogenicity="",
+            aspiration_hazard="",
+            hazardous_to_the_aquatic_environment_acute="",
+            hazardous_to_the_aquatic_environment_long_term="",
+            hazardous_to_the_ozone_layer="",
+        ),
+        sds_section2_ghs_reproductive_toxicities=[],
+        sds_section2_ghs_toxicity_repeated_exposures=[],
+        sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -1945,6 +2181,13 @@ def create_sds_analisys_not_completed():
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
@@ -2084,6 +2327,13 @@ def create_other_company_sds_analisys_completed():
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=other_customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
 
@@ -2146,6 +2396,10 @@ def teardown_before_test():
 
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsType).delete()
     session.commit()
 
     session = SessionLocal()
@@ -2223,6 +2477,10 @@ def teardown():
 
     session = SessionLocal()
     session.query(AssistantLog).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsType).delete()
     session.commit()
 
     session = SessionLocal()

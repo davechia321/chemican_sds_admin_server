@@ -145,6 +145,16 @@ export interface IndexAdminSds {
     created_at: string;
     deleted_at: string | null;
     updated_at: string;
+    sds_type: {
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+      id: number;
+      sds_id: string;
+      language_id: number;
+      is_embedded: boolean;
+      fee: number;
+    };
     assistant_logs: Array<{
       id: number;
       file_id: string;

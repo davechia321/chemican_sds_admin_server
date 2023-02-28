@@ -1,0 +1,66 @@
+#!/usr/bin/env python
+# coding: utf-8
+
+import json
+# 自作パッケージへのPATHを通す
+import os
+import shutil
+import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile, template
+
+import pdf2image
+
+current_dir = os.path.join(Path().resolve())
+sys.path.append(str(current_dir) + '/package')
+
+from fastapi import UploadFile
+from google.cloud import storage
+from google.oauth2 import service_account
+from package.google_cloud_vision import GoogleCloudVision
+from package.pdf_text_extractor import PdfTextExtractor
+
+
+def save_upload_file_tmp(upload_file: UploadFile) -> Path:
+    try:
+        tmp_dir = "/tmp"
+        suffix = Path(upload_file.filename).suffix
+        with NamedTemporaryFile(delete=False, suffix=suffix, dir=tmp_dir) as tmp:
+            shutil.copyfileobj(upload_file.file, tmp)
+            tmp_path = Path(tmp.name)
+    finally:
+        upload_file.file.close()
+    return tmp_path
+
+
+def detect_language_and_is_text_extractable_judge(filepath):
+    #PDFテキストがコピペ可能かどうか
+    is_text_extractable = False
+    # Text Extractorのインスタンス生成
+    pdf_text_extractor = PdfTextExtractor(line_overlap=0.5, word_margin=0.1, char_margin=2, line_margin=0.2, detect_vertical=False)
+    #言語判定
+    detected_language = pdf_text_extractor.detect_language(filepath)
+    if detected_language:
+        is_text_extractable = True
+
+    if not is_text_extractable:
+        # Cloud Vision OCR 言語判定
+        google_cloud_vision = GoogleCloudVision()
+        detected_language = google_cloud_vision.detect_language(filepath)
+
+    return {
+        "detected_language": detected_language,
+        "is_embedded": is_text_extractable
+    }
+
+
+def make_bucket_obj(bucket_name):
+    service_account_file = os.environ["GOOGLE_CLOUD_STORAGE_SERVICE_ACCOUNT"]
+    credentials = service_account.Credentials.from_service_account_info(json.loads(service_account_file))
+
+    client = storage.Client(
+        credentials=credentials,
+        project=credentials.project_id,
+    )
+    bucket = client.bucket(bucket_name)
+    return bucket

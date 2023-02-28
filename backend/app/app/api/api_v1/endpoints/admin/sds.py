@@ -5,64 +5,39 @@ from typing import Any, List, Optional
 import pandas as pd
 from app import crud
 from app.api import deps
-from app.constant.constant import (
-    COLUMN_SECTION2,
-    COLUMN_SECTION2_GHS,
-    COLUMN_SECTION2_GHS_REPRODUCTIVE_TOXICITY,
-    COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,
-    COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,
-    COLUMN_SECTION2_LABEL,
-    IS_LABEL_EXIST,
-    IS_LABEL_NOT_EXIST,
-    NEED_CHECK,
-    NO_CATEGORY_DATA,
-    SEPARATOR,
-)
+from app.constant.constant import (COLUMN_SECTION2, COLUMN_SECTION2_GHS,
+                                   COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,
+                                   COLUMN_SECTION2_GHS_REPRODUCTIVE_TOXICITY,
+                                   COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,
+                                   COLUMN_SECTION2_LABEL, IS_LABEL_EXIST,
+                                   IS_LABEL_NOT_EXIST, NEED_CHECK,
+                                   NO_CATEGORY_DATA, SEPARATOR)
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
+from app.libs.validator import (filename_date_validation, section1_validation,
+                                section2_validation, section3_validation,
+                                section9_validation, section14_validation)
 from app.models.user import User
-from app.libs.validator import (
-    filename_date_validation,
-    section1_validation,
-    section2_validation,
-    section3_validation,
-    section9_validation,
-    section14_validation,
-)
 from app.plugin.dateparser import convertDate
 from app.plugin.slack import sendSlackNotification
+from app.schemas.assistant_log import (AssistantLogBase, AssistantLogCreate,
+                                       AssistantLogUpdate)
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
-from app.schemas.assistant_log import (
-    AssistantLogUpdate,
-    AssistantLogCreate,
-    AssistantLogBase,
-)
-from app.schemas.sds import SdsBase, SdsUpdate
-from app.schemas.sds_section1 import (
-    SdsSection1ManufacturerUpdate,
-    SdsSection1ImporterUpdate,
-)
+from app.schemas.sds import SdsBase, SdsUpdate, SdsUpdateStatusId
 from app.schemas.sds_product import SdsProductUpdate
+from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
+                                      SdsSection1ManufacturerUpdate)
 from app.schemas.sds_section2_ghs import (
     SdsSection2GhsReproductiveToxicityUpdate,
     SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
-)
+    SdsSection2GhsToxicitySingleExposureUpdate, SdsSection2GhsUpdate)
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    File,
-    Form,
-    HTTPException,
-    Query,
-    UploadFile,
-)
+from app.schemas.sds_type import SdsTypeBase
+from fastapi import (APIRouter, Body, Depends, File, Form, HTTPException,
+                     Query, UploadFile)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -71,9 +46,209 @@ from sqlalchemy.orm import Session
 router = APIRouter()
 
 
+class GetSdsesSdsSdsProductSection3Cas(BaseModel):
+    id: int
+    cas_number: str
+    sds_id: str
+    sds_section3_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsProductSection3(BaseModel):
+    id: int
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_id: str
+    sds_product_id: str
+    sds_section3_cas_list: List[GetSdsesSdsSdsProductSection3Cas]
+
+
+class GetSdsesSdsSdsProductSection9(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: str
+    condition: str
+    flash_point: str
+    physical_condition: str
+    form: str
+    measurement_method: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsProductSection1Importer(BaseModel):
+    id: int
+    name: str
+    address: str
+    phone: str
+    sds_id: str
+    sds_product_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsProductSection1Manufacturer(BaseModel):
+    id: int
+    name: str
+    address: str
+    phone: str
+    sds_id: str
+    sds_product_id: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsProduct(BaseModel):
+    id: int
+    name: str
+    sds_id: str
+    sds_section3_list: List[GetSdsesSdsSdsProductSection3]
+    sds_section9_list: List[GetSdsesSdsSdsProductSection9]
+    sds_section1_importers: List[GetSdsesSdsSdsProductSection1Importer]
+    sds_section1_manufacturer: List[GetSdsesSdsSdsProductSection1Manufacturer]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection14(BaseModel):
+    id: int
+    sds_id: str
+    un_number: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2GhsReproductiveToxicity(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2GhsToxicitySingleExposure(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
+    id: int
+    sds_id: str
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2Ghs(BaseModel):
+    id: int
+    sds_id: str
+    oxidizing_gases: str
+    substances_and_mixtures: str
+    acute_toxicity_dermal: str
+    respiratory_sensitization: str
+    gases_under_pressure: str
+    oxidizing_liquids: str
+    acute_toxicity_inhalation_gases: str
+    skin_sensitization: str
+    flammable_liquids: str
+    oxidizing_solids: str
+    acute_toxicity_inhalation_vapours: str
+    germ_cell_mutagenicity: str
+    flammable_solids: str
+    organic_peroxides: str
+    acute_toxicity_inhalation_dusts: str
+    carcinogenicity: str
+    explosives: str
+    self_reactive: str
+    corrosive_to_metals: str
+    acute_toxicity_inhalation_mists: str
+    aspiration_hazard: str
+    flammable_gases: str
+    pyrophoric_liquids: str
+    desensitized_explosives: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    aerosols: str
+    pyrophoric_solids: str
+    acute_toxicity_oral: str
+    skin_corrosion_irritation: str
+    hazardous_to_the_ozone_layer: str
+    self_heating: str
+    serious_eye_damage_irritation: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSdsSdsSection2Label(BaseModel):
+    id: int
+    sds_id: str
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsesSds(BaseModel):
+    id: int
+    uuid: str
+    name: str
+    company_name: str
+    note: str
+    status_id: int
+    timestamp: int
+    updated_by: str
+    file_id: str
+    company_id: str
+    published_at: Optional[datetime]
+    revised_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+    sds_type: Optional[SdsTypeBase]
+    sds_section2_ghs: GetSdsesSdsSdsSection2Ghs
+    sds_section2_label: GetSdsesSdsSdsSection2Label
+    sds_section2_ghs_reproductive_toxicities: List[
+        GetSdsesSdsSdsSection2GhsReproductiveToxicity
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        GetSdsesSdsSdsSection2GhsToxicitySingleExposure
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        GetSdsesSdsSdsSection2GhsToxicityRepeatedExposure
+    ]
+    sds_section14: GetSdsesSdsSdsSection14
+    sds_products: List[GetSdsesSdsSdsProduct]
+
+
 class GetSdses(BaseModel):
-    sdses: List[SdsBase]
+    sdses: List[GetSdsesSds]
     total: int
+
+
 
 
 class UpdateAdminSdsByExcel(BaseModel):
@@ -1801,6 +1976,38 @@ async def update_sds(
             ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
+
+        return JSONResponse(content=jsonable_encoder({}))
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.put("/{sds_id}/status_id", response_model=UpdateSds)
+async def update_sds_status_id(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_id: str = "",
+    obj_in: SdsUpdateStatusId = None,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    """
+    SDSのステータスを更新する
+    """
+    try:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
+
+        if prev_sds is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        # DBに保存
+        crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         return JSONResponse(content=jsonable_encoder({}))
 

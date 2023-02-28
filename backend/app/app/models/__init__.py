@@ -1,6 +1,7 @@
 from .assistant_log import AssistantLog  # noqa
 from .assistant_log_cross_check import AssistantLogCrossCheck  # noqa
 from .company import Company  # noqa
+from .m_language import MLanguage  # noqa
 from .m_plan import MPlan  # noqa
 from .m_role import MRole  # noqa
 from .m_status import MStatus  # noqa
@@ -17,4 +18,5 @@ from .sds_section2_label import SdsSection2Label  # noqa
 from .sds_section3 import SdsSection3, SdsSection3Cas  # noqa
 from .sds_section9 import SdsSection9  # noqa
 from .sds_section14 import SdsSection14  # noqa
+from .sds_type import SdsType  # noqa
 from .user import User  # noqa
