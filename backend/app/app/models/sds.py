@@ -157,7 +157,7 @@ class Sds(Base):
             SdsSection2GhsToxicityRepeatedExposure
         ] = [],
         sds_section3_list: List[SdsSection3] = [],
-        sds_section8: List[SdsSection8] = [],
+        sds_section8_list: List[SdsSection8] = [],
         sds_section8_jsoh_list: List[SdsSection8JSOH] = [],
         sds_section8_dnel_dmel_list: List[SdsSection8DNELDMEL] = [],
         sds_section8_acgih_list: List[SdsSection8ACGIH] = [],
@@ -190,7 +190,7 @@ class Sds(Base):
             sds_section2_ghs_reproductive_toxicities
         )
         self.sds_section3_list = sds_section3_list
-        self.sds_section8 = sds_section8
+        self.sds_section8_list = sds_section8_list
         self.sds_section8_jsoh_list = sds_section8_jsoh_list
         self.sds_section8_dnel_dmel_list = sds_section8_dnel_dmel_list
         self.sds_section8_acgih_list = sds_section8_acgih_list

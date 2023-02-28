@@ -114,6 +114,7 @@
       :hazardousToTheOzoneLayer.sync="
         sds.sds_section2_ghs.hazardousToTheOzoneLayer
       "
+      :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
     />
     <v-alert
@@ -271,6 +272,7 @@ const sds = ref<CompanySds>({
   sds_section2_ghs_reproductive_toxicities: [],
   sds_section2_ghs_toxicity_single_exposures: [],
   sds_section2_ghs_toxicity_repeated_exposures: [],
+  sds_section8_list: [],
   sds_products: [],
   sds_section14: {
     id: 0,
@@ -410,6 +412,7 @@ const fetchAdminCompanySds = async (): Promise<void> => {
       res.data.sds.sds_section2_ghs_toxicity_repeated_exposures;
 
     sds.value.sds_section14 = res.data.sds.sds_section14;
+    sds.value.sds_section8_list = res.data.sds.sds_section8_list;
     sds.value.sds_products = res.data.sds.sds_products;
 
     productFormItems.value.splice(0);

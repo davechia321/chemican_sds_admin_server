@@ -198,7 +198,6 @@ const updateCas = (e: Array<string>) => {
       created_at: '',
       updated_at: '',
       deleted_at: '',
-      sds_section8_list: [],
       sds_section8_acgih_list: [],
       sds_section8_jsoh_list: [],
       sds_section8_dnel_dmel_list: [],

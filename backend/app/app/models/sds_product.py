@@ -66,9 +66,6 @@ class SdsProduct(Base):
         uselist=True,
         cascade="all, delete-orphan",
     )
-    sds_section8_list = relationship(
-        "SdsSection8", back_populates="sds_product", uselist=True, lazy="noload",
-    )
     sds_section8_jsoh_list = relationship(
         "SdsSection8JSOH", back_populates="sds_product", uselist=True, lazy="noload",
     )
@@ -95,7 +92,6 @@ class SdsProduct(Base):
         sds_section1_manufacturers: List[SdsSection1Manufacturer] = [],
         sds_section1_importers: List[SdsSection1Importer] = [],
         sds_section3_list: List[SdsSection3] = [],
-        sds_section8_list: List[SdsSection8] = [],
         sds_section8_jsoh_list: List[SdsSection8JSOH] = [],
         sds_section8_dnel_dmel_list: List[SdsSection8DNELDMEL] = [],
         sds_section8_acgih_list: List[SdsSection8ACGIH] = [],
@@ -106,7 +102,6 @@ class SdsProduct(Base):
         self.sds_section3_list = sds_section3_list
         self.sds_section1_manufacturers = sds_section1_manufacturers
         self.sds_section1_importers = sds_section1_importers
-        self.sds_section8_list = sds_section8_list
         self.sds_section8_jsoh_list = sds_section8_jsoh_list
         self.sds_section8_dnel_dmel_list = sds_section8_dnel_dmel_list
         self.sds_section8_acgih_list = sds_section8_acgih_list

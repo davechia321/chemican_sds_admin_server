@@ -7,7 +7,6 @@ from pydantic import BaseModel
 # Shared properties
 class SdsSection8Base(BaseModel):
     sds_id: Optional[str]
-    sds_product_id: Optional[int]
     skin_protection: str
     deleted_at: Optional[datetime] = None
 
@@ -15,7 +14,6 @@ class SdsSection8Base(BaseModel):
 # Properties to receive via API on creation
 class SdsSection8Create(SdsSection8Base):
     sds_id: Optional[str]
-    sds_product_id: Optional[int]
     skin_protection: str
     deleted_at: Optional[datetime] = None
 
@@ -23,7 +21,6 @@ class SdsSection8Create(SdsSection8Base):
 # Properties to receive via API on update
 class SdsSection8Update(SdsSection8Base):
     sds_id: Optional[str] = None
-    sds_product_id: Optional[int] = None
     skin_protection: str
     deleted_at: Optional[datetime] = None
 

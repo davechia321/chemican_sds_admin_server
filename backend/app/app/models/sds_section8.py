@@ -20,7 +20,6 @@ class SdsSection8(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
-    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=True)
     skin_protection = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
@@ -32,19 +31,11 @@ class SdsSection8(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship("Sds", back_populates="sds_section8_list", lazy="noload")
-    sds_product = relationship(
-        "SdsProduct", back_populates="sds_section8_list", lazy="noload"
-    )
 
     def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: Optional[int],
-        skin_protection: str,
-        deleted_at: Optional[str] = None,
+        self, sds_id: str, skin_protection: str, deleted_at: Optional[str] = None,
     ):
         self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
         self.skin_protection = skin_protection
         self.deleted_at = deleted_at
 

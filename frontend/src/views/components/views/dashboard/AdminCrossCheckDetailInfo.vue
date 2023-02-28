@@ -151,6 +151,14 @@ export interface Sds {
     updated_at: string;
     deleted_at: string | null;
   }>;
+  sds_section8_list: Array<{
+    id: number;
+    sds_id: string;
+    skin_protection: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
   sds_section14: {
     id: number;
     sds_id: string;
@@ -202,15 +210,6 @@ export interface Sds {
       name: string;
       address: string;
       phone: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    sds_section8_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_product_id: string;
-      skin_protection: string;
       created_at: string;
       updated_at: string;
       deleted_at: string | null;

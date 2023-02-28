@@ -230,7 +230,6 @@ class SdsUpdateBodyManufacturer(BaseModel):
 class SdsUpdateBodyProduct(BaseModel):
     name: str
     sds_section3_list: List[SdsUpdateBodySection3]
-    sds_section8_list: List[SdsUpdateBodySection8]
     sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
     sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
@@ -289,7 +288,6 @@ class GetSdsSdsProductSection3Cas(BaseModel):
     created_at: str
     updated_at: str
     deleted_at: Optional[datetime.datetime]
-    sds_section8_list: List[GetSdsSection8]
     sds_section8_acgih_list: List[GetSdsSection8ACGIH]
     sds_section8_dnel_dmel_list: List[GetSdsSection8DNELDMEL]
     sds_section8_jsoh_list: List[GetSdsSection8JSOH]
@@ -1271,6 +1269,7 @@ async def post_sds_sdses(
                     hazardous_to_the_aquatic_environment_long_term="",
                     hazardous_to_the_ozone_layer="",
                 ),
+                sds_section8_list=[],
                 sds_section14=SdsSection14Create(
                     sds_id=sds_uuid, un_number="", deleted_at=None
                 ),
@@ -1446,6 +1445,7 @@ async def update_sds(
     reproductive_toxicities: List[str] = Body(default=[]),
     specific_target_organ_toxicity_single_exposures: List[str] = Body(default=[]),
     specific_target_organ_toxicity_repeated_exposures: List[str] = Body(default=[]),
+    sds_section8_list: List[str] = Body(default=[]),
     products: List[SdsUpdateBodyProduct] = Body(default=[]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
@@ -1532,10 +1532,6 @@ async def update_sds(
                             phone=manufacturer.phone,
                         )
                         for manufacturer in p.manufacturers
-                    ],
-                    sds_section8_list=[
-                        SdsSection8Update(skin_protection=section8.skin_protection,)
-                        for section8 in p.sds_section8_list
                     ],
                     sds_section8_jsoh_list=[
                         SdsSection8JSOHUpdate(
@@ -1646,6 +1642,10 @@ async def update_sds(
             sds_section2_ghs_toxicity_repeated_exposures=[
                 SdsSection2GhsToxicityRepeatedExposureUpdate(text=text, sds_id=sds_id)
                 for text in specific_target_organ_toxicity_repeated_exposures
+            ],
+            sds_section8_list=[
+                SdsSection8Update(skin_protection=skin_protection,)
+                for skin_protection in sds_section8_list
             ],
             sds_section14=SdsSection14Update(
                 sds_id=sds_id, un_number=un_number, deleted_at=None,

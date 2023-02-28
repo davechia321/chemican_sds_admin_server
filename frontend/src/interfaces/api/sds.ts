@@ -70,6 +70,14 @@ export interface IndexAdminSds {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    sds_section8_list: Array<{
+      id: number;
+      sds_id: string;
+      skin_protection: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section14: {
       id: number;
       sds_id: string;
@@ -134,15 +142,6 @@ export interface IndexAdminSds {
         phone: string;
         sds_id: string;
         sds_product_id: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      sds_section8_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_product_id: string;
-        skin_protection: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -293,6 +292,14 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    sds_section8_list: Array<{
+      id: number;
+      sds_id: string;
+      skin_protection: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section14: {
       id: number;
       sds_id: string;
@@ -335,15 +342,6 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
         physical_condition: string;
         form: string;
         measurement_method: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      sds_section8_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_product_id: string;
-        skin_protection: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -475,6 +473,7 @@ export interface AdminUpdateSdsRequestBody {
   reproductive_toxicities: Array<string>;
   specific_target_organ_toxicity_single_exposures: Array<string>;
   specific_target_organ_toxicity_repeated_exposures: Array<string>;
+  sds_section8_list: Array<string>;
   products: Array<{
     name: string;
     sds_section3_list: Array<{
@@ -485,9 +484,6 @@ export interface AdminUpdateSdsRequestBody {
       sds_section3_cas_list: Array<{
         cas_number: string;
       }>;
-    }>;
-    sds_section8_list: Array<{
-      skin_protection: string;
     }>;
     sds_section8_acgih_list: Array<{
       category: string;
@@ -627,6 +623,14 @@ export interface AdminUpdateSdsResponse {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    sds_section8_list: Array<{
+      id: number;
+      sds_id: string;
+      skin_protection: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section14: {
       id: number;
       sds_id: string;
@@ -669,15 +673,6 @@ export interface AdminUpdateSdsResponse {
         physical_condition: string;
         form: string;
         measurement_method: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      sds_section8_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_product_id: string;
-        skin_protection: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;

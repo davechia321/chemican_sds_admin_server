@@ -402,10 +402,9 @@
               <div class="mx-auto mb-5 ml-5" v-if="products.length">
                 <div class="text-subtitle-1">皮膚の保護具</div>
                 <SdsTableSection8
-                  v-for="(section8, index) in products[productIndex]
-                    .sds_section8_list"
+                  v-for="(section8, index) in sdsSection8List"
                   :section8="section8"
-                  :length="products[productIndex].sds_section8_list.length"
+                  :length="sdsSection8List.length"
                   :isEditing="isEditing"
                   @deleteData="deleteSection8(index)"
                   @update:section8="updateSection8($event, index)"
@@ -667,15 +666,6 @@ export interface SdsProduct {
     name: string;
     address: string;
     phone: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section8_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: string;
-    skin_protection: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -972,6 +962,11 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
+  sdsSection8List: {
+    type: Array as PropType<Array<SdsSection8>>,
+    required: true,
+    default: () => [],
+  },
   aspirationHazard: {
     type: String,
     required: true,
@@ -1067,6 +1062,7 @@ const emits = defineEmits<{
     e: 'update:specificTargetOrganToxicityRepeatedExposures',
     data: Array<ToxicityRepeatedExposure>
   ): void;
+  (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:aspirationHazard', data: string): void;
   (e: 'update:hazardousToTheAquaticEnvironmentAcute', data: string): void;
   (e: 'update:hazardousToTheAquaticEnvironmentLongTerm', data: string): void;
@@ -1218,18 +1214,17 @@ const addSection3 = (): void => {
 };
 
 const addSection8 = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_list.push({
+  const updatedData = [...props.sdsSection8List];
+  updatedData.push({
     id: 0,
     sds_id: '',
-    sds_product_id: '',
     skin_protection: '',
     created_at: '',
     updated_at: '',
     deleted_at: '',
   });
 
-  emits('update:products', updatedData);
+  emits('update:sdsSection8List', updatedData);
 };
 
 const addSection8ACGIH = (): void => {
@@ -1292,10 +1287,10 @@ const addSection8JSOH = (): void => {
 };
 
 const deleteSection8 = (index: number): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_list.splice(index, 1);
+  const updatedData = [...props.sdsSection8List];
+  updatedData.splice(index, 1);
 
-  emits('update:products', updatedData);
+  emits('update:sdsSection8List', updatedData);
 };
 
 const deleteSection8ACGIH = (index: number): void => {
@@ -1320,10 +1315,10 @@ const deleteSection8JSOH = (index: number): void => {
 };
 
 const updateSection8 = (e: SdsSection8, section8Index: number) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_list[section8Index] = e;
+  const updatedData = [...props.sdsSection8List];
+  updatedData[section8Index] = e;
 
-  emits('update:products', updatedData);
+  emits('update:sdsSection8List', updatedData);
 };
 
 const updateSection8ACGIH = (e: SdsSection8ACGIH, section8Index: number) => {

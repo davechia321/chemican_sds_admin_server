@@ -2778,6 +2778,7 @@ def test_update_company_sds_success(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
@@ -2787,14 +2788,9 @@ def test_update_company_sds_success(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -2867,7 +2863,6 @@ def test_update_company_sds_success(
                 )
             )
             .options(subqueryload(SdsProduct.sds_section9_list))
-            .options(subqueryload(SdsProduct.sds_section8_list))
             .options(subqueryload(SdsProduct.sds_section8_acgih_list))
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
@@ -2880,6 +2875,7 @@ def test_update_company_sds_success(
         .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
         .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
         .options(noload(Sds.sds_section3_list))
+        .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section9_list))
         .options(subqueryload(Sds.sds_section14))
         .first()
@@ -2980,6 +2976,10 @@ def test_update_company_sds_success(
         == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
     )
 
+    assert len(sds.sds_section8_list) == 1
+    for section8 in sds.sds_section8_list:
+        assert section8.skin_protection == "あり"
+
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "乾燥剤"
 
@@ -3003,9 +3003,6 @@ def test_update_company_sds_success(
         == "12-34-55"
     )
 
-    assert len(sds.sds_products[0].sds_section8_list) == 1
-    for section8 in sds.sds_products[0].sds_section8_list:
-        assert section8.skin_protection == "あり"
     assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
     for section8 in sds.sds_products[0].sds_section8_acgih_list:
         assert section8.category == "TLV-TWA"
@@ -3113,6 +3110,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
@@ -3122,14 +3120,9 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -3270,6 +3263,7 @@ def test_update_company_sds_fail_with_other_company_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
@@ -3279,14 +3273,9 @@ def test_update_company_sds_fail_with_other_company_user(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -3391,11 +3380,11 @@ def test_get_company_sds_success(
     assert len(response["sds"]["sds_section2_ghs_reproductive_toxicities"]) == 0
     assert len(response["sds"]["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
     assert len(response["sds"]["sds_section2_ghs_toxicity_single_exposures"]) == 0
+    assert len(response["sds"]["sds_section8_list"]) == 1
+    for section8 in response["sds"]["sds_section8_list"]:
+        assert section8["skin_protection"] == "あり"
     assert len(response["sds"]["sds_products"]) == 1
     for product in response["sds"]["sds_products"]:
-        assert len(product["sds_section8_list"]) == 1
-        for section8 in product["sds_section8_list"]:
-            assert section8["skin_protection"] == "あり"
         assert len(product["sds_section8_jsoh_list"]) == 1
         for section8 in product["sds_section8_jsoh_list"]:
             assert section8["category_concentration"] == "許容濃度の記載あり"

@@ -35,7 +35,6 @@ import { FormItem } from '@/interfaces/lib/model';
 export interface SdsSection8 {
   id: number;
   sds_id: string;
-  sds_product_id: string;
   skin_protection: string;
   created_at: string;
   updated_at: string;

@@ -215,6 +215,7 @@
       :hazardousToTheOzoneLayer.sync="
         sdsDetailItem.sds_section2_ghs.hazardousToTheOzoneLayer
       "
+      :sdsSection8List.sync="sdsDetailItem.sds_section8_list"
       :unNumber.sync="sdsDetailItem.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
@@ -349,6 +350,7 @@ const sdsDetailItem = reactive<CompanySds>({
   sds_section2_ghs_toxicity_single_exposures: [],
   sds_section2_ghs_toxicity_repeated_exposures: [],
   sds_products: [],
+  sds_section8_list: [],
   sds_section14: {
     id: 0,
     sds_id: '',
@@ -447,6 +449,8 @@ const bindSdsData = (item: any): void => {
     item.sds_section2_ghs_toxicity_single_exposures;
   sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposures =
     item.sds_section2_ghs_toxicity_repeated_exposures;
+
+  sdsDetailItem.sds_section8_list = item.sds_section8_list;
 
   sdsDetailItem.sds_section14 = item.sds_section14;
 
@@ -674,6 +678,9 @@ const updateCompanySds = async (
         data.sds_section2_ghs_toxicity_single_exposures.map((x) => x.text),
       specific_target_organ_toxicity_repeated_exposures:
         data.sds_section2_ghs_toxicity_repeated_exposures.map((x) => x.text),
+      sds_section8_list: data.sds_section8_list.map((section8) => {
+        return section8.skin_protection;
+      }),
       products: data.sds_products.map((x) => {
         return {
           name: x.name,
@@ -697,11 +704,6 @@ const updateCompanySds = async (
               physical_condition: s9.physical_condition,
               form: s9.form,
               measurement_method: s9.measurement_method,
-            };
-          }),
-          sds_section8_list: x.sds_section8_list.map((section8) => {
-            return {
-              skin_protection: section8.skin_protection,
             };
           }),
           sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {

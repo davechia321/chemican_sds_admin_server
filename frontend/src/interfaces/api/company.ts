@@ -247,6 +247,7 @@ export interface UpdateCompanySdsRequestBody {
   reproductive_toxicities: Array<string>;
   specific_target_organ_toxicity_single_exposures: Array<string>;
   specific_target_organ_toxicity_repeated_exposures: Array<string>;
+  sds_section8_list: Array<string>;
   products: Array<{
     name: string;
     sds_section3_list: Array<{
@@ -257,9 +258,6 @@ export interface UpdateCompanySdsRequestBody {
       sds_section3_cas_list: Array<{
         cas_number: string;
       }>;
-    }>;
-    sds_section8_list: Array<{
-      skin_protection: string;
     }>;
     sds_section8_acgih_list: Array<{
       category: string;
@@ -371,6 +369,15 @@ export interface CompanySdsAdminShowResponseSds {
   sds_section2_ghs_reproductive_toxicities: Array<CompanySdsAdminShowResponseSdsSection2GhsReproductiveToxicity>;
   sds_section2_ghs_toxicity_single_exposures: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
   sds_section2_ghs_toxicity_repeated_exposures: Array<CompanySdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
+  sds_section8_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    skin_protection: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
   sds_section14: CompanySdsAdminShowResponseSdsSection14;
   assistant_logs: Array<{
     id: number;
@@ -481,15 +488,6 @@ export interface CompanySdsAdminShowResponseSdsProduct {
   sds_section9_list: Array<CompanySdsAdminShowResponseSdsSection9>;
   sds_section1_importers: Array<CompanySdsAdminShowResponseSdsSection1Importer>;
   sds_section1_manufacturers: Array<CompanySdsAdminShowResponseSdsSection1Manufacturer>;
-  sds_section8_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: string;
-    skin_protection: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
   sds_section8_acgih_list: Array<{
     id: number;
     sds_id: string;
@@ -683,6 +681,14 @@ export interface CompanySdsShowResponse {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    sds_section8_list: Array<{
+      id: number;
+      sds_id: string;
+      skin_protection: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section14: {
       id: number;
       sds_id: string;
@@ -712,15 +718,6 @@ export interface CompanySdsShowResponse {
           updated_at: string;
           deleted_at: string | null;
         }>;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      sds_section8_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_product_id: string;
-        skin_protection: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;

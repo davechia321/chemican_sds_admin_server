@@ -214,6 +214,7 @@ def test_get_sds(
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
+    assert len(sds.sds_section8_list) == 1
 
     assert len(sds.sds_products) == 1
     for j, product in enumerate(sds.sds_products):
@@ -223,7 +224,6 @@ def test_get_sds(
         for k, section3 in enumerate(product.sds_section3_list):
             assert len(section3.sds_section3_cas_list) == 1
 
-        assert len(product.sds_section8_list) == 1
         assert len(product.sds_section8_acgih_list) == 1
         assert len(product.sds_section8_jsoh_list) == 1
         assert len(product.sds_section8_dnel_dmel_list) == 1

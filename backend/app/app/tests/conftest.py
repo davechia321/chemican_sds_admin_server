@@ -550,13 +550,6 @@ def create_sds_completed() -> Sds:
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -658,6 +651,12 @@ def create_sds_completed() -> Sds:
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -725,13 +724,6 @@ def create_sds_processed() -> Sds:
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -833,6 +825,12 @@ def create_sds_processed() -> Sds:
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -900,13 +898,6 @@ def create_sds_cross_check_done() -> Sds:
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -1008,6 +999,12 @@ def create_sds_cross_check_done() -> Sds:
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -1075,13 +1072,6 @@ def create_sds_cross_checking() -> Sds:
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -1183,6 +1173,12 @@ def create_sds_cross_checking() -> Sds:
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -1250,13 +1246,6 @@ def create_sdses_analisys_completed():
                             address="静岡県大和1-3-3",
                             phone="084-587-8201",
                         ),
-                    ],
-                    sds_section8_list=[
-                        schemas.sds_section8.SdsSection8Create(
-                            sds_id=customer_company_sds_uuid,
-                            sds_product_id=None,
-                            skin_protection="あり",
-                        )
                     ],
                     sds_section8_jsoh_list=[
                         schemas.sds_section8.SdsSection8JSOHCreate(
@@ -1359,6 +1348,12 @@ def create_sdses_analisys_completed():
             sds_section2_ghs_reproductive_toxicities=[],
             sds_section2_ghs_toxicity_repeated_exposures=[],
             sds_section2_ghs_toxicity_single_exposures=[],
+            sds_section8_list=[
+                schemas.sds_section8.SdsSection8Create(
+                    sds_id=customer_company_sds_uuid,
+                    skin_protection="あり",
+                )
+            ],
             sds_section14=schemas.sds_section14.SdsSection14Create(
                 sds_id=str(i), un_number="1294", deleted_at=None,
             ),
@@ -1431,13 +1426,6 @@ def create_sds_analisys_completed() -> Sds:
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -1540,6 +1528,12 @@ def create_sds_analisys_completed() -> Sds:
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -1607,13 +1601,6 @@ def create_sds_analisys_checking():
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -1715,6 +1702,12 @@ def create_sds_analisys_checking():
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -1782,13 +1775,6 @@ def create_sds_analisys_assistant_done():
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -1890,6 +1876,12 @@ def create_sds_analisys_assistant_done():
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -1957,13 +1949,6 @@ def create_sds_analisys_cross_checking():
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -2065,6 +2050,12 @@ def create_sds_analisys_cross_checking():
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -2135,13 +2126,6 @@ def create_sds_analisys_cross_check_done():
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -2243,6 +2227,12 @@ def create_sds_analisys_cross_check_done():
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -2310,13 +2300,6 @@ def create_sds_analisys_processed():
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -2418,6 +2401,12 @@ def create_sds_analisys_processed():
         sds_section2_ghs_reproductive_toxicities=[],
         sds_section2_ghs_toxicity_repeated_exposures=[],
         sds_section2_ghs_toxicity_single_exposures=[],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
+            )
+        ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
             sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
@@ -2714,13 +2703,6 @@ def create_other_company_sds_analisys_completed():
                         phone="084-587-8201",
                     ),
                 ],
-                sds_section8_list=[
-                    schemas.sds_section8.SdsSection8Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        skin_protection="あり",
-                    )
-                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -2832,6 +2814,12 @@ def create_other_company_sds_analisys_completed():
         sds_section2_ghs_toxicity_single_exposures=[
             schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
                 text="", sds_id=other_customer_company_sds_uuid,
+            )
+        ],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid,
+                skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(

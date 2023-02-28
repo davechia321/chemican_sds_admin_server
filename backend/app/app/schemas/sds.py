@@ -21,6 +21,11 @@ from app.schemas.sds_section2_label import (
     SdsSection2LabelCreate,
     SdsSection2LabelUpdate,
 )
+from app.schemas.sds_section8 import (
+    SdsSection8Base,
+    SdsSection8Create,
+    SdsSection8Update,
+)
 from app.schemas.sds_section14 import (
     SdsSection14Base,
     SdsSection14Create,
@@ -56,6 +61,7 @@ class SdsBase(BaseModel):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureBase
     ]
+    sds_section8_list: List[SdsSection8Base]
     sds_section14: SdsSection14Base
     sds_type: Optional[SdsTypeBase] = None
     published_at: Optional[date] = None
@@ -84,6 +90,7 @@ class SdsCreate(SdsBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureCreate
     ]
+    sds_section8_list: List[SdsSection8Create]
     sds_section14: SdsSection14Create
     sds_type: Optional[SdsTypeCreate] = None
     published_at: Optional[date] = None
@@ -112,6 +119,7 @@ class SdsUpdate(SdsBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureUpdate
     ]
+    sds_section8_list: List[SdsSection8Update]
     sds_section14: SdsSection14Update
     sds_type: Optional[SdsTypeUpdate] = None
     published_at: Optional[date] = None

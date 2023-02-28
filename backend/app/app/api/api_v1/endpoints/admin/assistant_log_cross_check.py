@@ -264,10 +264,6 @@ def update_cross_checking_log_end(
                         )
                         for section3 in product.sds_section3_list
                     ],
-                    sds_section8_list=[
-                        SdsSection8Update(skin_protection=section8.skin_protection,)
-                        for section8 in product.sds_section8_list
-                    ],
                     sds_section8_jsoh_list=[
                         SdsSection8JSOHUpdate(
                             category_concentration=section8.category_concentration,
@@ -383,6 +379,10 @@ def update_cross_checking_log_end(
                     sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
                 )
                 for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
+            ],
+            sds_section8_list=[
+                SdsSection8Update(skin_protection=section8.skin_protection,)
+                for section8 in prev_sds.sds_section8_list
             ],
             sds_section14=SdsSection14Update(
                 sds_id=prev_sds.sds_section14.sds_id,

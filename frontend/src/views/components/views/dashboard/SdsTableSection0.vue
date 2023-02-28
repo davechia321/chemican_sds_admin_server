@@ -244,15 +244,6 @@ export interface SdsProduct {
     updated_at: string;
     deleted_at: string | null;
   }>;
-  sds_section8_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: string;
-    skin_protection: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
   sds_section8_acgih_list: Array<{
     id: number;
     sds_id: string;
@@ -420,7 +411,6 @@ const addProduct = (): void => {
     sds_section8_dnel_dmel_list: [],
     sds_section8_jsoh_list: [],
     sds_section8_acgih_list: [],
-    sds_section8_list: [],
     created_at: '',
     updated_at: '',
     deleted_at: null,

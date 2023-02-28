@@ -92,6 +92,7 @@ def test_admin_update_admin_sds_fail_with_completed(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
@@ -117,7 +118,6 @@ def test_admin_update_admin_sds_fail_with_completed(
                         ],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -212,7 +212,6 @@ def test_admin_update_admin_sds_fail_with_completed(
                         ],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -369,6 +368,7 @@ def test_admin_update_admin_sds_fail_with_processed(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
@@ -394,7 +394,6 @@ def test_admin_update_admin_sds_fail_with_processed(
                         ],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -489,7 +488,6 @@ def test_admin_update_admin_sds_fail_with_processed(
                         ],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -647,6 +645,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
@@ -672,7 +671,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         ],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -767,7 +765,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         ],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -860,7 +857,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
             .options(subqueryload(SdsProduct.sds_section9_list))
             .options(subqueryload(SdsProduct.sds_section1_manufacturers))
             .options(subqueryload(SdsProduct.sds_section1_importers))
-            .options(subqueryload(SdsProduct.sds_section8_list))
             .options(subqueryload(SdsProduct.sds_section8_acgih_list))
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
@@ -871,6 +867,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
         .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
         .options(noload(Sds.sds_section3_list))
+        .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section9_list))
         .options(subqueryload(Sds.sds_section14))
         .first()
@@ -971,6 +968,10 @@ def test_admin_update_admin_sds_success_with_admin_user(
         == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
     )
 
+    assert len(sds.sds_section8_list) == 1
+    for section8 in sds.sds_section8_list:
+        assert section8.skin_protection == "あり"
+
     assert len(sds.sds_products) == 2
     sds.sds_products.sort(key=lambda x: x.name)
     for i, product in enumerate(sds.sds_products):
@@ -1003,9 +1004,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
             for k, cas in enumerate(section3.sds_section3_cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
-        assert len(product.sds_section8_list) == 1
-        for section8 in product.sds_section8_list:
-            assert section8.skin_protection == "あり"
         assert len(product.sds_section8_acgih_list) == 1
         for section8 in product.sds_section8_acgih_list:
             assert section8.category == "TLV-TWA"
@@ -1142,6 +1140,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
@@ -1167,7 +1166,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         ],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -1262,7 +1260,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         ],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -1353,7 +1350,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 )
             )
             .options(subqueryload(SdsProduct.sds_section9_list))
-            .options(subqueryload(SdsProduct.sds_section8_list))
             .options(subqueryload(SdsProduct.sds_section8_acgih_list))
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
@@ -1365,6 +1361,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
         .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
         .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
+        .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section3_list))
         .options(noload(Sds.sds_section9_list))
         .options(subqueryload(Sds.sds_section14))
@@ -1486,6 +1483,10 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
 
+        assert len(sds.sds_section8_list) == 1
+        for section8 in sds.sds_section8_list:
+            assert section8.skin_protection == "あり"
+
         assert len(product.sds_section3_list) == 2
         product.sds_section3_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3_list):
@@ -1499,9 +1500,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             for k, cas in enumerate(section3.sds_section3_cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
-        assert len(product.sds_section8_list) == 1
-        for section8 in product.sds_section8_list:
-            assert section8.skin_protection == "あり"
         assert len(product.sds_section8_acgih_list) == 1
         for section8 in product.sds_section8_acgih_list:
             assert section8.category == "TLV-TWA"
@@ -1637,6 +1635,7 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
@@ -1649,7 +1648,6 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
                         "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -1790,6 +1788,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
@@ -1802,7 +1801,6 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
-                "sds_section8_list": [{"skin_protection": "あり",}],
                 "sds_section8_acgih_list": [
                     {
                         "category": "TLV-TWA",
@@ -2675,6 +2673,10 @@ def test_update_by_excel_success_1(
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
         == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
     )
+
+    assert len(sds.sds_section8_list) == 1
+    assert sds.sds_section8_list[0].skin_protection == "あり"
+
     sds.sds_products.sort(key=lambda x: x.id)
     assert len(sds.sds_products) == 2
     assert sds.sds_products[0].name == "エージレス®︎"
@@ -2720,9 +2722,6 @@ def test_update_by_excel_success_1(
         == "58-25-3"
     )
 
-    assert len(sds.sds_products[0].sds_section8_list) == 1
-    assert sds.sds_products[0].sds_section8_list[0].skin_protection == "あり"
-
     assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
     assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
     assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
@@ -2764,8 +2763,6 @@ def test_update_by_excel_success_1(
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
-
-    assert len(sds.sds_products[1].sds_section8_list) == 0
 
     sds.sds_products[1].sds_section8_acgih_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[1].sds_section8_acgih_list) == 2
@@ -2993,6 +2990,9 @@ def test_update_by_excel_success_2(
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
         == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
     )
+
+    assert len(sds.sds_section8_list) == 0
+
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "HDPE"
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
@@ -3022,8 +3022,6 @@ def test_update_by_excel_success_2(
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
         == "58-36-6"
     )
-
-    assert len(sds.sds_products[0].sds_section8_list) == 0
 
     sds.sds_products[0].sds_section8_acgih_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section8_acgih_list) == 3
@@ -3280,6 +3278,7 @@ def test_update_by_excel_success_3(
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
+    assert len(sds.sds_section8_list) == 0
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "LDPE"
@@ -3340,7 +3339,6 @@ def test_update_by_excel_success_3(
         == "74-82-8"
     )
 
-    assert len(sds.sds_products[0].sds_section8_list) == 0
     assert len(sds.sds_products[0].sds_section8_acgih_list) == 0
     assert len(sds.sds_products[0].sds_section8_jsoh_list) == 0
     assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 0
@@ -3564,11 +3562,6 @@ def test_update_by_excel_success_5(
             assert len(section3.sds_section3_cas_list) == 1
             assert section3.sds_section3_cas_list[0].cas_number == "123-111-333"
 
-        if i == 0:
-            assert len(product.sds_section8_list) == 1
-            assert sds.sds_products[0].sds_section8_list[0].skin_protection == "あり"
-        else:
-            assert len(product.sds_section8_list) == 0
         assert len(product.sds_section8_acgih_list) == 1
         assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
         assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
@@ -3862,6 +3855,8 @@ def test_update_by_excel_success_6(
         == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
     )
 
+    assert len(sds.sds_section8_list) == 0
+
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "カラーボックス"
 
@@ -3978,8 +3973,6 @@ def test_update_by_excel_success_6(
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[9].cas_number
         == "999-999-999"
     )
-
-    assert len(sds.sds_products[0].sds_section8_list) == 0
 
     sds.sds_products[0].sds_section8_acgih_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section8_acgih_list) == 3
@@ -4344,6 +4337,8 @@ def test_update_by_excel_success_7(
         == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
     )
 
+    assert len(sds.sds_section8_list) == 0
+
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "カラーボックス"
 
@@ -4460,8 +4455,6 @@ def test_update_by_excel_success_7(
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[9].cas_number
         == "999-999-999"
     )
-
-    assert len(sds.sds_products[0].sds_section8_list) == 0
 
     assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
     assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
