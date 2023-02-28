@@ -96,13 +96,9 @@ def update_sds_type(
     sds_id: str,
     sds_type_obj: UpdateSdsTypeSdsType,
     db: Session = Depends(deps.get_db),
-    current_user: User = Depends(deps.is_assistant_and_more),
+    current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
-        # Admin以外はfeeをupdateできないようにする
-        if current_user.role_id < RoleId.ADMIN:
-            fee = sds_type.fee
-
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
 
         if sds_type is None:

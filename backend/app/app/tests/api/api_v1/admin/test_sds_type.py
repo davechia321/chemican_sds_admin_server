@@ -104,80 +104,6 @@ def test_admin_create_sds_type_failed_with_wrong_resource_name(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_admin_update_sds_type_success_with_assistant(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_analisys_completed,
-    create_admin_company,
-    create_superuser,
-    assistant_user_token_headers,
-    db,
-    teardown,
-) -> None:
-    data = {
-        "language_id": LanguageId.EN,
-        "is_embedded": True,
-        "fee": 10000,
-    }
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
-        headers=assistant_user_token_headers,
-        json=data,
-    )
-    assert r.status_code == 200
-
-    sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
-    )
-
-    assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
-    assert sds_type.language_id == data["language_id"]
-    # feeは変わっていない
-    assert sds_type.fee == 0
-    assert sds_type.is_embedded == data["is_embedded"]
-
-
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_admin_update_sds_type_success_with_supervisor(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_analisys_completed,
-    create_admin_company,
-    create_supervisor_user,
-    supervisor_user_token_headers,
-    db,
-    teardown,
-) -> None:
-    data = {
-        "language_id": LanguageId.EN,
-        "is_embedded": True,
-        "fee": 10000,
-    }
-    r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
-        headers=supervisor_user_token_headers,
-        json=data,
-    )
-    assert r.status_code == 200
-
-    sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
-    )
-
-    assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
-    assert sds_type.language_id == data["language_id"]
-    # feeは変わっていない
-    assert sds_type.fee == 0
-    assert sds_type.is_embedded == data["is_embedded"]
-
-
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_sds_type_success_with_admin(
     client: TestClient,
     teardown_before_test,
@@ -190,6 +116,8 @@ def test_admin_update_sds_type_success_with_admin(
     teardown,
 ) -> None:
     data = {
+        "id": 1,
+        "sds_id": create_sds_analisys_completed.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
@@ -213,6 +141,62 @@ def test_admin_update_sds_type_success_with_admin(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_sds_type_success_with_supervisor(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_supervisor_user,
+    supervisor_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    data = {
+        "id": 1,
+        "sds_id": create_sds_analisys_completed.uuid,
+        "language_id": LanguageId.EN,
+        "is_embedded": True,
+        "fee": 10000,
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
+        headers=supervisor_user_token_headers,
+        json=data,
+    )
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_sds_type_success_with_assistant(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    data = {
+        "id": 1,
+        "sds_id": create_sds_analisys_completed.uuid,
+        "language_id": LanguageId.EN,
+        "is_embedded": True,
+        "fee": 10000,
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
+        headers=assistant_user_token_headers,
+        json=data,
+    )
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_sds_type_fail_with_normal_user(
     client: TestClient,
     teardown_before_test,
@@ -225,6 +209,8 @@ def test_admin_update_sds_type_fail_with_normal_user(
     teardown,
 ) -> None:
     data = {
+        "id": 1,
+        "sds_id": create_sds_analisys_completed.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
@@ -250,6 +236,8 @@ def test_admin_update_sds_type_fail_with_wrong_uuid(
     teardown,
 ) -> None:
     data = {
+        "id": 1,
+        "sds_id": create_sds_analisys_completed.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
