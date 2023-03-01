@@ -1,7 +1,7 @@
 """create_m_language_table
 
 Revision ID: d705656e943c
-Revises: 92b3b1a31d76
+Revises: 3566f78098a8
 Create Date: 2023-02-10 15:32:45.839765
 
 """
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = "d705656e943c"
-down_revision = "92b3b1a31d76"
+down_revision = "3566f78098a8"
 branch_labels = None
 depends_on = None
 

@@ -1,7 +1,7 @@
 """add_new_status_id_to_m_status
 
 Revision ID: c861ed071b91
-Revises: 156e969287e6
+Revises: daee97b70db6
 Create Date: 2023-02-22 17:35:32.296965
 
 """
@@ -9,7 +9,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = "c861ed071b91"
-down_revision = "3566f78098a8"
+down_revision = "daee97b70db6"
 branch_labels = None
 depends_on = None
 
