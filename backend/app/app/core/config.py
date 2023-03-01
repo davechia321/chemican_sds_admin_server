@@ -131,6 +131,7 @@ class Settings(BaseSettings):
 
     SDS_SCAN_API: str
 
+    SLACK_WEBHOOK_URL_SDS: str
     SLACK_WEBHOOK_URL_REGISTRATION: str
     SLACK_WEBHOOK_URL_PLAN: str
     SLACK_WEBHOOK_URL_LOG: str
