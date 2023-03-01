@@ -1170,7 +1170,7 @@ def delete_company(
 
 
 @router.post("/{company_id}/analisys", response_model=schemas.Company)
-async def post_sds_sdses(
+async def post_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
@@ -1283,6 +1283,16 @@ async def post_sds_sdses(
             )
             obj_in_list.append(sds)
         crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
+
+        company = crud.company.get_by_uuid(db=db, uuid=company_id)
+        if company is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_SDS,
+            text=f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件",  # noqa
+        )
 
         return JSONResponse(content=jsonable_encoder({}))
 
