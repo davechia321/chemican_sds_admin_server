@@ -215,6 +215,7 @@
       :hazardousToTheOzoneLayer.sync="
         sdsDetailItem.sds_section2_ghs.hazardousToTheOzoneLayer
       "
+      :sdsSection8List.sync="sdsDetailItem.sds_section8_list"
       :unNumber.sync="sdsDetailItem.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
@@ -349,6 +350,7 @@ const sdsDetailItem = reactive<CompanySds>({
   sds_section2_ghs_toxicity_single_exposures: [],
   sds_section2_ghs_toxicity_repeated_exposures: [],
   sds_products: [],
+  sds_section8_list: [],
   sds_section14: {
     id: 0,
     sds_id: '',
@@ -447,6 +449,8 @@ const bindSdsData = (item: any): void => {
     item.sds_section2_ghs_toxicity_single_exposures;
   sdsDetailItem.sds_section2_ghs_toxicity_repeated_exposures =
     item.sds_section2_ghs_toxicity_repeated_exposures;
+
+  sdsDetailItem.sds_section8_list = item.sds_section8_list;
 
   sdsDetailItem.sds_section14 = item.sds_section14;
 
@@ -674,6 +678,9 @@ const updateCompanySds = async (
         data.sds_section2_ghs_toxicity_single_exposures.map((x) => x.text),
       specific_target_organ_toxicity_repeated_exposures:
         data.sds_section2_ghs_toxicity_repeated_exposures.map((x) => x.text),
+      sds_section8_list: data.sds_section8_list.map((section8) => {
+        return section8.skin_protection;
+      }),
       products: data.sds_products.map((x) => {
         return {
           name: x.name,
@@ -697,6 +704,37 @@ const updateCompanySds = async (
               physical_condition: s9.physical_condition,
               form: s9.form,
               measurement_method: s9.measurement_method,
+            };
+          }),
+          sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
+            return {
+              category: section8.category,
+              ppm: section8.ppm,
+              amount: section8.amount,
+              other: section8.other,
+            };
+          }),
+          sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
+            (section8) => {
+              return {
+                category_user: section8.category_user,
+                category_term: section8.category_term,
+                category_dust_route: section8.category_dust_route,
+                category_measurement: section8.category_measurement,
+                ppm: section8.ppm,
+                amount: section8.amount,
+                other: section8.other,
+              };
+            }
+          ),
+          sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
+            return {
+              category_concentration: section8.category_concentration,
+              category_dust: section8.category_dust,
+              category_dust_respirable: section8.category_dust_respirable,
+              ppm: section8.ppm,
+              amount: section8.amount,
+              other: section8.other,
             };
           }),
           importers: x.sds_section1_importers.map((im) => {

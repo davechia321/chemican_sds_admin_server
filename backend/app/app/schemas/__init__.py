@@ -1,16 +1,16 @@
-from .assistant_log_cross_check import (
+from .assistant_log_cross_check import (  # noqa
     AssistantLogCrossCheckBase,
     AssistantLogCrossCheckCreate,
     AssistantLogCrossCheckUpdate,
 )  # noqa
-from .assistant_log import (
+from .assistant_log import (  # noqa
     AssistantLogBase,
     AssistantLogCreate,
     AssistantLogUpdate,
 )  # noqa
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate  # noqa
 from .msg import Msg  # noqa
-from .sds import (
+from .sds import (  # noqa
     Sds,
     SdsBase,
     SdsCreate,
@@ -90,6 +90,20 @@ from .sds_section2_label import (  # noqa
     SdsSection2LabelInDB,
     SdsSection2LabelInDBBase,
     SdsSection2LabelUpdate,
+)
+from .sds_section8 import (  # noqa
+    SdsSection8Base,
+    SdsSection8Create,
+    SdsSection8Update,
+    SdsSection8ACGIHBase,
+    SdsSection8ACGIHCreate,
+    SdsSection8ACGIHUpdate,
+    SdsSection8JSOHBase,
+    SdsSection8JSOHCreate,
+    SdsSection8JSOHUpdate,
+    SdsSection8DNELDMELBase,
+    SdsSection8DNELDMELCreate,
+    SdsSection8DNELDMELUpdate,
 )
 from .sds_section9 import (  # noqa
     SdsSection9,

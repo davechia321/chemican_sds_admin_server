@@ -390,6 +390,131 @@
                 </v-btn>
               </v-card-actions>
             </v-card>
+
+            <v-card
+              elevation="0"
+              class="mx-auto sds-detail-table mb-5"
+              v-if="products.length"
+            >
+              <v-card-text>
+                <div class="content-subtitle">8. 曝露限界値</div>
+              </v-card-text>
+              <div class="mx-auto mb-5 ml-5" v-if="products.length">
+                <div class="text-subtitle-1">皮膚の保護具</div>
+                <SdsTableSection8
+                  v-for="(section8, index) in sdsSection8List"
+                  :section8="section8"
+                  :length="sdsSection8List.length"
+                  :isEditing="isEditing"
+                  @deleteData="deleteSection8(index)"
+                  @update:section8="updateSection8($event, index)"
+                />
+                <div class="d-flex justify-center">
+                  <v-btn
+                    fab
+                    color="primary"
+                    v-if="isEditing"
+                    x-small
+                    @click="addSection8"
+                  >
+                    <v-icon> mdi-plus </v-icon>
+                  </v-btn>
+                </div>
+              </div>
+
+              <!-- Section8ACGIH -->
+              <div
+                elevation="0"
+                class="mx-auto mb-5 ml-5"
+                v-if="products.length"
+              >
+                <div class="text-subtitle-1">ACGIH・ACGIH OEL</div>
+                <SdsTableSection8ACGIH
+                  v-for="(section8, index) in products[productIndex]
+                    .sds_section8_acgih_list"
+                  :section8ACGIH="section8"
+                  :length="
+                    products[productIndex].sds_section8_acgih_list.length
+                  "
+                  :isEditing="isEditing"
+                  @deleteData="deleteSection8ACGIH(index)"
+                  @update:section8ACGIH="updateSection8ACGIH($event, index)"
+                />
+                <div class="d-flex justify-center">
+                  <v-btn
+                    fab
+                    color="primary"
+                    v-if="isEditing"
+                    x-small
+                    @click="addSection8ACGIH"
+                  >
+                    <v-icon> mdi-plus </v-icon>
+                  </v-btn>
+                </div>
+              </div>
+
+              <!-- Section8JSOH -->
+              <div
+                elevation="0"
+                class="mx-auto mb-5 ml-5"
+                v-if="products.length"
+              >
+                <div class="text-subtitle-1">日本産業衛生学会（産衛学会）</div>
+                <SdsTableSection8JSOH
+                  v-for="(section8, index) in products[productIndex]
+                    .sds_section8_jsoh_list"
+                  :section8JSOH="section8"
+                  :length="products[productIndex].sds_section8_jsoh_list.length"
+                  :isEditing="isEditing"
+                  @deleteData="deleteSection8JSOH(index)"
+                  @update:section8JSOH="updateSection8JSOH($event, index)"
+                />
+                <div class="d-flex justify-center">
+                  <v-btn
+                    fab
+                    color="primary"
+                    v-if="isEditing"
+                    x-small
+                    @click="addSection8JSOH"
+                  >
+                    <v-icon> mdi-plus </v-icon>
+                  </v-btn>
+                </div>
+              </div>
+              <div
+                elevation="0"
+                tile
+                class="mx-auto mb-5 ml-5"
+                v-if="products.length"
+              >
+                <div class="text-subtitle-1">DNEL・DMEL</div>
+                <SdsTableSection8DNELDMEL
+                  v-for="(section8, index) in products[productIndex]
+                    .sds_section8_dnel_dmel_list"
+                  :section8DNELDMEL="section8"
+                  :length="
+                    products[productIndex].sds_section8_dnel_dmel_list.length
+                  "
+                  :isEditing="isEditing"
+                  @deleteData="deleteSection8DNELDMEL(index)"
+                  @update:section8DNELDMEL="
+                    updateSection8DNELDMEL($event, index)
+                  "
+                />
+                <div class="d-flex justify-center">
+                  <v-btn
+                    fab
+                    color="primary"
+                    v-if="isEditing"
+                    x-small
+                    @click="addSection8DNELDMEL"
+                  >
+                    <v-icon> mdi-plus </v-icon>
+                  </v-btn>
+                </div>
+              </div>
+            </v-card>
+
             <v-card
               elevation="0"
               class="mx-auto sds-detail-table mb-5"
@@ -482,6 +607,18 @@ import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSect
 import SdsTableSection3, {
   SdsSection3,
 } from '@/views/components/views/dashboard/SdsTableSection3.vue';
+import SdsTableSection8, {
+  SdsSection8,
+} from '@/views/components/views/dashboard/SdsTableSection8.vue';
+import SdsTableSection8ACGIH, {
+  SdsSection8ACGIH,
+} from '@/views/components/views/dashboard/SdsTableSection8ACGIH.vue';
+import SdsTableSection8DNELDMEL, {
+  SdsSection8DNELDMEL,
+} from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
+import SdsTableSection8JSOH, {
+  SdsSection8JSOH,
+} from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
 import SdsTableSection9, {
   SdsSection9,
 } from '@/views/components/views/dashboard/SdsTableSection9.vue';
@@ -529,6 +666,47 @@ export interface SdsProduct {
     name: string;
     address: string;
     phone: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section8_acgih_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    category: string;
+    ppm: string;
+    amount: string;
+    other: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section8_jsoh_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    category_concentration: string;
+    category_dust: string;
+    category_dust_respirable: string;
+    ppm: string;
+    amount: string;
+    other: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section8_dnel_dmel_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    category_user: string;
+    category_term: string;
+    category_dust_route: string;
+    category_measurement: string;
+    ppm: string;
+    amount: string;
+    other: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -784,6 +962,11 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
+  sdsSection8List: {
+    type: Array as PropType<Array<SdsSection8>>,
+    required: true,
+    default: () => [],
+  },
   aspirationHazard: {
     type: String,
     required: true,
@@ -879,6 +1062,7 @@ const emits = defineEmits<{
     e: 'update:specificTargetOrganToxicityRepeatedExposures',
     data: Array<ToxicityRepeatedExposure>
   ): void;
+  (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:aspirationHazard', data: string): void;
   (e: 'update:hazardousToTheAquaticEnvironmentAcute', data: string): void;
   (e: 'update:hazardousToTheAquaticEnvironmentLongTerm', data: string): void;
@@ -1027,6 +1211,139 @@ const addSection3 = (): void => {
     deleted_at: '',
   });
   emits('update:data', updatedData);
+};
+
+const addSection8 = (): void => {
+  const updatedData = [...props.sdsSection8List];
+  updatedData.push({
+    id: 0,
+    sds_id: '',
+    skin_protection: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
+  });
+
+  emits('update:sdsSection8List', updatedData);
+};
+
+const addSection8ACGIH = (): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_acgih_list.push({
+    id: 0,
+    sds_id: '',
+    sds_product_id: '',
+    category: '',
+    ppm: '',
+    amount: '',
+    other: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
+  });
+
+  emits('update:products', updatedData);
+};
+
+const addSection8DNELDMEL = (): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_dnel_dmel_list.push({
+    id: 0,
+    sds_id: '',
+    sds_product_id: '',
+    category_user: '',
+    category_term: '',
+    category_dust_route: '',
+    category_measurement: '',
+    ppm: '',
+    amount: '',
+    other: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
+  });
+
+  emits('update:products', updatedData);
+};
+
+const addSection8JSOH = (): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_jsoh_list.push({
+    id: 0,
+    sds_id: '',
+    sds_product_id: '',
+    category_concentration: '',
+    category_dust: '',
+    category_dust_respirable: '',
+    ppm: '',
+    amount: '',
+    other: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
+  });
+
+  emits('update:products', updatedData);
+};
+
+const deleteSection8 = (index: number): void => {
+  const updatedData = [...props.sdsSection8List];
+  updatedData.splice(index, 1);
+
+  emits('update:sdsSection8List', updatedData);
+};
+
+const deleteSection8ACGIH = (index: number): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_acgih_list.splice(index, 1);
+
+  emits('update:products', updatedData);
+};
+
+const deleteSection8DNELDMEL = (index: number): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_dnel_dmel_list.splice(index, 1);
+
+  emits('update:products', updatedData);
+};
+
+const deleteSection8JSOH = (index: number): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_jsoh_list.splice(index, 1);
+
+  emits('update:products', updatedData);
+};
+
+const updateSection8 = (e: SdsSection8, section8Index: number) => {
+  const updatedData = [...props.sdsSection8List];
+  updatedData[section8Index] = e;
+
+  emits('update:sdsSection8List', updatedData);
+};
+
+const updateSection8ACGIH = (e: SdsSection8ACGIH, section8Index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_acgih_list[section8Index] = e;
+
+  emits('update:products', updatedData);
+};
+
+const updateSection8DNELDMEL = (
+  e: SdsSection8DNELDMEL,
+  section8Index: number
+) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_dnel_dmel_list[section8Index] =
+    e;
+
+  emits('update:products', updatedData);
+};
+
+const updateSection8JSOH = (e: SdsSection8JSOH, section8Index: number) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_jsoh_list[section8Index] = e;
+
+  emits('update:products', updatedData);
 };
 
 const deleteSection9 = (index: number) => {

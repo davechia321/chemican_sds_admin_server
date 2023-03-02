@@ -5,39 +5,73 @@ from typing import Any, List, Optional
 import pandas as pd
 from app import crud
 from app.api import deps
-from app.constant.constant import (COLUMN_SECTION2, COLUMN_SECTION2_GHS,
-                                   COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,
-                                   COLUMN_SECTION2_GHS_REPRODUCTIVE_TOXICITY,
-                                   COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,
-                                   COLUMN_SECTION2_LABEL, IS_LABEL_EXIST,
-                                   IS_LABEL_NOT_EXIST, NEED_CHECK,
-                                   NO_CATEGORY_DATA, SEPARATOR)
+from app.constant.constant import (
+    COLUMN_SECTION2,
+    COLUMN_SECTION2_GHS,
+    COLUMN_SECTION2_GHS_REPRODUCTIVE_TOXICITY,
+    COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,
+    COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,
+    COLUMN_SECTION2_LABEL,
+    COLUMN_SECTION8,
+    IS_LABEL_EXIST,
+    IS_LABEL_NOT_EXIST,
+    NEED_CHECK,
+    NO_CATEGORY_DATA,
+    SEPARATOR,
+)
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
-from app.libs.validator import (filename_date_validation, section1_validation,
-                                section2_validation, section3_validation,
-                                section9_validation, section14_validation)
+from app.libs.validator import (
+    filename_date_validation,
+    section1_validation,
+    section2_validation,
+    section3_validation,
+    section8_validation,
+    section9_validation,
+    section14_validation,
+)
 from app.models.user import User
 from app.plugin.dateparser import convertDate
 from app.plugin.slack import sendSlackNotification
-from app.schemas.assistant_log import (AssistantLogBase, AssistantLogCreate,
-                                       AssistantLogUpdate)
+from app.schemas.assistant_log import (
+    AssistantLogBase,
+    AssistantLogCreate,
+    AssistantLogUpdate,
+)
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.sds import SdsBase, SdsUpdate, SdsUpdateStatusId
 from app.schemas.sds_product import SdsProductUpdate
-from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
-                                      SdsSection1ManufacturerUpdate)
+from app.schemas.sds_section1 import (
+    SdsSection1ImporterUpdate,
+    SdsSection1ManufacturerUpdate,
+)
 from app.schemas.sds_section2_ghs import (
     SdsSection2GhsReproductiveToxicityUpdate,
     SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureUpdate, SdsSection2GhsUpdate)
+    SdsSection2GhsToxicitySingleExposureUpdate,
+    SdsSection2GhsUpdate,
+)
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
+from app.schemas.sds_section8 import (
+    SdsSection8Update,
+    SdsSection8ACGIHUpdate,
+    SdsSection8DNELDMELUpdate,
+    SdsSection8JSOHUpdate,
+)
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
 from app.schemas.sds_type import SdsTypeBase
-from fastapi import (APIRouter, Body, Depends, File, Form, HTTPException,
-                     Query, UploadFile)
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    UploadFile,
+)
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -249,8 +283,6 @@ class GetSdses(BaseModel):
     total: int
 
 
-
-
 class UpdateAdminSdsByExcel(BaseModel):
     sdses: SdsBase
 
@@ -258,6 +290,36 @@ class UpdateAdminSdsByExcel(BaseModel):
 class UpdateAdminSdsStartWork(BaseModel):
     sds: SdsBase
     assistant_log: AssistantLogBase
+
+
+class SdsUpdateBodySection8(BaseModel):
+    skin_protection: str
+
+
+class SdsUpdateBodySection8ACGIH(BaseModel):
+    category: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class SdsUpdateBodySection8DNELDMEL(BaseModel):
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class SdsUpdateBodySection8JSOH(BaseModel):
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
+    ppm: str
+    amount: str
+    other: str
 
 
 class SdsUpdateBodySection3Cas(BaseModel):
@@ -295,6 +357,9 @@ class SdsUpdateBodyManufacturer(BaseModel):
 class SdsUpdateBodyProduct(BaseModel):
     name: str
     sds_section3_list: List[SdsUpdateBodySection3]
+    sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
+    sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
+    sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
     sds_section9_list: List[SdsUpdateBodySection9]
     importers: List[SdsUpdateBodyImporter]
     manufacturers: List[SdsUpdateBodyManufacturer]
@@ -335,6 +400,36 @@ class UpdateSdsSdsProductSection9(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class UpdateSdsSection8(BaseModel):
+    skin_protection: str
+
+
+class UpdateSdsSection8ACGIH(BaseModel):
+    category: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class UpdateSdsSection8DNELDMEL(BaseModel):
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class UpdateSdsSection8JSOH(BaseModel):
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
+    ppm: str
+    amount: str
+    other: str
+
+
 class UpdateSdsSdsProductSection1Importer(BaseModel):
     id: int
     name: str
@@ -365,6 +460,9 @@ class UpdateSdsSdsProduct(BaseModel):
     sds_id: str
     sds_section3_list: List[UpdateSdsSdsProductSection3]
     sds_section9_list: List[UpdateSdsSdsProductSection9]
+    sds_section8_acgih_list: List[UpdateSdsSection8ACGIH]
+    sds_section8_dnel_dmel_list: List[UpdateSdsSection8DNELDMEL]
+    sds_section8_jsoh_list: List[UpdateSdsSection8JSOH]
     sds_section1_importers: List[UpdateSdsSdsProductSection1Importer]
     sds_section1_manufacturer: List[UpdateSdsSdsProductSection1Manufacturer]
     created_at: datetime
@@ -494,6 +592,7 @@ class UpdateSdsSds(BaseModel):
     sds_section2_ghs_toxicity_repeated_exposures: List[
         UpdateSdsSdsSection2GhsToxicityRepeatedExposure
     ]
+    sds_section8_list: List[SdsUpdateBodySection8]
     sds_section14: UpdateSdsSdsSection14
     sds_products: List[UpdateSdsSdsProduct]
 
@@ -521,6 +620,43 @@ class GetSdsSdsProductSection3(BaseModel):
     sds_id: str
     sds_product_id: str
     sds_section3_cas_list: List[GetSdsSdsProductSection3Cas]
+
+
+class GetSdsSection8(BaseModel):
+    id: int
+    skin_protection: str
+
+
+class GetSdsSection8ACGIH(BaseModel):
+    id: int
+    sds_product_id: int
+    category: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class GetSdsSection8DNELDMEL(BaseModel):
+    id: int
+    sds_product_id: int
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
+    ppm: str
+    amount: str
+    other: str
+
+
+class GetSdsSection8JSOH(BaseModel):
+    id: int
+    sds_product_id: int
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
+    ppm: str
+    amount: str
+    other: str
 
 
 class GetSdsSdsProductSection9(BaseModel):
@@ -567,6 +703,9 @@ class GetSdsSdsProduct(BaseModel):
     sds_id: str
     sds_section3_list: List[GetSdsSdsProductSection3]
     sds_section9_list: List[GetSdsSdsProductSection9]
+    sds_section8_acgih_list: List[GetSdsSection8ACGIH]
+    sds_section8_dnel_dmel_list: List[GetSdsSection8DNELDMEL]
+    sds_section8_jsoh_list: List[GetSdsSection8JSOH]
     sds_section1_importers: List[GetSdsSdsProductSection1Importer]
     sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
     created_at: datetime
@@ -696,6 +835,7 @@ class GetSdsSds(BaseModel):
     sds_section2_ghs_toxicity_repeated_exposures: List[
         GetSdsSdsSection2GhsToxicityRepeatedExposure
     ]
+    sds_section8_list: List[GetSdsSection8]
     sds_section14: GetSdsSdsSection14
     sds_products: List[GetSdsSdsProduct]
 
@@ -784,6 +924,7 @@ def update_admin_sds_by_excel(
                     "section_1": {},
                     "section_2": {},
                     "section_3": {},
+                    "section_8": {},
                     "section_9": {},
                     "section_14": {},
                 }
@@ -798,6 +939,7 @@ def update_admin_sds_by_excel(
                     "section_1": {},
                     "section_2": {},
                     "section_3": {},
+                    "section_8": {},
                     "section_9": {},
                     "section_14": {},
                 }
@@ -810,6 +952,7 @@ def update_admin_sds_by_excel(
         section1_error = section1_validation(excel_bytes)
         section2_error = section2_validation(excel_bytes)
         section3_error = section3_validation(excel_bytes)
+        section8_error = section8_validation(excel_bytes)
         section9_error = section9_validation(excel_bytes)
         section14_error = section14_validation(excel_bytes)
         if (
@@ -817,6 +960,7 @@ def update_admin_sds_by_excel(
             or any(section1_error["section_1"])
             or any(section2_error["section_2"])
             or any(section3_error["section_3"])
+            or any(section8_error["section_8"])
             or any(section9_error["section_9"])
             or any(section14_error["section_14"])
         ):
@@ -827,6 +971,7 @@ def update_admin_sds_by_excel(
                     **section1_error,
                     **section2_error,
                     **section3_error,
+                    **section8_error,
                     **section9_error,
                     **section14_error,
                 }
@@ -850,6 +995,9 @@ def update_admin_sds_by_excel(
         df_section3 = pd.read_excel(
             excel_bytes, sheet_name="第3章 - Section 3", engine="openpyxl"
         ).iloc[2:, 0:24]
+        df_section8 = pd.read_excel(
+            excel_bytes, sheet_name="第8章 - Section 8", engine="openpyxl", header=2
+        ).loc[:, COLUMN_SECTION8]
         df_section9 = pd.read_excel(
             excel_bytes, sheet_name="第9章 - Section 9", engine="openpyxl"
         ).iloc[2:, 0:15]
@@ -1268,6 +1416,81 @@ def update_admin_sds_by_excel(
             )
             sds_products[index].sds_section3_list.append(sds_section3)
 
+        # section8のパース
+        sds_section8_list = []
+        len_data = 0
+        for index, id in enumerate(df_section8.loc[:, "id"].fillna(0)):
+            if index == 0 and str(id) == "0":
+                len_data = 0
+                break
+            if index > 0 and str(id) == "0":
+                len_data = int(df_section8.at[index - 1, "id"])
+                break
+        for i in range(len_data):
+            # 製品名
+            index = 0
+            product_name = df_section8.fillna("").at[i, "product_name"]
+
+            if product_name in product_names:
+                index = product_names.index(product_name)
+            else:
+                section8_error["section_8"] = {
+                    **section8_error["section_8"],
+                    f"{i}": {},
+                }
+                section8_error["section_8"][f"{i}"] = {
+                    "product_name": {
+                        "error_message": "section1の商品名と値が一致しません",
+                        "value": product_name,
+                    }
+                }
+
+            # 皮膚の保護具
+            if df_section8.fillna("-").at[i, "skin_protection"] != "-":
+                section8 = SdsSection8Update(
+                    skin_protection=df_section8.at[i, "skin_protection"],
+                    deleted_at=None,
+                )
+                sds_section8_list.append(section8)
+
+            # ACGIH
+            if df_section8.at[i, "acgih_category"] != "-":
+                section8ACGIH = SdsSection8ACGIHUpdate(
+                    category=df_section8.at[i, "acgih_category"],
+                    ppm=df_section8.at[i, "acgih_ppm"],
+                    amount=df_section8.at[i, "acgih_mg_m3"],
+                    other=df_section8.at[i, "acgih_other"],
+                    deleted_at=None,
+                )
+                sds_products[index].sds_section8_acgih_list.append(section8ACGIH)
+
+            # JSOH
+            if df_section8.at[i, "jsoh_category"] != "-":
+                section8JSOH = SdsSection8JSOHUpdate(
+                    category_concentration=df_section8.at[i, "jsoh_category"],
+                    category_dust=df_section8.at[i, "jsoh_dustclass"],
+                    category_dust_respirable=df_section8.at[i, "jsoh_dusttype"],
+                    ppm=df_section8.at[i, "jsoh_ppm"],
+                    amount=df_section8.at[i, "jsoh_mg_m3"],
+                    other=df_section8.at[i, "jsoh_other"],
+                    deleted_at=None,
+                )
+                sds_products[index].sds_section8_jsoh_list.append(section8JSOH)
+
+            # DNEL/DMEL
+            if df_section8.at[i, "dnel_concerned"] != "-":
+                section8DNELDMEL = SdsSection8DNELDMELUpdate(
+                    category_user=df_section8.at[i, "dnel_concerned"],
+                    category_term=df_section8.at[i, "dnel_term"],
+                    category_dust_route=df_section8.at[i, "dnel_path"],
+                    category_measurement=df_section8.at[i, "dnel_method"],
+                    ppm=df_section8.at[i, "dnel_ppm"],
+                    amount=df_section8.at[i, "dnel_1_mg_m3"],
+                    other=df_section8.at[i, "dnel_1_other"],
+                    deleted_at=None,
+                )
+                sds_products[index].sds_section8_dnel_dmel_list.append(section8DNELDMEL)
+
         # section14のパース
         len_data = 0
         for index, id in enumerate(df_section14.iloc[:, 0].fillna(0)):
@@ -1328,6 +1551,7 @@ def update_admin_sds_by_excel(
                 )
                 for p in sds_section2_ghs_toxicity_repeated_exposures
             ],
+            sds_section8_list=sds_section8_list,
             sds_section14=SdsSection14Update(
                 sds_id=sds_uuid, un_number=unNumber, deleted_at=None,
             ),
@@ -1443,6 +1667,38 @@ def update_admin_sds_assistant_log(
                         )
                         for section3 in product.sds_section3_list
                     ],
+                    sds_section8_jsoh_list=[
+                        SdsSection8JSOHUpdate(
+                            category_concentration=section8.category_concentration,
+                            category_dust=section8.category_dust,
+                            category_dust_respirable=section8.category_dust_respirable,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_jsoh_list
+                    ],
+                    sds_section8_dnel_dmel_list=[
+                        SdsSection8DNELDMELUpdate(
+                            category_user=section8.category_user,
+                            category_term=section8.category_term,
+                            category_dust_route=section8.category_dust_route,
+                            category_measurement=section8.category_measurement,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_dnel_dmel_list
+                    ],
+                    sds_section8_acgih_list=[
+                        SdsSection8ACGIHUpdate(
+                            category=section8.category,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_acgih_list
+                    ],
                     sds_section9_list=[
                         SdsSection9Update(
                             sds_id=section9.sds_id,
@@ -1527,6 +1783,10 @@ def update_admin_sds_assistant_log(
                 )
                 for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
             ],
+            sds_section8_list=[
+                SdsSection8Update(skin_protection=section8.skin_protection,)
+                for section8 in prev_sds.sds_section8_list
+            ],
             sds_section14=SdsSection14Update(
                 sds_id=prev_sds.sds_section14.sds_id,
                 un_number=prev_sds.sds_section14.un_number,
@@ -1571,6 +1831,7 @@ def update_admin_sds_assistant_log_crosscheck(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
+        print(prev_sds.assistant_log_cross_checks)
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_log_cross_checks) > 0:
@@ -1635,6 +1896,38 @@ def update_admin_sds_assistant_log_crosscheck(
                         )
                         for section3 in product.sds_section3_list
                     ],
+                    sds_section8_jsoh_list=[
+                        SdsSection8JSOHUpdate(
+                            category_concentration=section8.category_concentration,
+                            category_dust=section8.category_dust,
+                            category_dust_respirable=section8.category_dust_respirable,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_jsoh_list
+                    ],
+                    sds_section8_dnel_dmel_list=[
+                        SdsSection8DNELDMELUpdate(
+                            category_user=section8.category_user,
+                            category_term=section8.category_term,
+                            category_dust_route=section8.category_dust_route,
+                            category_measurement=section8.category_measurement,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_dnel_dmel_list
+                    ],
+                    sds_section8_acgih_list=[
+                        SdsSection8ACGIHUpdate(
+                            category=section8.category,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_acgih_list
+                    ],
                     sds_section9_list=[
                         SdsSection9Update(
                             sds_id=section9.sds_id,
@@ -1718,6 +2011,10 @@ def update_admin_sds_assistant_log_crosscheck(
                     sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
                 )
                 for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
+            ],
+            sds_section8_list=[
+                SdsSection8Update(skin_protection=section8.skin_protection,)
+                for section8 in prev_sds.sds_section8_list
             ],
             sds_section14=SdsSection14Update(
                 sds_id=prev_sds.sds_section14.sds_id,
@@ -1809,6 +2106,7 @@ async def update_sds(
     reproductive_toxicities: List[str] = Body(default=[]),
     specific_target_organ_toxicity_single_exposures: List[str] = Body(default=[]),
     specific_target_organ_toxicity_repeated_exposures: List[str] = Body(default=[]),
+    sds_section8_list: List[str] = Body(default=[]),
     products: List[SdsUpdateBodyProduct] = Body(default=[]),
     supervisor: User = Depends(deps.is_supervisor_and_more),
 ) -> Any:
@@ -1893,6 +2191,38 @@ async def update_sds(
                         )
                         for manufacturer in p.manufacturers
                     ],
+                    sds_section8_jsoh_list=[
+                        SdsSection8JSOHUpdate(
+                            category_concentration=section8.category_concentration,
+                            category_dust=section8.category_dust,
+                            category_dust_respirable=section8.category_dust_respirable,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_jsoh_list
+                    ],
+                    sds_section8_dnel_dmel_list=[
+                        SdsSection8DNELDMELUpdate(
+                            category_user=section8.category_user,
+                            category_term=section8.category_term,
+                            category_dust_route=section8.category_dust_route,
+                            category_measurement=section8.category_measurement,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_dnel_dmel_list
+                    ],
+                    sds_section8_acgih_list=[
+                        SdsSection8ACGIHUpdate(
+                            category=section8.category,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in p.sds_section8_acgih_list
+                    ],
                     sds_section9_list=[
                         SdsSection9Update(
                             sds_id=sds_id,
@@ -1970,6 +2300,10 @@ async def update_sds(
             sds_section2_ghs_toxicity_repeated_exposures=[
                 SdsSection2GhsToxicityRepeatedExposureUpdate(text=text, sds_id=sds_id)
                 for text in specific_target_organ_toxicity_repeated_exposures
+            ],
+            sds_section8_list=[
+                SdsSection8Update(skin_protection=section8,)
+                for section8 in sds_section8_list
             ],
             sds_section14=SdsSection14Update(
                 sds_id=sds_id, un_number=un_number, deleted_at=None,

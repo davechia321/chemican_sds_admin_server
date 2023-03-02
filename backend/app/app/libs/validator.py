@@ -156,6 +156,28 @@ def filename_date_validation(file_path):
         return {"filename_and_date": error_to_dict(err)}
 
 
+def get_cells_from_section1_by_column_name(column_name, filepath):
+    sheet_name = "第1章 - Section 1"
+    skiprows = 2
+    usecols = [
+        "id",
+        "product_name",
+    ]
+    # dtype='str'で型指定
+    df = pd.read_excel(
+        filepath,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=usecols,
+        engine="openpyxl",
+        dtype="str",
+    )
+    # idが連番になっていない行を削除
+    df = drop_no_id_rows(df)
+    # 空白のみ削除
+    return list(filter(None, list(df[column_name].dropna())))
+
+
 def section1_validation(file_path):
     sheet_name = "第1章 - Section 1"
     skiprows = 2
@@ -1569,6 +1591,116 @@ def section3_validation(file_path):
         return {"section_3": {}}
     except pa.errors.SchemaErrors as err:
         return {"section_3": error_to_dict(err)}
+
+
+def section8_validation(filepath):
+    sheet_name = "第8章 - Section 8"
+    skiprows = 2
+    # 使用するカラム
+    usecols = [
+        "id",
+        "product_name",
+        "acgih_category",
+        "acgih_ppm",
+        "acgih_mg_m3",
+        "acgih_other",
+        "jsoh_category",
+        "jsoh_dustclass",
+        "jsoh_dusttype",
+        "jsoh_ppm",
+        "jsoh_mg_m3",
+        "jsoh_other",
+        "dnel_concerned",
+        "dnel_term",
+        "dnel_path",
+        "dnel_method",
+        "dnel_ppm",
+        "dnel_1_mg_m3",
+        "dnel_1_other",
+        "skin_protection",
+    ]
+    # validation用のList
+    acgih_categories = ["TLV-TWA", "TLV-STEL", "C(Ceiling)", "-"]
+    jsoh_categories = [
+        "許容濃度 ; Allowable Concentration",
+        "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling",
+        "-",
+    ]
+    jsoh_dustclasses = ["第1種粉塵 ; Class1", "第2種粉塵 ; Class2", "第3種粉塵 ; Class3", "-"]
+    jsoh_dusttypes = ["吸入性粉じん ; Inhalant", "総粉じん ; Total", "その他 ; Other", "-"]
+    dnel_concerned_list = ["作業者 ; Worker", "消費者 ; Consumer DNEL", "その他 ; Other", "-"]
+    dnel_terms = ["Long-term", "Short-term", "-"]
+    dnel_paths = ["経皮 ; Dermal", "吸入 ; Inhalation", "経口 ; Oral", "その他 ; Other", "-"]
+    dnel_methods = ["Systemic", "Local", "-"]
+    skin_protection_labels = ["あり", "-"]
+
+    # 第1章のデータ取得
+    product_names = get_cells_from_section1_by_column_name(
+        column_name="product_name", filepath=filepath
+    )
+    product_name_error = "第1章の製品名に含まれない名称です"
+    # バリデーション
+    section8_schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(nullable=False),
+            "product_name": pa.Column(
+                nullable=False,
+                checks=[pa.Check.isin(product_names, error=product_name_error)],
+            ),
+            "acgih_category": pa.Column(
+                nullable=False, checks=pa.Check.isin(acgih_categories)
+            ),
+            "acgih_ppm": pa.Column(nullable=True),
+            "acgih_mg_m3": pa.Column(nullable=True),
+            "acgih_other": pa.Column(nullable=True),
+            "jsoh_category": pa.Column(
+                nullable=False, checks=pa.Check.isin(jsoh_categories)
+            ),
+            "jsoh_dustclass": pa.Column(
+                nullable=False, checks=pa.Check.isin(jsoh_dustclasses)
+            ),
+            "jsoh_dusttype": pa.Column(
+                nullable=False, checks=pa.Check.isin(jsoh_dusttypes)
+            ),
+            "jsoh_ppm": pa.Column(nullable=True),
+            "jsoh_mg_m3": pa.Column(nullable=True),
+            "jsoh_other": pa.Column(nullable=True),
+            "dnel_concerned": pa.Column(
+                nullable=False, checks=pa.Check.isin(dnel_concerned_list)
+            ),
+            "dnel_term": pa.Column(nullable=False, checks=pa.Check.isin(dnel_terms)),
+            "dnel_path": pa.Column(nullable=False, checks=pa.Check.isin(dnel_paths)),
+            "dnel_method": pa.Column(
+                nullable=False, checks=pa.Check.isin(dnel_methods)
+            ),
+            "dnel_ppm": pa.Column(nullable=True),
+            "dnel_1_mg_m3": pa.Column(nullable=True),
+            "dnel_1_other": pa.Column(nullable=True),
+            "skin_protection": pa.Column(nullable=True),
+        },
+        strict=True,
+    )
+    section8_error = {"section_8": {}}
+    # skin protectionのチェック
+    df = pd.read_excel(
+        filepath,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=usecols,
+        engine="openpyxl",
+        dtype="str",
+    )
+    if df.at[0, "skin_protection"] not in ["あり", "-"]:
+        section8_error["section_8"] = {1: {"skin_protection": "不正な値です"}}
+    try:
+        df = drop_no_id_rows(df)
+        section8_schema.validate(df, lazy=True)
+        return section8_error
+    except pa.errors.SchemaErrors as err:
+        section8_error["section_8"] = error_merge(
+            error_to_dict(err), section8_error["section_8"]
+        )
+        return section8_error
 
 
 def section9_validation(file_path):

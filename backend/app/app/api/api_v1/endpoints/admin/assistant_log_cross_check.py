@@ -26,6 +26,12 @@ from app.schemas.sds_section2_ghs import (
 )
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
+from app.schemas.sds_section8 import (
+    SdsSection8Update,
+    SdsSection8ACGIHUpdate,
+    SdsSection8DNELDMELUpdate,
+    SdsSection8JSOHUpdate,
+)
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
 
@@ -258,6 +264,38 @@ def update_cross_checking_log_end(
                         )
                         for section3 in product.sds_section3_list
                     ],
+                    sds_section8_jsoh_list=[
+                        SdsSection8JSOHUpdate(
+                            category_concentration=section8.category_concentration,
+                            category_dust=section8.category_dust,
+                            category_dust_respirable=section8.category_dust_respirable,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_jsoh_list
+                    ],
+                    sds_section8_dnel_dmel_list=[
+                        SdsSection8DNELDMELUpdate(
+                            category_user=section8.category_user,
+                            category_term=section8.category_term,
+                            category_dust_route=section8.category_dust_route,
+                            category_measurement=section8.category_measurement,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_dnel_dmel_list
+                    ],
+                    sds_section8_acgih_list=[
+                        SdsSection8ACGIHUpdate(
+                            category=section8.category,
+                            ppm=section8.ppm,
+                            amount=section8.amount,
+                            other=section8.other,
+                        )
+                        for section8 in product.sds_section8_acgih_list
+                    ],
                     sds_section9_list=[
                         SdsSection9Update(
                             sds_id=section9.sds_id,
@@ -341,6 +379,10 @@ def update_cross_checking_log_end(
                     sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
                 )
                 for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
+            ],
+            sds_section8_list=[
+                SdsSection8Update(skin_protection=section8.skin_protection,)
+                for section8 in prev_sds.sds_section8_list
             ],
             sds_section14=SdsSection14Update(
                 sds_id=prev_sds.sds_section14.sds_id,

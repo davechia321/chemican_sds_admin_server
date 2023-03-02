@@ -70,6 +70,14 @@ export interface IndexAdminSds {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    sds_section8_list: Array<{
+      id: number;
+      sds_id: string;
+      skin_protection: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section14: {
       id: number;
       sds_id: string;
@@ -134,6 +142,47 @@ export interface IndexAdminSds {
         phone: string;
         sds_id: string;
         sds_product_id: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_acgih_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category: string;
+        ppm: string;
+        amount: string;
+        other: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_jsoh_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category_concentration: string;
+        category_dust: string;
+        category_dust_respirable: string;
+        ppm: string;
+        amount: string;
+        other: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_dnel_dmel_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category_user: string;
+        category_term: string;
+        category_dust_route: string;
+        category_measurement: string;
+        ppm: string;
+        amount: string;
+        other: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -243,6 +292,14 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    sds_section8_list: Array<{
+      id: number;
+      sds_id: string;
+      skin_protection: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section14: {
       id: number;
       sds_id: string;
@@ -285,6 +342,47 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
         physical_condition: string;
         form: string;
         measurement_method: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_acgih_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category: string;
+        ppm: string;
+        amount: string;
+        other: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_jsoh_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category_concentration: string;
+        category_dust: string;
+        category_dust_respirable: string;
+        ppm: string;
+        amount: string;
+        other: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_dnel_dmel_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category_user: string;
+        category_term: string;
+        category_dust_route: string;
+        category_measurement: string;
+        ppm: string;
+        amount: string;
+        other: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -375,6 +473,7 @@ export interface AdminUpdateSdsRequestBody {
   reproductive_toxicities: Array<string>;
   specific_target_organ_toxicity_single_exposures: Array<string>;
   specific_target_organ_toxicity_repeated_exposures: Array<string>;
+  sds_section8_list: Array<string>;
   products: Array<{
     name: string;
     sds_section3_list: Array<{
@@ -385,6 +484,29 @@ export interface AdminUpdateSdsRequestBody {
       sds_section3_cas_list: Array<{
         cas_number: string;
       }>;
+    }>;
+    sds_section8_acgih_list: Array<{
+      category: string;
+      ppm: string;
+      amount: string;
+      other: string;
+    }>;
+    sds_section8_jsoh_list: Array<{
+      category_concentration: string;
+      category_dust: string;
+      category_dust_respirable: string;
+      ppm: string;
+      amount: string;
+      other: string;
+    }>;
+    sds_section8_dnel_dmel_list: Array<{
+      category_user: string;
+      category_term: string;
+      category_dust_route: string;
+      category_measurement: string;
+      ppm: string;
+      amount: string;
+      other: string;
     }>;
     sds_section9_list: Array<{
       condition: string;
@@ -501,6 +623,14 @@ export interface AdminUpdateSdsResponse {
       updated_at: string;
       deleted_at: string | null;
     }>;
+    sds_section8_list: Array<{
+      id: number;
+      sds_id: string;
+      skin_protection: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section14: {
       id: number;
       sds_id: string;
@@ -543,6 +673,47 @@ export interface AdminUpdateSdsResponse {
         physical_condition: string;
         form: string;
         measurement_method: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_acgih_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category: string;
+        ppm: string;
+        amount: string;
+        other: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_jsoh_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category_concentration: string;
+        category_dust: string;
+        category_dust_respirable: string;
+        ppm: string;
+        amount: string;
+        other: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section8_dnel_dmel_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        category_user: string;
+        category_term: string;
+        category_dust_route: string;
+        category_measurement: string;
+        ppm: string;
+        amount: string;
+        other: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;

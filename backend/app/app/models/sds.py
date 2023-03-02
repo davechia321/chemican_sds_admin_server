@@ -4,6 +4,12 @@ from typing import List, Optional
 from app.constant.enum import StatusId
 from app.db.base_class import Base
 from app.models.sds_product import SdsProduct
+from app.models.sds_section8 import (
+    SdsSection8,
+    SdsSection8JSOH,
+    SdsSection8DNELDMEL,
+    SdsSection8ACGIH,
+)
 from app.models.sds_section9 import SdsSection9
 from app.models.sds_section14 import SdsSection14
 from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
@@ -100,6 +106,18 @@ class Sds(Base):
     sds_section3_list = relationship(
         "SdsSection3", back_populates="sds", uselist=True, lazy="noload",
     )
+    sds_section8_list = relationship(
+        "SdsSection8", back_populates="sds", uselist=True, lazy="noload",
+    )
+    sds_section8_jsoh_list = relationship(
+        "SdsSection8JSOH", back_populates="sds", uselist=True, lazy="noload",
+    )
+    sds_section8_dnel_dmel_list = relationship(
+        "SdsSection8DNELDMEL", back_populates="sds", uselist=True, lazy="noload",
+    )
+    sds_section8_acgih_list = relationship(
+        "SdsSection8ACGIH", back_populates="sds", uselist=True, lazy="noload",
+    )
     sds_section9_list = relationship(
         "SdsSection9", back_populates="sds", uselist=True, lazy="noload",
     )
@@ -139,6 +157,10 @@ class Sds(Base):
             SdsSection2GhsToxicityRepeatedExposure
         ] = [],
         sds_section3_list: List[SdsSection3] = [],
+        sds_section8_list: List[SdsSection8] = [],
+        sds_section8_jsoh_list: List[SdsSection8JSOH] = [],
+        sds_section8_dnel_dmel_list: List[SdsSection8DNELDMEL] = [],
+        sds_section8_acgih_list: List[SdsSection8ACGIH] = [],
         sds_section9_list: List[SdsSection9] = [],
         sds_type: Optional[SdsType] = None,
     ):
@@ -168,6 +190,10 @@ class Sds(Base):
             sds_section2_ghs_reproductive_toxicities
         )
         self.sds_section3_list = sds_section3_list
+        self.sds_section8_list = sds_section8_list
+        self.sds_section8_jsoh_list = sds_section8_jsoh_list
+        self.sds_section8_dnel_dmel_list = sds_section8_dnel_dmel_list
+        self.sds_section8_acgih_list = sds_section8_acgih_list
         self.sds_section9_list = sds_section9_list
         self.sds_section14 = sds_section14
         self.sds_type = sds_type

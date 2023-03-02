@@ -57,6 +57,14 @@
           </p>
         </div>
         <br />
+        <p class="my-0">[section_8]</p>
+        <div v-for="(value, key) in error.section_8">
+          行番号: {{ key }}<br />
+          <p v-for="(value, key) in value" class="my-0">
+            {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+          </p>
+        </div>
+        <br />
         <p class="my-0">[section_9]</p>
         <div v-for="(value, key) in error.section_9">
           行番号: {{ key }}<br />
@@ -177,6 +185,7 @@ const updateAdminFileByExcel = async (): Promise<void> => {
     error.section_2 = res.data.section_2;
     error.section_3 = res.data.section_3;
     error.section_9 = res.data.section_9;
+    error.section_8 = res.data.section_8;
     error.section_14 = res.data.section_14;
     updateFiles([]);
   }

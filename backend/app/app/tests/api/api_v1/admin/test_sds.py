@@ -2,12 +2,18 @@ import datetime
 import re
 
 import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session, noload, subqueryload
+
 from app import crud, schemas
 from app.constant.enum import StatusId
 from app.core.config import settings
-from app.models import Sds, User
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session, joinedload
+from app.models import (
+    Sds,
+    SdsProduct,
+    SdsSection3,
+    User,
+)
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -86,6 +92,7 @@ def test_admin_update_admin_sds_fail_with_completed(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
@@ -110,6 +117,35 @@ def test_admin_update_admin_sds_fail_with_completed(
                             {"cas_number": "12-01-11",},
                         ],
                     },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -175,6 +211,35 @@ def test_admin_update_admin_sds_fail_with_completed(
                             {"cas_number": "12-11-11",},
                         ],
                     },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -303,6 +368,7 @@ def test_admin_update_admin_sds_fail_with_processed(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
@@ -327,6 +393,35 @@ def test_admin_update_admin_sds_fail_with_processed(
                             {"cas_number": "12-01-11",},
                         ],
                     },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -392,6 +487,35 @@ def test_admin_update_admin_sds_fail_with_processed(
                             {"cas_number": "12-11-11",},
                         ],
                     },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -521,6 +645,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
@@ -545,6 +670,35 @@ def test_admin_update_admin_sds_success_with_admin_user(
                             {"cas_number": "12-01-11",},
                         ],
                     },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -611,6 +765,35 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         ],
                     },
                 ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
+                ],
                 "sds_section9_list": [
                     {
                         "condition": "粉末10",
@@ -664,8 +847,29 @@ def test_admin_update_admin_sds_success_with_admin_user(
     sds: Sds = (
         db.query(Sds)
         .filter(Sds.uuid == create_sds_analisys_completed.uuid)
-        .options(joinedload(Sds.sds_products))
-        .options(joinedload(Sds.sds_section2_label))
+        .options(
+            subqueryload(Sds.sds_products)
+            .options(
+                subqueryload(SdsProduct.sds_section3_list).options(
+                    subqueryload(SdsSection3.sds_section3_cas_list)
+                )
+            )
+            .options(subqueryload(SdsProduct.sds_section9_list))
+            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
+            .options(subqueryload(SdsProduct.sds_section1_importers))
+            .options(subqueryload(SdsProduct.sds_section8_acgih_list))
+            .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
+            .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
+        )
+        .options(subqueryload(Sds.sds_section2_label))
+        .options(subqueryload(Sds.sds_section2_ghs))
+        .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
+        .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+        .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
+        .options(noload(Sds.sds_section3_list))
+        .options(subqueryload(Sds.sds_section8_list))
+        .options(noload(Sds.sds_section9_list))
+        .options(subqueryload(Sds.sds_section14))
         .first()
     )
 
@@ -764,6 +968,10 @@ def test_admin_update_admin_sds_success_with_admin_user(
         == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
     )
 
+    assert len(sds.sds_section8_list) == 1
+    for section8 in sds.sds_section8_list:
+        assert section8.skin_protection == "あり"
+
     assert len(sds.sds_products) == 2
     sds.sds_products.sort(key=lambda x: x.name)
     for i, product in enumerate(sds.sds_products):
@@ -795,6 +1003,30 @@ def test_admin_update_admin_sds_success_with_admin_user(
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
             for k, cas in enumerate(section3.sds_section3_cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
+
+        assert len(product.sds_section8_acgih_list) == 1
+        for section8 in product.sds_section8_acgih_list:
+            assert section8.category == "TLV-TWA"
+            assert section8.ppm == "100ppm"
+            assert section8.amount == "10mg<"
+            assert section8.other == "メモ"
+        assert len(product.sds_section8_dnel_dmel_list) == 1
+        for section8 in product.sds_section8_dnel_dmel_list:
+            assert section8.category_user == "作業者"
+            assert section8.category_term == "Long-term"
+            assert section8.category_dust_route == "経皮 / Dermal"
+            assert section8.category_measurement == "Systemic"
+            assert section8.ppm == "10ppm"
+            assert section8.amount == "1mg <"
+            assert section8.other == "その他"
+        assert len(product.sds_section8_jsoh_list) == 1
+        for section8 in product.sds_section8_jsoh_list:
+            assert section8.category_concentration == "許容濃度"
+            assert section8.category_dust == "第1種粉塵"
+            assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
+            assert section8.ppm == "200ppm"
+            assert section8.amount == "1ng <"
+            assert section8.other == "メモ"
 
         assert len(product.sds_section9_list) == 2
         product.sds_section9_list.sort(key=lambda x: x.condition)
@@ -908,6 +1140,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
@@ -932,6 +1165,35 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                             {"cas_number": "12-01-11",},
                         ],
                     },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -998,6 +1260,35 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         ],
                     },
                 ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
+                ],
                 "sds_section9_list": [
                     {
                         "condition": "粉末10",
@@ -1051,8 +1342,29 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     sds: Sds = (
         db.query(Sds)
         .filter(Sds.uuid == create_sds_analisys_completed.uuid)
-        .options(joinedload(Sds.sds_products))
-        .options(joinedload(Sds.sds_section2_label))
+        .options(
+            subqueryload(Sds.sds_products)
+            .options(
+                subqueryload(SdsProduct.sds_section3_list).options(
+                    subqueryload(SdsSection3.sds_section3_cas_list)
+                )
+            )
+            .options(subqueryload(SdsProduct.sds_section9_list))
+            .options(subqueryload(SdsProduct.sds_section8_acgih_list))
+            .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
+            .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
+            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
+            .options(subqueryload(SdsProduct.sds_section1_importers))
+        )
+        .options(subqueryload(Sds.sds_section2_label))
+        .options(subqueryload(Sds.sds_section2_ghs))
+        .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
+        .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+        .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
+        .options(subqueryload(Sds.sds_section8_list))
+        .options(noload(Sds.sds_section3_list))
+        .options(noload(Sds.sds_section9_list))
+        .options(subqueryload(Sds.sds_section14))
         .first()
     )
 
@@ -1171,6 +1483,10 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
 
+        assert len(sds.sds_section8_list) == 1
+        for section8 in sds.sds_section8_list:
+            assert section8.skin_protection == "あり"
+
         assert len(product.sds_section3_list) == 2
         product.sds_section3_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3_list):
@@ -1183,6 +1499,30 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
             for k, cas in enumerate(section3.sds_section3_cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
+
+        assert len(product.sds_section8_acgih_list) == 1
+        for section8 in product.sds_section8_acgih_list:
+            assert section8.category == "TLV-TWA"
+            assert section8.ppm == "100ppm"
+            assert section8.amount == "10mg<"
+            assert section8.other == "メモ"
+        assert len(product.sds_section8_dnel_dmel_list) == 1
+        for section8 in product.sds_section8_dnel_dmel_list:
+            assert section8.category_user == "作業者"
+            assert section8.category_term == "Long-term"
+            assert section8.category_dust_route == "経皮 / Dermal"
+            assert section8.category_measurement == "Systemic"
+            assert section8.ppm == "10ppm"
+            assert section8.amount == "1mg <"
+            assert section8.other == "その他"
+        assert len(product.sds_section8_jsoh_list) == 1
+        for section8 in product.sds_section8_jsoh_list:
+            assert section8.category_concentration == "許容濃度"
+            assert section8.category_dust == "第1種粉塵"
+            assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
+            assert section8.ppm == "200ppm"
+            assert section8.amount == "1ng <"
+            assert section8.other == "メモ"
 
         assert len(product.sds_section9_list) == 2
         product.sds_section9_list.sort(key=lambda x: x.condition)
@@ -1295,6 +1635,7 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
@@ -1306,6 +1647,35 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
                         "ishl_number": "1999",
                         "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -1418,6 +1788,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "specific_target_organ_toxicity_repeated_exposures": [
             "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         ],
+        "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
@@ -1429,6 +1800,35 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "ishl_number": "1999",
                         "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                    }
                 ],
                 "sds_section9_list": [
                     {
@@ -2273,6 +2673,10 @@ def test_update_by_excel_success_1(
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
         == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
     )
+
+    assert len(sds.sds_section8_list) == 1
+    assert sds.sds_section8_list[0].skin_protection == "あり"
+
     sds.sds_products.sort(key=lambda x: x.id)
     assert len(sds.sds_products) == 2
     assert sds.sds_products[0].name == "エージレス®︎"
@@ -2317,6 +2721,129 @@ def test_update_by_excel_success_1(
         sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list[0].cas_number
         == "58-25-3"
     )
+
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "作業者 ; Worker"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経皮 ; Dermal"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+
+    sds.sds_products[1].sds_section8_acgih_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_acgih_list) == 2
+    assert sds.sds_products[1].sds_section8_acgih_list[0].category == "TLV-STEL"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].other == "other"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].category == "C(Ceiling)"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].other == "other"
+
+    sds.sds_products[1].sds_section8_jsoh_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_jsoh_list) == 2
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].other == "other"
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].other == "other"
+
+    sds.sds_products[1].sds_section8_dnel_dmel_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_dnel_dmel_list) == 2
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_user
+        == "消費者 ; Consumer DNEL"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_term == "Short-term"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "吸入 ; Inhalation"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Local"
+    )
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].other == "other"
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_user
+        == "その他 ; Other"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_dust_route
+        == "経口 ; Oral"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].other == "other"
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
@@ -2463,6 +2990,9 @@ def test_update_by_excel_success_2(
         sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
         == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
     )
+
+    assert len(sds.sds_section8_list) == 0
+
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "HDPE"
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
@@ -2492,6 +3022,114 @@ def test_update_by_excel_success_2(
         sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
         == "58-36-6"
     )
+
+    sds.sds_products[0].sds_section8_acgih_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 3
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "1ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "1mg>"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "10cc"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].category == "TLV-STEL"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].ppm == "2ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].amount == "10mg<"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].other == "20cc"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].category == "C(Ceiling)"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].ppm == "3ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].amount == "100mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].other == "30ccc"
+
+    sds.sds_products[0].sds_section8_jsoh_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 5
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "1ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "1mg>"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "10cc"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].ppm == "2ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].amount == "10mg<"
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].other == "20cc"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].ppm == "1ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].amount == "1mg>"
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].other == "10cc"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[3].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[3].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[3].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[3].ppm == "2ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[3].amount == "10mg<"
+    assert sds.sds_products[0].sds_section8_jsoh_list[3].other == "20cc"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[4].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[4].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[4].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[4].ppm == "3ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[4].amount == "100mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[4].other == "30ccc"
+
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "作業者 ; Worker"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経皮 ; Dermal"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "1ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "1mg>"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "10cc"
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
@@ -2640,6 +3278,7 @@ def test_update_by_excel_success_3(
     assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
     assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
+    assert len(sds.sds_section8_list) == 0
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "LDPE"
@@ -2699,6 +3338,10 @@ def test_update_by_excel_success_3(
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[4].cas_number
         == "74-82-8"
     )
+
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 0
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 0
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 0
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
@@ -2905,6 +3548,7 @@ def test_update_by_excel_success_5(
     assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
 
     assert len(sds.sds_products) == 50
+    sds.sds_products.sort(key=lambda x: x.id)
     for i, product in enumerate(sds.sds_products):
         assert re.match(r"うまい棒[0-9]{0,1}", product.name)
 
@@ -2917,6 +3561,50 @@ def test_update_by_excel_success_5(
             assert section3.ishl_number == "-"
             assert len(section3.sds_section3_cas_list) == 1
             assert section3.sds_section3_cas_list[0].cas_number == "123-111-333"
+
+        assert len(product.sds_section8_acgih_list) == 1
+        assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+        assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+        assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+        assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+
+        assert len(product.sds_section8_jsoh_list) == 1
+        assert (
+            sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+            == "許容濃度 ; Allowable Concentration"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_jsoh_list[0].category_dust
+            == "第1種粉塵 ; Class1"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+            == "吸入性粉じん ; Inhalant"
+        )
+        assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+        assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+        assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+
+        assert len(product.sds_section8_dnel_dmel_list) == 1
+        assert (
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+            == "作業者 ; Worker"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term
+            == "Long-term"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+            == "経皮 ; Dermal"
+        )
+        assert (
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+            == "Systemic"
+        )
+        assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+        assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+        assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
 
         assert len(product.sds_section3_list) == 1
         for section9 in sds.sds_products[0].sds_section9_list:
@@ -3167,6 +3855,8 @@ def test_update_by_excel_success_6(
         == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
     )
 
+    assert len(sds.sds_section8_list) == 0
+
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "カラーボックス"
 
@@ -3283,6 +3973,123 @@ def test_update_by_excel_success_6(
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[9].cas_number
         == "999-999-999"
     )
+
+    sds.sds_products[0].sds_section8_acgih_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 3
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].category == "TLV-STEL"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].ppm == "300ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].amount == "3mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[1].other == "other"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].category == "C(Ceiling)"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].ppm == "500ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].amount == "5mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[2].other == "other"
+
+    sds.sds_products[0].sds_section8_jsoh_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 3
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[1].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].ppm == "300ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].amount == "3mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[1].other == "other"
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[2].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].ppm == "500ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].amount == "5mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[2].other == "other"
+
+    sds.sds_products[0].sds_section8_dnel_dmel_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 3
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "作業者 ; Worker"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経皮 ; Dermal"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_user
+        == "消費者 ; Consumer DNEL"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_term == "Short-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_dust_route
+        == "吸入 ; Inhalation"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_measurement
+        == "Local"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].ppm == "300ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].amount == "3mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].other == "other"
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_user
+        == "その他 ; Other"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_dust_route
+        == "経口 ; Oral"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].ppm == "500ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].amount == "5mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].other == "other"
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
@@ -3530,6 +4337,8 @@ def test_update_by_excel_success_7(
         == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
     )
 
+    assert len(sds.sds_section8_list) == 0
+
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "カラーボックス"
 
@@ -3646,6 +4455,48 @@ def test_update_by_excel_success_7(
         sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[9].cas_number
         == "999-999-999"
     )
+
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "消費者 ; Consumer DNEL"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Short-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経口 ; Oral"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Local"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
