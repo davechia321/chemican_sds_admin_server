@@ -45,7 +45,10 @@ def create_sds_type(
     db: Session = Depends(deps.get_db),
 ) -> Any:
     try:
-        access_payload = {"token_type": "access_token", "project": os.environ["PROJECT_NAME"]}
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
         access_token = jwt.encode(
             access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
         )
@@ -59,16 +62,20 @@ def create_sds_type(
         timestamp = int(split_file_name[0])
         name = f"{split_file_name[1]}.{split_file_name[2]}"
 
-        sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
+        sds = crud.sds.get_sds_by_timestamp_and_name(
+            db=db, timestamp=timestamp, name=name
+        )
         if sds is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
-        
+
         # Task: 日本語、英語以外はの場合は、SDSのstatus_idを変更する
 
         # feeは仮で0を入れている
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds.uuid)
         sds_type_obj.fee = 0
-        sds_type_obj.language_id = LanguageId.from_name(name=sds_type_obj.detected_language).value
+        sds_type_obj.language_id = LanguageId.from_name(
+            name=sds_type_obj.detected_language
+        ).value
 
         if sds_type is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
@@ -96,7 +103,7 @@ def update_sds_type(
     sds_id: str,
     sds_type_obj: UpdateSdsTypeSdsType,
     db: Session = Depends(deps.get_db),
-    current_user: User = Depends(deps.is_admin),
+    current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
@@ -105,7 +112,10 @@ def update_sds_type(
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
         obj_in = SdsTypeUpdate(
-            sds_id=sds_type_obj.sds_id, language_id=sds_type_obj.language_id, is_embedded=sds_type_obj.is_embedded, fee=sds_type_obj.fee,
+            sds_id=sds_type_obj.sds_id,
+            language_id=sds_type_obj.language_id,
+            is_embedded=sds_type_obj.is_embedded,
+            fee=sds_type_obj.fee,
         )
         sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
