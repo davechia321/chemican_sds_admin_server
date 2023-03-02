@@ -261,6 +261,6 @@ const isManagerAndMore = computed((): boolean => {
 });
 
 onMounted(() => {
-  if (!isAdmin()) headers.value.pop();
+  if (!isManagerAndMore.value) headers.value.pop();
 });
 </script>
