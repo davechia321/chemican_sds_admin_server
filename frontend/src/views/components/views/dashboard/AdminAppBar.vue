@@ -18,7 +18,9 @@
         </router-link>
       </div>
       <v-tabs class="top-menu-tabs" color="#057857">
-        <v-tab :to="{ name: 'adminSdsAssort' }">再仕分けSDS</v-tab>
+        <v-tab v-if="isManagerAndMore" :to="{ name: 'adminSdsAssort' }"
+          >再仕分けSDS</v-tab
+        >
         <v-tab :to="{ name: 'adminSdsBeforeStart' }">作業前SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsProcessing' }">作業中SDS</v-tab>
         <v-tab :to="{ name: 'adminSdsCompleted' }">完了済みSDS </v-tab>
@@ -59,6 +61,12 @@ const isAdmin = computed((): boolean => {
   const roleId = readUserProfile(store)['role_id'];
 
   return roleId == RoleId.ADMIN.value;
+});
+
+const isManagerAndMore = computed((): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId >= RoleId.MANAGER.value;
 });
 
 const isSupervisorAndMore = computed((): boolean => {

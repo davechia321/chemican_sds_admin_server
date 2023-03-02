@@ -20,6 +20,12 @@ const isAdmin = (): boolean => {
   return roleId == RoleId.ADMIN.value;
 };
 
+const isManagerOrMore = (): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId >= RoleId.MANAGER.value;
+};
+
 const isAdminOrAssistant = (): boolean => {
   const roleId = readUserProfile(store)['role_id'];
 
@@ -263,6 +269,15 @@ export default new Router({
         {
           path: 'sds/index/assort',
           name: 'adminSdsAssort',
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const hasRole = await isManagerOrMore();
+
+            if (hasRole) {
+              next();
+            } else {
+              next({ name: 'adminSdsBeforeStart' });
+            }
+          },
           component: () =>
             import(
               /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAssort.vue'

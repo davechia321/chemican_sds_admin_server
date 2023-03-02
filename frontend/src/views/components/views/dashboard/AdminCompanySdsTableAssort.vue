@@ -101,6 +101,7 @@ export interface Sds {
   updated_by: string;
   timestamp: number;
   published_at: string;
+  revised_at: string;
   assistant_logs: Array<{
     id: number;
     file_id: string;
