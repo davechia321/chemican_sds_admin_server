@@ -69,3 +69,7 @@ other_customer_company_sds_note = "他の企業の備考欄です。"
 other_customer_company_sds_company_name = "株式会社妄想企業"
 
 other_customer_company_sds_uuid = "96a136dd-5a7a-4d3c-8db5-01bf8c01d331"
+
+manager_user_uuid = "c3cf6eb3-2577-3013-ad71-82d41be01268"
+manager_user_name = "マネージャー太郎"
+manager_user_email = "f-oda+manager@good-mgr.com"
