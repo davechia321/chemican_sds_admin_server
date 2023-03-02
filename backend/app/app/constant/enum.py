@@ -124,8 +124,9 @@ class StatusId(IntEnum):
 
 class RoleId(IntEnum):
     DEFAULT = 0
-    ASSISTANT = 7000000
-    SUPERVISOR = 8000000
+    ASSISTANT = 6000000
+    SUPERVISOR = 7000000
+    MANAGER = 8000000
     ADMIN = 9000000
 
 
