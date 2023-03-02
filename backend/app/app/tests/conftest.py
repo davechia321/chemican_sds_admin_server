@@ -72,6 +72,9 @@ from app.tests.constant.seed import (
     other_customer_company_user_email,
     other_customer_company_user_uuid,
     other_customer_company_uuid,
+    manager_user_uuid,
+    manager_user_name,
+    manager_user_email,
     super_company_name,
     super_company_phone,
     super_user_uuid,
@@ -116,6 +119,13 @@ def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str
 def assistant_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user_email, db=db
+    )
+
+
+@pytest.fixture(scope="function")
+def manager_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+    return authentication_token_from_email(
+        client=client, email=manager_user_email, db=db
     )
 
 
@@ -240,6 +250,21 @@ def create_admin_user():
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ADMIN,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    return user
+
+
+@pytest.fixture(scope="function")
+def create_manager_user():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        uuid=manager_user_uuid,
+        name=manager_user_name,
+        email=manager_user_email,
+        password="password",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.MANAGER,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
     return user

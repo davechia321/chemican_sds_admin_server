@@ -125,7 +125,15 @@
                     text
                     @click="
                       dialogShow = false;
-                      updateCompanyFileToCannotAnalysis(assortItem.sds_id);
+                      updateCompanyFileToCannotAnalysis(
+                        assortItem.sds_id,
+                        PdfToWorkWith.name,
+                        LanguageId.fromLanguageId(
+                          PdfToWorkWith.data.language_id
+                        ).text,
+                        assortItem.fee,
+                        PdfToWorkWith.remainingDate
+                      );
                     "
                   >
                     分析不可PDFとして顧客へ通知する
@@ -158,6 +166,7 @@
 </template>
 
 <script setup lang="ts">
+import { send } from '@/lib/slack';
 import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { store } from '@/store/index';
@@ -175,19 +184,19 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import { computed, onMounted, ref } from 'vue';
 
 export interface PdfItem {
-  id: string | undefined;
-  uuid: string | undefined;
-  name: string | undefined;
-  remainingDate: string | undefined;
-  data: Sds | undefined;
+  id: number;
+  uuid: string;
+  name: string;
+  remainingDate: string;
+  data: Sds;
 }
 
 export interface PdfType {
-  id: number | undefined;
-  sds_id: string | undefined;
-  language_id: number | undefined;
-  is_embedded: boolean | undefined;
-  fee: number | undefined;
+  id: number;
+  sds_id: string;
+  language_id: number;
+  is_embedded: boolean;
+  fee: number;
 }
 
 const total = ref<number>(0);
@@ -230,6 +239,7 @@ const fetchSdses = async (): Promise<void> => {
           updated_by: x.updated_by,
           timestamp: x.timestamp,
           published_at: x.published_at,
+          revised_at: x.revised_at,
           assistant_logs: x.assistant_logs,
           created_at: x.created_at,
           updated_at: x.updated_at,
@@ -246,7 +256,13 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
-const PdfToWorkWith = ref<PdfItem>();
+const PdfToWorkWith = ref<PdfItem>({
+  id: 0,
+  uuid: '',
+  name: '',
+  remainingDate: '',
+  data: {},
+});
 
 const updateCompanyFile = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
@@ -261,11 +277,11 @@ const updateCompanyFile = async (sdsId: string): Promise<void> => {
 };
 
 const assort = (
-  id?: number,
-  uuid?: string,
-  name?: string,
-  remainingDate?: string,
-  data?: Sds
+  id: number,
+  uuid: string,
+  name: string,
+  remainingDate: string,
+  data: Sds
 ): void => {
   dialogShow.value = true;
   PdfToWorkWith.value = {
@@ -285,7 +301,11 @@ const assort = (
 };
 
 const updateCompanyFileToCannotAnalysis = async (
-  sdsId: string
+  sdsId: string,
+  filename: string,
+  language: string,
+  fee: number,
+  deadline: string
 ): Promise<void> => {
   isLoadingSdses.value = true;
 
@@ -294,6 +314,25 @@ const updateCompanyFileToCannotAnalysis = async (
     statusId: StatusId.ERROR.value,
   };
   const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+
+  send(process.env.VUE_APP_SLACK_WEBHOOK_URL_SDS, {
+    blocks: [
+      {
+        type: 'section',
+        text: {
+          type: 'mrkdwn',
+          text: '*以下のPDFを分析不可PDFとして仕分ました*',
+        },
+      },
+      {
+        type: 'section',
+        text: {
+          type: 'mrkdwn',
+          text: `ファイル名: ${filename}\n言語: ${language}\n単価: ${fee}\n作業締切日: ${deadline}`,
+        },
+      },
+    ],
+  });
 
   isLoadingSdses.value = false;
 

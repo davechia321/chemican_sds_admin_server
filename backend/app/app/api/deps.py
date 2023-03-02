@@ -80,6 +80,15 @@ def is_supervisor_and_more(
     return current_user
 
 
+def is_manager_and_more(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+) -> models.User:
+    if current_user.role_id < RoleId.MANAGER:
+        raise HTTPException(status_code=403, detail="Not Authorized Role")
+    return current_user
+
+
 def is_admin(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),

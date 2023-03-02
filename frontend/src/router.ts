@@ -263,6 +263,15 @@ export default new Router({
         {
           path: 'sds/index/assort',
           name: 'adminSdsAssort',
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const hasRole = await isAdminOrAssistant();
+
+            if (hasRole) {
+              next();
+            } else {
+              next({ name: 'adminSdsBeforeStart' });
+            }
+          },
           component: () =>
             import(
               /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAssort.vue'

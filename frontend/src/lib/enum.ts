@@ -77,7 +77,7 @@ export class StatusId {
   );
   static readonly PROCESSED = new StatusId(70000, '編集中', 'ユーザー編集中');
   static readonly COMPLETED = new StatusId(80000, '完了', '完了');
-  static readonly ERROR = new StatusId(90000, '分析不可', '');
+  static readonly ERROR = new StatusId(90000, '分析不可', '分析不可');
 
   private constructor(
     readonly value: number,
@@ -105,8 +105,9 @@ export class RoleId {
   private static readonly _values: RoleId[] = [];
 
   static readonly DEFAULT = new RoleId(0, 'ユーザー');
-  static readonly ASSISTANT = new RoleId(7000000, 'アルバイト');
-  static readonly SUPERVISOR = new RoleId(8000000, '監督者');
+  static readonly ASSISTANT = new RoleId(6000000, 'アルバイト');
+  static readonly SUPERVISOR = new RoleId(7000000, '監督者');
+  static readonly MANAGER = new RoleId(8000000, '仕分者');
   static readonly ADMIN = new RoleId(9000000, '管理者');
 
   private constructor(readonly value: number, readonly text: string) {

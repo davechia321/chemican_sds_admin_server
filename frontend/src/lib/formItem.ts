@@ -65,6 +65,7 @@ export const statusList: Array<FormItem> = [
   },
   { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
   { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
+  { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
 ];
 
 export const adminStatusList: Array<FormItem> = [
@@ -84,6 +85,7 @@ export const adminStatusList: Array<FormItem> = [
   },
   { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.adminText },
   { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.adminText },
+  { value: StatusId.ERROR.value, text: StatusId.ERROR.adminText },
 ];
 
 export const pdfDisplayOptions: Array<Object> = [
@@ -97,6 +99,7 @@ export const roleList: Array<FormItem> = [
   { value: RoleId.DEFAULT.value, text: RoleId.DEFAULT.text },
   { value: RoleId.ASSISTANT.value, text: RoleId.ASSISTANT.text },
   { value: RoleId.SUPERVISOR.value, text: RoleId.SUPERVISOR.text },
+  { value: RoleId.MANAGER.value, text: RoleId.MANAGER.text },
   { value: RoleId.ADMIN.value, text: RoleId.ADMIN.text },
 ];
 
