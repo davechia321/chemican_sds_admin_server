@@ -58,6 +58,7 @@
       </template>
       <template v-slot:item.assort="{ item }">
         <v-btn
+          v-if="isManagerAndMore"
           outlined
           color="primary"
           class="mx-3"
@@ -79,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, PropType, ref } from 'vue';
+import { onMounted, PropType, ref, computed } from 'vue';
 
 import { LanguageId, RoleId, StatusId } from '@/lib/enum';
 import {
@@ -252,6 +253,12 @@ const languageChipBackgroundColor = (languageId: number): string => {
       return '#F2D9D9';
   }
 };
+
+const isManagerAndMore = computed((): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId >= RoleId.MANAGER.value;
+});
 
 onMounted(() => {
   if (!isAdmin()) headers.value.pop();
