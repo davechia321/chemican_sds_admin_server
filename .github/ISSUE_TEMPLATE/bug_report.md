@@ -1,3 +1,12 @@
+---
+name: Bug report
+about: バグレポートのissueテンプレート
+title: ''
+labels: bug
+assignees: kazk1210
+
+---
+
 # Subject of the issue
 バグ内容を記載
 
