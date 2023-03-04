@@ -1123,6 +1123,102 @@ export const actions = {
     }
   },
 
+  async actionAdminCreateAssistantLogsAssort(
+    context: MainContext,
+    payload: {
+      userId: string;
+      sdsId: string;
+      comment: string;
+    }
+  ) {
+    try {
+      const response = await api.adminCreateAssinstantLogsAssort(
+        context.state.token,
+        payload.userId,
+        payload.sdsId,
+        payload.comment
+      );
+      commitAddNotification(context, {
+        content: '再仕分けコメントを保存しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: '再仕分けコメントを保存に失敗しました。',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
+  async actionAdminCreateAssistantLogsSkip(
+    context: MainContext,
+    payload: {
+      userId: string;
+      sdsId: string;
+      comment: string;
+    }
+  ) {
+    try {
+      const response = await api.adminCreateAssinstantLogsSkip(
+        context.state.token,
+        payload.userId,
+        payload.sdsId,
+        payload.comment
+      );
+      commitAddNotification(context, {
+        content: 'スキップコメントを保存しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: 'スキップコメントを保存に失敗しました。',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
+  async actionAdminCreateAssistantLogsCannotAnalysis(
+    context: MainContext,
+    payload: {
+      userId: string;
+      sdsId: string;
+      comment: string;
+    }
+  ) {
+    try {
+      const response = await api.adminCreateAssinstantLogsCannotAnalysis(
+        context.state.token,
+        payload.userId,
+        payload.sdsId,
+        payload.comment
+      );
+      commitAddNotification(context, {
+        content: '分析不可コメントを保存しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: '分析不可コメントを保存に失敗しました。',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
   async actionAdminUpdateCompanySdsStatusId(
     context: MainContext,
     payload: {
@@ -1513,6 +1609,15 @@ export const dispatchAdminUpdateCompanySds = dispatch(
 );
 export const dispatchAdminDeleteAssistantLogs = dispatch(
   actions.actionAdminDeleteAssistantLogs
+);
+export const dispatchAdminCreateAssistantLogsAssort = dispatch(
+  actions.actionAdminCreateAssistantLogsAssort
+);
+export const dispatchAdminCreateAssistantLogsSkip = dispatch(
+  actions.actionAdminCreateAssistantLogsSkip
+);
+export const dispatchAdminCreateAssistantLogsCannotAnalysis = dispatch(
+  actions.actionAdminCreateAssistantLogsCannotAnalysis
 );
 export const dispatchAdminUpdateCompanySdsStatusId = dispatch(
   actions.actionAdminUpdateCompanySdsStatusId

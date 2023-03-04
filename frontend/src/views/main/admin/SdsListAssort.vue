@@ -117,6 +117,15 @@
                     <v-radio label="可" :value="true"></v-radio>
                     <v-radio label="不可" :value="false"></v-radio>
                   </v-radio-group>
+                  <p class="mt-5">
+                    分析不可PDFとして顧客へ通知する場合は、必ずコメントを入力してください。
+                  </p>
+                  <v-textarea
+                    v-model="assortItem.comment"
+                    label="コメント"
+                    rows="2"
+                    variant="outlined"
+                  ></v-textarea>
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
@@ -125,7 +134,8 @@
                     text
                     :disabled="
                       assortItem.is_embedded === undefined ||
-                      assortItem.language_id === undefined
+                      assortItem.language_id === undefined ||
+                      assortItem.comment === undefined
                     "
                     @click="
                       dialogShow = false;
@@ -179,6 +189,7 @@ import { pdfDisplayOptions } from '@/lib/formItem';
 import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
+  dispatchAdminCreateAssistantLogsCannotAnalysis,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchAdminUpdateCompanySdsType,
   dispatchGetAdminSdses,
@@ -205,6 +216,7 @@ export interface PdfType {
   language_id?: number;
   is_embedded?: boolean;
   fee: number;
+  comment?: string;
 }
 
 const total = ref<number>(0);
@@ -224,6 +236,7 @@ const assortItem = ref<PdfType>({
   language_id: undefined,
   is_embedded: undefined,
   fee: 0,
+  comment: undefined,
 });
 
 const fetchSdses = async (): Promise<void> => {
@@ -306,6 +319,9 @@ const assort = (
     id: data.id ? data.id : 0,
     sds_id: data.uuid ? data.uuid : '',
     fee: 0,
+    language_id: undefined,
+    is_embedded: undefined,
+    comment: undefined,
   };
 };
 
@@ -324,6 +340,18 @@ const updateCompanyFileToCannotAnalysis = async (
     message: message,
   };
   const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+
+  if (res.status === 200) {
+    const logsPayload = {
+      userId: store.state.main.userProfile.uuid,
+      sdsId: sdsId,
+      comment: assortItem.value.comment,
+    };
+    const logsResponse = await dispatchAdminCreateAssistantLogsCannotAnalysis(
+      store,
+      logsPayload
+    );
+  }
 
   send(process.env.VUE_APP_SLACK_WEBHOOK_URL_SDS, {
     blocks: [

@@ -484,6 +484,51 @@ export const api = {
     );
   },
 
+  async adminCreateAssinstantLogsAssort(
+    token: string,
+    userId: string,
+    sdsId: string,
+    comment: string
+  ) {
+    const payload = { user_id: userId, sds_id: sdsId, comment: comment };
+
+    return axios.post(
+      `${apiUrl}/api/v1/admin/assistant/log/assorts`,
+      payload,
+      authHeaders(token)
+    );
+  },
+
+  async adminCreateAssinstantLogsSkip(
+    token: string,
+    userId: string,
+    sdsId: string,
+    comment: string
+  ) {
+    const payload = { user_id: userId, sds_id: sdsId, comment: comment };
+
+    return axios.post(
+      `${apiUrl}/api/v1/admin/assistant/log/skips`,
+      payload,
+      authHeaders(token)
+    );
+  },
+
+  async adminCreateAssinstantLogsCannotAnalysis(
+    token: string,
+    userId: string,
+    sdsId: string,
+    comment: string
+  ) {
+    const payload = { user_id: userId, sds_id: sdsId, comment: comment };
+
+    return axios.post(
+      `${apiUrl}/api/v1/admin/assistant/log/cannot/analysis`,
+      payload,
+      authHeaders(token)
+    );
+  },
+
   async updateAdminCompanySdsStatusId(
     token: string,
     sdsId: string,

@@ -26,6 +26,17 @@
                 <v-card-title class="text-h5"
                   >本当にスキップしてもよろしいですか？</v-card-title
                 >
+                <v-card-text>
+                  <p class="mt-5">
+                    スキップをする場合は、必ずコメントを入力してください。
+                  </p>
+                  <v-textarea
+                    v-model="skipPdf.comment"
+                    label="コメント"
+                    rows="2"
+                    variant="outlined"
+                  ></v-textarea>
+                </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn
@@ -38,6 +49,7 @@
                   <v-btn
                     color="green darken-1"
                     text
+                    :disabled="!skipPdf?.comment"
                     @click="
                       dialogShow = false;
                       updateCompanyFileToAssort(
@@ -46,7 +58,7 @@
                       );
                     "
                   >
-                    OK
+                    スキップする
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -62,6 +74,7 @@
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
+  dispatchAdminCreateAssistantLogsSkip,
   dispatchAdminDeleteAssistantLogs,
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
@@ -75,6 +88,7 @@ import { onMounted, ref } from 'vue';
 export interface PdfItem {
   uuid: string | undefined;
   assistantLogId: number | undefined;
+  comment: string | undefined;
 }
 
 const assistantLogs = ref<AssistantLog[]>([]);
@@ -83,7 +97,11 @@ const page = ref<number>(1);
 const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
 const dialogShow = ref<boolean>(false);
-const skipPdf = ref<PdfItem>();
+const skipPdf = ref<PdfItem>({
+  uuid: undefined,
+  assistantLogId: undefined,
+  comment: undefined,
+});
 
 const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
@@ -148,6 +166,18 @@ const updateCompanyFileToAssort = async (
     );
   }
 
+  if (deleteResponse.status === 200) {
+    const logsPayload = {
+      userId: store.state.main.userProfile.uuid,
+      sdsId: sdsId,
+      comment: skipPdf.value.comment,
+    };
+    const logsResponse = await dispatchAdminCreateAssistantLogsSkip(
+      store,
+      logsPayload
+    );
+  }
+
   isLoadingSdses.value = false;
 
   await fetchSdses();
@@ -177,6 +207,7 @@ const skip = (uuid?: string, assistantLogId?: number): void => {
   skipPdf.value = {
     uuid: uuid,
     assistantLogId: assistantLogId,
+    comment: undefined,
   };
 };
 

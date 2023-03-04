@@ -87,7 +87,7 @@
                         <tr v-if="PdfToWorkWith">
                           <td>{{ PdfToWorkWith.id }}</td>
                           <td>{{ PdfToWorkWith.name }}</td>
-                          <!-- <td>
+                          <td>
                             {{
                               LanguageId.fromLanguageId(
                                 PdfToWorkWith.data.language_id
@@ -97,29 +97,37 @@
                           <td>
                             {{ PdfToWorkWith.data.is_embedded ? '可' : '不可' }}
                           </td>
-                          <td>{{ PdfToWorkWith.data.fee }}円</td> -->
+                          <td>{{ PdfToWorkWith.data.fee }}円</td>
                           <td>{{ PdfToWorkWith.remainingDate }}</td>
                         </tr>
                       </tbody>
                     </template>
                   </v-simple-table>
-                  <!-- <p class="mt-5">
+                  <p class="mt-5">
                     言語やコピペ可/不可の自動仕分けが正しいか必ず確認してください。<br />
-                    自動仕分けが間違っている場合は、再仕分け依頼ボタンを押してください。
-                  </p> -->
+                    自動仕分けが間違っている場合は、再仕分け依頼ボタンを押してください。<br />
+                    再仕分け依頼をする場合は、必ずコメントを入力してください。
+                  </p>
+                  <v-textarea
+                    v-model="PdfToWorkWith.comment"
+                    label="コメント"
+                    rows="2"
+                    variant="outlined"
+                  ></v-textarea>
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
-                  <!-- <v-btn
+                  <v-btn
                     color="red darken-1"
                     text
+                    :disabled="PdfToWorkWith.comment === undefined"
                     @click="
                       dialogShow = false;
                       updateCompanyFileToAssort(PdfToWorkWith.uuid);
                     "
                   >
                     再仕分けを依頼する
-                  </v-btn> -->
+                  </v-btn>
                   <v-btn
                     color="green darken-1"
                     text
@@ -152,6 +160,7 @@ import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
+  dispatchAdminCreateAssistantLogsAssort,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchGetAdminSdses,
   dispatchGetCompanySdsData,
@@ -169,6 +178,7 @@ export interface PdfItem {
   name: string | undefined;
   remainingDate: string | undefined;
   data: Sds | undefined;
+  comment: string | undefined;
 }
 
 const total = ref<number>(0);
@@ -223,7 +233,14 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
-const PdfToWorkWith = ref<PdfItem>();
+const PdfToWorkWith = ref<PdfItem>({
+  id: undefined,
+  uuid: undefined,
+  name: undefined,
+  remainingDate: undefined,
+  data: undefined,
+  comment: undefined,
+});
 
 const updateCompanyFileToAssort = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
@@ -234,6 +251,18 @@ const updateCompanyFileToAssort = async (sdsId: string): Promise<void> => {
     message: message,
   };
   const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+
+  if (res.status === 200) {
+    const logsPayload = {
+      userId: store.state.main.userProfile.uuid,
+      sdsId: sdsId,
+      comment: PdfToWorkWith.value.comment,
+    };
+    const logsResponse = await dispatchAdminCreateAssistantLogsAssort(
+      store,
+      logsPayload
+    );
+  }
 
   isLoadingSdses.value = false;
 
@@ -266,6 +295,7 @@ const startOfWork = (
     name: name,
     remainingDate: remainingDate,
     data: data,
+    comment: undefined,
   };
 };
 
