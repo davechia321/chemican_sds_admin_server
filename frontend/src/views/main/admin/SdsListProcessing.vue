@@ -135,9 +135,12 @@ const updateCompanyFileToAssort = async (
   );
 
   if (deleteResponse.status === 200) {
+    const message =
+      'スキップを完了しました。スキップしたSDSは「再仕分けSDS」に移動しました。';
     const updatePayload = {
       fileUuid: sdsId,
       statusId: StatusId.ASSORT.value,
+      message: message,
     };
     const updateResponse = await dispatchAdminUpdateCompanySdsStatusId(
       store,

@@ -311,10 +311,11 @@ const updateCompanyFileToCannotAnalysis = async (
   deadline: string
 ): Promise<void> => {
   isLoadingSdses.value = true;
-
+  const message = '分析不可PDFとして顧客に通知しました';
   const payload = {
     fileUuid: sdsId,
     statusId: StatusId.ERROR.value,
+    message: message,
   };
   const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
 
@@ -344,15 +345,17 @@ const updateCompanyFileToCannotAnalysis = async (
 
 const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
-
+  const message = '仕分けしたSDSは作業前SDSで確認できます';
   const payload = {
     fileUuid: sdsId,
     statusId: StatusId.ANALIZED.value,
+    message: message,
   };
   const resSdsType = await dispatchAdminUpdateCompanySdsType(
     store,
     assortItem.value
   );
+
   const resSdsStatusId = await dispatchAdminUpdateCompanySdsStatusId(
     store,
     payload

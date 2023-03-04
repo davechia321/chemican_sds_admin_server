@@ -1079,7 +1079,7 @@ export const actions = {
         payload.is_embedded
       );
       commitAddNotification(context, {
-        content: 'PDF情報を変更しました。',
+        content: '再仕分け結果を確定しました',
         color: 'success',
       });
 
@@ -1088,7 +1088,7 @@ export const actions = {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
       commitAddNotification(context, {
-        content: 'PDF情報の変更に失敗しました。',
+        content: '再仕分け結果の変更に失敗しました。',
         color: 'error',
       });
       return error.response;
@@ -1128,6 +1128,7 @@ export const actions = {
     payload: {
       fileUuid: string;
       statusId: number;
+      message: string;
     }
   ) {
     try {
@@ -1137,7 +1138,7 @@ export const actions = {
         payload.statusId
       );
       commitAddNotification(context, {
-        content: '再仕分けを依頼しました',
+        content: payload.message,
         color: 'success',
       });
 
