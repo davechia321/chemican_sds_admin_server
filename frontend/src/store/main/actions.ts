@@ -1137,7 +1137,7 @@ export const actions = {
         payload.statusId
       );
       commitAddNotification(context, {
-        content: 'ステータス変更しました。',
+        content: '再仕分けを依頼しました',
         color: 'success',
       });
 
@@ -1198,7 +1198,7 @@ export const actions = {
         payload.sdsId
       );
       commitAddNotification(context, {
-        content: '作業開始しました',
+        content: '入力作業を依頼しました',
         color: 'success',
       });
 
