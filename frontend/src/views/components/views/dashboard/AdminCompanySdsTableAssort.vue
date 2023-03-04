@@ -72,7 +72,7 @@
               item
             )
           "
-          >仕分けを開始する</v-btn
+          >再仕分けを開始する</v-btn
         >
       </template>
     </v-data-table>
@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, PropType, ref, computed } from 'vue';
+import { computed, onMounted, PropType, ref } from 'vue';
 
 import { LanguageId, RoleId, StatusId } from '@/lib/enum';
 import {
