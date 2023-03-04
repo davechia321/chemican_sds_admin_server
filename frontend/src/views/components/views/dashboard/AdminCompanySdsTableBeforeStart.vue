@@ -72,7 +72,7 @@
               item
             )
           "
-          >作業を開始する</v-btn
+          >再仕分け/入力作業を依頼する</v-btn
         >
       </template>
     </v-data-table>
