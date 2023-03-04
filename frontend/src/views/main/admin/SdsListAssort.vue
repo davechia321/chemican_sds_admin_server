@@ -153,7 +153,7 @@
                       updateCompanyFileToBeforeStart(assortItem.sds_id);
                     "
                   >
-                    OK
+                    再仕分け結果を確定する
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -166,9 +166,9 @@
 </template>
 
 <script setup lang="ts">
-import { send } from '@/lib/slack';
 import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
   dispatchAdminUpdateCompanySdsStatusId,
