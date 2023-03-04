@@ -7,8 +7,9 @@ assignees: kazk1210
 
 ---
 
-# Subject of the issue
-バグ内容を記載
+# Overview
+バグの概要を簡潔に説明。
+slackなどのコミュニケーションログがあればそれも記載
 
 # Your environment
 バグが再現するOSやブラウザのバージョンなど
