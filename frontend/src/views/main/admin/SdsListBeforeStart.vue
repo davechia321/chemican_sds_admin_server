@@ -68,7 +68,7 @@
             <v-dialog v-model="dialogShow" persistent max-width="820">
               <v-card>
                 <v-card-title class="text-h5"
-                  >作業を開始してもよろしいですか？</v-card-title
+                  >自動仕分け結果をご確認ください</v-card-title
                 >
                 <v-card-text>
                   <v-simple-table>
@@ -135,7 +135,7 @@
                       updateCompanyFile(PdfToWorkWith.uuid);
                     "
                   >
-                    OK
+                    入力作業を依頼する
                   </v-btn>
                 </v-card-actions>
               </v-card>
