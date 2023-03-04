@@ -123,6 +123,10 @@
                   <v-btn
                     color="red darken-1"
                     text
+                    :disabled="
+                      assortItem.is_embedded === undefined ||
+                      assortItem.language_id === undefined
+                    "
                     @click="
                       dialogShow = false;
                       updateCompanyFileToCannotAnalysis(
@@ -148,6 +152,10 @@
                   <v-btn
                     color="green darken-1"
                     text
+                    :disabled="
+                      assortItem.is_embedded === undefined ||
+                      assortItem.language_id === undefined
+                    "
                     @click="
                       dialogShow = false;
                       updateCompanyFileToBeforeStart(assortItem.sds_id);
@@ -194,8 +202,8 @@ export interface PdfItem {
 export interface PdfType {
   id: number;
   sds_id: string;
-  language_id: number;
-  is_embedded: boolean;
+  language_id?: number;
+  is_embedded?: boolean;
   fee: number;
 }
 
@@ -213,8 +221,8 @@ const pdfName = ref<string>('');
 const assortItem = ref<PdfType>({
   id: 0,
   sds_id: '',
-  language_id: 999,
-  is_embedded: false,
+  language_id: undefined,
+  is_embedded: undefined,
   fee: 0,
 });
 
@@ -297,9 +305,7 @@ const assort = (
   assortItem.value = {
     id: data.id ? data.id : 0,
     sds_id: data.uuid ? data.uuid : '',
-    language_id: data.language_id ? data.language_id : 999,
-    is_embedded: data.is_embedded ? data.is_embedded : false,
-    fee: data.fee ? data.fee : 0,
+    fee: 0,
   };
 };
 
