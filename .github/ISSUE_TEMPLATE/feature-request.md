@@ -23,6 +23,15 @@ slackなどのコミュニケーションログがあればそれも記載
 課題に対して、提案する機能の内容
 -->
 
+# Todos
+<!--
+Todoがあったほうがわかりやすいissueの場合は追記
+-->
+- [ ] Task 1
+- [ ] Task 2
+- [ ] Task 3
+
+
 # Additional Information
 <!--
 補足情報
