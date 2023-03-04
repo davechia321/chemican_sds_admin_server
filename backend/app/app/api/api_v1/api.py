@@ -3,6 +3,9 @@ from fastapi import APIRouter
 from app.api.api_v1.endpoints.admin import (
     assistant_log_cross_check as admin_assistant_log_cross_check,
     assistant_log as admin_assistant_log,
+    assistant_log_assort as admin_assistant_log_assort,
+    assistant_log_cannot_analysis as admin_assistant_log_cannot_analysis,
+    assistant_log_skip as admin_assistant_log_skip,
     login as admin_login,
     company as admin_company,
     sds as admin_sds,
@@ -55,4 +58,20 @@ api_router.include_router(
     admin_assistant_log_cross_check.router,
     prefix="/admin/assistant/log/cross/checks",
     tags=["admin_assistant_log_cross_checks"],
+)
+
+api_router.include_router(
+    admin_assistant_log_assort.router,
+    prefix="/admin/assistant/log/assorts",
+    tags=["admin_assistant_log_assorts"],
+)
+api_router.include_router(
+    admin_assistant_log_skip.router,
+    prefix="/admin/assistant/log/skips",
+    tags=["admin_assistant_log_skips"],
+)
+api_router.include_router(
+    admin_assistant_log_cannot_analysis.router,
+    prefix="/admin/assistant/log/cannot/analysis",
+    tags=["admin_assistant_log_cannot_analysis"],
 )
