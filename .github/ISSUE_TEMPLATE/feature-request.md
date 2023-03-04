@@ -7,8 +7,9 @@ assignees: kazk1210
 
 ---
 
-# Feature Title
-新機能のタイトルやサマリ
+# Overview
+新機能の概要を簡潔に説明
+slackなどのコミュニケーションログがあればそれも記載
 
 # Current Problem
 現状の課題
