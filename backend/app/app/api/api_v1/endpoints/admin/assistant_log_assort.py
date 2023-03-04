@@ -19,13 +19,13 @@ def create_assistant_logs_assort(
     *,
     db: Session = Depends(deps.get_db),
     assistant_log_assort_in: AssistantLogAssortCreate,
-    current_user: User = Depends(deps.is_assistant_and_more),
+    current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
         assistant_log_assort = crud.assistant_log_assort.create(
             db=db,obj_in=assistant_log_assort_in
         )
-        return JSONResponse(jsonable_encoder(assistant_log_assort))
+        return JSONResponse(content={"data": "更新完了"}, status_code=200)
 
     except Exception as e:
         print(e)

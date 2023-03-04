@@ -25,7 +25,7 @@ def create_assistant_logs_skip(
         assistant_log_skip = crud.assistant_log_skip.create(
             db=db,obj_in=assistant_log_skip_in
         )
-        return JSONResponse(jsonable_encoder(assistant_log_skip))
+        return JSONResponse(content={"data": "更新完了"}, status_code=200)
 
     except Exception as e:
         print(e)
