@@ -77,9 +77,9 @@
                         <tr>
                           <th class="text-left">ID</th>
                           <th class="text-left">PDF名</th>
-                          <th class="text-left">言語</th>
+                          <!-- <th class="text-left">言語</th>
                           <th class="text-left">コピペ</th>
-                          <th class="text-left">単価</th>
+                          <th class="text-left">単価</th> -->
                           <th class="text-left">作業締切（残日数）</th>
                         </tr>
                       </thead>
@@ -87,7 +87,7 @@
                         <tr v-if="PdfToWorkWith">
                           <td>{{ PdfToWorkWith.id }}</td>
                           <td>{{ PdfToWorkWith.name }}</td>
-                          <td>
+                          <!-- <td>
                             {{
                               LanguageId.fromLanguageId(
                                 PdfToWorkWith.data.language_id
@@ -97,20 +97,20 @@
                           <td>
                             {{ PdfToWorkWith.data.is_embedded ? '可' : '不可' }}
                           </td>
-                          <td>{{ PdfToWorkWith.data.fee }}円</td>
+                          <td>{{ PdfToWorkWith.data.fee }}円</td> -->
                           <td>{{ PdfToWorkWith.remainingDate }}</td>
                         </tr>
                       </tbody>
                     </template>
                   </v-simple-table>
-                  <p class="mt-5">
+                  <!-- <p class="mt-5">
                     言語やコピペ可/不可の自動仕分けが正しいか必ず確認してください。<br />
                     自動仕分けが間違っている場合は、再仕分け依頼ボタンを押してください。
-                  </p>
+                  </p> -->
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
-                  <v-btn
+                  <!-- <v-btn
                     color="red darken-1"
                     text
                     @click="
@@ -119,7 +119,7 @@
                     "
                   >
                     再仕分けを依頼する
-                  </v-btn>
+                  </v-btn> -->
                   <v-btn
                     color="green darken-1"
                     text
@@ -148,7 +148,7 @@
 </template>
 
 <script setup lang="ts">
-import { LanguageId, StatusId } from '@/lib/enum';
+import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
