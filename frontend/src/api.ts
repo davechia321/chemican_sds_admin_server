@@ -307,9 +307,20 @@ export const api = {
     );
   },
 
-  async getAdminSdses(token: string, statusIdList?: Array<number>) {
+  async getAdminSdses(
+    token: string,
+    page: number,
+    limit: number,
+    keywordList: Array<string>,
+    statusIdList?: Array<number>
+  ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList },
+      {
+        page: page,
+        limit: limit,
+        status_id_list: statusIdList,
+        keywordList: keywordList,
+      },
       { indices: false }
     );
 

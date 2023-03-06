@@ -793,12 +793,18 @@ export const actions = {
   async actionGetAdminSdses(
     context: MainContext,
     payload: {
+      page: number;
+      limit: number;
+      keywordList: Array<string>;
       statusIdList?: Array<number>;
     }
   ) {
     try {
       const response = await api.getAdminSdses(
         context.state.token,
+        payload.page,
+        payload.limit,
+        payload.keywordList,
         payload.statusIdList
       );
 
