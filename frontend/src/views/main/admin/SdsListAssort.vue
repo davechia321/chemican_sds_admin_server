@@ -224,6 +224,9 @@ const fetchSdses = async (): Promise<void> => {
   sdses.value.splice(0);
   const statusIdList = [StatusId.ASSORT.value];
   const res = await dispatchGetAdminSdses(store, {
+    page: page.value,
+    limit: limit.value,
+    keywordList: [],
     statusIdList: statusIdList,
   });
   if (res) {
