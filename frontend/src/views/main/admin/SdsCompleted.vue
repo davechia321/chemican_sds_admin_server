@@ -13,6 +13,7 @@
             :isUploading="isUploading"
             @uploadAreaShowToggle="uploadAreaShowToggle"
             @postExcel="updateAdminFileByExcel"
+            @updateSection8="updateAdminSdsSection8ByExcel"
             @downloadSds="downloadSds"
           />
         </div>
@@ -202,6 +203,7 @@ import {
   dispatchAdminGetCompanySds,
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySds,
+  dispatchAdminUpdateSdsSection8,
 } from '@/store/main/actions';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
@@ -474,6 +476,39 @@ const updateAdminFileByExcel = async (): Promise<void> => {
     },
   };
   const res = await dispatchAdminUpdateCompanySds(store, payload);
+  if (res?.status == 200) {
+    router.push({ name: 'adminSdsCompleted' });
+  }
+  if (res.status == 400 && res.data) {
+    hasError.value = true;
+    error.message = res.data.message;
+    error.filename_and_date = res.data.filename_and_date;
+    error.section_1 = res.data.section_1;
+    error.section_2 = res.data.section_2;
+    error.section_3 = res.data.section_3;
+    error.section_8 = res.data.section_8;
+    error.section_9 = res.data.section_9;
+    error.section_14 = res.data.section_14;
+    updateFiles([]);
+  }
+
+  isUploading.value = false;
+};
+
+const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
+  if (!files.value.length) {
+    return;
+  }
+
+  isUploading.value = true;
+
+  const payload = {
+    sdsId: props.fileUuid,
+    form: {
+      file: files.value[0],
+    },
+  };
+  const res = await dispatchAdminUpdateSdsSection8(store, payload);
   if (res?.status == 200) {
     router.push({ name: 'adminSdsCompleted' });
   }
