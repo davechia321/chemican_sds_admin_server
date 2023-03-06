@@ -14,7 +14,7 @@ from app.schemas.assistant_log_skip import AssistantLogSkipCreate
 router = APIRouter()
 
 
-@router.post("/")
+@router.post("")
 def create_assistant_logs_skip(
     *,
     db: Session = Depends(deps.get_db),

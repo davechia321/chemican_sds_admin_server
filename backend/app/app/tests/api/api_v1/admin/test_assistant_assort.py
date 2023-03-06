@@ -23,7 +23,7 @@ def test_create_assistant_logs_assort_success_with_admin_user(
         "comment": "test"
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
         headers=superuser_token_headers,
         json=data,
     )
@@ -49,7 +49,7 @@ def test_create_assistant_logs_assort_success_with_manager_user(
         "comment": "test"
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
         headers=manager_user_token_headers,
         json=data,
     )
@@ -75,7 +75,7 @@ def test_create_assistant_logs_assort_fail_with_superviser_user(
         "comment": "test"
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
         headers=supervisor_user_token_headers,
         json=data,
     )
@@ -101,7 +101,7 @@ def test_create_assistant_logs_assort_fail_with_assistant_user(
         "comment": "test"
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
         headers=assistant_user_token_headers,
         json=data,
     )
@@ -126,7 +126,7 @@ def test_create_assistant_logs_assort_fail_with_normal_user(
         "comment": "test"
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )

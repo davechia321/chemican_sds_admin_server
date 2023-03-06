@@ -14,7 +14,7 @@ from app.schemas.assistant_log_assort import AssistantLogAssortCreate
 router = APIRouter()
 
 
-@router.post("/")
+@router.post("")
 def create_assistant_logs_assort(
     *,
     db: Session = Depends(deps.get_db),

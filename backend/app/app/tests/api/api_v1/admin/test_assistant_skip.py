@@ -24,7 +24,7 @@ def test_create_assistant_logs_skip_success_with_assistant_user(
         "comment": "test"
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/skips/",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/skips",  # noqa
         headers=assistant_user_token_headers,
         json=data,
     )
@@ -49,7 +49,7 @@ def test_create_assistant_logs_skip_fail_with_normal_user(
         "comment": "test"
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/skips/",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/skips",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )

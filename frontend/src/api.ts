@@ -493,7 +493,7 @@ export const api = {
     const payload = { user_id: userId, sds_id: sdsId, comment: comment };
 
     return axios.post(
-      `${apiUrl}/api/v1/admin/assistant/log/assorts/`,
+      `${apiUrl}/api/v1/admin/assistant/log/assorts`,
       payload,
       authHeaders(token)
     );
@@ -508,7 +508,7 @@ export const api = {
     const payload = { user_id: userId, sds_id: sdsId, comment: comment };
 
     return axios.post(
-      `${apiUrl}/api/v1/admin/assistant/log/skips/`,
+      `${apiUrl}/api/v1/admin/assistant/log/skips`,
       payload,
       authHeaders(token)
     );
@@ -523,7 +523,7 @@ export const api = {
     const payload = { user_id: userId, sds_id: sdsId, comment: comment };
 
     return axios.post(
-      `${apiUrl}/api/v1/admin/assistant/log/cannot/analysis/`,
+      `${apiUrl}/api/v1/admin/assistant/log/cannot/analysis`,
       payload,
       authHeaders(token)
     );

@@ -14,7 +14,7 @@ from app.schemas.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 router = APIRouter()
 
 
-@router.post("/")
+@router.post("")
 def create_assistant_logs_cannot_analysis(
     *,
     db: Session = Depends(deps.get_db),
