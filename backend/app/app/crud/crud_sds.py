@@ -7,6 +7,7 @@ from app.crud.base import CRUDBase
 from app.models import (
     AssistantLog,
     AssistantLogCrossCheck,
+    Company,
     Sds,
     SdsProduct,
     SdsSection1Importer,
@@ -120,7 +121,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
             .options(joinedload(Sds.sds_type))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
+            .join(Sds.company)
+            .order_by(Company.plan_id.asc(), Sds.created_at.asc(), Sds.id.asc(),)
             .all()
         )
 
@@ -165,7 +167,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(subqueryload(Sds.sds_section8_list))
             .options(subqueryload(Sds.sds_section14))
             .options(subqueryload(Sds.sds_type))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
+            .join(Sds.company)
+            .order_by(Company.plan_id.asc(), Sds.created_at.asc(), Sds.id.asc(),)
             .all()
         )
 
@@ -190,7 +193,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .all()
         )
 
-
     def get_sds_by_timestamp_and_name(
         self, db: Session, *, timestamp: int = 0, name: str = "",
     ) -> Sds:
@@ -201,7 +203,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.timestamp == timestamp)
             .first()
         )
-
 
     def count_sdses(
         self, db: Session, *, status_id_list: list[int] = StatusId.to_list(),
@@ -1063,7 +1064,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds
 
-    def update_sds_status_id(self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,) -> Sds:
+    def update_sds_status_id(
+        self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,
+    ) -> Sds:
         obj_data = jsonable_encoder(db_obj)
         if isinstance(obj_in, dict):
             update_data = obj_in
@@ -1076,7 +1079,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.commit()
         db.refresh(db_obj)
         return db_obj
-
 
     def updateDeletedAtBulk(
         self,
