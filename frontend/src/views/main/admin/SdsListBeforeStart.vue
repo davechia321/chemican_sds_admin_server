@@ -77,9 +77,9 @@
                         <tr>
                           <th class="text-left">ID</th>
                           <th class="text-left">PDF名</th>
-                          <!-- <th class="text-left">言語</th>
+                          <th class="text-left">言語</th>
                           <th class="text-left">コピペ</th>
-                          <th class="text-left">単価</th> -->
+                          <th class="text-left">単価</th>
                           <th class="text-left">作業締切（残日数）</th>
                         </tr>
                       </thead>
@@ -108,19 +108,22 @@
                     自動仕分けが間違っている場合は、再仕分け依頼ボタンを押してください。<br />
                     再仕分け依頼をする場合は、必ずコメントを入力してください。
                   </p>
-                  <v-textarea
-                    v-model="PdfToWorkWith.comment"
-                    label="コメント"
-                    rows="2"
-                    variant="outlined"
-                  ></v-textarea>
+                  <v-form v-model="isValidForm" ref="form">
+                    <v-textarea
+                      v-model="PdfToWorkWith.comment"
+                      label="コメント"
+                      rows="2"
+                      variant="outlined"
+                      :rules="[rules.required]"
+                    ></v-textarea>
+                  </v-form>
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn
                     color="red darken-1"
                     text
-                    :disabled="PdfToWorkWith.comment === undefined"
+                    :disabled="!isValidForm"
                     @click="
                       dialogShow = false;
                       updateCompanyFileToAssort(PdfToWorkWith.uuid);
@@ -156,8 +159,9 @@
 </template>
 
 <script setup lang="ts">
-import { StatusId } from '@/lib/enum';
+import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { required } from '@/lib/rule';
 import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsAssort,
@@ -180,6 +184,9 @@ export interface PdfItem {
   data: Sds | undefined;
   comment: string | undefined;
 }
+
+const isValidForm = ref<boolean>(false);
+const rules = { required: required };
 
 const total = ref<number>(0);
 const page = ref<number>(1);

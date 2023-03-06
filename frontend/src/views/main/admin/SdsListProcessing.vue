@@ -30,12 +30,15 @@
                   <p class="mt-5">
                     スキップをする場合は、必ずコメントを入力してください。
                   </p>
-                  <v-textarea
-                    v-model="skipPdf.comment"
-                    label="コメント"
-                    rows="2"
-                    variant="outlined"
-                  ></v-textarea>
+                  <v-form v-model="isValidForm" ref="form">
+                    <v-textarea
+                      v-model="skipPdf.comment"
+                      label="コメント"
+                      rows="2"
+                      variant="outlined"
+                      :rules="[rules.required]"
+                    ></v-textarea>
+                  </v-form>
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
@@ -49,7 +52,7 @@
                   <v-btn
                     color="green darken-1"
                     text
-                    :disabled="!skipPdf?.comment"
+                    :disabled="!isValidForm"
                     @click="
                       dialogShow = false;
                       updateCompanyFileToAssort(
@@ -72,9 +75,10 @@
 
 <script setup lang="ts">
 import { StatusId } from '@/lib/enum';
+import { required } from '@/lib/rule';
 import { store } from '@/store/index';
 import {
-  dispatchAdminCreateAssistantLogsSkip,
+  dispatchAdminCreateAssistantLogsAssort,
   dispatchAdminDeleteAssistantLogs,
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
@@ -90,6 +94,9 @@ export interface PdfItem {
   assistantLogId: number | undefined;
   comment: string | undefined;
 }
+
+const isValidForm = ref<boolean>(false);
+const rules = { required: required };
 
 const assistantLogs = ref<AssistantLog[]>([]);
 const total = ref<number>(0);
@@ -172,7 +179,7 @@ const updateCompanyFileToAssort = async (
       sdsId: sdsId,
       comment: skipPdf.value.comment,
     };
-    const logsResponse = await dispatchAdminCreateAssistantLogsSkip(
+    const logsResponse = await dispatchAdminCreateAssistantLogsAssort(
       store,
       logsPayload
     );

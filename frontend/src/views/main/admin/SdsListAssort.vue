@@ -105,7 +105,11 @@
                     </template>
                   </v-simple-table>
                   <p class="mt-5">言語</p>
-                  <v-radio-group row v-model="assortItem.language_id">
+                  <v-radio-group
+                    :rules="[rules.required]"
+                    row
+                    v-model="assortItem.language_id"
+                  >
                     <v-radio
                       v-for="item in LanguageId.values()"
                       :label="item.text"
@@ -113,30 +117,33 @@
                     ></v-radio>
                   </v-radio-group>
                   <p>コピペ</p>
-                  <v-radio-group row v-model="assortItem.is_embedded">
+                  <v-radio-group
+                    :rules="[rules.selectBool]"
+                    row
+                    v-model="assortItem.is_embedded"
+                  >
                     <v-radio label="可" :value="true"></v-radio>
                     <v-radio label="不可" :value="false"></v-radio>
                   </v-radio-group>
                   <p class="mt-5">
                     分析不可PDFとして顧客へ通知する場合は、必ずコメントを入力してください。
                   </p>
-                  <v-textarea
-                    v-model="assortItem.comment"
-                    label="コメント"
-                    rows="2"
-                    variant="outlined"
-                  ></v-textarea>
+                  <v-form v-model="isValidCannotAnalysis" ref="form">
+                    <v-textarea
+                      v-model="assortItem.comment"
+                      label="コメント"
+                      rows="2"
+                      variant="outlined"
+                      :rules="[rules.required]"
+                    ></v-textarea>
+                  </v-form>
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn
                     color="red darken-1"
                     text
-                    :disabled="
-                      assortItem.is_embedded === undefined ||
-                      assortItem.language_id === undefined ||
-                      assortItem.comment === undefined
-                    "
+                    :disabled="!isValidCannotAnalysis"
                     @click="
                       dialogShow = false;
                       updateCompanyFileToCannotAnalysis(
@@ -162,10 +169,7 @@
                   <v-btn
                     color="green darken-1"
                     text
-                    :disabled="
-                      assortItem.is_embedded === undefined ||
-                      assortItem.language_id === undefined
-                    "
+                    :disabled="!isValidAssort"
                     @click="
                       dialogShow = false;
                       updateCompanyFileToBeforeStart(assortItem.sds_id);
@@ -186,6 +190,7 @@
 <script setup lang="ts">
 import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { required, selectBool } from '@/lib/rule';
 import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
@@ -218,6 +223,16 @@ export interface PdfType {
   fee: number;
   comment?: string;
 }
+
+const isValidCannotAnalysis = ref<boolean>(false);
+const isValidAssort = computed(() => {
+  return (
+    assortItem.value.language_id !== undefined &&
+    assortItem.value.is_embedded !== undefined
+  );
+});
+
+const rules = { required: required, selectBool: selectBool };
 
 const total = ref<number>(0);
 const page = ref<number>(1);
