@@ -82,18 +82,30 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         *,
         skip: int = 0,
         limit: int = 15,
+        query: str = ".*",
         status_id_list: list[int] = StatusId.to_list(),
     ) -> List[Sds]:
         subquery = (
             db.query(Sds)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
+            .join(Sds.sds_products, isouter=True)
+            .join(SdsProduct.sds_section3_list, isouter=True)
+            .join(SdsSection3.sds_section3_cas_list, isouter=True)
             .options(
                 joinedload(Sds.assistant_logs).options(
                     joinedload(AssistantLog.user).load_only(
                         User.uuid, User.email, User.name
                     )
                 )
+            )
+            .filter(
+                (
+                    coalesce(func.lower(Sds.name), "")
+                    + coalesce(func.lower(SdsProduct.name), "")
+                    + coalesce(func.lower(SdsSection3.material_name), "")
+                    + coalesce(func.lower(SdsSection3Cas.cas_number), "")
+                ).regexp_match(query)
             )
             .options(
                 joinedload(Sds.assistant_log_cross_checks).options(
@@ -205,12 +217,28 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
 
     def count_sdses(
-        self, db: Session, *, status_id_list: list[int] = StatusId.to_list(),
+        self,
+        db: Session,
+        *,
+        status_id_list: list[int] = StatusId.to_list(),
+        query: str = ".*",
     ) -> int:
         return (
             db.query(Sds)
+            .join(Sds.sds_products, isouter=True)
+            .join(SdsProduct.sds_section3_list, isouter=True)
+            .join(SdsSection3.sds_section3_cas_list, isouter=True)
+            .filter(
+                (
+                    coalesce(func.lower(Sds.name), "")
+                    + coalesce(func.lower(SdsProduct.name), "")
+                    + coalesce(func.lower(SdsSection3.material_name), "")
+                    + coalesce(func.lower(SdsSection3Cas.cas_number), "")
+                ).regexp_match(query)
+            )
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
+            .group_by(Sds)
             .count()
         )
 
