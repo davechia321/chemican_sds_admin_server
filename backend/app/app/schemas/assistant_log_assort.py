@@ -19,3 +19,21 @@ class AssistantLogAssortCreate(AssistantLogAssortBase):
     sds_id: str
     comment: str
 
+
+class UserInDB(BaseModel):
+    name: str
+    
+    class Config:
+        orm_mode = True
+
+
+class AssistantLogAssortInDB(AssistantLogAssortBase):
+    id: int
+    created_at: datetime
+    user_id: str
+    sds_id: str
+    comment: str
+    user: UserInDB
+
+    class Config:
+        orm_mode = True

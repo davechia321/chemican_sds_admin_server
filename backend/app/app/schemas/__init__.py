@@ -11,6 +11,7 @@ from .assistant_log import (  # noqa
 from .assistant_log_assort import (  # noqa
     AssistantLogAssortBase,
     AssistantLogAssortCreate,
+    AssistantLogAssortInDB
 )  # noqa
 from .assistant_log_cannot_analysis import (  # noqa
     AssistantLogCannotAnalysisBase,
