@@ -1,3 +1,4 @@
+import re
 import traceback
 from datetime import datetime
 from typing import Any, List, Optional
@@ -21,6 +22,7 @@ from app.constant.constant import (
 )
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
+from app.libs.query import generateRegexQuery
 from app.libs.validator import (
     filename_date_validation,
     section1_validation,
@@ -850,6 +852,7 @@ def get_sdses(
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(None),
     page: Optional[int] = Query(None),
+    keywordList: List[str] = Query(default=[]),
     status_id_list: Optional[List[int]] = Query(None),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
@@ -864,11 +867,18 @@ def get_sdses(
             limit = 15
             page = 0
 
+        keywordList = [re.escape(k.lower()) for k in keywordList]
+        query = generateRegexQuery(keywordList)
+
         sdses = crud.sds.get_sdses(
-            db=db, skip=page * limit, limit=limit, status_id_list=status_id_list,
+            db=db,
+            skip=page * limit,
+            limit=limit,
+            status_id_list=status_id_list,
+            query=query,
         )
 
-        total = crud.sds.count_sdses(db=db, status_id_list=status_id_list,)
+        total = crud.sds.count_sdses(db=db, status_id_list=status_id_list, query=query,)
 
         res = jsonable_encoder({"sdses": sdses, "total": total,})
         return JSONResponse(content=res)

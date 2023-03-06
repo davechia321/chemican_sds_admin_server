@@ -352,6 +352,24 @@ export default new Router({
               /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCrossCheckDetail.vue'
             ),
         },
+        {
+          path: 'sds/index/all',
+          name: 'adminSdsList',
+          props: true,
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAdmin.vue'
+            ),
+          beforeEnter: async (to: Route, from: Route, next) => {
+            const hasAdminRole = await isAdmin();
+
+            if (hasAdminRole) {
+              next();
+            } else {
+              next({ name: 'adminSdsBeforeStart' });
+            }
+          },
+        },
       ],
     },
     {
