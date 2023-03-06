@@ -13,7 +13,6 @@ from app.main import app
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.assistant_log_assort import AssistantLogAssort
-from app.models.assistant_log_skip import AssistantLogSkip
 from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.company import Company
 from app.models.sds import Sds
@@ -2785,13 +2784,23 @@ def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
 
 
 @pytest.fixture(scope="function")
+def create_assistant_log_assort() -> AssistantLogAssort:
+    session = SessionLocal()
+    assistant_log_assort_in = schemas.assistant_log_assort.AssistantLogAssortCreate(
+        id=None,
+        user_id=assistant_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        comment="Test comment",
+    )
+    assistant_log_assort = crud.assistant_log_assort.create(db=session, obj_in=assistant_log_assort_in)
+
+    return assistant_log_assort
+
+
+@pytest.fixture(scope="function")
 def teardown_before_test():
     session = SessionLocal()
     session.query(AssistantLogAssort).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(AssistantLogSkip).delete()
     session.commit()
 
     session = SessionLocal()
@@ -2897,10 +2906,6 @@ def teardown():
 
     session = SessionLocal()
     session.query(AssistantLogAssort).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(AssistantLogSkip).delete()
     session.commit()
 
     session = SessionLocal()

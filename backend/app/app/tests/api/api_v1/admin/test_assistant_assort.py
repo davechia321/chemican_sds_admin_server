@@ -132,3 +132,50 @@ def test_create_assistant_logs_assort_fail_with_normal_user(
     )
 
     assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_get_assistant_logs_assorts_success_with_assistant_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log_assort,
+    assistant_user_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_analisys_assistant_done.uuid}",  # noqa
+        headers=assistant_user_token_headers,
+    )
+
+    response = r.json()
+
+    assert r.status_code == 200
+    assert len(response) == 1
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_get_assistant_logs_assorts_fail_with_normal_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_assistant_done,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log_assort,
+    normal_user_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_analisys_assistant_done.uuid}",  # noqa
+        headers=normal_user_token_headers,
+    )
+
+    response = r.json()
+
+    assert r.status_code == 403
