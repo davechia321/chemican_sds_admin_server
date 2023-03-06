@@ -129,29 +129,13 @@
                   <p class="mt-5">
                     分析不可PDFとして顧客へ通知する場合は、必ずコメントを入力してください。
                   </p>
-                  <p class="font-weight-bold">過去のコメント</p>
-                  <v-table theme="dark">
-                    <thead>
-                      <tr>
-                        <th class="text-left" style="width: 150px">日時</th>
-                        <th class="text-left" style="width: 150px">名前</th>
-                        <th class="text-left" style="width: 500px">コメント</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="assortLog in assortLogs" :key="assortLog.id">
-                        <td>{{ formatToDate(assortLog.created_at) }}</td>
-                        <td>{{ assortLog.user.name }}</td>
-                        <td>{{ assortLog.comment }}</td>
-                      </tr>
-                    </tbody>
-                  </v-table>
                   <v-form v-model="isValidCannotAnalysis" ref="form">
                     <v-textarea
                       v-model="assortItem.comment"
-                      label="コメント"
+                      label="お客様企業にお伝えするメッセージを記入してください"
                       rows="2"
                       variant="outlined"
+                      placeholder="中国語のようですので分析不可とさせていただきました"
                       :rules="[rules.required]"
                     ></v-textarea>
                   </v-form>
@@ -164,16 +148,7 @@
                     :disabled="!isValidCannotAnalysis"
                     @click="
                       dialogShow = false;
-                      resetAssortLogs();
-                      updateCompanyFileToCannotAnalysis(
-                        assortItem.sds_id,
-                        PdfToWorkWith.name,
-                        LanguageId.fromLanguageId(
-                          PdfToWorkWith.data.language_id
-                        ).text,
-                        assortItem.fee,
-                        PdfToWorkWith.remainingDate
-                      );
+                      cannotAnalysisDialogShow = true;
                     "
                   >
                     分析不可PDFとして顧客へ通知する
@@ -199,6 +174,76 @@
                     "
                   >
                     再仕分け結果を確定する
+                  </v-btn>
+                </v-card-actions>
+                <v-card-text
+                  ><p class="font-weight-bold">過去のコメント</p>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th class="text-left" style="width: 150px">日時</th>
+                        <th class="text-left" style="width: 150px">名前</th>
+                        <th class="text-left" style="width: 500px">コメント</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="assortLog in assortLogs" :key="assortLog.id">
+                        <td>{{ formatToDate(assortLog.created_at) }}</td>
+                        <td>{{ assortLog.user.name }}</td>
+                        <td>{{ assortLog.comment }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </v-card-text>
+              </v-card>
+            </v-dialog>
+            <v-dialog
+              v-model="cannotAnalysisDialogShow"
+              persistent
+              max-width="820"
+            >
+              <v-card>
+                <v-card-title class="text-h5"
+                  >本当に分析不可PDFとして顧客へ通知してもよいですか？</v-card-title
+                >
+                <v-card-text>
+                  <p class="font-weight-bold mt-5">顧客に通知されるコメント</p>
+                  <p>
+                    {{ assortItem.comment }}
+                  </p>
+                </v-card-text>
+                <v-card-actions>
+                  <v-spacer></v-spacer>
+                  <v-btn
+                    color="red darken-1"
+                    text
+                    :disabled="!isValidCannotAnalysis"
+                    @click="
+                      dialogShow = false;
+                      cannotAnalysisDialogShow = false;
+                      resetAssortLogs();
+                      updateCompanyFileToCannotAnalysis(
+                        assortItem.sds_id,
+                        PdfToWorkWith.name,
+                        LanguageId.fromLanguageId(
+                          PdfToWorkWith.data.language_id
+                        ).text,
+                        assortItem.fee,
+                        PdfToWorkWith.remainingDate
+                      );
+                    "
+                  >
+                    通知する
+                  </v-btn>
+                  <v-btn
+                    color="green darken-1"
+                    text
+                    @click="
+                      cannotAnalysisDialogShow = false;
+                      resetAssortLogs();
+                    "
+                  >
+                    キャンセル
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -230,7 +275,7 @@ import AdminCompanySdsTableAssort, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableAssort.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 export interface PdfItem {
   id: number;
@@ -267,6 +312,7 @@ const sdses = ref<Sds[]>([]);
 const isLoadingSdses = ref<boolean>(false);
 
 const dialogShow = ref<boolean>(false);
+const cannotAnalysisDialogShow = ref<boolean>(false);
 
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
@@ -357,6 +403,32 @@ const updateCompanyFile = async (sdsId: string): Promise<void> => {
 
   await fetchSdses();
 };
+
+watch(
+  [() => assortItem.value.language_id, () => assortItem.value.is_embedded],
+  ([languageId, isEmbedded], [oldLanguageId, oldIsEmbedded]) => {
+    let fee = 0;
+
+    if (languageId === LanguageId.JAPANESE.value && isEmbedded === true) {
+      fee = 300;
+    } else if (
+      languageId === LanguageId.JAPANESE.value &&
+      isEmbedded === false
+    ) {
+      fee = 600;
+    } else if (languageId === LanguageId.ENGLISH.value && isEmbedded === true) {
+      fee = 300;
+    } else if (
+      languageId === LanguageId.ENGLISH.value &&
+      isEmbedded === false
+    ) {
+      fee = 600;
+    } else {
+      fee = 0;
+    }
+    assortItem.value.fee = fee;
+  }
+);
 
 const assort = (
   id: number,

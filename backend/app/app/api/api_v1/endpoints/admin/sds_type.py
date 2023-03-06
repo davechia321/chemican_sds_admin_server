@@ -68,14 +68,25 @@ def create_sds_type(
         if sds is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-        # Task: 日本語、英語以外はの場合は、SDSのstatus_idを変更する
-
-        # feeは仮で0を入れている
-        sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds.uuid)
-        sds_type_obj.fee = 0
-        sds_type_obj.language_id = LanguageId.from_name(
+        # 単価を確定する
+        language_id = LanguageId.from_name(
             name=sds_type_obj.detected_language
         ).value
+
+        if language_id == LanguageId.JA.value and sds_type_obj.is_embedded is True: # 日本語かつコピペ可能な場合
+            fee = 300
+        if language_id == LanguageId.JA.value and sds_type_obj.is_embedded is False: # 日本語かつコピペ不可能な場合
+            fee = 600
+        if language_id == LanguageId.JA.value and sds_type_obj.is_embedded is True: # 英語かつコピペ可能な場合
+            fee = 300
+        if language_id == LanguageId.JA.value and sds_type_obj.is_embedded is False: # 英語かつコピペ不可能な場合
+            fee = 600
+        else:
+            fee = 0
+
+        sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds.uuid)
+        sds_type_obj.fee = fee
+        sds_type_obj.language_id = language_id
 
         if sds_type is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
