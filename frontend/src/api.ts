@@ -35,6 +35,7 @@ import {
   DemoResponseBody,
   IndexAdminSds,
   UpdateAdminCompanySdsAssistantLogResponse,
+  UpdateAdminSdsSection8RequestBody,
 } from '@/interfaces/api/sds';
 import { SignUpRequestBody } from '@/interfaces/api/signIn';
 import {
@@ -471,6 +472,21 @@ export const api = {
   ) {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
+  async updateAdminSdsSection8(
+    token: string,
+    sdsId: string,
+    form: UpdateAdminSdsSection8RequestBody
+  ) {
+    const formData = new FormData();
+    formData.append('file', form.file);
+
+    return axios.put(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/excel/section8`,
       formData,
       authHeaders(token)
     );

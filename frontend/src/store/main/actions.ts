@@ -18,6 +18,7 @@ import {
 import {
   AdminUpdateSdsRequestBody,
   DemoRequestBody,
+  UpdateAdminSdsSection8RequestBody,
 } from '@/interfaces/api/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
 import {
@@ -1276,6 +1277,39 @@ export const actions = {
     }
   },
 
+  async actionAdminUpdateSdsSection8(
+    context: MainContext,
+    payload: {
+      sdsId: string;
+      form: UpdateAdminSdsSection8RequestBody;
+    }
+  ) {
+    try {
+      const response = await api.updateAdminSdsSection8(
+        context.state.token,
+        payload.sdsId,
+        payload.form
+      );
+      commitAddNotification(context, {
+        content:
+          'Excelファイルを受け付けました。結果が表示されるまで少々お待ちください。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          'アップロードに失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
+        color: 'error',
+      });
+      // @ts-ignore
+      return error.response;
+    }
+  },
+
   async actionUpdateAdminSdsWorkingStart(
     context: MainContext,
     payload: {
@@ -1602,6 +1636,9 @@ export const dispatchUpdateCompanySds = dispatch(
 export const dispatchAdminUpdateSds = dispatch(actions.actionAdminUpdateSds);
 export const dispatchAdminUpdateCompanySds = dispatch(
   actions.actionAdminUpdateCompanySds
+);
+export const dispatchAdminUpdateSdsSection8 = dispatch(
+  actions.actionAdminUpdateSdsSection8
 );
 export const dispatchAdminDeleteAssistantLogs = dispatch(
   actions.actionAdminDeleteAssistantLogs
