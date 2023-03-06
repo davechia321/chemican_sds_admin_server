@@ -62,6 +62,9 @@ class Sds(Base):
     assistant_log_cross_checks = relationship(
         "AssistantLogCrossCheck", back_populates="sds", uselist=True
     )
+    assistant_log_cannot_analysis = relationship(
+        "AssistantLogCannotAnalysis", back_populates="sds", uselist=True
+    )
     sds_products = relationship(
         "SdsProduct", back_populates="sds", uselist=True, lazy="joined"
     )

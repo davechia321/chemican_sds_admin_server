@@ -279,6 +279,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(noload(SdsProduct.sds_section1_manufacturers))
                 .options(noload(SdsProduct.sds_section1_importers))
             )
+            .options(
+                joinedload(Sds.assistant_log_cannot_analysis)
+            )
             .options(noload(Sds.sds_section2_label))
             .options(noload(Sds.sds_section2_ghs))
             .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
@@ -312,6 +315,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(noload(SdsProduct.sds_section9_list))
                 .options(noload(SdsProduct.sds_section1_manufacturers))
                 .options(noload(SdsProduct.sds_section1_importers))
+            )
+            .options(
+                joinedload(Sds.assistant_log_cannot_analysis)
             )
             .options(noload(Sds.sds_section2_label))
             .options(noload(Sds.sds_section2_ghs))

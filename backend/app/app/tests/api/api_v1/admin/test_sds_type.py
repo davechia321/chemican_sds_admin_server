@@ -24,7 +24,7 @@ def test_admin_create_sds_type_success(
     data = {
         "detected_language": "en",
         "is_embedded": True,
-        "fee": 200,
+        "fee": 0,
         "resource_name": f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}",
     }
 
@@ -43,7 +43,7 @@ def test_admin_create_sds_type_success(
     assert sds_type.sds_id == create_sds_analisys_completed.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
-    assert sds_type.fee == 0
+    assert sds_type.fee == 300
     assert sds_type.is_embedded == data["is_embedded"]
 
 
