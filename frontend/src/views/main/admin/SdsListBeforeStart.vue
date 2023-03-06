@@ -68,7 +68,7 @@
             <v-dialog v-model="dialogShow" persistent max-width="820">
               <v-card>
                 <v-card-title class="text-h5"
-                  >自動仕分け結果をご確認ください</v-card-title
+                  >作業を開始してもよろしいですか？</v-card-title
                 >
                 <v-card-text>
                   <v-simple-table>
@@ -146,7 +146,7 @@
                       updateCompanyFile(PdfToWorkWith.uuid);
                     "
                   >
-                    入力作業を依頼する
+                    入力作業を開始する
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -165,9 +165,9 @@ import { required } from '@/lib/rule';
 import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsAssort,
+  dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchGetAdminSdses,
-  dispatchGetCompanySdsData,
   dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actions';
 import AdminCompanySdsTableBeforeStart, {
@@ -307,7 +307,7 @@ const startOfWork = (
 };
 
 const showPdf = async (item): Promise<void> => {
-  await fetchPdfData(item.uuid);
+  await fetchPdfData(item.uuid, item.company_id);
   selectedPdfDisplayOption.value = 'max';
   pdfName.value = item.name;
 };
@@ -316,9 +316,12 @@ const pdpageScalefApp = computed((): string => {
   return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
 });
 
-const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsData(store, {
-    companyId: store.state.main.company.uuid,
+const fetchPdfData = async (
+  fileUuid: string,
+  companyId: string
+): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
     fileUuid: fileUuid,
   });
   if (res) {
