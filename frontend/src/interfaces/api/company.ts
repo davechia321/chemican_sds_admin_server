@@ -103,9 +103,7 @@ export interface CreateBillingPortalSessionRequestBody {
 export interface CompanySdsSingleResponse {
   file: CompanySdsIndexResponseUnit;
 }
-export interface CompanySdsIndexResponse {
-  files: Array<CompanySdsIndexResponseUnit>;
-}
+
 export interface CompanySdsIndexResponseUnit {
   id: number;
   uuid: string;

@@ -2,6 +2,7 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
+import { AdminCompanySdsAssortLogResponse } from '@/interfaces/api/assistantLogAssort';
 import { AdminGetAssistantLogCrossChecksWithSdsResponse } from '@/interfaces/api/assistantLogCrossCheck';
 import {
   AdminCreateCompanyRequestBody,
@@ -402,6 +403,13 @@ export const api = {
   ) {
     return axios.get<CompanySdsSingleResponse>(
       `${apiUrl}/api/v1/admin/companies/${companyId}/sdses/${sdsUuid}`,
+      authHeaders(token)
+    );
+  },
+
+  async getAdminGetCompanySdsAssortLogs(token: string, sdsUuid: string) {
+    return axios.get<Array<AdminCompanySdsAssortLogResponse>>(
+      `${apiUrl}/api/v1/admin/assistant/log/assorts/${sdsUuid}`,
       authHeaders(token)
     );
   },

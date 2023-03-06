@@ -949,6 +949,25 @@ export const actions = {
     }
   },
 
+  async actionGetCompanySdsAssortLogs(
+    context: MainContext,
+    payload: {
+      sdsUuid: string;
+    }
+  ) {
+    try {
+      const response = await api.getAdminGetCompanySdsAssortLogs(
+        context.state.token,
+        payload.sdsUuid
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionGetGcsSignedUrl(
     context: MainContext,
     payload: {
@@ -1263,7 +1282,7 @@ export const actions = {
         payload.sdsId
       );
       commitAddNotification(context, {
-        content: '入力作業を依頼しました',
+        content: '入力作業を開始しました',
         color: 'success',
       });
 
@@ -1561,6 +1580,9 @@ export const dispatchGetCompanySdsData = dispatch(
 );
 export const dispatchAdminGetCompanySdsData = dispatch(
   actions.actionAdminGetCompanySdsData
+);
+export const dispatchAdminGetCompanySdsAssortLogs = dispatch(
+  actions.actionGetCompanySdsAssortLogs
 );
 export const dispatchCreateCompanySdses = dispatch(
   actions.actionCreateCompanySdses

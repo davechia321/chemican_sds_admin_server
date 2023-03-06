@@ -70,7 +70,8 @@
               item.name,
               remainingDate(item.created_at),
               item
-            )
+            );
+            emits('fetchSdsAssortLogs', item.uuid);
           "
           >再仕分けを開始する</v-btn
         >
@@ -158,6 +159,7 @@ const emits = defineEmits<{
     remainingDate: string,
     data: Sds
   ): void;
+  (e: 'fetchSdsAssortLogs', uuid: string): void;
   (e: 'showPdf', item: Sds);
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;

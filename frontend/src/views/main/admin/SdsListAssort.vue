@@ -43,6 +43,7 @@
             :safetyDataSheets="sdses"
             @assort="assort"
             @showPdf="showPdf"
+            @fetchSdsAssortLogs="fetchSdsAssortLogs"
           />
         </div>
         <v-card
@@ -128,6 +129,23 @@
                   <p class="mt-5">
                     分析不可PDFとして顧客へ通知する場合は、必ずコメントを入力してください。
                   </p>
+                  <p class="font-weight-bold">過去のコメント</p>
+                  <v-table theme="dark">
+                    <thead>
+                      <tr>
+                        <th class="text-left" style="width: 150px">日時</th>
+                        <th class="text-left" style="width: 150px">名前</th>
+                        <th class="text-left" style="width: 500px">コメント</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="assortLog in assortLogs" :key="assortLog.id">
+                        <td>{{ formatToDate(assortLog.created_at) }}</td>
+                        <td>{{ assortLog.user.name }}</td>
+                        <td>{{ assortLog.comment }}</td>
+                      </tr>
+                    </tbody>
+                  </v-table>
                   <v-form v-model="isValidCannotAnalysis" ref="form">
                     <v-textarea
                       v-model="assortItem.comment"
@@ -146,6 +164,7 @@
                     :disabled="!isValidCannotAnalysis"
                     @click="
                       dialogShow = false;
+                      resetAssortLogs();
                       updateCompanyFileToCannotAnalysis(
                         assortItem.sds_id,
                         PdfToWorkWith.name,
@@ -162,7 +181,10 @@
                   <v-btn
                     color="green darken-1"
                     text
-                    @click="dialogShow = false"
+                    @click="
+                      dialogShow = false;
+                      resetAssortLogs();
+                    "
                   >
                     キャンセル
                   </v-btn>
@@ -172,6 +194,7 @@
                     :disabled="!isValidAssort"
                     @click="
                       dialogShow = false;
+                      resetAssortLogs();
                       updateCompanyFileToBeforeStart(assortItem.sds_id);
                     "
                   >
@@ -189,16 +212,18 @@
 
 <script setup lang="ts">
 import { LanguageId, StatusId } from '@/lib/enum';
+import { formatToDate } from '@/lib/formatter';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { required, selectBool } from '@/lib/rule';
 import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsCannotAnalysis,
+  dispatchAdminGetCompanySdsAssortLogs,
+  dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchAdminUpdateCompanySdsType,
   dispatchGetAdminSdses,
-  dispatchGetCompanySdsData,
   dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actions';
 import AdminCompanySdsTableAssort, {
@@ -233,6 +258,7 @@ const isValidAssort = computed(() => {
 });
 
 const rules = { required: required, selectBool: selectBool };
+const assortLogs = ref<any[]>([]);
 
 const total = ref<number>(0);
 const page = ref<number>(1);
@@ -253,6 +279,23 @@ const assortItem = ref<PdfType>({
   fee: 0,
   comment: undefined,
 });
+
+const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  assortLogs.value = [];
+  const res = await dispatchAdminGetCompanySdsAssortLogs(store, {
+    sdsUuid: sdsUuid,
+  });
+  if (res) {
+    assortLogs.value = res.data;
+  }
+  isLoadingSdses.value = false;
+};
+
+const resetAssortLogs = (): void => {
+  assortLogs.value = [];
+};
 
 const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
@@ -416,7 +459,7 @@ const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
 };
 
 const showPdf = async (item): Promise<void> => {
-  await fetchPdfData(item.uuid);
+  await fetchPdfData(item.uuid, item.company_id);
   selectedPdfDisplayOption.value = 'max';
   pdfName.value = item.name;
 };
@@ -425,9 +468,9 @@ const pdpageScalefApp = computed((): string => {
   return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
 });
 
-const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsData(store, {
-    companyId: store.state.main.company.uuid,
+const fetchPdfData = async (fileUuid: string, companyId): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
     fileUuid: fileUuid,
   });
   if (res) {
