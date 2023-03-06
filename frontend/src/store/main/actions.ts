@@ -1139,7 +1139,7 @@ export const actions = {
         payload.comment
       );
       commitAddNotification(context, {
-        content: '再仕分けコメントを保存しました。',
+        content: 'コメントを保存しました。',
         color: 'success',
       });
 
@@ -1148,39 +1148,7 @@ export const actions = {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
       commitAddNotification(context, {
-        content: '再仕分けコメントを保存に失敗しました。',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
-  async actionAdminCreateAssistantLogsSkip(
-    context: MainContext,
-    payload: {
-      userId: string;
-      sdsId: string;
-      comment: string;
-    }
-  ) {
-    try {
-      const response = await api.adminCreateAssinstantLogsSkip(
-        context.state.token,
-        payload.userId,
-        payload.sdsId,
-        payload.comment
-      );
-      commitAddNotification(context, {
-        content: 'スキップコメントを保存しました。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content: 'スキップコメントを保存に失敗しました。',
+        content: 'コメントを保存に失敗しました。',
         color: 'error',
       });
       return error.response;
@@ -1612,9 +1580,6 @@ export const dispatchAdminDeleteAssistantLogs = dispatch(
 );
 export const dispatchAdminCreateAssistantLogsAssort = dispatch(
   actions.actionAdminCreateAssistantLogsAssort
-);
-export const dispatchAdminCreateAssistantLogsSkip = dispatch(
-  actions.actionAdminCreateAssistantLogsSkip
 );
 export const dispatchAdminCreateAssistantLogsCannotAnalysis = dispatch(
   actions.actionAdminCreateAssistantLogsCannotAnalysis

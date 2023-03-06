@@ -12,10 +12,6 @@ from .assistant_log_assort import (  # noqa
     AssistantLogAssortBase,
     AssistantLogAssortCreate,
 )  # noqa
-from .assistant_log_skip import (  # noqa
-    AssistantLogSkipBase,
-    AssistantLogSkipCreate,
-)  # noqa
 from .assistant_log_cannot_analysis import (  # noqa
     AssistantLogCannotAnalysisBase,
     AssistantLogCannotAnalysisCreate,

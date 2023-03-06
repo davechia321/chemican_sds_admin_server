@@ -499,21 +499,6 @@ export const api = {
     );
   },
 
-  async adminCreateAssinstantLogsSkip(
-    token: string,
-    userId: string,
-    sdsId: string,
-    comment: string
-  ) {
-    const payload = { user_id: userId, sds_id: sdsId, comment: comment };
-
-    return axios.post(
-      `${apiUrl}/api/v1/admin/assistant/log/skips`,
-      payload,
-      authHeaders(token)
-    );
-  },
-
   async adminCreateAssinstantLogsCannotAnalysis(
     token: string,
     userId: string,
