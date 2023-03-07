@@ -73,13 +73,13 @@ def create_sds_type(
             name=sds_type_obj.detected_language
         ).value
 
-        if language_id == LanguageId.JA.value and sds_type_obj.is_embedded is True: # 日本語かつコピペ可能な場合
+        if language_id == LanguageId.JA and sds_type_obj.is_embedded is True: # 日本語かつコピペ可能な場合
             fee = 300
-        elif language_id == LanguageId.JA.value and sds_type_obj.is_embedded is False: # 日本語かつコピペ不可能な場合
+        elif language_id == LanguageId.JA and sds_type_obj.is_embedded is False: # 日本語かつコピペ不可能な場合
             fee = 600
-        elif language_id == LanguageId.EN.value and sds_type_obj.is_embedded is True: # 英語かつコピペ可能な場合
+        elif language_id == LanguageId.EN and sds_type_obj.is_embedded is True: # 英語かつコピペ可能な場合
             fee = 300
-        elif language_id == LanguageId.EN.value and sds_type_obj.is_embedded is False: # 英語かつコピペ不可能な場合
+        elif language_id == LanguageId.EN and sds_type_obj.is_embedded is False: # 英語かつコピペ不可能な場合
             fee = 600
         else:
             fee = 0
@@ -90,7 +90,7 @@ def create_sds_type(
 
         if sds_type is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
-        print(sds_type_obj.fee)
+
         obj_in = SdsTypeUpdate(
             sds_id=sds.uuid,
             language_id=sds_type_obj.language_id,
