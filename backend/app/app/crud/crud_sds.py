@@ -7,7 +7,6 @@ from app.crud.base import CRUDBase
 from app.models import (
     AssistantLog,
     AssistantLogCrossCheck,
-    Company,
     Sds,
     SdsProduct,
     SdsSection1Importer,

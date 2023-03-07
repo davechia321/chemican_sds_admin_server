@@ -63,12 +63,21 @@
           ></router-link
         >
       </template>
+      <template v-slot:footer.page-text>
+        <v-select
+          label="ページ選択"
+          :items="pageSelectItems"
+          :value="page"
+          @input="updatePage"
+        />
+      </template>
     </v-data-table>
   </div>
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue';
+import { PropType, computed } from 'vue';
+import { FormItem } from '@/interfaces/lib/model';
 
 import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
@@ -187,4 +196,15 @@ const chipBackgroundColor = (statusId: number): string => {
       return 'white';
   }
 };
+
+const pageSelectItems = computed((): Array<FormItem> => {
+  return [...Array(Math.ceil(props.total / props.itemsPerPage)).keys()].map(
+    (i) => {
+      return {
+        value: i + 1,
+        text: `${i + 1} / ${Math.ceil(props.total / props.itemsPerPage)}`,
+      };
+    }
+  );
+});
 </script>
