@@ -75,12 +75,21 @@
           >入力作業を開始する</v-btn
         >
       </template>
+      <template v-slot:footer.page-text>
+        <v-select
+          label="ページ選択"
+          :items="pageSelectItems"
+          :value="page"
+          @input="updatePage"
+        />
+      </template>
     </v-data-table>
   </div>
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue';
+import { PropType, computed } from 'vue';
+import { FormItem } from '@/interfaces/lib/model';
 
 import { LanguageId, StatusId } from '@/lib/enum';
 import {
@@ -184,7 +193,8 @@ const headers = [
 ];
 
 const footerProps = {
-  'items-per-page-options': [15],
+  'items-per-page-options': [50, 100, 200],
+  'items-per-page-text': '行/ページ:',
 };
 
 const chipTextColor = (statusId: number): string => {
@@ -242,4 +252,15 @@ const languageChipBackgroundColor = (languageId: number): string => {
       return '#F2D9D9';
   }
 };
+
+const pageSelectItems = computed((): Array<FormItem> => {
+  return [...Array(Math.ceil(props.total / props.itemsPerPage)).keys()].map(
+    (i) => {
+      return {
+        value: i + 1,
+        text: `${i + 1} / ${Math.ceil(props.total / props.itemsPerPage)}`,
+      };
+    }
+  );
+});
 </script>

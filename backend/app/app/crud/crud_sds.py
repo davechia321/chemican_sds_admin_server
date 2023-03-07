@@ -7,7 +7,6 @@ from app.crud.base import CRUDBase
 from app.models import (
     AssistantLog,
     AssistantLogCrossCheck,
-    Company,
     Sds,
     SdsProduct,
     SdsSection1Importer,
@@ -133,8 +132,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
             .options(joinedload(Sds.sds_type))
-            .join(Sds.company)
-            .order_by(Company.plan_id.asc(), Sds.created_at.asc(), Sds.id.asc(),)
+            .order_by(Sds.created_at.asc(), Sds.id.asc(),)
             .all()
         )
 
@@ -179,8 +177,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(subqueryload(Sds.sds_section8_list))
             .options(subqueryload(Sds.sds_section14))
             .options(subqueryload(Sds.sds_type))
-            .join(Sds.company)
-            .order_by(Company.plan_id.asc(), Sds.created_at.asc(), Sds.id.asc(),)
+            .order_by(Sds.created_at.asc(), Sds.id.asc(),)
             .all()
         )
 
