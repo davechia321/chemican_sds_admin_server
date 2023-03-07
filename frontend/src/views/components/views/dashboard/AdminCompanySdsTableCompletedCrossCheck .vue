@@ -71,6 +71,7 @@
           :items="pageSelectItems"
           :value="page"
           @input="updatePage"
+          :suffix="`(全${total.toLocaleString()}件中)`"
         />
       </template>
     </v-data-table>
