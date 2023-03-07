@@ -546,7 +546,7 @@ const fetchCompanySdses = async (): Promise<void> => {
     limit: limit.value,
     page: page.value - 1,
     keywordList: keywordList.value,
-    statusIdList: [StatusId.ASSORT.value],
+    statusIdList: [StatusId.ERROR.value],
   });
   if (res) {
     companyFiles.value.push(
