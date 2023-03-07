@@ -164,7 +164,8 @@ const headers = [
 ];
 
 const footerProps = {
-  'items-per-page-options': [15],
+  'items-per-page-options': [50, 100, 200],
+  'items-per-page-text': '行/ページ:',
 };
 
 const chipTextColor = (statusId: number): string => {
