@@ -132,7 +132,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
             .options(joinedload(Sds.sds_type))
-            .order_by(Sds.created_at.asc(), Sds.id.asc(),)
+            .order_by(Sds.created_at.asc(), Sds.id.asc())
             .all()
         )
 
@@ -198,7 +198,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
+            .order_by(Sds.created_at.desc(), Sds.id.asc())
             .all()
         )
 
@@ -287,7 +287,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cross_checks))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
+            .order_by(Sds.created_at.desc(), Sds.id.asc())
             .all()
         )
 
@@ -321,7 +321,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cross_checks))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
+            .order_by(Sds.created_at.desc(), Sds.id.asc())
             .all()
         )
 
@@ -363,7 +363,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section3_list))
             .options(noload(Sds.sds_section9_list))
             .options(subqueryload(Sds.sds_section14))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
+            .order_by(Sds.created_at.desc(), Sds.id.asc())
             .offset(skip)
             .limit(limit)
             .all()
