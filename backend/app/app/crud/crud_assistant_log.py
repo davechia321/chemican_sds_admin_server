@@ -65,7 +65,7 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(joinedload(AssistantLog.user))
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
-            .order_by(AssistantLog.created_at.asc())
+            .order_by(AssistantLog.created_at.asc(), AssistantLog.id.asc())
             .offset(offset)
             .limit(limit)
             .all()
@@ -149,7 +149,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         db.refresh(assistant_log)
 
         return assistant_log
-
 
     def remove(self, db: Session, *, id: int) -> AssistantLog:
         obj = db.query(AssistantLog).get(id)
