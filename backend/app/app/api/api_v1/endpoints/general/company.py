@@ -1213,7 +1213,7 @@ async def post_sdses(
                 updated_by=current_user.uuid,
                 published_at=None,
                 revised_at=None,
-                status_id=StatusId.ANALIZED,
+                status_id=StatusId.ASSORT,
                 note=note,
                 sds_products=[],
                 sds_section2_label=SdsSection2LabelCreate(
@@ -1275,7 +1275,7 @@ async def post_sdses(
                 ),
                 sds_type=SdsTypeCreate(
                     sds_id=sds_uuid,
-                    language_id=LanguageId.JA,
+                    language_id=LanguageId.OTHER,
                     fee=0,
                     is_embedded=False,
                     deleted_at=None,
