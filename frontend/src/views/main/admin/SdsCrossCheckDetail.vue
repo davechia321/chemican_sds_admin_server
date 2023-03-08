@@ -399,6 +399,7 @@ const fetchAdminCompanySds = async (): Promise<void> => {
     sds.value.sds_products = res.data.sds.sds_products;
     sds.value.assistant_log_cross_checks =
       res.data.sds.assistant_log_cross_checks;
+    sds.value.sds_section8_list = res.data.sds.sds_section8_list;
 
     productFormItems.value.splice(0);
     productFormItems.value.push(
