@@ -5,19 +5,8 @@
         class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
       >
         <div class="d-flex flex-row align-start">
-          <v-combobox
-            v-model="keywordList"
-            class="custom-form-item"
-            label="ファイル名/製品名/化学物質名/CAS No.から検索できます"
-            hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます"
-            prepend-inner-icon="mdi-magnify"
-            single-line
-            outlined
-            multiple
-            dense
-            chips
-            small-chips
-            deletable-chips
+          <SdsSearchForm
+            :keywordList.sync="keywordList"
             @change="
               resetPagenation(),
                 fetchCompanySdses(),
@@ -250,6 +239,7 @@ import CompanySdsTable, {
 } from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 
 const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
