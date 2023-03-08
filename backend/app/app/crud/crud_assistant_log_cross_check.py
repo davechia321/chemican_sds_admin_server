@@ -71,7 +71,9 @@ class CRUDAssistantLogCrossCheck(
             .options(joinedload(AssistantLogCrossCheck.user))
             .filter(AssistantLogCrossCheck.user_id == user_id)
             .filter(AssistantLogCrossCheck.deleted_at.is_(None))  # noqa
-            .order_by(AssistantLogCrossCheck.created_at.asc())
+            .order_by(
+                AssistantLogCrossCheck.created_at.asc(), AssistantLogCrossCheck.id.asc()
+            )
             .offset(offset)
             .limit(limit)
             .all()
