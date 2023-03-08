@@ -1419,7 +1419,7 @@ def create_sds_analisys_completed() -> Sds:
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.ANALIZED,
+        status_id=StatusId.ASSORT,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
