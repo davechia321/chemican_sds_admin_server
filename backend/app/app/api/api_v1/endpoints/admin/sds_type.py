@@ -3,9 +3,10 @@ from typing import Any, Optional
 
 from app import crud
 from app.api import deps
-from app.constant.enum import LanguageId, RoleId
+from app.constant.enum import LanguageId, RoleId, StatusId
 from app.models.user import User
 from app.schemas.sds_type import SdsTypeCreate, SdsTypeUpdate
+from app.schemas.sds import SdsUpdateStatusId, SdsUpdateStatusId
 from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -90,6 +91,10 @@ def create_sds_type(
 
         if sds_type is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+        # 日本語か英語の場合は、SDSのステータスをANALIZEDに変更する
+        if language_id == LanguageId.JA or language_id == LanguageId.EN:
+            crud.sds.update_sds_status_id(db=db, db_obj=sds, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED))
 
         obj_in = SdsTypeUpdate(
             sds_id=sds.uuid,
