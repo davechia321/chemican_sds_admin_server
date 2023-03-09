@@ -1682,7 +1682,7 @@ def test_analyze_sds_success(
             json=[sds],
         )
 
-    sdses = crud.sds.get_company_sdses(db=db, company_id=create_company.uuid)
+    sdses = crud.sds.get_sdses(db=db, company_id=create_company.uuid)
 
     assert r.status_code == 200
     assert len(sdses) == 1
@@ -1736,7 +1736,7 @@ def test_analyze_sds_fail_with_request_from_other_company(
             json=[sds],
         )
 
-    sdses = crud.sds.get_company_sdses(
+    sdses = crud.sds.get_sdses(
         db=db, company_id=create_subscribed_free_other_company.uuid
     )
 
