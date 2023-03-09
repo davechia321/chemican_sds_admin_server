@@ -404,7 +404,6 @@
                 <SdsTableSection8
                   v-for="(section8, index) in sdsSection8List"
                   :section8="section8"
-                  :length="sdsSection8List.length"
                   :isEditing="isEditing"
                   @deleteData="deleteSection8(index)"
                   @update:section8="updateSection8($event, index)"
@@ -433,9 +432,6 @@
                   v-for="(section8, index) in products[productIndex]
                     .sds_section8_acgih_list"
                   :section8ACGIH="section8"
-                  :length="
-                    products[productIndex].sds_section8_acgih_list.length
-                  "
                   :isEditing="isEditing"
                   @deleteData="deleteSection8ACGIH(index)"
                   @update:section8ACGIH="updateSection8ACGIH($event, index)"
@@ -464,7 +460,6 @@
                   v-for="(section8, index) in products[productIndex]
                     .sds_section8_jsoh_list"
                   :section8JSOH="section8"
-                  :length="products[productIndex].sds_section8_jsoh_list.length"
                   :isEditing="isEditing"
                   @deleteData="deleteSection8JSOH(index)"
                   @update:section8JSOH="updateSection8JSOH($event, index)"
@@ -492,9 +487,6 @@
                   v-for="(section8, index) in products[productIndex]
                     .sds_section8_dnel_dmel_list"
                   :section8DNELDMEL="section8"
-                  :length="
-                    products[productIndex].sds_section8_dnel_dmel_list.length
-                  "
                   :isEditing="isEditing"
                   @deleteData="deleteSection8DNELDMEL(index)"
                   @update:section8DNELDMEL="
