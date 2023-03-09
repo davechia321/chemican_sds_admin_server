@@ -2935,7 +2935,7 @@ def test_update_by_excel_success_2(
     assert sds.sds_section2_label.exclamation == False
     assert sds.sds_section2_label.health == False
     assert sds.sds_section2_label.environment == False
-    assert sds.sds_section2_label.signal_words == ""
+    assert sds.sds_section2_label.signal_words == "なし"
 
     assert sds.sds_section2_ghs.explosives == "イレギュラーデータ"
     assert sds.sds_section2_ghs.flammable_gases == "イレギュラーデータ"
@@ -3507,7 +3507,7 @@ def test_update_by_excel_success_5(
     assert sds.sds_section2_label.exclamation is False
     assert sds.sds_section2_label.health is False
     assert sds.sds_section2_label.environment is False
-    assert sds.sds_section2_label.signal_words == ""
+    assert sds.sds_section2_label.signal_words == "なし"
 
     assert sds.sds_section2_ghs.explosives == "-"
     assert sds.sds_section2_ghs.flammable_gases == "-"

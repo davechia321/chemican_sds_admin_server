@@ -1140,6 +1140,8 @@ def update_admin_sds_by_excel(
             if df_ghs_label.at[0, "environment"] == IS_LABEL_EXIST
             else False,
             signal_words=df_ghs_label.at[4, "signalWords"]
+            if df_ghs_label.at[4, "signalWords"] != ""
+            else "なし"
             if df_ghs_label.at[0, "signalWords"] == IS_LABEL_NOT_EXIST
             else df_ghs_label.at[0, "signalWords"],
         )

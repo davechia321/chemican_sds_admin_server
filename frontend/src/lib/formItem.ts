@@ -104,7 +104,7 @@ export const roleList: Array<FormItem> = [
 ];
 
 export const signalWordsList: Array<FormItem> = [
-  { value: '', text: 'なし' },
+  { value: 'なし', text: 'なし' },
   { value: '警告 ; Warning', text: '警告 ; Warning' },
   { value: '危険 ; Danger', text: '危険 ; Danger' },
 ];
