@@ -854,6 +854,7 @@ def get_sdses(
     page: Optional[int] = Query(None),
     keywordList: List[str] = Query(default=[]),
     status_id_list: Optional[List[int]] = Query(None),
+    show_deleted_sds: bool = Query(default=False),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -876,9 +877,15 @@ def get_sdses(
             limit=limit,
             status_id_list=status_id_list,
             query=query,
+            show_deleted_sds=show_deleted_sds,
         )
 
-        total = crud.sds.count_sdses(db=db, status_id_list=status_id_list, query=query,)
+        total = crud.sds.count_sdses(
+            db=db,
+            status_id_list=status_id_list,
+            query=query,
+            show_deleted_sds=show_deleted_sds,
+        )
 
         res = jsonable_encoder({"sdses": sdses, "total": total,})
         return JSONResponse(content=res)

@@ -83,10 +83,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         limit: int = 15,
         query: str = ".*",
         status_id_list: list[int] = StatusId.to_list(),
+        show_deleted_sds: bool = False,
     ) -> List[Sds]:
         subquery = (
             db.query(Sds)
-            .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds.sds_products, isouter=True)
             .join(SdsProduct.sds_section3_list, isouter=True)
@@ -132,9 +132,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
             .options(joinedload(Sds.sds_type))
-            .order_by(Sds.created_at.asc(), Sds.id.asc())
-            .all()
         )
+
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))
+        subquery = subquery.order_by(Sds.created_at.asc(), Sds.id.asc()).all()
 
         id_list = [x.uuid for x in subquery[skip : skip + limit]]
 
@@ -219,8 +221,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         *,
         status_id_list: list[int] = StatusId.to_list(),
         query: str = ".*",
+        show_deleted_sds: bool = False,
     ) -> int:
-        return (
+
+        subquery = (
             db.query(Sds)
             .join(Sds.sds_products, isouter=True)
             .join(SdsProduct.sds_section3_list, isouter=True)
@@ -233,11 +237,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     + coalesce(func.lower(SdsSection3Cas.cas_number), "")
                 ).regexp_match(query)
             )
-            .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
-            .group_by(Sds)
-            .count()
         )
+
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))
+        return subquery.group_by(Sds).count()
 
     def get_company_sdses(
         self,

@@ -795,6 +795,7 @@ export const actions = {
     payload: {
       page: number;
       limit: number;
+      showDeletedSds: boolean;
       keywordList: Array<string>;
       statusIdList?: Array<number>;
     }
@@ -804,6 +805,7 @@ export const actions = {
         context.state.token,
         payload.page,
         payload.limit,
+        payload.showDeletedSds,
         payload.keywordList,
         payload.statusIdList
       );
@@ -821,6 +823,7 @@ export const actions = {
       userId: string;
       page: number;
       limit: number;
+      showDeletedSds: boolean;
       statusIdList: Array<number>;
     }
   ) {
@@ -830,6 +833,7 @@ export const actions = {
         payload.userId,
         payload.page,
         payload.limit,
+        payload.showDeletedSds,
         payload.statusIdList
       );
 
@@ -846,6 +850,7 @@ export const actions = {
       userId: string;
       page: number;
       limit: number;
+      showDeletedSds: boolean;
       statusIdList: Array<number>;
     }
   ) {
@@ -855,6 +860,7 @@ export const actions = {
         payload.userId,
         payload.page,
         payload.limit,
+        payload.showDeletedSds,
         payload.statusIdList
       );
 

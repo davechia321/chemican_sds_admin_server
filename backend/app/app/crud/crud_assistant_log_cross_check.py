@@ -36,8 +36,9 @@ class CRUDAssistantLogCrossCheck(
         offset: int = 0,
         limit: int = 50,
         status_id_list: list[int] = StatusId.to_list(),
+        show_deleted_sds: bool = False,
     ) -> List[AssistantLogCrossCheck]:
-        return (
+        subquery = (
             db.query(AssistantLogCrossCheck)
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds)
@@ -71,7 +72,11 @@ class CRUDAssistantLogCrossCheck(
             .options(joinedload(AssistantLogCrossCheck.user))
             .filter(AssistantLogCrossCheck.user_id == user_id)
             .filter(AssistantLogCrossCheck.deleted_at.is_(None))  # noqa
-            .order_by(
+        )
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))  # noqa
+        return (
+            subquery.order_by(
                 AssistantLogCrossCheck.created_at.asc(), AssistantLogCrossCheck.id.asc()
             )
             .offset(offset)
@@ -85,8 +90,9 @@ class CRUDAssistantLogCrossCheck(
         *,
         user_id: str,
         status_id_list: list[int] = StatusId.to_list(),
+        show_deleted_sds: bool = False,
     ) -> int:
-        return (
+        subquery = (
             db.query(AssistantLogCrossCheck)
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds)
@@ -118,8 +124,10 @@ class CRUDAssistantLogCrossCheck(
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section14))
             .filter(AssistantLogCrossCheck.user_id == user_id)
             .filter(AssistantLogCrossCheck.deleted_at.is_(None))  # noqa
-            .count()
         )
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))  # noqa
+        return subquery.count()
 
     def get_by_sds_id(
         self, db: Session, *, sds_id: str

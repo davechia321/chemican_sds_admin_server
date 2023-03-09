@@ -540,6 +540,7 @@ const fetchSdses = async (): Promise<void> => {
   const res = await dispatchGetAdminSdses(store, {
     page: page.value - 1,
     limit: limit.value,
+    showDeletedSds: true,
     keywordList: keywordList.value,
     statusIdList: statusIdList,
   });

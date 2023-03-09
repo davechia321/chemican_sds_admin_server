@@ -136,6 +136,7 @@ def get_cross_checking_logs(
     page: int = Query(default=0),
     limit: int = Query(default=50),
     status_id_list: List[int] = Query(default=[]),
+    show_deleted_sds: bool = Query(default=False),
     current_user: User = Depends(deps.is_supervisor_and_more),
     auth_user: User = Depends(deps.is_auth),
 ) -> Any:
@@ -146,10 +147,14 @@ def get_cross_checking_logs(
             offset=page * limit,
             limit=limit,
             status_id_list=status_id_list,
+            show_deleted_sds=show_deleted_sds,
         )
 
         total = crud.assistant_log_cross_check.count_by_user_id(
-            db=db, user_id=user_id, status_id_list=status_id_list,
+            db=db,
+            user_id=user_id,
+            status_id_list=status_id_list,
+            show_deleted_sds=show_deleted_sds,
         )
 
         res = jsonable_encoder(
