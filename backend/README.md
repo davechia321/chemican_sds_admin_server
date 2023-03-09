@@ -32,12 +32,12 @@
 5. `gcloud config set project sds-scan`を実行し、production環境と接続できるようにする
 7. `gcloud config configurations list`で、現在のプロジェクトのデプロイ先を確認可能
 8. デプロイ先を変更する場合は`gcloud config set project <プロジェクト名>`を実行する
-9. [poetory](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
+9. [poetry](https://cocoatomo.github.io/poetry-ja/) で環境を作成しているため、以下のコマンドで仮想環境とパッケージをインストールする
 
 ```shell:sh
 cd /backend/app
-poetory install
-poetory shell
+poetry install
+poetry shell
 ```
 10. postgresqlにappとapp_testという名称でデータベースを作成し、以下のコマンドでDBを最新の状態にする
 
