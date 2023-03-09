@@ -14,7 +14,17 @@
     >
       <template v-slot:item.name="{ item }">
         <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
-          <v-icon>mdi-file-pdf-box</v-icon>
+          <v-icon class="mr-3" v-if="!item.deleted_at">
+            mdi-file-pdf-box
+          </v-icon>
+          <v-tooltip top v-else>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon class="mr-3" color="error" v-bind="attrs" v-on="on">
+                mdi-file-document-remove-outline
+              </v-icon>
+            </template>
+            <span>ユーザー側で削除済みのSDS</span>
+          </v-tooltip>
           <span>
             {{ omitString(item.name, 20) }}
           </span>

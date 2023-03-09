@@ -26,9 +26,27 @@
         />
       </template>
       <template v-slot:item.detail="{ item, index }">
-        <v-icon @click.stop="emits('showSdsDetail', item, index)"
-          >mdi-file-document-outline</v-icon
+        <v-icon
+          class="mr-3"
+          v-if="!item.deleted_at"
+          @click.stop="emits('showSdsDetail', item, index)"
         >
+          mdi-file-document-outline
+        </v-icon>
+        <v-tooltip top v-else>
+          <template v-slot:activator="{ on, attrs }">
+            <v-icon
+              class="mr-3"
+              color="error"
+              v-bind="attrs"
+              v-on="on"
+              @click.stop="emits('showSdsDetail', item, index)"
+            >
+              mdi-file-document-remove-outline
+            </v-icon>
+          </template>
+          <span>ユーザー側で削除済みのSDS</span>
+        </v-tooltip>
       </template>
       <template v-slot:item.name="{ item }">
         <div @click="emits('showPdf', item)" class="sds-list-pdf-name">

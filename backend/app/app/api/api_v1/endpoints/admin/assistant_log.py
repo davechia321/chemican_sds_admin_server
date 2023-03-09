@@ -21,6 +21,7 @@ def get_assistant_files(
     page: int = Query(default=0),
     limit: int = Query(default=50),
     status_id_list: List[int] = Query(default=None),
+    show_deleted_sds: bool = Query(default=False),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -36,10 +37,14 @@ def get_assistant_files(
             offset=page * limit,
             limit=limit,
             status_id_list=status_id_list,
+            show_deleted_sds=show_deleted_sds,
         )
 
         total = crud.assistant_log.count_by_user_id(
-            db=db, user_id=user_id, status_id_list=status_id_list,
+            db=db,
+            user_id=user_id,
+            status_id_list=status_id_list,
+            show_deleted_sds=show_deleted_sds,
         )
 
         res = jsonable_encoder({"assistant_logs": assistant_log_list, "total": total,})
@@ -86,10 +91,7 @@ def delete_assistant_files(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        assistant_log = crud.assistant_log.remove(
-            db=db,
-            id=assinstant_log_id,
-        )
+        assistant_log = crud.assistant_log.remove(db=db, id=assinstant_log_id,)
 
         return assistant_log
 
