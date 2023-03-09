@@ -1466,7 +1466,13 @@ def update_admin_sds_by_excel(
                 sds_section8_list.append(section8)
 
             # ACGIH
-            if df_section8.at[i, "acgih_category"] != "-":
+            # categoryが「-」でも他のカラムに値が入っている場合はデータとして追加する
+            if (
+                df_section8.at[i, "acgih_category"] != "-"
+                or df_section8.at[i, "acgih_ppm"] != "-"
+                or df_section8.at[i, "acgih_mg_m3"] != "-"
+                or df_section8.at[i, "acgih_other"] != "-"
+            ):
                 section8ACGIH = SdsSection8ACGIHUpdate(
                     category=df_section8.at[i, "acgih_category"],
                     ppm=df_section8.at[i, "acgih_ppm"],
@@ -1477,7 +1483,15 @@ def update_admin_sds_by_excel(
                 sds_products[index].sds_section8_acgih_list.append(section8ACGIH)
 
             # JSOH
-            if df_section8.at[i, "jsoh_category"] != "-":
+            # categoryが「-」でも他のカラムに値が入っている場合はデータとして追加する
+            if (
+                df_section8.at[i, "jsoh_category"] != "-"
+                or df_section8.at[i, "jsoh_dustclass"] != "-"
+                or df_section8.at[i, "jsoh_dusttype"] != "-"
+                or df_section8.at[i, "jsoh_ppm"] != "-"
+                or df_section8.at[i, "jsoh_mg_m3"] != "-"
+                or df_section8.at[i, "jsoh_other"] != "-"
+            ):
                 section8JSOH = SdsSection8JSOHUpdate(
                     category_concentration=df_section8.at[i, "jsoh_category"],
                     category_dust=df_section8.at[i, "jsoh_dustclass"],
@@ -1490,7 +1504,16 @@ def update_admin_sds_by_excel(
                 sds_products[index].sds_section8_jsoh_list.append(section8JSOH)
 
             # DNEL/DMEL
-            if df_section8.at[i, "dnel_concerned"] != "-":
+            # categoryが「-」でも他のカラムに値が入っている場合はデータとして追加する
+            if (
+                df_section8.at[i, "dnel_concerned"] != "-"
+                or df_section8.at[i, "dnel_term"] != "-"
+                or df_section8.at[i, "dnel_path"] != "-"
+                or df_section8.at[i, "dnel_method"] != "-"
+                or df_section8.at[i, "dnel_ppm"] != "-"
+                or df_section8.at[i, "dnel_1_mg_m3"] != "-"
+                or df_section8.at[i, "dnel_1_other"] != "-"
+            ):
                 section8DNELDMEL = SdsSection8DNELDMELUpdate(
                     category_user=df_section8.at[i, "dnel_concerned"],
                     category_term=df_section8.at[i, "dnel_term"],
