@@ -1089,17 +1089,17 @@ def update_admin_sds_by_excel(
             sds_section9_list: List[SdsSection9Update] = []
             for row in (
                 df_section9[df_section9.iloc[:, 1] == product_name]
-                .fillna("")
+                .fillna("-")
                 .itertuples(name=None)
             ):
                 condition = row[3]
                 physical_condition = row[4]
                 form = row[5]
                 flash_point = SEPARATOR.join(
-                    [x for x in [row[6], row[8], row[10], row[12], row[14]] if x]
+                    [x for x in [row[6], row[8], row[10], row[12], row[14]] if x != "-"]
                 )
                 measurement_method = SEPARATOR.join(
-                    [x for x in [row[7], row[9], row[11], row[13], row[15]] if x]
+                    [x for x in [row[7], row[9], row[11], row[13], row[15]] if x != "-"]
                 )
                 sds_section9_list.append(
                     SdsSection9Update(
@@ -1396,19 +1396,19 @@ def update_admin_sds_by_excel(
                 }
 
             # 化学物質名
-            material_name = ""
+            material_name = "-"
             if df_section3.iloc[i, 2:3].count() > 0:
                 material_name = df_section3.iloc[i, 2]
 
             # ENCS
-            encs = ""
+            encs = "-"
             if df_section3.iloc[i, 14:19].count() > 0:
                 encs = SEPARATOR.join(
                     [x for x in df_section3.iloc[i, 14:19].fillna("").to_list() if x]
                 )
 
             # ISHL
-            ishl = ""
+            ishl = "-"
             if df_section3.iloc[i, 19:24].count() > 0:
                 ishl = SEPARATOR.join(
                     [x for x in df_section3.iloc[i, 19:24].fillna("").to_list() if x]
@@ -1420,7 +1420,7 @@ def update_admin_sds_by_excel(
                 cas.append(df_section3.iloc[i, 4 + j])
 
             # 濃度
-            density = ""
+            density = "-"
             if df_section3.iloc[i, 3:4].count() > 0:
                 density = df_section3.fillna("").iloc[i, 3]
 
@@ -1539,8 +1539,9 @@ def update_admin_sds_by_excel(
             if id == 0:
                 len_data = int(df_section14.iat[index - 1, 0])
                 break
-
-        unNumber = df_section14.iloc[0:len_data, 1].str.cat(sep=SEPARATOR)
+        unNumber = "-"
+        if len_data > 0:
+            unNumber = df_section14.iloc[0:len_data, 1].str.cat(sep=SEPARATOR)
 
         if (
             any(filename_and_date_error["filename_and_date"])
