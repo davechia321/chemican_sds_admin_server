@@ -50,12 +50,20 @@
       </template>
       <template v-slot:item.comment="{ item }">
         <div>
-          {{ item.assistant_log_cannot_analysis[0].comment }}
+          {{
+            item.assistant_log_cannot_analysis
+              ? item.assistant_log_cannot_analysis[0].comment
+              : ''
+          }}
         </div>
       </template>
       <template v-slot:item.comment_created_at="{ item }">
         <div>
-          {{ formatToDate(item.assistant_log_cannot_analysis[0].created_at) }}
+          {{
+            item.assistant_log_cannot_analysis
+              ? formatToDate(item.assistant_log_cannot_analysis[0].created_at)
+              : ''
+          }}
         </div>
       </template>
     </v-data-table>

@@ -102,6 +102,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
             .options(joinedload(Sds.sds_type))
+            .options(joinedload(Sds.assistant_log_cannot_analysis))
             .filter(
                 (
                     coalesce(func.lower(Sds.name), "")
@@ -162,6 +163,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(subqueryload(Sds.sds_section8_list))
             .options(subqueryload(Sds.sds_section14))
             .options(subqueryload(Sds.sds_type))
+            .options(subqueryload(Sds.assistant_log_cannot_analysis))
             .order_by(Sds.created_at.asc(), Sds.id.asc(),)
             .all()
         )
