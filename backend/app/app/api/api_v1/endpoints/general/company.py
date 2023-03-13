@@ -1188,7 +1188,7 @@ async def post_sdses(
     """
     try:
         # ファイルの数をカウントする
-        count_sdses = crud.sds.count_company_sdses(db=db, company_id=company_id)
+        count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             raise HTTPException(
@@ -1324,7 +1324,7 @@ async def post_sds_get_signed_url(
     """
     try:
         # ファイルの数をカウントする
-        count_sdses = crud.sds.count_company_sdses(db=db, company_id=company_id)
+        count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             raise HTTPException(
@@ -1722,7 +1722,7 @@ def get_company_sdses(
         keywordList = [re.escape(k.lower()) for k in keywordList]
         query = generateRegexQuery(keywordList)
 
-        sdses = crud.sds.get_company_sdses(
+        sdses = crud.sds.get_sdses(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
@@ -1731,7 +1731,15 @@ def get_company_sdses(
             query=query,
         )
         for i in range(len(sdses)):
+            sdses[i].sds_section2_ghs_reproductive_toxicities = []
+            sdses[i].sds_section2_ghs_toxicity_repeated_exposures = []
+            sdses[i].sds_section2_ghs_toxicity_single_exposures = []
+            sdses[i].sds_section2_ghs = None
+            sdses[i].sds_section2_label = None
+            sdses[i].sds_section14 = None
             sdses[i].assistant_logs = []
+            sdses[i].assistant_log_cross_checks = []
+            sdses[i].sds_type = None
 
         res = jsonable_encoder({"sdses": sdses,})
         return JSONResponse(content=res)
@@ -1759,7 +1767,7 @@ def get_company_sdses_count(
         keywordList = [re.escape(k.lower()) for k in keywordList]
         query = generateRegexQuery(keywordList)
 
-        count = crud.sds.count_company_sdses(
+        count = crud.sds.count_sdses(
             db, company_id=company_id, status_id_list=status_id_list, query=query
         )
 
@@ -1781,7 +1789,7 @@ def export_task(
     status_id_list: Optional[List[int]] = Query(default=[StatusId.PROCESSED]),
 ) -> None:
     try:
-        total = crud.sds.count_company_sdses(
+        total = crud.sds.count_sdses(
             db, company_id=company_id, status_id_list=status_id_list,
         )
 
@@ -1801,7 +1809,7 @@ def export_task(
         max_row_wb_section14 = 5
 
         for page in range((total // LIMIT) + 1):
-            sdses = crud.sds.get_company_sdses_load_children(
+            sdses = crud.sds.get_sdses(
                 db,
                 company_id=company_id,
                 status_id_list=status_id_list,

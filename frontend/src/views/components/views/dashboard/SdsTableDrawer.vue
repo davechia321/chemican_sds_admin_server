@@ -404,7 +404,6 @@
                 <SdsTableSection8
                   v-for="(section8, index) in sdsSection8List"
                   :section8="section8"
-                  :length="sdsSection8List.length"
                   :isEditing="isEditing"
                   @deleteData="deleteSection8(index)"
                   @update:section8="updateSection8($event, index)"
@@ -433,9 +432,6 @@
                   v-for="(section8, index) in products[productIndex]
                     .sds_section8_acgih_list"
                   :section8ACGIH="section8"
-                  :length="
-                    products[productIndex].sds_section8_acgih_list.length
-                  "
                   :isEditing="isEditing"
                   @deleteData="deleteSection8ACGIH(index)"
                   @update:section8ACGIH="updateSection8ACGIH($event, index)"
@@ -464,7 +460,6 @@
                   v-for="(section8, index) in products[productIndex]
                     .sds_section8_jsoh_list"
                   :section8JSOH="section8"
-                  :length="products[productIndex].sds_section8_jsoh_list.length"
                   :isEditing="isEditing"
                   @deleteData="deleteSection8JSOH(index)"
                   @update:section8JSOH="updateSection8JSOH($event, index)"
@@ -492,9 +487,6 @@
                   v-for="(section8, index) in products[productIndex]
                     .sds_section8_dnel_dmel_list"
                   :section8DNELDMEL="section8"
-                  :length="
-                    products[productIndex].sds_section8_dnel_dmel_list.length
-                  "
                   :isEditing="isEditing"
                   @deleteData="deleteSection8DNELDMEL(index)"
                   @update:section8DNELDMEL="
@@ -1122,9 +1114,9 @@ const addSection1Manufacturer = (): void => {
     id: 0,
     sds_id: '',
     sds_product_id: 0,
-    name: '',
-    address: '',
-    phone: '',
+    name: '-',
+    address: '-',
+    phone: '-',
     created_at: '',
     updated_at: '',
     deleted_at: '',
@@ -1139,9 +1131,9 @@ const addSection1Importer = (): void => {
     id: 0,
     sds_id: '',
     sds_product_id: 0,
-    name: '',
-    address: '',
-    phone: '',
+    name: '-',
+    address: '-',
+    phone: '-',
     created_at: '',
     updated_at: '',
     deleted_at: '',
@@ -1199,10 +1191,10 @@ const addSection3 = (): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section3_list.push({
     id: 0,
-    material_name: '',
-    concentration: '',
-    encs_number: '',
-    ishl_number: '',
+    material_name: '-',
+    concentration: '-',
+    encs_number: '-',
+    ishl_number: '-',
     sds_id: '',
     sds_product_id: 0,
     sds_section3_cas_list: [],
@@ -1218,7 +1210,7 @@ const addSection8 = (): void => {
   updatedData.push({
     id: 0,
     sds_id: '',
-    skin_protection: '',
+    skin_protection: '-',
     created_at: '',
     updated_at: '',
     deleted_at: '',
@@ -1233,10 +1225,10 @@ const addSection8ACGIH = (): void => {
     id: 0,
     sds_id: '',
     sds_product_id: '',
-    category: '',
-    ppm: '',
-    amount: '',
-    other: '',
+    category: '-',
+    ppm: '-',
+    amount: '-',
+    other: '-',
     created_at: '',
     updated_at: '',
     deleted_at: '',
@@ -1251,13 +1243,13 @@ const addSection8DNELDMEL = (): void => {
     id: 0,
     sds_id: '',
     sds_product_id: '',
-    category_user: '',
-    category_term: '',
-    category_dust_route: '',
-    category_measurement: '',
-    ppm: '',
-    amount: '',
-    other: '',
+    category_user: '-',
+    category_term: '-',
+    category_dust_route: '-',
+    category_measurement: '-',
+    ppm: '-',
+    amount: '-',
+    other: '-',
     created_at: '',
     updated_at: '',
     deleted_at: '',
@@ -1272,12 +1264,12 @@ const addSection8JSOH = (): void => {
     id: 0,
     sds_id: '',
     sds_product_id: '',
-    category_concentration: '',
-    category_dust: '',
-    category_dust_respirable: '',
-    ppm: '',
-    amount: '',
-    other: '',
+    category_concentration: '-',
+    category_dust: '-',
+    category_dust_respirable: '-',
+    ppm: '-',
+    amount: '-',
+    other: '-',
     created_at: '',
     updated_at: '',
     deleted_at: '',
@@ -1366,11 +1358,11 @@ const addSection9 = (): void => {
     id: 0,
     sds_id: '',
     sds_product_id: 0,
-    condition: '',
-    flash_point: '',
-    physical_condition: '',
-    form: '',
-    measurement_method: '',
+    condition: '-',
+    flash_point: '-',
+    physical_condition: '-',
+    form: '-',
+    measurement_method: '-',
     created_at: '',
     updated_at: '',
     deleted_at: '',

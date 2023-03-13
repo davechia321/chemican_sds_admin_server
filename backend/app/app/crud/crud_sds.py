@@ -82,22 +82,26 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         skip: int = 0,
         limit: int = 15,
         query: str = ".*",
+        company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
+        show_deleted_sds: bool = False,
     ) -> List[Sds]:
         subquery = (
             db.query(Sds)
-            .filter(Sds.deleted_at.is_(None))
-            .filter(Sds.status_id.in_(status_id_list))
             .join(Sds.sds_products, isouter=True)
             .join(SdsProduct.sds_section3_list, isouter=True)
             .join(SdsSection3.sds_section3_cas_list, isouter=True)
-            .options(
-                joinedload(Sds.assistant_logs).options(
-                    joinedload(AssistantLog.user).load_only(
-                        User.uuid, User.email, User.name
-                    )
-                )
-            )
+            .options(noload(Sds.assistant_log_cross_checks))
+            .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section2_label))
+            .options(noload(Sds.sds_section2_ghs))
+            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section14))
+            .options(joinedload(Sds.sds_type))
             .filter(
                 (
                     coalesce(func.lower(Sds.name), "")
@@ -106,37 +110,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     + coalesce(func.lower(SdsSection3Cas.cas_number), "")
                 ).regexp_match(query)
             )
-            .options(
-                joinedload(Sds.assistant_log_cross_checks).options(
-                    joinedload(AssistantLogCrossCheck.user).load_only(
-                        User.uuid, User.email, User.name
-                    )
-                )
-            )
-            .options(
-                joinedload(Sds.sds_products)
-                .options(
-                    joinedload(SdsProduct.sds_section3_list).options(
-                        joinedload(SdsSection3.sds_section3_cas_list)
-                    )
-                )
-                .options(joinedload(SdsProduct.sds_section9_list))
-                .options(joinedload(SdsProduct.sds_section1_manufacturers))
-                .options(joinedload(SdsProduct.sds_section1_importers))
-            )
-            .options(joinedload(Sds.sds_section2_label))
-            .options(joinedload(Sds.sds_section2_ghs))
-            .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
-            .options(joinedload(Sds.sds_section8_list))
-            .options(joinedload(Sds.sds_section14))
-            .options(joinedload(Sds.sds_type))
-            .order_by(Sds.created_at.asc(), Sds.id.asc(),)
-            .all()
+            .filter(Sds.status_id.in_(status_id_list))
         )
 
+        if company_id != "":
+            subquery = subquery.filter(Sds.company_id == company_id)
+
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))
+        subquery = subquery.order_by(Sds.created_at.asc(), Sds.id.asc()).all()
+
         id_list = [x.uuid for x in subquery[skip : skip + limit]]
+        db.commit()
 
         return (
             db.query(Sds)
@@ -198,7 +183,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
+            .order_by(Sds.created_at.desc(), Sds.id.asc())
             .all()
         )
 
@@ -219,12 +204,26 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         *,
         status_id_list: list[int] = StatusId.to_list(),
         query: str = ".*",
+        company_id: str = "",
+        show_deleted_sds: bool = False,
     ) -> int:
-        return (
+
+        subquery = (
             db.query(Sds)
             .join(Sds.sds_products, isouter=True)
             .join(SdsProduct.sds_section3_list, isouter=True)
             .join(SdsSection3.sds_section3_cas_list, isouter=True)
+            .options(noload(Sds.assistant_log_cross_checks))
+            .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section2_label))
+            .options(noload(Sds.sds_section2_ghs))
+            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section14))
+            .options(joinedload(Sds.sds_type))
             .filter(
                 (
                     coalesce(func.lower(Sds.name), "")
@@ -233,103 +232,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     + coalesce(func.lower(SdsSection3Cas.cas_number), "")
                 ).regexp_match(query)
             )
-            .filter(Sds.deleted_at.is_(None))
             .filter(Sds.status_id.in_(status_id_list))
-            .group_by(Sds)
-            .count()
         )
-
-    def get_company_sdses(
-        self,
-        db: Session,
-        *,
-        company_id: str,
-        skip: int = 0,
-        limit: int = 100,
-        status_id_list: list[int] = StatusId.to_list(),
-        query: str = ".*",
-    ) -> List[Sds]:
-        subquery: List[Sds] = (
-            db.query(Sds)
-            .join(Sds.sds_products, isouter=True)
-            .join(SdsProduct.sds_section3_list, isouter=True)
-            .join(SdsSection3.sds_section3_cas_list, isouter=True)
-            .filter(Sds.company_id == company_id)
-            .filter(Sds.deleted_at.is_(None))
-            .filter(Sds.status_id.in_(status_id_list))
-            .filter(
-                (
-                    coalesce(func.lower(Sds.name), "")
-                    + coalesce(func.lower(SdsProduct.name), "")
-                    + coalesce(func.lower(SdsSection3.material_name), "")
-                    + coalesce(func.lower(SdsSection3Cas.cas_number), "")
-                ).regexp_match(query)
-            )
-            .options(
-                joinedload(Sds.sds_products)
-                .options(
-                    noload(SdsProduct.sds_section3_list).options(
-                        noload(SdsSection3.sds_section3_cas_list)
-                    )
-                )
-                .options(noload(SdsProduct.sds_section9_list))
-                .options(noload(SdsProduct.sds_section1_manufacturers))
-                .options(noload(SdsProduct.sds_section1_importers))
-            )
-            .options(
-                joinedload(Sds.assistant_log_cannot_analysis)
-            )
-            .options(noload(Sds.sds_section2_label))
-            .options(noload(Sds.sds_section2_ghs))
-            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
-            .options(noload(Sds.sds_section3_list))
-            .options(noload(Sds.sds_section8_list))
-            .options(noload(Sds.sds_section9_list))
-            .options(noload(Sds.sds_section14))
-            .options(noload(Sds.assistant_logs))
-            .options(noload(Sds.assistant_log_cross_checks))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
-            .all()
-        )
-
-        id_list = [x.uuid for x in subquery[skip : skip + limit]]
-
-        return (
-            db.query(Sds)
-            .join(Sds.sds_products, isouter=True)
-            .join(SdsProduct.sds_section3_list, isouter=True)
-            .join(SdsSection3.sds_section3_cas_list, isouter=True)
-            .filter(Sds.uuid.in_(id_list))
-            .options(
-                joinedload(Sds.sds_products)
-                .options(
-                    noload(SdsProduct.sds_section3_list).options(
-                        noload(SdsSection3.sds_section3_cas_list)
-                    )
-                )
-                .options(noload(SdsProduct.sds_section9_list))
-                .options(noload(SdsProduct.sds_section1_manufacturers))
-                .options(noload(SdsProduct.sds_section1_importers))
-            )
-            .options(
-                joinedload(Sds.assistant_log_cannot_analysis)
-            )
-            .options(noload(Sds.sds_section2_label))
-            .options(noload(Sds.sds_section2_ghs))
-            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
-            .options(noload(Sds.sds_section3_list))
-            .options(noload(Sds.sds_section8_list))
-            .options(noload(Sds.sds_section9_list))
-            .options(noload(Sds.sds_section14))
-            .options(noload(Sds.assistant_logs))
-            .options(noload(Sds.assistant_log_cross_checks))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
-            .all()
-        )
+        if company_id != "":
+            subquery = subquery.filter(Sds.company_id == company_id)
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))
+        return subquery.group_by(Sds).count()
 
     def get_company_sdses_load_children(
         self,
@@ -369,38 +278,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section3_list))
             .options(noload(Sds.sds_section9_list))
             .options(subqueryload(Sds.sds_section14))
-            .order_by(Sds.created_at.desc(), Sds.name.asc())
+            .order_by(Sds.created_at.desc(), Sds.id.asc())
             .offset(skip)
             .limit(limit)
             .all()
-        )
-
-    def count_company_sdses(
-        self,
-        db: Session,
-        *,
-        company_id: str,
-        status_id_list: list[int] = StatusId.to_list(),
-        query: str = ".*",
-    ) -> int:
-        return (
-            db.query(Sds)
-            .join(Sds.sds_products, isouter=True)
-            .join(SdsProduct.sds_section3_list, isouter=True)
-            .join(SdsSection3.sds_section3_cas_list, isouter=True)
-            .filter(Sds.company_id == company_id)
-            .filter(Sds.deleted_at.is_(None))
-            .filter(Sds.status_id.in_(status_id_list))
-            .filter(
-                (
-                    coalesce(func.lower(Sds.name), "")
-                    + coalesce(func.lower(SdsProduct.name), "")
-                    + coalesce(func.lower(SdsSection3.material_name), "")
-                    + coalesce(func.lower(SdsSection3Cas.cas_number), "")
-                ).regexp_match(query)
-            )
-            .group_by(Sds)
-            .count()
         )
 
     def create(self, db: Session, *, obj_in: SdsCreate) -> Sds:

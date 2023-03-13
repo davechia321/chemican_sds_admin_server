@@ -82,6 +82,7 @@
           :items="pageSelectItems"
           :value="page"
           @input="updatePage"
+          :suffix="`(全${total.toLocaleString()}件中)`"
         />
       </template>
     </v-data-table>
@@ -276,7 +277,7 @@ const pageSelectItems = computed((): Array<FormItem> => {
     (i) => {
       return {
         value: i + 1,
-        text: `${i + 1}`,
+        text: `${i + 1} / ${Math.ceil(props.total / props.itemsPerPage)}`,
       };
     }
   );

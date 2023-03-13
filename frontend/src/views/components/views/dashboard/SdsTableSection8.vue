@@ -2,7 +2,7 @@
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2">
+        <td class="col-1" v-if="isEditing">
           <v-btn fab color="error" x-small @click="deleteData">
             <v-icon> mdi-minus </v-icon>
           </v-btn>
@@ -46,10 +46,6 @@ const props = defineProps({
     type: Object as PropType<SdsSection8>,
     required: true,
     default: () => {},
-  },
-  length: {
-    type: Number,
-    default: 0,
   },
   isEditing: {
     type: Boolean,

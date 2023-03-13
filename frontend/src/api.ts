@@ -312,6 +312,7 @@ export const api = {
     token: string,
     page: number,
     limit: number,
+    showDeletedSds: boolean,
     keywordList: Array<string>,
     statusIdList?: Array<number>
   ) {
@@ -321,6 +322,7 @@ export const api = {
         limit: limit,
         status_id_list: statusIdList,
         keywordList: keywordList,
+        show_deleted_sds: showDeletedSds,
       },
       { indices: false }
     );
@@ -353,10 +355,16 @@ export const api = {
     userId: string,
     page: number,
     limit: number,
+    showDeletedSds: boolean,
     statusIdList: Array<number>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, page: page, limit: limit },
+      {
+        status_id_list: statusIdList,
+        page: page,
+        limit: limit,
+        show_deleted_sds: showDeletedSds,
+      },
       { indices: false }
     );
 
@@ -584,10 +592,16 @@ export const api = {
     userId: string,
     page: number,
     limit: number,
+    showDeletedSds: boolean,
     statusIdList: Array<number>
   ) {
     const query = qs.stringify(
-      { status_id_list: statusIdList, page: page, limit: limit },
+      {
+        status_id_list: statusIdList,
+        page: page,
+        limit: limit,
+        show_deleted_sds: showDeletedSds,
+      },
       { indices: false }
     );
 

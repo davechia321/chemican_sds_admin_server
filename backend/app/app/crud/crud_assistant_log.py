@@ -37,8 +37,9 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         offset: int = 0,
         limit: int = 50,
         status_id_list: list[int] = StatusId.to_list(),
+        show_deleted_sds: bool = False,
     ) -> List[AssistantLog]:
-        return (
+        subquery = (
             db.query(AssistantLog)
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds)
@@ -65,7 +66,12 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(joinedload(AssistantLog.user))
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
-            .order_by(AssistantLog.created_at.asc())
+        )
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))  # noqa
+
+        return (
+            subquery.order_by(AssistantLog.created_at.asc(), AssistantLog.id.asc())
             .offset(offset)
             .limit(limit)
             .all()
@@ -77,8 +83,9 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         *,
         user_id: str,
         status_id_list: list[int] = StatusId.to_list(),
+        show_deleted_sds: bool = False,
     ) -> int:
-        return (
+        subquery = (
             db.query(AssistantLog)
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds)
@@ -103,8 +110,11 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(noload(AssistantLog.sds, Sds.sds_section14))
             .filter(AssistantLog.user_id == user_id)
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
-            .count()
         )
+        if show_deleted_sds is False:
+            subquery = subquery.filter(Sds.deleted_at.is_(None))  # noqa
+
+        return subquery.count()
 
     def get_by_sds_id(self, db: Session, *, sds_id: str) -> List[AssistantLog]:
         return (
@@ -149,7 +159,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         db.refresh(assistant_log)
 
         return assistant_log
-
 
     def remove(self, db: Session, *, id: int) -> AssistantLog:
         obj = db.query(AssistantLog).get(id)

@@ -28,8 +28,18 @@
             )
           "
         >
-          <v-icon class="mr-3">mdi-file-document-outline</v-icon
-          >{{ item.sds.name }}
+          <v-icon class="mr-3" v-if="!item.sds.deleted_at">
+            mdi-file-document-outline
+          </v-icon>
+          <v-tooltip top v-else>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon class="mr-3" color="error" v-bind="attrs" v-on="on">
+                mdi-file-document-remove-outline
+              </v-icon>
+            </template>
+            <span>ユーザー側で削除済みのSDS</span>
+          </v-tooltip>
+          {{ item.sds.name }}
         </div>
       </template>
       <template v-slot:item.assistant_name="{ item }">
@@ -69,6 +79,7 @@
           :items="pageSelectItems"
           :value="page"
           @input="updatePage"
+          :suffix="`(全${total.toLocaleString()}件中)`"
         />
       </template>
     </v-data-table>

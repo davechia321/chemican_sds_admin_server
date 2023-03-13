@@ -854,6 +854,7 @@ def get_sdses(
     page: Optional[int] = Query(None),
     keywordList: List[str] = Query(default=[]),
     status_id_list: Optional[List[int]] = Query(None),
+    show_deleted_sds: bool = Query(default=False),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -876,9 +877,15 @@ def get_sdses(
             limit=limit,
             status_id_list=status_id_list,
             query=query,
+            show_deleted_sds=show_deleted_sds,
         )
 
-        total = crud.sds.count_sdses(db=db, status_id_list=status_id_list, query=query,)
+        total = crud.sds.count_sdses(
+            db=db,
+            status_id_list=status_id_list,
+            query=query,
+            show_deleted_sds=show_deleted_sds,
+        )
 
         res = jsonable_encoder({"sdses": sdses, "total": total,})
         return JSONResponse(content=res)
@@ -1082,17 +1089,17 @@ def update_admin_sds_by_excel(
             sds_section9_list: List[SdsSection9Update] = []
             for row in (
                 df_section9[df_section9.iloc[:, 1] == product_name]
-                .fillna("")
+                .fillna("-")
                 .itertuples(name=None)
             ):
                 condition = row[3]
                 physical_condition = row[4]
                 form = row[5]
                 flash_point = SEPARATOR.join(
-                    [x for x in [row[6], row[8], row[10], row[12], row[14]] if x]
+                    [x for x in [row[6], row[8], row[10], row[12], row[14]] if x != "-"]
                 )
                 measurement_method = SEPARATOR.join(
-                    [x for x in [row[7], row[9], row[11], row[13], row[15]] if x]
+                    [x for x in [row[7], row[9], row[11], row[13], row[15]] if x != "-"]
                 )
                 sds_section9_list.append(
                     SdsSection9Update(
@@ -1140,6 +1147,8 @@ def update_admin_sds_by_excel(
             if df_ghs_label.at[0, "environment"] == IS_LABEL_EXIST
             else False,
             signal_words=df_ghs_label.at[4, "signalWords"]
+            if df_ghs_label.at[4, "signalWords"] != ""
+            else "なし"
             if df_ghs_label.at[0, "signalWords"] == IS_LABEL_NOT_EXIST
             else df_ghs_label.at[0, "signalWords"],
         )
@@ -1387,19 +1396,19 @@ def update_admin_sds_by_excel(
                 }
 
             # 化学物質名
-            material_name = ""
+            material_name = "-"
             if df_section3.iloc[i, 2:3].count() > 0:
                 material_name = df_section3.iloc[i, 2]
 
             # ENCS
-            encs = ""
+            encs = "-"
             if df_section3.iloc[i, 14:19].count() > 0:
                 encs = SEPARATOR.join(
                     [x for x in df_section3.iloc[i, 14:19].fillna("").to_list() if x]
                 )
 
             # ISHL
-            ishl = ""
+            ishl = "-"
             if df_section3.iloc[i, 19:24].count() > 0:
                 ishl = SEPARATOR.join(
                     [x for x in df_section3.iloc[i, 19:24].fillna("").to_list() if x]
@@ -1411,7 +1420,7 @@ def update_admin_sds_by_excel(
                 cas.append(df_section3.iloc[i, 4 + j])
 
             # 濃度
-            density = ""
+            density = "-"
             if df_section3.iloc[i, 3:4].count() > 0:
                 density = df_section3.fillna("").iloc[i, 3]
 
@@ -1464,7 +1473,13 @@ def update_admin_sds_by_excel(
                 sds_section8_list.append(section8)
 
             # ACGIH
-            if df_section8.at[i, "acgih_category"] != "-":
+            # categoryが「-」でも他のカラムに値が入っている場合はデータとして追加する
+            if (
+                df_section8.at[i, "acgih_category"] != "-"
+                or df_section8.at[i, "acgih_ppm"] != "-"
+                or df_section8.at[i, "acgih_mg_m3"] != "-"
+                or df_section8.at[i, "acgih_other"] != "-"
+            ):
                 section8ACGIH = SdsSection8ACGIHUpdate(
                     category=df_section8.at[i, "acgih_category"],
                     ppm=df_section8.at[i, "acgih_ppm"],
@@ -1475,7 +1490,15 @@ def update_admin_sds_by_excel(
                 sds_products[index].sds_section8_acgih_list.append(section8ACGIH)
 
             # JSOH
-            if df_section8.at[i, "jsoh_category"] != "-":
+            # categoryが「-」でも他のカラムに値が入っている場合はデータとして追加する
+            if (
+                df_section8.at[i, "jsoh_category"] != "-"
+                or df_section8.at[i, "jsoh_dustclass"] != "-"
+                or df_section8.at[i, "jsoh_dusttype"] != "-"
+                or df_section8.at[i, "jsoh_ppm"] != "-"
+                or df_section8.at[i, "jsoh_mg_m3"] != "-"
+                or df_section8.at[i, "jsoh_other"] != "-"
+            ):
                 section8JSOH = SdsSection8JSOHUpdate(
                     category_concentration=df_section8.at[i, "jsoh_category"],
                     category_dust=df_section8.at[i, "jsoh_dustclass"],
@@ -1488,7 +1511,16 @@ def update_admin_sds_by_excel(
                 sds_products[index].sds_section8_jsoh_list.append(section8JSOH)
 
             # DNEL/DMEL
-            if df_section8.at[i, "dnel_concerned"] != "-":
+            # categoryが「-」でも他のカラムに値が入っている場合はデータとして追加する
+            if (
+                df_section8.at[i, "dnel_concerned"] != "-"
+                or df_section8.at[i, "dnel_term"] != "-"
+                or df_section8.at[i, "dnel_path"] != "-"
+                or df_section8.at[i, "dnel_method"] != "-"
+                or df_section8.at[i, "dnel_ppm"] != "-"
+                or df_section8.at[i, "dnel_1_mg_m3"] != "-"
+                or df_section8.at[i, "dnel_1_other"] != "-"
+            ):
                 section8DNELDMEL = SdsSection8DNELDMELUpdate(
                     category_user=df_section8.at[i, "dnel_concerned"],
                     category_term=df_section8.at[i, "dnel_term"],
@@ -1507,8 +1539,9 @@ def update_admin_sds_by_excel(
             if id == 0:
                 len_data = int(df_section14.iat[index - 1, 0])
                 break
-
-        unNumber = df_section14.iloc[0:len_data, 1].str.cat(sep=SEPARATOR)
+        unNumber = "-"
+        if len_data > 0:
+            unNumber = df_section14.iloc[0:len_data, 1].str.cat(sep=SEPARATOR)
 
         if (
             any(filename_and_date_error["filename_and_date"])

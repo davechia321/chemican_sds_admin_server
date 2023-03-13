@@ -1399,7 +1399,7 @@ def create_sdses_analisys_completed():
         for i in range(50)
     ]
     sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa: F841
-    sdses = crud.sds.get_company_sdses(
+    sdses = crud.sds.get_sdses(
         session, company_id=customer_company_uuid
     )  # noqa: F841
 
@@ -4777,7 +4777,7 @@ def mock_get_file_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_free_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses", return_value=9,
+        "app.crud.sds.count_sdses", return_value=9,
     )
     yield
 
@@ -4785,7 +4785,7 @@ def mock_count_company_sdses_free_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_free_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses", return_value=10,
+        "app.crud.sds.count_sdses", return_value=10,
     )
     yield
 
@@ -4793,7 +4793,7 @@ def mock_count_company_sdses_free_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_starter_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses", return_value=999,
+        "app.crud.sds.count_sdses", return_value=999,
     )
     yield
 
@@ -4801,7 +4801,7 @@ def mock_count_company_sdses_starter_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_starter_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses", return_value=1000,
+        "app.crud.sds.count_sdses", return_value=1000,
     )
     yield
 
@@ -4809,7 +4809,7 @@ def mock_count_company_sdses_starter_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_business_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses", return_value=3999,
+        "app.crud.sds.count_sdses", return_value=3999,
     )
     yield
 
@@ -4817,7 +4817,7 @@ def mock_count_company_sdses_business_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_business_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses", return_value=4000,
+        "app.crud.sds.count_sdses", return_value=4000,
     )
     yield
 
@@ -4825,7 +4825,7 @@ def mock_count_company_sdses_business_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_enterprise_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_company_sdses", return_value=10000000,
+        "app.crud.sds.count_sdses", return_value=10000000,
     )
     yield
 

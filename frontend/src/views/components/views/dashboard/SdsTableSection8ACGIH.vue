@@ -2,7 +2,7 @@
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="col-1" v-if="isEditing"></td>
         <td class="content-item-title col-4">区分</td>
         <td v-if="!isEditing">
           <div>{{ section8ACGIH.category }}</div>
@@ -21,7 +21,7 @@
         </td>
       </tr>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="col-1" v-if="isEditing"></td>
         <td class="content-item-title col-4">ppm</td>
         <td v-if="!isEditing">
           <div>{{ section8ACGIH.ppm }}</div>
@@ -37,7 +37,7 @@
         </td>
       </tr>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2">
+        <td class="col-1" v-if="isEditing">
           <v-btn fab color="error" x-small @click="deleteData">
             <v-icon> mdi-minus </v-icon>
           </v-btn>
@@ -57,7 +57,7 @@
         </td>
       </tr>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="col-1" v-if="isEditing"></td>
         <td class="content-item-title col-4">その他</td>
         <td v-if="!isEditing">
           <div>{{ section8ACGIH.other }}</div>
@@ -99,10 +99,6 @@ const props = defineProps({
     type: Object as PropType<SdsSection8ACGIH>,
     required: true,
     default: () => {},
-  },
-  length: {
-    type: Number,
-    default: 0,
   },
   isEditing: {
     type: Boolean,

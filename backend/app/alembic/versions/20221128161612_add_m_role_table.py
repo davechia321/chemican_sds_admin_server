@@ -7,11 +7,10 @@ Create Date: 2022-11-28 16:16:12.662895
 """
 from datetime import date, datetime
 
-from app.constant.enum import RoleId
-
-from alembic import op
 import sqlalchemy as sa
 
+from alembic import op
+from app.constant.enum import RoleId
 
 # revision identifiers, used by Alembic.
 revision = "45e74a298168"
@@ -43,19 +42,19 @@ def upgrade():
         m_status_table,
         [
             {
-                "id": RoleId.DEFAULT,
+                "id": 0,
                 "name": "",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": RoleId.ASSISTANT,
+                "id": 7000000,
                 "name": "アルバイト",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": RoleId.ADMIN,
+                "id": 9000000,
                 "name": "管理者",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),

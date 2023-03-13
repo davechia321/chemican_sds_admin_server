@@ -59,6 +59,7 @@ const fetchSdses = async (): Promise<void> => {
     userId: store.state.main.userProfile.uuid,
     page: page.value - 1,
     limit: limit.value,
+    showDeletedSds: true,
     statusIdList: statusIdList,
   });
   if (res) {

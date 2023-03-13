@@ -3,6 +3,27 @@
     <div
       class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
     >
+      <div class="d-flex flex-row-reverse">
+        <v-btn
+          class="ml-5 custom-form-item"
+          outlined
+          @click="resetSearchForm(), resetPagenation(), fetchSdses()"
+        >
+          リセット
+        </v-btn>
+
+        <v-btn
+          class="ml-5 custom-form-item"
+          outlined
+          @click="resetPagenation(), fetchSdses()"
+        >
+          検索する
+        </v-btn>
+        <SdsSearchForm
+          :keywordList.sync="keywordList"
+          @change="resetPagenation(), fetchSdses()"
+        />
+      </div>
       <div class="d-flex flex-row fill-height">
         <div class="col sds-list-table">
           <AdminCompanySdsTableBeforeStartCrossCheck
@@ -86,6 +107,7 @@ import {
 import AdminCompanySdsTableBeforeStartCrossCheck, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';
+import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { onMounted, ref } from 'vue';
 export interface PdfItem {
   id: number;
@@ -99,6 +121,7 @@ const sdses = ref<Sds[]>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
+const keywordList = ref<Array<string>>([]);
 const dialogShow = ref<boolean>(false);
 const isLoadingSdses = ref<boolean>(false);
 const PdfToWorkWith = ref<PdfItem>({
@@ -109,6 +132,14 @@ const PdfToWorkWith = ref<PdfItem>({
   data: {},
 });
 
+const resetPagenation = (): void => {
+  page.value = 1;
+};
+
+const resetSearchForm = (): void => {
+  keywordList.value.splice(0);
+};
+
 const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
 
@@ -117,7 +148,8 @@ const fetchSdses = async (): Promise<void> => {
   const res = await dispatchGetAdminSdses(store, {
     page: page.value - 1,
     limit: limit.value,
-    keywordList: [],
+    showDeletedSds: false,
+    keywordList: keywordList.value,
     statusIdList: statusIdList,
   });
   if (res) {

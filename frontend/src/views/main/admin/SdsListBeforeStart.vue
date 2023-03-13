@@ -21,6 +21,26 @@
           >
           </v-select>
         </div>
+
+        <v-btn
+          class="ml-5 custom-form-item"
+          outlined
+          @click="resetSearchForm(), resetPagenation(), fetchSdses()"
+        >
+          リセット
+        </v-btn>
+
+        <v-btn
+          class="ml-5 custom-form-item"
+          outlined
+          @click="resetPagenation(), fetchSdses()"
+        >
+          検索する
+        </v-btn>
+        <SdsSearchForm
+          :keywordList.sync="keywordList"
+          @change="resetPagenation(), fetchSdses()"
+        />
       </div>
       <div class="d-flex flex-row fill-height">
         <div
@@ -174,6 +194,7 @@ import AdminCompanySdsTableBeforeStart, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStart.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
+import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { computed, onMounted, ref } from 'vue';
 
 export interface PdfItem {
@@ -192,6 +213,7 @@ const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
 const sdses = ref<Sds[]>([]);
+const keywordList = ref<Array<string>>([]);
 const isLoadingSdses = ref<boolean>(false);
 
 const dialogShow = ref<boolean>(false);
@@ -199,6 +221,14 @@ const dialogShow = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const pdfName = ref<string>('');
+
+const resetPagenation = (): void => {
+  page.value = 1;
+};
+
+const resetSearchForm = (): void => {
+  keywordList.value.splice(0);
+};
 
 const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
@@ -208,7 +238,8 @@ const fetchSdses = async (): Promise<void> => {
   const res = await dispatchGetAdminSdses(store, {
     page: page.value - 1,
     limit: limit.value,
-    keywordList: [],
+    showDeletedSds: false,
+    keywordList: keywordList.value,
     statusIdList: statusIdList,
   });
   if (res) {

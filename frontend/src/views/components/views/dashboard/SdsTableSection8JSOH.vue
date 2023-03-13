@@ -2,7 +2,7 @@
   <v-simple-table class="pl-5 pr-5 pb-5">
     <tbody>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="col-1" v-if="isEditing"></td>
         <td class="content-item-title col-4">許容濃度</td>
         <td v-if="!isEditing">
           <div>{{ section8JSOH.category_concentration }}</div>
@@ -21,7 +21,7 @@
         </td>
       </tr>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="col-1" v-if="isEditing"></td>
         <td class="content-item-title col-4">粉塵の区分</td>
         <td v-if="!isEditing">
           <div>{{ section8JSOH.category_dust }}</div>
@@ -40,7 +40,7 @@
         </td>
       </tr>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2">
+        <td class="col-1" v-if="isEditing">
           <v-btn fab color="error" x-small @click="deleteData">
             <v-icon> mdi-minus </v-icon>
           </v-btn>
@@ -63,7 +63,7 @@
         </td>
       </tr>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="col-1" v-if="isEditing"></td>
         <td class="content-item-title col-4">ppm</td>
         <td v-if="!isEditing">
           <div>{{ section8JSOH.ppm }}</div>
@@ -79,7 +79,7 @@
         </td>
       </tr>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="col-1" v-if="isEditing"></td>
         <td class="content-item-title col-4">許容量</td>
         <td v-if="!isEditing">
           <div>{{ section8JSOH.amount }}</div>
@@ -95,7 +95,7 @@
         </td>
       </tr>
       <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
+        <td class="col-1" v-if="isEditing"></td>
         <td class="content-item-title col-4">その他</td>
         <td v-if="!isEditing">
           <div>{{ section8JSOH.other }}</div>
@@ -143,10 +143,6 @@ const props = defineProps({
     type: Object as PropType<SdsSection8JSOH>,
     required: true,
     default: () => {},
-  },
-  length: {
-    type: Number,
-    default: 0,
   },
   isEditing: {
     type: Boolean,
