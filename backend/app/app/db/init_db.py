@@ -32,6 +32,7 @@ def init_db(db: Session) -> None:
     if not user:
         user_in = schemas.UserCreate(
             name="",
+            uuid="0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b",
             email=settings.FIRST_SUPERUSER,
             password=settings.FIRST_SUPERUSER_PASSWORD,
             company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
