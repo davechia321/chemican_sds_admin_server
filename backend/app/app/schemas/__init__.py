@@ -8,6 +8,15 @@ from .assistant_log import (  # noqa
     AssistantLogCreate,
     AssistantLogUpdate,
 )  # noqa
+from .assistant_log_assort import (  # noqa
+    AssistantLogAssortBase,
+    AssistantLogAssortCreate,
+    AssistantLogAssortInDB
+)  # noqa
+from .assistant_log_cannot_analysis import (  # noqa
+    AssistantLogCannotAnalysisBase,
+    AssistantLogCannotAnalysisCreate,
+)  # noqa
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate  # noqa
 from .msg import Msg  # noqa
 from .sds import (  # noqa

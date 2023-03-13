@@ -70,9 +70,10 @@
               item.name,
               remainingDate(item.created_at),
               item
-            )
+            );
+            emits('fetchSdsAssortLogs', item.uuid);
           "
-          >仕分けを開始する</v-btn
+          >再仕分けを開始する</v-btn
         >
       </template>
       <template v-slot:footer.page-text>
@@ -168,6 +169,7 @@ const emits = defineEmits<{
     remainingDate: string,
     data: Sds
   ): void;
+  (e: 'fetchSdsAssortLogs', uuid: string): void;
   (e: 'showPdf', item: Sds);
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;

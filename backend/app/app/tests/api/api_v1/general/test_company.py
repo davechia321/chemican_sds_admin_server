@@ -1694,13 +1694,13 @@ def test_analyze_sds_success(
         assert sds.deleted_at is None
         assert sds.published_at is None
         assert sds.note == customer_company_sds_note
-        assert sds.status_id == StatusId.ANALIZED
+        assert sds.status_id == StatusId.ASSORT
 
         assert sds.id != 0
         assert sds.note == "備考欄です"
         assert sds.published_at is None
         assert sds.revised_at is None
-        assert sds.status_id == StatusId.ANALIZED
+        assert sds.status_id == StatusId.ASSORT
         assert sds.timestamp is not None
 
 

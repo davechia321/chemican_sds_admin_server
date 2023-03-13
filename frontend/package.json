@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "npm run move-pdfjs-express-static && vue-cli-service serve ",
-    "build:dev": "npm run move-pdfjs-express-static && vue-cli-service build --mode development",
-    "build:stg": "npm run move-pdfjs-express-static && vue-cli-service build --mode staging",
-    "build:prod": "npm run move-pdfjs-express-static && vue-cli-service build --mode production",
+    "serve": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service serve ",
+    "build:dev": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service build --mode development",
+    "build:stg": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service build --mode staging",
+    "build:prod": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service build --mode production",
     "test:unit": "vue-cli-service test:unit",
     "lint": "eslint src",
     "move-pdfjs-express-static": "cp -a ./node_modules/@pdftron/pdfjs-express-viewer/public/. ./public/pdfjsexpress"

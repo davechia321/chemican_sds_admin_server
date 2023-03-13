@@ -103,9 +103,7 @@ export interface CreateBillingPortalSessionRequestBody {
 export interface CompanySdsSingleResponse {
   file: CompanySdsIndexResponseUnit;
 }
-export interface CompanySdsIndexResponse {
-  files: Array<CompanySdsIndexResponseUnit>;
-}
+
 export interface CompanySdsIndexResponseUnit {
   id: number;
   uuid: string;
@@ -395,9 +393,18 @@ export interface CompanySdsAdminShowResponseSds {
     };
   }>;
   sds_products: Array<CompanySdsAdminShowResponseSdsProduct>;
+  assistant_log_cannot_analysis: Array<AssistantLogCannotAnalysis>;
   created_at: string;
   deleted_at: string | null;
   updated_at: string;
+}
+
+export interface AssistantLogCannotAnalysis {
+  id: number;
+  user_id: string;
+  created_at: string;
+  sds_id: string;
+  comment: string;
 }
 
 export interface CompanySdsAdminShowResponseAssistantLog {

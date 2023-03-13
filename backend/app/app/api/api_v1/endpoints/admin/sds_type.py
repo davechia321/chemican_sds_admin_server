@@ -3,9 +3,10 @@ from typing import Any, Optional
 
 from app import crud
 from app.api import deps
-from app.constant.enum import LanguageId, RoleId
+from app.constant.enum import LanguageId, RoleId, StatusId
 from app.models.user import User
 from app.schemas.sds_type import SdsTypeCreate, SdsTypeUpdate
+from app.schemas.sds import SdsUpdateStatusId, SdsUpdateStatusId
 from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -68,17 +69,32 @@ def create_sds_type(
         if sds is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-        # Task: 日本語、英語以外はの場合は、SDSのstatus_idを変更する
-
-        # feeは仮で0を入れている
-        sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds.uuid)
-        sds_type_obj.fee = 0
-        sds_type_obj.language_id = LanguageId.from_name(
+        # 単価を確定する
+        language_id = LanguageId.from_name(
             name=sds_type_obj.detected_language
         ).value
 
+        if language_id == LanguageId.JA and sds_type_obj.is_embedded is True: # 日本語かつコピペ可能な場合
+            fee = 300
+        elif language_id == LanguageId.JA and sds_type_obj.is_embedded is False: # 日本語かつコピペ不可能な場合
+            fee = 600
+        elif language_id == LanguageId.EN and sds_type_obj.is_embedded is True: # 英語かつコピペ可能な場合
+            fee = 300
+        elif language_id == LanguageId.EN and sds_type_obj.is_embedded is False: # 英語かつコピペ不可能な場合
+            fee = 600
+        else:
+            fee = 0
+
+        sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds.uuid)
+        sds_type_obj.fee = fee
+        sds_type_obj.language_id = language_id
+
         if sds_type is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+        # 日本語か英語の場合は、SDSのステータスをANALIZEDに変更する
+        if language_id == LanguageId.JA or language_id == LanguageId.EN:
+            crud.sds.update_sds_status_id(db=db, db_obj=sds, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED))
 
         obj_in = SdsTypeUpdate(
             sds_id=sds.uuid,

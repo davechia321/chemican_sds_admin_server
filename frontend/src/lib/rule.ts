@@ -4,6 +4,8 @@ import { MAX_FILE_SIZE } from '@/lib/constant';
 
 const pattern = /\w{8,}/g;
 export const required = (value: any): boolean | string => !!value || '必須';
+export const selectBool = (value: any): boolean | string =>
+  value !== undefined || '必須';
 export const fileSize = (file) =>
   !file ||
   !(file.size > MAX_FILE_SIZE) ||

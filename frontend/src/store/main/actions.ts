@@ -955,6 +955,25 @@ export const actions = {
     }
   },
 
+  async actionGetCompanySdsAssortLogs(
+    context: MainContext,
+    payload: {
+      sdsUuid: string;
+    }
+  ) {
+    try {
+      const response = await api.getAdminGetCompanySdsAssortLogs(
+        context.state.token,
+        payload.sdsUuid
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionGetGcsSignedUrl(
     context: MainContext,
     payload: {
@@ -1085,7 +1104,7 @@ export const actions = {
         payload.is_embedded
       );
       commitAddNotification(context, {
-        content: 'PDF情報を変更しました。',
+        content: '再仕分け結果を確定しました',
         color: 'success',
       });
 
@@ -1094,7 +1113,7 @@ export const actions = {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
       commitAddNotification(context, {
-        content: 'PDF情報の変更に失敗しました。',
+        content: '再仕分け結果の変更に失敗しました。',
         color: 'error',
       });
       return error.response;
@@ -1129,11 +1148,76 @@ export const actions = {
     }
   },
 
+  async actionAdminCreateAssistantLogsAssort(
+    context: MainContext,
+    payload: {
+      userId: string;
+      sdsId: string;
+      comment: string;
+    }
+  ) {
+    try {
+      const response = await api.adminCreateAssinstantLogsAssort(
+        context.state.token,
+        payload.userId,
+        payload.sdsId,
+        payload.comment
+      );
+      commitAddNotification(context, {
+        content: 'コメントを保存しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: 'コメントを保存に失敗しました。',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
+  async actionAdminCreateAssistantLogsCannotAnalysis(
+    context: MainContext,
+    payload: {
+      userId: string;
+      sdsId: string;
+      comment: string;
+    }
+  ) {
+    try {
+      const response = await api.adminCreateAssinstantLogsCannotAnalysis(
+        context.state.token,
+        payload.userId,
+        payload.sdsId,
+        payload.comment
+      );
+      commitAddNotification(context, {
+        content: '分析不可コメントを保存しました。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: '分析不可コメントを保存に失敗しました。',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
   async actionAdminUpdateCompanySdsStatusId(
     context: MainContext,
     payload: {
       fileUuid: string;
       statusId: number;
+      message: string;
     }
   ) {
     try {
@@ -1143,7 +1227,7 @@ export const actions = {
         payload.statusId
       );
       commitAddNotification(context, {
-        content: 'ステータス変更しました。',
+        content: payload.message,
         color: 'success',
       });
 
@@ -1204,7 +1288,7 @@ export const actions = {
         payload.sdsId
       );
       commitAddNotification(context, {
-        content: '作業開始しました',
+        content: '入力作業を開始しました',
         color: 'success',
       });
 
@@ -1503,6 +1587,9 @@ export const dispatchGetCompanySdsData = dispatch(
 export const dispatchAdminGetCompanySdsData = dispatch(
   actions.actionAdminGetCompanySdsData
 );
+export const dispatchAdminGetCompanySdsAssortLogs = dispatch(
+  actions.actionGetCompanySdsAssortLogs
+);
 export const dispatchCreateCompanySdses = dispatch(
   actions.actionCreateCompanySdses
 );
@@ -1518,6 +1605,12 @@ export const dispatchAdminUpdateCompanySds = dispatch(
 );
 export const dispatchAdminDeleteAssistantLogs = dispatch(
   actions.actionAdminDeleteAssistantLogs
+);
+export const dispatchAdminCreateAssistantLogsAssort = dispatch(
+  actions.actionAdminCreateAssistantLogsAssort
+);
+export const dispatchAdminCreateAssistantLogsCannotAnalysis = dispatch(
+  actions.actionAdminCreateAssistantLogsCannotAnalysis
 );
 export const dispatchAdminUpdateCompanySdsStatusId = dispatch(
   actions.actionAdminUpdateCompanySdsStatusId

@@ -217,7 +217,7 @@ const headers = [
   { text: '作業開始日', value: 'started_at', sortable: false },
   { text: '作業締切（残日数）', value: 'remaining_date', sortable: false },
   { text: '', value: 'resuming_work', sortable: false },
-  /* { text: '', value: 'skip', sortable: false }, */
+  { text: '', value: 'skip', sortable: false },
 ];
 
 const footerProps = {

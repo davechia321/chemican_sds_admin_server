@@ -97,9 +97,9 @@
                         <tr>
                           <th class="text-left">ID</th>
                           <th class="text-left">PDF名</th>
-                          <!-- <th class="text-left">言語</th>
+                          <th class="text-left">言語</th>
                           <th class="text-left">コピペ</th>
-                          <th class="text-left">単価</th> -->
+                          <th class="text-left">単価</th>
                           <th class="text-left">作業締切（残日数）</th>
                         </tr>
                       </thead>
@@ -107,7 +107,7 @@
                         <tr v-if="PdfToWorkWith">
                           <td>{{ PdfToWorkWith.id }}</td>
                           <td>{{ PdfToWorkWith.name }}</td>
-                          <!-- <td>
+                          <td>
                             {{
                               LanguageId.fromLanguageId(
                                 PdfToWorkWith.data.language_id
@@ -117,29 +117,40 @@
                           <td>
                             {{ PdfToWorkWith.data.is_embedded ? '可' : '不可' }}
                           </td>
-                          <td>{{ PdfToWorkWith.data.fee }}円</td> -->
+                          <td>{{ PdfToWorkWith.data.fee }}円</td>
                           <td>{{ PdfToWorkWith.remainingDate }}</td>
                         </tr>
                       </tbody>
                     </template>
                   </v-simple-table>
-                  <!-- <p class="mt-5">
+                  <p class="mt-5">
                     言語やコピペ可/不可の自動仕分けが正しいか必ず確認してください。<br />
-                    自動仕分けが間違っている場合は、再仕分け依頼ボタンを押してください。
-                  </p> -->
+                    自動仕分けが間違っている場合は、再仕分け依頼ボタンを押してください。<br />
+                    再仕分け依頼をする場合は、必ずコメントを入力してください。
+                  </p>
+                  <v-form v-model="isValidForm" ref="form">
+                    <v-textarea
+                      v-model="PdfToWorkWith.comment"
+                      label="コメント"
+                      rows="2"
+                      variant="outlined"
+                      :rules="[rules.required]"
+                    ></v-textarea>
+                  </v-form>
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
-                  <!-- <v-btn
+                  <v-btn
                     color="red darken-1"
                     text
+                    :disabled="!isValidForm"
                     @click="
                       dialogShow = false;
                       updateCompanyFileToAssort(PdfToWorkWith.uuid);
                     "
                   >
                     再仕分けを依頼する
-                  </v-btn> -->
+                  </v-btn>
                   <v-btn
                     color="green darken-1"
                     text
@@ -155,7 +166,7 @@
                       updateCompanyFile(PdfToWorkWith.uuid);
                     "
                   >
-                    OK
+                    入力作業を開始する
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -168,13 +179,15 @@
 </template>
 
 <script setup lang="ts">
-import { StatusId } from '@/lib/enum';
+import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { required } from '@/lib/rule';
 import { store } from '@/store/index';
 import {
+  dispatchAdminCreateAssistantLogsAssort,
+  dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchGetAdminSdses,
-  dispatchGetCompanySdsData,
   dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actions';
 import AdminCompanySdsTableBeforeStart, {
@@ -190,7 +203,11 @@ export interface PdfItem {
   name: string | undefined;
   remainingDate: string | undefined;
   data: Sds | undefined;
+  comment: string | undefined;
 }
+
+const isValidForm = ref<boolean>(false);
+const rules = { required: required };
 
 const total = ref<number>(0);
 const page = ref<number>(1);
@@ -254,16 +271,36 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
-const PdfToWorkWith = ref<PdfItem>();
+const PdfToWorkWith = ref<PdfItem>({
+  id: undefined,
+  uuid: undefined,
+  name: undefined,
+  remainingDate: undefined,
+  data: undefined,
+  comment: undefined,
+});
 
 const updateCompanyFileToAssort = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
-
+  const message = '再仕分けを依頼しました';
   const payload = {
     fileUuid: sdsId,
     statusId: StatusId.ASSORT.value,
+    message: message,
   };
   const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+
+  if (res.status === 200) {
+    const logsPayload = {
+      userId: store.state.main.userProfile.uuid,
+      sdsId: sdsId,
+      comment: PdfToWorkWith.value.comment,
+    };
+    const logsResponse = await dispatchAdminCreateAssistantLogsAssort(
+      store,
+      logsPayload
+    );
+  }
 
   isLoadingSdses.value = false;
 
@@ -296,11 +333,12 @@ const startOfWork = (
     name: name,
     remainingDate: remainingDate,
     data: data,
+    comment: undefined,
   };
 };
 
 const showPdf = async (item): Promise<void> => {
-  await fetchPdfData(item.uuid);
+  await fetchPdfData(item.uuid, item.company_id);
   selectedPdfDisplayOption.value = 'max';
   pdfName.value = item.name;
 };
@@ -309,9 +347,12 @@ const pdpageScalefApp = computed((): string => {
   return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
 });
 
-const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsData(store, {
-    companyId: store.state.main.company.uuid,
+const fetchPdfData = async (
+  fileUuid: string,
+  companyId: string
+): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
     fileUuid: fileUuid,
   });
   if (res) {

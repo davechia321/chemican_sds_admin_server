@@ -244,7 +244,7 @@ import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable, {
   CompanySds,
-} from '@/views/components/views/dashboard/CompanySdsTable.vue';
+} from '@/views/components/views/dashboard/CompanySdsTableCannotAnalysis.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 

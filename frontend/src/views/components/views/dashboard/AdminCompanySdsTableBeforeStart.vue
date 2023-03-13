@@ -82,7 +82,7 @@
               item
             )
           "
-          >作業を開始する</v-btn
+          >入力作業を開始する</v-btn
         >
       </template>
       <template v-slot:footer.page-text>
@@ -195,9 +195,9 @@ const headers = [
   { text: 'PDF名', value: 'name', sortable: false },
   { text: '担当者名', value: 'assistant_name', sortable: false },
   { text: 'PDFアップロード日', value: 'created_at', sortable: false },
-  /* { text: '言語', value: 'language_id', sortable: false },
+  { text: '言語', value: 'language_id', sortable: false },
   { text: 'コピペ', value: 'is_embedded', sortable: false },
-  { text: '単価', value: 'fee', sortable: false }, */
+  { text: '単価', value: 'fee', sortable: false },
   { text: 'ステータス', value: 'status_id', sortable: false },
   { text: '作業締切（残日数）', value: 'remaining_date', sortable: false },
   { text: '', value: 'start_of_work', sortable: false },

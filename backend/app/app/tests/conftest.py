@@ -12,6 +12,8 @@ from app.db.session import SessionLocal
 from app.main import app
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
+from app.models.assistant_log_assort import AssistantLogAssort
+from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.company import Company
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
@@ -1417,7 +1419,7 @@ def create_sds_analisys_completed() -> Sds:
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.ANALIZED,
+        status_id=StatusId.ASSORT,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
@@ -2782,7 +2784,29 @@ def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
 
 
 @pytest.fixture(scope="function")
+def create_assistant_log_assort() -> AssistantLogAssort:
+    session = SessionLocal()
+    assistant_log_assort_in = schemas.assistant_log_assort.AssistantLogAssortCreate(
+        id=None,
+        user_id=assistant_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        comment="Test comment",
+    )
+    assistant_log_assort = crud.assistant_log_assort.create(db=session, obj_in=assistant_log_assort_in)
+
+    return assistant_log_assort
+
+
+@pytest.fixture(scope="function")
 def teardown_before_test():
+    session = SessionLocal()
+    session.query(AssistantLogAssort).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(AssistantLogCannotAnalysis).delete()
+    session.commit()
+
     session = SessionLocal()
     session.query(AssistantLogCrossCheck).delete()
     session.commit()
@@ -2879,6 +2903,14 @@ def teardown_before_test():
 @pytest.fixture(scope="function")
 def teardown():
     yield
+
+    session = SessionLocal()
+    session.query(AssistantLogAssort).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(AssistantLogCannotAnalysis).delete()
+    session.commit()
 
     session = SessionLocal()
     session.query(AssistantLogCrossCheck).delete()

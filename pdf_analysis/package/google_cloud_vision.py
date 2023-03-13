@@ -16,7 +16,7 @@ class GoogleCloudVision:
     def __init__(self):
         # 身元証明書のjson読み込み
         service_account_file = os.environ["GOOGLE_CLOUD_VISION_SERVICE_ACCOUNT"]
-        self.credentials = service_account.Credentials.from_service_account_file('package/cloud_vision.json')#from_service_account_info(json.loads(service_account_file))
+        self.credentials = service_account.Credentials.from_service_account_info(json.loads(service_account_file))
         self.client = vision.ImageAnnotatorClient(credentials=self.credentials)
         
     def text_detection(self, content):

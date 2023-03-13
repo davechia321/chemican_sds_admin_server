@@ -43,6 +43,7 @@
             :safetyDataSheets="sdses"
             @assort="assort"
             @showPdf="showPdf"
+            @fetchSdsAssortLogs="fetchSdsAssortLogs"
           />
         </div>
         <v-card
@@ -105,7 +106,11 @@
                     </template>
                   </v-simple-table>
                   <p class="mt-5">言語</p>
-                  <v-radio-group row v-model="assortItem.language_id">
+                  <v-radio-group
+                    :rules="[rules.required]"
+                    row
+                    v-model="assortItem.language_id"
+                  >
                     <v-radio
                       v-for="item in LanguageId.values()"
                       :label="item.text"
@@ -113,18 +118,110 @@
                     ></v-radio>
                   </v-radio-group>
                   <p>コピペ</p>
-                  <v-radio-group row v-model="assortItem.is_embedded">
+                  <v-radio-group
+                    :rules="[rules.selectBool]"
+                    row
+                    v-model="assortItem.is_embedded"
+                  >
                     <v-radio label="可" :value="true"></v-radio>
                     <v-radio label="不可" :value="false"></v-radio>
                   </v-radio-group>
+                  <p class="mt-5">
+                    分析不可PDFとして顧客へ通知する場合は、必ずコメントを入力してください。
+                  </p>
+                  <v-form v-model="isValidCannotAnalysis" ref="form">
+                    <v-textarea
+                      v-model="assortItem.comment"
+                      label="お客様企業にお伝えするメッセージを記入してください"
+                      rows="2"
+                      variant="outlined"
+                      placeholder="中国語のようですので分析不可とさせていただきました"
+                      :rules="[rules.required]"
+                    ></v-textarea>
+                  </v-form>
                 </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn
                     color="red darken-1"
                     text
+                    :disabled="!isValidCannotAnalysis"
                     @click="
                       dialogShow = false;
+                      cannotAnalysisDialogShow = true;
+                    "
+                  >
+                    分析不可PDFとして顧客へ通知する
+                  </v-btn>
+                  <v-btn
+                    color="green darken-1"
+                    text
+                    @click="
+                      dialogShow = false;
+                      resetAssortLogs();
+                    "
+                  >
+                    キャンセル
+                  </v-btn>
+                  <v-btn
+                    color="green darken-1"
+                    text
+                    :disabled="!isValidAssort"
+                    @click="
+                      dialogShow = false;
+                      resetAssortLogs();
+                      updateCompanyFileToBeforeStart(assortItem.sds_id);
+                    "
+                  >
+                    再仕分け結果を確定する
+                  </v-btn>
+                </v-card-actions>
+                <v-card-text
+                  ><p class="font-weight-bold">過去のコメント</p>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th class="text-left" style="width: 150px">日時</th>
+                        <th class="text-left" style="width: 150px">名前</th>
+                        <th class="text-left" style="width: 500px">コメント</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="assortLog in assortLogs" :key="assortLog.id">
+                        <td>{{ formatToDate(assortLog.created_at) }}</td>
+                        <td>{{ assortLog.user.name }}</td>
+                        <td>{{ assortLog.comment }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </v-card-text>
+              </v-card>
+            </v-dialog>
+            <v-dialog
+              v-model="cannotAnalysisDialogShow"
+              persistent
+              max-width="820"
+            >
+              <v-card>
+                <v-card-title class="text-h5"
+                  >本当に分析不可PDFとして顧客へ通知してもよいですか？</v-card-title
+                >
+                <v-card-text>
+                  <p class="font-weight-bold mt-5">顧客に通知されるコメント</p>
+                  <p>
+                    {{ assortItem.comment }}
+                  </p>
+                </v-card-text>
+                <v-card-actions>
+                  <v-spacer></v-spacer>
+                  <v-btn
+                    color="red darken-1"
+                    text
+                    :disabled="!isValidCannotAnalysis"
+                    @click="
+                      dialogShow = false;
+                      cannotAnalysisDialogShow = false;
+                      resetAssortLogs();
                       updateCompanyFileToCannotAnalysis(
                         assortItem.sds_id,
                         PdfToWorkWith.name,
@@ -136,24 +233,17 @@
                       );
                     "
                   >
-                    分析不可PDFとして顧客へ通知する
-                  </v-btn>
-                  <v-btn
-                    color="green darken-1"
-                    text
-                    @click="dialogShow = false"
-                  >
-                    キャンセル
+                    通知する
                   </v-btn>
                   <v-btn
                     color="green darken-1"
                     text
                     @click="
-                      dialogShow = false;
-                      updateCompanyFileToBeforeStart(assortItem.sds_id);
+                      cannotAnalysisDialogShow = false;
+                      resetAssortLogs();
                     "
                   >
-                    OK
+                    キャンセル
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -166,22 +256,26 @@
 </template>
 
 <script setup lang="ts">
-import { send } from '@/lib/slack';
 import { LanguageId, StatusId } from '@/lib/enum';
+import { formatToDate } from '@/lib/formatter';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { required, selectBool } from '@/lib/rule';
+import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
+  dispatchAdminCreateAssistantLogsCannotAnalysis,
+  dispatchAdminGetCompanySdsAssortLogs,
+  dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchAdminUpdateCompanySdsType,
   dispatchGetAdminSdses,
-  dispatchGetCompanySdsData,
   dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actions';
 import AdminCompanySdsTableAssort, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableAssort.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 export interface PdfItem {
   id: number;
@@ -194,10 +288,22 @@ export interface PdfItem {
 export interface PdfType {
   id: number;
   sds_id: string;
-  language_id: number;
-  is_embedded: boolean;
+  language_id?: number;
+  is_embedded?: boolean;
   fee: number;
+  comment?: string;
 }
+
+const isValidCannotAnalysis = ref<boolean>(false);
+const isValidAssort = computed(() => {
+  return (
+    assortItem.value.language_id !== undefined &&
+    assortItem.value.is_embedded !== undefined
+  );
+});
+
+const rules = { required: required, selectBool: selectBool };
+const assortLogs = ref<any[]>([]);
 
 const total = ref<number>(0);
 const page = ref<number>(1);
@@ -206,6 +312,7 @@ const sdses = ref<Sds[]>([]);
 const isLoadingSdses = ref<boolean>(false);
 
 const dialogShow = ref<boolean>(false);
+const cannotAnalysisDialogShow = ref<boolean>(false);
 
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
@@ -213,10 +320,28 @@ const pdfName = ref<string>('');
 const assortItem = ref<PdfType>({
   id: 0,
   sds_id: '',
-  language_id: 999,
-  is_embedded: false,
+  language_id: undefined,
+  is_embedded: undefined,
   fee: 0,
+  comment: undefined,
 });
+
+const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  assortLogs.value = [];
+  const res = await dispatchAdminGetCompanySdsAssortLogs(store, {
+    sdsUuid: sdsUuid,
+  });
+  if (res) {
+    assortLogs.value = res.data;
+  }
+  isLoadingSdses.value = false;
+};
+
+const resetAssortLogs = (): void => {
+  assortLogs.value = [];
+};
 
 const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
@@ -224,7 +349,7 @@ const fetchSdses = async (): Promise<void> => {
   sdses.value.splice(0);
   const statusIdList = [StatusId.ASSORT.value];
   const res = await dispatchGetAdminSdses(store, {
-    page: page.value,
+    page: page.value - 1,
     limit: limit.value,
     showDeletedSds: false,
     keywordList: [],
@@ -280,6 +405,32 @@ const updateCompanyFile = async (sdsId: string): Promise<void> => {
   await fetchSdses();
 };
 
+watch(
+  [() => assortItem.value.language_id, () => assortItem.value.is_embedded],
+  ([languageId, isEmbedded], [oldLanguageId, oldIsEmbedded]) => {
+    let fee = 0;
+
+    if (languageId === LanguageId.JAPANESE.value && isEmbedded === true) {
+      fee = 300;
+    } else if (
+      languageId === LanguageId.JAPANESE.value &&
+      isEmbedded === false
+    ) {
+      fee = 600;
+    } else if (languageId === LanguageId.ENGLISH.value && isEmbedded === true) {
+      fee = 300;
+    } else if (
+      languageId === LanguageId.ENGLISH.value &&
+      isEmbedded === false
+    ) {
+      fee = 600;
+    } else {
+      fee = 0;
+    }
+    assortItem.value.fee = fee;
+  }
+);
+
 const assort = (
   id: number,
   uuid: string,
@@ -298,9 +449,10 @@ const assort = (
   assortItem.value = {
     id: data.id ? data.id : 0,
     sds_id: data.uuid ? data.uuid : '',
-    language_id: data.language_id ? data.language_id : 999,
-    is_embedded: data.is_embedded ? data.is_embedded : false,
-    fee: data.fee ? data.fee : 0,
+    fee: 0,
+    language_id: undefined,
+    is_embedded: undefined,
+    comment: undefined,
   };
 };
 
@@ -312,12 +464,25 @@ const updateCompanyFileToCannotAnalysis = async (
   deadline: string
 ): Promise<void> => {
   isLoadingSdses.value = true;
-
+  const message = '分析不可PDFとして顧客に通知しました';
   const payload = {
     fileUuid: sdsId,
     statusId: StatusId.ERROR.value,
+    message: message,
   };
   const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+
+  if (res.status === 200) {
+    const logsPayload = {
+      userId: store.state.main.userProfile.uuid,
+      sdsId: sdsId,
+      comment: assortItem.value.comment,
+    };
+    const logsResponse = await dispatchAdminCreateAssistantLogsCannotAnalysis(
+      store,
+      logsPayload
+    );
+  }
 
   send(process.env.VUE_APP_SLACK_WEBHOOK_URL_SDS, {
     blocks: [
@@ -345,15 +510,17 @@ const updateCompanyFileToCannotAnalysis = async (
 
 const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
-
+  const message = '仕分けしたSDSは作業前SDSで確認できます';
   const payload = {
     fileUuid: sdsId,
     statusId: StatusId.ANALIZED.value,
+    message: message,
   };
   const resSdsType = await dispatchAdminUpdateCompanySdsType(
     store,
     assortItem.value
   );
+
   const resSdsStatusId = await dispatchAdminUpdateCompanySdsStatusId(
     store,
     payload
@@ -365,7 +532,7 @@ const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
 };
 
 const showPdf = async (item): Promise<void> => {
-  await fetchPdfData(item.uuid);
+  await fetchPdfData(item.uuid, item.company_id);
   selectedPdfDisplayOption.value = 'max';
   pdfName.value = item.name;
 };
@@ -374,9 +541,9 @@ const pdpageScalefApp = computed((): string => {
   return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
 });
 
-const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsData(store, {
-    companyId: store.state.main.company.uuid,
+const fetchPdfData = async (fileUuid: string, companyId): Promise<void> => {
+  const res = await dispatchAdminGetCompanySdsData(store, {
+    companyId: companyId,
     fileUuid: fileUuid,
   });
   if (res) {

@@ -2,6 +2,7 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
+import { AdminCompanySdsAssortLogResponse } from '@/interfaces/api/assistantLogAssort';
 import { AdminGetAssistantLogCrossChecksWithSdsResponse } from '@/interfaces/api/assistantLogCrossCheck';
 import {
   AdminCreateCompanyRequestBody,
@@ -414,6 +415,13 @@ export const api = {
     );
   },
 
+  async getAdminGetCompanySdsAssortLogs(token: string, sdsUuid: string) {
+    return axios.get<Array<AdminCompanySdsAssortLogResponse>>(
+      `${apiUrl}/api/v1/admin/assistant/log/assorts/${sdsUuid}`,
+      authHeaders(token)
+    );
+  },
+
   async getGcsSignedUrl(
     token: string,
     companyId: string,
@@ -488,6 +496,36 @@ export const api = {
   async updateAdminDeleteAssinstantLogs(token: string, assistantLogid: number) {
     return axios.delete(
       `${apiUrl}/api/v1/admin/assistant/logs/${assistantLogid}`,
+      authHeaders(token)
+    );
+  },
+
+  async adminCreateAssinstantLogsAssort(
+    token: string,
+    userId: string,
+    sdsId: string,
+    comment: string
+  ) {
+    const payload = { user_id: userId, sds_id: sdsId, comment: comment };
+
+    return axios.post(
+      `${apiUrl}/api/v1/admin/assistant/log/assorts`,
+      payload,
+      authHeaders(token)
+    );
+  },
+
+  async adminCreateAssinstantLogsCannotAnalysis(
+    token: string,
+    userId: string,
+    sdsId: string,
+    comment: string
+  ) {
+    const payload = { user_id: userId, sds_id: sdsId, comment: comment };
+
+    return axios.post(
+      `${apiUrl}/api/v1/admin/assistant/log/cannot/analysis`,
+      payload,
       authHeaders(token)
     );
   },

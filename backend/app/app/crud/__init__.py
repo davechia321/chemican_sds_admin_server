@@ -5,6 +5,8 @@ from .crud_storage import storage  # noqa
 from .crud_user import user
 from .crud_assistant_log import assistant_log  # noqa
 from .crud_assistant_log_cross_check import assistant_log_cross_check  # noqa
+from .crud_assistant_log_assort import assistant_log_assort  # noqa
+from .crud_assistant_log_cannot_analysis import assistant_log_cannot_analysis # noqa
 
 # For a new basic set of CRUD operations you could just do
 

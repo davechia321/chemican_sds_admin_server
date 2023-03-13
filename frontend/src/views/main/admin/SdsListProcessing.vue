@@ -26,6 +26,20 @@
                 <v-card-title class="text-h5"
                   >本当にスキップしてもよろしいですか？</v-card-title
                 >
+                <v-card-text>
+                  <p class="mt-5">
+                    スキップをする場合は、必ずコメントを入力してください。
+                  </p>
+                  <v-form v-model="isValidForm" ref="form">
+                    <v-textarea
+                      v-model="skipPdf.comment"
+                      label="コメント"
+                      rows="2"
+                      variant="outlined"
+                      :rules="[rules.required]"
+                    ></v-textarea>
+                  </v-form>
+                </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn
@@ -38,6 +52,7 @@
                   <v-btn
                     color="green darken-1"
                     text
+                    :disabled="!isValidForm"
                     @click="
                       dialogShow = false;
                       updateCompanyFileToAssort(
@@ -46,7 +61,7 @@
                       );
                     "
                   >
-                    OK
+                    スキップする
                   </v-btn>
                 </v-card-actions>
               </v-card>
@@ -60,8 +75,10 @@
 
 <script setup lang="ts">
 import { StatusId } from '@/lib/enum';
+import { required } from '@/lib/rule';
 import { store } from '@/store/index';
 import {
+  dispatchAdminCreateAssistantLogsAssort,
   dispatchAdminDeleteAssistantLogs,
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
@@ -75,7 +92,11 @@ import { onMounted, ref } from 'vue';
 export interface PdfItem {
   uuid: string | undefined;
   assistantLogId: number | undefined;
+  comment: string | undefined;
 }
+
+const isValidForm = ref<boolean>(false);
+const rules = { required: required };
 
 const assistantLogs = ref<AssistantLog[]>([]);
 const total = ref<number>(0);
@@ -83,7 +104,11 @@ const page = ref<number>(1);
 const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
 const dialogShow = ref<boolean>(false);
-const skipPdf = ref<PdfItem>();
+const skipPdf = ref<PdfItem>({
+  uuid: undefined,
+  assistantLogId: undefined,
+  comment: undefined,
+});
 
 const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
@@ -136,13 +161,28 @@ const updateCompanyFileToAssort = async (
   );
 
   if (deleteResponse.status === 200) {
+    const message =
+      'スキップを完了しました。スキップしたSDSは「再仕分けSDS」に移動しました。';
     const updatePayload = {
       fileUuid: sdsId,
       statusId: StatusId.ASSORT.value,
+      message: message,
     };
     const updateResponse = await dispatchAdminUpdateCompanySdsStatusId(
       store,
       updatePayload
+    );
+  }
+
+  if (deleteResponse.status === 200) {
+    const logsPayload = {
+      userId: store.state.main.userProfile.uuid,
+      sdsId: sdsId,
+      comment: skipPdf.value.comment,
+    };
+    const logsResponse = await dispatchAdminCreateAssistantLogsAssort(
+      store,
+      logsPayload
     );
   }
 
@@ -175,6 +215,7 @@ const skip = (uuid?: string, assistantLogId?: number): void => {
   skipPdf.value = {
     uuid: uuid,
     assistantLogId: assistantLogId,
+    comment: undefined,
   };
 };
 
