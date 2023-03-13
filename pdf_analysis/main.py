@@ -22,8 +22,9 @@ app = FastAPI()
 @app.post("/")
 async def detect_language_and_is_text_extractable(request: Request):
     try:
-        resource_name = request.headers["ce-subject"].replace("objects/", "")
-        bucket_name = request.headers["ce-bucket"]
+        event = await request.json()
+        resource_name = event["name"]
+        bucket_name = event["bucket"]
         file_name = resource_name.split("/")[-1]
 
         bucket = make_bucket_obj(bucket_name=bucket_name)
