@@ -463,14 +463,19 @@ const fetchItems = () => {
 };
 
 const headers = [
-  { text: '', value: 'check', sortable: false },
-  { text: '詳細', value: 'detail', sortable: false },
-  { text: 'PDF名', value: 'name', sortable: false },
-  { text: '製品名', value: 'uuid', sortable: false },
-  { text: '発行企業', value: 'company_name', sortable: false },
-  { text: 'ステータス', value: 'status_id', sortable: false },
-  { text: 'SDS改訂日', value: 'revised_at', sortable: false },
-  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
+  { text: '', value: 'check', sortable: false, width: '30px' },
+  { text: '詳細', value: 'detail', sortable: false, width: '30px' },
+  { text: 'PDF名', value: 'name', sortable: false, width: '200px' },
+  { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
+  { text: '発行企業', value: 'company_name', sortable: false, width: '200px' },
+  { text: 'ステータス', value: 'status_id', sortable: false, width: '120px' },
+  { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
+  {
+    text: 'PDFアップロード日',
+    value: 'created_at',
+    sortable: false,
+    width: '140px',
+  },
 ];
 
 const footerProps = {
