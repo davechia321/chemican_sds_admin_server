@@ -7,6 +7,7 @@ from app.crud.base import CRUDBase
 from app.models import (
     AssistantLog,
     AssistantLogCrossCheck,
+    Company,
     Sds,
     SdsProduct,
     SdsSection1Importer,
@@ -28,6 +29,7 @@ from app.models import (
     User,
 )
 from sqlalchemy import func
+from sqlalchemy.sql.expression import case
 from app.schemas.sds import SdsCreate, SdsUpdate
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.functions import coalesce
@@ -91,6 +93,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .join(Sds.sds_products, isouter=True)
             .join(SdsProduct.sds_section3_list, isouter=True)
             .join(SdsSection3.sds_section3_cas_list, isouter=True)
+            .join(Sds.company)
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
@@ -119,13 +122,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
-        subquery = subquery.order_by(Sds.created_at.asc(), Sds.id.asc()).all()
-
+        subquery = subquery.order_by(
+            case([(Company.plan_id == 0, 1)], else_=2,),
+            Sds.created_at.asc(),
+            Sds.id.asc(),
+        ).all()
         id_list = [x.uuid for x in subquery[skip : skip + limit]]
         db.commit()
-
         return (
             db.query(Sds)
+            .join(Sds.company)
             .filter(Sds.uuid.in_(id_list))
             .options(
                 subqueryload(Sds.assistant_logs).options(
@@ -164,7 +170,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(subqueryload(Sds.sds_section14))
             .options(subqueryload(Sds.sds_type))
             .options(subqueryload(Sds.assistant_log_cannot_analysis))
-            .order_by(Sds.created_at.asc(), Sds.id.asc(),)
+            .order_by(
+                case([(Company.plan_id == 0, 1)], else_=2,),
+                Sds.created_at.asc(),
+                Sds.id.asc(),
+            )
             .all()
         )
 
