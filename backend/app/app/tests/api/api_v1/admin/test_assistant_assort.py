@@ -58,7 +58,7 @@ def test_create_assistant_logs_assort_success_with_manager_user(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_create_assistant_logs_assort_fail_with_superviser_user(
+def test_create_assistant_logs_assort_success_with_superviser_user(
     client: TestClient,
     teardown_before_test,
     create_company,
@@ -80,11 +80,11 @@ def test_create_assistant_logs_assort_fail_with_superviser_user(
         json=data,
     )
 
-    assert r.status_code == 403
+    assert r.status_code == 200
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_create_assistant_logs_assort_fail_with_assistant_user(
+def test_create_assistant_logs_assort_success_with_assistant_user(
     client: TestClient,
     teardown_before_test,
     create_company,
@@ -106,7 +106,7 @@ def test_create_assistant_logs_assort_fail_with_assistant_user(
         json=data,
     )
 
-    assert r.status_code == 403
+    assert r.status_code == 200
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
