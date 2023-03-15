@@ -722,8 +722,36 @@ const updateCompanySds = async (
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
-              material_name: section8.material_name,
-              cas_number: section8.cas_number,
+              material_list: section8.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
+            };
+          }),
+          sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
+            return {
+              category_concentration: section8.category_concentration,
+              category_dust: section8.category_dust,
+              category_dust_respirable: section8.category_dust_respirable,
+              ppm: section8.ppm,
+              amount: section8.amount,
+              other: section8.other,
+              material_list: section8.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
             };
           }),
           sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
@@ -736,23 +764,19 @@ const updateCompanySds = async (
                 ppm: section8.ppm,
                 amount: section8.amount,
                 other: section8.other,
-                material_name: section8.material_name,
-                cas_number: section8.cas_number,
+                material_list: section8.material_list.map((material) => {
+                  return {
+                    material_name: material.material_name,
+                    cas_list: material.cas_list.map((cas) => {
+                      return {
+                        cas_number: cas.cas_number,
+                      };
+                    }),
+                  };
+                }),
               };
             }
           ),
-          sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
-            return {
-              category_concentration: section8.category_concentration,
-              category_dust: section8.category_dust,
-              category_dust_respirable: section8.category_dust_respirable,
-              ppm: section8.ppm,
-              amount: section8.amount,
-              other: section8.other,
-              material_name: section8.material_name,
-              cas_number: section8.cas_number,
-            };
-          }),
           importers: x.sds_section1_importers.map((im) => {
             return {
               name: im.name,
