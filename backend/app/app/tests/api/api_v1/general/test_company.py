@@ -15,6 +15,9 @@ from app.models import (
     Sds,
     SdsProduct,
     SdsSection3,
+    SdsSection8ACGIH,
+    SdsSection8JSOH,
+    SdsSection8DNELDMEL,
 )
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
@@ -2797,6 +2800,12 @@ def test_update_company_sds_success(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -2808,6 +2817,12 @@ def test_update_company_sds_success(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -2818,6 +2833,12 @@ def test_update_company_sds_success(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -2863,11 +2884,11 @@ def test_update_company_sds_success(
                 )
             )
             .options(subqueryload(SdsProduct.sds_section9_list))
+            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
+            .options(subqueryload(SdsProduct.sds_section1_importers))
             .options(subqueryload(SdsProduct.sds_section8_acgih_list))
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
-            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
-            .options(subqueryload(SdsProduct.sds_section1_importers))
         )
         .options(subqueryload(Sds.sds_section2_label))
         .options(subqueryload(Sds.sds_section2_ghs))
@@ -3009,6 +3030,11 @@ def test_update_company_sds_success(
         assert section8.ppm == "100ppm"
         assert section8.amount == "10mg<"
         assert section8.other == "メモ"
+        for material in section8.material_list:
+            assert material.material_name == "生石灰00"
+            for cas in material.cas_list:
+                assert cas.cas_number == "100-000-000"
+
     assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
     for section8 in sds.sds_products[0].sds_section8_dnel_dmel_list:
         assert section8.category_user == "作業者"
@@ -3018,6 +3044,11 @@ def test_update_company_sds_success(
         assert section8.ppm == "10ppm"
         assert section8.amount == "1mg <"
         assert section8.other == "その他"
+        for material in section8.material_list:
+            assert material.material_name == "生石灰00"
+            for cas in material.cas_list:
+                assert cas.cas_number == "100-000-000"
+
     assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
     for section8 in sds.sds_products[0].sds_section8_jsoh_list:
         assert section8.category_concentration == "許容濃度"
@@ -3026,6 +3057,10 @@ def test_update_company_sds_success(
         assert section8.ppm == "200ppm"
         assert section8.amount == "1ng <"
         assert section8.other == "メモ"
+        for material in section8.material_list:
+            assert material.material_name == "生石灰00"
+            for cas in material.cas_list:
+                assert cas.cas_number == "100-000-000"
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     assert sds.sds_products[0].sds_section9_list
@@ -3129,6 +3164,12 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -3140,6 +3181,12 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -3150,6 +3197,12 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -3282,6 +3335,12 @@ def test_update_company_sds_fail_with_other_company_user(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -3293,6 +3352,12 @@ def test_update_company_sds_fail_with_other_company_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -3303,6 +3368,12 @@ def test_update_company_sds_fail_with_other_company_user(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "100-000-000",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [

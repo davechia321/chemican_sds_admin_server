@@ -12,6 +12,9 @@ from app.models import (
     Sds,
     SdsProduct,
     SdsSection3,
+    SdsSection8ACGIH,
+    SdsSection8JSOH,
+    SdsSection8DNELDMEL,
     User,
 )
 
@@ -124,6 +127,12 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -135,6 +144,12 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -145,6 +160,12 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -218,6 +239,12 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -229,6 +256,12 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -239,6 +272,12 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -400,6 +439,12 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -411,6 +456,12 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -421,6 +472,12 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -494,6 +551,12 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -505,6 +568,12 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -515,6 +584,12 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -677,6 +752,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -688,6 +769,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -698,6 +785,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -771,6 +864,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -782,6 +881,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -792,6 +897,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -1010,6 +1121,11 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section8.ppm == "100ppm"
             assert section8.amount == "10mg<"
             assert section8.other == "メモ"
+            for material in section8.material_list:
+                assert material.material_name == "生石灰00"
+                for cas in material.cas_list:
+                    assert cas.cas_number == "100-000-000"
+
         assert len(product.sds_section8_dnel_dmel_list) == 1
         for section8 in product.sds_section8_dnel_dmel_list:
             assert section8.category_user == "作業者"
@@ -1019,6 +1135,11 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section8.ppm == "10ppm"
             assert section8.amount == "1mg <"
             assert section8.other == "その他"
+            for material in section8.material_list:
+                assert material.material_name == "生石灰00"
+                for cas in material.cas_list:
+                    assert cas.cas_number == "100-000-000"
+
         assert len(product.sds_section8_jsoh_list) == 1
         for section8 in product.sds_section8_jsoh_list:
             assert section8.category_concentration == "許容濃度"
@@ -1027,6 +1148,10 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section8.ppm == "200ppm"
             assert section8.amount == "1ng <"
             assert section8.other == "メモ"
+            for material in section8.material_list:
+                assert material.material_name == "生石灰00"
+                for cas in material.cas_list:
+                    assert cas.cas_number == "100-000-000"
 
         assert len(product.sds_section9_list) == 2
         product.sds_section9_list.sort(key=lambda x: x.condition)
@@ -1172,6 +1297,12 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -1183,6 +1314,12 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -1193,6 +1330,12 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -1266,6 +1409,12 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -1277,6 +1426,12 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -1287,6 +1442,12 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -1350,11 +1511,11 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 )
             )
             .options(subqueryload(SdsProduct.sds_section9_list))
+            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
+            .options(subqueryload(SdsProduct.sds_section1_importers))
             .options(subqueryload(SdsProduct.sds_section8_acgih_list))
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
-            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
-            .options(subqueryload(SdsProduct.sds_section1_importers))
         )
         .options(subqueryload(Sds.sds_section2_label))
         .options(subqueryload(Sds.sds_section2_ghs))
@@ -1506,6 +1667,11 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert section8.ppm == "100ppm"
             assert section8.amount == "10mg<"
             assert section8.other == "メモ"
+            for material in section8.material_list:
+                assert material.material_name == "生石灰00"
+                for cas in material.cas_list:
+                    assert cas.cas_number == "100-000-000"
+
         assert len(product.sds_section8_dnel_dmel_list) == 1
         for section8 in product.sds_section8_dnel_dmel_list:
             assert section8.category_user == "作業者"
@@ -1515,6 +1681,11 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert section8.ppm == "10ppm"
             assert section8.amount == "1mg <"
             assert section8.other == "その他"
+            for material in section8.material_list:
+                assert material.material_name == "生石灰00"
+                for cas in material.cas_list:
+                    assert cas.cas_number == "100-000-000"
+
         assert len(product.sds_section8_jsoh_list) == 1
         for section8 in product.sds_section8_jsoh_list:
             assert section8.category_concentration == "許容濃度"
@@ -1523,6 +1694,10 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert section8.ppm == "200ppm"
             assert section8.amount == "1ng <"
             assert section8.other == "メモ"
+            for material in section8.material_list:
+                assert material.material_name == "生石灰00"
+                for cas in material.cas_list:
+                    assert cas.cas_number == "100-000-000"
 
         assert len(product.sds_section9_list) == 2
         product.sds_section9_list.sort(key=lambda x: x.condition)
@@ -1654,6 +1829,12 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -1665,6 +1846,12 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -1675,6 +1862,12 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -1807,6 +2000,12 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_dnel_dmel_list": [
@@ -1818,6 +2017,12 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section8_jsoh_list": [
@@ -1828,6 +2033,12 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [{"cas_number": "12-00-00",},],
+                            },
+                        ],
                     }
                 ],
                 "sds_section9_list": [
@@ -2667,6 +2878,8 @@ def test_update_by_excel_success_1(
     assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+    # assert sds.sds_products[0].sds_section8_acgih_list[0].material_name == "オキソメタン"
+    # assert sds.sds_products[0].sds_section8_acgih_list[0].cas_number == "50-00-0"
 
     assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
     assert (
@@ -2683,6 +2896,8 @@ def test_update_by_excel_success_1(
     assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[0].material_name == "オキソメタン"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[0].cas_number == "50-00-0"
 
     assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
     assert (
@@ -2703,6 +2918,8 @@ def test_update_by_excel_success_1(
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+    # assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].material_name == "オキソメタン"
+    # assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].cas_number == "50-00-0"
 
     sds.sds_products[1].sds_section8_acgih_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[1].sds_section8_acgih_list) == 2
@@ -2710,10 +2927,21 @@ def test_update_by_excel_success_1(
     assert sds.sds_products[1].sds_section8_acgih_list[0].ppm == "300ppm"
     assert sds.sds_products[1].sds_section8_acgih_list[0].amount == "3mg"
     assert sds.sds_products[1].sds_section8_acgih_list[0].other == "other"
+    # assert (
+    #     sds.sds_products[1].sds_section8_acgih_list[0].material_name
+    #     == "デキサメタゾン（別名：９α－フルオロー１１β，１７α，２１－トリヒドロキシ－１６α－メチルプレグナ－１，４－ジエン－３，２０－ジオン）"
+    # )
+    # assert sds.sds_products[1].sds_section8_acgih_list[0].cas_number == "50-02-2"
+
     assert sds.sds_products[1].sds_section8_acgih_list[1].category == "C(Ceiling)"
     assert sds.sds_products[1].sds_section8_acgih_list[1].ppm == "500ppm"
     assert sds.sds_products[1].sds_section8_acgih_list[1].amount == "5mg"
     assert sds.sds_products[1].sds_section8_acgih_list[1].other == "other"
+    # assert (
+    #     sds.sds_products[1].sds_section8_acgih_list[1].material_name
+    #     == "その他のもの：アルプラゾラム（ＩＮＮ）、カマゼパム（ＩＮＮ）、クロルジアゼポキシド（ＩＮＮ）、クロナゼパム（ＩＮＮ）、クロラゼペート、デロラゼパム（ＩＮＮ）、ジアゼパム（ＩＮＮ）、エスタゾラム（ＩＮＮ）、ロフラゼプ酸エチル（ＩＮＮ）、フルジアゼパム（ＩＮＮ）、フルニトラゼパム（ＩＮＮ）、フルラゼパム（ＩＮＮ）、ハラゼパム（ＩＮＮ）、ロラゼパム（ＩＮＮ）、ロルメタゼパム（ＩＮＮ）、マジンドール（ＩＮＮ）、メダゼパム（ＩＮＮ）、ミダゾラム（ＩＮＮ）、ニメタゼパム（ＩＮＮ）、ニトラゼパム（ＩＮＮ）、ノルダゼパム"
+    # )
+    # assert sds.sds_products[1].sds_section8_acgih_list[1].cas_number == "58-25-3"
 
     sds.sds_products[1].sds_section8_jsoh_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[1].sds_section8_jsoh_list) == 2
@@ -2969,14 +3197,29 @@ def test_update_by_excel_success_2(
     assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "1ppm"
     assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "1mg>"
     assert sds.sds_products[0].sds_section8_acgih_list[0].other == "10cc"
+    # assert (
+    #     sds.sds_products[0].sds_section8_acgih_list[0].material_name
+    #     == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"
+    # )
+    # assert sds.sds_products[0].sds_section8_acgih_list[0].cas_number == "60-57-1"
     assert sds.sds_products[0].sds_section8_acgih_list[1].category == "TLV-STEL"
     assert sds.sds_products[0].sds_section8_acgih_list[1].ppm == "2ppm"
     assert sds.sds_products[0].sds_section8_acgih_list[1].amount == "10mg<"
     assert sds.sds_products[0].sds_section8_acgih_list[1].other == "20cc"
+    # assert (
+    #     sds.sds_products[0].sds_section8_acgih_list[1].material_name
+    #     == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"
+    # )
+    # assert sds.sds_products[0].sds_section8_acgih_list[1].cas_number == "60-57-1"
     assert sds.sds_products[0].sds_section8_acgih_list[2].category == "C(Ceiling)"
     assert sds.sds_products[0].sds_section8_acgih_list[2].ppm == "3ppm"
     assert sds.sds_products[0].sds_section8_acgih_list[2].amount == "100mg"
     assert sds.sds_products[0].sds_section8_acgih_list[2].other == "30ccc"
+    # assert (
+    #     sds.sds_products[0].sds_section8_acgih_list[2].material_name
+    #     == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"
+    # )
+    # assert sds.sds_products[0].sds_section8_acgih_list[2].cas_number == "60-57-1"
 
     sds.sds_products[0].sds_section8_jsoh_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section8_jsoh_list) == 5
@@ -2994,6 +3237,11 @@ def test_update_by_excel_success_2(
     assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "1ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "1mg>"
     assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "10cc"
+    # assert (
+    #     sds.sds_products[0].sds_section8_jsoh_list[0].material_name
+    #     == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"
+    # )
+    # assert sds.sds_products[0].sds_section8_jsoh_list[0].cas_number == "60-57-1"
     assert (
         sds.sds_products[0].sds_section8_jsoh_list[1].category_concentration
         == "許容濃度 ; Allowable Concentration"
@@ -3008,6 +3256,11 @@ def test_update_by_excel_success_2(
     assert sds.sds_products[0].sds_section8_jsoh_list[1].ppm == "2ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[1].amount == "10mg<"
     assert sds.sds_products[0].sds_section8_jsoh_list[1].other == "20cc"
+    # assert (
+    #     sds.sds_products[0].sds_section8_jsoh_list[1].material_name
+    #     == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"
+    # )
+    # assert sds.sds_products[0].sds_section8_jsoh_list[1].cas_number == "60-57-1"
     assert (
         sds.sds_products[0].sds_section8_jsoh_list[2].category_concentration
         == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
@@ -3022,6 +3275,11 @@ def test_update_by_excel_success_2(
     assert sds.sds_products[0].sds_section8_jsoh_list[2].ppm == "1ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[2].amount == "1mg>"
     assert sds.sds_products[0].sds_section8_jsoh_list[2].other == "10cc"
+    # assert (
+    #     sds.sds_products[0].sds_section8_jsoh_list[2].material_name
+    #     == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"
+    # )
+    # assert sds.sds_products[0].sds_section8_jsoh_list[2].cas_number == "60-57-1"
     assert (
         sds.sds_products[0].sds_section8_jsoh_list[3].category_concentration
         == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
@@ -3036,6 +3294,12 @@ def test_update_by_excel_success_2(
     assert sds.sds_products[0].sds_section8_jsoh_list[3].ppm == "2ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[3].amount == "10mg<"
     assert sds.sds_products[0].sds_section8_jsoh_list[3].other == "20cc"
+    # assert (
+    #     sds.sds_products[0].sds_section8_jsoh_list[3].material_name
+    #     == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"
+    # )
+    # assert sds.sds_products[0].sds_section8_jsoh_list[3].cas_number == "60-57-1"
+
     assert (
         sds.sds_products[0].sds_section8_jsoh_list[4].category_concentration
         == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
@@ -3050,6 +3314,11 @@ def test_update_by_excel_success_2(
     assert sds.sds_products[0].sds_section8_jsoh_list[4].ppm == "3ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[4].amount == "100mg"
     assert sds.sds_products[0].sds_section8_jsoh_list[4].other == "30ccc"
+    # assert (
+    #     sds.sds_products[0].sds_section8_jsoh_list[4].material_name
+    #     == "ヘキサクロロエポキシオクタヒドロ－エンド、エキソ－ジメタノナフタレン（別名ディルドリン）；１，２，３，４，１０，１０－ヘキサクロロ－６，７－エポキシ－１，４，４ａ，５，６，７，８，８ａ－オクタヒドロ－エキソ－１，４－エンド－５，８－ジメタノナフタレン"
+    # )
+    # assert sds.sds_products[0].sds_section8_jsoh_list[4].cas_number == "60-57-1"
 
     assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
     assert (
@@ -3507,6 +3776,10 @@ def test_update_by_excel_success_5(
         assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
         assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
         assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+        # assert sds.sds_products[0].sds_section8_acgih_list[0].material_name == "小麦粉"
+        # assert (
+        #     sds.sds_products[0].sds_section8_acgih_list[0].cas_number == "123-111-333"
+        # )
 
         assert len(product.sds_section8_jsoh_list) == 1
         assert (
@@ -3524,6 +3797,8 @@ def test_update_by_excel_success_5(
         assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
         assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
         assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+        # assert sds.sds_products[0].sds_section8_jsoh_list[0].material_name == "小麦粉"
+        # assert sds.sds_products[0].sds_section8_jsoh_list[0].cas_number == "123-111-333"
 
         assert len(product.sds_section8_dnel_dmel_list) == 1
         assert (
@@ -3545,6 +3820,11 @@ def test_update_by_excel_success_5(
         assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
         assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
         assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+        # assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].material_name == "小麦粉"
+        # assert (
+        #     sds.sds_products[0].sds_section8_dnel_dmel_list[0].cas_number
+        #     == "123-111-333"
+        # )
 
         assert len(product.sds_section3_list) == 1
         for section9 in sds.sds_products[0].sds_section9_list:
@@ -3920,14 +4200,20 @@ def test_update_by_excel_success_6(
     assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+    # assert sds.sds_products[0].sds_section8_acgih_list[0].material_name == "高密度ポリエチレン"
+    # assert sds.sds_products[0].sds_section8_acgih_list[0].cas_number == "444-444-444"
     assert sds.sds_products[0].sds_section8_acgih_list[1].category == "TLV-STEL"
     assert sds.sds_products[0].sds_section8_acgih_list[1].ppm == "300ppm"
     assert sds.sds_products[0].sds_section8_acgih_list[1].amount == "3mg"
     assert sds.sds_products[0].sds_section8_acgih_list[1].other == "other"
+    # assert sds.sds_products[0].sds_section8_acgih_list[1].material_name == "高密度ポリエチレン"
+    # assert sds.sds_products[0].sds_section8_acgih_list[1].cas_number == "555-555-555"
     assert sds.sds_products[0].sds_section8_acgih_list[2].category == "C(Ceiling)"
     assert sds.sds_products[0].sds_section8_acgih_list[2].ppm == "500ppm"
     assert sds.sds_products[0].sds_section8_acgih_list[2].amount == "5mg"
     assert sds.sds_products[0].sds_section8_acgih_list[2].other == "other"
+    # assert sds.sds_products[0].sds_section8_acgih_list[2].material_name == "食紅"
+    # assert sds.sds_products[0].sds_section8_acgih_list[2].cas_number == "666-666-666"
 
     sds.sds_products[0].sds_section8_jsoh_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section8_jsoh_list) == 3
@@ -3945,6 +4231,8 @@ def test_update_by_excel_success_6(
     assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[0].material_name == "高密度ポリエチレン"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[0].cas_number == "444-444-444"
     assert (
         sds.sds_products[0].sds_section8_jsoh_list[1].category_concentration
         == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
@@ -3959,6 +4247,8 @@ def test_update_by_excel_success_6(
     assert sds.sds_products[0].sds_section8_jsoh_list[1].ppm == "300ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[1].amount == "3mg"
     assert sds.sds_products[0].sds_section8_jsoh_list[1].other == "other"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[1].material_name == "高密度ポリエチレン"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[1].cas_number == "555-555-555"
     assert (
         sds.sds_products[0].sds_section8_jsoh_list[2].category_concentration
         == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
@@ -3973,6 +4263,8 @@ def test_update_by_excel_success_6(
     assert sds.sds_products[0].sds_section8_jsoh_list[2].ppm == "500ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[2].amount == "5mg"
     assert sds.sds_products[0].sds_section8_jsoh_list[2].other == "other"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[2].material_name == "食紅"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[2].cas_number == "666-666-666"
 
     sds.sds_products[0].sds_section8_dnel_dmel_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 3
@@ -3994,6 +4286,12 @@ def test_update_by_excel_success_6(
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+    # assert (
+    #     sds.sds_products[0].sds_section8_dnel_dmel_list[0].material_name == "高密度ポリエチレン"
+    # )
+    # assert (
+    #     sds.sds_products[0].sds_section8_dnel_dmel_list[0].cas_number == "444-444-444"
+    # )
     assert (
         sds.sds_products[0].sds_section8_dnel_dmel_list[1].category_user
         == "消費者 ; Consumer DNEL"
@@ -4012,6 +4310,13 @@ def test_update_by_excel_success_6(
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].ppm == "300ppm"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].amount == "3mg"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[1].other == "other"
+    # assert (
+    #     sds.sds_products[0].sds_section8_dnel_dmel_list[1].material_name == "高密度ポリエチレン"
+    # )
+    # assert (
+    #     sds.sds_products[0].sds_section8_dnel_dmel_list[1].cas_number == "555-555-555"
+    # )
+
     assert (
         sds.sds_products[0].sds_section8_dnel_dmel_list[2].category_user
         == "その他 ; Other"
@@ -4030,6 +4335,10 @@ def test_update_by_excel_success_6(
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].ppm == "500ppm"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].amount == "5mg"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].other == "other"
+    # assert sds.sds_products[0].sds_section8_dnel_dmel_list[2].material_name == "食紅"
+    # assert (
+    #     sds.sds_products[0].sds_section8_dnel_dmel_list[2].cas_number == "666-666-666"
+    # )
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
@@ -4401,6 +4710,8 @@ def test_update_by_excel_success_7(
     assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+    # assert sds.sds_products[0].sds_section8_acgih_list[0].material_name == "高密度ポリエチレン"
+    # assert sds.sds_products[0].sds_section8_acgih_list[0].cas_number == "111-111-111"
 
     assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
     assert (
@@ -4417,6 +4728,8 @@ def test_update_by_excel_success_7(
     assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[0].material_name == "高密度ポリエチレン"
+    # assert sds.sds_products[0].sds_section8_jsoh_list[0].cas_number == "111-111-111"
 
     assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
     assert (
@@ -4437,6 +4750,12 @@ def test_update_by_excel_success_7(
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
     assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+    # assert (
+    #     sds.sds_products[0].sds_section8_dnel_dmel_list[0].material_name == "高密度ポリエチレン"
+    # )
+    # assert (
+    #     sds.sds_products[0].sds_section8_dnel_dmel_list[0].cas_number == "111-111-111"
+    # )
 
     assert len(sds.sds_products[0].sds_section9_list) == 1
     for section9 in sds.sds_products[0].sds_section9_list:
