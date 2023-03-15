@@ -157,6 +157,24 @@ export interface IndexAdminSds {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_acgih_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_acgih_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       sds_section8_jsoh_list: Array<{
         id: number;
@@ -171,6 +189,24 @@ export interface IndexAdminSds {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_jsoh_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_jsoh_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       sds_section8_dnel_dmel_list: Array<{
         id: number;
@@ -186,6 +222,24 @@ export interface IndexAdminSds {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_dnel_dmel_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_dnel_dmel_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       created_at: string;
       updated_at: string;
@@ -357,6 +411,24 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_acgih_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_acgih_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       sds_section8_jsoh_list: Array<{
         id: number;
@@ -371,6 +443,24 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_jsoh_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_jsoh_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       sds_section8_dnel_dmel_list: Array<{
         id: number;
@@ -386,6 +476,24 @@ export interface UpdateAdminCompanySdsAssistantLogResponse {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_dnel_dmel_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_dnel_dmel_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       sds_section1_importers: Array<{
         id: number;
@@ -490,6 +598,12 @@ export interface AdminUpdateSdsRequestBody {
       ppm: string;
       amount: string;
       other: string;
+      material_list: Array<{
+        material_name: string;
+        cas_list: Array<{
+          cas_number: string;
+        }>;
+      }>;
     }>;
     sds_section8_jsoh_list: Array<{
       category_concentration: string;
@@ -498,6 +612,12 @@ export interface AdminUpdateSdsRequestBody {
       ppm: string;
       amount: string;
       other: string;
+      material_list: Array<{
+        material_name: string;
+        cas_list: Array<{
+          cas_number: string;
+        }>;
+      }>;
     }>;
     sds_section8_dnel_dmel_list: Array<{
       category_user: string;
@@ -507,6 +627,12 @@ export interface AdminUpdateSdsRequestBody {
       ppm: string;
       amount: string;
       other: string;
+      material_list: Array<{
+        material_name: string;
+        cas_list: Array<{
+          cas_number: string;
+        }>;
+      }>;
     }>;
     sds_section9_list: Array<{
       condition: string;
@@ -688,6 +814,24 @@ export interface AdminUpdateSdsResponse {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_acgih_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_acgih_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       sds_section8_jsoh_list: Array<{
         id: number;
@@ -702,6 +846,24 @@ export interface AdminUpdateSdsResponse {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_jsoh_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_jsoh_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       sds_section8_dnel_dmel_list: Array<{
         id: number;
@@ -717,6 +879,24 @@ export interface AdminUpdateSdsResponse {
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_dnel_dmel_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_dnel_dmel_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
       }>;
       sds_section1_importers: Array<{
         id: number;

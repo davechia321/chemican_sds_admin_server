@@ -262,6 +262,8 @@ export interface UpdateCompanySdsRequestBody {
       ppm: string;
       amount: string;
       other: string;
+      material_name: string;
+      cas_number: string;
     }>;
     sds_section8_jsoh_list: Array<{
       category_concentration: string;
@@ -270,6 +272,8 @@ export interface UpdateCompanySdsRequestBody {
       ppm: string;
       amount: string;
       other: string;
+      material_name: string;
+      cas_number: string;
     }>;
     sds_section8_dnel_dmel_list: Array<{
       category_user: string;
@@ -279,6 +283,8 @@ export interface UpdateCompanySdsRequestBody {
       ppm: string;
       amount: string;
       other: string;
+      material_name: string;
+      cas_number: string;
     }>;
     sds_section9_list: Array<{
       condition: string;
@@ -503,6 +509,8 @@ export interface CompanySdsAdminShowResponseSdsProduct {
     ppm: string;
     amount: string;
     other: string;
+    material_name: string;
+    cas_number: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -517,6 +525,8 @@ export interface CompanySdsAdminShowResponseSdsProduct {
     ppm: string;
     amount: string;
     other: string;
+    material_name: string;
+    cas_number: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -532,6 +542,8 @@ export interface CompanySdsAdminShowResponseSdsProduct {
     ppm: string;
     amount: string;
     other: string;
+    material_name: string;
+    cas_number: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -737,6 +749,8 @@ export interface CompanySdsShowResponse {
         ppm: string;
         amount: string;
         other: string;
+        material_name: string;
+        cas_number: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -751,6 +765,8 @@ export interface CompanySdsShowResponse {
         ppm: string;
         amount: string;
         other: string;
+        material_name: string;
+        cas_number: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -766,6 +782,8 @@ export interface CompanySdsShowResponse {
         ppm: string;
         amount: string;
         other: string;
+        material_name: string;
+        cas_number: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;

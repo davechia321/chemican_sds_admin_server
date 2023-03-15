@@ -433,8 +433,12 @@
                     .sds_section8_acgih_list"
                   :section8ACGIH="section8"
                   :isEditing="isEditing"
+                  :materialFormItems="materialFormItems"
+                  :casFormItems="casFormItems"
                   @deleteData="deleteSection8ACGIH(index)"
                   @update:section8ACGIH="updateSection8ACGIH($event, index)"
+                  @update:materialFormItems="updateMaterialFormItems"
+                  @update:casFormItems="updateCasFormItems"
                 />
                 <div class="d-flex justify-center">
                   <v-btn
@@ -461,8 +465,12 @@
                     .sds_section8_jsoh_list"
                   :section8JSOH="section8"
                   :isEditing="isEditing"
+                  :materialFormItems="materialFormItems"
+                  :casFormItems="casFormItems"
                   @deleteData="deleteSection8JSOH(index)"
                   @update:section8JSOH="updateSection8JSOH($event, index)"
+                  @update:materialFormItems="updateMaterialFormItems"
+                  @update:casFormItems="updateCasFormItems"
                 />
                 <div class="d-flex justify-center">
                   <v-btn
@@ -488,10 +496,14 @@
                     .sds_section8_dnel_dmel_list"
                   :section8DNELDMEL="section8"
                   :isEditing="isEditing"
+                  :materialFormItems="materialFormItems"
+                  :casFormItems="casFormItems"
                   @deleteData="deleteSection8DNELDMEL(index)"
                   @update:section8DNELDMEL="
                     updateSection8DNELDMEL($event, index)
                   "
+                  @update:materialFormItems="updateMaterialFormItems"
+                  @update:casFormItems="updateCasFormItems"
                 />
                 <div class="d-flex justify-center">
                   <v-btn
@@ -576,6 +588,7 @@ import { computed, PropType, ref } from 'vue';
 import { RoleId } from '@/lib/enum';
 import { formatToDateTime } from '@/lib/formatter';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { FormItem } from '@/interfaces/lib/model';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 
@@ -673,6 +686,24 @@ export interface SdsProduct {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_acgih_id: string;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_acgih_material_id: string;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
   }>;
   sds_section8_jsoh_list: Array<{
     id: number;
@@ -687,6 +718,24 @@ export interface SdsProduct {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_jsoh_id: string;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_jsoh_material_id: string;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
   }>;
   sds_section8_dnel_dmel_list: Array<{
     id: number;
@@ -702,6 +751,24 @@ export interface SdsProduct {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_dnel_dmel_id: string;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_dnel_dmel_material_id: string;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
   }>;
   sds_section9_list: Array<{
     id: number;
@@ -721,13 +788,16 @@ export interface SdsProduct {
   deleted_at: string | null;
 }
 
-export interface FormItem {
-  text: string;
-  value: number;
-}
-
 const props = defineProps({
   productFormItems: {
+    type: Array as PropType<Array<FormItem>>,
+    value: () => [],
+  },
+  materialFormItems: {
+    type: Array as PropType<Array<FormItem>>,
+    value: () => [],
+  },
+  casFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
   },
@@ -996,6 +1066,8 @@ const emits = defineEmits<{
   (e: 'showNextSds'): void;
   (e: 'update:showSdsDetailView', bool: boolean): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
+  (e: 'update:materialFormItems', data: Array<FormItem>): void;
+  (e: 'update:casFormItems', data: Array<FormItem>): void;
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
@@ -1102,6 +1174,14 @@ const closeSdsDetail = () => {
 
 const updateProductFormItems = (data: Array<FormItem>): void => {
   emits('update:productFormItems', data);
+};
+
+const updateMaterialFormItems = (data: Array<FormItem>): void => {
+  emits('update:materialFormItems', data);
+};
+
+const updateCasFormItems = (data: Array<FormItem>): void => {
+  emits('update:casFormItems', data);
 };
 
 const updateProducts = (data: Array<SdsProduct>): void => {
@@ -1229,6 +1309,7 @@ const addSection8ACGIH = (): void => {
     ppm: '-',
     amount: '-',
     other: '-',
+    material_list: [],
     created_at: '',
     updated_at: '',
     deleted_at: '',
@@ -1250,6 +1331,7 @@ const addSection8DNELDMEL = (): void => {
     ppm: '-',
     amount: '-',
     other: '-',
+    material_list: [],
     created_at: '',
     updated_at: '',
     deleted_at: '',
@@ -1270,6 +1352,7 @@ const addSection8JSOH = (): void => {
     ppm: '-',
     amount: '-',
     other: '-',
+    material_list: [],
     created_at: '',
     updated_at: '',
     deleted_at: '',

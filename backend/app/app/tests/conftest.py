@@ -29,8 +29,14 @@ from app.models.sds_section3 import SdsSection3, SdsSection3Cas
 from app.models.sds_section8 import (
     SdsSection8,
     SdsSection8ACGIH,
+    SdsSection8ACGIHCas,
+    SdsSection8ACGIHMaterial,
     SdsSection8DNELDMEL,
+    SdsSection8DNELDMELCas,
+    SdsSection8DNELDMELMaterial,
     SdsSection8JSOH,
+    SdsSection8JSOHCas,
+    SdsSection8JSOHMaterial,
 )
 from app.models.sds_section9 import SdsSection9
 from app.models.sds_section14 import SdsSection14
@@ -596,6 +602,20 @@ def create_sds_completed() -> Sds:
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -609,6 +629,20 @@ def create_sds_completed() -> Sds:
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -619,6 +653,20 @@ def create_sds_completed() -> Sds:
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -769,6 +817,20 @@ def create_sds_processed() -> Sds:
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -782,6 +844,20 @@ def create_sds_processed() -> Sds:
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -792,6 +868,20 @@ def create_sds_processed() -> Sds:
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -942,6 +1032,20 @@ def create_sds_cross_check_done() -> Sds:
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -955,6 +1059,20 @@ def create_sds_cross_check_done() -> Sds:
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -965,6 +1083,20 @@ def create_sds_cross_check_done() -> Sds:
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -1115,6 +1247,20 @@ def create_sds_cross_checking() -> Sds:
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -1128,6 +1274,20 @@ def create_sds_cross_checking() -> Sds:
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -1138,6 +1298,20 @@ def create_sds_cross_checking() -> Sds:
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -1289,6 +1463,20 @@ def create_sdses_analisys_completed():
                             ppm="100ppm",
                             amount="10g<",
                             other="コメント",
+                            material_list=[
+                                schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                    sds_id=None,
+                                    sds_section8_jsoh_id=None,
+                                    material_name="エタノール",
+                                    cas_list=[
+                                        schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                            sds_id=None,
+                                            sds_section8_jsoh_material_id=None,
+                                            cas_number="123-111-4444",
+                                        )
+                                    ],
+                                ),
+                            ],
                         )
                     ],
                     sds_section8_dnel_dmel_list=[
@@ -1302,6 +1490,20 @@ def create_sdses_analisys_completed():
                             ppm="250ppm",
                             amount="10mg<",
                             other="その他",
+                            material_list=[
+                                schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                    sds_id=None,
+                                    sds_section8_dnel_dmel_id=None,
+                                    material_name="エタノール",
+                                    cas_list=[
+                                        schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                            sds_id=None,
+                                            sds_section8_dnel_dmel_material_id=None,
+                                            cas_number="123-111-4444",
+                                        )
+                                    ],
+                                ),
+                            ],
                         )
                     ],
                     sds_section8_acgih_list=[
@@ -1312,6 +1514,20 @@ def create_sdses_analisys_completed():
                             ppm="300ppm<",
                             amount="10mg以下",
                             other="コメント",
+                            material_list=[
+                                schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                    sds_id=None,
+                                    sds_section8_acgih_id=None,
+                                    material_name="エタノール",
+                                    cas_list=[
+                                        schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                            sds_id=None,
+                                            sds_section8_acgih_material_id=None,
+                                            cas_number="123-111-4444",
+                                        )
+                                    ],
+                                ),
+                            ],
                         )
                     ],
                     sds_section9_list=[
@@ -1399,9 +1615,7 @@ def create_sdses_analisys_completed():
         for i in range(50)
     ]
     sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa: F841
-    sdses = crud.sds.get_sdses(
-        session, company_id=customer_company_uuid
-    )  # noqa: F841
+    sdses = crud.sds.get_sdses(session, company_id=customer_company_uuid)  # noqa: F841
 
     return sdses
 
@@ -1467,6 +1681,20 @@ def create_sds_analisys_completed() -> Sds:
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -1480,6 +1708,20 @@ def create_sds_analisys_completed() -> Sds:
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -1490,6 +1732,20 @@ def create_sds_analisys_completed() -> Sds:
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -1641,6 +1897,20 @@ def create_sds_analisys_checking():
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -1654,6 +1924,20 @@ def create_sds_analisys_checking():
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -1664,6 +1948,20 @@ def create_sds_analisys_checking():
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -1814,6 +2112,20 @@ def create_sds_analisys_assistant_done():
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -1827,6 +2139,20 @@ def create_sds_analisys_assistant_done():
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -1837,6 +2163,20 @@ def create_sds_analisys_assistant_done():
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -1987,6 +2327,20 @@ def create_sds_analisys_cross_checking():
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -2000,6 +2354,20 @@ def create_sds_analisys_cross_checking():
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -2010,6 +2378,20 @@ def create_sds_analisys_cross_checking():
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -2163,6 +2545,20 @@ def create_sds_analisys_cross_check_done():
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -2176,6 +2572,20 @@ def create_sds_analisys_cross_check_done():
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -2186,6 +2596,20 @@ def create_sds_analisys_cross_check_done():
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -2336,6 +2760,20 @@ def create_sds_analisys_processed():
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -2349,6 +2787,20 @@ def create_sds_analisys_processed():
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -2359,6 +2811,20 @@ def create_sds_analisys_processed():
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -2611,6 +3077,20 @@ def create_other_company_sds_analisys_completed():
                         ppm="100ppm",
                         amount="10g<",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_dnel_dmel_list=[
@@ -2624,6 +3104,20 @@ def create_other_company_sds_analisys_completed():
                         ppm="250ppm",
                         amount="10mg<",
                         other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section8_acgih_list=[
@@ -2634,6 +3128,20 @@ def create_other_company_sds_analisys_completed():
                         ppm="300ppm<",
                         amount="10mg以下",
                         other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
                 sds_section9_list=[
@@ -2792,7 +3300,9 @@ def create_assistant_log_assort() -> AssistantLogAssort:
         sds_id=customer_company_sds_uuid,
         comment="Test comment",
     )
-    assistant_log_assort = crud.assistant_log_assort.create(db=session, obj_in=assistant_log_assort_in)
+    assistant_log_assort = crud.assistant_log_assort.create(
+        db=session, obj_in=assistant_log_assort_in
+    )
 
     return assistant_log_assort
 
@@ -2832,11 +3342,35 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection8ACGIHCas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8ACGIHMaterial).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection8ACGIH).delete()
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection8DNELDMELCas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8DNELDMELMaterial).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection8DNELDMEL).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8JSOHCas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8JSOHMaterial).delete()
     session.commit()
 
     session = SessionLocal()
@@ -2945,11 +3479,35 @@ def teardown():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection8ACGIHCas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8ACGIHMaterial).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection8ACGIH).delete()
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection8DNELDMELCas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8DNELDMELMaterial).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection8DNELDMEL).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8JSOHCas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection8JSOHMaterial).delete()
     session.commit()
 
     session = SessionLocal()

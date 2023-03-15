@@ -286,6 +286,24 @@ export interface SdsProduct {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_acgih_id: string;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_acgih_material_id: string;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
   }>;
   sds_section8_jsoh_list: Array<{
     id: number;
@@ -301,6 +319,24 @@ export interface SdsProduct {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_jsoh_id: string;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_jsoh_material_id: string;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
   }>;
   sds_section8_dnel_dmel_list: Array<{
     id: number;
@@ -317,6 +353,24 @@ export interface SdsProduct {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_dnel_dmel_id: string;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_dnel_dmel_material_id: string;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
   }>;
   sds_section9_list: Array<{
     id: number;

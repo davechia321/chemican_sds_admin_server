@@ -21,8 +21,14 @@ from app.models import (
     SdsSection3,
     SdsSection8,
     SdsSection8ACGIH,
+    SdsSection8ACGIHMaterial,
+    SdsSection8ACGIHCas,
     SdsSection8DNELDMEL,
+    SdsSection8DNELDMELMaterial,
+    SdsSection8DNELDMELCas,
     SdsSection8JSOH,
+    SdsSection8JSOHMaterial,
+    SdsSection8JSOHCas,
     SdsSection9,
     SdsSection14,
     SdsType,
@@ -49,9 +55,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
                 .options(subqueryload(SdsProduct.sds_section9_list))
-                .options(subqueryload(SdsProduct.sds_section8_acgih_list))
-                .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
-                .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
+                .options(
+                    subqueryload(SdsProduct.sds_section8_acgih_list).options(
+                        subqueryload(SdsSection8ACGIH.material_list).options(
+                            subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
+                        subqueryload(SdsSection8DNELDMEL.material_list).options(
+                            subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_jsoh_list).options(
+                        subqueryload(SdsSection8JSOH.material_list).options(
+                            subqueryload(SdsSection8JSOHMaterial.cas_list)
+                        )
+                    )
+                )
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
             )
@@ -157,9 +181,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section9_list))
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
-                .options(subqueryload(SdsProduct.sds_section8_acgih_list))
-                .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
-                .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
+                .options(
+                    subqueryload(SdsProduct.sds_section8_acgih_list).options(
+                        subqueryload(SdsSection8ACGIH.material_list).options(
+                            subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
+                        subqueryload(SdsSection8DNELDMEL.material_list).options(
+                            subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_jsoh_list).options(
+                        subqueryload(SdsSection8JSOH.material_list).options(
+                            subqueryload(SdsSection8JSOHMaterial.cas_list)
+                        )
+                    )
+                )
             )
             .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
@@ -277,9 +319,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section9_list))
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
-                .options(subqueryload(SdsProduct.sds_section8_acgih_list))
-                .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
-                .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
+                .options(
+                    subqueryload(SdsProduct.sds_section8_acgih_list).options(
+                        subqueryload(SdsSection8ACGIH.material_list).options(
+                            subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
+                        subqueryload(SdsSection8DNELDMEL.material_list).options(
+                            subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_jsoh_list).options(
+                        subqueryload(SdsSection8JSOH.material_list).options(
+                            subqueryload(SdsSection8JSOHMaterial.cas_list)
+                        )
+                    )
+                )
             )
             .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
@@ -365,6 +425,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8JSOHMaterial(
+                                    sds_id=obj_in.uuid,
+                                    sds_section8_jsoh_id=None,
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8JSOHCas(
+                                            sds_id=obj_in.uuid,
+                                            sds_section8_jsoh_material_id=None,
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in p.sds_section8_jsoh_list
                     ],
@@ -379,6 +455,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8DNELDMELMaterial(
+                                    sds_id=obj_in.uuid,
+                                    sds_section8_dnel_dmel_id=None,
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8DNELDMELCas(
+                                            sds_id=obj_in.uuid,
+                                            sds_section8_dnel_dmel_material_id=None,
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in p.sds_section8_dnel_dmel_list
                     ],
@@ -390,6 +482,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8ACGIHMaterial(
+                                    sds_id=obj_in.uuid,
+                                    sds_section8_acgih_id=None,
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8ACGIHCas(
+                                            sds_id=obj_in.uuid,
+                                            sds_section8_acgih_material_id=None,
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in p.sds_section8_acgih_list
                     ],
@@ -566,6 +674,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 ppm=section8.ppm,
                                 amount=section8.amount,
                                 other=section8.other,
+                                material_list=[
+                                    SdsSection8JSOHMaterial(
+                                        sds_id=obj_in.uuid,
+                                        sds_section8_jsoh_id=None,
+                                        material_name=material.material_name,
+                                        cas_list=[
+                                            SdsSection8JSOHCas(
+                                                sds_id=obj_in.uuid,
+                                                sds_section8_jsoh_material_id=None,
+                                                cas_number=cas.cas_number,
+                                            )
+                                            for cas in material.cas_list
+                                        ],
+                                    )
+                                    for material in section8.material_list
+                                ],
                             )
                             for section8 in p.sds_section8_jsoh_list
                         ],
@@ -580,6 +704,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 ppm=section8.ppm,
                                 amount=section8.amount,
                                 other=section8.other,
+                                material_list=[
+                                    SdsSection8DNELDMELMaterial(
+                                        sds_id=obj_in.uuid,
+                                        sds_section8_dnel_dmel_id=None,
+                                        material_name=material.material_name,
+                                        cas_list=[
+                                            SdsSection8DNELDMELCas(
+                                                sds_id=obj_in.uuid,
+                                                sds_section8_dnel_dmel_material_id=None,
+                                                cas_number=cas.cas_number,
+                                            )
+                                            for cas in material.cas_list
+                                        ],
+                                    )
+                                    for material in section8.material_list
+                                ],
                             )
                             for section8 in p.sds_section8_dnel_dmel_list
                         ],
@@ -591,6 +731,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 ppm=section8.ppm,
                                 amount=section8.amount,
                                 other=section8.other,
+                                material_list=[
+                                    SdsSection8ACGIHMaterial(
+                                        sds_id=obj_in.uuid,
+                                        sds_section8_acgih_id=None,
+                                        material_name=material.material_name,
+                                        cas_list=[
+                                            SdsSection8ACGIHCas(
+                                                sds_id=obj_in.uuid,
+                                                sds_section8_acgih_material_id=None,
+                                                cas_number=cas.cas_number,
+                                            )
+                                            for cas in material.cas_list
+                                        ],
+                                    )
+                                    for material in section8.material_list
+                                ],
                             )
                             for section8 in p.sds_section8_acgih_list
                         ],
@@ -714,9 +870,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section9_list))
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
-                .options(subqueryload(SdsProduct.sds_section8_acgih_list))
-                .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
-                .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
+                .options(
+                    subqueryload(SdsProduct.sds_section8_acgih_list).options(
+                        subqueryload(SdsSection8ACGIH.material_list).options(
+                            subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
+                        subqueryload(SdsSection8DNELDMEL.material_list).options(
+                            subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_jsoh_list).options(
+                        subqueryload(SdsSection8JSOH.material_list).options(
+                            subqueryload(SdsSection8JSOHMaterial.cas_list)
+                        )
+                    )
+                )
             )
             .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
@@ -732,11 +906,29 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         db.query(SdsSection9).filter(SdsSection9.sds_id == obj_in.uuid).delete()
         db.query(SdsSection8).filter(SdsSection8.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection8ACGIHCas).filter(
+            SdsSection8ACGIHCas.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection8ACGIHMaterial).filter(
+            SdsSection8ACGIHMaterial.sds_id == obj_in.uuid
+        ).delete()
         db.query(SdsSection8ACGIH).filter(
             SdsSection8ACGIH.sds_id == obj_in.uuid
         ).delete()
+        db.query(SdsSection8DNELDMELCas).filter(
+            SdsSection8DNELDMELCas.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection8DNELDMELMaterial).filter(
+            SdsSection8DNELDMELMaterial.sds_id == obj_in.uuid
+        ).delete()
         db.query(SdsSection8DNELDMEL).filter(
             SdsSection8DNELDMEL.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection8JSOHCas).filter(
+            SdsSection8JSOHCas.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection8JSOHMaterial).filter(
+            SdsSection8JSOHMaterial.sds_id == obj_in.uuid
         ).delete()
         db.query(SdsSection8JSOH).filter(SdsSection8JSOH.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == obj_in.uuid).delete()
@@ -836,6 +1028,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         ppm=section8.ppm,
                         amount=section8.amount,
                         other=section8.other,
+                        material_list=[
+                            SdsSection8JSOHMaterial(
+                                sds_id=obj_in.uuid,
+                                sds_section8_jsoh_id=None,
+                                material_name=material.material_name,
+                                cas_list=[
+                                    SdsSection8JSOHCas(
+                                        sds_id=obj_in.uuid,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number=cas.cas_number,
+                                    )
+                                    for cas in material.cas_list
+                                ],
+                            )
+                            for material in section8.material_list
+                        ],
                     )
                     for section8 in p.sds_section8_jsoh_list
                 ],
@@ -850,6 +1058,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         ppm=section8.ppm,
                         amount=section8.amount,
                         other=section8.other,
+                        material_list=[
+                            SdsSection8DNELDMELMaterial(
+                                sds_id=obj_in.uuid,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name=material.material_name,
+                                cas_list=[
+                                    SdsSection8DNELDMELCas(
+                                        sds_id=obj_in.uuid,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number=cas.cas_number,
+                                    )
+                                    for cas in material.cas_list
+                                ],
+                            )
+                            for material in section8.material_list
+                        ],
                     )
                     for section8 in p.sds_section8_dnel_dmel_list
                 ],
@@ -861,6 +1085,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         ppm=section8.ppm,
                         amount=section8.amount,
                         other=section8.other,
+                        material_list=[
+                            SdsSection8ACGIHMaterial(
+                                sds_id=obj_in.uuid,
+                                sds_section8_acgih_id=None,
+                                material_name=material.material_name,
+                                cas_list=[
+                                    SdsSection8ACGIHCas(
+                                        sds_id=obj_in.uuid,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number=cas.cas_number,
+                                    )
+                                    for cas in material.cas_list
+                                ],
+                            )
+                            for material in section8.material_list
+                        ],
                     )
                     for section8 in p.sds_section8_acgih_list
                 ],
@@ -1027,9 +1267,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(joinedload(SdsProduct.sds_section9_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
-                .options(joinedload(SdsProduct.sds_section8_acgih_list))
-                .options(joinedload(SdsProduct.sds_section8_dnel_dmel_list))
-                .options(joinedload(SdsProduct.sds_section8_jsoh_list))
+                .options(
+                    subqueryload(SdsProduct.sds_section8_acgih_list).options(
+                        subqueryload(SdsSection8ACGIH.material_list).options(
+                            subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
+                        subqueryload(SdsSection8DNELDMEL.material_list).options(
+                            subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_jsoh_list).options(
+                        subqueryload(SdsSection8JSOH.material_list).options(
+                            subqueryload(SdsSection8JSOHMaterial.cas_list)
+                        )
+                    )
+                )
             )
             .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
@@ -1066,10 +1324,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     importer.deleted_at = deleted_at
                 for section8 in sds_product.sds_section8_acgih_list:
                     section8.deleted_at = deleted_at
+                    for material in section8.material_list:
+                        material.deleted_at = deleted_at
+                        for cas in material.cas_list:
+                            cas.deleted_at = deleted_at
                 for section8 in sds_product.sds_section8_dnel_dmel_list:
                     section8.deleted_at = deleted_at
+                    for material in section8.material_list:
+                        material.deleted_at = deleted_at
+                        for cas in material.cas_list:
+                            cas.deleted_at = deleted_at
                 for section8 in sds_product.sds_section8_jsoh_list:
                     section8.deleted_at = deleted_at
+                    for material in section8.material_list:
+                        material.deleted_at = deleted_at
+                        for cas in material.cas_list:
+                            cas.deleted_at = deleted_at
                 for section9 in sds_product.sds_section9_list:
                     section9.deleted_at = deleted_at
 

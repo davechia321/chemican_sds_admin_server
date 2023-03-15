@@ -29,8 +29,14 @@ from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section8 import (
     SdsSection8Update,
     SdsSection8ACGIHUpdate,
+    SdsSection8ACGIHMaterialUpdate,
+    SdsSection8ACGIHCasUpdate,
     SdsSection8DNELDMELUpdate,
+    SdsSection8DNELDMELMaterialUpdate,
+    SdsSection8DNELDMELCasUpdate,
     SdsSection8JSOHUpdate,
+    SdsSection8JSOHMaterialUpdate,
+    SdsSection8JSOHCasUpdate,
 )
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
@@ -274,6 +280,18 @@ def update_cross_checking_log_end(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8JSOHMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8JSOHCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_jsoh_list
                     ],
@@ -286,6 +304,18 @@ def update_cross_checking_log_end(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8DNELDMELMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8DNELDMELCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_dnel_dmel_list
                     ],
@@ -295,6 +325,18 @@ def update_cross_checking_log_end(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8ACGIHMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8ACGIHCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_acgih_list
                     ],

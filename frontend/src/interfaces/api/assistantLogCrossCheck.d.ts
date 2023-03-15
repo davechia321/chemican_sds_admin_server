@@ -156,6 +156,8 @@ export interface AdminGetAssistantLogCrossChecksWithSdsResponse {
           ppm: string;
           amount: string;
           other: string;
+          material_name: string;
+          cas_number: string;
           created_at: string;
           updated_at: string;
           deleted_at: string | null;
@@ -170,6 +172,8 @@ export interface AdminGetAssistantLogCrossChecksWithSdsResponse {
           ppm: string;
           amount: string;
           other: string;
+          material_name: string;
+          cas_number: string;
           created_at: string;
           updated_at: string;
           deleted_at: string | null;
@@ -185,6 +189,8 @@ export interface AdminGetAssistantLogCrossChecksWithSdsResponse {
           ppm: string;
           amount: string;
           other: string;
+          material_name: string;
+          cas_number: string;
           created_at: string;
           updated_at: string;
           deleted_at: string | null;
