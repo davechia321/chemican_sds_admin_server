@@ -22,8 +22,14 @@ from .sds_section9 import SdsSection9  # noqa
 from .sds_section8 import (  # noqa
     SdsSection8,
     SdsSection8ACGIH,
+    SdsSection8ACGIHMaterial,
+    SdsSection8ACGIHCas,
     SdsSection8DNELDMEL,
+    SdsSection8DNELDMELMaterial,
+    SdsSection8DNELDMELCas,
     SdsSection8JSOH,
+    SdsSection8JSOHMaterial,
+    SdsSection8JSOHCas,
 )
 from .sds_section14 import SdsSection14  # noqa
 from .sds_type import SdsType  # noqa

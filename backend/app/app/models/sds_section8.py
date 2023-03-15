@@ -1,7 +1,15 @@
-from typing import Optional
+from typing import Optional, List
+from datetime import datetime
 
 from app.db.base_class import Base
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
+from sqlalchemy import (
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Sequence,
+    String,
+)
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -33,10 +41,101 @@ class SdsSection8(Base):
     sds = relationship("Sds", back_populates="sds_section8_list", lazy="noload")
 
     def __init__(
-        self, sds_id: str, skin_protection: str, deleted_at: Optional[str] = None,
+        self, sds_id: str, skin_protection: str, deleted_at: Optional[datetime] = None,
     ):
         self.sds_id = sds_id
         self.skin_protection = skin_protection
+        self.deleted_at = deleted_at
+
+
+class SdsSection8ACGIHCas(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section8_acgih_cas"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section8_acgih_cas_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
+    sds_section8_acgih_material_id = Column(
+        Integer, ForeignKey("sds_section8_acgih_material.id"), nullable=False
+    )
+    cas_number = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    material = relationship(
+        "SdsSection8ACGIHMaterial", back_populates="cas_list", lazy="noload"
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_section8_acgih_material_id: Optional[int],
+        cas_number: str,
+        deleted_at: Optional[datetime] = None,
+    ):
+        self.sds_id = sds_id
+        self.sds_section8_acgih_material_id = sds_section8_acgih_material_id
+        self.cas_number = cas_number
+        self.deleted_at = deleted_at
+
+
+class SdsSection8ACGIHMaterial(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section8_acgih_material"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section8_acgih_material_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
+    sds_section8_acgih_id = Column(
+        Integer, ForeignKey("sds_section8_acgih.id"), nullable=False
+    )
+    material_name = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_section8_acgih = relationship(
+        "SdsSection8ACGIH", back_populates="material_list", lazy="noload"
+    )
+    cas_list = relationship(
+        "SdsSection8ACGIHCas", back_populates="material", lazy="noload"
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_section8_acgih_id: Optional[int],
+        material_name: str,
+        cas_list: List[SdsSection8ACGIHCas],
+        deleted_at: Optional[datetime] = None,
+    ):
+        self.sds_id = sds_id
+        self.sds_section8_acgih_id = sds_section8_acgih_id
+        self.material_name = material_name
+        self.cas_list = cas_list
         self.deleted_at = deleted_at
 
 
@@ -53,7 +152,7 @@ class SdsSection8ACGIH(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
-    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=True)
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=False)
     category = Column(String, server_default="", nullable=False)
     ppm = Column(String, server_default="", nullable=False)
     amount = Column(String, server_default="", nullable=False)
@@ -71,6 +170,9 @@ class SdsSection8ACGIH(Base):
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section8_acgih_list", lazy="noload"
     )
+    material_list = relationship(
+        "SdsSection8ACGIHMaterial", back_populates="sds_section8_acgih", lazy="noload"
+    )
 
     def __init__(
         self,
@@ -80,7 +182,8 @@ class SdsSection8ACGIH(Base):
         ppm: str,
         amount: str,
         other: str,
-        deleted_at: Optional[str] = None,
+        material_list: List[SdsSection8ACGIHMaterial],
+        deleted_at: Optional[datetime] = None,
     ):
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
@@ -88,6 +191,98 @@ class SdsSection8ACGIH(Base):
         self.ppm = ppm
         self.amount = amount
         self.other = other
+        self.material_list = material_list
+        self.deleted_at = deleted_at
+
+
+class SdsSection8JSOHCas(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section8_jsoh_cas"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section8_jsoh_cas_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
+    sds_section8_jsoh_material_id = Column(
+        Integer, ForeignKey("sds_section8_jsoh_material.id"), nullable=False
+    )
+    cas_number = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    material = relationship(
+        "SdsSection8JSOHMaterial", back_populates="cas_list", lazy="noload"
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_section8_jsoh_material_id: Optional[int],
+        cas_number: str,
+        deleted_at: Optional[datetime] = None,
+    ):
+        self.sds_id = sds_id
+        self.sds_section8_jsoh_material_id = sds_section8_jsoh_material_id
+        self.cas_number = cas_number
+        self.deleted_at = deleted_at
+
+
+class SdsSection8JSOHMaterial(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section8_jsoh_material"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section8_jsoh_material_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
+    sds_section8_jsoh_id = Column(
+        Integer, ForeignKey("sds_section8_jsoh.id"), nullable=False
+    )
+    material_name = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_section8_jsoh = relationship(
+        "SdsSection8JSOH", back_populates="material_list", lazy="noload"
+    )
+    cas_list = relationship(
+        "SdsSection8JSOHCas", back_populates="material", lazy="noload"
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_section8_jsoh_id: Optional[int],
+        material_name: str,
+        cas_list: List[SdsSection8JSOHCas],
+        deleted_at: Optional[datetime] = None,
+    ):
+        self.sds_id = sds_id
+        self.sds_section8_jsoh_id = sds_section8_jsoh_id
+        self.material_name = material_name
+        self.cas_list = cas_list
         self.deleted_at = deleted_at
 
 
@@ -104,7 +299,7 @@ class SdsSection8JSOH(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
-    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=True)
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=False)
     category_concentration = Column(String, server_default="", nullable=False)
     category_dust = Column(String, server_default="", nullable=False)
     category_dust_respirable = Column(String, server_default="", nullable=False)
@@ -124,6 +319,9 @@ class SdsSection8JSOH(Base):
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section8_jsoh_list", lazy="noload"
     )
+    material_list = relationship(
+        "SdsSection8JSOHMaterial", back_populates="sds_section8_jsoh", lazy="noload"
+    )
 
     def __init__(
         self,
@@ -135,7 +333,8 @@ class SdsSection8JSOH(Base):
         ppm: str,
         amount: str,
         other: str,
-        deleted_at: Optional[str] = None,
+        material_list: List[SdsSection8JSOHMaterial],
+        deleted_at: Optional[datetime] = None,
     ):
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
@@ -145,6 +344,98 @@ class SdsSection8JSOH(Base):
         self.ppm = ppm
         self.amount = amount
         self.other = other
+        self.material_list = material_list
+        self.deleted_at = deleted_at
+
+
+class SdsSection8DNELDMELCas(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section8_dnel_dmel_cas"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section8_dnel_dmel_cas_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
+    sds_section8_dnel_dmel_material_id = Column(
+        Integer, ForeignKey("sds_section8_dnel_dmel_material.id"), nullable=False
+    )
+    cas_number = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    material = relationship(
+        "SdsSection8DNELDMELMaterial", back_populates="cas_list", lazy="noload"
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_section8_dnel_dmel_material_id: Optional[int],
+        cas_number: str,
+        deleted_at: Optional[datetime] = None,
+    ):
+        self.sds_id = sds_id
+        self.sds_section8_dnel_dmel_material_id = sds_section8_dnel_dmel_material_id
+        self.cas_number = cas_number
+        self.deleted_at = deleted_at
+
+
+class SdsSection8DNELDMELMaterial(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section8_dnel_dmel_material"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section8_dnel_dmel_material_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
+    sds_section8_dnel_dmel_id = Column(
+        Integer, ForeignKey("sds_section8_dnel_dmel.id"), nullable=False
+    )
+    material_name = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_section8_dnel_dmel = relationship(
+        "SdsSection8DNELDMEL", back_populates="material_list", lazy="noload"
+    )
+    cas_list = relationship(
+        "SdsSection8DNELDMELCas", back_populates="material", lazy="noload"
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_section8_dnel_dmel_id: Optional[int],
+        material_name: str,
+        cas_list: List[SdsSection8DNELDMELCas],
+        deleted_at: Optional[datetime] = None,
+    ):
+        self.sds_id = sds_id
+        self.sds_section8_dnel_dmel_id = sds_section8_dnel_dmel_id
+        self.material_name = material_name
+        self.cas_list = cas_list
         self.deleted_at = deleted_at
 
 
@@ -161,7 +452,7 @@ class SdsSection8DNELDMEL(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
-    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=True)
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=False)
     category_user = Column(String, server_default="", nullable=False)
     category_term = Column(String, server_default="", nullable=False)
     category_dust_route = Column(String, server_default="", nullable=False)
@@ -184,6 +475,11 @@ class SdsSection8DNELDMEL(Base):
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section8_dnel_dmel_list", lazy="noload"
     )
+    material_list = relationship(
+        "SdsSection8DNELDMELMaterial",
+        back_populates="sds_section8_dnel_dmel",
+        lazy="noload",
+    )
 
     def __init__(
         self,
@@ -196,7 +492,8 @@ class SdsSection8DNELDMEL(Base):
         ppm: str,
         amount: str,
         other: str,
-        deleted_at: Optional[str] = None,
+        material_list: List[SdsSection8DNELDMELMaterial],
+        deleted_at: Optional[datetime] = None,
     ):
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
@@ -207,4 +504,5 @@ class SdsSection8DNELDMEL(Base):
         self.ppm = ppm
         self.amount = amount
         self.other = other
+        self.material_list = material_list
         self.deleted_at = deleted_at
