@@ -209,6 +209,8 @@
       :hasPrevSds="hasPrevSds"
       :hasNextSds="hasNextSds"
       :productFormItems.sync="productFormItems"
+      :materialFormItems.sync="materialFormItems"
+      :casFormItems.sync="casFormItems"
       @showPrevSds="showPrevSds"
       @showNextSds="showNextSds"
       @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
@@ -221,6 +223,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { StatusId } from '@/lib/enum';
+import { FormItem } from '@/interfaces/lib/model';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
@@ -248,6 +251,8 @@ const pdfBlob = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
 const keywordList = ref<Array<string>>([]);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
+const materialFormItems = ref<Array<FormItem>>([]);
+const casFormItems = ref<Array<FormItem>>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
@@ -500,6 +505,22 @@ const showSdsDetail = async (item: any, index: number): Promise<void> => {
       };
     })
   );
+  materialFormItems.value.splice(0);
+  casFormItems.value.splice(0);
+  for (const product of sdsDetailItem.sds_products) {
+    for (const section3 of product.sds_section3_list) {
+      materialFormItems.value.push({
+        text: section3.material_name,
+        value: section3.material_name,
+      });
+      for (const cas of section3.sds_section3_cas_list) {
+        casFormItems.value.push({
+          text: cas.cas_number,
+          value: cas.cas_number,
+        });
+      }
+    }
+  }
 
   isLoadingSds.value = false;
 };
@@ -728,6 +749,8 @@ const updateCompanySds = async (
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
+              material_name: section8.material_name,
+              cas_number: section8.cas_number,
             };
           }),
           sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
@@ -740,6 +763,8 @@ const updateCompanySds = async (
                 ppm: section8.ppm,
                 amount: section8.amount,
                 other: section8.other,
+                material_name: section8.material_name,
+                cas_number: section8.cas_number,
               };
             }
           ),
@@ -751,6 +776,8 @@ const updateCompanySds = async (
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
+              material_name: section8.material_name,
+              cas_number: section8.cas_number,
             };
           }),
           importers: x.sds_section1_importers.map((im) => {

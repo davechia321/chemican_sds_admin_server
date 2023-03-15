@@ -675,6 +675,16 @@ const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
+              material_list: section8.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
             };
           }),
           sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
@@ -685,6 +695,16 @@ const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
+              material_list: section8.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
             };
           }),
           sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
@@ -697,6 +717,16 @@ const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
                 ppm: section8.ppm,
                 amount: section8.amount,
                 other: section8.other,
+                material_list: section8.material_list.map((material) => {
+                  return {
+                    material_name: material.material_name,
+                    cas_list: material.cas_list.map((cas) => {
+                      return {
+                        cas_number: cas.cas_number,
+                      };
+                    }),
+                  };
+                }),
               };
             }
           ),

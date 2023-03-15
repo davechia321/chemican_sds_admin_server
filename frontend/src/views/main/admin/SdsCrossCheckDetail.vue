@@ -63,6 +63,8 @@
       :isLoadingSds="isLoading"
       :statusList="adminStatusList"
       :productFormItems.sync="productFormItems"
+      :materialFormItems.sync="materialFormItems"
+      :casFormItems.sync="casFormItems"
       :showSdsDetailView.sync="showData"
       :pdf="pdfBlob"
       :statusId.sync="sds.status_id"
@@ -166,6 +168,7 @@ import {
   dispatchUpdateAdminSdsCrossCheckingEnd,
 } from '@/store/main/actions';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
+import { FormItem } from '@/interfaces/lib/model';
 import AdminCrossCheckDetailInfo, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
@@ -276,6 +279,8 @@ const sds = ref<Sds>({
   },
 });
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
+const materialFormItems = ref<Array<FormItem>>([]);
+const casFormItems = ref<Array<FormItem>>([]);
 const isUpdating = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const showData = ref<boolean>(false);
@@ -410,6 +415,22 @@ const fetchAdminCompanySds = async (): Promise<void> => {
         };
       })
     );
+    materialFormItems.value.splice(0);
+    casFormItems.value.splice(0);
+    for (const product of res.data.sds.sds_products) {
+      for (const section3 of product.sds_section3_list) {
+        materialFormItems.value.push({
+          text: section3.material_name,
+          value: section3.material_name,
+        });
+        for (const cas of section3.sds_section3_cas_list) {
+          casFormItems.value.push({
+            text: cas.cas_number,
+            value: cas.cas_number,
+          });
+        }
+      }
+    }
   }
 
   isLoading.value = false;
@@ -529,6 +550,16 @@ const updateCompanySds = async (sdsId: string, data: Sds): Promise<void> => {
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
+              material_list: section8.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
             };
           }),
           sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
@@ -539,6 +570,16 @@ const updateCompanySds = async (sdsId: string, data: Sds): Promise<void> => {
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
+              material_list: section8.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
             };
           }),
           sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
@@ -551,6 +592,16 @@ const updateCompanySds = async (sdsId: string, data: Sds): Promise<void> => {
                 ppm: section8.ppm,
                 amount: section8.amount,
                 other: section8.other,
+                material_list: section8.material_list.map((material) => {
+                  return {
+                    material_name: material.material_name,
+                    cas_list: material.cas_list.map((cas) => {
+                      return {
+                        cas_number: cas.cas_number,
+                      };
+                    }),
+                  };
+                }),
               };
             }
           ),

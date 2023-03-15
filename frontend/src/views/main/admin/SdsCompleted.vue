@@ -30,6 +30,8 @@
       :isLoadingSds="isLoading"
       :statusList="adminStatusList"
       :productFormItems="productFormItems"
+      :materialFormItems.sync="materialFormItems"
+      :casFormItems.sync="casFormItems"
       :showSdsDetailView.sync="showData"
       :pdf="pdfBlob"
       :statusId.sync="sds.status_id"
@@ -194,6 +196,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { StatusId } from '@/lib/enum';
 import { adminStatusList } from '@/lib/formItem';
 import router from '@/router';
+import { FormItem } from '@/interfaces/lib/model';
 import { store } from '@/store/index';
 import {
   dispatchAdminGetCompanySds,
@@ -294,6 +297,8 @@ const sds = ref<CompanySds>({
 const uploadAreaShow = ref<boolean>(false);
 const files = ref<Array<File>>([]);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
+const materialFormItems = ref<Array<FormItem>>([]);
+const casFormItems = ref<Array<FormItem>>([]);
 const isUploading = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
 const showData = ref<boolean>(false);
@@ -432,6 +437,22 @@ const fetchAdminCompanySds = async (): Promise<void> => {
         };
       })
     );
+    materialFormItems.value.splice(0);
+    casFormItems.value.splice(0);
+    for (const product of res.data.sds.sds_products) {
+      for (const section3 of product.sds_section3_list) {
+        materialFormItems.value.push({
+          text: section3.material_name,
+          value: section3.material_name,
+        });
+        for (const cas of section3.sds_section3_cas_list) {
+          casFormItems.value.push({
+            text: cas.cas_number,
+            value: cas.cas_number,
+          });
+        }
+      }
+    }
   }
 
   isLoading.value = false;
