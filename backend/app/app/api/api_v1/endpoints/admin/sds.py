@@ -58,8 +58,14 @@ from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section8 import (
     SdsSection8Update,
     SdsSection8ACGIHUpdate,
+    SdsSection8ACGIHMaterialUpdate,
+    SdsSection8ACGIHCasUpdate,
     SdsSection8DNELDMELUpdate,
+    SdsSection8DNELDMELMaterialUpdate,
+    SdsSection8DNELDMELCasUpdate,
     SdsSection8JSOHUpdate,
+    SdsSection8JSOHMaterialUpdate,
+    SdsSection8JSOHCasUpdate,
 )
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
@@ -298,11 +304,30 @@ class SdsUpdateBodySection8(BaseModel):
     skin_protection: str
 
 
+class SdsUpdateBodySection8ACGIHCas(BaseModel):
+    cas_number: str
+
+
+class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
+    material_name: str
+    cas_list: List[SdsUpdateBodySection8ACGIHCas]
+
+
 class SdsUpdateBodySection8ACGIH(BaseModel):
     category: str
     ppm: str
     amount: str
     other: str
+    material_list: List[SdsUpdateBodySection8ACGIHMaterial]
+
+
+class SdsUpdateBodySection8DNELDMELCas(BaseModel):
+    cas_number: str
+
+
+class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
+    material_name: str
+    cas_list: List[SdsUpdateBodySection8DNELDMELCas]
 
 
 class SdsUpdateBodySection8DNELDMEL(BaseModel):
@@ -313,6 +338,16 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
     ppm: str
     amount: str
     other: str
+    material_list: List[SdsUpdateBodySection8DNELDMELMaterial]
+
+
+class SdsUpdateBodySection8JSOHCas(BaseModel):
+    cas_number: str
+
+
+class SdsUpdateBodySection8JSOHMaterial(BaseModel):
+    material_name: str
+    cas_list: List[SdsUpdateBodySection8JSOHCas]
 
 
 class SdsUpdateBodySection8JSOH(BaseModel):
@@ -322,6 +357,7 @@ class SdsUpdateBodySection8JSOH(BaseModel):
     ppm: str
     amount: str
     other: str
+    material_list: List[SdsUpdateBodySection8JSOHMaterial]
 
 
 class SdsUpdateBodySection3Cas(BaseModel):
@@ -411,6 +447,8 @@ class UpdateSdsSection8ACGIH(BaseModel):
     ppm: str
     amount: str
     other: str
+    material_name: str
+    cas_number: str
 
 
 class UpdateSdsSection8DNELDMEL(BaseModel):
@@ -421,6 +459,8 @@ class UpdateSdsSection8DNELDMEL(BaseModel):
     ppm: str
     amount: str
     other: str
+    material_name: str
+    cas_number: str
 
 
 class UpdateSdsSection8JSOH(BaseModel):
@@ -430,6 +470,8 @@ class UpdateSdsSection8JSOH(BaseModel):
     ppm: str
     amount: str
     other: str
+    material_name: str
+    cas_number: str
 
 
 class UpdateSdsSdsProductSection1Importer(BaseModel):
@@ -629,6 +671,27 @@ class GetSdsSection8(BaseModel):
     skin_protection: str
 
 
+class GetSdsSection8ACGIHCas(BaseModel):
+    id: int
+    sds_id: str
+    sds_section8_acgih_material_id: str
+    cas_number: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsSection8ACGIHMaterial(BaseModel):
+    id: int
+    sds_id: str
+    sds_section8_acgih_id: str
+    material_name: str
+    cas_list: List
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
 class GetSdsSection8ACGIH(BaseModel):
     id: int
     sds_product_id: int
@@ -636,6 +699,28 @@ class GetSdsSection8ACGIH(BaseModel):
     ppm: str
     amount: str
     other: str
+    material_list: List[GetSdsSection8ACGIHMaterial]
+
+
+class GetSdsSection8DNELDMELCas(BaseModel):
+    id: int
+    sds_id: str
+    sds_section8_dnel_dmel_material_id: str
+    cas_number: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsSection8DNELDMELMaterial(BaseModel):
+    id: int
+    sds_id: str
+    sds_section8_dnel_dmel_id: str
+    material_name: str
+    cas_list: List[GetSdsSection8DNELDMELCas]
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
 
 
 class GetSdsSection8DNELDMEL(BaseModel):
@@ -648,6 +733,28 @@ class GetSdsSection8DNELDMEL(BaseModel):
     ppm: str
     amount: str
     other: str
+    material_list: List[GetSdsSection8DNELDMELMaterial]
+
+
+class GetSdsSection8JSOHCas(BaseModel):
+    id: int
+    sds_id: str
+    sds_section8_jsoh_material_id: str
+    cas_number: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
+class GetSdsSection8JSOHMaterial(BaseModel):
+    id: int
+    sds_id: str
+    sds_section8_jsoh_id: str
+    material_name: str
+    cas_list: List[GetSdsSection8JSOHCas]
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
 
 
 class GetSdsSection8JSOH(BaseModel):
@@ -659,6 +766,7 @@ class GetSdsSection8JSOH(BaseModel):
     ppm: str
     amount: str
     other: str
+    material_list: List[GetSdsSection8JSOHMaterial]
 
 
 class GetSdsSdsProductSection9(BaseModel):
@@ -1486,6 +1594,7 @@ def update_admin_sds_by_excel(
                     amount=df_section8.at[i, "acgih_mg_m3"],
                     other=df_section8.at[i, "acgih_other"],
                     deleted_at=None,
+                    material_list=[],
                 )
                 sds_products[index].sds_section8_acgih_list.append(section8ACGIH)
 
@@ -1507,6 +1616,7 @@ def update_admin_sds_by_excel(
                     amount=df_section8.at[i, "jsoh_mg_m3"],
                     other=df_section8.at[i, "jsoh_other"],
                     deleted_at=None,
+                    material_list=[],
                 )
                 sds_products[index].sds_section8_jsoh_list.append(section8JSOH)
 
@@ -1529,6 +1639,7 @@ def update_admin_sds_by_excel(
                     ppm=df_section8.at[i, "dnel_ppm"],
                     amount=df_section8.at[i, "dnel_1_mg_m3"],
                     other=df_section8.at[i, "dnel_1_other"],
+                    material_list=[],
                     deleted_at=None,
                 )
                 sds_products[index].sds_section8_dnel_dmel_list.append(section8DNELDMEL)
@@ -1718,6 +1829,18 @@ def update_admin_sds_assistant_log(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8JSOHMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8JSOHCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_jsoh_list
                     ],
@@ -1730,6 +1853,18 @@ def update_admin_sds_assistant_log(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8DNELDMELMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8DNELDMELCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_dnel_dmel_list
                     ],
@@ -1739,6 +1874,18 @@ def update_admin_sds_assistant_log(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8ACGIHMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8ACGIHCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_acgih_list
                     ],
@@ -1947,6 +2094,18 @@ def update_admin_sds_assistant_log_crosscheck(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8JSOHMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8JSOHCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_jsoh_list
                     ],
@@ -1959,6 +2118,18 @@ def update_admin_sds_assistant_log_crosscheck(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8DNELDMELMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8DNELDMELCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_dnel_dmel_list
                     ],
@@ -1968,6 +2139,18 @@ def update_admin_sds_assistant_log_crosscheck(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8ACGIHMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8ACGIHCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in product.sds_section8_acgih_list
                     ],
@@ -2242,6 +2425,18 @@ async def update_sds(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8JSOHMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8JSOHCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in p.sds_section8_jsoh_list
                     ],
@@ -2254,6 +2449,18 @@ async def update_sds(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8DNELDMELMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8DNELDMELCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in p.sds_section8_dnel_dmel_list
                     ],
@@ -2263,6 +2470,18 @@ async def update_sds(
                             ppm=section8.ppm,
                             amount=section8.amount,
                             other=section8.other,
+                            material_list=[
+                                SdsSection8ACGIHMaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection8ACGIHCasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section8.material_list
+                            ],
                         )
                         for section8 in p.sds_section8_acgih_list
                     ],
