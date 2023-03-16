@@ -45,9 +45,6 @@
       <template v-slot:item.assistant_name="{ item }">
         {{ item.user.name }}
       </template>
-      <template v-slot:item.created_at="{ item }">
-        {{ formatToDate(item.sds.created_at) }}
-      </template>
       <template v-slot:item.status_id="{ item }">
         <v-chip
           small
@@ -56,8 +53,14 @@
           >{{ StatusId.fromStatusId(item.sds.status_id).adminText }}</v-chip
         >
       </template>
+      <template v-slot:item.created_at="{ item }">
+        {{ formatToDate(item.sds.created_at) }}
+      </template>
       <template v-slot:item.started_at="{ item }">
         {{ formatToDate(item.started_at) }}
+      </template>
+      <template v-slot:item.ended_at="{ item }">
+        {{ formatToDate(item.ended_at) }}
       </template>
       <template v-slot:item.remaining_date="{ item }">
         <span :class="remainingDateWarning(item.sds.created_at)">{{
@@ -176,9 +179,10 @@ const headers = [
   { text: 'ID', value: 'id', sortable: false },
   { text: 'PDF名', value: 'name', sortable: false },
   { text: '担当者名', value: 'assistant_name', sortable: false },
-  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
   { text: 'ステータス', value: 'status_id', sortable: false },
+  { text: 'PDFアップロード日', value: 'created_at', sortable: false },
   { text: '作業開始日', value: 'started_at', sortable: false },
+  { text: '作業完了日', value: 'ended_at', sortable: false },
   { text: '作業締切（残日数）', value: 'remaining_date', sortable: false },
   { text: '', value: 'resuming_work', sortable: false },
 ];
