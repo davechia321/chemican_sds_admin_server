@@ -37,6 +37,13 @@
 ```shell:sh
 cd /backend/app
 poetry install
+```
+ここでローカルのPythonのバージョンがpyproject.tomlと揃っていない場合はエラーが発生する。
+その場合はpyenvでローカルのPythonのバージョンを揃える。
+それでも解決しない場合は、poetry addで一つずつパッケージを追加する。
+
+
+```shell:sh
 poetry shell
 ```
 10. postgresqlにappとapp_testという名称でデータベースを作成し、以下のコマンドでDBを最新の状態にする
@@ -45,6 +52,15 @@ poetry shell
 cd /backend/app/scripts
 ./migration.sh
 ```
+このとき、Pythonの実行パスが/backend/appになっていないとエラーが発生する。
+その場合は、以下のようにしてPYTHONPATHを設定する。
+
+```shell:sh
+cd /backend/app
+export PYTHONPATH=$PWD
+```
+その後、migration.shを再実行する。
+
 
 11. 仮想環境内でDBの初期データ(スーパーユーザー)を追加するシェルスクリプトを実行
 
@@ -59,6 +75,14 @@ cd /backend/app/scripts
 cd /backend/app/scripts
 ./serve.dev.sh
 ```
+
+14. サーバーを立ち上げた状態で、以下のコマンドを実行しローカルでの表示確認を行う。
+
+```shell:sh
+cd /frontend
+npm run serve
+```
+実行後にlocalhost:8080で表示確認する。
 
 
 ### スタイルチェック
