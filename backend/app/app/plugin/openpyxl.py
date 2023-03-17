@@ -2,7 +2,7 @@ import datetime
 import re
 from dateutil.relativedelta import relativedelta
 from typing import List, Optional
-
+from itertools import zip_longest
 
 from app.constant.enum import StatusId
 from app.models.sds import Sds
@@ -257,6 +257,7 @@ def parseSdsSection2(
             "ラベルあり" if sds.sds_section2_label.exclamation is True else "-",
             "ラベルあり" if sds.sds_section2_label.health is True else "-",
             "ラベルあり" if sds.sds_section2_label.environment is True else "-",
+            sds.sds_section2_label.signal_words,
             sds.sds_section2_ghs.explosives,
             sds.sds_section2_ghs.flammable_gases,
             sds.sds_section2_ghs.aerosols,
@@ -1093,6 +1094,133 @@ def parseSdsSection3(
         section3[i][0] = start_row + i + 1
 
     return section3
+
+
+def parseSdsSection8Acgih(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
+    section8_acgih = [
+        [
+            0,
+            start_serial_number + i + 1,
+            sds.name,
+            formatDate(sds.published_at),
+            formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
+            product.name,
+            material.material_name,
+            *[
+                cas.cas_number if cas is not None else ""
+                for cas, num in zip_longest(material.cas_list, range(10))
+            ],
+            sds_section8_acgih.category,
+            sds_section8_acgih.ppm,
+            sds_section8_acgih.amount,
+            sds_section8_acgih.other,
+        ]
+        for i, sds in enumerate(sdses)
+        for product in sds.sds_products
+        for sds_section8_acgih in product.sds_section8_acgih_list
+        for material in sds_section8_acgih.material_list
+    ]
+    for i in range(len(section8_acgih)):
+        section8_acgih[i][0] = start_row + i + 1
+
+    return section8_acgih
+
+
+def parseSdsSection8DnelDmel(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
+    section8_dnel_dmel = [
+        [
+            0,
+            start_serial_number + i + 1,
+            sds.name,
+            formatDate(sds.published_at),
+            formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
+            product.name,
+            material.material_name,
+            *[
+                cas.cas_number if cas is not None else ""
+                for cas, num in zip_longest(material.cas_list, range(10))
+            ],
+            sds_section8_dnel_dmel.category_user,
+            sds_section8_dnel_dmel.category_term,
+            sds_section8_dnel_dmel.category_dust_route,
+            sds_section8_dnel_dmel.category_measurement,
+            sds_section8_dnel_dmel.ppm,
+            sds_section8_dnel_dmel.amount,
+            sds_section8_dnel_dmel.other,
+        ]
+        for i, sds in enumerate(sdses)
+        for product in sds.sds_products
+        for sds_section8_dnel_dmel in product.sds_section8_dnel_dmel_list
+        for material in sds_section8_dnel_dmel.material_list
+    ]
+    for i in range(len(section8_dnel_dmel)):
+        section8_dnel_dmel[i][0] = start_row + i + 1
+
+    return section8_dnel_dmel
+
+
+def parseSdsSection8Jsoh(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
+    section8_jsoh = [
+        [
+            0,
+            start_serial_number + i + 1,
+            sds.name,
+            formatDate(sds.published_at),
+            formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
+            product.name,
+            material.material_name,
+            *[
+                cas.cas_number if cas is not None else ""
+                for cas, num in zip_longest(material.cas_list, range(10))
+            ],
+            sds_section8_jsoh.category_concentration,
+            sds_section8_jsoh.category_dust,
+            sds_section8_jsoh.category_dust_respirable,
+            sds_section8_jsoh.ppm,
+            sds_section8_jsoh.amount,
+            sds_section8_jsoh.other,
+        ]
+        for i, sds in enumerate(sdses)
+        for product in sds.sds_products
+        for sds_section8_jsoh in product.sds_section8_jsoh_list
+        for material in sds_section8_jsoh.material_list
+    ]
+    for i in range(len(section8_jsoh)):
+        section8_jsoh[i][0] = start_row + i + 1
+
+    return section8_jsoh
+
+
+def parseSdsSection8SkinProtection(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
+    section8_skin_protection = [
+        [
+            0,
+            start_serial_number + i + 1,
+            sds.name,
+            formatDate(sds.published_at),
+            formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
+            product.name,
+            sds.sds_section8_list[0].skin_protection if sds.sds_section8_list else "",
+        ]
+        for i, sds in enumerate(sdses)
+        for product in sds.sds_products
+    ]
+    for i in range(len(section8_skin_protection)):
+        section8_skin_protection[i][0] = start_row + i + 1
+
+    return section8_skin_protection
 
 
 def parseSdsSection9(
