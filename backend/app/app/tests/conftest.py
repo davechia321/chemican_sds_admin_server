@@ -12,6 +12,7 @@ from app.db.session import SessionLocal
 from app.main import app
 from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
+from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.assistant_log_assort import AssistantLogAssort
 from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.company import Company
@@ -3310,6 +3311,10 @@ def create_assistant_log_assort() -> AssistantLogAssort:
 @pytest.fixture(scope="function")
 def teardown_before_test():
     session = SessionLocal()
+    session.query(AssistantLogSection8).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(AssistantLogAssort).delete()
     session.commit()
 
@@ -3437,7 +3442,9 @@ def teardown_before_test():
 @pytest.fixture(scope="function")
 def teardown():
     yield
-
+    session = SessionLocal()
+    session.query(AssistantLogSection8).delete()
+    session.commit()
     session = SessionLocal()
     session.query(AssistantLogAssort).delete()
     session.commit()
@@ -5387,3 +5394,226 @@ def mock_count_company_sdses_enterprise_can_upload(mocker):
     )
     yield
 
+
+@pytest.fixture(scope="function")
+def create_sds_before_upload_section8():
+    session = SessionLocal()
+    sds_in = schemas.sds.SdsCreate(
+        uuid=customer_company_sds_uuid,
+        company_id=customer_company_uuid,
+        deleted_at=None,
+        company_name=customer_company_sds_company_name,
+        name=customer_company_sds_name,
+        timestamp=customer_company_sds_timestamp,
+        updated_by=customer_company_user_uuid,
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
+        status_id=StatusId.CROSSCHECKING,
+        note=customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="エージレス®︎",
+                sds_id=customer_company_sds_uuid,
+                deleted_at=None,
+                sds_section3_list=[
+                    schemas.sds_section3.SdsSection3Create(
+                        material_name="オキソメタン",
+                        concentration="1% <",
+                        encs_number="1111-22",
+                        ishl_number="2222-11",
+                        sds_section3_cas_list=[
+                            schemas.sds_section3.SdsSection3CasCreate(
+                                cas_number="50-00-0", deleted_at=None,
+                            ),
+                        ],
+                    ),
+                    schemas.sds_section3.SdsSection3Create(
+                        material_name="デキサメタゾン（別名：９α－フルオロー１１β，１７α，２１－トリヒドロキシ－１６α－メチルプレグナ－１，４－ジエン－３，２０－ジオン）",
+                        concentration="1% <",
+                        encs_number="1111-22",
+                        ishl_number="2222-11",
+                        sds_section3_cas_list=[
+                            schemas.sds_section3.SdsSection3CasCreate(
+                                cas_number="50-02-2", deleted_at=None,
+                            ),
+                        ],
+                    ),
+                ],
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="三菱ガス化学株式会社",
+                        address="東京都千代田区大手町1-2-3",
+                        phone="03-1234-5678",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="三菱ガス化学株式会社",
+                        address="東京都千代田区大手町1-2-3",
+                        phone="03-1234-5678",
+                    ),
+                ],
+                sds_section8_jsoh_list=[],
+                sds_section8_dnel_dmel_list=[],
+                sds_section8_acgih_list=[],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    )
+                ],
+            ),
+            schemas.sds_product.SdsProductCreate(
+                name="エージレスチェッカー",
+                sds_id=customer_company_sds_uuid,
+                deleted_at=None,
+                sds_section3_list=[
+                    schemas.sds_section3.SdsSection3Create(
+                        material_name="その他のもの：アルプラゾラム（ＩＮＮ）、カマゼパム（ＩＮＮ）、クロルジアゼポキシド（ＩＮＮ）、クロナゼパム（ＩＮＮ）、クロラゼペート、デロラゼパム（ＩＮＮ）、ジアゼパム（ＩＮＮ）、エスタゾラム（ＩＮＮ）、ロフラゼプ酸エチル（ＩＮＮ）、フルジアゼパム（ＩＮＮ）、フルニトラゼパム（ＩＮＮ）、フルラゼパム（ＩＮＮ）、ハラゼパム（ＩＮＮ）、ロラゼパム（ＩＮＮ）、ロルメタゼパム（ＩＮＮ）、マジンドール（ＩＮＮ）、メダゼパム（ＩＮＮ）、ミダゾラム（ＩＮＮ）、ニメタゼパム（ＩＮＮ）、ニトラゼパム（ＩＮＮ）、ノルダゼパム",
+                        concentration="1% <",
+                        encs_number="1111-22",
+                        ishl_number="2222-11",
+                        sds_section3_cas_list=[
+                            schemas.sds_section3.SdsSection3CasCreate(
+                                cas_number="58-25-3", deleted_at=None,
+                            ),
+                        ],
+                    ),
+                ],
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="三菱ガス化学株式会社",
+                        address="東京都千代田区大手町1-2-3",
+                        phone="03-1234-5678",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="三菱ガス化学株式会社",
+                        address="東京都千代田区大手町1-2-3",
+                        phone="03-1234-5678",
+                    ),
+                ],
+                sds_section8_jsoh_list=[],
+                sds_section8_dnel_dmel_list=[],
+                sds_section8_acgih_list=[],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    )
+                ],
+            ),
+        ],
+        sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+            sds_id=customer_company_sds_uuid,
+            bomb=True,
+            fire=True,
+            fire_circle=True,
+            gas=True,
+            toxic=True,
+            corrosion=True,
+            exclamation=True,
+            health=True,
+            environment=True,
+            signal_words="危険 ; Danger",
+        ),
+        sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+            sds_id=customer_company_sds_uuid,
+            deleted_at=None,
+            explosives="不安定爆発物 ; Unstable Explosive",
+            flammable_gases="区分1 ; Category1",
+            aerosols="区分1 ; Category1",
+            oxidizing_gases="区分1 ; Category1",
+            gases_under_pressure="圧縮ガス ; Compressed gas",
+            flammable_liquids="区分1 ; Category1",
+            flammable_solids="区分1 ; Category1",
+            self_reactive="タイプ A ; TypeA",
+            pyrophoric_liquids="区分1 ; Category1",
+            pyrophoric_solids="区分1 ; Category1",
+            self_heating="区分1 ; Category1",
+            substances_and_mixtures="区分1 ; Category1",
+            oxidizing_liquids="区分1 ; Category1",
+            oxidizing_solids="区分1 ; Category1",
+            organic_peroxides="タイプ A ; TypeA",
+            corrosive_to_metals="区分1 ; Category1",
+            desensitized_explosives="区分1 ; Category1",
+            acute_toxicity_oral="区分1 ; Category1",
+            acute_toxicity_dermal="区分1 ; Category1",
+            acute_toxicity_inhalation_gases="区分1 ; Category1",
+            acute_toxicity_inhalation_vapours="区分1 ; Category1",
+            acute_toxicity_inhalation_dusts="区分1 ; Category1",
+            acute_toxicity_inhalation_mists="区分1 ; Category1",
+            skin_corrosion_irritation="区分1A ; Category1A",
+            serious_eye_damage_irritation="区分1 ; Category1",
+            respiratory_sensitization="区分1 ; Category1",
+            skin_sensitization="区分1 ; Category1",
+            germ_cell_mutagenicity="区分1A ; Category1A",
+            carcinogenicity="区分1A ; Category1A",
+            aspiration_hazard="区分1 ; Category1",
+            hazardous_to_the_aquatic_environment_acute="区分1 ; Category1",
+            hazardous_to_the_aquatic_environment_long_term="区分1 ; Category1",
+            hazardous_to_the_ozone_layer="区分1 ; Category1",
+        ),
+        sds_section2_ghs_reproductive_toxicities=[
+            schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                sds_id=customer_company_sds_uuid,
+                text="区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)",
+            ),
+            schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                sds_id=customer_company_sds_uuid,
+                text="区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)",
+            ),
+        ],
+        sds_section2_ghs_toxicity_repeated_exposures=[
+            schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                sds_id=customer_company_sds_uuid,
+                text="区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)",
+            ),
+        ],
+        sds_section2_ghs_toxicity_single_exposures=[
+            schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                sds_id=customer_company_sds_uuid,
+                text="区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)",
+            )
+        ],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
+            )
+        ],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
+    )
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    sds.sds_products
+    sds.sds_section2_ghs
+    sds.sds_section2_label
+
+    return sds

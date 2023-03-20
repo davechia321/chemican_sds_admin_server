@@ -20,6 +20,410 @@ from app.models import (
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_by_excel_section8_success_1(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_upload_section8,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/section8_upload_1.xlsx", "rb") as f:
+        r = client.put(
+            f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_upload_section8.uuid}/excel/section8",  # noqa
+            files={
+                "file": (
+                    "upload_1.xlsx",
+                    f,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            },
+            headers=assistant_user_token_headers,
+        )
+
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_before_upload_section8.uuid)
+    if sds is None:
+        raise Exception
+
+    assert r.status_code == 200
+    assert sds.uuid == create_sds_before_upload_section8.uuid
+    assert sds.name == create_sds_before_upload_section8.name
+    assert sds.timestamp == create_sds_before_upload_section8.timestamp
+    assert sds.company_id == create_sds_before_upload_section8.company_id
+    assert sds.updated_by == create_sds_before_upload_section8.updated_by
+    assert sds.status_id == StatusId.CROSSCHECKING
+    assert sds.deleted_at == create_sds_before_upload_section8.deleted_at
+    assert sds.published_at == datetime.date(2015, 4, 14)
+    assert sds.revised_at == datetime.date(2020, 4, 14)
+    assert sds.note == create_sds_before_upload_section8.note
+
+    assert sds.deleted_at == create_sds_before_upload_section8.deleted_at
+
+    assert sds.sds_section2_label.bomb == True
+    assert sds.sds_section2_label.fire == True
+    assert sds.sds_section2_label.fire_circle == True
+    assert sds.sds_section2_label.gas == True
+    assert sds.sds_section2_label.toxic == True
+    assert sds.sds_section2_label.corrosion == True
+    assert sds.sds_section2_label.exclamation == True
+    assert sds.sds_section2_label.health == True
+    assert sds.sds_section2_label.environment == True
+    assert sds.sds_section2_label.signal_words == "危険 ; Danger"
+
+    assert sds.sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
+    assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.aerosols == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.gases_under_pressure == "圧縮ガス ; Compressed gas"
+    assert sds.sds_section2_ghs.flammable_liquids == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.flammable_solids == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.self_reactive == "タイプ A ; TypeA"
+    assert sds.sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.self_heating == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.substances_and_mixtures == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.oxidizing_liquids == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.oxidizing_solids == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.organic_peroxides == "タイプ A ; TypeA"
+    assert sds.sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.desensitized_explosives == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.skin_corrosion_irritation == "区分1A ; Category1A"
+    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.respiratory_sensitization == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
+    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "区分1A ; Category1A"
+    assert sds.sds_section2_ghs.carcinogenicity == "区分1A ; Category1A"
+    assert sds.sds_section2_ghs.aspiration_hazard == "区分1 ; Category1"
+    assert (
+        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == "区分1 ; Category1"
+    )
+    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 ; Category1"
+
+    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
+    assert (
+        sds.sds_section2_ghs_reproductive_toxicities[1].text
+        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
+    )
+    assert (
+        sds.sds_section2_ghs_reproductive_toxicities[0].text
+        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
+    )
+
+    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
+    assert (
+        sds.sds_section2_ghs_toxicity_single_exposures[0].text
+        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
+    )
+
+    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert (
+        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
+        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
+    )
+
+    assert len(sds.sds_section8_list) == 1
+    assert sds.sds_section8_list[0].skin_protection == "あり"
+
+    sds.sds_products.sort(key=lambda x: x.id)
+    for sds_product in sds.sds_products:
+        assert sds_product.sds_id == create_sds_before_upload_section8.uuid
+        assert sds_product.name != ""
+        assert len(sds_product.sds_section1_importers) == 1
+        for importer in sds_product.sds_section1_importers:
+            assert importer.name == "三菱ガス化学株式会社"
+            assert importer.address == "東京都千代田区大手町1-2-3"
+            assert importer.phone == "03-1234-5678"
+
+        assert len(sds_product.sds_section1_manufacturers) == 1
+        for manufacturer in sds_product.sds_section1_manufacturers:
+            assert manufacturer.name == "三菱ガス化学株式会社"
+            assert manufacturer.address == "東京都千代田区大手町1-2-3"
+            assert manufacturer.phone == "03-1234-5678"
+
+    assert len(sds.sds_products) == 2
+    assert sds.sds_products[0].name == "エージレス®︎"
+    assert sds.sds_products[1].name == "エージレスチェッカー"
+
+    sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[0].sds_section3_list) == 2
+    assert sds.sds_products[0].sds_section3_list[0].material_name == "オキソメタン"
+    assert sds.sds_products[0].sds_section3_list[0].concentration == "1% <"
+    assert sds.sds_products[0].sds_section3_list[0].encs_number == "1111-22"
+    assert sds.sds_products[0].sds_section3_list[0].ishl_number == "2222-11"
+    assert len(sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[0].sds_section3_list[0].sds_section3_cas_list[0].cas_number
+        == "50-00-0"
+    )
+
+    assert (
+        sds.sds_products[0].sds_section3_list[1].material_name
+        == "デキサメタゾン（別名：９α－フルオロー１１β，１７α，２１－トリヒドロキシ－１６α－メチルプレグナ－１，４－ジエン－３，２０－ジオン）"
+    )
+    assert sds.sds_products[0].sds_section3_list[1].concentration == "1% <"
+    assert sds.sds_products[0].sds_section3_list[1].encs_number == "1111-22"
+    assert sds.sds_products[0].sds_section3_list[1].ishl_number == "2222-11"
+    assert len(sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[0].sds_section3_list[1].sds_section3_cas_list[0].cas_number
+        == "50-02-2"
+    )
+
+    sds.sds_products[1].sds_section3_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section3_list) == 1
+    assert (
+        sds.sds_products[1].sds_section3_list[0].material_name
+        == "その他のもの：アルプラゾラム（ＩＮＮ）、カマゼパム（ＩＮＮ）、クロルジアゼポキシド（ＩＮＮ）、クロナゼパム（ＩＮＮ）、クロラゼペート、デロラゼパム（ＩＮＮ）、ジアゼパム（ＩＮＮ）、エスタゾラム（ＩＮＮ）、ロフラゼプ酸エチル（ＩＮＮ）、フルジアゼパム（ＩＮＮ）、フルニトラゼパム（ＩＮＮ）、フルラゼパム（ＩＮＮ）、ハラゼパム（ＩＮＮ）、ロラゼパム（ＩＮＮ）、ロルメタゼパム（ＩＮＮ）、マジンドール（ＩＮＮ）、メダゼパム（ＩＮＮ）、ミダゾラム（ＩＮＮ）、ニメタゼパム（ＩＮＮ）、ニトラゼパム（ＩＮＮ）、ノルダゼパム"  # noqa
+    )
+    assert sds.sds_products[1].sds_section3_list[0].concentration == "1% <"
+    assert sds.sds_products[1].sds_section3_list[0].encs_number == "1111-22"
+    assert sds.sds_products[1].sds_section3_list[0].ishl_number == "2222-11"
+    assert len(sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list) == 1
+    assert (
+        sds.sds_products[1].sds_section3_list[0].sds_section3_cas_list[0].cas_number
+        == "58-25-3"
+    )
+
+    assert len(sds.sds_products[0].sds_section8_acgih_list) == 1
+    assert sds.sds_products[0].sds_section8_acgih_list[0].category == "TLV-TWA"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_acgih_list[0].other == "other"
+    assert len(sds.sds_products[0].sds_section8_acgih_list[0].material_list) == 1
+    assert (
+        len(sds.sds_products[0].sds_section8_acgih_list[0].material_list[0].cas_list)
+        == 1
+    )
+    assert (
+        sds.sds_products[0]
+        .sds_section8_acgih_list[0]
+        .material_list[0]
+        .cas_list[0]
+        .cas_number
+        == "50-00-0"
+    )
+
+    assert len(sds.sds_products[0].sds_section8_jsoh_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_concentration
+        == "許容濃度 ; Allowable Concentration"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust == "第1種粉塵 ; Class1"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_jsoh_list[0].category_dust_respirable
+        == "吸入性粉じん ; Inhalant"
+    )
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_jsoh_list[0].other == "other"
+    assert len(sds.sds_products[0].sds_section8_jsoh_list[0].material_list) == 1
+    assert (
+        len(sds.sds_products[0].sds_section8_jsoh_list[0].material_list[0].cas_list)
+        == 1
+    )
+    assert (
+        sds.sds_products[0]
+        .sds_section8_jsoh_list[0]
+        .material_list[0]
+        .cas_list[0]
+        .cas_number
+        == "50-00-0"
+    )
+
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_user
+        == "作業者 ; Worker"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "経皮 ; Dermal"
+    )
+    assert (
+        sds.sds_products[0].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].ppm == "200ppm"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].amount == "2mg"
+    assert sds.sds_products[0].sds_section8_dnel_dmel_list[0].other == "other"
+    assert len(sds.sds_products[0].sds_section8_dnel_dmel_list[0].material_list) == 1
+    assert (
+        len(
+            sds.sds_products[0].sds_section8_dnel_dmel_list[0].material_list[0].cas_list
+        )
+        == 1
+    )
+    assert (
+        sds.sds_products[0]
+        .sds_section8_dnel_dmel_list[0]
+        .material_list[0]
+        .cas_list[0]
+        .cas_number
+        == "50-00-0"
+    )
+
+    sds.sds_products[1].sds_section8_acgih_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_acgih_list) == 2
+    assert sds.sds_products[1].sds_section8_acgih_list[0].category == "TLV-STEL"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_acgih_list[0].other == "other"
+
+    sds.sds_products[1].sds_section8_acgih_list[0].material_list.sort(
+        key=lambda x: x.id
+    )
+    assert len(sds.sds_products[0].sds_section8_acgih_list[0].material_list) == 1
+    assert (
+        sds.sds_products[0].sds_section8_acgih_list[0].material_list[0].material_name
+        == "オキソメタン"
+    )
+    assert (
+        len(sds.sds_products[0].sds_section8_acgih_list[0].material_list[0].cas_list)
+        == 1
+    )
+    assert (
+        sds.sds_products[0]
+        .sds_section8_acgih_list[0]
+        .material_list[0]
+        .cas_list[0]
+        .cas_number
+        == "50-00-0"
+    )
+
+    assert sds.sds_products[1].sds_section8_acgih_list[1].category == "C(Ceiling)"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_acgih_list[1].other == "other"
+
+    assert (
+        sds.sds_products[1].sds_section8_acgih_list[1].material_list[0].material_name
+        == "その他のもの：アルプラゾラム（ＩＮＮ）、カマゼパム（ＩＮＮ）、クロルジアゼポキシド（ＩＮＮ）、クロナゼパム（ＩＮＮ）、クロラゼペート、デロラゼパム（ＩＮＮ）、ジアゼパム（ＩＮＮ）、エスタゾラム（ＩＮＮ）、ロフラゼプ酸エチル（ＩＮＮ）、フルジアゼパム（ＩＮＮ）、フルニトラゼパム（ＩＮＮ）、フルラゼパム（ＩＮＮ）、ハラゼパム（ＩＮＮ）、ロラゼパム（ＩＮＮ）、ロルメタゼパム（ＩＮＮ）、マジンドール（ＩＮＮ）、メダゼパム（ＩＮＮ）、ミダゾラム（ＩＮＮ）、ニメタゼパム（ＩＮＮ）、ニトラゼパム（ＩＮＮ）、ノルダゼパム"
+    )
+    assert (
+        len(sds.sds_products[1].sds_section8_acgih_list[1].material_list[0].cas_list)
+        == 1
+    )
+    assert (
+        sds.sds_products[1]
+        .sds_section8_acgih_list[1]
+        .material_list[0]
+        .cas_list[0]
+        .cas_number
+        == "58-25-3"
+    )
+
+    sds.sds_products[1].sds_section8_jsoh_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_jsoh_list) == 2
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_dust == "第2種粉塵 ; Class2"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[0].category_dust_respirable
+        == "総粉じん ; Total"
+    )
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_jsoh_list[0].other == "other"
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_concentration
+        == "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_dust == "第3種粉塵 ; Class3"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_jsoh_list[1].category_dust_respirable
+        == "その他 ; Other"
+    )
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_jsoh_list[1].other == "other"
+
+    sds.sds_products[1].sds_section8_dnel_dmel_list.sort(key=lambda x: x.id)
+    assert len(sds.sds_products[1].sds_section8_dnel_dmel_list) == 2
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_user
+        == "消費者 ; Consumer DNEL"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_term == "Short-term"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_dust_route
+        == "吸入 ; Inhalation"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[0].category_measurement
+        == "Local"
+    )
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].ppm == "300ppm"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].amount == "3mg"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[0].other == "other"
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_user
+        == "その他 ; Other"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_term == "Long-term"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_dust_route
+        == "経口 ; Oral"
+    )
+    assert (
+        sds.sds_products[1].sds_section8_dnel_dmel_list[1].category_measurement
+        == "Systemic"
+    )
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].ppm == "500ppm"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].amount == "5mg"
+    assert sds.sds_products[1].sds_section8_dnel_dmel_list[1].other == "other"
+
+    assert len(sds.sds_products[0].sds_section9_list) == 1
+    for section9 in sds.sds_products[0].sds_section9_list:
+        assert section9.condition == "気体"
+        assert section9.flash_point == "1200℃"
+        assert section9.physical_condition == "気体"
+        assert section9.form == "気体"
+        assert section9.measurement_method == "COC"
+
+    assert len(sds.sds_products[1].sds_section9_list) == 1
+    for section9 in sds.sds_products[1].sds_section9_list:
+        assert section9.condition == "気体"
+        assert section9.flash_point == "1200℃"
+        assert section9.physical_condition == "気体"
+        assert section9.form == "気体"
+        assert section9.measurement_method == "COC"
+
+    assert sds.sds_section14.un_number == "1294"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_admin_sds_fail_with_completed(
     client: TestClient,
     teardown_before_test,
