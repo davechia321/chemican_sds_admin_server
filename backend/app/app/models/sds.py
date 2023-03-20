@@ -3,6 +3,7 @@ from typing import List, Optional
 
 from app.constant.enum import StatusId
 from app.db.base_class import Base
+from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.sds_product import SdsProduct
 from app.models.sds_section8 import (
     SdsSection8,
@@ -64,6 +65,9 @@ class Sds(Base):
     )
     assistant_log_cannot_analysis = relationship(
         "AssistantLogCannotAnalysis", back_populates="sds", uselist=True
+    )
+    assistant_log_section8_list = relationship(
+        "AssistantLogSection8", back_populates="sds", uselist=True
     )
     sds_products = relationship(
         "SdsProduct", back_populates="sds", uselist=True, lazy="joined"
@@ -147,6 +151,7 @@ class Sds(Base):
         revised_at: Optional[date] = None,
         deleted_at: Optional[datetime] = None,
         sds_products: List[SdsProduct] = [],
+        assistant_log_section8_list: List[AssistantLogSection8] = [],
         sds_section1_manufacturers: List[SdsSection1Manufacturer] = [],
         sds_section1_importers: List[SdsSection1Importer] = [],
         sds_section2_label: Optional[SdsSection2Label] = None,
@@ -178,6 +183,7 @@ class Sds(Base):
         self.published_at = published_at
         self.revised_at = revised_at
         self.deleted_at = deleted_at
+        self.assistant_log_section8_list = assistant_log_section8_list
         self.sds_products = sds_products
         self.sds_section1_manufacturers = sds_section1_manufacturers
         self.sds_section1_importers = sds_section1_importers
