@@ -1,18 +1,19 @@
 import datetime
 import re
-from dateutil.relativedelta import relativedelta
-from typing import List, Optional
 from itertools import zip_longest
+from typing import List, Optional
+
+from dateutil.relativedelta import relativedelta
 
 from app.constant.enum import StatusId
 from app.models.sds import Sds
 from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
-from app.models.sds_section3 import SdsSection3Cas
 from app.models.sds_section2_ghs import (
     SdsSection2GhsReproductiveToxicity,
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure,
 )
+from app.models.sds_section3 import SdsSection3Cas
 
 
 def write_list_2d(sheet, l_2d, start_row=1, start_col=1):
@@ -1110,7 +1111,7 @@ def parseSdsSection8Acgih(
             product.name,
             material.material_name,
             *[
-                cas.cas_number if cas is not None else ""
+                cas.cas_number if cas is not None else "-"
                 for cas, num in zip_longest(material.cas_list, range(10))
             ],
             sds_section8_acgih.category,
@@ -1143,7 +1144,7 @@ def parseSdsSection8DnelDmel(
             product.name,
             material.material_name,
             *[
-                cas.cas_number if cas is not None else ""
+                cas.cas_number if cas is not None else "-"
                 for cas, num in zip_longest(material.cas_list, range(10))
             ],
             sds_section8_dnel_dmel.category_user,
@@ -1179,7 +1180,7 @@ def parseSdsSection8Jsoh(
             product.name,
             material.material_name,
             *[
-                cas.cas_number if cas is not None else ""
+                cas.cas_number if cas is not None else "-"
                 for cas, num in zip_longest(material.cas_list, range(10))
             ],
             sds_section8_jsoh.category_concentration,
@@ -1212,7 +1213,7 @@ def parseSdsSection8SkinProtection(
             formatDate(sds.revised_at),
             isExpired(sds.revised_at),
             product.name,
-            sds.sds_section8_list[0].skin_protection if sds.sds_section8_list else "",
+            sds.sds_section8_list[0].skin_protection if sds.sds_section8_list else "-",
         ]
         for i, sds in enumerate(sdses)
         for product in sds.sds_products
