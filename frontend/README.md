@@ -27,7 +27,7 @@ npm install
 
 ```sh
 # サーバーとの通信不要で開発したいとき
-npm run serve:dev
+npm run serve
 
 # サーバーと接続しながら開発するとき(メインこっち)
 npm run build:dev
