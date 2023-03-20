@@ -14,6 +14,7 @@
             @uploadAreaShowToggle="uploadAreaShowToggle"
             @postExcel="updateAdminFileByExcel"
             @updateSection8="updateAdminSdsSection8ByExcel"
+            @updateAssistantLogSection8="updateAssistantLogSection8"
             @downloadSds="downloadSds"
           />
         </div>
@@ -172,6 +173,38 @@
         </p>
       </div>
       <br />
+      <p class="my-0">[section_8_acgih]</p>
+      <div v-for="(value, key) in error.sds_section_8_acgih">
+        行番号: {{ key }}<br />
+        <p v-for="(value, key) in value" class="my-0">
+          {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+        </p>
+      </div>
+      <br />
+      <p class="my-0">[section_8_jsoh]</p>
+      <div v-for="(value, key) in error.sds_section_8_jsoh">
+        行番号: {{ key }}<br />
+        <p v-for="(value, key) in value" class="my-0">
+          {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+        </p>
+      </div>
+      <br />
+      <p class="my-0">[section_8_dnel]</p>
+      <div v-for="(value, key) in error.sds_section_8_dnel_dmel">
+        行番号: {{ key }}<br />
+        <p v-for="(value, key) in value" class="my-0">
+          {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+        </p>
+      </div>
+      <br />
+      <p class="my-0">[section_8_skin_protection]</p>
+      <div v-for="(value, key) in error.sds_section_8_skin_protection">
+        行番号: {{ key }}<br />
+        <p v-for="(value, key) in value" class="my-0">
+          {{ key }}: {{ value.error_message }}(入力した値: {{ value.value }})
+        </p>
+      </div>
+      <br />
       <p class="my-0">[section_9]</p>
       <div v-for="(value, key) in error.section_9">
         行番号: {{ key }}<br />
@@ -312,6 +345,11 @@ const error = reactive<Object>({
   section_1: {},
   section_2: {},
   section_3: {},
+  section_8: {},
+  sds_section_8_acgih: {},
+  sds_section_8_jsoh: {},
+  sds_section_8_dnel_dmel: {},
+  sds_section_8_skin_protection: {},
   section_9: {},
   section_14: {},
 });
@@ -487,6 +525,11 @@ const updateAdminFileByExcel = async (): Promise<void> => {
     error.section_2 = res.data.section_2;
     error.section_3 = res.data.section_3;
     error.section_8 = res.data.section_8;
+    error.sds_section_8_acgih = res.data.sds_section_8_acgih;
+    error.sds_section_8_jsoh = res.data.sds_section_8_jsoh;
+    error.sds_section_8_dnel_dmel = res.data.sds_section_8_dnel_dmel;
+    error.sds_section_8_skin_protection =
+      res.data.sds_section_8_skin_protection;
     error.section_9 = res.data.section_9;
     error.section_14 = res.data.section_14;
     updateFiles([]);
@@ -520,11 +563,31 @@ const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
     error.section_2 = res.data.section_2;
     error.section_3 = res.data.section_3;
     error.section_8 = res.data.section_8;
+    error.sds_section_8_acgih = res.data.sds_section_8_acgih;
+    error.sds_section_8_jsoh = res.data.sds_section_8_jsoh;
+    error.sds_section_8_dnel_dmel = res.data.sds_section_8_dnel_dmel;
+    error.sds_section_8_skin_protection =
+      res.data.sds_section_8_skin_protection;
     error.section_9 = res.data.section_9;
     error.section_14 = res.data.section_14;
+    console.log(error);
     updateFiles([]);
   }
 
+  isUploading.value = false;
+};
+
+const updateAssistantLogSection8 = async (): Promise<void> => {
+  isUploading.value = true;
+
+  const payload = {
+    sdsId: props.fileUuid,
+    form: {
+      file: files.value[0],
+    },
+  };
+  const res = await dispatchAdminUpdateSdsSection8(store, payload);
+  
   isUploading.value = false;
 };
 

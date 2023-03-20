@@ -138,7 +138,7 @@
         :isLoading="isUploading"
       />
       <BaseButtonSubmit
-        width="10%"
+        width="20%"
         text="8章のデータを更新する"
         @click="emits('updateSection8')"
         :isLoading="isUploading"
