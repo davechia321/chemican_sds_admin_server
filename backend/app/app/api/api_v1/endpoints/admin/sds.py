@@ -14,6 +14,10 @@ from app.constant.constant import (
     COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,
     COLUMN_SECTION2_LABEL,
     COLUMN_SECTION8,
+    COLUMN_SECTION8_ACGIH,
+    COLUMN_SECTION8_JSOH,
+    COLUMN_SECTION8_DNEL_DMEL,
+    COLUMN_SECTION8_SKIN_PROTECTION,
     IS_LABEL_EXIST,
     IS_LABEL_NOT_EXIST,
     NEED_CHECK,
@@ -29,6 +33,10 @@ from app.libs.validator import (
     section2_validation,
     section3_validation,
     section8_validation,
+    section8_acgih_validation,
+    section8_jsoh_validation,
+    section8_dnel_dmel_validation,
+    section8_skin_protection_validation,
     section9_validation,
     section14_validation,
 )
@@ -41,6 +49,7 @@ from app.schemas.assistant_log import (
     AssistantLogUpdate,
 )
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
+from app.schemas.assistant_log_section8 import AssistantLogSection8Create
 from app.schemas.sds import SdsBase, SdsUpdate, SdsUpdateStatusId
 from app.schemas.sds_product import SdsProductUpdate
 from app.schemas.sds_section1 import (
@@ -1029,6 +1038,461 @@ def get_sds(
         )
 
 
+# tempolally API
+@router.put("/{sds_uuid}/excel/section8")
+def update_admin_sds_by_excel_section8(
+    *,
+    db: Session = Depends(deps.get_db),
+    file: UploadFile = File(...),
+    sds_uuid: str = "",
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
+        if prev_sds is None:
+            res = jsonable_encoder(
+                {
+                    "message": "このSDSは削除されたか存在していません",
+                    "filename_and_date": {},
+                    "section_1": {},
+                    "section_2": {},
+                    "section_3": {},
+                    "section_8": {},
+                    "sds_section_8_acgih": {},
+                    "sds_section_8_jsoh": {},
+                    "sds_section_8_dnel_dmel": {},
+                    "sds_section_8_skin_protection": {},
+                    "section_9": {},
+                    "section_14": {},
+                }
+            )
+            return JSONResponse(content=res, status_code=400)
+
+        obj_in = SdsUpdate(
+            uuid=str(prev_sds.uuid),
+            company_id=str(prev_sds.company_id),
+            deleted_at=prev_sds.deleted_at,
+            company_name=str(prev_sds.company_name),
+            name=str(prev_sds.name),
+            timestamp=prev_sds.timestamp,
+            updated_by=str(prev_sds.updated_by),
+            published_at=prev_sds.published_at,
+            revised_at=prev_sds.revised_at,
+            status_id=prev_sds.status_id,
+            note=str(prev_sds.note),
+            sds_products=[
+                SdsProductUpdate(
+                    sds_id=product.sds_id,
+                    name=product.name,
+                    deleted_at=product.deleted_at,
+                    sds_section1_importers=[
+                        SdsSection1ImporterUpdate(
+                            sds_id=importer.sds_id,
+                            sds_product_id=importer.sds_product_id,
+                            name=importer.name,
+                            address=importer.address,
+                            phone=importer.phone,
+                            deleted_at=importer.deleted_at,
+                        )
+                        for importer in product.sds_section1_importers
+                    ],
+                    sds_section1_manufacturers=[
+                        SdsSection1ManufacturerUpdate(
+                            sds_id=manufacturer.sds_id,
+                            sds_product_id=manufacturer.sds_product_id,
+                            name=manufacturer.name,
+                            address=manufacturer.address,
+                            phone=manufacturer.phone,
+                            deleted_at=manufacturer.deleted_at,
+                        )
+                        for manufacturer in product.sds_section1_manufacturers
+                    ],
+                    sds_section3_list=[
+                        SdsSection3Update(
+                            material_name=section3.material_name,
+                            concentration=section3.concentration,
+                            encs_number=section3.encs_number,
+                            ishl_number=section3.ishl_number,
+                            deleted_at=section3.deleted_at,
+                            sds_section3_cas_list=[
+                                SdsSection3CasUpdate(
+                                    cas_number=cas.cas_number,
+                                    deleted_at=cas.deleted_at,
+                                )
+                                for cas in section3.sds_section3_cas_list
+                            ],
+                        )
+                        for section3 in product.sds_section3_list
+                    ],
+                    sds_section8_jsoh_list=[],
+                    sds_section8_dnel_dmel_list=[],
+                    sds_section8_acgih_list=[],
+                    sds_section9_list=[
+                        SdsSection9Update(
+                            sds_id=section9.sds_id,
+                            sds_product_id=section9.sds_product_id,
+                            condition=section9.condition,
+                            flash_point=section9.flash_point,
+                            physical_condition=section9.physical_condition,
+                            form=section9.form,
+                            measurement_method=section9.measurement_method,
+                            deleted_at=section9.deleted_at,
+                        )
+                        for section9 in product.sds_section9_list
+                    ],
+                )
+                for product in prev_sds.sds_products
+            ],
+            sds_section2_label=SdsSection2LabelUpdate(
+                sds_id=prev_sds.sds_section2_label.sds_id,
+                bomb=prev_sds.sds_section2_label.bomb,
+                fire=prev_sds.sds_section2_label.fire,
+                fire_circle=prev_sds.sds_section2_label.fire_circle,
+                gas=prev_sds.sds_section2_label.gas,
+                toxic=prev_sds.sds_section2_label.toxic,
+                corrosion=prev_sds.sds_section2_label.corrosion,
+                exclamation=prev_sds.sds_section2_label.exclamation,
+                health=prev_sds.sds_section2_label.health,
+                environment=prev_sds.sds_section2_label.environment,
+                signal_words=prev_sds.sds_section2_label.signal_words,
+            ),
+            sds_section2_ghs=SdsSection2GhsUpdate(
+                sds_id=prev_sds.sds_section2_ghs.sds_id,
+                deleted_at=prev_sds.sds_section2_ghs.deleted_at,
+                explosives=prev_sds.sds_section2_ghs.explosives,
+                flammable_gases=prev_sds.sds_section2_ghs.flammable_gases,
+                aerosols=prev_sds.sds_section2_ghs.aerosols,
+                oxidizing_gases=prev_sds.sds_section2_ghs.oxidizing_gases,
+                gases_under_pressure=prev_sds.sds_section2_ghs.gases_under_pressure,
+                flammable_liquids=prev_sds.sds_section2_ghs.flammable_liquids,
+                flammable_solids=prev_sds.sds_section2_ghs.flammable_solids,
+                self_reactive=prev_sds.sds_section2_ghs.self_reactive,
+                pyrophoric_liquids=prev_sds.sds_section2_ghs.pyrophoric_liquids,
+                pyrophoric_solids=prev_sds.sds_section2_ghs.pyrophoric_solids,
+                self_heating=prev_sds.sds_section2_ghs.self_heating,
+                substances_and_mixtures=prev_sds.sds_section2_ghs.substances_and_mixtures,
+                oxidizing_liquids=prev_sds.sds_section2_ghs.oxidizing_liquids,
+                oxidizing_solids=prev_sds.sds_section2_ghs.oxidizing_solids,
+                organic_peroxides=prev_sds.sds_section2_ghs.organic_peroxides,
+                corrosive_to_metals=prev_sds.sds_section2_ghs.corrosive_to_metals,
+                desensitized_explosives=prev_sds.sds_section2_ghs.desensitized_explosives,
+                acute_toxicity_oral=prev_sds.sds_section2_ghs.acute_toxicity_oral,
+                acute_toxicity_dermal=prev_sds.sds_section2_ghs.acute_toxicity_dermal,
+                acute_toxicity_inhalation_gases=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_gases,
+                acute_toxicity_inhalation_vapours=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+                acute_toxicity_inhalation_dusts=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+                acute_toxicity_inhalation_mists=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_mists,
+                skin_corrosion_irritation=prev_sds.sds_section2_ghs.skin_corrosion_irritation,
+                serious_eye_damage_irritation=prev_sds.sds_section2_ghs.serious_eye_damage_irritation,
+                respiratory_sensitization=prev_sds.sds_section2_ghs.respiratory_sensitization,
+                skin_sensitization=prev_sds.sds_section2_ghs.skin_sensitization,
+                germ_cell_mutagenicity=prev_sds.sds_section2_ghs.germ_cell_mutagenicity,
+                carcinogenicity=prev_sds.sds_section2_ghs.carcinogenicity,
+                aspiration_hazard=prev_sds.sds_section2_ghs.aspiration_hazard,
+                hazardous_to_the_aquatic_environment_acute=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
+                hazardous_to_the_aquatic_environment_long_term=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
+                hazardous_to_the_ozone_layer=prev_sds.sds_section2_ghs.hazardous_to_the_ozone_layer,
+            ),
+            sds_section2_ghs_reproductive_toxicities=[
+                SdsSection2GhsReproductiveToxicityUpdate(
+                    sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
+                )
+                for rt in prev_sds.sds_section2_ghs_reproductive_toxicities
+            ],
+            sds_section2_ghs_toxicity_single_exposures=[
+                SdsSection2GhsToxicitySingleExposureUpdate(
+                    sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
+                )
+                for tse in prev_sds.sds_section2_ghs_toxicity_single_exposures
+            ],
+            sds_section2_ghs_toxicity_repeated_exposures=[
+                SdsSection2GhsToxicityRepeatedExposureUpdate(
+                    sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
+                )
+                for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
+            ],
+            sds_section8_list=[],
+            sds_section14=SdsSection14Update(
+                sds_id=prev_sds.sds_section14.sds_id,
+                un_number=prev_sds.sds_section14.un_number,
+                deleted_at=prev_sds.sds_section14.deleted_at,
+            ),
+        )
+        excel_bytes = file.file.read()
+
+        filename_and_date_error = {"filename_and_date": {}}
+        section1_error = {"section_1": {}}
+        section2_error = {"section_2": {}}
+        section3_error = {"section_3": {}}
+        section_8_acgih_error = section8_acgih_validation(excel_bytes)
+        section_8_jsoh_error = section8_jsoh_validation(excel_bytes)
+        section_8_dnel_dmel_error = section8_dnel_dmel_validation(excel_bytes)
+        section_8_skin_protection_error = section8_skin_protection_validation(
+            excel_bytes
+        )
+        section9_error = {"section_9": {}}
+        section14_error = {"section_14": {}}
+        if (
+            any(filename_and_date_error["filename_and_date"])
+            or any(section1_error["section_1"])
+            or any(section2_error["section_2"])
+            or any(section3_error["section_3"])
+            or any(section_8_acgih_error["sds_section_8_acgih"])
+            or any(section_8_jsoh_error["sds_section_8_jsoh"])
+            or any(section_8_dnel_dmel_error["sds_section_8_dnel_dmel"])
+            or any(section_8_skin_protection_error["sds_section_8_skin_protection"])
+            or any(section9_error["section_9"])
+            or any(section14_error["section_14"])
+        ):
+            res = jsonable_encoder(
+                {
+                    "message": "",
+                    **filename_and_date_error,
+                    **section1_error,
+                    **section2_error,
+                    **section3_error,
+                    "section_8": {},
+                    **section_8_acgih_error,
+                    **section_8_jsoh_error,
+                    **section_8_dnel_dmel_error,
+                    **section_8_skin_protection_error,
+                    **section9_error,
+                    **section14_error,
+                }
+            )
+            return JSONResponse(content=res, status_code=400)
+        product_names = [i.name for i in prev_sds.sds_products]
+        df_section8_acgih = pd.read_excel(
+            excel_bytes,
+            sheet_name="第8章 - Section 8 (ACGIH)",
+            engine="openpyxl",
+            header=2,
+        ).loc[:, COLUMN_SECTION8_ACGIH]
+        df_section8_jsoh = pd.read_excel(
+            excel_bytes,
+            sheet_name="第8章 - Section 8 (日本産業衛生学会)",
+            engine="openpyxl",
+            header=2,
+        ).loc[:, COLUMN_SECTION8_JSOH]
+        df_section8_dnel = pd.read_excel(
+            excel_bytes,
+            sheet_name="第8章 - Section 8 (DNEL)",
+            engine="openpyxl",
+            header=2,
+        ).loc[:, COLUMN_SECTION8_DNEL_DMEL]
+        df_section8_skin_protection = pd.read_excel(
+            excel_bytes, sheet_name="第8章 - Section 8 （保護具）", engine="openpyxl", header=2
+        ).loc[:, COLUMN_SECTION8_SKIN_PROTECTION]
+
+        # section8のパース
+        len_data = 0
+        for index, id in enumerate(df_section8_acgih.loc[:, "id"].fillna(0)):
+            if index == 0 and str(id) == "0":
+                len_data = 0
+                break
+            if index > 0 and str(id) == "0":
+                len_data = int(df_section8_acgih.at[index - 1, "id"])
+                break
+        for i in range(len_data):
+            # 製品名
+            index = 0
+            product_name = df_section8_acgih.fillna("").at[i, "product_name"]
+
+            # どの製品に紐付けるかを判定
+            if product_name in product_names:
+                index = product_names.index(product_name)
+                cas_list = df_section8_acgih.loc[i, "cas_number_1":"cas_number_10"]
+                section8ACGIH = SdsSection8ACGIHUpdate(
+                    category=df_section8_acgih.at[i, "acgih_category"],
+                    ppm=df_section8_acgih.at[i, "acgih_ppm"],
+                    amount=df_section8_acgih.at[i, "acgih_mg_m3"],
+                    other=df_section8_acgih.at[i, "acgih_other"],
+                    material_list=[
+                        SdsSection8ACGIHMaterialUpdate(
+                            material_name=df_section8_acgih.at[i, "chemical_name"],
+                            cas_list=[
+                                SdsSection8ACGIHCasUpdate(
+                                    cas_number=cas, deleted_at=None,
+                                )
+                                for cas in cas_list
+                                if cas != "-"
+                            ],
+                            deleted_at=None,
+                        )
+                    ],
+                    deleted_at=None,
+                )
+                obj_in.sds_products[index].sds_section8_acgih_list.append(section8ACGIH)
+            else:
+                section_8_acgih_error["sds_section_8_acgih"][f"{i}"] = {
+                    "product_name": {
+                        "error_message": "商品名と値が一致しません",
+                        "value": product_name,
+                    }
+                }
+
+        len_data = 0
+        for index, id in enumerate(df_section8_jsoh.loc[:, "id"].fillna(0)):
+            if index == 0 and str(id) == "0":
+                len_data = 0
+                break
+            if index > 0 and str(id) == "0":
+                len_data = int(df_section8_jsoh.at[index - 1, "id"])
+                break
+        for i in range(len_data):
+            # 製品名
+            index = 0
+            product_name = df_section8_jsoh.fillna("").at[i, "product_name"]
+            # どの製品に紐付けるかを判定
+            if product_name in product_names:
+                index = product_names.index(product_name)
+                cas_list = df_section8_jsoh.loc[i, "cas_number_1":"cas_number_10"]
+                section8JSOH = SdsSection8JSOHUpdate(
+                    category_concentration=df_section8_jsoh.at[i, "jsoh_category"],
+                    category_dust=df_section8_jsoh.at[i, "jsoh_dustclass"],
+                    category_dust_respirable=df_section8_jsoh.at[i, "jsoh_dusttype"],
+                    ppm=df_section8_jsoh.at[i, "jsoh_ppm"],
+                    amount=df_section8_jsoh.at[i, "jsoh_mg_m3"],
+                    other=df_section8_jsoh.at[i, "jsoh_other"],
+                    material_list=[
+                        SdsSection8JSOHMaterialUpdate(
+                            material_name=df_section8_jsoh.at[i, "chemical_name"],
+                            cas_list=[
+                                SdsSection8JSOHCasUpdate(
+                                    cas_number=cas, deleted_at=None
+                                )
+                                for cas in cas_list
+                                if cas != "-"
+                            ],
+                            deleted_at=None,
+                        )
+                    ],
+                    deleted_at=None,
+                )
+                obj_in.sds_products[index].sds_section8_jsoh_list.append(section8JSOH)
+            else:
+                section_8_jsoh_error["sds_section_8_jsoh"][f"{i}"] = {
+                    "product_name": {
+                        "error_message": "商品名と値が一致しません",
+                        "value": product_name,
+                    }
+                }
+        len_data = 0
+        for index, id in enumerate(df_section8_dnel.loc[:, "id"].fillna(0)):
+            if index == 0 and str(id) == "0":
+                len_data = 0
+                break
+            if index > 0 and str(id) == "0":
+                len_data = int(df_section8_dnel.at[index - 1, "id"])
+                break
+        for i in range(len_data):
+            # 製品名
+            index = 0
+            product_name = df_section8_dnel.fillna("").at[i, "product_name"]
+            # どの製品に紐付けるかを判定
+            if product_name in product_names:
+                index = product_names.index(product_name)
+                cas_list = df_section8_dnel.loc[i, "cas_number_1":"cas_number_10"]
+                section8DNELDMEL = SdsSection8DNELDMELUpdate(
+                    category_user=df_section8_dnel.at[i, "dnel_concerned"],
+                    category_term=df_section8_dnel.at[i, "dnel_term"],
+                    category_dust_route=df_section8_dnel.at[i, "dnel_path"],
+                    category_measurement=df_section8_dnel.at[i, "dnel_method"],
+                    ppm=df_section8_dnel.at[i, "dnel_ppm"],
+                    amount=df_section8_dnel.at[i, "dnel_1_mg_m3"],
+                    other=df_section8_dnel.at[i, "dnel_1_other"],
+                    material_list=[
+                        SdsSection8DNELDMELMaterialUpdate(
+                            material_name=df_section8_dnel.at[i, "chemical_name"],
+                            cas_list=[
+                                SdsSection8DNELDMELCasUpdate(
+                                    cas_number=cas, deleted_at=None
+                                )
+                                for cas in cas_list
+                                if cas != "-"
+                            ],
+                            deleted_at=None,
+                        )
+                    ],
+                    deleted_at=None,
+                )
+                obj_in.sds_products[index].sds_section8_dnel_dmel_list.append(
+                    section8DNELDMEL
+                )
+            else:
+                section_8_dnel_dmel_error["sds_section_8_dnel_dmel"][f"{i}"] = {
+                    "product_name": {
+                        "error_message": "商品名と値が一致しません",
+                        "value": product_name,
+                    }
+                }
+
+        # 皮膚の保護具
+        if df_section8_skin_protection.fillna("-").at[0, "skin_protection"] != "-":
+            section8 = SdsSection8Update(
+                skin_protection=df_section8_skin_protection.at[0, "skin_protection"],
+                deleted_at=None,
+            )
+            obj_in.sds_section8_list.append(section8)
+
+        if (
+            any(filename_and_date_error["filename_and_date"])
+            or any(section1_error["section_1"])
+            or any(section2_error["section_2"])
+            or any(section3_error["section_3"])
+            or any(section_8_acgih_error["sds_section_8_acgih"])
+            or any(section_8_jsoh_error["sds_section_8_jsoh"])
+            or any(section_8_dnel_dmel_error["sds_section_8_dnel_dmel"])
+            or any(section_8_skin_protection_error["sds_section_8_skin_protection"])
+            or any(section9_error["section_9"])
+            or any(section14_error["section_14"])
+        ):
+            res = jsonable_encoder(
+                {
+                    "message": "",
+                    **filename_and_date_error,
+                    **section1_error,
+                    **section2_error,
+                    **section3_error,
+                    "section_8": {},
+                    **section_8_acgih_error,
+                    **section_8_jsoh_error,
+                    **section_8_dnel_dmel_error,
+                    **section_8_skin_protection_error,
+                    **section9_error,
+                    **section14_error,
+                }
+            )
+            return JSONResponse(content=res, status_code=400)
+
+        crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
+        assistant_log_list = crud.assistant_log_section8.get_by_sds_uuid_and_user_id(
+            db=db, sds_uuid=sds_uuid, user_id=current_user.uuid,
+        )
+        if len(assistant_log_list) == 0:
+            crud.assistant_log_section8.create(
+                db=db,
+                obj_in=AssistantLogSection8Create(
+                    id=None,
+                    user_id=current_user.uuid,
+                    sds_id=sds_uuid,
+                    started_at=datetime.now(),
+                    ended_at=datetime.now(),
+                    deleted_at=None,
+                ),
+            )
+
+        res = jsonable_encoder({})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
 @router.put("/{sds_uuid}/excel", response_model=UpdateAdminSdsByExcel)
 def update_admin_sds_by_excel(
     *,
@@ -1050,6 +1514,10 @@ def update_admin_sds_by_excel(
                     "section_2": {},
                     "section_3": {},
                     "section_8": {},
+                    "sds_section_8_acgih": {},
+                    "sds_section_8_jsoh": {},
+                    "sds_section_8_dnel_dmel": {},
+                    "sds_section_8_skin_protection": {},
                     "section_9": {},
                     "section_14": {},
                 }
@@ -1066,6 +1534,10 @@ def update_admin_sds_by_excel(
                     "section_2": {},
                     "section_3": {},
                     "section_8": {},
+                    "sds_section_8_acgih": {},
+                    "sds_section_8_jsoh": {},
+                    "sds_section_8_dnel_dmel": {},
+                    "sds_section_8_skin_protection": {},
                     "section_9": {},
                     "section_14": {},
                 }
@@ -1098,6 +1570,10 @@ def update_admin_sds_by_excel(
                     **section2_error,
                     **section3_error,
                     **section8_error,
+                    "sds_section_8_acgih": {},
+                    "sds_section_8_jsoh": {},
+                    "sds_section_8_dnel_dmel": {},
+                    "sds_section_8_skin_protection": {},
                     **section9_error,
                     **section14_error,
                 }
@@ -1670,6 +2146,11 @@ def update_admin_sds_by_excel(
                     **section1_error,
                     **section2_error,
                     **section3_error,
+                    "sds_section8": {},
+                    "section_8_acgih_error": {},
+                    "section_8_jsoh_error": {},
+                    "section_8_dnel_dmel_error": {},
+                    "section_8_skin_protection_error": {},
                     **section9_error,
                     **section14_error,
                 }

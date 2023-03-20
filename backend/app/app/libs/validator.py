@@ -4,6 +4,13 @@ import datetime
 import math
 import re
 
+from app.constant.constant import (
+    COLUMN_SECTION8_ACGIH,
+    COLUMN_SECTION8_JSOH,
+    COLUMN_SECTION8_DNEL_DMEL,
+    COLUMN_SECTION8_SKIN_PROTECTION,
+)
+
 
 def is_date(date_str):
     """
@@ -1699,6 +1706,218 @@ def section8_validation(filepath):
     except pa.errors.SchemaErrors as err:
         section8_error["section_8"] = error_merge(
             error_to_dict(err), section8_error["section_8"]
+        )
+        return section8_error
+
+
+def section8_acgih_validation(filepath):
+    sheet_name = "第8章 - Section 8 (ACGIH)"
+    skiprows = 2
+    # validation用のList
+    acgih_categories = ["TLV-TWA", "TLV-STEL", "C(Ceiling)", "-"]
+
+    # バリデーション
+    section8_schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(nullable=False),
+            "product_name": pa.Column(nullable=False),
+            "chemical_name": pa.Column(nullable=True),
+            "cas_number_1": pa.Column(nullable=True),
+            "cas_number_2": pa.Column(nullable=True),
+            "cas_number_3": pa.Column(nullable=True),
+            "cas_number_4": pa.Column(nullable=True),
+            "cas_number_5": pa.Column(nullable=True),
+            "cas_number_6": pa.Column(nullable=True),
+            "cas_number_7": pa.Column(nullable=True),
+            "cas_number_8": pa.Column(nullable=True),
+            "cas_number_9": pa.Column(nullable=True),
+            "cas_number_10": pa.Column(nullable=True),
+            "acgih_category": pa.Column(
+                nullable=False, checks=pa.Check.isin(acgih_categories)
+            ),
+            "acgih_ppm": pa.Column(nullable=True),
+            "acgih_mg_m3": pa.Column(nullable=True),
+            "acgih_other": pa.Column(nullable=True),
+        },
+        strict=True,
+    )
+    section8_acgih_error = {"sds_section_8_acgih": {}}
+    df = pd.read_excel(
+        filepath,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=COLUMN_SECTION8_ACGIH,
+        engine="openpyxl",
+        dtype="str",
+    )
+
+    try:
+        df = drop_no_id_rows(df)
+        section8_schema.validate(df, lazy=True)
+        return section8_acgih_error
+    except pa.errors.SchemaErrors as err:
+        section8_acgih_error["sds_section_8_acgih"] = error_merge(
+            error_to_dict(err), section8_acgih_error["sds_section_8_acgih"]
+        )
+        return section8_acgih_error
+
+
+def section8_jsoh_validation(filepath):
+    sheet_name = "第8章 - Section 8 (日本産業衛生学会)"
+    skiprows = 2
+
+    # validation用のList
+    jsoh_categories = [
+        "許容濃度 ; Allowable Concentration",
+        "最大許容濃度 ; Maximum Permissible Concentration ; Ceiling",
+        "-",
+    ]
+    jsoh_dustclasses = ["第1種粉塵 ; Class1", "第2種粉塵 ; Class2", "第3種粉塵 ; Class3", "-"]
+    jsoh_dusttypes = ["吸入性粉じん ; Inhalant", "総粉じん ; Total", "その他 ; Other", "-"]
+
+    # バリデーション
+    section8_schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(nullable=False),
+            "product_name": pa.Column(nullable=False),
+            "chemical_name": pa.Column(nullable=True),
+            "cas_number_1": pa.Column(nullable=True),
+            "cas_number_2": pa.Column(nullable=True),
+            "cas_number_3": pa.Column(nullable=True),
+            "cas_number_4": pa.Column(nullable=True),
+            "cas_number_5": pa.Column(nullable=True),
+            "cas_number_6": pa.Column(nullable=True),
+            "cas_number_7": pa.Column(nullable=True),
+            "cas_number_8": pa.Column(nullable=True),
+            "cas_number_9": pa.Column(nullable=True),
+            "cas_number_10": pa.Column(nullable=True),
+            "jsoh_category": pa.Column(
+                nullable=False, checks=pa.Check.isin(jsoh_categories)
+            ),
+            "jsoh_dustclass": pa.Column(
+                nullable=False, checks=pa.Check.isin(jsoh_dustclasses)
+            ),
+            "jsoh_dusttype": pa.Column(
+                nullable=False, checks=pa.Check.isin(jsoh_dusttypes)
+            ),
+            "jsoh_ppm": pa.Column(nullable=True),
+            "jsoh_mg_m3": pa.Column(nullable=True),
+            "jsoh_other": pa.Column(nullable=True),
+        },
+        strict=True,
+    )
+    section8_jsoh_error = {"sds_section_8_jsoh": {}}
+    df = pd.read_excel(
+        filepath,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=COLUMN_SECTION8_JSOH,
+        engine="openpyxl",
+        dtype="str",
+    )
+
+    try:
+        df = drop_no_id_rows(df)
+        section8_schema.validate(df, lazy=True)
+        return section8_jsoh_error
+    except pa.errors.SchemaErrors as err:
+        section8_jsoh_error["sds_section_8_jsoh"] = error_merge(
+            error_to_dict(err), section8_jsoh_error["sds_section_8_jsoh"]
+        )
+        return section8_jsoh_error
+
+
+def section8_dnel_dmel_validation(filepath):
+    sheet_name = "第8章 - Section 8 (DNEL)"
+    skiprows = 2
+
+    # validation用のList
+    dnel_concerned_list = ["作業者 ; Worker", "消費者 ; Consumer DNEL", "その他 ; Other", "-"]
+    dnel_terms = ["Long-term", "Short-term", "-"]
+    dnel_paths = ["経皮 ; Dermal", "吸入 ; Inhalation", "経口 ; Oral", "その他 ; Other", "-"]
+    dnel_methods = ["Systemic", "Local", "-"]
+
+    # バリデーション
+    section8_schema = pa.DataFrameSchema(
+        {
+            "id": pa.Column(nullable=False),
+            "product_name": pa.Column(nullable=False),
+            "chemical_name": pa.Column(nullable=True),
+            "cas_number_1": pa.Column(nullable=True),
+            "cas_number_2": pa.Column(nullable=True),
+            "cas_number_3": pa.Column(nullable=True),
+            "cas_number_4": pa.Column(nullable=True),
+            "cas_number_5": pa.Column(nullable=True),
+            "cas_number_6": pa.Column(nullable=True),
+            "cas_number_7": pa.Column(nullable=True),
+            "cas_number_8": pa.Column(nullable=True),
+            "cas_number_9": pa.Column(nullable=True),
+            "cas_number_10": pa.Column(nullable=True),
+            "dnel_concerned": pa.Column(
+                nullable=False, checks=pa.Check.isin(dnel_concerned_list)
+            ),
+            "dnel_term": pa.Column(nullable=False, checks=pa.Check.isin(dnel_terms)),
+            "dnel_path": pa.Column(nullable=False, checks=pa.Check.isin(dnel_paths)),
+            "dnel_method": pa.Column(
+                nullable=False, checks=pa.Check.isin(dnel_methods)
+            ),
+            "dnel_ppm": pa.Column(nullable=True),
+            "dnel_1_mg_m3": pa.Column(nullable=True),
+            "dnel_1_other": pa.Column(nullable=True),
+        },
+        strict=True,
+    )
+    section8_error = {"sds_section_8_dnel_dmel": {}}
+    # skin protectionのチェック
+    df = pd.read_excel(
+        filepath,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=COLUMN_SECTION8_DNEL_DMEL,
+        engine="openpyxl",
+        dtype="str",
+    )
+
+    try:
+        df = drop_no_id_rows(df)
+        section8_schema.validate(df, lazy=True)
+        return section8_error
+    except pa.errors.SchemaErrors as err:
+        section8_error["sds_section_8_dnel_dmel"] = error_merge(
+            error_to_dict(err), section8_error["sds_section_8_dnel_dmel"]
+        )
+        return section8_error
+
+
+def section8_skin_protection_validation(filepath):
+    sheet_name = "第8章 - Section 8 （保護具）"
+    skiprows = 2
+    skin_protection_labels = ["あり", "-"]
+
+    # バリデーション
+    section8_schema = pa.DataFrameSchema(
+        {"skin_protection": pa.Column(nullable=True),}, strict=True,
+    )
+    section8_error = {"sds_section_8_skin_protection": {}}
+    # skin protectionのチェック
+    df = pd.read_excel(
+        filepath,
+        sheet_name=sheet_name,
+        skiprows=skiprows,
+        usecols=COLUMN_SECTION8_SKIN_PROTECTION,
+        engine="openpyxl",
+        dtype="str",
+    )
+    if df.at[0, "skin_protection"] not in ["あり", "-"]:
+        section8_error["sds_section_8_skin_protection"] = {
+            1: {"skin_protection": "不正な値です"}
+        }
+    try:
+        section8_schema.validate(df, lazy=True)
+        return section8_error
+    except pa.errors.SchemaErrors as err:
+        section8_error["sds_section_8_skin_protection"] = error_merge(
+            error_to_dict(err), section8_error["sds_section_8_skin_protection"]
         )
         return section8_error
 

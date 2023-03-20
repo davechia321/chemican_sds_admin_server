@@ -929,3 +929,7 @@ export interface AdminUpdateSdsResponse {
     updated_at: string;
   };
 }
+
+export interface UpdateAdminSdsSection8RequestBody {
+  file: File;
+}

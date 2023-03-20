@@ -251,6 +251,19 @@ COLUMN_SECTION8 = [
 ]
 
 COLUMN_SECTION8_ACGIH = [
+    "id",
+    "product_name",
+    "chemical_name",
+    "cas_number_1",
+    "cas_number_2",
+    "cas_number_3",
+    "cas_number_4",
+    "cas_number_5",
+    "cas_number_6",
+    "cas_number_7",
+    "cas_number_8",
+    "cas_number_9",
+    "cas_number_10",
     "acgih_category",
     "acgih_ppm",
     "acgih_mg_m3",
@@ -258,6 +271,19 @@ COLUMN_SECTION8_ACGIH = [
 ]
 
 COLUMN_SECTION8_JSOH = [
+    "id",
+    "product_name",
+    "chemical_name",
+    "cas_number_1",
+    "cas_number_2",
+    "cas_number_3",
+    "cas_number_4",
+    "cas_number_5",
+    "cas_number_6",
+    "cas_number_7",
+    "cas_number_8",
+    "cas_number_9",
+    "cas_number_10",
     "jsoh_category",
     "jsoh_dustclass",
     "jsoh_dusttype",
@@ -267,6 +293,19 @@ COLUMN_SECTION8_JSOH = [
 ]
 
 COLUMN_SECTION8_DNEL_DMEL = [
+    "id",
+    "product_name",
+    "chemical_name",
+    "cas_number_1",
+    "cas_number_2",
+    "cas_number_3",
+    "cas_number_4",
+    "cas_number_5",
+    "cas_number_6",
+    "cas_number_7",
+    "cas_number_8",
+    "cas_number_9",
+    "cas_number_10",
     "dnel_concerned",
     "dnel_term",
     "dnel_path",

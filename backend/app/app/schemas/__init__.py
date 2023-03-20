@@ -11,11 +11,16 @@ from .assistant_log import (  # noqa
 from .assistant_log_assort import (  # noqa
     AssistantLogAssortBase,
     AssistantLogAssortCreate,
-    AssistantLogAssortInDB
+    AssistantLogAssortInDB,
 )  # noqa
 from .assistant_log_cannot_analysis import (  # noqa
     AssistantLogCannotAnalysisBase,
     AssistantLogCannotAnalysisCreate,
+)  # noqa
+from .assistant_log_section8 import (  # noqa
+    AssistantLogSection8Base,
+    AssistantLogSection8Create,
+    AssistantLogSection8Update,
 )  # noqa
 from .company import Company, CompanyCreate, CompanyInDBBase, CompanyUpdate  # noqa
 from .msg import Msg  # noqa
@@ -28,7 +33,7 @@ from .sds import (  # noqa
     SdsInDB,
     SdsInDBBase,
     SdsUpdate,
-    SdsUpdateStatusId
+    SdsUpdateStatusId,
 )
 from .sds_product import SdsProductCreate  # noqa
 from .sds_product import (  # noqa

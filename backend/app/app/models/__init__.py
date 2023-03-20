@@ -1,5 +1,6 @@
 from .assistant_log import AssistantLog  # noqa
 from .assistant_log_cross_check import AssistantLogCrossCheck  # noqa
+from .assistant_log_section8 import AssistantLogSection8  # noqa
 from .assistant_log_assort import AssistantLogAssort  # noqa
 from .assistant_log_cannot_analysis import AssistantLogCannotAnalysis  # noqa
 from .company import Company  # noqa

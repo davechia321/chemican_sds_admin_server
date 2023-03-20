@@ -133,7 +133,14 @@
       <BaseButtonSubmit
         width="10%"
         text="登録"
+        class="mr-2"
         @click="emits('postExcel')"
+        :isLoading="isUploading"
+      />
+      <BaseButtonSubmit
+        width="20%"
+        text="8章のデータを更新する"
+        @click="emits('updateSection8')"
         :isLoading="isUploading"
       />
     </div>
@@ -195,6 +202,7 @@ const emits = defineEmits<{
   (e: 'update:files', d: Array<File>): void;
   (e: 'uploadAreaShowToggle'): void;
   (e: 'postExcel'): void;
+  (e: 'updateSection8'): void;
   (e: 'downloadSds', sdsId: string, companyId: string, fileName: string): void;
 }>();
 
