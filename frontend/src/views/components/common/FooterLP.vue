@@ -80,24 +80,6 @@
   </v-footer>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
-
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-
-@Component({
-  components: {
-    BaseButtonSubmit,
-  },
-})
-export default class Login extends Vue {
-  public icons = [
-    'mdi-facebook',
-    'mdi-twitter',
-    'mdi-linkedin',
-    'mdi-instagram',
-  ];
-}
-</script>
+<script setup lang="ts"></script>
 
 <style></style>

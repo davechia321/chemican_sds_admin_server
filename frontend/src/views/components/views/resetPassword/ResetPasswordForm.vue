@@ -1,16 +1,16 @@
 <template>
-  <v-form v-model="isValidForm" ref="form">
+  <v-form v-model="isValidForm" ref="form" @input="updateIsValidForm">
     <p class="mb-0">パスワード</p>
     <v-text-field
       name="password"
       id="password"
       :type="showPassword ? 'text' : 'password'"
       :value="password"
-      @input="$emit('update:password', $event)"
+      @input="updatePassword"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
       @click:append="showPassword = !showPassword"
       :error-messages="errors.first('password')"
-      :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
+      :rules="[required, isRightLengthPassword]"
       outlined
       dense
     />
@@ -22,13 +22,9 @@
       @click:append="showPasswordConfirmation = !showPasswordConfirmation"
       id="passwordComfirmation"
       :value="passwordComfirmation"
-      @input="$emit('update:passwordComfirmation', $event)"
+      @input="updatePasswordComfirmation"
       :rules="[
-        rules.isComfirmed(
-          password,
-          passwordComfirmation,
-          'パスワードが一致しません'
-        ),
+        isComfirmed(password, passwordComfirmation, 'パスワードが一致しません'),
       ]"
       outlined
       dense
@@ -36,8 +32,8 @@
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 
 import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
 
@@ -46,29 +42,38 @@ export interface ResetPasswordFormData {
   passwordComfirmation: string;
 }
 
-@Component
-export default class ResetPasswordForm extends Vue {
-  @Prop({ type: String, required: true })
-  public password!: string;
+defineProps({
+  password: {
+    type: String,
+    required: true,
+  },
+  passwordComfirmation: {
+    type: String,
+    required: true,
+  },
+});
 
-  @Prop({ type: String, required: true })
-  public passwordComfirmation!: string;
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:password', data: string): void;
+  (e: 'update:passwordComfirmation', data: string): void;
+}>();
 
-  public isValidForm: boolean = false;
-  public showPassword: boolean = false;
-  public showPasswordConfirmation: boolean = false;
+const isValidForm = ref<boolean>(false);
+const showPassword = ref<boolean>(false);
+const showPasswordConfirmation = ref<boolean>(false);
 
-  public rules = {
-    required: required,
-    isComfirmed: isComfirmed,
-    isRightLengthPassword: isRightLengthPassword,
-  };
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
 
-  @Watch('isValidForm')
-  onChange() {
-    this.$emit('update:isValidForm', this.isValidForm);
-  }
-}
+const updatePassword = (e: string) => {
+  emits('update:password', e);
+};
+
+const updatePasswordComfirmation = (e: string) => {
+  emits('update:passwordComfirmation', e);
+};
 </script>
 
 <style></style>

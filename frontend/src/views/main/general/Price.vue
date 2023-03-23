@@ -35,9 +35,10 @@
   </v-container>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
+import { onMounted, ref, computed } from 'vue';
+import { store } from '@/store/index';
 import { DateTime } from 'luxon';
-import { Component, Vue } from 'vue-property-decorator';
 
 import { PlanId } from '@/lib/enum';
 import {
@@ -50,80 +51,68 @@ import { readCompany, readPaymentMethods } from '@/store/main/getters';
 import CouponForm from '@/views/components/views/main/price/CouponForm.vue';
 import PriceForm from '@/views/components/views/main/price/PriceForm.vue';
 
-@Component({
-  components: {
-    PriceForm,
-    CouponForm,
-  },
-})
-export default class Dashboard extends Vue {
-  public isValidForm: boolean = false;
-  public planId = readCompany(this.$store)['plan_id'];
-  public couponCode = '';
-  public nextPaidAt: Date = new Date();
+const isValidForm = ref<boolean>(false);
+const planId = ref<number>(readCompany(store)['plan_id']);
+const couponCode = ref<string>('');
 
-  // @ts-ignore
-  public url: string = process.env.VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL;
+// @ts-ignore
+const url: string = process.env.VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL;
 
-  public async createSubscriptionSchedule(): Promise<void> {
-    const form = {
-      plan_id: this.planId,
-      customer_id: readCompany(this.$store)['customer_id'],
-      description: readCompany(this.$store)['name'],
-      coupon_code: this.couponCode,
-      company_id: readCompany(this.$store)['uuid'],
-    };
-    await dispatchCreateSubscriptionSchedule(this.$store, {
-      payload: form,
-      companyId: readCompany(this.$store)['uuid'],
-    });
-    await dispatchGetCompany(this.$store, {
-      companyId: readCompany(this.$store)['uuid'],
-    });
-  }
+const createSubscriptionSchedule = async (): Promise<void> => {
+  const form = {
+    plan_id: planId.value,
+    customer_id: readCompany(store)['customer_id'],
+    description: readCompany(store)['name'],
+    coupon_code: couponCode.value,
+    company_id: readCompany(store)['uuid'],
+  };
+  await dispatchCreateSubscriptionSchedule(store, {
+    payload: form,
+    companyId: readCompany(store)['uuid'],
+  });
+  await dispatchGetCompany(store, {
+    companyId: readCompany(store)['uuid'],
+  });
+};
 
-  public async updateSubscriptionSchedule(): Promise<void> {
-    await dispatchUpdateSubscriptionSchedule(this.$store, {
-      payload: { plan_id: this.planId },
-      companyId: readCompany(this.$store)['uuid'],
-    });
-    await dispatchGetCompany(this.$store, {
-      companyId: readCompany(this.$store)['uuid'],
-    });
-  }
+const updateSubscriptionSchedule = async (): Promise<void> => {
+  await dispatchUpdateSubscriptionSchedule(store, {
+    payload: { plan_id: planId.value },
+    companyId: readCompany(store)['uuid'],
+  });
+  await dispatchGetCompany(store, {
+    companyId: readCompany(store)['uuid'],
+  });
+};
 
-  public async getSubscription(): Promise<void> {
-    await dispatchGetSubscription(
-      this.$store,
-      readCompany(this.$store)['uuid']
-    );
-  }
+const getSubscription = async (): Promise<void> => {
+  await dispatchGetSubscription(store, readCompany(store)['uuid']);
+};
 
-  get hasPaymentMethod(): boolean {
-    const methods = readPaymentMethods(this.$store);
-    return methods.length > 0;
-  }
+const hasPaymentMethod = computed((): boolean => {
+  const methods = readPaymentMethods(store);
+  return methods.length > 0;
+});
 
-  get isPaidPlan(): boolean {
-    return readCompany(this.$store)['plan_id'] >= PlanId.STARTER.value;
-  }
+const isPaidPlan = computed((): boolean => {
+  return readCompany(store)['plan_id'] >= PlanId.STARTER.value;
+});
 
-  get hasSubscription(): boolean {
-    return readCompany(this.$store)['plan_id'] >= PlanId.FREE.value;
-  }
+const hasSubscription = computed((): boolean => {
+  return readCompany(store)['plan_id'] >= PlanId.FREE.value;
+});
 
-  get nextDatePayment(): string {
-    const nextPaidAt = readCompany(this.$store)['next_paid_at'];
-    return DateTime.fromISO(nextPaidAt).toFormat('yyyy年MM月dd日');
-  }
+const nextDatePayment = computed((): string => {
+  const nextPaidAt = readCompany(store)['next_paid_at'];
+  return DateTime.fromISO(nextPaidAt).toFormat('yyyy年MM月dd日');
+});
 
-  get nextDateRenewal(): string {
-    const renewedAt = readCompany(this.$store)['renewed_at'];
-    return DateTime.fromISO(renewedAt).toFormat('yyyy年MM月dd日');
-  }
+const nextDateRenewal = computed((): string => {
+  const renewedAt = readCompany(store)['renewed_at'];
+  return DateTime.fromISO(renewedAt).toFormat('yyyy年MM月dd日');
+});
 
-  async mounted() {
-    await this.getSubscription();
-  }
-}
+onMounted(async () => {
+  await getSubscription();
+});
 </script>

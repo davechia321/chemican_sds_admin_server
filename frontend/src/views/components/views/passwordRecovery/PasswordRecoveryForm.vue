@@ -1,40 +1,53 @@
 <template>
-  <v-form v-model="isValidForm" ref="form" lazy-validation>
+  <v-form
+    v-model="isValidForm"
+    ref="form"
+    lazy-validation
+    @input="updateIsValidForm"
+  >
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       type="text"
       name="email"
       :value="email"
-      @input="$emit('update:email', $event)"
-      :rules="[rules.required]"
+      @input="updateEmail"
+      :rules="[required]"
       outlined
       dense
     />
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
+
 import { required } from '@/lib/rule';
 
 export interface ResetPasswordFormData {
   email: string;
 }
 
-@Component
-export default class ResetPasswordForm extends Vue {
-  @Prop({ type: String, required: true })
-  public email!: string;
+defineProps({
+  email: {
+    type: String,
+    required: true,
+  },
+});
 
-  public isValidForm: boolean = false;
+const isValidForm = ref<boolean>(false);
 
-  public rules = { required: required };
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:email', data: string): void;
+}>();
 
-  @Watch('isValidForm')
-  onChange() {
-    this.$emit('update:isValidForm', this.isValidForm);
-  }
-}
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
+
+const updateEmail = (e: string) => {
+  emits('update:email', e);
+};
 </script>
 
 <style></style>

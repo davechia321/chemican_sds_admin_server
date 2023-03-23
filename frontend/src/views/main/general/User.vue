@@ -17,8 +17,9 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { store } from '@/store/index';
 
 import {
   dispatchGetUserProfile,
@@ -28,29 +29,21 @@ import { readUserProfile } from '@/store/main/getters';
 import UserProfileEditForm from '@/views/components/views/main/profile/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 
-@Component({
-  components: {
-    UserProfileEditForm,
-    BaseButtonSubmit,
-  },
-})
-export default class User extends Vue {
-  public isValidForm: boolean = false;
-  public name: string = readUserProfile(this.$store).name;
-  public email: string = readUserProfile(this.$store).email;
+const isValidForm = ref<boolean>(false);
+const name = ref<string>(readUserProfile(store).name);
+const email = ref<string>(readUserProfile(store).email);
 
-  async updateUser() {
-    const updatedProfile = {
-      name: this.name,
-      email: this.email,
-    };
+const updateUser = async (): Promise<void> => {
+  const updatedProfile = {
+    name: name.value,
+    email: email.value,
+  };
 
-    await dispatchUpdateUserProfile(this.$store, updatedProfile);
-    await dispatchGetUserProfile(this.$store);
-  }
-
-  async mounted() {
-    await dispatchGetUserProfile(this.$store);
-  }
+  await dispatchUpdateUserProfile(store, updatedProfile);
+  await dispatchGetUserProfile(store);
 }
+
+onMounted(async (): Promise<void> => {
+  await dispatchGetUserProfile(store);
+});
 </script>

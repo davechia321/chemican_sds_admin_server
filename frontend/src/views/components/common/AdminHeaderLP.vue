@@ -23,17 +23,6 @@
   </v-app-bar>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
-
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-
-@Component({
-  components: {
-    BaseButtonSubmit,
-  },
-})
-export default class Login extends Vue {}
-</script>
+<script setup lang="ts"></script>
 
 <style></style>

@@ -86,94 +86,84 @@
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { DateTime } from 'luxon';
-import { Component, Vue } from 'vue-property-decorator';
+import { reactive, ref, onMounted } from 'vue';
 
 import {
   dispatchCreateBillingPortalSession,
-  dispatchGetCompany,
-  dispatchGetPaymentMethods,
+  // dispatchGetCompany,
+  // dispatchGetPaymentMethods,
 } from '@/store/main/actions';
 import {
   readCompany,
   readPaymentMethods,
   readUserProfile,
 } from '@/store/main/getters';
-
+import { store } from '@/store/index';
+import router from '@/router';
 import { PlanId } from '@/lib/enum';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import CompanyPlanOrderTable from '@/views/components/views/company/CompanyPlanOrderTable.vue';
 import CompanyTable from '@/views/components/views/company/CompanyTable.vue';
-import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
-import PlanCard from '@/views/components/views/company/PlanCard.vue';
+// import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
+// import PlanCard from '@/views/components/views/company/PlanCard.vue';
 
-@Component({
-  components: {
-    CompanyTable,
-    CompanyPlanOrderTable,
-    CompanyUserForm,
-    BaseButtonSubmit,
-    BaseButtonOutlined,
-    PlanCard,
-  },
-})
-export default class CompanySubscription extends Vue {
-  public company = readCompany(this.$store);
-  public user = readUserProfile(this.$store);
-  public payments = [];
-  public window = window;
+const company = reactive(readCompany(store));
+const user = reactive(readUserProfile(store));
+const payments = ref<Array<any>>([]);
 
-  public subscribedAt = DateTime.now().toISO();
-  // public renewedAt = DateTime.now().plus({ year: 1 }).toISO();
-  public renewedAt =
-    this.company.renewed_at ?? DateTime.now().plus({ year: 1 }).toISO();
-  public planId = PlanId.FREE.value;
+const subscribedAt = ref<string>(DateTime.now().toISO());
+// public renewedAt = DateTime.now().plus({ year: 1 }).toISO();
+const renewedAt = ref<string>(
+  company.renewed_at ?? DateTime.now().plus({ year: 1 }).toISO()
+);
+const planId = ref<number>(PlanId.FREE.value);
 
-  public customerPortalUrl = '';
+// const customerPortalUrl = ref<string>('');
 
-  proceedSubscription() {
-    this.$router.push({
-      name: 'companySubscriptionConfirm',
-      query: {
-        // @ts-ignore
-        planId: this.planId,
-      },
-    });
-  }
-
-  async proceedPaymentMethod() {
-    const res = await dispatchCreateBillingPortalSession(this.$store, {
-      companyId: readUserProfile(this.$store)['company_id'],
-      payload: {
-        // @ts-ignore
-        url: `${process.env.VUE_APP_DOMAIN}/#/dashboard/company/subscription?planId=${this.planId}`,
-      },
-    });
-    if (res) {
+const proceedSubscription = (): void => {
+  router.push({
+    name: 'companySubscriptionConfirm',
+    query: {
       // @ts-ignore
-      this.window.location.href = res.data.url;
-    }
-  }
+      planId: planId.value,
+    },
+  });
+};
 
-  async getCompany(): Promise<void> {
-    await dispatchGetCompany(this.$store, {
-      companyId: readUserProfile(this.$store)['company_id'],
-    });
-  }
-
-  async getPaymentMethods(): Promise<void> {
-    await dispatchGetPaymentMethods(this.$store, {
-      customerId: readCompany(this.$store)['customer_id'],
-    });
-  }
-
-  async mounted() {
+const proceedPaymentMethod = async (): Promise<void> => {
+  const res = await dispatchCreateBillingPortalSession(store, {
+    companyId: readUserProfile(store)['company_id'],
+    payload: {
+      // @ts-ignore
+      url: `${process.env.VUE_APP_DOMAIN}/#/dashboard/company/subscription?planId=${planId.value}`,
+    },
+  });
+  if (res) {
     // @ts-ignore
-    this.planId = Number(this.$route.query.planId);
-    // @ts-ignore
-    this.payments.push(...readPaymentMethods(this.$store));
+    window.location.href = res.data.url;
   }
-}
+};
+
+// const getCompany = async (): Promise<void> => {
+//   await dispatchGetCompany(store, {
+//     companyId: readUserProfile(store)['company_id'],
+//   });
+// };
+
+// const getPaymentMethods = async (): Promise<void> => {
+//   await dispatchGetPaymentMethods(store, {
+//     customerId: readCompany(store)['customer_id'],
+//   });
+// };
+
+onMounted(async (): Promise<void> => {
+  const query = new URLSearchParams(location.href.split('?')[1]);
+  const queryPlanId = query.get('planId');
+
+  planId.value = Number(queryPlanId ?? 0);
+  payments.value.push(...readPaymentMethods(store));
+});
 </script>

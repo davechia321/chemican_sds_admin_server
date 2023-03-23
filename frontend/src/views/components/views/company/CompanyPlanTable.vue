@@ -48,37 +48,46 @@
   </v-simple-table>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator';
+<script setup lang="ts">
 import { DateTime } from 'luxon';
 
 import { PlanId } from '@/lib/enum';
 
-@Component
-export default class CompanyTable extends Vue {
-  @Prop({ type: Boolean })
-  public isAutoRenew!: boolean;
-  @Prop({ type: Boolean })
-  public showAutoRenewal!: boolean;
-  @Prop({ type: String, default: '2022-10-03T06:40:48.580289' })
-  public subscribedAt!: string;
-  @Prop({ type: String, default: '2023-10-04T06:40:48.580289' })
-  public renewedAt!: string;
-  @Prop({ type: String, default: '10件' })
-  public maxScanAmount!: string;
-  @Prop({ type: Number, default: 5 })
-  public currentScanAmount!: number;
-  @Prop({ type: Number, default: PlanId.FREE.value })
-  public planId!: number;
+const props = defineProps({
+  isAutoRenew: {
+    type: Boolean,
+  },
+  showAutoRenewal: {
+    type: Boolean,
+  },
+  planId: {
+    type: Number,
+    default: PlanId.FREE.value,
+    required: true,
+  },
+  subscribedAt: {
+    type: String,
+    default: '2022-10-03T06:40:48.580289',
+  },
+  renewedAt: {
+    type: String,
+    default: '2023-10-04T06:40:48.580289',
+  },
+  maxScanAmount: {
+    type: String,
+    default: '10件',
+  },
+  currentScanAmount: {
+    type: Number,
+    default: 5,
+  },
+});
 
-  public PlanId = PlanId;
+const formatToDateTime = (dateTime: string): string => {
+  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日 HH:mm');
+};
 
-  public formatToDateTime = (dateTime: string): string => {
-    return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日 HH:mm');
-  };
-
-  public formatToDate = (dateTime: string): string => {
-    return DateTime.fromISO(dateTime).toFormat('MM月dd日');
-  };
-}
+const formatToDate = (dateTime: string): string => {
+  return DateTime.fromISO(dateTime).toFormat('MM月dd日');
+};
 </script>

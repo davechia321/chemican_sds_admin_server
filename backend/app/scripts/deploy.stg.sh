@@ -8,5 +8,5 @@ gcloud auth login
 gcloud config set project sds-scan
 
 gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
-# regionは27（us-central1）を選ぶ
+# regionは28（us-central1）を選ぶ
 gcloud run deploy --image=gcr.io/sds-scan/stg-sds-ocr

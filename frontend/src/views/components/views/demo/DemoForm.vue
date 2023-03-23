@@ -1,9 +1,9 @@
 <template>
-  <v-form :value="isValidForm" @input="$emit('update:isValidForm', $event)">
+  <v-form :value="isValidForm" @input="updateIsValidForm">
     <v-file-input
-      @change="$emit('update:file', $event)"
+      @change="updateFile"
       :value="file"
-      :rules="[rules.required, rules.fileSize]"
+      :rules="[required, fileSize]"
       :show-size="1024"
       counter
       accept=".pdf"
@@ -15,26 +15,38 @@
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 import { fileSize, required } from '@/lib/rule';
 
 export interface DemoFormData {
   file: File | null;
 }
+defineProps({
+  file: {
+    type: File,
+    default: null,
+    required: false,
+  },
+  isValidForm: {
+    type: Boolean,
+    default: false,
+    required: true,
+  },
+});
 
-@Component
-export default class DemoForm extends Vue {
-  @Prop({ type: File, required: false, default: null })
-  public file!: File | null;
-  @Prop({ type: Boolean, required: true })
-  public isValidForm!: boolean;
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:file', data: File | null): void;
+}>();
 
-  public rules = {
-    required: required,
-    fileSize: fileSize,
-  };
-}
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
+
+const updateFile = (e: File | null) => {
+  emits('update:file', e);
+};
 </script>
 
 <style></style>

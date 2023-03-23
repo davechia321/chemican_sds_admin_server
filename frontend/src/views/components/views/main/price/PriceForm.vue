@@ -1,39 +1,52 @@
 <template>
-  <v-form v-model="isValidForm" ref="form" lazy-validation>
+  <v-form
+    v-model="isValidForm"
+    ref="form"
+    lazy-validation
+    @input="updateIsValidForm"
+  >
     <v-select
       :items="prices"
       :value="planId"
-      @input="$emit('update:planId', $event)"
+      @input="updatePlanId"
       :disabled="disabled"
     />
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
-
+<script setup lang="ts">
+import { ref } from 'vue';
 import { prices } from '@/lib/formItem';
 
 export interface PriceFormData {
   planId: number;
 }
 
-@Component
-export default class PriceForm extends Vue {
-  @Prop({ type: Number, required: true })
-  public planId!: number;
+defineProps({
+  planId: {
+    type: Number,
+    required: true,
+  },
+  disabled: {
+    type: Boolean,
+    required: true,
+  },
+});
 
-  @Prop({ type: Boolean, required: true })
-  public disabled!: boolean;
+const isValidForm = ref<boolean>(false);
 
-  public isValidForm: boolean = false;
-  public prices = prices;
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:planId', data: number): void;
+}>();
 
-  @Watch('isValidForm')
-  onChange() {
-    this.$emit('update:isValidForm', this.isValidForm);
-  }
-}
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
+
+const updatePlanId = (e: number) => {
+  emits('update:planId', e);
+};
 </script>
 
 <style></style>

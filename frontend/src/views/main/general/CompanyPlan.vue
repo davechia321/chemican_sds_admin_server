@@ -84,41 +84,27 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { reactive, ref } from 'vue';
 
-import { readUserProfile, readCompany } from '@/store/main/getters';
+import { readCompany } from '@/store/main/getters';
 import { PlanId } from '@/lib/enum';
-
+import { store } from '@/store/index';
+import router from '@/router';
 import CompanyPlanTable from '@/views/components/views/company/CompanyPlanTable.vue';
-import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
-import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PlanCard from '@/views/components/views/company/PlanCard.vue';
 
-@Component({
-  components: {
-    CompanyPlanTable,
-    CompanyUserForm,
-    BaseButtonSubmit,
-    PlanCard,
-  },
-})
-export default class Company extends Vue {
-  public isAutoRenew = false;
-  public currentScanAmount = 0;
-  public maxScanAmount = 0;
-  public PlanId = PlanId;
-  public company = readCompany(this.$store);
-  public user = readUserProfile(this.$store);
+const isAutoRenew = ref<boolean>(false);
+const currentScanAmount = ref<number>(0);
+const company = reactive(readCompany(store));
 
-  selectPlan(planId: PlanId) {
-    this.$router.push({
-      name: 'companySubscription',
-      query: {
-        // @ts-ignore
-        planId: planId,
-      },
-    });
-  }
-}
+const selectPlan = (planId: PlanId): void => {
+  router.push({
+    name: 'companySubscription',
+    query: {
+      // @ts-ignore
+      planId: planId,
+    },
+  });
+};
 </script>

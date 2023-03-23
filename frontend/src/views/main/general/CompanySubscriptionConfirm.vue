@@ -75,78 +75,62 @@
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { DateTime } from 'luxon';
-import { Component, Vue } from 'vue-property-decorator';
+import { computed, ref, onMounted } from 'vue';
 
 import {
   dispatchCreateSubscriptionSchedule,
   dispatchUpdateSubscriptionSchedule,
 } from '@/store/main/actions';
-import {
-  readCompany,
-  readPaymentMethods,
-  readUserProfile,
-} from '@/store/main/getters';
-
+import { readCompany, readPaymentMethods } from '@/store/main/getters';
+import { store } from '@/store/index';
+import router from '@/router';
 import { PlanId } from '@/lib/enum';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import CompanyPlanConfirmationTable from '@/views/components/views/company/CompanyPlanConfirmationTable.vue';
-import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
-import PlanCard from '@/views/components/views/company/PlanCard.vue';
 
-@Component({
-  components: {
-    CompanyPlanConfirmationTable,
-    CompanyUserForm,
-    BaseButtonSubmit,
-    BaseButtonOutlined,
-    PlanCard,
-  },
-})
-export default class Company extends Vue {
-  public company = readCompany(this.$store);
-  public user = readUserProfile(this.$store);
-  public paymentMethods = readPaymentMethods(this.$store);
-  public subscribedAt = DateTime.now().toISO();
-  public renewedAt = DateTime.now().plus({ year: 1 }).toISO();
-  public window = window;
-  public planId: number = PlanId.FREE.value;
-  public couponCode: string = '';
+// const company = ref(readCompany(store));
+// const user = ref(readUserProfile(store));
+const paymentMethods = ref(readPaymentMethods(store));
+const subscribedAt = ref<string>(DateTime.now().toISO());
+const renewedAt = ref<string>(DateTime.now().plus({ year: 1 }).toISO());
+const planId = ref<number>(PlanId.FREE.value);
+const couponCode = ref<string>('');
 
-  get hasSubscription(): boolean {
-    return readCompany(this.$store)['plan_id'] >= PlanId.STARTER.value;
-  }
+const hasSubscription = computed((): boolean => {
+  return readCompany(store)['plan_id'] >= PlanId.STARTER.value;
+});
 
-  public async createSubscriptionSchedule(): Promise<void> {
-    const form = {
-      plan_id: this.planId,
-      customer_id: readCompany(this.$store)['customer_id'],
-      description: readCompany(this.$store)['name'],
-      coupon_code: this.couponCode,
-      company_id: readCompany(this.$store)['uuid'],
-    };
-    await dispatchCreateSubscriptionSchedule(this.$store, {
-      payload: form,
-      companyId: readCompany(this.$store)['uuid'],
-    });
+const createSubscriptionSchedule = async (): Promise<void> => {
+  const form = {
+    plan_id: planId.value,
+    customer_id: readCompany(store)['customer_id'],
+    description: readCompany(store)['name'],
+    coupon_code: couponCode.value,
+    company_id: readCompany(store)['uuid'],
+  };
+  await dispatchCreateSubscriptionSchedule(store, {
+    payload: form,
+    companyId: readCompany(store)['uuid'],
+  });
 
-    this.$router.push({ name: 'dashboard' });
-  }
+  router.push({ name: 'dashboard' });
+};
 
-  public async updateSubscriptionSchedule(): Promise<void> {
-    await dispatchUpdateSubscriptionSchedule(this.$store, {
-      payload: { plan_id: this.planId },
-      companyId: readCompany(this.$store)['uuid'],
-    });
+const updateSubscriptionSchedule = async (): Promise<void> => {
+  await dispatchUpdateSubscriptionSchedule(store, {
+    payload: { plan_id: planId.value },
+    companyId: readCompany(store)['uuid'],
+  });
 
-    this.$router.push({ name: 'dashboard' });
-  }
+  router.push({ name: 'dashboard' });
+};
 
-  async mounted() {
-    // @ts-ignore
-    this.planId = Number(this.$route.query.planId);
-  }
-}
+onMounted((): void => {
+  const query = new URLSearchParams(location.href.split('?')[1]);
+  const queryPlanId = query.get('planId');
+  planId.value = Number(queryPlanId ?? 0);
+});
 </script>

@@ -1,13 +1,9 @@
 <template>
-  <v-form
-    :value="isValidForm"
-    @input="$emit('update:isValidForm', $event)"
-    ref="form"
-  >
+  <v-form :value="isValidForm" @input="updateIsValidForm" ref="form">
     <v-text-field
       :value="name"
-      @input="$emit('update:name', $event)"
-      :rules="[rules.required]"
+      @input="updateName"
+      :rules="[required]"
       prepend-icon="domain"
       name="name"
       label="企業名"
@@ -16,18 +12,18 @@
 
     <v-text-field
       :value="parsePhone(phone, 'JP')"
-      @input="$emit('update:phone', formatPhoneNumber($event, 'JP'))"
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       prepend-icon="call"
       name="phone"
       label="連絡先"
       type="text"
-      :rules="[rules.phoneNumber]"
+      :rules="[phoneNumber]"
     />
 
     <v-select
       :items="prices"
       :value="planId"
-      @input="$emit('update:planId', $event)"
+      @input="updatePlanId"
       label="契約中のプラン(プラン管理ページから変更してください)"
       :disabled="disabled"
     />
@@ -50,62 +46,85 @@
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+<script setup lang="ts">
+import { computed } from 'vue';
 import { DateTime } from 'luxon';
 
-import { required } from '@/lib/rule';
 import { PlanId } from '@/lib/enum';
+import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { prices } from '@/lib/formItem';
-import { parsePhone, formatPhoneNumber } from '@/lib/formatter';
-import { phoneNumber } from '@/lib/rule';
+import { phoneNumber, required } from '@/lib/rule';
 
 export interface UserProfileEditFormData {
   email: string;
   name: string;
 }
+const props = defineProps({
+  name: {
+    type: String,
+    default: '株式会社Good Moneyger',
+    required: true,
+  },
+  phone: {
+    type: String,
+    default: '+81122223333',
+    required: true,
+  },
+  planId: {
+    type: Number,
+    default: PlanId.FREE.value,
+    required: true,
+  },
+  disabled: {
+    type: Boolean,
+    default: true,
+    required: false,
+  },
+  isValidForm: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  subscribedAt: {
+    type: String,
+    default: '2022-10-03T06:40:48.580289',
+  },
+  renewedAt: {
+    type: String,
+    default: '2023-10-04T06:40:48.580289',
+  },
+});
 
-@Component
-export default class UserProfileEditForm extends Vue {
-  @Prop({ type: String, required: true, default: '株式会社Good Moneyger' })
-  public name!: string;
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:name', data: string): void;
+  (e: 'update:phone', data: string): void;
+  (e: 'update:planId', data: number): void;
+}>();
 
-  @Prop({ type: String, required: true, default: '+81122223333' })
-  public phone!: string;
+const formatRenewedAt = computed((): string => {
+  return DateTime.fromISO(props.renewedAt).toFormat('yyyy年MM月dd日 HH:mm');
+});
 
-  @Prop({ type: Number, required: true, default: PlanId.FREE.value })
-  public planId!: number;
+const formatSubscribedAt = computed((): string => {
+  return DateTime.fromISO(props.subscribedAt).toFormat('yyyy年MM月dd日 HH:mm');
+});
 
-  @Prop({ type: Boolean, default: true })
-  public disabled!: boolean;
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
 
-  @Prop({ type: Boolean, default: false })
-  public isValidForm!: boolean;
+const updateName = (e: string) => {
+  emits('update:name', e);
+};
 
-  @Prop({ type: String, default: '2022-10-03T06:40:48.580289' })
-  public subscribedAt!: string;
+const updatePhone = (e: string) => {
+  emits('update:phone', e);
+};
 
-  @Prop({ type: String, default: '2023-10-04T06:40:48.580289' })
-  public renewedAt!: string;
-
-  public PlanId = PlanId;
-  public prices = prices;
-  public formatPhoneNumber = formatPhoneNumber;
-  public parsePhone = parsePhone;
-
-  public rules = {
-    required: required,
-    phoneNumber: phoneNumber,
-  };
-
-  get formatRenewedAt() {
-    return DateTime.fromISO(this.renewedAt).toFormat('yyyy年MM月dd日 HH:mm');
-  }
-
-  get formatSubscribedAt() {
-    return DateTime.fromISO(this.subscribedAt).toFormat('yyyy年MM月dd日 HH:mm');
-  }
-}
+const updatePlanId = (e: number) => {
+  emits('update:planId', e);
+};
 </script>
 
 <style></style>

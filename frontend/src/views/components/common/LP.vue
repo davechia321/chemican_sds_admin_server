@@ -6,18 +6,9 @@
   </v-main>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
-import HeaderLP from '@/views/components/common/HeaderLP.vue';
+<script setup lang="ts">
 import FooterLP from '@/views/components/common/FooterLP.vue';
-
-@Component({
-  components: {
-    HeaderLP,
-    FooterLP,
-  },
-})
-export default class Dashboard extends Vue {}
+import HeaderLP from '@/views/components/common/HeaderLP.vue';
 </script>
 
 <style lang="scss" scoped></style>

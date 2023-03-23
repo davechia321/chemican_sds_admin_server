@@ -109,43 +109,54 @@
   </v-card>
 </template>
 
-<script lang="ts">
-import { Component, Prop, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { onMounted, ref, watch } from 'vue';
 
 import { PlanId } from '@/lib/enum';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-
-@Component({
-  components: {
-    BaseButtonSubmit,
+const props = defineProps({
+  planId: {
+    type: Number,
+    default: PlanId.FREE.value,
+    required: true,
   },
-})
-export default class Company extends Vue {
-  @Prop({ type: Number, required: true })
-  public planId!: number;
+  planDescription: {
+    type: String,
+    default: '',
+    required: true,
+  },
+  note: {
+    type: String,
+    default: '',
+    required: true,
+  },
+  isUpgradable: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  isCurrentPlan: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  isDowngradable: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+  isPrimaryColor: {
+    type: Boolean,
+    default: false,
+    required: false,
+  },
+});
 
-  @Prop({ type: String, required: true })
-  public planDescription!: string;
+const emits = defineEmits<{
+  (e: 'selectPlan', planId: number): void;
+}>();
 
-  @Prop({ type: String, required: true })
-  public note!: string;
-
-  @Prop({ type: Boolean, required: false, default: false })
-  public isUpgradable!: boolean;
-
-  @Prop({ type: Boolean, required: false, default: false })
-  public isCurrentPlan!: boolean;
-
-  @Prop({ type: Boolean, required: false, default: false })
-  public isDowngradable!: boolean;
-
-  @Prop({ type: Boolean, required: false, default: false })
-  public isPrimaryColor!: boolean;
-
-  public PlanId = PlanId;
-
-  public selectPlan(planId: number) {
-    this.$emit('selectPlan', planId);
-  }
-}
+const selectPlan = (planId: number): void => {
+  emits('selectPlan', planId);
+};
 </script>

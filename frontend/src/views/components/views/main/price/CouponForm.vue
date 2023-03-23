@@ -1,11 +1,8 @@
 <template>
-  <v-form
-    ref="form"
-    v-model="isValidForm"
-  >
+  <v-form ref="form" v-model="isValidForm" @input="updateIsValidForm">
     <v-text-field
       :value="couponCode"
-      @input="$emit('update:couponCode', $event)"
+      @input="updateCouponCode"
       prepend-icon="sell"
       name="coupon"
       label="クーポンコード"
@@ -16,30 +13,38 @@
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 
 export interface PriceFormData {
-    couponCode: string;
+  couponCode: string;
 }
 
-@Component
-export default class PriceForm extends Vue {
-  @Prop({ type: String, required: true })
-  public couponCode: string;
+defineProps({
+  couponCode: {
+    type: String,
+    required: true,
+  },
+  disabled: {
+    type: Boolean,
+    required: true,
+  },
+});
 
-  @Prop({ type: Boolean, required: true })
-  public disabled: boolean;
+const isValidForm = ref<boolean>(false);
 
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:couponCode', data: string): void;
+}>();
 
-  public isValidForm: boolean = false;
-  
-  @Watch('isValidForm')
-  onChange() {
-    this.$emit('update:isValidForm', this.isValidForm);
-  }
-}
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
+
+const updateCouponCode = (e: string) => {
+  emits('update:couponCode', e);
+};
 </script>
 
-<style>
-</style>
+<style></style>

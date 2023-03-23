@@ -31,74 +31,62 @@
   </v-content>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
-
-import { appName } from '@/env';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { store } from '@/store/index';
+import router from '@/router';
 import { dispatchResetPassword } from '@/store/main/actions';
 import { commitAddNotification } from '@/store/main/mutations';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import ResetPasswordForm from '@/views/components/views/resetPassword/ResetPasswordForm.vue';
 
-@Component({
-  components: {
-    BaseButtonSubmit,
-    BaseFormCard,
-    ResetPasswordForm,
-  },
-})
-export default class ResetPassword extends Vue {
-  public isValidForm: boolean = false;
-  public isLoading: boolean = false;
-  public appName = appName;
-  public password = '';
-  public passwordComfirmation = '';
+const isValidForm = ref<boolean>(false);
+const isLoading = ref<boolean>(false);
+const password = ref<string>('');
+const passwordComfirmation = ref<string>('');
 
-  public mounted() {
-    this.checkToken();
+const reset = (): void => {
+  password.value = '';
+  passwordComfirmation.value = '';
+  // @ts-ignore
+  this.$validator.reset();
+};
+
+const cancel = (): void => {
+  router.push({ name: 'top' });
+};
+
+const checkToken = () => {
+  const token = router.currentRoute.query.token as string;
+  if (!token) {
+    commitAddNotification(store, {
+      content:
+        '必要なトークンがセットされていません。再度パスワードの再発行を行ってください。',
+      color: 'error',
+    });
+
+    router.push({ name: 'passwordRecovery' });
+  } else {
+    return token;
   }
+};
 
-  public reset() {
-    this.password = '';
-    this.passwordComfirmation = '';
-    // @ts-ignore
-    this.$validator.reset();
-  }
-
-  public cancel() {
-    // @ts-ignore
-    this.$router.push({ name: 'top' });
-  }
-
-  public checkToken() {
-    // @ts-ignore
-    const token = this.$router.currentRoute.query.token as string;
-    if (!token) {
-      commitAddNotification(this.$store, {
-        content: 'No token provided in the URL, start a new password recovery',
-        color: 'error',
+const submit = async (): Promise<void> => {
+  if (isValidForm) {
+    const token = checkToken();
+    if (token) {
+      await dispatchResetPassword(store, {
+        token,
+        password: password.value,
       });
-      // @ts-ignore
-      this.$router.push({ name: 'passwordRecovery' });
-    } else {
-      return token;
-    }
-  }
 
-  public async submit() {
-    // @ts-ignore
-    if (await this.$validator.validateAll()) {
-      const token = this.checkToken();
-      if (token) {
-        await dispatchResetPassword(this.$store, {
-          token,
-          password: this.password,
-        });
-        // @ts-ignore
-        this.$router.push({ name: 'top' });
-      }
+      router.push({ name: 'top' });
     }
   }
-}
+};
+
+onMounted(() => {
+  checkToken();
+});
 </script>

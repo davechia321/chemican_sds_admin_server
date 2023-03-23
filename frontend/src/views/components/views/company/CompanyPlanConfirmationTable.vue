@@ -51,31 +51,39 @@
   </v-simple-table>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator';
+<script setup lang="ts">
 import { DateTime } from 'luxon';
 
-import { readCompany } from '@/store/main/getters';
+import { store } from '@/store/index';
 import { PlanId } from '@/lib/enum';
+import { readCompany } from '@/store/main/getters';
 
-@Component
-export default class CompanyTable extends Vue {
-  @Prop({ type: String, default: 'xxxx' })
-  public creditLastDigit!: string;
-  @Prop({ type: String, default: 'visa' })
-  public creditBrand!: string;
-  @Prop({ type: String, default: '2022-10-03T06:40:48.580289' })
-  public subscribedAt!: string;
-  @Prop({ type: String, default: '2023-10-04T06:40:48.580289' })
-  public renewedAt!: string;
-  @Prop({ type: Number, default: PlanId.FREE.value })
-  public planId!: number;
+const props = defineProps({
+  creditLastDigit: {
+    type: String,
+    default: 'xxxx',
+  },
+  creditBrand: {
+    type: String,
+    default: 'visa',
+  },
+  planId: {
+    type: Number,
+    default: PlanId.FREE.value,
+  },
+  subscribedAt: {
+    type: String,
+    default: '2022-10-03T06:40:48.580289',
+  },
+  renewedAt: {
+    type: String,
+    default: '2023-10-04T06:40:48.580289',
+  },
+});
 
-  public PlanId = PlanId;
-  public company = readCompany(this.$store);
+const company = readCompany(store);
 
-  public formatToDateTime = (dateTime: string): string => {
-    return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
-  };
-}
+const formatToDateTime = (dateTime: string): string => {
+  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
+};
 </script>

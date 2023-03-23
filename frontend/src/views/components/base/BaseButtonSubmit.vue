@@ -11,18 +11,23 @@
   </v-btn>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator';
-
-@Component
-export default class User extends Vue {
-  @Prop({ type: String, default: '' })
-  public text!: string;
-  @Prop({ type: Boolean, default: false })
-  public isLoading!: boolean;
-  @Prop({ type: Boolean, default: false })
-  public disabled!: boolean;
-  @Prop({ type: String, default: '100%' })
-  public width!: string;
-}
+<script setup lang="ts">
+defineProps({
+  text: {
+    type: String,
+    default: '',
+  },
+  isLoading: {
+    type: Boolean,
+    default: false,
+  },
+  disabled: {
+    type: Boolean,
+    default: false,
+  },
+  width: {
+    type: String,
+    default: '100%',
+  },
+});
 </script>

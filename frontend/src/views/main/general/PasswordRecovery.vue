@@ -30,43 +30,32 @@
   </v-content>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 
-import { appName } from '@/env';
+import { store } from '@/store/index';
 import { dispatchPasswordRecovery } from '@/store/main/actions';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
-
 import PasswordRecoveryForm from '@/views/components/views/passwordRecovery/PasswordRecoveryForm.vue';
 
-@Component({
-  components: {
-    BaseButtonSubmit,
-    BaseFormCard,
-    PasswordRecoveryForm,
-  },
-})
-export default class Login extends Vue {
-  public isValidForm: boolean = false;
-  public isLoading: boolean = false;
-  public email: string = '';
-  public appName = appName;
+const isValidForm = ref<boolean>(false);
+const isLoading = ref<boolean>(false);
+const email = ref<string>('');
 
-  public async submit() {
-    try {
-      this.isLoading = true;
+const submit = async (): Promise<void> => {
+  try {
+    isLoading.value = true;
 
-      const data = { username: this.email };
+    const data = { username: email.value };
 
-      await dispatchPasswordRecovery(this.$store, data);
-    } catch (e) {
-      console.log(e);
-    } finally {
-      this.isLoading = false;
-    }
+    await dispatchPasswordRecovery(store, data);
+  } catch (e) {
+    console.log(e);
+  } finally {
+    isLoading.value = false;
   }
-}
+};
 </script>
 
 <style></style>

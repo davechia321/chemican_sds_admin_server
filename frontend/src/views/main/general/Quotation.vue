@@ -58,55 +58,43 @@
   </v-content>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
+import { store } from '@/store/index';
 
-import { appName } from '@/env';
 import { QuotationRequestBody } from '@/interfaces/api/info';
 import { dispatchPostQuotation } from '@/store/main/actions';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import QuotationForm from '@/views/components/views/quotation/QuotationForm.vue';
 import { PlanId } from '@/lib/enum';
 
-@Component({
-  components: {
-    QuotationForm,
-    BaseFormCard,
-    BaseButtonSubmit,
-    BaseButtonText,
-  },
-})
-export default class Login extends Vue {
-  public isValidForm: boolean = false;
-  public isLoading: boolean = false;
-  public userName: string = '';
-  public companyName: string = '';
-  public email: string = '';
-  public phone: string = '';
-  public planId: number = PlanId.STARTER.value;
-  public appName = appName;
+const isValidForm = ref<boolean>(false);
+const isLoading = ref<boolean>(false);
+const userName = ref<string>('');
+const companyName = ref<string>('');
+const email = ref<string>('');
+const phone = ref<string>('');
+const planId = ref<number>(PlanId.STARTER.value);
 
-  async submit(): Promise<void> {
-    this.isLoading = true;
-    try {
-      const data: QuotationRequestBody = {
-        user_name: this.userName,
-        email: this.email,
-        phone: this.phone,
-        company_name: this.companyName,
-        plan_id: this.planId,
-      };
+const submit = async (): Promise<void> => {
+  isLoading.value = true;
+  try {
+    const data: QuotationRequestBody = {
+      user_name: userName.value,
+      email: email.value,
+      phone: phone.value,
+      company_name: companyName.value,
+      plan_id: planId.value,
+    };
 
-      await dispatchPostQuotation(this.$store, { payload: data });
-    } catch (e) {
-      console.log(e);
-    } finally {
-      this.isLoading = false;
-    }
+    await dispatchPostQuotation(store, { payload: data });
+  } catch (e) {
+    console.log(e);
+  } finally {
+    isLoading.value = false;
   }
-}
+};
 </script>
 
 <style></style>

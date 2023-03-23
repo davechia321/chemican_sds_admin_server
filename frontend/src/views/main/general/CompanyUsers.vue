@@ -57,8 +57,8 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
 
 import {
   dispatchCreateCompanyUser,
@@ -66,78 +66,70 @@ import {
   dispatchGetCompanyUser,
 } from '@/store/main/actions';
 import { readCompany } from '@/store/main/getters';
-
+import { store } from '@/store/index';
 import { CompanyUserCreateRequestBody } from '@/interfaces/api/company';
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
 import CompanyUsersTable, {
   User,
 } from '@/views/components/views/company/CompanyUsersTable.vue';
 
-@Component({
-  components: {
-    CompanyUsersTable,
-    CompanyUserForm,
-  },
-})
-export default class Company extends Vue {
-  public dialog = false;
-  public isValidForm: boolean = false;
-  public name: string = '';
-  public email: string = '';
-  public users: Array<User> = [];
+const dialog = ref<boolean>(false);
+const isValidForm = ref<boolean>(false);
+const name = ref<string>('');
+const email = ref<string>('');
+const users = ref<Array<User>>([]);
 
-  resetForm() {
-    this.name = '';
-    this.email = '';
+const resetForm = (): void => {
+  name.value = '';
+  email.value = '';
+};
+
+const getCompanyUser = async (): Promise<void> => {
+  users.value.splice(0);
+
+  const response = await dispatchGetCompanyUser(store, {
+    companyId: readCompany(store)['uuid'],
+  });
+  if (response) {
+    users.value.push(
+      ...response.data.map((x) => {
+        return {
+          name: x.name,
+          email: x.email,
+          createdAt: x.created_at,
+        };
+      })
+    );
   }
+};
 
-  async getCompanyUser() {
-    this.users.splice(0);
+const createCompanyUser = async (): Promise<void> => {
+  dialog.value = false;
 
-    const response = await dispatchGetCompanyUser(this.$store, {
-      companyId: readCompany(this.$store)['uuid'],
-    });
-    if (response) {
-      this.users.push(
-        ...response.data.map((x) => {
-          return {
-            name: x.name,
-            email: x.email,
-            createdAt: x.created_at,
-          };
-        })
-      );
-    }
-  }
+  const form: CompanyUserCreateRequestBody = {
+    name: name.value,
+    email: email.value,
+  };
 
-  async createCompanyUser() {
-    this.dialog = false;
+  await dispatchCreateCompanyUser(store, {
+    payload: form,
+    companyId: readCompany(store)['uuid'],
+  });
+  await getCompanyUser();
+  resetForm();
+};
 
-    const form: CompanyUserCreateRequestBody = {
-      name: this.name,
-      email: this.email,
-    };
+const deleteCompanyUser = async (email: string): Promise<void> => {
+  dialog.value = false;
 
-    await dispatchCreateCompanyUser(this.$store, {
-      payload: form,
-      companyId: readCompany(this.$store)['uuid'],
-    });
-    await this.getCompanyUser();
-    this.resetForm();
-  }
+  await dispatchDeleteCompanyUser(store, {
+    companyId: readCompany(store)['uuid'],
+    email: email,
+  });
+  await getCompanyUser();
+};
 
-  async deleteCompanyUser(email: string) {
-    this.dialog = false;
-
-    await dispatchDeleteCompanyUser(this.$store, {
-      companyId: readCompany(this.$store)['uuid'],
-      email: email,
-    });
-    await this.getCompanyUser();
-  }
-
-  async mounted() {
-    await this.getCompanyUser();
-  }
-}
+onMounted(async () => {
+  await getCompanyUser();
+});
 </script>
