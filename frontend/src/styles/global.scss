@@ -259,9 +259,25 @@
 }
 
 .height-without-header {
-  height: calc(100vh - 130px)
+  height: calc(100vh - 130px);
 }
 
 .v-navigation-drawer__content {
   overflow-x: scroll;
+}
+.sds-detail-attach .row {
+  width: 100%;
+}
+.sds-table-section0 td:first-child,
+.sds-table-section1 td:first-child {
+  width: 170px !important;
+}
+.sds-table-section2 td:first-child {
+  width: 200px !important;
+}
+.sds-table-section3 .edit-button {
+  min-width: 60px !important;
+}
+.sds-table-section3 .content-item-title {
+  min-width: 200px !important;
 }

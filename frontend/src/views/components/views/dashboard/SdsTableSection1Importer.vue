@@ -1,5 +1,10 @@
 <template>
-  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+  <v-form
+    class="sds-table-section1"
+    v-model="isValid"
+    @input="updateIsValid"
+    ref="form"
+  >
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
@@ -63,10 +68,10 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref, computed, onMounted } from 'vue';
-import { requiredSelection, isNumberAndHyphenArray } from '@/lib/rule';
-import { textFormList } from '@/lib/formItem';
 import { FormItem } from '@/interfaces/lib/model';
+import { textFormList } from '@/lib/formItem';
+import { isNumberAndHyphenArray, requiredSelection } from '@/lib/rule';
+import { computed, onMounted, PropType, ref } from 'vue';
 
 export interface SdsSection1Importer {
   id: number;

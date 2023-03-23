@@ -1,5 +1,10 @@
 <template>
-  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+  <v-form
+    class="sds-table-section2"
+    v-model="isValid"
+    @input="updateIsValid"
+    ref="form"
+  >
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
@@ -207,11 +212,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 
+import { FormItem } from '@/interfaces/lib/model';
 import { signalWordsList } from '@/lib/formItem';
 import { requiredSelection } from '@/lib/rule';
-import { FormItem } from '@/interfaces/lib/model';
 
 defineProps({
   isEditing: {
