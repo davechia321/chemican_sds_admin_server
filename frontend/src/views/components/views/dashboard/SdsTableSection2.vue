@@ -264,7 +264,7 @@
               @change="updateOrganicPeroxides"
               :rules="[requiredSelection]"
               name="organicPeroxides"
-              label="酸化性固体(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
+              label="有機過酸化物(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
               hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
               chips
               multiple
@@ -636,7 +636,9 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">特定標的臓器毒性（単回暴露）</td>
+          <td class="content-item-title col-4">
+            特定標的臓器・全身毒性（単回ばく露）
+          </td>
           <td>
             <v-row
               v-for="(
@@ -678,7 +680,7 @@
                     )
                   "
                   name="specificTargetOrganToxicitySingleExposures"
-                  label="特定標的臓器毒性（単回暴露）"
+                  label="特定標的臓器・全身毒性（単回曝露）"
                   type="text"
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
@@ -765,7 +767,9 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">特定標的臓器毒性（反復暴露）</td>
+          <td class="content-item-title col-4">
+            特定標的臓器・全身毒性（反復ばく露）
+          </td>
           <td>
             <v-row
               v-for="(
@@ -807,7 +811,7 @@
                     )
                   "
                   name="specificTargetOrganToxicityRepeatedExposures"
-                  label="特定標的臓器毒性（反復暴露）"
+                  label="特定標的臓器・全身毒性（反復曝露）"
                   type="text"
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
