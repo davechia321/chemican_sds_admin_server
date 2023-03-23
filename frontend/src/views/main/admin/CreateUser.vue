@@ -71,56 +71,55 @@
   </v-container>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
 
-import { dispatchGetUsers, dispatchCreateUser } from '@/store/admin/actions';
+import { store } from '@/store/index';
+import router from '@/router';
+import { dispatchCreateUser } from '@/store/admin/actions';
 
-@Component
-export default class CreateUser extends Vue {
-  public valid = false;
-  public fullName: string = '';
-  public email: string = '';
-  public isActive: boolean = true;
-  public isSuperuser: boolean = false;
-  public setPassword = false;
-  public password1: string = '';
-  public password2: string = '';
+const valid = ref<boolean>(false);
+const fullName = ref<string>('');
+const email = ref<string>('');
+const isActive = ref<boolean>(true);
+const isSuperuser = ref<boolean>(false);
+const setPassword = ref<boolean>(false);
+const password1 = ref<string>('');
+const password2 = ref<string>('');
+const form = ref<any | null>(null);
 
-  public async mounted() {
-    await dispatchGetUsers(this.$store);
-    this.reset();
+const reset = (): void => {
+  password1.value = '';
+  password2.value = '';
+  fullName.value = '';
+  email.value = '';
+  isActive.value = true;
+  isSuperuser.value = false;
+  form.value.reset();
+};
+
+const cancel = (): void => {
+  router.back()
+};
+
+const submit = async (): Promise<void> => {
+  if (form.value.validateAll()) {
+    const updatedProfile = {
+      email: email.value,
+      name: fullName.value,
+      password: password1.value,
+      is_active: isActive.value,
+    };
+
+    // @ts-ignore
+    await dispatchCreateUser(store, updatedProfile);
+    router.push({ name: 'adminUsers' });
   }
+};
 
-  public reset() {
-    this.password1 = '';
-    this.password2 = '';
-    this.fullName = '';
-    this.email = '';
-    this.isActive = true;
-    this.isSuperuser = false;
-    this.$validator.reset();
+onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
   }
-
-  public cancel() {
-    this.$router.back();
-  }
-
-  public async submit() {
-    if (await this.$validator.validateAll()) {
-      const updatedProfile = {
-        email: this.email,
-        name: this.fullName,
-        password: this.password1,
-        is_active: this.isActive,
-      };
-
-      updatedProfile.is_active = this.isActive;
-      updatedProfile.password = this.password1;
-      // @ts-ignore
-      await dispatchCreateUser(this.$store, updatedProfile);
-      this.$router.push('/main/admin/users');
-    }
-  }
-}
+});
 </script>

@@ -3,8 +3,8 @@
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
-      @input="$emit('update:email', $event)"
-      :rules="[rules.required]"
+      @input="updateEmail"
+      :rules="[required]"
       name="email"
       type="text"
       outlined
@@ -14,8 +14,8 @@
     <p class="mb-0">ユーザー名</p>
     <v-text-field
       :value="userName"
-      @input="$emit('update:userName', $event)"
-      :rules="[rules.required(userName)]"
+      @input="updateUserName"
+      :rules="[required]"
       name="userName"
       type="text"
       outlined
@@ -25,8 +25,8 @@
     <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
-      @input="$emit('update:companyName', $event)"
-      :rules="[rules.required(companyName)]"
+      @input="updateCompanyName"
+      :rules="[required]"
       name="companyName"
       type="text"
       outlined
@@ -36,11 +36,11 @@
     <p class="mb-0">パスワード</p>
     <v-text-field
       :value="password"
-      @input="$emit('update:password', $event)"
+      @input="updatePassword"
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
       @click:append="showPassword = !showPassword"
       :type="showPassword ? 'text' : 'password'"
-      :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
+      :rules="[required, isRightLengthPassword]"
       name="password"
       id="password"
       outlined
@@ -54,11 +54,7 @@
       @click:append="showPasswordConfirmation = !showPasswordConfirmation"
       :type="showPasswordConfirmation ? 'text' : 'password'"
       :rules="[
-        rules.isComfirmed(
-          password,
-          passwordComfirmation,
-          'パスワードが一致しません'
-        ),
+        isComfirmed(password, passwordComfirmation, 'パスワードが一致しません'),
       ]"
       name="passwordComfirmation"
       id="passwordComfirmation"
@@ -68,9 +64,10 @@
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
-import { required, isComfirmed, isRightLengthPassword } from '@/lib/rule';
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
 
 export interface SignUpFormData {
   email: string;
@@ -80,37 +77,58 @@ export interface SignUpFormData {
   passwordComfirmation: string;
 }
 
-@Component
-export default class SignUpForm extends Vue {
-  @Prop({ type: String, required: true })
-  public userName!: string;
+defineProps({
+  email: {
+    type: String,
+    required: true,
+  },
+  userName: {
+    type: String,
+    required: true,
+  },
+  companyName: {
+    type: String,
+    required: true,
+  },
+  password: {
+    type: String,
+    required: true,
+  },
+});
 
-  @Prop({ type: String, required: true })
-  public companyName!: string;
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:userName', data: string): void;
+  (e: 'update:companyName', data: string): void;
+  (e: 'update:email', data: string): void;
+  (e: 'update:password', data: string): void;
+  (e: 'update:passwordComfirmation', data: string): void;
+}>();
 
-  @Prop({ type: String, required: true })
-  public email!: string;
+const isValidForm = ref(false);
+const showPassword = ref(false);
+const showPasswordConfirmation = ref(false);
+const passwordComfirmation = ref('');
 
-  @Prop({ type: String, required: true })
-  public password!: string;
+const updateUserName = (e: string) => {
+  emits('update:userName', e);
+};
 
-  public passwordComfirmation: string = '';
+const updateCompanyName = (e: string) => {
+  emits('update:companyName', e);
+};
 
-  public isValidForm: boolean = false;
-  public showPassword: boolean = false;
-  public showPasswordConfirmation: boolean = false;
+const updateEmail = (e: string) => {
+  emits('update:email', e);
+};
 
-  public rules = {
-    required: required,
-    isComfirmed: isComfirmed,
-    isRightLengthPassword: isRightLengthPassword,
-  };
+const updatePassword = (e: string) => {
+  emits('update:password', e);
+};
 
-  @Watch('isValidForm')
-  onChange() {
-    this.$emit('update:isValidForm', this.isValidForm);
-  }
-}
+const updatePasswordComfirmation = (e: string) => {
+  emits('update:passwordComfirmation', e);
+};
 </script>
 
 <style></style>

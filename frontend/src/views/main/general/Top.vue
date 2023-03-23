@@ -743,19 +743,8 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
-
+<script setup lang="ts">
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-
-@Component({
-  components: {
-    BaseButtonSubmit,
-  },
-})
-export default class Login extends Vue {
-  public model = null;
-}
 </script>
 
 <style></style>

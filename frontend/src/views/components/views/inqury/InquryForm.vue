@@ -1,10 +1,10 @@
 <template>
-  <v-form v-model="isValidForm">
+  <v-form v-model="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
-      @input="$emit('update:companyName', $event)"
-      :rules="[rules.required(companyName)]"
+      @input="updateCompanyName"
+      :rules="[required]"
       name="companyName"
       type="text"
       outlined
@@ -13,8 +13,8 @@
     <p class="mb-0">氏名</p>
     <v-text-field
       :value="userName"
-      @input="$emit('update:userName', $event)"
-      :rules="[rules.required(userName)]"
+      @input="updateUserName"
+      :rules="[required]"
       name="userName"
       type="text"
       outlined
@@ -23,8 +23,8 @@
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
-      @input="$emit('update:email', $event)"
-      :rules="[rules.required]"
+      @input="updateEmail"
+      :rules="[required]"
       name="email"
       type="text"
       outlined
@@ -33,22 +33,21 @@
     <p class="mb-0">連絡先</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
-      @input="$emit('update:phone', formatPhoneNumber($event, 'JP'))"
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       name="phone"
       type="text"
-      :rules="[rules.phoneNumber]"
+      :rules="[phoneNumber]"
       outlined
       dense
     />
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 
-import { required, isComfirmed, isRightLengthPassword } from '@/lib/rule';
-import { parsePhone, formatPhoneNumber } from '@/lib/formatter';
-import { phoneNumber } from '@/lib/rule';
+import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
+import { phoneNumber, required } from '@/lib/rule';
 
 export interface SignUpFormData {
   email: string;
@@ -58,35 +57,55 @@ export interface SignUpFormData {
   passwordComfirmation: string;
 }
 
-@Component
-export default class SignUpForm extends Vue {
-  @Prop({ type: String, required: true })
-  public userName!: string;
+defineProps({
+  userName: {
+    type: String,
+    required: true,
+  },
+  companyName: {
+    type: String,
+    required: true,
+  },
+  email: {
+    type: String,
+    required: true,
+  },
+  phone: {
+    type: String,
+    required: true,
+    default: '+81122223333',
+  },
+});
 
-  @Prop({ type: String, required: true })
-  public companyName!: string;
+const isValidForm = ref<boolean>(false);
 
-  @Prop({ type: String, required: true })
-  public email!: string;
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:userName', data: string): void;
+  (e: 'update:companyName', data: string): void;
+  (e: 'update:email', data: string): void;
+  (e: 'update:phone', data: string): void;
+}>();
 
-  @Prop({ type: String, required: true, default: '+81122223333' })
-  public phone!: string;
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
 
-  public isValidForm: boolean = false;
+const updateUserName = (e: string) => {
+  emits('update:userName', e);
+};
 
-  public rules = {
-    required: required,
-    phoneNumber: phoneNumber,
-  };
+const updateCompanyName = (e: string) => {
+  emits('update:companyName', e);
+};
 
-  @Watch('isValidForm')
-  onChange() {
-    this.$emit('update:isValidForm', this.isValidForm);
-  }
+const updateEmail = (e: string) => {
+  emits('update:email', e);
+};
 
-  public formatPhoneNumber = formatPhoneNumber;
-  public parsePhone = parsePhone;
-}
+const updatePhone = (e: string) => {
+  emits('update:phone', e);
+};
 </script>
 
 <style></style>

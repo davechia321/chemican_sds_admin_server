@@ -77,64 +77,52 @@
   </v-content>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 
+import { store } from '@/store/index';
 import { DemoRequestBody } from '@/interfaces/api/sds';
 import { dispatchPostDemo } from '@/store/main/actions';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import DemoForm from '@/views/components/views/demo/DemoForm.vue';
 
-@Component({
-  components: {
-    DemoForm,
-    BaseFormCard,
-    BaseButtonSubmit,
-    BaseButtonText,
-  },
-})
-export default class Login extends Vue {
-  public isValidForm: boolean = false;
-  public isLoading: boolean = false;
-  public file: File | null = null;
+const isValidForm = ref<boolean>(false);
+const isLoading = ref<boolean>(false);
+const file = ref<File | null>(null);
 
-  async submit(): Promise<void> {
-    this.isLoading = true;
-    try {
-      if (this.file) {
-        const data: DemoRequestBody = {
-          file: this.file,
-        };
-        const res = await dispatchPostDemo(this.$store, { payload: data });
-        if (res) {
-          let csvContent = '';
+const submit = async (): Promise<void> => {
+  isLoading.value = true;
+  try {
+    if (file.value) {
+      const data: DemoRequestBody = {
+        file: file.value,
+      };
+      const res = await dispatchPostDemo(store, { payload: data });
+      if (res) {
+        let csvContent = '';
 
-          let rowData = `Label,Text,Section`;
+        let rowData = `Label,Text,Section`;
+        csvContent += rowData + '\r\n';
+
+        // @ts-ignore
+        res.data.data.forEach((row) => {
+          let rowData = `"${row.label}","${row.text}","${row?.section ?? ''}"`;
           csvContent += rowData + '\r\n';
-
-          // @ts-ignore
-          res.data.data.forEach((row) => {
-            let rowData = `"${row.label}","${row.text}","${
-              row?.section ?? ''
-            }"`;
-            csvContent += rowData + '\r\n';
-          });
-          var blob = new Blob([csvContent], { type: 'text/csv' }); //配列に上記の文字列(str)を設定
-          var link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
-          link.download = `${this.file.name.split('.')[0]}.csv`;
-          link.click();
-        }
+        });
+        var blob = new Blob([csvContent], { type: 'text/csv' }); //配列に上記の文字列(str)を設定
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${file.value.name.split('.')[0]}.csv`;
+        link.click();
       }
-    } catch (e) {
-      console.log(e);
-    } finally {
-      this.isLoading = false;
     }
+  } catch (e) {
+    console.log(e);
+  } finally {
+    isLoading.value = false;
   }
-}
+};
 </script>
 
 <style></style>

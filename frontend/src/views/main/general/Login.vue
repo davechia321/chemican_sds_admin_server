@@ -47,53 +47,37 @@
   </v-content>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
+import { store } from '@/store/index';
 
-import { appName } from '@/env';
 import { dispatchLogIn } from '@/store/main/actions';
-import { readLoginError } from '@/store/main/getters';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import LoginForm from '@/views/components/views/login/LoginForm.vue';
 
-@Component({
-  components: {
-    LoginForm,
-    BaseFormCard,
-    BaseButtonSubmit,
-    BaseButtonText,
-  },
-})
-export default class Login extends Vue {
-  public isValidForm: boolean = false;
-  public isLoading: boolean = false;
-  public email: string = '';
-  public password: string = '';
-  public appName = appName;
+const isValidForm = ref<boolean>(false);
+const isLoading = ref<boolean>(false);
+const email = ref<string>('');
+const password = ref<string>('');
 
-  public get loginError() {
-    return readLoginError(this.$store);
+const submit = async (): Promise<void> => {
+  isLoading.value = true;
+
+  try {
+    const data = {
+      username: email.value,
+      password: password.value,
+    };
+
+    await dispatchLogIn(store, data);
+  } catch (e) {
+    console.log(e);
+  } finally {
+    isLoading.value = false;
   }
-
-  async submit() {
-    this.isLoading = true;
-
-    try {
-      const data = {
-        username: this.email,
-        password: this.password,
-      };
-
-      await dispatchLogIn(this.$store, data);
-    } catch (e) {
-      console.log(e);
-    } finally {
-      this.isLoading = false;
-    }
-  }
-}
+};
 </script>
 
 <style></style>

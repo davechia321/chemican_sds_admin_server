@@ -1,10 +1,10 @@
 <template>
-  <v-form v-model="isValidForm">
+  <v-form v-model="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">企業名</p>
     <v-text-field
       :value="companyName"
-      @input="$emit('update:companyName', $event)"
-      :rules="[rules.required(companyName)]"
+      @input="updateCompanyName"
+      :rules="[required]"
       name="companyName"
       type="text"
       outlined
@@ -13,8 +13,8 @@
     <p class="mb-0">氏名</p>
     <v-text-field
       :value="userName"
-      @input="$emit('update:userName', $event)"
-      :rules="[rules.required(userName)]"
+      @input="updateUserName"
+      :rules="[required]"
       name="userName"
       type="text"
       outlined
@@ -23,8 +23,8 @@
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
-      @input="$emit('update:email', $event)"
-      :rules="[rules.required]"
+      @input="updateEmail"
+      :rules="[required]"
       name="email"
       type="text"
       outlined
@@ -33,18 +33,18 @@
     <p class="mb-0">連絡先</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
-      @input="$emit('update:phone', formatPhoneNumber($event, 'JP'))"
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
       name="phone"
       type="text"
       outlined
       dense
-      :rules="[rules.phoneNumber]"
+      :rules="[phoneNumber]"
     />
 
     <p class="mb-0">プラン</p>
     <v-select
       :value="planId"
-      @input="$emit('update:planId', $event)"
+      @input="updatePlanId"
       :items="quotations"
       name="plan"
       outlined
@@ -53,12 +53,12 @@
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 
-import { required, phoneNumber } from '@/lib/rule';
-import { parsePhone, formatPhoneNumber } from '@/lib/formatter';
+import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { quotations } from '@/lib/formItem';
+import { phoneNumber, required } from '@/lib/rule';
 
 export interface SignUpFormData {
   email: string;
@@ -68,39 +68,64 @@ export interface SignUpFormData {
   passwordComfirmation: string;
 }
 
-@Component
-export default class SignUpForm extends Vue {
-  @Prop({ type: String, required: true })
-  public userName!: string;
+defineProps({
+  userName: {
+    type: String,
+    required: true,
+  },
+  companyName: {
+    type: String,
+    required: true,
+  },
+  email: {
+    type: String,
+    required: true,
+  },
+  phone: {
+    type: String,
+    required: true,
+    default: '+81122223333',
+  },
+  planId: {
+    type: Number,
+    required: true,
+  },
+});
 
-  @Prop({ type: String, required: true })
-  public companyName!: string;
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:userName', data: string): void;
+  (e: 'update:companyName', data: string): void;
+  (e: 'update:email', data: string): void;
+  (e: 'update:phone', data: string): void;
+  (e: 'update:planId', data: number): void;
+}>();
 
-  @Prop({ type: String, required: true })
-  public email!: string;
+const isValidForm = ref<boolean>(false);
 
-  @Prop({ type: String, required: true, default: '+81122223333' })
-  public phone!: string;
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
 
-  @Prop({ type: Number, required: true })
-  public planId!: number;
+const updateUserName = (e: string) => {
+  emits('update:userName', e);
+};
 
-  public isValidForm: boolean = false;
+const updateCompanyName = (e: string) => {
+  emits('update:companyName', e);
+};
 
-  public rules = {
-    required: required,
-    phoneNumber: phoneNumber,
-  };
+const updateEmail = (e: string) => {
+  emits('update:email', e);
+};
 
-  @Watch('isValidForm')
-  onChange() {
-    this.$emit('update:isValidForm', this.isValidForm);
-  }
+const updatePhone = (e: string) => {
+  emits('update:phone', e);
+};
 
-  public formatPhoneNumber = formatPhoneNumber;
-  public parsePhone = parsePhone;
-  public quotations = quotations;
-}
+const updatePlanId = (e: number) => {
+  emits('update:planId', e);
+};
 </script>
 
 <style></style>

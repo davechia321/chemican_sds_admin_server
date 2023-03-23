@@ -11,77 +11,83 @@
     </v-snackbar>
   </div>
 </template>
-<script lang="ts">
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue';
+
+import { store } from '@/store/index';
 import { dispatchRemoveNotification } from '@/store/main/actions';
 import { readFirstNotification } from '@/store/main/getters';
 import { commitRemoveNotification } from '@/store/main/mutations';
 import { AppNotification } from '@/store/main/state';
-import { Component, Vue, Watch } from 'vue-property-decorator';
 
-@Component
-export default class BaseNotificationsManager extends Vue {
-  public show: boolean = false;
-  public text: string = '';
-  public showProgress: boolean = false;
-  public currentNotification: AppNotification | false = false;
+const show = ref<boolean>(false);
+const showProgress = ref<boolean>(false);
+const currentNotification = ref<AppNotification | boolean>(false);
 
-  public async hide() {
-    this.show = false;
-    await new Promise((resolve, reject) => setTimeout(() => resolve(), 500));
-  }
+const hide = async (): Promise<void> => {
+  show.value = false;
+  // @ts-ignore
+  await new Promise((resolve, reject) => setTimeout(() => resolve(), 500));
+};
 
-  public async close() {
-    await this.hide();
-    await this.removeCurrentNotification();
-  }
+const close = async (): Promise<void> => {
+  await hide();
+  await removeCurrentNotification();
+};
 
-  public async removeCurrentNotification() {
-    if (this.currentNotification) {
-      commitRemoveNotification(this.$store, this.currentNotification);
-    }
-  }
-
-  public get firstNotification() {
-    return readFirstNotification(this.$store);
-  }
-
-  public async setNotification(notification: AppNotification | false) {
-    if (this.show) {
-      await this.hide();
-    }
-    if (notification) {
-      this.currentNotification = notification;
-      this.showProgress = notification.showProgress || false;
-      this.show = true;
-    } else {
-      this.currentNotification = false;
-    }
-  }
-
-  @Watch('firstNotification')
-  public async onNotificationChange(
-    newNotification: AppNotification | false,
-    oldNotification: AppNotification | false
+const removeCurrentNotification = async (): Promise<void> => {
+  if (
+    currentNotification.value &&
+    typeof currentNotification.value !== 'boolean'
   ) {
-    if (newNotification !== this.currentNotification) {
-      await this.setNotification(newNotification);
+    commitRemoveNotification(store, currentNotification.value);
+  }
+};
+
+const firstNotification = ref<AppNotification | false>(
+  readFirstNotification(store)
+);
+
+const currentNotificationContent = computed((): string => {
+  // @ts-ignore
+  return (currentNotification.value && currentNotification.value.content) || '';
+});
+
+const currentNotificationColor = computed((): string => {
+  return (
+    // @ts-ignore
+    (currentNotification.value && currentNotification.value.color) || 'info'
+  );
+});
+
+const setNotification = async (
+  notification: AppNotification | false
+): Promise<void> => {
+  if (show.value) {
+    await hide();
+  }
+  if (notification) {
+    currentNotification.value = notification;
+    showProgress.value = notification.showProgress || false;
+    show.value = true;
+  } else {
+    currentNotification.value = false;
+  }
+};
+
+watch(
+  () => store.state.main.notifications[0],
+  async (newNotification: any, oldNotification: any) => {
+    if (newNotification !== currentNotification.value) {
+      await setNotification(newNotification);
       if (newNotification) {
-        dispatchRemoveNotification(this.$store, {
+        dispatchRemoveNotification(store, {
           notification: newNotification,
           timeout: 6500,
         });
       }
     }
-  }
-
-  public get currentNotificationContent() {
-    return (this.currentNotification && this.currentNotification.content) || '';
-  }
-
-  public get currentNotificationColor() {
-    return (
-      (this.currentNotification && this.currentNotification.color) || 'info'
-    );
-  }
-}
+  },
+  { deep: true }
+);
 </script>

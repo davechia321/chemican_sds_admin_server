@@ -25,39 +25,32 @@
   </div>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { reactive, ref } from 'vue';
 
 import {
   dispatchGetCompany,
   dispatchUpdateCompany,
 } from '@/store/main/actions';
+import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
 import CompanyEditForm from '@/views/components/views/company/CompanyEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 
-@Component({
-  components: {
-    CompanyEditForm,
-    BaseButtonSubmit,
-  },
-})
-export default class User extends Vue {
-  public isValidForm: boolean = false;
-  public company = { ...readCompany(this.$store) };
+const isValidForm = ref<boolean>(false);
+const company = reactive({ ...readCompany(store) });
 
-  async updateCompany() {
-    const form = {
-      name: this.company.name,
-      phone: this.company.phone,
-    };
-    await dispatchUpdateCompany(this.$store, {
-      params: {
-        companyId: this.company.uuid,
-      },
-      payload: form,
-    });
-    await dispatchGetCompany(this.$store, { companyId: this.company.uuid });
-  }
-}
+const updateCompany = async (): Promise<void> => {
+  const form = {
+    name: company.name,
+    phone: company.phone,
+  };
+  await dispatchUpdateCompany(store, {
+    params: {
+      companyId: company.uuid,
+    },
+    payload: form,
+  });
+  await dispatchGetCompany(store, { companyId: company.uuid });
+};
 </script>

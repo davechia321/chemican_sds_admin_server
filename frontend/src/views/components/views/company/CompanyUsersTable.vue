@@ -71,10 +71,11 @@
   </v-simple-table>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator';
+<script setup lang="ts">
+import { PropType, ref } from 'vue';
 import { DateTime } from 'luxon';
 
+import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 
 export interface User {
@@ -83,24 +84,30 @@ export interface User {
   createdAt: string;
 }
 
-@Component
-export default class CompanyUsersTable extends Vue {
-  @Prop({ type: Array, required: true })
-  public users!: Array<User>;
+defineProps({
+  users: {
+    type: Array as PropType<Array<User>>,
+    default: () => [],
+    required: true,
+  },
+});
 
-  public formatDate = (dateTime: string): string => {
-    return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
-  };
+const emits = defineEmits<{
+  (e: 'deleteCompanyUser', email: string): void;
+}>();
 
-  public dialog = false;
-  public isMyAccount = (email: string): boolean => {
-    const myEmail = readUserProfile(this.$store)['email'];
-    return myEmail == email;
-  };
+const formatDate = (dateTime: string): string => {
+  return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
+};
 
-  deleteCompanyUser(email: string) {
-    this.dialog = false;
-    this.$emit('deleteCompanyUser', email);
-  }
-}
+const dialog = ref<boolean>(false);
+const isMyAccount = (email: string): boolean => {
+  const myEmail = readUserProfile(store)['email'];
+  return myEmail == email;
+};
+
+const deleteCompanyUser = (email: string): void => {
+  dialog.value = false;
+  emits('deleteCompanyUser', email);
+};
 </script>

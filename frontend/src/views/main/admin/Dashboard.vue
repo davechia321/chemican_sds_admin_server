@@ -9,25 +9,14 @@
   </v-main>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
-
+<script setup lang="ts">
 import { dispatchUserLogOut } from '@/store/main/actions';
-
+import { store } from '@/store/index';
 import AdminAppBar from '@/views/components/views/dashboard/AdminAppBar.vue';
-import StatusBar from '@/views/components/views/dashboard/StatusBar.vue';
 
-@Component({
-  components: {
-    AdminAppBar,
-    StatusBar,
-  },
-})
-export default class Dashboard extends Vue {
-  public async logout() {
-    await dispatchUserLogOut(this.$store);
-  }
-}
+const logout = async (): Promise<void> => {
+  await dispatchUserLogOut(store);
+};
 </script>
 
 <style lang="scss" scoped></style>

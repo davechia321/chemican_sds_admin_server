@@ -32,21 +32,23 @@
   </v-simple-table>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop } from 'vue-property-decorator';
-
-@Component
-export default class CompanyTable extends Vue {
-  @Prop({ type: String, required: true })
-  public companyName!: string;
-
-  @Prop({ type: String, required: true })
-  public userName!: string;
-
-  @Prop({ type: String, required: true })
-  public email!: string;
-
-  @Prop({ type: String, required: true })
-  public phone!: string;
-}
+<script setup lang="ts">
+const props = defineProps({
+  companyName: {
+    type: String,
+    required: true,
+  },
+  userName: {
+    type: String,
+    required: true,
+  },
+  email: {
+    type: String,
+    required: true,
+  },
+  phone: {
+    type: String,
+    required: true,
+  },
+});
 </script>

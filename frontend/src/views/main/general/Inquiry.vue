@@ -61,51 +61,39 @@
   </v-content>
 </template>
 
-<script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
+import { store } from '@/store/index';
 
-import { appName } from '@/env';
 import { InquiryRequestBody } from '@/interfaces/api/info';
 import { dispatchPostInquiry } from '@/store/main/actions';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import InquryForm from '@/views/components/views/inqury/InquryForm.vue';
 
-@Component({
-  components: {
-    InquryForm,
-    BaseFormCard,
-    BaseButtonSubmit,
-    BaseButtonText,
-  },
-})
-export default class Login extends Vue {
-  public isValidForm: boolean = false;
-  public isLoading: boolean = false;
-  public userName: string = '';
-  public companyName: string = '';
-  public email: string = '';
-  public phone: string = '';
-  public appName = appName;
+const isValidForm = ref<boolean>(false);
+const isLoading = ref<boolean>(false);
+const userName = ref<string>('');
+const companyName = ref<string>('');
+const email = ref<string>('');
+const phone = ref<string>('');
 
-  async submit(): Promise<void> {
-    this.isLoading = true;
-    try {
-      const data: InquiryRequestBody = {
-        user_name: this.userName,
-        email: this.email,
-        phone: this.phone,
-        company_name: this.companyName,
-      };
-      await dispatchPostInquiry(this.$store, { payload: data });
-    } catch (e) {
-      console.log(e);
-    } finally {
-      this.isLoading = false;
-    }
+const submit = async (): Promise<void> => {
+  isLoading.value = true;
+  try {
+    const data: InquiryRequestBody = {
+      user_name: userName.value,
+      email: email.value,
+      phone: phone.value,
+      company_name: companyName.value,
+    };
+    await dispatchPostInquiry(store, { payload: data });
+  } catch (e) {
+    console.log(e);
+  } finally {
+    isLoading.value = false;
   }
-}
+};
 </script>
 
 <style></style>

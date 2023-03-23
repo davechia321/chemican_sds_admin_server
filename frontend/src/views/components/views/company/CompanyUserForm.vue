@@ -1,10 +1,10 @@
 <template>
-  <v-form v-model="isValidForm">
+  <v-form v-model="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
-      @input="$emit('update:email', $event)"
-      :rules="[rules.required]"
+      @input="updateEmail"
+      :rules="[required]"
       name="email"
       label="メールアドレス"
       type="text"
@@ -15,8 +15,8 @@
     <p class="mb-0">ユーザー名</p>
     <v-text-field
       :value="name"
-      @input="$emit('update:name', $event)"
-      :rules="[rules.required(name)]"
+      @input="updateName"
+      :rules="[required]"
       name="name"
       label="ユーザー名"
       type="text"
@@ -26,8 +26,8 @@
   </v-form>
 </template>
 
-<script lang="ts">
-import { Component, Vue, Prop, Watch } from 'vue-property-decorator';
+<script setup lang="ts">
+import { ref } from 'vue';
 import { required } from '@/lib/rule';
 
 export interface CompanyUserFormData {
@@ -35,25 +35,36 @@ export interface CompanyUserFormData {
   name: string;
 }
 
-@Component
-export default class CompanyUserForm extends Vue {
-  @Prop({ type: String, required: true })
-  public name!: string;
+defineProps({
+  name: {
+    type: String,
+    required: true,
+  },
+  email: {
+    type: String,
+    required: true,
+  },
+});
 
-  @Prop({ type: String, required: true })
-  public email!: string;
+const isValidForm = ref<boolean>(false);
 
-  public isValidForm: boolean = false;
+const emits = defineEmits<{
+  (e: 'update:isValidForm', data: boolean): void;
+  (e: 'update:email', data: string): void;
+  (e: 'update:name', data: string): void;
+}>();
 
-  public rules = {
-    required: required,
-  };
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
 
-  @Watch('isValidForm')
-  onChange() {
-    this.$emit('update:isValidForm', this.isValidForm);
-  }
-}
+const updateEmail = (e: string) => {
+  emits('update:email', e);
+};
+
+const updateName = (e: string) => {
+  emits('update:name', e);
+};
 </script>
 
 <style></style>
