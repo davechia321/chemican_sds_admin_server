@@ -2503,7 +2503,6 @@ def update_admin_sds_assistant_log_crosscheck(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
-        print(prev_sds.assistant_log_cross_checks)
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_log_cross_checks) > 0:
