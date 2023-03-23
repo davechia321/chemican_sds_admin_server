@@ -43,6 +43,7 @@
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
                   multiple
+                  deletable-chips
                 />
               </v-col>
             </v-row>
