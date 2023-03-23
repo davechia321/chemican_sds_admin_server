@@ -1,5 +1,10 @@
 <template>
-  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+  <v-form
+    class="sds-table-section0"
+    v-model="isValid"
+    @input="updateIsValid"
+    ref="form"
+  >
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
@@ -202,10 +207,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, PropType, computed, onMounted } from 'vue';
+import { computed, onMounted, PropType, ref } from 'vue';
 
-import { formatToDate } from '@/lib/formatter';
 import { StatusId } from '@/lib/enum';
+import { formatToDate } from '@/lib/formatter';
 
 export interface SdsProduct {
   id: number;

@@ -1,9 +1,14 @@
 <template>
-  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+  <v-form
+    class="sds-table-section3"
+    v-model="isValid"
+    @input="updateIsValid"
+    ref="form"
+  >
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1 edit-button" v-if="isEditing && length >= 2"></td>
           <td class="content-item-title col-4">化学物質名</td>
           <td>
             <v-combobox
@@ -21,7 +26,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1 edit-button" v-if="isEditing && length >= 2"></td>
           <td class="content-item-title col-4">含有割合・含有量・濃度</td>
           <td>
             <v-combobox
@@ -38,7 +43,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2">
+          <td class="col-1 edit-button" v-if="isEditing && length >= 2">
             <v-btn fab color="error" x-small @click="deleteData">
               <v-icon> mdi-minus </v-icon>
             </v-btn>
@@ -62,7 +67,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1 edit-button" v-if="isEditing && length >= 2"></td>
           <td class="content-item-title col-4">
             官報公示番号（安衛法番号）・安衛法番号
           </td>
@@ -105,15 +110,15 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref, computed, onMounted } from 'vue';
+import { computed, onMounted, PropType, ref } from 'vue';
 
+import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
 import {
+  isNumberAndAlphabetsAndHyphenArray,
   required,
   requiredSelection,
-  isNumberAndAlphabetsAndHyphenArray,
 } from '@/lib/rule';
-import { FormItem } from '@/interfaces/lib/model';
 
 export interface SdsSection3 {
   id: number;

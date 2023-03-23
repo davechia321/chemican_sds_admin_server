@@ -1,5 +1,10 @@
 <template>
-  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+  <v-form
+    class="sds-table-section2"
+    v-model="isValid"
+    @input="updateIsValid"
+    ref="form"
+  >
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
         <tr>
@@ -975,22 +980,23 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, computed, ref, onMounted } from 'vue';
+import { computed, onMounted, PropType, ref } from 'vue';
 
+import { FormItem } from '@/interfaces/lib/model';
 import {
-  section2GhsBombList,
-  section2GhsFlammableGasesList,
-  section2GhsAerosolsList,
   section2GhsAcuteToxicityDermalList,
   section2GhsAcuteToxicityInhalationDustsList,
   section2GhsAcuteToxicityInhalationGasesList,
   section2GhsAcuteToxicityInhalationMistsList,
   section2GhsAcuteToxicityInhalationVapoursList,
   section2GhsAcuteToxicityOralList,
+  section2GhsAerosolsList,
   section2GhsAspirationHazardList,
+  section2GhsBombList,
   section2GhsCarcinogenicityList,
   section2GhsCorrosiveToMetalsList,
   section2GhsDesensitizedExplosivesList,
+  section2GhsFlammableGasesList,
   section2GhsFlammableLiquidsList,
   section2GhsFlammableSolidsList,
   section2GhsGasesUnderPressureList,
@@ -1019,7 +1025,6 @@ import {
   section2GhsSubstancesAndMixturesList,
 } from '@/lib/formItem';
 import { requiredSelection } from '@/lib/rule';
-import { FormItem } from '@/interfaces/lib/model';
 
 export interface ReproductiveToxicity {
   id: number;
