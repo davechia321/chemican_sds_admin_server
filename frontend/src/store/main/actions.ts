@@ -155,7 +155,7 @@ export const actions = {
         });
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
-          content: 'Logged in',
+          content: 'ログインに成功しました。引き続きSDS-OCRをご利用ください。',
           color: 'success',
         });
       } else {
@@ -195,7 +195,7 @@ export const actions = {
         });
         await dispatchRouteAdminLoggedIn(context);
         commitAddNotification(context, {
-          content: 'Logged in',
+          content: 'ログインに成功しました。',
           color: 'success',
         });
       } else {
@@ -331,7 +331,7 @@ export const actions = {
       });
       commitRemoveNotification(context, loadingNotification);
       commitAddNotification(context, {
-        content: 'Profile successfully updated',
+        content: 'ユーザー情報を更新しました。',
         color: 'success',
       });
     } catch (error) {
