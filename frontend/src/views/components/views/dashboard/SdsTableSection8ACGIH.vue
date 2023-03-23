@@ -1,136 +1,146 @@
 <template>
-  <v-simple-table class="pl-5 pr-5 pb-5">
-    <tbody>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">関連する成分及びCAS番号</td>
-        <td>
-          <v-row v-for="(material, i) in section8ACGIH.material_list">
-            <v-col
-              cols="1"
-              class="d-flex justify-center align-center"
-              v-if="isEditing"
-            >
-              <v-btn fab color="error" x-small @click="deleteMaterial(i)">
-                <v-icon> mdi-minus </v-icon>
-              </v-btn>
-            </v-col>
-            <v-col cols="5">
-              <v-combobox
-                :disabled="!isEditing"
-                :items="materialFormItems"
-                :value="material.material_name"
-                @change="updateMaterialName($event, i)"
-                name="material_name"
-                label="成分名"
-                type="text"
-                hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                chips
-              />
-            </v-col>
-            <v-col cols="5">
-              <v-combobox
-                :disabled="!isEditing || !material.material_name"
-                :items="casFormItems"
-                :value="convCasList(material.cas_list, i)"
-                @change="updateCasNumber($event, i)"
-                name="casNumber"
-                label="CAS番号"
-                type="text"
-                hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                chips
-                multiple
-              />
-            </v-col>
-          </v-row>
-          <v-row v-if="isEditing">
-            <v-col cols="12" class="d-flex justify-center align-center">
-              <v-btn fab color="primary" x-small @click="addMaterial">
-                <v-icon> mdi-plus </v-icon>
-              </v-btn>
-            </v-col>
-          </v-row>
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">区分</td>
-        <td v-if="!isEditing">
-          <div>{{ section8ACGIH.category }}</div>
-        </td>
-        <td v-else>
-          <v-combobox
-            :items="section8ACGIHCateoryList"
-            :value="section8ACGIH.category"
-            @change="updateCategory"
-            name="category"
-            label="区分"
-            type="text"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-            chips
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">ppm</td>
-        <td v-if="!isEditing">
-          <div>{{ section8ACGIH.ppm }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="section8ACGIH.ppm"
-            @input="updatePpm"
-            name="ppm"
-            label="ppm"
-            type="text"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing">
-          <v-btn fab color="error" x-small @click="deleteData">
-            <v-icon> mdi-minus </v-icon>
-          </v-btn>
-        </td>
-        <td class="content-item-title col-4">mg/m3</td>
-        <td v-if="!isEditing">
-          <div>{{ section8ACGIH.amount }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="section8ACGIH.amount"
-            @input="updateAmount"
-            name="amount"
-            label="mg/m3"
-            type="text"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">その他</td>
-        <td v-if="!isEditing">
-          <div>{{ section8ACGIH.other }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="section8ACGIH.other"
-            @input="updateOther"
-            name="other"
-            label="その他"
-            type="text"
-          />
-        </td>
-      </tr>
-    </tbody>
-  </v-simple-table>
+  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+    <v-simple-table class="pl-5 pr-5 pb-5">
+      <tbody>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">関連する成分及びCAS番号</td>
+          <td>
+            <v-row v-for="(material, i) in section8ACGIH.material_list">
+              <v-col
+                cols="1"
+                class="d-flex justify-center align-center"
+                v-if="isEditing"
+              >
+                <v-btn fab color="error" x-small @click="deleteMaterial(i)">
+                  <v-icon> mdi-minus </v-icon>
+                </v-btn>
+              </v-col>
+              <v-col cols="5">
+                <v-combobox
+                  :disabled="!isEditing"
+                  :items="materialFormItems"
+                  :value="material.material_name"
+                  :rules="[required]"
+                  @change="updateMaterialName($event, i)"
+                  name="material_name"
+                  label="成分名"
+                  type="text"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                  chips
+                />
+              </v-col>
+              <v-col cols="5">
+                <v-combobox
+                  :disabled="!isEditing || !material.material_name"
+                  :items="casFormItems"
+                  :value="convCasList(material.cas_list, i)"
+                  :rules="[isNumberAndAlphabetsAndHyphenArray]"
+                  @change="updateCasNumber($event, i)"
+                  name="casNumber"
+                  label="CAS番号"
+                  type="text"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                  chips
+                  multiple
+                />
+              </v-col>
+            </v-row>
+            <v-row v-if="isEditing">
+              <v-col cols="12" class="d-flex justify-center align-center">
+                <v-btn fab color="primary" x-small @click="addMaterial">
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-col>
+            </v-row>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">区分</td>
+          <td>
+            <v-combobox
+              :items="section8ACGIHCateoryList"
+              :value="section8ACGIH.category"
+              :rules="[required]"
+              @change="updateCategory"
+              name="category"
+              label="区分"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">ppm</td>
+          <td>
+            <v-combobox
+              :rules="[required]"
+              :items="textFormList"
+              :value="section8ACGIH.ppm"
+              @change="updatePpm"
+              hide-selected
+              name="ppm"
+              label="ppm"
+              type="text"
+              chips
+              :readonly="!isEditing"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing">
+            <v-btn fab color="error" x-small @click="deleteData">
+              <v-icon> mdi-minus </v-icon>
+            </v-btn>
+          </td>
+          <td class="content-item-title col-4">mg/m3</td>
+          <td>
+            <v-combobox
+              :rules="[required]"
+              :items="textFormList"
+              :value="section8ACGIH.amount"
+              @change="updateAmount"
+              hide-selected
+              name="amount"
+              label="mg/m3"
+              type="text"
+              chips
+              :readonly="!isEditing"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">その他</td>
+          <td>
+            <v-combobox
+              :rules="[required]"
+              :items="textFormList"
+              :value="section8ACGIH.other"
+              @change="updateOther"
+              hide-selected
+              name="other"
+              label="その他"
+              type="text"
+              chips
+              :readonly="!isEditing"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </v-simple-table>
+  </v-form>
 </template>
 
 <script setup lang="ts">
+import { PropType, ref, onMounted } from 'vue';
+
 import { FormItem } from '@/interfaces/lib/model';
-import { section8ACGIHCateoryList } from '@/lib/formItem';
-import { PropType } from 'vue';
+import { section8ACGIHCateoryList, textFormList } from '@/lib/formItem';
+import { required, isNumberAndAlphabetsAndHyphenArray } from '@/lib/rule';
 
 export interface SdsSection8ACGIH {
   id: number;
@@ -184,9 +194,13 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
+  (e: 'update:isValid', data: boolean): void;
   (e: 'update:section8ACGIH', data: SdsSection8ACGIH): void;
   (e: 'deleteData'): void;
 }>();
+
+const form = ref<any | null>(null);
+const isValid = ref<boolean>(false);
 
 const convCasList = (casList: any, i: number): Array<FormItem | string> => {
   const list: Array<string> = casList.map((x) => {
@@ -195,10 +209,16 @@ const convCasList = (casList: any, i: number): Array<FormItem | string> => {
   return list;
 };
 
-const updateCategory = (e: string | FormItem) => {
+const updateIsValid = (e: boolean) => {
+  emits('update:isValid', e);
+};
+
+const updateCategory = (e: null | string | FormItem) => {
   const data = { ...props.section8ACGIH };
 
-  if (typeof e == 'string') {
+  if (e == null) {
+    data.category = '-';
+  } else if (typeof e == 'string') {
     data.category = e;
   } else if (e?.text) {
     data.category = e.text;
@@ -289,23 +309,47 @@ const deleteMaterial = (i: number): void => {
   emits('update:section8ACGIH', data);
 };
 
-const updatePpm = (e: string) => {
+const updatePpm = (e: null | string | FormItem) => {
   const data = { ...props.section8ACGIH };
-  data.ppm = e;
+  if (e == null) {
+    data.ppm = '-';
+  } else if (typeof e == 'string') {
+    data.ppm = e;
+  } else if (e?.text) {
+    data.ppm = e.text;
+  } else {
+    data.ppm = '-';
+  }
 
   emits('update:section8ACGIH', data);
 };
 
-const updateAmount = (e: string) => {
+const updateAmount = (e: null | string | FormItem) => {
   const data = { ...props.section8ACGIH };
-  data.amount = e;
+  if (e == null) {
+    data.amount = '-';
+  } else if (typeof e == 'string') {
+    data.amount = e;
+  } else if (e?.text) {
+    data.amount = e.text;
+  } else {
+    data.amount = '-';
+  }
 
   emits('update:section8ACGIH', data);
 };
 
-const updateOther = (e: string) => {
+const updateOther = (e: null | string | FormItem) => {
   const data = { ...props.section8ACGIH };
-  data.other = e;
+  if (e == null) {
+    data.other = '-';
+  } else if (typeof e == 'string') {
+    data.other = e;
+  } else if (e?.text) {
+    data.other = e.text;
+  } else {
+    data.other = '-';
+  }
 
   emits('update:section8ACGIH', data);
 };
@@ -313,4 +357,10 @@ const updateOther = (e: string) => {
 const deleteData = (): void => {
   emits('deleteData');
 };
+
+onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
 </script>
