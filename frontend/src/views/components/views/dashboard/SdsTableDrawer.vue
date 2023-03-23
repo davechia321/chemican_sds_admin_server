@@ -3,7 +3,7 @@
     :value="showSdsDetailView"
     absolute
     right
-    width="70%"
+    :width="width"
     permanent
   >
     <v-progress-linear
@@ -1058,6 +1058,11 @@ const props = defineProps({
   },
   hasNextSds: {
     type: Boolean,
+  },
+  width: {
+    type: String,
+    default: '70%',
+    required: false,
   },
 });
 
