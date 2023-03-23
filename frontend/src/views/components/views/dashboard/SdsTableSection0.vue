@@ -1,198 +1,208 @@
 <template>
-  <v-simple-table class="pl-5 pr-5 pb-5">
-    <tbody>
-      <tr>
-        <td class="content-item-title col-4">PDFアップロード日</td>
-        <td>
-          <div>{{ !!createdAt ? formatToDate(createdAt) : '' }}</div>
-        </td>
-      </tr>
-      <tr>
-        <td class="content-item-title col-4">SDS作成日</td>
-        <td v-if="!isEditing">
-          <div>{{ !!publishedAt ? formatToDate(publishedAt) : '' }}</div>
-        </td>
-        <td v-else>
-          <v-dialog
-            ref="dialog"
-            v-model="modalPublishedAt"
-            persistent
-            label="SDS作成日"
-            width="290px"
-          >
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field
-                :value="formatToDate(publishedAt)"
-                @click:clear="updatePublishedAt(null)"
-                label="SDS作成日"
-                prepend-icon="mdi-calendar"
-                readonly
-                clearable
-                v-bind="attrs"
-                v-on="on"
-              ></v-text-field>
-            </template>
-            <v-date-picker
-              :value="publishedAt"
-              @input="updatePublishedAt"
-              locale="ja"
-              scrollable
+  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+    <v-simple-table class="pl-5 pr-5 pb-5">
+      <tbody>
+        <tr>
+          <td class="content-item-title col-4">PDFアップロード日</td>
+          <td>
+            <div>{{ !!createdAt ? formatToDate(createdAt) : '' }}</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">SDS作成日</td>
+          <td v-if="!isEditing">
+            <div>{{ !!publishedAt ? formatToDate(publishedAt) : '' }}</div>
+          </td>
+          <td v-else>
+            <v-dialog
+              ref="dialog"
+              v-model="modalPublishedAt"
+              persistent
+              label="SDS作成日"
+              width="290px"
             >
-              <v-spacer></v-spacer>
-              <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
-            </v-date-picker>
-          </v-dialog>
-        </td>
-      </tr>
-      <tr>
-        <td class="content-item-title col-4">SDS改訂日</td>
-        <td v-if="!isEditing">
-          <div>{{ !!revisedAt ? formatToDate(revisedAt) : '' }}</div>
-        </td>
-        <td v-else>
-          <v-dialog
-            ref="dialog"
-            v-model="modalRevisedAt"
-            persistent
-            label="SDS改訂日"
-            width="290px"
-          >
-            <template v-slot:activator="{ on, attrs }">
-              <v-text-field
-                :value="formatToDate(revisedAt)"
-                @click:clear="updateRevisedAt(null)"
-                label="SDS改訂日"
-                prepend-icon="mdi-calendar"
-                readonly
-                clearable
-                v-bind="attrs"
-                v-on="on"
-              ></v-text-field>
-            </template>
-            <v-date-picker
-              :value="revisedAt"
-              @input="updateRevisedAt"
-              locale="ja"
-              scrollable
-            >
-              <v-spacer></v-spacer>
-              <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
-            </v-date-picker>
-          </v-dialog>
-        </td>
-      </tr>
-      <tr>
-        <td class="content-item-title col-4">ステータス</td>
-        <td v-if="!isEditing">
-          <div>{{ StatusId.fromStatusId(statusId).text }}</div>
-        </td>
-        <td v-else>
-          <v-select
-            :value="statusId"
-            @input="updateStatusId"
-            :items="statusList"
-            label="ステータス"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="content-item-title col-4">発行企業</td>
-        <td v-if="!isEditing">
-          <div>{{ companyName }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="companyName"
-            @input="updateCompanyName"
-            label="発行企業名"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="content-item-title col-4">備考欄</td>
-        <td v-if="!isEditing">
-          <div>{{ note }}</div>
-        </td>
-        <td v-else>
-          <v-textarea :value="note" @input="updateNote" label="備考欄" />
-        </td>
-      </tr>
-      <tr>
-        <td class="content-item-title col-4">製品情報</td>
-        <td>
-          <v-select
-            :value="productIndex"
-            @input="updateProductIndex"
-            :items="productFormItems"
-            label="現在表示している製品情報"
-          >
-            <template v-slot:prepend-item>
-              <v-list-item
-                v-if="isEditing"
-                ripple
-                @mousedown.prevent
-                @click="addProduct"
-                style="cursor: pointer"
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field
+                  :value="formatToDate(publishedAt)"
+                  @click:clear="updatePublishedAt(null)"
+                  label="SDS作成日"
+                  prepend-icon="mdi-calendar"
+                  readonly
+                  clearable
+                  v-bind="attrs"
+                  v-on="on"
+                ></v-text-field>
+              </template>
+              <v-date-picker
+                :value="publishedAt"
+                @input="updatePublishedAt"
+                locale="ja"
+                scrollable
               >
-                <v-list-item-action>
-                  <v-icon> mdi-plus-circle-outline </v-icon>
-                </v-list-item-action>
-                <v-list-item-content>
-                  <v-list-item-title> 製品を追加する </v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-              <v-divider class="mt-2"></v-divider>
-            </template>
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
+              </v-date-picker>
+            </v-dialog>
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">SDS改訂日</td>
+          <td v-if="!isEditing">
+            <div>{{ !!revisedAt ? formatToDate(revisedAt) : '' }}</div>
+          </td>
+          <td v-else>
+            <v-dialog
+              ref="dialog"
+              v-model="modalRevisedAt"
+              persistent
+              label="SDS改訂日"
+              width="290px"
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field
+                  :value="formatToDate(revisedAt)"
+                  @click:clear="updateRevisedAt(null)"
+                  label="SDS改訂日"
+                  prepend-icon="mdi-calendar"
+                  readonly
+                  clearable
+                  v-bind="attrs"
+                  v-on="on"
+                ></v-text-field>
+              </template>
+              <v-date-picker
+                :value="revisedAt"
+                @input="updateRevisedAt"
+                locale="ja"
+                scrollable
+              >
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="closeDatePicker">OK</v-btn>
+              </v-date-picker>
+            </v-dialog>
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">ステータス</td>
+          <td v-if="!isEditing">
+            <div>{{ StatusId.fromStatusId(statusId).text }}</div>
+          </td>
+          <td v-else>
+            <v-select
+              :value="statusId"
+              @input="updateStatusId"
+              :items="statusList"
+              label="ステータス"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">発行企業</td>
+          <td v-if="!isEditing">
+            <div>{{ companyName }}</div>
+          </td>
+          <td v-else>
+            <v-text-field
+              :value="companyName"
+              @input="updateCompanyName"
+              label="発行企業名"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">備考欄</td>
+          <td v-if="!isEditing">
+            <div>{{ note }}</div>
+          </td>
+          <td v-else>
+            <v-textarea :value="note" @input="updateNote" label="備考欄" />
+          </td>
+        </tr>
+        <tr>
+          <td class="content-item-title col-4">製品情報</td>
+          <td>
+            <v-combobox
+              :value="selectedItem"
+              @input="updateProductIndex"
+              :items="productFormItems"
+              @update:search-input="updateProductName($event, productIndex)"
+              label="製品名の変更"
+            >
+              <template v-slot:no-data>
+                <v-list-item
+                  v-if="isEditing && !productFormItems.length"
+                  ripple
+                  @mousedown.prevent
+                  @click="addProduct"
+                  style="cursor: pointer"
+                >
+                  <v-list-item-action>
+                    <v-icon> mdi-plus-circle-outline </v-icon>
+                  </v-list-item-action>
+                  <v-list-item-content>
+                    <v-list-item-title> 製品を追加する </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </template>
+              <template v-slot:prepend-item>
+                <v-list-item
+                  v-if="isEditing && productFormItems.length"
+                  ripple
+                  @mousedown.prevent
+                  @click="addProduct"
+                  style="cursor: pointer"
+                >
+                  <v-list-item-action>
+                    <v-icon> mdi-plus-circle-outline </v-icon>
+                  </v-list-item-action>
+                  <v-list-item-content>
+                    <v-list-item-title> 製品を追加する </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-divider class="mt-2"></v-divider>
+              </template>
 
-            <template v-slot:item="vSelectActivator">
-              <v-list-item
-                v-on="vSelectActivator.on"
-                v-bind="vSelectActivator.attrs"
-                #default="{ active }"
-              >
-                <v-list-item-content>
-                  <v-list-item-title>
-                    <v-row no-gutters align="center">
-                      <span>{{ vSelectActivator.item.text }}</span>
-                      <v-spacer></v-spacer>
-                      <v-tooltip top v-if="isEditing">
-                        <template v-slot:activator="tooltipActivator">
-                          <v-icon
-                            color="red"
-                            @click.stop.prevent="
-                              deleteProduct(vSelectActivator.item.value)
-                            "
-                            v-on="tooltipActivator.on"
-                            v-bind="tooltipActivator.attr"
-                          >
-                            mdi-close-circle-outline
-                          </v-icon>
-                        </template>
-                        <span>この製品を削除します</span>
-                      </v-tooltip>
-                    </v-row>
-                  </v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-            </template>
-          </v-select>
-          <v-text-field
-            v-if="isEditing && products.length"
-            :value="products[productIndex].name"
-            @input="updateProductName"
-            name="productName"
-            label="製品名"
-            hint="製品名を変更できます"
-            type="text"
-          />
-        </td>
-      </tr>
-    </tbody>
-  </v-simple-table>
+              <template v-slot:item="vSelectActivator">
+                <v-list-item
+                  v-on="vSelectActivator.on"
+                  v-bind="vSelectActivator.attrs"
+                  #default="{ active }"
+                >
+                  <v-list-item-content>
+                    <v-list-item-title>
+                      <v-row no-gutters align="center">
+                        <span>{{ vSelectActivator.item.text }}</span>
+                        <v-spacer></v-spacer>
+                        <v-tooltip top v-if="isEditing">
+                          <template v-slot:activator="tooltipActivator">
+                            <v-icon
+                              color="red"
+                              @click.stop.prevent="
+                                deleteProduct(vSelectActivator.item.value)
+                              "
+                              v-on="tooltipActivator.on"
+                              v-bind="tooltipActivator.attr"
+                            >
+                              mdi-close-circle-outline
+                            </v-icon>
+                          </template>
+                          <span>この製品を削除します</span>
+                        </v-tooltip>
+                      </v-row>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </template>
+            </v-combobox>
+          </td>
+        </tr>
+      </tbody>
+    </v-simple-table>
+  </v-form>
 </template>
 
 <script setup lang="ts">
-import { ref, PropType } from 'vue';
+import { ref, PropType, computed, onMounted } from 'vue';
 
 import { formatToDate } from '@/lib/formatter';
 import { StatusId } from '@/lib/enum';
@@ -312,6 +322,7 @@ const props = defineProps({
   productFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
+    required: true,
   },
   statusList: {
     type: Array as PropType<Array<FormItem>>,
@@ -355,6 +366,14 @@ const props = defineProps({
   },
 });
 
+const selectedItem = computed((): FormItem => {
+  if (props.productFormItems.length == 0) {
+    return { text: '', value: 0 };
+  }
+  return props.productFormItems[props.productIndex];
+});
+const isValid = ref<boolean>(false);
+const form = ref<any | null>(null);
 const modalPublishedAt = ref<boolean>(false);
 const modalRevisedAt = ref<boolean>(false);
 
@@ -364,6 +383,7 @@ const closeDatePicker = (): void => {
 };
 
 const emits = defineEmits<{
+  (e: 'update:isValid', data: boolean): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
   (e: 'update:companyName', data: Object): void;
@@ -373,6 +393,10 @@ const emits = defineEmits<{
   (e: 'update:productIndex', data: number): void;
   (e: 'update:productFormItems', data: Array<FormItem>): void;
 }>();
+
+const updateIsValid = (e: boolean) => {
+  emits('update:isValid', e);
+};
 
 const updatePublishedAt = (e: string | null) => {
   emits('update:publishedAt', e);
@@ -394,8 +418,8 @@ const updateNote = (e: string) => {
   emits('update:note', e);
 };
 
-const updateProductIndex = (e: number) => {
-  emits('update:productIndex', e);
+const updateProductIndex = (e: FormItem) => {
+  emits('update:productIndex', e.value);
 };
 
 const addProduct = (): void => {
@@ -440,9 +464,12 @@ const deleteProduct = (index: number): void => {
   emits('update:productFormItems', formItems);
 };
 
-const updateProductName = (e: string) => {
+const updateProductName = (e: string, index: number) => {
+  if (!props.products.length) {
+    return;
+  }
   const updatedData = [...props.products];
-  updatedData[props.productIndex].name = e;
+  updatedData[index].name = e;
   emits('update:products', updatedData);
 
   const formItems = updatedData.map((x, idx) => {
@@ -453,4 +480,10 @@ const updateProductName = (e: string) => {
   });
   emits('update:productFormItems', formItems);
 };
+
+onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
 </script>

@@ -29,6 +29,7 @@
     </v-main>
     <SdsTableDrawer
       v-if="showData"
+      width="100%"
       :isLoadingSds="isLoading"
       :statusList="adminStatusList"
       :productFormItems="productFormItems"

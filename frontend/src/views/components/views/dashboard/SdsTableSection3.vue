@@ -1,113 +1,120 @@
 <template>
-  <v-simple-table class="pl-5 pr-5 pb-5">
-    <tbody>
-      <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
-        <td class="content-item-title col-4">化学物質名</td>
-        <td v-if="!isEditing">
-          <div>{{ data.material_name }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="data.material_name"
-            @input="updateMaterialName"
-            name="materialName"
-            label="化学物質名"
-            type="text"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
-        <td class="content-item-title col-4">含有割合・含有量・濃度</td>
-        <td v-if="!isEditing">
-          <div>{{ data.concentration }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="data.concentration"
-            @input="updateConcentration"
-            name="concentration"
-            label="含有割合・含有量・濃度"
-            type="text"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing && length >= 2">
-          <v-btn fab color="error" x-small @click="deleteData">
-            <v-icon> mdi-minus </v-icon>
-          </v-btn>
-        </td>
-        <td class="content-item-title col-4">
-          官報公示番号・官報公示番号（化審法）・化審法番号
-        </td>
-        <td v-if="!isEditing">
-          <div>{{ data.encs_number }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="data.encs_number"
-            @input="updateEncsNumber"
-            name="encsNumber"
-            label="官報公示番号・官報公示番号（化審法）・化審法番号"
-            type="text"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
-        <td class="content-item-title col-4">
-          官報公示番号（安衛法番号）・安衛法番号
-        </td>
-        <td v-if="!isEditing">
-          <div>{{ data.ishl_number }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="data.ishl_number"
-            @input="updateIshlNumber"
-            name="ishlNumber"
-            label="官報公示番号（安衛法番号）・安衛法番号"
-            type="text"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing && length >= 2"></td>
-        <td class="content-item-title col-4">CAS番号</td>
-        <td v-if="!isEditing">
-          <div>
-            <v-chip
-              label
-              small
-              v-for="key in bindCas(data.sds_section3_cas_list)"
-              class="mx-1 my-1"
-            >
-              <strong>{{ key }}</strong>
-            </v-chip>
-          </div>
-        </td>
-        <td v-else>
-          <v-combobox
-            :value="bindCas(data.sds_section3_cas_list)"
-            @input="updateCas($event)"
-            name="cas"
-            label="CAS番号"
-            clearable
-            chips
-            deletable-chips
-            multiple
-            hint="1つのCAS番号を入力し終えたら、Enterを押して確定してください。"
-          />
-        </td>
-      </tr>
-    </tbody>
-  </v-simple-table>
+  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+    <v-simple-table class="pl-5 pr-5 pb-5">
+      <tbody>
+        <tr>
+          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="content-item-title col-4">化学物質名</td>
+          <td>
+            <v-combobox
+              :readonly="!isEditing"
+              :items="textFormList"
+              :value="data.material_name"
+              @change="updateMaterialName"
+              :rules="[required]"
+              name="materialName"
+              label="化学物質名"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="content-item-title col-4">含有割合・含有量・濃度</td>
+          <td>
+            <v-combobox
+              :items="textFormList"
+              :value="data.concentration"
+              @change="updateConcentration"
+              :rules="[required]"
+              name="concentration"
+              label="含有割合・含有量・濃度"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing && length >= 2">
+            <v-btn fab color="error" x-small @click="deleteData">
+              <v-icon> mdi-minus </v-icon>
+            </v-btn>
+          </td>
+          <td class="content-item-title col-4">
+            官報公示番号・官報公示番号（化審法）・化審法番号
+          </td>
+          <td>
+            <v-combobox
+              :items="textFormList"
+              :value="encsNumberValue"
+              @change="updateEncsNumber"
+              :rules="[requiredSelection]"
+              name="encsNumber"
+              label="官報公示番号・官報公示番号（化審法）・化審法番号"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+              multiple
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="content-item-title col-4">
+            官報公示番号（安衛法番号）・安衛法番号
+          </td>
+          <td>
+            <v-combobox
+              :items="textFormList"
+              :value="ishlNumberValue"
+              @change="updateIshlNumber"
+              :rules="[requiredSelection]"
+              name="ishlNumber"
+              label="官報公示番号（安衛法番号）・安衛法番号"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+              multiple
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="content-item-title col-4">CAS番号</td>
+          <td>
+            <v-combobox
+              :value="bindCas(data.sds_section3_cas_list)"
+              :rules="[isNumberAndAlphabetsAndHyphenArray]"
+              @input="updateCas($event)"
+              name="cas"
+              label="CAS番号"
+              clearable
+              chips
+              deletable-chips
+              multiple
+              hint="1つのCAS番号を入力し終えたら、Enterを押して確定してください。"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </v-simple-table>
+  </v-form>
 </template>
 
 <script setup lang="ts">
-import { PropType } from 'vue';
+import { PropType, ref, computed, onMounted } from 'vue';
+
+import { textFormList } from '@/lib/formItem';
+import {
+  required,
+  requiredSelection,
+  isNumberAndAlphabetsAndHyphenArray,
+} from '@/lib/rule';
+import { FormItem } from '@/interfaces/lib/model';
+
 export interface SdsSection3 {
   id: number;
   material_name: string;
@@ -149,14 +156,22 @@ const props = defineProps({
 });
 
 const emits = defineEmits<{
+  (e: 'update:isValid', data: boolean): void;
   (e: 'update:data', data: SdsSection3): void;
   (e: 'deleteData'): void;
 }>();
+
+const form = ref<any | null>(null);
+const isValid = ref<boolean>(false);
 
 const bindCas = (casList: Array<SdsSection3Cas>): Array<string> => {
   return casList.map((x: SdsSection3Cas) => {
     return x.cas_number;
   });
+};
+
+const updateIsValid = (e: boolean) => {
+  emits('update:isValid', e);
 };
 
 const updateMaterialName = (e: string) => {
@@ -173,16 +188,42 @@ const updateConcentration = (e: string) => {
   emits('update:data', data);
 };
 
-const updateEncsNumber = (e: string) => {
+const encsNumberValue = computed((): Array<string> => {
+  const encs = props.data.encs_number;
+
+  return encs.split('|').filter((x) => x != '');
+});
+
+const ishlNumberValue = computed((): Array<string> => {
+  const ishl = props.data.ishl_number;
+
+  return ishl.split('|').filter((x) => x != '');
+});
+
+const updateEncsNumber = (e: Array<string | FormItem>) => {
   const data = { ...props.data };
-  data.encs_number = e;
+  const encsList = e.map((item) => {
+    if (typeof item == 'string') {
+      return item;
+    } else {
+      return String(item.value);
+    }
+  });
+  data.encs_number = encsList.join('|');
 
   emits('update:data', data);
 };
 
-const updateIshlNumber = (e: string) => {
+const updateIshlNumber = (e: Array<string | FormItem>) => {
   const data = { ...props.data };
-  data.ishl_number = e;
+  const ishlList = e.map((item) => {
+    if (typeof item == 'string') {
+      return item;
+    } else {
+      return String(item.value);
+    }
+  });
+  data.ishl_number = ishlList.join('|');
 
   emits('update:data', data);
 };
@@ -209,4 +250,10 @@ const updateCas = (e: Array<string>) => {
 const deleteData = (): void => {
   emits('deleteData');
 };
+
+onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
 </script>

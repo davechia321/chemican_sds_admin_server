@@ -1,190 +1,198 @@
 <template>
-  <v-simple-table class="pl-5 pr-5 pb-5">
-    <tbody>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">関連する成分及びCAS番号</td>
-        <td>
-          <v-row v-for="(material, i) in section8DNELDMEL.material_list">
-            <v-col
-              cols="1"
-              class="d-flex justify-center align-center"
-              v-if="isEditing"
-            >
-              <v-btn fab color="error" x-small @click="deleteMaterial(i)">
-                <v-icon> mdi-minus </v-icon>
-              </v-btn>
-            </v-col>
-            <v-col cols="5">
-              <v-combobox
-                :disabled="!isEditing"
-                :items="materialFormItems"
-                :value="material.material_name"
-                @change="updateMaterialName($event, i)"
-                name="material_name"
-                label="成分名"
-                type="text"
-                hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                chips
-              />
-            </v-col>
-            <v-col cols="5">
-              <v-combobox
-                :disabled="!isEditing || !material.material_name"
-                :items="casFormItems"
-                :value="convCasList(material.cas_list, i)"
-                @change="updateCasNumber($event, i)"
-                name="casNumber"
-                label="CAS番号"
-                type="text"
-                hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-                chips
-                multiple
-              />
-            </v-col>
-          </v-row>
-          <v-row v-if="isEditing">
-            <v-col cols="12" class="d-flex justify-center align-center">
-              <v-btn fab color="primary" x-small @click="addMaterial">
-                <v-icon> mdi-plus </v-icon>
-              </v-btn>
-            </v-col>
-          </v-row>
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">対象者</td>
-        <td v-if="!isEditing">
-          <div>{{ section8DNELDMEL.category_user }}</div>
-        </td>
-        <td v-else>
-          <v-combobox
-            :items="section8DNELDMELCateoryUserList"
-            :value="section8DNELDMEL.category_user"
-            @change="updateCategoryUser"
-            name="categoryUser"
-            label="対象者"
-            type="text"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-            chips
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">期間</td>
-        <td v-if="!isEditing">
-          <div>{{ section8DNELDMEL.category_term }}</div>
-        </td>
-        <td v-else>
-          <v-combobox
-            :items="section8DNELDMELCateoryTermList"
-            :value="section8DNELDMEL.category_term"
-            @change="updateCategoryTerm"
-            name="categoryTerm"
-            label="期間"
-            type="text"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-            chips
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">経路</td>
-        <td v-if="!isEditing">
-          <div>{{ section8DNELDMEL.category_dust_route }}</div>
-        </td>
-        <td v-else>
-          <v-combobox
-            :items="section8DNELDMELCateoryDustRouteList"
-            :value="section8DNELDMEL.category_dust_route"
-            @change="updateCategoryDustRoute"
-            name="categoryDustRoute"
-            label="経路"
-            type="text"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-            chips
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing">
-          <v-btn fab color="error" x-small @click="deleteData">
-            <v-icon> mdi-minus </v-icon>
-          </v-btn>
-        </td>
-        <td class="content-item-title col-4">計測方法</td>
-        <td v-if="!isEditing">
-          <div>{{ section8DNELDMEL.category_measurement }}</div>
-        </td>
-        <td v-else>
-          <v-combobox
-            :items="section8DNELDMELCateoryMeasurementList"
-            :value="section8DNELDMEL.category_measurement"
-            @change="updateCategoryMeasurement"
-            name="categoryMeasurement"
-            label="計測方法"
-            type="text"
-            hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-            chips
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">ppm</td>
-        <td v-if="!isEditing">
-          <div>{{ section8DNELDMEL.ppm }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="section8DNELDMEL.ppm"
-            @input="updatePpm"
-            name="ppm"
-            label="ppm"
-            type="text"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">mg/m3</td>
-        <td v-if="!isEditing">
-          <div>{{ section8DNELDMEL.amount }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="section8DNELDMEL.amount"
-            @input="updateAmount"
-            name="amount"
-            label="mg/m3"
-            type="text"
-          />
-        </td>
-      </tr>
-      <tr>
-        <td class="col-1" v-if="isEditing"></td>
-        <td class="content-item-title col-4">その他</td>
-        <td v-if="!isEditing">
-          <div>{{ section8DNELDMEL.other }}</div>
-        </td>
-        <td v-else>
-          <v-text-field
-            :value="section8DNELDMEL.other"
-            @input="updateOther"
-            name="other"
-            label="その他"
-            type="text"
-          />
-        </td>
-      </tr>
-    </tbody>
-  </v-simple-table>
+  <v-form v-model="isValid" @input="updateIsValid" ref="form">
+    <v-simple-table class="pl-5 pr-5 pb-5">
+      <tbody>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">関連する成分及びCAS番号</td>
+          <td>
+            <v-row v-for="(material, i) in section8DNELDMEL.material_list">
+              <v-col
+                cols="1"
+                class="d-flex justify-center align-center"
+                v-if="isEditing"
+              >
+                <v-btn fab color="error" x-small @click="deleteMaterial(i)">
+                  <v-icon> mdi-minus </v-icon>
+                </v-btn>
+              </v-col>
+              <v-col cols="5">
+                <v-combobox
+                  :readonly="!isEditing"
+                  :items="materialFormItems"
+                  :value="material.material_name"
+                  :rules="[required]"
+                  @change="updateMaterialName($event, i)"
+                  name="material_name"
+                  label="成分名"
+                  type="text"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                  chips
+                />
+              </v-col>
+              <v-col cols="5">
+                <v-combobox
+                  :readonly="!isEditing || !material.material_name"
+                  :items="casFormItems"
+                  :value="convCasList(material.cas_list, i)"
+                  :rules="[isNumberAndAlphabetsAndHyphenArray]"
+                  @change="updateCasNumber($event, i)"
+                  name="casNumber"
+                  label="CAS番号"
+                  type="text"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                  chips
+                  multiple
+                />
+              </v-col>
+            </v-row>
+            <v-row v-if="isEditing">
+              <v-col cols="12" class="d-flex justify-center align-center">
+                <v-btn fab color="primary" x-small @click="addMaterial">
+                  <v-icon> mdi-plus </v-icon>
+                </v-btn>
+              </v-col>
+            </v-row>
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">対象者</td>
+          <td>
+            <v-combobox
+              :items="section8DNELDMELCateoryUserList"
+              :value="section8DNELDMEL.category_user"
+              :rules="[required]"
+              :readonly="!isEditing"
+              @change="updateCategoryUser"
+              name="categoryUser"
+              label="対象者"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">期間</td>
+          <td>
+            <v-combobox
+              :items="section8DNELDMELCateoryTermList"
+              :value="section8DNELDMEL.category_term"
+              :rules="[required]"
+              :readonly="!isEditing"
+              @change="updateCategoryTerm"
+              name="categoryTerm"
+              label="期間"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">経路</td>
+          <td>
+            <v-combobox
+              :items="section8DNELDMELCateoryDustRouteList"
+              :value="section8DNELDMEL.category_dust_route"
+              :rules="[required]"
+              :readonly="!isEditing"
+              @change="updateCategoryDustRoute"
+              name="categoryDustRoute"
+              label="経路"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing">
+            <v-btn fab color="error" x-small @click="deleteData">
+              <v-icon> mdi-minus </v-icon>
+            </v-btn>
+          </td>
+          <td class="content-item-title col-4">計測方法</td>
+          <td>
+            <v-combobox
+              :items="section8DNELDMELCateoryMeasurementList"
+              :value="section8DNELDMEL.category_measurement"
+              :rules="[required]"
+              :readonly="!isEditing"
+              @change="updateCategoryMeasurement"
+              name="categoryMeasurement"
+              label="計測方法"
+              type="text"
+              hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+              chips
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">ppm</td>
+          <td>
+            <v-combobox
+              :rules="[required]"
+              :items="textFormList"
+              :value="section8DNELDMEL.ppm"
+              @change="updatePpm"
+              hide-selected
+              name="ppm"
+              label="ppm"
+              type="text"
+              chips
+              :readonly="!isEditing"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">mg/m3</td>
+          <td>
+            <v-combobox
+              :rules="[required]"
+              :items="textFormList"
+              :value="section8DNELDMEL.amount"
+              @change="updateAmount"
+              hide-selected
+              name="amount"
+              label="mg/m3"
+              type="text"
+              chips
+              :readonly="!isEditing"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">その他</td>
+          <td>
+            <v-combobox
+              :rules="[required]"
+              :items="textFormList"
+              :value="section8DNELDMEL.other"
+              @change="updateOther"
+              hide-selected
+              name="other"
+              label="その他"
+              type="text"
+              chips
+              :readonly="!isEditing"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </v-simple-table>
+  </v-form>
 </template>
 
 <script setup lang="ts">
+import { PropType, ref, onMounted } from 'vue';
+
 import { FormItem } from '@/interfaces/lib/model';
 import {
   section8DNELDMELCateoryDustRouteList,
@@ -192,7 +200,8 @@ import {
   section8DNELDMELCateoryTermList,
   section8DNELDMELCateoryUserList,
 } from '@/lib/formItem';
-import { PropType, ref } from 'vue';
+import { textFormList } from '@/lib/formItem';
+import { required, isNumberAndAlphabetsAndHyphenArray } from '@/lib/rule';
 
 export interface SdsSection8DNELDMEL {
   id: number;
@@ -248,6 +257,8 @@ const props = defineProps({
   },
 });
 
+const form = ref<any | null>(null);
+const isValid = ref<boolean>(false);
 const convCasList = (casList: any, i: number): Array<FormItem | string> => {
   const list: Array<string> = casList.map((x) => {
     return x.cas_number;
@@ -256,9 +267,14 @@ const convCasList = (casList: any, i: number): Array<FormItem | string> => {
 };
 
 const emits = defineEmits<{
+  (e: 'update:isValid', data: boolean): void;
   (e: 'update:section8DNELDMEL', data: SdsSection8DNELDMEL): void;
   (e: 'deleteData'): void;
 }>();
+
+const updateIsValid = (e: boolean) => {
+  emits('update:isValid', e);
+};
 
 const updateMaterialName = (e: string | FormItem, i: number) => {
   const data = { ...props.section8DNELDMEL };
@@ -343,7 +359,9 @@ const deleteMaterial = (i: number): void => {
 const updateCategoryUser = (e: string | FormItem) => {
   const data = { ...props.section8DNELDMEL };
 
-  if (typeof e == 'string') {
+  if (e == null) {
+    data.category_user = '-';
+  } else if (typeof e == 'string') {
     data.category_user = e;
   } else if (e?.text) {
     data.category_user = e.text;
@@ -354,10 +372,12 @@ const updateCategoryUser = (e: string | FormItem) => {
   emits('update:section8DNELDMEL', data);
 };
 
-const updateCategoryTerm = (e: string | FormItem) => {
+const updateCategoryTerm = (e: null | string | FormItem) => {
   const data = { ...props.section8DNELDMEL };
 
-  if (typeof e == 'string') {
+  if (e == null) {
+    data.category_term = '-';
+  } else if (typeof e == 'string') {
     data.category_term = e;
   } else if (e?.text) {
     data.category_term = e.text;
@@ -368,10 +388,12 @@ const updateCategoryTerm = (e: string | FormItem) => {
   emits('update:section8DNELDMEL', data);
 };
 
-const updateCategoryDustRoute = (e: string | FormItem) => {
+const updateCategoryDustRoute = (e: null | string | FormItem) => {
   const data = { ...props.section8DNELDMEL };
 
-  if (typeof e == 'string') {
+  if (e == null) {
+    data.category_dust_route = '-';
+  } else if (typeof e == 'string') {
     data.category_dust_route = e;
   } else if (e?.text) {
     data.category_dust_route = e.text;
@@ -382,10 +404,12 @@ const updateCategoryDustRoute = (e: string | FormItem) => {
   emits('update:section8DNELDMEL', data);
 };
 
-const updateCategoryMeasurement = (e: string | FormItem) => {
+const updateCategoryMeasurement = (e: null | string | FormItem) => {
   const data = { ...props.section8DNELDMEL };
 
-  if (typeof e == 'string') {
+  if (e == null) {
+    data.category_measurement = '-';
+  } else if (typeof e == 'string') {
     data.category_measurement = e;
   } else if (e?.text) {
     data.category_measurement = e.text;
@@ -396,23 +420,47 @@ const updateCategoryMeasurement = (e: string | FormItem) => {
   emits('update:section8DNELDMEL', data);
 };
 
-const updatePpm = (e: string) => {
+const updatePpm = (e: null | string | FormItem) => {
   const data = { ...props.section8DNELDMEL };
-  data.ppm = e;
+  if (e == null) {
+    data.ppm = '-';
+  } else if (typeof e == 'string') {
+    data.ppm = e;
+  } else if (e?.text) {
+    data.ppm = e.text;
+  } else {
+    data.ppm = '-';
+  }
 
   emits('update:section8DNELDMEL', data);
 };
 
-const updateAmount = (e: string) => {
+const updateAmount = (e: null | string | FormItem) => {
   const data = { ...props.section8DNELDMEL };
-  data.amount = e;
+  if (e == null) {
+    data.amount = '-';
+  } else if (typeof e == 'string') {
+    data.amount = e;
+  } else if (e?.text) {
+    data.amount = e.text;
+  } else {
+    data.amount = '-';
+  }
 
   emits('update:section8DNELDMEL', data);
 };
 
-const updateOther = (e: string) => {
+const updateOther = (e: null | string | FormItem) => {
   const data = { ...props.section8DNELDMEL };
-  data.other = e;
+  if (e == null) {
+    data.other = '-';
+  } else if (typeof e == 'string') {
+    data.other = e;
+  } else if (e?.text) {
+    data.other = e.text;
+  } else {
+    data.other = '-';
+  }
 
   emits('update:section8DNELDMEL', data);
 };
@@ -420,4 +468,10 @@ const updateOther = (e: string) => {
 const deleteData = (): void => {
   emits('deleteData');
 };
+
+onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
 </script>
