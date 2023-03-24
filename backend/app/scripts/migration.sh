@@ -2,7 +2,11 @@
 cd ..
 
 source ./config/env.sh
+
+# マイグレーションの適用先データベースをここで設定
+#  デフォルトはapp_test
 source ./config/env.test.sh
+#source ./config/env.dev.sh
 
 # alembicのスキーマを元にデータベースを最新の状態にする
 alembic upgrade head

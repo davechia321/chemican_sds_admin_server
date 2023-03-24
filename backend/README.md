@@ -153,15 +153,17 @@ cd /backend/app/scripts
 # 例: ./generateMigrationFile.sh "add_user_table"
 ```
 2. マイグレーションを実行し、最新のスキーマにDBを更新
+※この際、migration.shのファイル内で適用先のDBを指定する(デフォルトはapp_test)
+
 ```terminal:sh
 cd /backend/app/scripts
-./migrate.sh
+./migration.sh
 ```
 
 ### DBのダウングレード
 1. migration.shの`alembic upgrade head`をコメントアウト、`alembic downgrade -1`をコメントインする
-2. migrate.shを実行
+2. migration.shを実行
 ```terminal:sh
 cd /backend/app/scripts
-./migrate.sh
+./migration.sh
 ```
