@@ -35,3 +35,4 @@ from .sds_section8 import (  # noqa
 from .sds_section14 import SdsSection14  # noqa
 from .sds_type import SdsType  # noqa
 from .user import User  # noqa
+from .whitelist_ip import WhitelistIp  # noqa
