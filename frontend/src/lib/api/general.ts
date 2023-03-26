@@ -10,6 +10,8 @@ import {
   CompanyUpdateRequestParams,
   CompanyUserCreateRequestBody,
   CompanyUserCreateResponse,
+  CompanyWhitelistIpCreateRequestBody,
+  CompanyWhitelistIpCreateResponse,
   CreateBillingPortalSessionRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
@@ -332,6 +334,36 @@ export const generalApi = {
     return axios.put(
       `${apiUrl}/api/v1/companies/${companyId}/sdses/${sdsId}`,
       formData,
+      authHeaders(token)
+    );
+  },
+
+  async getCompanyWhitelistIp(token: string, companyId: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips`,
+      authHeaders(token)
+    );
+  },
+
+  async createCompanyWhitelistIp(
+    token: string,
+    companyId: string,
+    data: CompanyWhitelistIpCreateRequestBody
+  ) {
+    return axios.post<CompanyWhitelistIpCreateResponse>(
+      `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips`,
+      data,
+      authHeaders(token)
+    );
+  },
+
+  async deleteCompanyWhitelistIp(
+    token: string,
+    companyId: string,
+    ip_address: string
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips/${ip_address}`,
       authHeaders(token)
     );
   },

@@ -85,6 +85,7 @@ from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Create, SdsSection14Update
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
+from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils import generate_password_reset_token
 from fastapi import (
     APIRouter,
@@ -685,6 +686,29 @@ def get_company_users(
         )
 
 
+@router.get("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
+def get_company_whitelist_ips(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+) -> Any:
+    try:
+        whitelist_ips = crud.company.get_company_whitelist_ips(
+            db=db, company_id=company_id
+        )
+
+        res = jsonable_encoder(whitelist_ips)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
 @router.get("/{company_id}/subscription", response_model=schemas.Company)
 def get_company_subscription(
     *,
@@ -931,6 +955,45 @@ def update_company(
         )
 
 
+@router.post("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
+def create_company_whitelist_ip(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    ip_address: str = Body("", embed=True),
+    company=Depends(deps.is_company_user),
+    current_user: User = Depends(deps.get_current_active_user),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        ip_address(str): whitelist_ipテーブルのip_address。
+    Returns:
+        None
+    """
+    try:
+        whitelist_ip = crud.whitelist_ip.get_by_ip_address(db, ip_address=ip_address)
+        if whitelist_ip:
+            raise HTTPException(
+                status_code=400,
+                detail="The whitelist_ip with this ip_address already exists in the system.",
+            )
+        whitelist_ip_in = WhitelistIpCreate(
+            ip_address=ip_address,
+            company_id=company_id,
+        )
+        whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
+
+        return whitelist_ip
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
+        )
+
+
 @router.delete("/{company_id}/users/{email}", response_model=schemas.User)
 def delete_company_user(
     *,
@@ -967,6 +1030,43 @@ def delete_company_user(
         print(e)
         raise HTTPException(
             status_code=400, detail="Bad Request",
+        )
+
+
+@router.delete(
+    "/{company_id}/whitelist_ips/{ip_address}", response_model=schemas.WhitelistIp
+)
+def delete_company_whitelist_ip(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    ip_address: str = "",
+    company=Depends(deps.is_company_user),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        ip_address(str): 削除するIPアドレス
+    Returns:
+        None
+    """
+    try:
+        whitelist_ip = crud.whitelist_ip.get_by_ip_address(db, ip_address=ip_address)
+        if ip_address is None:
+            raise HTTPException(
+                status_code=400,
+                detail="Bad Request",
+            )
+
+        whitelist_ip = crud.whitelist_ip.delete(db, ip_address=ip_address)
+
+        return whitelist_ip
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400,
+            detail="Bad Request",
         )
 
 

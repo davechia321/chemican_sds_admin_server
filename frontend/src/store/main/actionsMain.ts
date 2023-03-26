@@ -4,6 +4,7 @@ import {
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
   CompanyUserCreateRequestBody,
+  CompanyWhitelistIpCreateRequestBody,
   CreateBillingPortalSessionRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
@@ -678,6 +679,73 @@ export const actionsMain = {
     }
   },
 
+  async actionGetCompanyWhitelistIp(
+    context: MainContext,
+    payload: {
+      companyId: string;
+    }
+  ) {
+    try {
+      return await generalApi.getCompanyWhitelistIp(
+        context.state.token,
+        payload.companyId
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionCreateCompanyWhitelistIp(
+    context: MainContext,
+    payload: {
+      payload: CompanyWhitelistIpCreateRequestBody;
+      companyId: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.createCompanyWhitelistIp(
+        context.state.token,
+        payload.companyId,
+        payload.payload
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'IPアドレスを追加しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionDeleteCompanyWhitelistIp(
+    context: MainContext,
+    payload: {
+      companyId: string;
+      ip_address: string;
+    }
+  ) {
+    try {
+      const response = await generalApi.deleteCompanyWhitelistIp(
+        context.state.token,
+        payload.companyId,
+        payload.ip_address
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'IPアドレスを削除しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionGetCompanySds(
     context: MainContext,
     payload: {
@@ -971,6 +1039,15 @@ export const dispatchDeleteCompanySdses = dispatch(
 );
 export const dispatchUpdateCompanySds = dispatch(
   actionsMain.actionUpdateCompanySds
+);
+export const dispatchGetCompanyWhitelistIp = dispatch(
+  actionsMain.actionGetCompanyWhitelistIp
+);
+export const dispatchCreateCompanyWhitelistIp = dispatch(
+  actionsMain.actionCreateCompanyWhitelistIp
+);
+export const dispatchDeleteCompanyWhitelistIp = dispatch(
+  actionsMain.actionDeleteCompanyWhitelistIp
 );
 export const dispatchGetGcsSignedUrl = dispatch(
   actionsMain.actionGetGcsSignedUrl

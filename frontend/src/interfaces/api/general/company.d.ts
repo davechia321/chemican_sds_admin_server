@@ -93,6 +93,18 @@ export interface CompanyUserCreateResponse {
   deleted_at: Date | null;
 }
 
+export interface CompanyWhitelistIpCreateRequestBody {
+  ip_address: string;
+}
+
+export interface CompanyWhitelistIpCreateResponse {
+  id: number;
+  ip_address: string;
+  company_id: string;
+  created_at: Date | null;
+  updated_at: Date | null;
+}
+
 export interface ISessionCreate {
   customer_id: string;
   price_id: string;

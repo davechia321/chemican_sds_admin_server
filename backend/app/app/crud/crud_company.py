@@ -6,6 +6,7 @@ from app.core.security import get_password_hash
 from app.crud.base import CRUDBase
 from app.models.company import Company
 from app.models.user import User
+from app.models.whitelist_ip import WhitelistIp
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
 
@@ -26,6 +27,11 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .filter(User.deleted_at.is_(None))
             .all()
         )
+
+    def get_company_whitelist_ips(
+        self, db: Session, *, company_id: str
+    ) -> List[Company]:
+        return db.query(WhitelistIp).filter(WhitelistIp.company_id == company_id).all()
 
     def get_by_customer_id(
         self, db: Session, *, customer_id: str,
