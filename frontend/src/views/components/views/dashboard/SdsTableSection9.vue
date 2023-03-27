@@ -87,7 +87,26 @@
                   type="text"
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
-                />
+                >
+                  <template v-slot:selection="comboboxActivator">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="tooltipActivator">
+                        <v-chip
+                          v-bind="{
+                            ...comboboxActivator.attrs,
+                            ...tooltipActivator.attrs,
+                          }"
+                          v-on="tooltipActivator.on"
+                        >
+                          <span>
+                            {{ comboboxActivator.item }}
+                          </span>
+                        </v-chip>
+                      </template>
+                      <span>{{ comboboxActivator.item }}</span>
+                    </v-tooltip>
+                  </template>
+                </v-combobox>
               </v-col>
               <v-col cols="5">
                 <v-combobox
@@ -101,6 +120,24 @@
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
                 >
+                  <template v-slot:selection="comboboxActivator">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="tooltipActivator">
+                        <v-chip
+                          v-bind="{
+                            ...comboboxActivator.attrs,
+                            ...tooltipActivator.attrs,
+                          }"
+                          v-on="tooltipActivator.on"
+                        >
+                          <span>
+                            {{ comboboxActivator.item }}
+                          </span>
+                        </v-chip>
+                      </template>
+                      <span>{{ comboboxActivator.item }}</span>
+                    </v-tooltip>
+                  </template>
                 </v-combobox>
               </v-col>
             </v-row>
