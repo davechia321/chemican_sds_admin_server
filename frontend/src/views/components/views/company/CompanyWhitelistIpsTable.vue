@@ -3,6 +3,7 @@
     <thead>
       <tr>
         <th class="text-left">IPアドレス</th>
+        <th class="text-left">名前(管理用)</th>
         <th class="text-left">作成日</th>
         <th class="text-left"></th>
       </tr>
@@ -10,6 +11,7 @@
     <tbody>
       <tr v-for="whitelist_ip in whitelist_ips" :key="whitelist_ip.ip_address">
         <td>{{ whitelist_ip.ip_address }}</td>
+        <td>{{ whitelist_ip.name }}</td>
         <td>{{ formatDate(whitelist_ip.created_at) }}</td>
         <td>
           <v-dialog
@@ -75,6 +77,7 @@ import { PropType, ref } from 'vue';
 
 export interface WhitelistIp {
   ip_address: string;
+  name: string;
   created_at: string;
 }
 

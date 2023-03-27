@@ -95,11 +95,13 @@ export interface CompanyUserCreateResponse {
 
 export interface CompanyWhitelistIpCreateRequestBody {
   ip_address: string;
+  name: string;
 }
 
 export interface CompanyWhitelistIpCreateResponse {
   id: number;
   ip_address: string;
+  name: string;
   company_id: string;
   created_at: Date | null;
   updated_at: Date | null;

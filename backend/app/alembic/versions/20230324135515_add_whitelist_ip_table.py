@@ -23,6 +23,7 @@ def upgrade():
         sa.Column("id", sa.Integer(), nullable=False, autoincrement=True),
         sa.Column("company_id", sa.String(), nullable=False, default=""),
         sa.Column("ip_address", sa.String(), nullable=False, default=""),
+        sa.Column("name", sa.String(), nullable=True, default=""),
         sa.Column(
             "created_at",
             sa.DateTime(),

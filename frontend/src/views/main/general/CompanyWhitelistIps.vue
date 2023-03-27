@@ -29,6 +29,7 @@
           <v-card-text>
             <CompanyWhitelistIpForm
               :ip_address.sync="ip_address"
+              :name.sync="name"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>
@@ -73,10 +74,12 @@ import CompanyWhitelistIpsTable, { WhitelistIp } from '@/views/components/views/
 const dialog = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
 const ip_address = ref<string>('');
+const name = ref<string>('');
 const whitelist_ips = ref<Array<WhitelistIp>>([]);
 
 const resetForm = (): void => {
   ip_address.value = '';
+  name.value = '';
 };
 
 const getCompanyWhitelistIp = async (): Promise<void> => {
@@ -90,6 +93,7 @@ const getCompanyWhitelistIp = async (): Promise<void> => {
       ...response.data.map((x) => {
         return {
           ip_address: x.ip_address,
+          name: x.name,
           created_at: x.created_at,
         };
       })
@@ -102,6 +106,7 @@ const createCompanyWhitelistIp = async (): Promise<void> => {
 
   const form: CompanyWhitelistIpCreateRequestBody = {
     ip_address: ip_address.value,
+    name: name.value,
   };
 
   await dispatchCreateCompanyWhitelistIp(store, {
@@ -117,7 +122,7 @@ const deleteCompanyWhitelistIp = async (ip_address: string): Promise<void> => {
 
   await dispatchDeleteCompanyWhitelistIp(store, {
     companyId: readCompany(store)['uuid'],
-    ip_address: ip_address,
+    ip_address: ip_address
   });
   await getCompanyWhitelistIp();
 };

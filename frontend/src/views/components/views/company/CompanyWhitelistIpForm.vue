@@ -12,6 +12,17 @@
       dense
     />
 
+    <p class="mb-0">名前(管理用)</p>
+    <v-text-field
+      :value="name"
+      @input="updateName"
+      name="name"
+      label="名前"
+      type="text"
+      outlined
+      dense
+    />
+
   </v-form>
 </template>
 
@@ -21,6 +32,7 @@ import { ref } from 'vue';
 
 export interface CompanyWhitelistIpFormData {
   ip_address: string;
+  name: string;
 }
 
 defineProps({
@@ -28,6 +40,9 @@ defineProps({
     type: String,
     required: true,
   },
+  name: {
+    type: String
+  }
 });
 
 const isValidForm = ref<boolean>(false);
@@ -35,6 +50,7 @@ const isValidForm = ref<boolean>(false);
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
   (e: 'update:ip_address', data: string): void;
+  (e: 'update:name', data: string): void;
 }>();
 
 const updateIsValidForm = (e: boolean) => {
@@ -43,6 +59,10 @@ const updateIsValidForm = (e: boolean) => {
 
 const updateIpAddress = (e: string) => {
   emits('update:ip_address', e);
+};
+
+const updateName = (e: string) => {
+  emits('update:name', e);
 };
 
 </script>

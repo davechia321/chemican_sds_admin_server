@@ -961,6 +961,7 @@ def create_company_whitelist_ip(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     ip_address: str = Body("", embed=True),
+    name: str = Body("", embed=True),
     company=Depends(deps.is_company_user),
 ) -> Any:
     """
@@ -982,6 +983,7 @@ def create_company_whitelist_ip(
         whitelist_ip_in = WhitelistIpCreate(
             ip_address=ip_address,
             company_id=company_id,
+            name=name,
         )
         whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
 

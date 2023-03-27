@@ -22,6 +22,7 @@ class WhitelistIp(Base):
     )
     company_id = Column(String, ForeignKey("company.uuid"))
     ip_address = Column(String, nullable=False, default="")
+    name = Column(String, nullable=True, default="")
     created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
         DateTime,
