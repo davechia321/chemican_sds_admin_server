@@ -28,11 +28,6 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .all()
         )
 
-    def get_company_whitelist_ips(
-        self, db: Session, *, company_id: str
-    ) -> List[Company]:
-        return db.query(WhitelistIp).filter(WhitelistIp.company_id == company_id).all()
-
     def get_by_customer_id(
         self, db: Session, *, customer_id: str,
     ) -> Optional[Company]:

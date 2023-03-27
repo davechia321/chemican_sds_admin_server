@@ -694,7 +694,7 @@ def get_company_whitelist_ips(
     company=Depends(deps.is_company_user),
 ) -> Any:
     try:
-        whitelist_ips = crud.company.get_company_whitelist_ips(
+        whitelist_ips = crud.whitelist_ip.get_multi_by_company_id(
             db=db, company_id=company_id
         )
 

@@ -27,6 +27,11 @@ class CRUDWhitelistIp(CRUDBase[WhitelistIp, WhitelistIpCreate, WhitelistIpUpdate
     def count(self, db: Session) -> int:
         return db.query(WhitelistIp).count()
 
+    def get_multi_by_company_id(
+        self, db: Session, *, company_id: str
+    ) -> Optional[WhitelistIp]:
+        return db.query(WhitelistIp).filter(WhitelistIp.company_id == company_id).all()
+
     def get_by_ip_address(
         self, db: Session, *, ip_address: str
     ) -> Optional[WhitelistIp]:
