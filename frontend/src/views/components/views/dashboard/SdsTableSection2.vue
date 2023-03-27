@@ -567,19 +567,26 @@
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
                 >
-                  <template
-                    v-slot:selection="{ attrs, item, parent, selected }"
-                  >
-                    <v-chip
-                      v-bind="attrs"
-                      :input-value="selected"
-                      small
-                      :readonly="!isEditing"
-                    >
-                      <span class="pr-2">
-                        {{ item }}
-                      </span>
-                    </v-chip>
+                  <template v-slot:selection="comboboxActivator">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="tooltipActivator">
+                        <v-chip
+                          v-bind="{
+                            ...comboboxActivator.attrs,
+                            ...tooltipActivator.attrs,
+                          }"
+                          v-on="tooltipActivator.on"
+                          :input-value="comboboxActivator.selected"
+                          small
+                          :readonly="!isEditing"
+                        >
+                          <span>
+                            {{ comboboxActivator.item }}
+                          </span>
+                        </v-chip>
+                      </template>
+                      <span>{{ comboboxActivator.item }}</span>
+                    </v-tooltip>
                   </template>
                 </v-combobox>
               </v-col>
@@ -603,21 +610,32 @@
                   multiple
                   deletable-chips
                 >
-                  <template
-                    v-slot:selection="{ attrs, item, parent, selected }"
-                  >
-                    <v-chip
-                      v-bind="attrs"
-                      :input-value="selected"
-                      small
-                      :close="isEditing"
-                      :readonly="!isEditing"
-                      @click:close="parent.selectItem(item)"
-                    >
-                      <span class="pr-2">
-                        {{ item }}
-                      </span>
-                    </v-chip>
+                  <template v-slot:selection="comboboxActivator">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="tooltipActivator">
+                        <v-chip
+                          v-bind="{
+                            ...comboboxActivator.attrs,
+                            ...tooltipActivator.attrs,
+                          }"
+                          v-on="tooltipActivator.on"
+                          :input-value="comboboxActivator.selected"
+                          small
+                          :close="isEditing"
+                          :readonly="!isEditing"
+                          @click:close="
+                            comboboxActivator.parent.selectItem(
+                              comboboxActivator.item
+                            )
+                          "
+                        >
+                          <span>
+                            {{ comboboxActivator.item }}
+                          </span>
+                        </v-chip>
+                      </template>
+                      <span>{{ comboboxActivator.item }}</span>
+                    </v-tooltip>
                   </template>
                 </v-combobox>
               </v-col>
@@ -690,19 +708,26 @@
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
                 >
-                  <template
-                    v-slot:selection="{ attrs, item, parent, selected }"
-                  >
-                    <v-chip
-                      v-bind="attrs"
-                      :input-value="selected"
-                      small
-                      :readonly="!isEditing"
-                    >
-                      <span class="pr-2">
-                        {{ item }}
-                      </span>
-                    </v-chip>
+                  <template v-slot:selection="comboboxActivator">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="tooltipActivator">
+                        <v-chip
+                          v-bind="{
+                            ...comboboxActivator.attrs,
+                            ...tooltipActivator.attrs,
+                          }"
+                          v-on="tooltipActivator.on"
+                          :input-value="comboboxActivator.selected"
+                          small
+                          :readonly="!isEditing"
+                        >
+                          <span>
+                            {{ comboboxActivator.item }}
+                          </span>
+                        </v-chip>
+                      </template>
+                      <span>{{ comboboxActivator.item }}</span>
+                    </v-tooltip>
                   </template>
                 </v-combobox>
               </v-col>
@@ -734,21 +759,32 @@
                   multiple
                   deletable-chips
                 >
-                  <template
-                    v-slot:selection="{ attrs, item, parent, selected }"
-                  >
-                    <v-chip
-                      v-bind="attrs"
-                      :input-value="selected"
-                      small
-                      :close="isEditing"
-                      :readonly="!isEditing"
-                      @click:close="parent.selectItem(item)"
-                    >
-                      <span class="pr-2">
-                        {{ item }}
-                      </span>
-                    </v-chip>
+                  <template v-slot:selection="comboboxActivator">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="tooltipActivator">
+                        <v-chip
+                          v-bind="{
+                            ...comboboxActivator.attrs,
+                            ...tooltipActivator.attrs,
+                          }"
+                          v-on="tooltipActivator.on"
+                          :input-value="comboboxActivator.selected"
+                          small
+                          :close="isEditing"
+                          :readonly="!isEditing"
+                          @click:close="
+                            comboboxActivator.parent.selectItem(
+                              comboboxActivator.item
+                            )
+                          "
+                        >
+                          <span>
+                            {{ comboboxActivator.item }}
+                          </span>
+                        </v-chip>
+                      </template>
+                      <span>{{ comboboxActivator.item }}</span>
+                    </v-tooltip>
                   </template>
                 </v-combobox>
               </v-col>
@@ -821,19 +857,26 @@
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
                 >
-                  <template
-                    v-slot:selection="{ attrs, item, parent, selected }"
-                  >
-                    <v-chip
-                      v-bind="attrs"
-                      :input-value="selected"
-                      small
-                      :readonly="!isEditing"
-                    >
-                      <span class="pr-2">
-                        {{ item }}
-                      </span>
-                    </v-chip>
+                  <template v-slot:selection="comboboxActivator">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="tooltipActivator">
+                        <v-chip
+                          v-bind="{
+                            ...comboboxActivator.attrs,
+                            ...tooltipActivator.attrs,
+                          }"
+                          v-on="tooltipActivator.on"
+                          :input-value="comboboxActivator.selected"
+                          small
+                          :readonly="!isEditing"
+                        >
+                          <span>
+                            {{ comboboxActivator.item }}
+                          </span>
+                        </v-chip>
+                      </template>
+                      <span>{{ comboboxActivator.item }}</span>
+                    </v-tooltip>
                   </template>
                 </v-combobox>
               </v-col>
@@ -865,21 +908,32 @@
                   multiple
                   deletable-chips
                 >
-                  <template
-                    v-slot:selection="{ attrs, item, parent, selected }"
-                  >
-                    <v-chip
-                      v-bind="attrs"
-                      :input-value="selected"
-                      small
-                      :close="isEditing"
-                      :readonly="!isEditing"
-                      @click:close="parent.selectItem(item)"
-                    >
-                      <span class="pr-2">
-                        {{ item }}
-                      </span>
-                    </v-chip>
+                  <template v-slot:selection="comboboxActivator">
+                    <v-tooltip bottom>
+                      <template v-slot:activator="tooltipActivator">
+                        <v-chip
+                          v-bind="{
+                            ...comboboxActivator.attrs,
+                            ...tooltipActivator.attrs,
+                          }"
+                          v-on="tooltipActivator.on"
+                          :input-value="comboboxActivator.selected"
+                          small
+                          :close="isEditing"
+                          :readonly="!isEditing"
+                          @click:close="
+                            comboboxActivator.parent.selectItem(
+                              comboboxActivator.item
+                            )
+                          "
+                        >
+                          <span>
+                            {{ comboboxActivator.item }}
+                          </span>
+                        </v-chip>
+                      </template>
+                      <span>{{ comboboxActivator.item }}</span>
+                    </v-tooltip>
                   </template>
                 </v-combobox>
               </v-col>

@@ -21,8 +21,26 @@
               label="化学物質名"
               type="text"
               hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
-              chips
-            />
+            >
+              <template v-slot:selection="comboboxActivator">
+                <v-tooltip bottom>
+                  <template v-slot:activator="tooltipActivator">
+                    <v-chip
+                      v-bind="{
+                        ...comboboxActivator.attrs,
+                        ...tooltipActivator.attrs,
+                      }"
+                      v-on="tooltipActivator.on"
+                    >
+                      <span>
+                        {{ comboboxActivator.item }}
+                      </span>
+                    </v-chip>
+                  </template>
+                  <span>{{ comboboxActivator.item }}</span>
+                </v-tooltip>
+              </template>
+            </v-combobox>
           </td>
         </tr>
         <tr>
@@ -101,7 +119,32 @@
               deletable-chips
               multiple
               hint="1つのCAS番号を入力し終えたら、Enterを押して確定してください。"
-            />
+            >
+              <template v-slot:selection="comboboxActivator">
+                <v-tooltip bottom>
+                  <template v-slot:activator="tooltipActivator">
+                    <v-chip
+                      v-bind="{
+                        ...comboboxActivator.attrs,
+                        ...tooltipActivator.attrs,
+                      }"
+                      v-on="tooltipActivator.on"
+                      close
+                      @click:close="
+                        comboboxActivator.parent.selectItem(
+                          comboboxActivator.item
+                        )
+                      "
+                    >
+                      <span>
+                        {{ comboboxActivator.item }}
+                      </span>
+                    </v-chip>
+                  </template>
+                  <span>{{ comboboxActivator.item }}</span>
+                </v-tooltip>
+              </template>
+            </v-combobox>
           </td>
         </tr>
       </tbody>
@@ -262,3 +305,14 @@ onMounted((): void => {
   }
 });
 </script>
+
+<style scoped>
+.v-select__selections {
+  overflow: scroll;
+  flex-wrap: nowrap;
+}
+.v-chip {
+  overflow: scroll;
+  flex-wrap: nowrap;
+}
+</style>
