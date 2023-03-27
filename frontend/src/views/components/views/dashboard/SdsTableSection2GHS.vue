@@ -5,188 +5,111 @@
     @input="updateIsValid"
     ref="form"
   >
+    <v-container class="pl-5 pr-5 pb-5" :class="isEditing ? 'editable' : ''">
+      <v-row no-gutters>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/bomb.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(bomb)}`"
+            :height="height"
+            :width="width"
+            @click="updateBomb(!bomb)"
+          />
+          <p class="content-item-title">爆弾の爆発</p>
+        </v-col>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/fire.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(fire)}`"
+            :height="height"
+            :width="width"
+            @click="updateFire(!fire)"
+          />
+          <p class="content-item-title">炎</p>
+        </v-col>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/fire_circle.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(fireCircle)}`"
+            :height="height"
+            :width="width"
+            @click="updateFireCircle(!fireCircle)"
+          />
+          <p class="content-item-title">円上の炎</p>
+        </v-col>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/gas.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(gas)}`"
+            :height="height"
+            :width="width"
+            @click="updateGas(!gas)"
+          />
+          <p class="content-item-title">ガスボンベ</p>
+        </v-col>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/corrosion.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(corrosion)}`"
+            :height="height"
+            :width="width"
+            @click="updateCorrosion(!corrosion)"
+          />
+          <p class="content-item-title">腐食性</p>
+        </v-col>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/toxic.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(toxic)}`"
+            :height="height"
+            :width="width"
+            @click="updateToxic(!toxic)"
+          />
+          <p class="content-item-title">ドクロ</p>
+        </v-col>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/exclamation.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(exclamation)}`"
+            :height="height"
+            :width="width"
+            @click="updateExclamation(!exclamation)"
+          />
+          <p class="content-item-title">感嘆符</p>
+        </v-col>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/health.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(health)}`"
+            :height="height"
+            :width="width"
+            @click="updateHealth(!health)"
+          />
+          <p class="content-item-title">健康有害性</p>
+        </v-col>
+        <v-col class="ml-1 mr-1 text-center" sm="2" md="2">
+          <v-img
+            src="/img/ghs/environment.png"
+            :aspect-ratio="aspectRatio"
+            :style="`opacity: ${opacity(environment)}`"
+            :height="height"
+            :width="width"
+            @click="updateEnvironment(!environment)"
+          />
+          <p class="content-item-title">環境</p>
+        </v-col>
+      </v-row>
+    </v-container>
     <v-simple-table class="pl-5 pr-5 pb-5">
       <tbody>
-        <tr>
-          <td class="content-item-title col-4">爆弾の爆発</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="bomb"
-              @change="updateBomb($event)"
-              name="bomb"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/bomb.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(bomb)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">炎</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="fire"
-              @change="updateFire($event)"
-              name="fire"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/fire.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(fire)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">円上の炎</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="fireCircle"
-              @change="updateFireCircle($event)"
-              name="fireCircle"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/fire_circle.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(fireCircle)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">ガスボンベ</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="gas"
-              @change="updateGas($event)"
-              name="gas"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/gas.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(gas)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">腐食性</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="corrosion"
-              @change="updateCorrosion($event)"
-              name="corrosion"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/corrosion.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(corrosion)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">ドクロ</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="toxic"
-              @change="updateToxic($event)"
-              name="toxic"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/toxic.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(toxic)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">感嘆符</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="exclamation"
-              @change="updateExclamation($event)"
-              name="exclamation"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/exclamation.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(exclamation)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">健康有害性</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="health"
-              @change="updateHealth($event)"
-              name="health"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/health.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(health)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
-        <tr>
-          <td class="content-item-title col-4">環境</td>
-          <td>
-            <v-checkbox
-              v-if="isEditing"
-              :input-value="environment"
-              @change="updateEnvironment($event)"
-              name="environment"
-              :true-value="trueValue"
-              :false-value="falseValue"
-            />
-            <v-img
-              src="/img/ghs/environment.png"
-              :aspect-ratio="aspectRatio"
-              :style="`opacity: ${opacity(environment)}`"
-              :height="height"
-              :width="width"
-            />
-          </td>
-        </tr>
         <tr>
           <td class="content-item-title col-4">注意喚起語</td>
           <td>
@@ -218,7 +141,7 @@ import { FormItem } from '@/interfaces/lib/model';
 import { signalWordsList } from '@/lib/formItem';
 import { requiredSelection } from '@/lib/rule';
 
-defineProps({
+const props = defineProps({
   isEditing: {
     type: Boolean,
     default: false,
@@ -237,8 +160,7 @@ defineProps({
 
 const form = ref<any | null>(null);
 const isValid = ref<boolean>(false);
-const falseValue: boolean = false;
-const trueValue: boolean = true;
+
 const aspectRatio: number = 1 / 1;
 const height: number = 100;
 const width: number = 100;
@@ -265,39 +187,39 @@ const updateIsValid = (e: boolean) => {
 };
 
 const updateBomb = (e: boolean) => {
-  emits('update:bomb', e);
+  if (props.isEditing) emits('update:bomb', e);
 };
 
 const updateFire = (e: boolean) => {
-  emits('update:fire', e);
+  if (props.isEditing) emits('update:fire', e);
 };
 
 const updateFireCircle = (e: boolean) => {
-  emits('update:fireCircle', e);
+  if (props.isEditing) emits('update:fireCircle', e);
 };
 
 const updateGas = (e: boolean) => {
-  emits('update:gas', e);
+  if (props.isEditing) emits('update:gas', e);
 };
 
 const updateToxic = (e: boolean) => {
-  emits('update:toxic', e);
+  if (props.isEditing) emits('update:toxic', e);
 };
 
 const updateCorrosion = (e: boolean) => {
-  emits('update:corrosion', e);
+  if (props.isEditing) emits('update:corrosion', e);
 };
 
 const updateExclamation = (e: boolean) => {
-  emits('update:exclamation', e);
+  if (props.isEditing) emits('update:exclamation', e);
 };
 
 const updateHealth = (e: boolean) => {
-  emits('update:health', e);
+  if (props.isEditing) emits('update:health', e);
 };
 
 const updateEnvironment = (e: boolean) => {
-  emits('update:environment', e);
+  if (props.isEditing) emits('update:environment', e);
 };
 
 const updateSignalWords = (e: string | FormItem) => {
