@@ -38,6 +38,7 @@ def upgrade():
         ),
         sa.ForeignKeyConstraint(["company_id"], ["company.uuid"]),
         sa.PrimaryKeyConstraint("id"),
+        sa.UniqueConstraint("company_id", "ip_address"),
         sa.Index("idx_whitelist_ip_company_id", "company_id"),
     )
 

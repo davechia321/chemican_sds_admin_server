@@ -972,11 +972,13 @@ def create_company_whitelist_ip(
         None
     """
     try:
-        whitelist_ip = crud.whitelist_ip.get_by_ip_address(db, ip_address=ip_address)
+        whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
+            company_id=company_id, ip_address=ip_address, db=db
+        )
         if whitelist_ip:
             raise HTTPException(
                 status_code=400,
-                detail="The whitelist_ip with this ip_address already exists in the system.",
+                detail="The whitelist_ip with this ip_address already exists in this company account.",
             )
         whitelist_ip_in = WhitelistIpCreate(
             ip_address=ip_address,
@@ -1051,7 +1053,6 @@ def delete_company_whitelist_ip(
         None
     """
     try:
-        whitelist_ip = crud.whitelist_ip.get_by_ip_address(db, ip_address=ip_address)
         if ip_address is None:
             raise HTTPException(
                 status_code=400,
