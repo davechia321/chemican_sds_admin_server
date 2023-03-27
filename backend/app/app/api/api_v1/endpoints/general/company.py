@@ -962,7 +962,6 @@ def create_company_whitelist_ip(
     company_id: str = "",
     ip_address: str = Body("", embed=True),
     company=Depends(deps.is_company_user),
-    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
     Args:
