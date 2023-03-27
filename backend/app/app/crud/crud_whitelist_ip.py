@@ -59,12 +59,10 @@ class CRUDWhitelistIp(CRUDBase[WhitelistIp, WhitelistIpCreate, WhitelistIpUpdate
 
         return whitelist_ip
 
-    def delete_company_users(
+    def delete_company_whitelist_ips(
         self, db: Session, *, company_id: str
     ) -> List[WhitelistIp]:
-        whitelist_ips = (
-            db.query(WhitelistIp).filter(WhitelistIp.company_id == company_id).all()
-        )
+        whitelist_ips = self.get_multi_by_company_id(db, company_id=company_id)
         for whitelist_ip in whitelist_ips:
             db.delete(whitelist_ip)
 

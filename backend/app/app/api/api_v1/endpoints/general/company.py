@@ -1385,6 +1385,12 @@ def delete_company(
         crud.user.delete_company_users(
             db, company_id=prev_company.uuid,
         )
+        # comanyに登録されたホワイトリストIPアドレスを削除する
+        crud.whitelist_ip.delete_company_whitelist_ips(
+            db,
+            company_id=prev_company.uuid,
+        )
+
         next_company = crud.company.update(
             db, db_obj=prev_company, obj_in=obj_in_company,
         )
