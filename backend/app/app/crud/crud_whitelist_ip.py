@@ -39,19 +39,12 @@ class CRUDWhitelistIp(CRUDBase[WhitelistIp, WhitelistIpCreate, WhitelistIpUpdate
             db.query(WhitelistIp).filter(WhitelistIp.ip_address == ip_address).first()
         )
 
-    def create(self, db: Session, *, obj_in: WhitelistIpCreate) -> WhitelistIp:
-        db_obj = WhitelistIp(
-            company_id=obj_in.company_id,
-            ip_address=obj_in.ip_address,
-        )
-        db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
-        return db_obj
-
-    def delete(self, db: Session, *, ip_address: str) -> WhitelistIp:
+    def delete(self, db: Session, *, company_id: str, ip_address: str) -> WhitelistIp:
         whitelist_ip = (
-            db.query(WhitelistIp).filter(WhitelistIp.ip_address == ip_address).one()
+            db.query(WhitelistIp)
+            .filter(WhitelistIp.company_id == company_id)
+            .filter(WhitelistIp.ip_address == ip_address)
+            .one()
         )
         db.delete(whitelist_ip)
 

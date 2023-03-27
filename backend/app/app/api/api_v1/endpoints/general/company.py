@@ -1058,8 +1058,9 @@ def delete_company_whitelist_ip(
                 detail="Bad Request",
             )
 
-        whitelist_ip = crud.whitelist_ip.delete(db, ip_address=ip_address)
-
+        whitelist_ip = crud.whitelist_ip.delete(
+            db, company_id=company_id, ip_address=ip_address
+        )
         return whitelist_ip
 
     except Exception as e:
