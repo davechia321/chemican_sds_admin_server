@@ -56,7 +56,7 @@ def test_update_by_excel_section8_success_1(
     assert sds.timestamp == create_sds_before_upload_section8.timestamp
     assert sds.company_id == create_sds_before_upload_section8.company_id
     assert sds.updated_by == create_sds_before_upload_section8.updated_by
-    assert sds.status_id == StatusId.CROSSCHECKING
+    assert sds.status_id == StatusId.ASSISTANT_DONE
     assert sds.deleted_at == create_sds_before_upload_section8.deleted_at
     assert sds.published_at == datetime.date(2015, 4, 14)
     assert sds.revised_at == datetime.date(2020, 4, 14)
