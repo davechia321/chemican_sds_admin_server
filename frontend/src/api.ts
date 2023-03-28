@@ -593,6 +593,16 @@ export const api = {
     );
   },
 
+  async updateAdminSdsWorkingEnd(token: string, assistantLogId: number) {
+    const formData = new FormData();
+
+    return axios.put<UpdateAdminCompanySdsAssistantLogResponse>(
+      `${apiUrl}/api/v1/admin/assistant/logs/${assistantLogId}/end`,
+      formData,
+      authHeaders(token)
+    );
+  },
+
   async updateAdminSdsCrossCheckingStart(token: string, sdsId: string) {
     const formData = new FormData();
 
