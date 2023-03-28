@@ -1,9 +1,12 @@
 import datetime
+from typing import Optional
 
 import pytest
 from app.core.config import settings
 from fastapi.testclient import TestClient
 from app import crud
+from app.models.assistant_log import AssistantLog
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_get_assistant_logs_with_sds_status_assistant_done(
@@ -294,3 +297,82 @@ def test_delete_assistant_logs_with_done(
 
     assert r.status_code == 200
     assert assistant_log is None
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_assistant_logs_end_success(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_checking,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+    db,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}/end",  # noqa
+        headers=assistant_user_token_headers,
+    )
+
+    assert r.status_code == 200
+    assistant_log: Optional[AssistantLog] = (
+        db.query(AssistantLog)
+        .filter(AssistantLog.id == create_assistant_log.id)
+        .first()
+    )
+    if assistant_log is None:
+        raise Exception("AssistantLog not found")
+    assert assistant_log.id == create_assistant_log.id
+    assert assistant_log.sds_id == create_assistant_log.sds_id
+    assert assistant_log.user_id == create_assistant_log.user_id
+    assert assistant_log.started_at == create_assistant_log.started_at
+    assert assistant_log.ended_at == datetime.datetime.now()
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_assistant_logs_end_fail_with_wrong_id(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_checking,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_log,
+    assistant_user_token_headers,
+    teardown,
+    db,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/0/end",  # noqa
+        headers=assistant_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_assistant_logs_end_fail_from_other_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_checking,
+    create_admin_company,
+    create_assistant_user,
+    create_assistant_user2,
+    create_assistant_log,
+    assistant_user2_token_headers,
+    teardown,
+    db,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}/end",  # noqa
+        headers=assistant_user2_token_headers,
+    )
+
+    assert r.status_code == 403

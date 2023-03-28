@@ -1078,7 +1078,7 @@ def update_admin_sds_by_excel_section8(
             updated_by=str(prev_sds.updated_by),
             published_at=prev_sds.published_at,
             revised_at=prev_sds.revised_at,
-            status_id=prev_sds.status_id,
+            status_id=StatusId.ASSISTANT_DONE,
             note=str(prev_sds.note),
             sds_products=[
                 SdsProductUpdate(

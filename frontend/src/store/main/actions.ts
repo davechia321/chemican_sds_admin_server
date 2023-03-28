@@ -1338,6 +1338,34 @@ export const actions = {
     }
   },
 
+  async actionUpdateAdminSdsWorkingEnd(
+    context: MainContext,
+    payload: {
+      assistantLogId: number;
+    }
+  ) {
+    try {
+      const response = await api.updateAdminSdsWorkingEnd(
+        context.state.token,
+        payload.assistantLogId
+      );
+      commitAddNotification(context, {
+        content: '入力作業を完了しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '作業完了処理に失敗しました。ファイルが削除されたか、他の人が作業を完了しています',
+        color: 'error',
+      });
+    }
+  },
+
   async actionUpdateAdminSdsCrossCheckingStart(
     context: MainContext,
     payload: {
@@ -1657,6 +1685,9 @@ export const dispatchAdminUpdateCompanySdsType = dispatch(
 );
 export const dispatchUpdateAdminSdsWorkingStart = dispatch(
   actions.actionUpdateAdminSdsWorkingStart
+);
+export const dispatchUpdateAdminSdsWorkingEnd = dispatch(
+  actions.actionUpdateAdminSdsWorkingEnd
 );
 export const dispatchUpdateAdminSdsCrossCheckingStart = dispatch(
   actions.actionUpdateAdminSdsCrossCheckingStart

@@ -1,16 +1,28 @@
-from typing import Any, List
+import traceback
+from datetime import datetime
+from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app import crud
 from app.api import deps
+from app.schemas.assistant_log import AssistantLogUpdate
 from app.constant.enum import RoleId
 from app.models.user import User
 
 router = APIRouter()
+
+
+class UpdateAdminSdsAssistantLogEndResponse(BaseModel):
+    id: int
+    sds_id: str
+    user_id: str
+    started_at: Optional[datetime]
+    ended_at: Optional[datetime]
 
 
 @router.get("/{user_id}")
@@ -78,6 +90,56 @@ def get_assistant_files_count(
 
     except Exception as e:
         print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.put(
+    "/{assistant_log_id}/end", response_model=UpdateAdminSdsAssistantLogEndResponse,
+)
+def update_admin_sds_assistant_log_end(
+    *,
+    db: Session = Depends(deps.get_db),
+    assistant_log_id: int = 0,
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        prev_assitant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)
+        if prev_assitant_log is None:
+            return JSONResponse(content="Bad Request", status_code=400)
+
+        if prev_assitant_log.user_id != current_user.uuid:
+            return JSONResponse(content="Not Authenticated", status_code=403)
+
+        obj_in_assistant_log = AssistantLogUpdate(
+            id=None,
+            user_id=prev_assitant_log.user_id,
+            sds_id=prev_assitant_log.sds_id,
+            started_at=prev_assitant_log.started_at,
+            ended_at=datetime.now(),
+            deleted_at=None,
+        )
+        assistant_log_cross_check = crud.assistant_log.update(
+            db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
+        )
+
+        res = jsonable_encoder(
+            {
+                "assistant_log": UpdateAdminSdsAssistantLogEndResponse(
+                    id=assistant_log_cross_check.id,
+                    sds_id=assistant_log_cross_check.sds_id,
+                    user_id=assistant_log_cross_check.user_id,
+                    started_at=assistant_log_cross_check.started_at,
+                    ended_at=assistant_log_cross_check.ended_at,
+                ),
+            }
+        )
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )

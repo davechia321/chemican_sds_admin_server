@@ -215,7 +215,7 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref, onMounted } from 'vue';
+import { PropType, ref, onMounted, onUpdated } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
@@ -476,6 +476,12 @@ const deleteData = (): void => {
 };
 
 onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
+
+onUpdated((): void => {
   if (form.value) {
     form.value.validate();
   }

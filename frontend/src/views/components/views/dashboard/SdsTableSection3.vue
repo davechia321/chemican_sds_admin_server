@@ -81,6 +81,7 @@
               hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
               chips
               multiple
+              deletable-chips
             />
           </td>
         </tr>
@@ -101,6 +102,7 @@
               hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
               chips
               multiple
+              deletable-chips
             />
           </td>
         </tr>
@@ -153,7 +155,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, PropType, ref } from 'vue';
+import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
@@ -222,16 +224,32 @@ const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
 };
 
-const updateMaterialName = (e: string) => {
+const updateMaterialName = (e: null | string | FormItem) => {
   const data = { ...props.data };
-  data.material_name = e;
+  if (e == null) {
+    data.material_name = '-';
+  } else if (typeof e == 'string') {
+    data.material_name = e;
+  } else if (e?.text) {
+    data.material_name = e.text;
+  } else {
+    data.material_name = '-';
+  }
 
   emits('update:data', data);
 };
 
-const updateConcentration = (e: string) => {
+const updateConcentration = (e: null | string | FormItem) => {
   const data = { ...props.data };
-  data.concentration = e;
+  if (e == null) {
+    data.concentration = '-';
+  } else if (typeof e == 'string') {
+    data.concentration = e;
+  } else if (e?.text) {
+    data.concentration = e.text;
+  } else {
+    data.concentration = '-';
+  }
 
   emits('update:data', data);
 };
