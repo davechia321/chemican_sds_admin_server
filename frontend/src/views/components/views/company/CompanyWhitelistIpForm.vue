@@ -4,7 +4,7 @@
     <v-text-field
       :value="ip_address"
       @input="updateIpAddress"
-      :rules="[required]"
+      :rules="[required, isIpAddress]"
       name="ip_address"
       label="IPアドレス"
       type="text"
@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { required } from '@/lib/rule';
+import { isIpAddress, required } from '@/lib/rule';
 import { ref } from 'vue';
 
 export interface CompanyWhitelistIpFormData {
