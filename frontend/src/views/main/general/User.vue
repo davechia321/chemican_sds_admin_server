@@ -24,7 +24,7 @@ import { store } from '@/store/index';
 import {
   dispatchGetUserProfile,
   dispatchUpdateUserProfile,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { readUserProfile } from '@/store/main/getters';
 import UserProfileEditForm from '@/views/components/views/main/profile/UserProfileEditForm.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
@@ -41,7 +41,7 @@ const updateUser = async (): Promise<void> => {
 
   await dispatchUpdateUserProfile(store, updatedProfile);
   await dispatchGetUserProfile(store);
-}
+};
 
 onMounted(async (): Promise<void> => {
   await dispatchGetUserProfile(store);
