@@ -1,4 +1,3 @@
-import { api } from '@/api';
 import {
   CompanySubscriptionScheduleCreateRequestBody,
   CompanySubscriptionScheduleUpdateRequestBody,
@@ -25,6 +24,8 @@ import {
   AdminCreateUserRequestBody,
   AdminUpdateUserRequestBody,
 } from '@/interfaces/api/user';
+import { generalApi } from '@/lib/api/general';
+import { adminApi } from '@/lib/api/admin';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
@@ -56,7 +57,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.inquiry(payload.payload);
+      const response = await generalApi.inquiry(payload.payload);
       if (response.data) {
         commitAddNotification(context, {
           content:
@@ -76,7 +77,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.quotation(payload.payload);
+      const response = await generalApi.quotation(payload.payload);
       if (response.data) {
         commitAddNotification(context, {
           content: 'お見積頂きありがとうございます。',
@@ -98,8 +99,11 @@ export const actions = {
     }
   ) {
     try {
-      await api.signUp(payload);
-      const response = await api.logInGetToken(payload.email, payload.password);
+      await generalApi.signUp(payload);
+      const response = await generalApi.logInGetToken(
+        payload.email,
+        payload.password
+      );
       const token = response.data.access_token;
       if (token) {
         saveLocalToken(token);
@@ -136,7 +140,7 @@ export const actions = {
     payload: { username: string; password: string }
   ) {
     try {
-      const response = await api.logInGetToken(
+      const response = await generalApi.logInGetToken(
         payload.username,
         payload.password
       );
@@ -176,7 +180,7 @@ export const actions = {
     payload: { username: string; password: string }
   ) {
     try {
-      const response = await api.adminLogInGetToken(
+      const response = await adminApi.adminLogInGetToken(
         payload.username,
         payload.password
       );
@@ -213,7 +217,7 @@ export const actions = {
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
     try {
-      const response = await api.getCompany(
+      const response = await generalApi.getCompany(
         context.state.token,
         payload.companyId
       );
@@ -245,7 +249,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateCompany(
+      const response = await generalApi.updateCompany(
         context.state.token,
         payload.params,
         payload.payload
@@ -278,7 +282,7 @@ export const actions = {
     payload: { companyId: string }
   ) {
     try {
-      const response = await api.deleteCompany(
+      const response = await generalApi.deleteCompany(
         context.state.token,
         payload.companyId
       );
@@ -292,7 +296,7 @@ export const actions = {
   },
   async actionGetUserProfile(context: MainContext) {
     try {
-      const response = await api.getMe(context.state.token);
+      const response = await generalApi.getMe(context.state.token);
       if (response.data) {
         commitSetUserProfile(context, {
           uuid: response.data.uuid,
@@ -314,7 +318,7 @@ export const actions = {
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
-          api.updateMe(context.state.token, payload),
+          generalApi.updateMe(context.state.token, payload),
           await new Promise((resolve, reject) =>
             // @ts-ignore
             setTimeout(() => resolve(), 500)
@@ -351,7 +355,7 @@ export const actions = {
       }
       if (token) {
         try {
-          const response = await api.getMe(token);
+          const response = await generalApi.getMe(token);
           await commitSetLoggedIn(context, true);
           await commitSetUserProfile(context, {
             uuid: response.data.uuid,
@@ -454,7 +458,7 @@ export const actions = {
 
     try {
       commitAddNotification(context, loadingNotification);
-      await api.passwordRecovery(payload.username);
+      await generalApi.passwordRecovery(payload.username);
       commitRemoveNotification(context, loadingNotification);
 
       commitAddNotification(context, {
@@ -483,7 +487,7 @@ export const actions = {
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
-          api.resetPassword(payload.password, payload.token),
+          generalApi.resetPassword(payload.password, payload.token),
           await new Promise((resolve, reject) =>
             // @ts-ignore
             setTimeout(() => resolve(), 500)
@@ -510,7 +514,7 @@ export const actions = {
     payload: { companyId: string }
   ) {
     try {
-      const response = await api.getPaymentMethods(
+      const response = await generalApi.getPaymentMethods(
         context.state.token,
         payload.companyId
       );
@@ -524,7 +528,7 @@ export const actions = {
   },
   async actionGetSubscription(context: MainContext, companyId: string) {
     try {
-      const response = await api.getSubscription(
+      const response = await generalApi.getSubscription(
         context.state.token,
         companyId
       );
@@ -551,7 +555,7 @@ export const actions = {
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
-          api.createSubscriptionSchedule(
+          generalApi.createSubscriptionSchedule(
             context.state.token,
             payload.payload,
             payload.companyId
@@ -590,7 +594,7 @@ export const actions = {
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
-          api.updateSubscriptionSchedule(
+          generalApi.updateSubscriptionSchedule(
             context.state.token,
             payload.payload,
             payload.companyId
@@ -621,7 +625,10 @@ export const actions = {
     }
   ) {
     try {
-      return await api.getCompanyUser(context.state.token, payload.companyId);
+      return await generalApi.getCompanyUser(
+        context.state.token,
+        payload.companyId
+      );
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
@@ -636,7 +643,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.createCompanyUser(
+      const response = await generalApi.createCompanyUser(
         context.state.token,
         payload.companyId,
         payload.payload
@@ -661,7 +668,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.deleteCompanyUser(
+      const response = await generalApi.deleteCompanyUser(
         context.state.token,
         payload.companyId,
         payload.email
@@ -686,7 +693,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.createBillingPortalSession(
+      const response = await generalApi.createBillingPortalSession(
         context.state.token,
         payload.companyId,
         payload.payload
@@ -712,7 +719,7 @@ export const actions = {
         content: 'Processing the sds file. Please wait for a few minutes.',
         color: 'success',
       });
-      const response = await api.postDemo(payload.payload);
+      const response = await generalApi.postDemo(payload.payload);
       if (response) {
         return response;
       }
@@ -730,7 +737,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getCompanySds(
+      const response = await generalApi.getCompanySds(
         context.state.token,
         payload.companyId,
         payload.sdsId
@@ -754,7 +761,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getCompanySdses(
+      const response = await generalApi.getCompanySdses(
         context.state.token,
         payload.companyId,
         payload.page,
@@ -778,7 +785,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getCompanySdsesAsExcel(
+      const response = await generalApi.getCompanySdsesAsExcel(
         context.state.token,
         payload.companyId,
         payload.statusIdList
@@ -802,7 +809,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getAdminSdses(
+      const response = await generalApi.getAdminSdses(
         context.state.token,
         payload.page,
         payload.limit,
@@ -829,7 +836,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getAdminAssistantLogsWithSds(
+      const response = await adminApi.getAdminAssistantLogsWithSds(
         context.state.token,
         payload.userId,
         payload.page,
@@ -856,7 +863,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.adminGetAssistantLogCrossChecksWithSds(
+      const response = await adminApi.adminGetAssistantLogCrossChecksWithSds(
         context.state.token,
         payload.userId,
         payload.page,
@@ -881,7 +888,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getCompanySdsesCount(
+      const response = await generalApi.getCompanySdsesCount(
         context.state.token,
         payload.companyId,
         payload.keywordList,
@@ -903,7 +910,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getCompanySdsData(
+      const response = await generalApi.getCompanySdsData(
         context.state.token,
         payload.companyId,
         payload.fileUuid
@@ -923,7 +930,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getAdminCompanySds(
+      const response = await adminApi.getAdminCompanySds(
         context.state.token,
         payload.fileUuid
       );
@@ -943,7 +950,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getAdminCompanySdsData(
+      const response = await adminApi.getAdminCompanySdsData(
         context.state.token,
         payload.companyId,
         payload.fileUuid
@@ -963,7 +970,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getAdminGetCompanySdsAssortLogs(
+      const response = await adminApi.getAdminGetCompanySdsAssortLogs(
         context.state.token,
         payload.sdsUuid
       );
@@ -983,7 +990,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.getGcsSignedUrl(
+      const response = await generalApi.getGcsSignedUrl(
         context.state.token,
         payload.companyId,
         payload.sdsList
@@ -1004,7 +1011,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.createSdses(
+      const response = await generalApi.createSdses(
         context.state.token,
         payload.companyId,
         payload.sdsList
@@ -1031,7 +1038,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.deleteCompanySdses(
+      const response = await generalApi.deleteCompanySdses(
         context.state.token,
         payload.companyId,
         payload.form
@@ -1062,7 +1069,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateCompanySds(
+      const response = await generalApi.updateCompanySds(
         context.state.token,
         payload.companyId,
         payload.fileId,
@@ -1096,7 +1103,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateAdminCompanySdsType(
+      const response = await adminApi.updateAdminCompanySdsType(
         context.state.token,
         payload.id,
         payload.sds_id,
@@ -1128,7 +1135,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateAdminDeleteAssinstantLogs(
+      const response = await adminApi.updateAdminDeleteAssinstantLogs(
         context.state.token,
         payload.assistantLogId
       );
@@ -1158,7 +1165,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.adminCreateAssinstantLogsAssort(
+      const response = await adminApi.adminCreateAssinstantLogsAssort(
         context.state.token,
         payload.userId,
         payload.sdsId,
@@ -1190,7 +1197,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.adminCreateAssinstantLogsCannotAnalysis(
+      const response = await adminApi.adminCreateAssinstantLogsCannotAnalysis(
         context.state.token,
         payload.userId,
         payload.sdsId,
@@ -1222,7 +1229,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateAdminCompanySdsStatusId(
+      const response = await adminApi.updateAdminCompanySdsStatusId(
         context.state.token,
         payload.fileUuid,
         payload.statusId
@@ -1253,7 +1260,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateAdminCompanySds(
+      const response = await adminApi.updateAdminCompanySds(
         context.state.token,
         payload.fileUuid,
         payload.form
@@ -1285,7 +1292,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateAdminSdsSection8(
+      const response = await adminApi.updateAdminSdsSection8(
         context.state.token,
         payload.sdsId,
         payload.form
@@ -1317,7 +1324,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateAdminSdsWorkingStart(
+      const response = await adminApi.updateAdminSdsWorkingStart(
         context.state.token,
         payload.sdsId
       );
@@ -1345,7 +1352,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateAdminSdsWorkingEnd(
+      const response = await adminApi.updateAdminSdsWorkingEnd(
         context.state.token,
         payload.assistantLogId
       );
@@ -1373,7 +1380,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.updateAdminSdsCrossCheckingStart(
+      const response = await adminApi.updateAdminSdsCrossCheckingStart(
         context.state.token,
         payload.sdsId
       );
@@ -1401,7 +1408,7 @@ export const actions = {
     }
   ) {
     try {
-      return await api.adminGetUsers(
+      return await adminApi.adminGetUsers(
         context.state.token,
         payload.page,
         payload.limit
@@ -1418,7 +1425,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.adminCreateUser(
+      const response = await adminApi.adminCreateUser(
         context.state.token,
         payload.payload
       );
@@ -1441,7 +1448,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.adminUpdateUser(
+      const response = await adminApi.adminUpdateUser(
         context.state.token,
         payload.userId,
         payload.payload
@@ -1465,7 +1472,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.adminDeleteUser(
+      const response = await adminApi.adminDeleteUser(
         context.state.token,
         payload.userId
       );
@@ -1483,7 +1490,7 @@ export const actions = {
 
   async actionAdminGetCompanies(context: MainContext) {
     try {
-      const response = await api.adminGetCompanies(context.state.token);
+      const response = await adminApi.adminGetCompanies(context.state.token);
 
       return response;
     } catch (error) {
@@ -1500,7 +1507,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.adminUpdateSds(
+      const response = await adminApi.adminUpdateSds(
         context.state.token,
         payload.sdsId,
         payload.form
@@ -1529,7 +1536,7 @@ export const actions = {
     }
   ) {
     try {
-      const response = await api.adminUpdateAssistantLogCrossCheckEnd(
+      const response = await adminApi.adminUpdateAssistantLogCrossCheckEnd(
         context.state.token,
         payload.assistantLogCrossCheckId
       );
@@ -1560,7 +1567,7 @@ export const actions = {
     }
   ) {
     try {
-      return await api.adminCreateCompany(context.state.token, payload);
+      return await adminApi.adminCreateCompany(context.state.token, payload);
     } catch (err) {
       commitAddNotification(context, {
         content: '登録に失敗しました。',

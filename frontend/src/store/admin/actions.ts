@@ -1,5 +1,5 @@
-import { api } from '@/api';
 import { UserCreateResponse, UserUpdateResponse } from '@/interfaces/api/user';
+import { generalApi } from '@/lib/api/general';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { dispatchCheckApiError } from '../main/actions';
@@ -16,7 +16,7 @@ type MainContext = ActionContext<AdminState, State>;
 export const actions = {
   async actionGetUsers(context: MainContext) {
     try {
-      const response = await api.getUsers(context.rootState.main.token);
+      const response = await generalApi.getUsers(context.rootState.main.token);
       if (response) {
         commitSetUsers(context, response.data);
       }
@@ -34,7 +34,7 @@ export const actions = {
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
-          api.updateUser(
+          generalApi.updateUser(
             context.rootState.main.token,
             payload.uuid,
             payload.user
@@ -69,7 +69,7 @@ export const actions = {
       commitAddNotification(context, loadingNotification);
       const response = (
         await Promise.all([
-          api.createUser(context.rootState.main.token, payload),
+          generalApi.createUser(context.rootState.main.token, payload),
           await new Promise((resolve, reject) =>
             // @ts-ignore
             setTimeout(() => resolve(), 500)
