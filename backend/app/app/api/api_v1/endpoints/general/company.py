@@ -99,6 +99,9 @@ from fastapi import (
 )
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr, IPvAnyAddress
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 from openpyxl import load_workbook
 from openpyxl.styles import PatternFill
 from openpyxl.styles.alignment import Alignment
@@ -704,8 +707,7 @@ def get_company_whitelist_ips(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -960,7 +962,7 @@ def create_company_whitelist_ip(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    ip_address: str = Body("", embed=True),
+    ip_address: IPvAnyAddress = Body("", embed=True),
     name: str = Body("", embed=True),
     company=Depends(deps.is_company_user),
 ) -> Any:
@@ -973,7 +975,7 @@ def create_company_whitelist_ip(
     """
     try:
         whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
-            company_id=company_id, ip_address=ip_address, db=db
+            company_id=company_id, ip_address=ip_address.exploded, db=db
         )
         if whitelist_ip:
             raise HTTPException(
@@ -981,9 +983,7 @@ def create_company_whitelist_ip(
                 detail="The whitelist_ip with this ip_address already exists in this company account.",
             )
         whitelist_ip_in = WhitelistIpCreate(
-            ip_address=ip_address,
-            company_id=company_id,
-            name=name,
+            ip_address=ip_address.exploded, company_id=company_id, name=name,
         )
         whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
 
@@ -992,8 +992,7 @@ def create_company_whitelist_ip(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1056,8 +1055,7 @@ def delete_company_whitelist_ip(
     try:
         if ip_address is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         whitelist_ip = crud.whitelist_ip.delete(
@@ -1068,8 +1066,7 @@ def delete_company_whitelist_ip(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1390,8 +1387,7 @@ def delete_company(
         )
         # comanyに登録されたホワイトリストIPアドレスを削除する
         crud.whitelist_ip.delete_company_whitelist_ips(
-            db,
-            company_id=prev_company.uuid,
+            db, company_id=prev_company.uuid,
         )
 
         next_company = crud.company.update(
