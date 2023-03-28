@@ -42,7 +42,6 @@
           color="primary"
           class="ml-3"
           @click="updatePdf(''), updateCompanySds(), endEdit()"
-          :disabled="!isValidForm"
           >保存</v-btn
         >
       </div>
