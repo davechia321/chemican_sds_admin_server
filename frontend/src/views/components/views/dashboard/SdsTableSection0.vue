@@ -131,7 +131,7 @@
               @input="updateProductIndex"
               :items="productFormItems"
               @update:search-input="updateProductName($event, productIndex)"
-              label="製品名の変更"
+              label="製品名の変更(製品名を入力してください)"
             >
               <template v-slot:no-data>
                 <v-list-item

@@ -173,7 +173,9 @@
                 :length="
                   products[productIndex].sds_section1_manufacturers.length
                 "
-                :isValid.sync="isValidSection1Manufacturers[index]"
+                :isValid.sync="
+                  isValidSection1Manufacturers[productIndex][index]
+                "
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -204,7 +206,7 @@
                 @deleteData="deleteSection1Importer(index)"
                 :isEditing="isEditing"
                 :length="products[productIndex].sds_section1_importers.length"
-                :isValid.sync="isValidSection1Importers[index]"
+                :isValid.sync="isValidSection1Importers[productIndex][index]"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -366,7 +368,7 @@
                 >
               </v-card-text>
               <SdsTableSection3
-                :isValid.sync="isValidSection3[index]"
+                :isValid.sync="isValidSection3[productIndex][index]"
                 v-for="(section3, index) in products[productIndex]
                   ?.sds_section3_list ?? []"
                 :data="section3"
@@ -422,7 +424,7 @@
                   >製品を選択すると入力できるようになります</v-chip
                 >
                 <SdsTableSection8ACGIH
-                  :isValid.sync="isValidSection8ACGIH[index]"
+                  :isValid.sync="isValidSection8ACGIH[productIndex][index]"
                   v-for="(section8, index) in products[productIndex]
                     ?.sds_section8_acgih_list ?? []"
                   :section8ACGIH="section8"
@@ -454,7 +456,7 @@
                   >製品を選択すると入力できるようになります</v-chip
                 >
                 <SdsTableSection8JSOH
-                  :isValid.sync="isValidSection8JSOH[index]"
+                  :isValid.sync="isValidSection8JSOH[productIndex][index]"
                   v-for="(section8, index) in products[productIndex]
                     ?.sds_section8_jsoh_list ?? []"
                   :section8JSOH="section8"
@@ -484,7 +486,7 @@
                   >製品を選択すると入力できるようになります</v-chip
                 >
                 <SdsTableSection8DNELDMEL
-                  :isValid.sync="isValidSection8DNELDMEL[index]"
+                  :isValid.sync="isValidSection8DNELDMEL[productIndex][index]"
                   v-for="(section8, index) in products[productIndex]
                     ?.sds_section8_dnel_dmel_list ?? []"
                   :section8DNELDMEL="section8"
@@ -520,7 +522,7 @@
                 >
               </v-card-text>
               <SdsTableSection9
-                :isValid.sync="isValidSection9[index]"
+                :isValid.sync="isValidSection9[productIndex][index]"
                 v-for="(section9, index) in products[productIndex]
                   ?.sds_section9_list ?? []"
                 :data="section9"
@@ -577,7 +579,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, PropType, ref, watchEffect } from 'vue';
+import {
+  computed,
+  PropType,
+  ref,
+  watchEffect,
+  onBeforeMount,
+  watch,
+} from 'vue';
 
 import { RoleId } from '@/lib/enum';
 import { formatToDateTime } from '@/lib/formatter';
@@ -1142,32 +1151,32 @@ const isAssistantAndMore = computed((): boolean => {
 
 const dialog = ref<boolean>(false);
 const isEditing = ref<boolean>(false);
-const isValidSection1Manufacturers = ref<Array<boolean>>([]);
-const isValidSection1Importers = ref<Array<boolean>>([]);
+const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
+const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
 const isValidSection2Ghs = ref<boolean>(false);
 const isValidSection2Label = ref<boolean>(false);
-const isValidSection3 = ref<Array<boolean>>([]);
+const isValidSection3 = ref<Array<Array<boolean>>>([]);
 const isValidSection8 = ref<Array<boolean>>([]);
-const isValidSection8ACGIH = ref<Array<boolean>>([]);
-const isValidSection8JSOH = ref<Array<boolean>>([]);
-const isValidSection8DNELDMEL = ref<Array<boolean>>([]);
-const isValidSection9 = ref<Array<boolean>>([]);
+const isValidSection8ACGIH = ref<Array<Array<boolean>>>([]);
+const isValidSection8JSOH = ref<Array<Array<boolean>>>([]);
+const isValidSection8DNELDMEL = ref<Array<Array<boolean>>>([]);
+const isValidSection9 = ref<Array<Array<boolean>>>([]);
 const isValidSection14 = ref<boolean>(false);
 const selectedPdfDisplayDetailViewOption = ref<string>('none');
 const productIndex = ref<number>(0);
 
 const isValidForm = computed((): boolean => {
   return (
-    isValidSection1Manufacturers.value.every((value) => value == true) &&
-    isValidSection1Importers.value.every((value) => value == true) &&
+    isValidSection1Manufacturers.value.flat().every((value) => value == true) &&
+    isValidSection1Importers.value.flat().every((value) => value == true) &&
     isValidSection2Ghs.value &&
     isValidSection2Label.value &&
-    isValidSection3.value.every((value) => value == true) &&
+    isValidSection3.value.flat().every((value) => value == true) &&
     isValidSection8.value.every((value) => value == true) &&
-    isValidSection8ACGIH.value.every((value) => value == true) &&
-    isValidSection8JSOH.value.every((value) => value == true) &&
-    isValidSection8DNELDMEL.value.every((value) => value == true) &&
-    isValidSection9.value.every((value) => value == true) &&
+    isValidSection8ACGIH.value.flat().every((value) => value == true) &&
+    isValidSection8JSOH.value.flat().every((value) => value == true) &&
+    isValidSection8DNELDMEL.value.flat().every((value) => value == true) &&
+    isValidSection9.value.flat().every((value) => value == true) &&
     isValidSection14.value
   );
 });
@@ -1228,7 +1237,7 @@ const addSection1Manufacturer = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  isValidSection1Manufacturers.value.push(false);
+  isValidSection1Manufacturers.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
@@ -1246,7 +1255,7 @@ const addSection1Importer = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  isValidSection1Importers.value.push(false);
+  isValidSection1Importers.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
@@ -1254,7 +1263,7 @@ const addSection1Importer = (): void => {
 const deleteSection1Manufacturer = (index: number): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section1_manufacturers.splice(index, 1);
-  isValidSection1Manufacturers.value.splice(index, 1);
+  isValidSection1Manufacturers.value[productIndex.value].splice(index, 1);
 
   emits('update:products', updatedData);
 };
@@ -1262,7 +1271,7 @@ const deleteSection1Manufacturer = (index: number): void => {
 const deleteSection1Importer = (index: number): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section1_importers.splice(index, 1);
-  isValidSection1Importers.value.splice(index, 1);
+  isValidSection1Importers.value[productIndex.value].splice(index, 1);
 
   emits('update:products', updatedData);
 };
@@ -1294,7 +1303,7 @@ const updateSection3 = (e: SdsSection3, index: number) => {
 const deleteSection3 = (index: number): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section3_list.splice(index, 1);
-  isValidSection3.value.splice(index, 1);
+  isValidSection3.value[productIndex.value].splice(index, 1);
 
   emits('update:data', updatedData);
 };
@@ -1314,9 +1323,7 @@ const addSection3 = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  console.log(isValidSection3.value);
-  isValidSection3.value.push(false);
-  console.log(isValidSection3.value);
+  isValidSection3.value[productIndex.value].push(false);
 
   emits('update:data', updatedData);
 };
@@ -1351,7 +1358,7 @@ const addSection8ACGIH = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  isValidSection8ACGIH.value.push(false);
+  isValidSection8ACGIH.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
@@ -1374,7 +1381,7 @@ const addSection8DNELDMEL = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  isValidSection8DNELDMEL.value.push(false);
+  isValidSection8DNELDMEL[productIndex.value].value.push(false);
 
   emits('update:products', updatedData);
 };
@@ -1396,7 +1403,7 @@ const addSection8JSOH = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  isValidSection8JSOH.value.push(false);
+  isValidSection8JSOH[productIndex.value].value.push(false);
 
   emits('update:products', updatedData);
 };
@@ -1412,7 +1419,7 @@ const deleteSection8 = (index: number): void => {
 const deleteSection8ACGIH = (index: number): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section8_acgih_list.splice(index, 1);
-  isValidSection8ACGIH.value.splice(index, 1);
+  isValidSection8ACGIH.value[productIndex.value].splice(index, 1);
 
   emits('update:products', updatedData);
 };
@@ -1420,7 +1427,7 @@ const deleteSection8ACGIH = (index: number): void => {
 const deleteSection8DNELDMEL = (index: number): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section8_dnel_dmel_list.splice(index, 1);
-  isValidSection8DNELDMEL.value.splice(index, 1);
+  isValidSection8DNELDMEL.value[productIndex.value].splice(index, 1);
 
   emits('update:products', updatedData);
 };
@@ -1428,7 +1435,7 @@ const deleteSection8DNELDMEL = (index: number): void => {
 const deleteSection8JSOH = (index: number): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section8_jsoh_list.splice(index, 1);
-  isValidSection8JSOH.value.splice(index, 1);
+  isValidSection8JSOH.value[productIndex.value].splice(index, 1);
 
   emits('update:products', updatedData);
 };
@@ -1443,6 +1450,7 @@ const updateSection8 = (e: SdsSection8, section8Index: number) => {
 const updateSection8ACGIH = (e: SdsSection8ACGIH, section8Index: number) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section8_acgih_list[section8Index] = e;
+  console.log(updatedData);
 
   emits('update:products', updatedData);
 };
@@ -1468,6 +1476,7 @@ const updateSection8JSOH = (e: SdsSection8JSOH, section8Index: number) => {
 const deleteSection9 = (index: number) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section9_list.splice(index, 1);
+  isValidSection9.value[productIndex.value].splice(index, 1);
 
   emits('update:products', updatedData);
 };
@@ -1494,7 +1503,7 @@ const addSection9 = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  isValidSection9.value.push(false);
+  isValidSection9.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
@@ -1700,18 +1709,99 @@ const pdpageScalefApp = computed((): string => {
 
 watchEffect((): void => {
   const isValid =
-    isValidSection1Manufacturers.value.every((value) => value == true) &&
-    isValidSection1Importers.value.every((value) => value == true) &&
+    isValidSection1Manufacturers.value.flat().every((value) => value == true) &&
+    isValidSection1Importers.value.flat().every((value) => value == true) &&
     isValidSection2Ghs.value &&
     isValidSection2Label.value &&
-    isValidSection3.value.every((value) => value == true) &&
+    isValidSection3.value.flat().every((value) => value == true) &&
     isValidSection8.value.every((value) => value == true) &&
-    isValidSection8ACGIH.value.every((value) => value == true) &&
-    isValidSection8JSOH.value.every((value) => value == true) &&
-    isValidSection8DNELDMEL.value.every((value) => value == true) &&
-    isValidSection9.value.every((value) => value == true) &&
+    isValidSection8ACGIH.value.flat().every((value) => value == true) &&
+    isValidSection8JSOH.value.flat().every((value) => value == true) &&
+    isValidSection8DNELDMEL.value.flat().every((value) => value == true) &&
+    isValidSection9.value.flat().every((value) => value == true) &&
     isValidSection14.value;
-
   emits('update:isValid', isValid);
 });
+
+onBeforeMount(() => {
+  isValidSection1Importers.value = props.products.map((product) => {
+    return product.sds_section1_importers.map((acgih) => {
+      return true;
+    });
+  });
+  isValidSection1Manufacturers.value = props.products.map((product) => {
+    return product.sds_section1_manufacturers.map((acgih) => {
+      return true;
+    });
+  });
+  isValidSection3.value = props.products.map((product) => {
+    return product.sds_section3_list.map((acgih) => {
+      return true;
+    });
+  });
+  isValidSection8ACGIH.value = props.products.map((product) => {
+    return product.sds_section8_acgih_list.map((acgih) => {
+      return true;
+    });
+  });
+  isValidSection8JSOH.value = props.products.map((product) => {
+    return product.sds_section8_jsoh_list.map((acgih) => {
+      return true;
+    });
+  });
+  isValidSection8DNELDMEL.value = props.products.map((product) => {
+    return product.sds_section8_dnel_dmel_list.map((acgih) => {
+      return true;
+    });
+  });
+  isValidSection9.value = props.products.map((product) => {
+    return product.sds_section9_list.map((acgih) => {
+      return true;
+    });
+  });
+});
+
+watch(
+  () => props.products,
+  (next, prev) => {
+    if (next.length != prev.length) {
+      isValidSection1Importers.value = next.map((product) => {
+        return product.sds_section1_importers.map((x) => {
+          return true;
+        });
+      });
+      isValidSection1Manufacturers.value = next.map((product) => {
+        return product.sds_section1_manufacturers.map((x) => {
+          return true;
+        });
+      });
+      isValidSection3.value = next.map((product) => {
+        return product.sds_section3_list.map((x) => {
+          return true;
+        });
+      });
+      isValidSection8ACGIH.value = next.map((product) => {
+        return product.sds_section8_acgih_list.map((x) => {
+          return true;
+        });
+      });
+      isValidSection8JSOH.value = next.map((product) => {
+        return product.sds_section8_jsoh_list.map((x) => {
+          return true;
+        });
+      });
+      isValidSection8DNELDMEL.value = next.map((product) => {
+        return product.sds_section8_dnel_dmel_list.map((x) => {
+          return true;
+        });
+      });
+      isValidSection9.value = next.map((product) => {
+        return product.sds_section9_list.map((x) => {
+          return true;
+        });
+      });
+    }
+  },
+  { deep: true }
+);
 </script>

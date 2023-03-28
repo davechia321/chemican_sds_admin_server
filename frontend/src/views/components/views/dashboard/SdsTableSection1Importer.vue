@@ -71,7 +71,7 @@
 import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
 import { isNumberAndHyphenArray, requiredSelection } from '@/lib/rule';
-import { computed, onMounted, PropType, ref } from 'vue';
+import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
 export interface SdsSection1Importer {
   id: number;
@@ -155,6 +155,12 @@ const deleteData = (): void => {
 };
 
 onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
+
+onUpdated((): void => {
   if (form.value) {
     form.value.validate();
   }

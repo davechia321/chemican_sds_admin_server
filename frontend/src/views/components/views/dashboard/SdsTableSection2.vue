@@ -561,6 +561,7 @@
                       i
                     )
                   "
+                  :rules="[required]"
                   name="reproductiveToxicity"
                   label="生殖毒性"
                   type="text"
@@ -602,6 +603,7 @@
                       i
                     )
                   "
+                  :rules="[requiredSelection]"
                   name="specificTargetOrganToxicityRepeatedExposureHazard"
                   label="危険有害性情報(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
                   type="text"
@@ -702,6 +704,7 @@
                       i
                     )
                   "
+                  :rules="[required]"
                   name="specificTargetOrganToxicitySingleExposures"
                   label="特定標的臓器・全身毒性（単回曝露）"
                   type="text"
@@ -751,6 +754,7 @@
                       i
                     )
                   "
+                  :rules="[requiredSelection]"
                   name="specificTargetOrganToxicityRepeatedExposureHazard"
                   label="危険有害性情報(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
                   type="text"
@@ -851,6 +855,7 @@
                       i
                     )
                   "
+                  :rules="[required]"
                   name="specificTargetOrganToxicityRepeatedExposures"
                   label="特定標的臓器・全身毒性（反復曝露）"
                   type="text"
@@ -900,6 +905,7 @@
                       i
                     )
                   "
+                  :rules="[requiredSelection]"
                   name="specificTargetOrganToxicityRepeatedExposureHazard"
                   label="危険有害性情報(選択肢をクリックまたはキーボード入力後、Enterキーを押すと複数の値を入力できます)"
                   type="text"
@@ -1034,7 +1040,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, PropType, ref } from 'vue';
+import { computed, onMounted, PropType, ref, watch, onUpdated } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -1078,7 +1084,7 @@ import {
   section2GhsSpecificTargetOrganToxicitySingleHazardsList,
   section2GhsSubstancesAndMixturesList,
 } from '@/lib/formItem';
-import { requiredSelection } from '@/lib/rule';
+import { required, requiredSelection } from '@/lib/rule';
 
 export interface ReproductiveToxicity {
   id: number;
@@ -2004,6 +2010,12 @@ const addSpecificTargetOrganToxicityRepeatedExposureHazard = (): void => {
 };
 
 onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
+
+onUpdated((): void => {
   if (form.value) {
     form.value.validate();
   }
