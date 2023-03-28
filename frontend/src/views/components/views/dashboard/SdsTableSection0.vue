@@ -198,6 +198,21 @@
                   </v-list-item-content>
                 </v-list-item>
               </template>
+              <template v-slot:append-outer>
+                <v-tooltip bottom v-if="isEditing">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-icon
+                      v-on="on"
+                      v-bind="attrs"
+                      @click="addProduct"
+                      style="cursor: pointer"
+                      color="success"
+                      >mdi-plus-circle</v-icon
+                    >
+                  </template>
+                  <span>クリックすると製品を追加します</span>
+                </v-tooltip>
+              </template>
             </v-combobox>
           </td>
         </tr>

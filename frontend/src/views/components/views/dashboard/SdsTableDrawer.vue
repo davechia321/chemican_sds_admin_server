@@ -42,7 +42,6 @@
           color="primary"
           class="ml-3"
           @click="updatePdf(''), updateCompanySds(), endEdit()"
-          :disabled="!isValidForm"
           >保存</v-btn
         >
       </div>
@@ -153,20 +152,18 @@
                 @update:productFormItems="updateProductFormItems"
               />
             </v-card>
-            <v-card
-              elevation="0"
-              class="mx-auto sds-detail-table mb-5"
-              v-if="products.length"
-            >
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">
                   1. 化学品及び会社情報(製造者)
                 </div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
               </v-card-text>
               <SdsTableSection1Manufacturer
-                v-if="!!products.length"
                 v-for="(manufacturer, index) in products[productIndex]
-                  .sds_section1_manufacturers"
+                  ?.sds_section1_manufacturers ?? []"
                 :manufacturer="manufacturer"
                 @update:manufacturer="
                   updateSection1Manufacturers($event, index)
@@ -182,7 +179,7 @@
                 <v-btn
                   fab
                   color="primary"
-                  v-if="isEditing"
+                  v-if="isEditing && products.length"
                   x-small
                   @click="addSection1Manufacturer"
                 >
@@ -190,23 +187,18 @@
                 </v-btn>
               </v-card-actions>
             </v-card>
-            <v-card
-              elevation="0"
-              class="mx-auto sds-detail-table mb-5"
-              v-if="products.length"
-            >
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">
                   1. 化学品及び会社情報(輸入者)
                 </div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
               </v-card-text>
               <SdsTableSection1Importer
-                v-if="
-                  products.length &&
-                  products[productIndex].sds_section1_importers.length
-                "
                 v-for="(importer, index) in products[productIndex]
-                  .sds_section1_importers"
+                  ?.sds_section1_importers ?? []"
                 :importer="importer"
                 @update:importer="updateSection1Importers($event, index)"
                 @deleteData="deleteSection1Importer(index)"
@@ -218,7 +210,7 @@
                 <v-btn
                   fab
                   color="primary"
-                  v-if="isEditing"
+                  v-if="isEditing && products.length"
                   x-small
                   @click="addSection1Importer"
                 >
@@ -366,18 +358,17 @@
                 :isEditing="isEditing"
               />
             </v-card>
-            <v-card
-              elevation="0"
-              class="mx-auto sds-detail-table mb-5"
-              v-if="products.length"
-            >
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">3. 組成及び成分情報</div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
               </v-card-text>
               <SdsTableSection3
                 :isValid.sync="isValidSection3[index]"
                 v-for="(section3, index) in products[productIndex]
-                  .sds_section3_list"
+                  ?.sds_section3_list ?? []"
                 :data="section3"
                 :isEditing="isEditing"
                 :length="products[productIndex].sds_section3_list.length"
@@ -388,7 +379,7 @@
                 <v-btn
                   fab
                   color="primary"
-                  v-if="isEditing"
+                  v-if="isEditing && products.length"
                   x-small
                   @click="addSection3"
                 >
@@ -397,15 +388,11 @@
               </v-card-actions>
             </v-card>
 
-            <v-card
-              elevation="0"
-              class="mx-auto sds-detail-table mb-5"
-              v-if="products.length"
-            >
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">8. 曝露限界値</div>
               </v-card-text>
-              <div class="mx-auto mb-5 ml-5" v-if="products.length">
+              <div class="mx-auto mb-5 ml-5">
                 <div class="text-subtitle-1">皮膚の保護具</div>
                 <SdsTableSection8
                   :isValid.sync="isValidSection8[index]"
@@ -429,16 +416,15 @@
               </div>
 
               <!-- Section8ACGIH -->
-              <div
-                elevation="0"
-                class="mx-auto mb-5 ml-5"
-                v-if="products.length"
-              >
+              <div elevation="0" class="mx-auto mb-5 ml-5">
                 <div class="text-subtitle-1">ACGIH・ACGIH OEL</div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
                 <SdsTableSection8ACGIH
                   :isValid.sync="isValidSection8ACGIH[index]"
                   v-for="(section8, index) in products[productIndex]
-                    .sds_section8_acgih_list"
+                    ?.sds_section8_acgih_list ?? []"
                   :section8ACGIH="section8"
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
@@ -452,7 +438,7 @@
                   <v-btn
                     fab
                     color="primary"
-                    v-if="isEditing"
+                    v-if="isEditing && products.length"
                     x-small
                     @click="addSection8ACGIH"
                   >
@@ -462,16 +448,15 @@
               </div>
 
               <!-- Section8JSOH -->
-              <div
-                elevation="0"
-                class="mx-auto mb-5 ml-5"
-                v-if="products.length"
-              >
+              <div elevation="0" class="mx-auto mb-5 ml-5">
                 <div class="text-subtitle-1">日本産業衛生学会（産衛学会）</div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
                 <SdsTableSection8JSOH
                   :isValid.sync="isValidSection8JSOH[index]"
                   v-for="(section8, index) in products[productIndex]
-                    .sds_section8_jsoh_list"
+                    ?.sds_section8_jsoh_list ?? []"
                   :section8JSOH="section8"
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
@@ -485,7 +470,7 @@
                   <v-btn
                     fab
                     color="primary"
-                    v-if="isEditing"
+                    v-if="isEditing && products.length"
                     x-small
                     @click="addSection8JSOH"
                   >
@@ -493,17 +478,15 @@
                   </v-btn>
                 </div>
               </div>
-              <div
-                elevation="0"
-                tile
-                class="mx-auto mb-5 ml-5"
-                v-if="products.length"
-              >
+              <div elevation="0" tile class="mx-auto mb-5 ml-5">
                 <div class="text-subtitle-1">DNEL・DMEL</div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
                 <SdsTableSection8DNELDMEL
                   :isValid.sync="isValidSection8DNELDMEL[index]"
                   v-for="(section8, index) in products[productIndex]
-                    .sds_section8_dnel_dmel_list"
+                    ?.sds_section8_dnel_dmel_list ?? []"
                   :section8DNELDMEL="section8"
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
@@ -519,7 +502,7 @@
                   <v-btn
                     fab
                     color="primary"
-                    v-if="isEditing"
+                    v-if="isEditing && products.length"
                     x-small
                     @click="addSection8DNELDMEL"
                   >
@@ -529,18 +512,17 @@
               </div>
             </v-card>
 
-            <v-card
-              elevation="0"
-              class="mx-auto sds-detail-table mb-5"
-              v-if="products.length"
-            >
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">9. 物理的及び化学的性質</div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
               </v-card-text>
               <SdsTableSection9
                 :isValid.sync="isValidSection9[index]"
                 v-for="(section9, index) in products[productIndex]
-                  .sds_section9_list"
+                  ?.sds_section9_list ?? []"
                 :data="section9"
                 :isEditing="isEditing"
                 :length="products[productIndex].sds_section9_list.length"
@@ -551,7 +533,7 @@
                 <v-btn
                   fab
                   color="primary"
-                  v-if="isEditing"
+                  v-if="isEditing && products.length"
                   x-small
                   @click="addSection9"
                 >
