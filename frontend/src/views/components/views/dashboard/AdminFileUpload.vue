@@ -194,7 +194,8 @@ defineProps({
     }),
   },
 });
-
+const isLoading = ref<boolean>(false);
+const showData = ref<boolean>(false);
 const templateUrl = process.env.VUE_APP_UPLOAD_EXCEL_TEMPLATE;
 const input = ref<null | HTMLInputElement>(null);
 

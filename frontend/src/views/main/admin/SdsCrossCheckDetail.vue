@@ -28,6 +28,7 @@
               text="ダブルチェックを完了する"
               @click="openDialog"
               :isLoading="isLoading"
+              :disabled="!isValid"
             />
           </template>
 
@@ -60,6 +61,7 @@
     </v-main>
     <SdsTableDrawer
       v-if="showData"
+      :isValid.sync="isValid"
       :isLoadingSds="isLoading"
       :statusList="adminStatusList"
       :productFormItems.sync="productFormItems"
@@ -283,6 +285,7 @@ const materialFormItems = ref<Array<FormItem>>([]);
 const casFormItems = ref<Array<FormItem>>([]);
 const isUpdating = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
+const isValid = ref<boolean>(false);
 const showData = ref<boolean>(false);
 const pdfBlob = ref<string>('');
 const dialog = ref<boolean>(false);

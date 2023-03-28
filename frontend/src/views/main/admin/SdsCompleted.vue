@@ -23,16 +23,17 @@
           :loading="isLoading"
           :disabled="isLoading"
         >
-          データを表示する(削除・編集機能は使わないでください)
+          データを表示する(編集機能は使わないでください)
         </v-btn>
       </div>
     </v-main>
     <SdsTableDrawer
       v-if="showData"
       width="100%"
+      :isValid.sync="isValid"
       :isLoadingSds="isLoading"
       :statusList="adminStatusList"
-      :productFormItems="productFormItems"
+      :productFormItems.sync="productFormItems"
       :materialFormItems.sync="materialFormItems"
       :casFormItems.sync="casFormItems"
       :showSdsDetailView.sync="showData"
@@ -121,6 +122,7 @@
       "
       :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
+      @updateCompanySds="updateSds(sds.uuid, sds)"
     />
     <v-alert
       class="mt-2"
@@ -228,7 +230,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 
-import { StatusId } from '@/lib/enum';
 import { adminStatusList } from '@/lib/formItem';
 import router from '@/router';
 import { FormItem } from '@/interfaces/lib/model';
@@ -238,6 +239,7 @@ import {
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySds,
   dispatchAdminUpdateSdsSection8,
+  dispatchAdminUpdateSds,
 } from '@/store/main/actions';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
@@ -337,6 +339,7 @@ const materialFormItems = ref<Array<FormItem>>([]);
 const casFormItems = ref<Array<FormItem>>([]);
 const isUploading = ref<boolean>(false);
 const isLoading = ref<boolean>(false);
+const isValid = ref<boolean>(false);
 const showData = ref<boolean>(false);
 const hasError = ref<boolean>(false);
 const pdfBlob = ref<string>('');
@@ -588,13 +591,197 @@ const updateAssistantLogSection8 = async (): Promise<void> => {
     },
   };
   const res = await dispatchAdminUpdateSdsSection8(store, payload);
-  
+
   isUploading.value = false;
 };
 
 const updateFiles = (e: any): void => {
   files.value.splice(0);
   files.value.push(...e);
+};
+
+const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
+  isLoading.value = true;
+
+  const res = await dispatchAdminUpdateSds(store, {
+    sdsId: sdsId,
+    form: {
+      name: data.name,
+      note: data.note,
+      status_id: data.status_id,
+      company_name: data.company_name,
+      published_at: data.published_at,
+      revised_at: data.revised_at,
+      bomb: data.sds_section2_label.bomb,
+      fire: data.sds_section2_label.fire,
+      fire_circle: data.sds_section2_label.fire_circle,
+      gas: data.sds_section2_label.gas,
+      corrosion: data.sds_section2_label.corrosion,
+      toxic: data.sds_section2_label.toxic,
+      exclamation: data.sds_section2_label.exclamation,
+      health: data.sds_section2_label.health,
+      environment: data.sds_section2_label.environment,
+      signal_words: data.sds_section2_label.signal_words,
+      explosives: data.sds_section2_ghs.explosives,
+      flammable_gases: data.sds_section2_ghs.flammableGases,
+      aerosols: data.sds_section2_ghs.aerosols,
+      oxidizing_gases: data.sds_section2_ghs.oxidizingGases,
+      gases_under_pressure: data.sds_section2_ghs.gasesUnderPressure,
+      flammable_liquids: data.sds_section2_ghs.flammableLiquids,
+      flammable_solids: data.sds_section2_ghs.flammableSolids,
+      self_reactive: data.sds_section2_ghs.selfReactive,
+      pyrophoric_liquids: data.sds_section2_ghs.pyrophoricLiquids,
+      pyrophoric_solids: data.sds_section2_ghs.pyrophoricSolids,
+      self_heating: data.sds_section2_ghs.selfHeating,
+      substances_and_mixtures: data.sds_section2_ghs.substancesAndMixtures,
+      oxidizing_liquids: data.sds_section2_ghs.oxidizingLiquids,
+      oxidizing_solids: data.sds_section2_ghs.oxidizingSolids,
+      organic_peroxides: data.sds_section2_ghs.organicPeroxides,
+      corrosive_to_metals: data.sds_section2_ghs.corrosiveToMetals,
+      desensitized_explosives: data.sds_section2_ghs.desensitizedExplosives,
+      acute_toxicity_oral: data.sds_section2_ghs.acuteToxicityOral,
+      acute_toxicity_dermal: data.sds_section2_ghs.acuteToxicityDermal,
+      acute_toxicity_inhalation_gases:
+        data.sds_section2_ghs.acuteToxicityInhalationGases,
+      acute_toxicity_inhalation_vapours:
+        data.sds_section2_ghs.acuteToxicityInhalationVapours,
+      acute_toxicity_inhalation_dusts:
+        data.sds_section2_ghs.acuteToxicityInhalationDusts,
+      acute_toxicity_inhalation_mists:
+        data.sds_section2_ghs.acuteToxicityInhalationMists,
+      skin_corrosion_irritation: data.sds_section2_ghs.skinCorrosionIrritation,
+      serious_eye_damage_irritation:
+        data.sds_section2_ghs.seriousEyeDamageIrritation,
+      respiratory_sensitization: data.sds_section2_ghs.respiratorySensitization,
+      skin_sensitization: data.sds_section2_ghs.skinSensitization,
+      germ_cell_mutagenicity: data.sds_section2_ghs.germCellMutagenicity,
+      carcinogenicity: data.sds_section2_ghs.carcinogenicity,
+      aspiration_hazard: data.sds_section2_ghs.aspirationHazard,
+      hazardous_to_the_aquatic_environment_acute:
+        data.sds_section2_ghs.hazardousToTheAquaticEnvironmentAcute,
+      hazardous_to_the_aquatic_environment_long_term:
+        data.sds_section2_ghs.hazardousToTheAquaticEnvironmentLongTerm,
+      hazardous_to_the_ozone_layer:
+        data.sds_section2_ghs.hazardousToTheOzoneLayer,
+      un_number: data.sds_section14.un_number,
+      reproductive_toxicities:
+        data.sds_section2_ghs_reproductive_toxicities.map((x) => x.text),
+      specific_target_organ_toxicity_single_exposures:
+        data.sds_section2_ghs_toxicity_single_exposures.map((x) => x.text),
+      specific_target_organ_toxicity_repeated_exposures:
+        data.sds_section2_ghs_toxicity_repeated_exposures.map((x) => x.text),
+      sds_section8_list: data.sds_section8_list.map((section8) => {
+        return section8.skin_protection;
+      }),
+      products: data.sds_products.map((x) => {
+        return {
+          name: x.name,
+          sds_section3_list: x.sds_section3_list.map((s3) => {
+            return {
+              material_name: s3.material_name,
+              concentration: s3.concentration,
+              encs_number: s3.encs_number,
+              ishl_number: s3.ishl_number,
+              sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+                return {
+                  cas_number: cas.cas_number,
+                };
+              }),
+            };
+          }),
+          sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
+            return {
+              category: section8.category,
+              ppm: section8.ppm,
+              amount: section8.amount,
+              other: section8.other,
+              material_list: section8.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
+            };
+          }),
+          sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
+            return {
+              category_concentration: section8.category_concentration,
+              category_dust: section8.category_dust,
+              category_dust_respirable: section8.category_dust_respirable,
+              ppm: section8.ppm,
+              amount: section8.amount,
+              other: section8.other,
+              material_list: section8.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
+            };
+          }),
+          sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
+            (section8) => {
+              return {
+                category_user: section8.category_user,
+                category_term: section8.category_term,
+                category_dust_route: section8.category_dust_route,
+                category_measurement: section8.category_measurement,
+                ppm: section8.ppm,
+                amount: section8.amount,
+                other: section8.other,
+                material_list: section8.material_list.map((material) => {
+                  return {
+                    material_name: material.material_name,
+                    cas_list: material.cas_list.map((cas) => {
+                      return {
+                        cas_number: cas.cas_number,
+                      };
+                    }),
+                  };
+                }),
+              };
+            }
+          ),
+          sds_section9_list: x.sds_section9_list.map((s9) => {
+            return {
+              condition: s9.condition,
+              flash_point: s9.flash_point,
+              physical_condition: s9.physical_condition,
+              form: s9.form,
+              measurement_method: s9.measurement_method,
+            };
+          }),
+          importers: x.sds_section1_importers.map((im) => {
+            return {
+              name: im.name,
+              phone: im.phone,
+              address: im.address,
+            };
+          }),
+          manufacturers: x.sds_section1_manufacturers.map((im) => {
+            return {
+              name: im.name,
+              phone: im.phone,
+              address: im.address,
+            };
+          }),
+        };
+      }),
+    },
+  });
+  isLoading.value = false;
+
+  if (res) {
+    fetchAdminCompanySds();
+  }
 };
 
 const downloadSds = async (
