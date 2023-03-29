@@ -14,7 +14,6 @@
             @uploadAreaShowToggle="uploadAreaShowToggle"
             @postExcel="updateAdminFileByExcel"
             @updateSection8="updateAdminSdsSection8ByExcel"
-            @updateAssistantLogSection8="updateAssistantLogSection8"
             @downloadSds="downloadSds"
           />
         </div>
@@ -577,20 +576,6 @@ const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
     console.log(error);
     updateFiles([]);
   }
-
-  isUploading.value = false;
-};
-
-const updateAssistantLogSection8 = async (): Promise<void> => {
-  isUploading.value = true;
-
-  const payload = {
-    sdsId: props.fileUuid,
-    form: {
-      file: files.value[0],
-    },
-  };
-  const res = await dispatchAdminUpdateSdsSection8(store, payload);
 
   isUploading.value = false;
 };

@@ -12,6 +12,7 @@
             @postExcel="updateAdminFileByExcel"
             @updateFiles="updateFiles"
             @downloadSds="downloadSds"
+            @updateSection8="updateAdminSdsSection8ByExcel"
           />
         </div>
         <v-btn
@@ -249,6 +250,7 @@ import {
   dispatchAdminUpdateCompanySds,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchUpdateAdminSdsWorkingEnd,
+  dispatchAdminUpdateSdsSection8,
 } from '@/store/main/actions';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
@@ -773,6 +775,45 @@ const updateStatusId = async (): Promise<void> => {
   isLoading.value = false;
 
   await fetchAdminCompanySds();
+};
+
+const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
+  if (!files.value.length) {
+    return;
+  }
+
+  isUploading.value = true;
+
+  const payload = {
+    sdsId: props.fileUuid,
+    form: {
+      file: files.value[0],
+    },
+  };
+  const res = await dispatchAdminUpdateSdsSection8(store, payload);
+  if (res?.status == 200) {
+    router.push({ name: 'adminSdsCompleted' });
+  }
+  if (res.status == 400 && res.data) {
+    hasError.value = true;
+    error.message = res.data.message;
+    error.filename_and_date = res.data.filename_and_date;
+    error.section_1 = res.data.section_1;
+    error.section_2 = res.data.section_2;
+    error.section_3 = res.data.section_3;
+    error.section_8 = res.data.section_8;
+    error.sds_section_8_acgih = res.data.sds_section_8_acgih;
+    error.sds_section_8_jsoh = res.data.sds_section_8_jsoh;
+    error.sds_section_8_dnel_dmel = res.data.sds_section_8_dnel_dmel;
+    error.sds_section_8_skin_protection =
+      res.data.sds_section_8_skin_protection;
+    error.section_9 = res.data.section_9;
+    error.section_14 = res.data.section_14;
+    console.log(error);
+    updateFiles([]);
+  }
+
+  isUploading.value = false;
 };
 
 onMounted(async (): Promise<void> => {
