@@ -97,6 +97,7 @@ const getCompanyUser = async (): Promise<void> => {
           name: x.name,
           email: x.email,
           createdAt: x.created_at,
+          dialog: false,
         };
       })
     );

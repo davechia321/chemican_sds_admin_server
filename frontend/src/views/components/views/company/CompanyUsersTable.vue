@@ -16,7 +16,7 @@
         <td>
           <v-dialog
             v-if="!isMyAccount(user.email)"
-            v-model="dialog"
+            :value="user.dialog"
             width="500"
             :retain-focus="false"
           >
@@ -59,7 +59,7 @@
                   削除する
                 </v-btn>
                 <v-spacer></v-spacer>
-                <v-btn color="primary" text @click="dialog = false">
+                <v-btn color="primary" text @click="user.dialog = false">
                   キャンセル
                 </v-btn>
               </v-card-actions>
@@ -82,6 +82,7 @@ export interface User {
   name: string;
   email: string;
   createdAt: string;
+  dialog: boolean;
 }
 
 defineProps({
@@ -100,14 +101,12 @@ const formatDate = (dateTime: string): string => {
   return DateTime.fromISO(dateTime).toFormat('yyyy年MM月dd日');
 };
 
-const dialog = ref<boolean>(false);
 const isMyAccount = (email: string): boolean => {
   const myEmail = readUserProfile(store)['email'];
   return myEmail == email;
 };
 
 const deleteCompanyUser = (email: string): void => {
-  dialog.value = false;
   emits('deleteCompanyUser', email);
 };
 </script>
