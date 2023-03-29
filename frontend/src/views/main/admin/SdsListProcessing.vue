@@ -81,7 +81,7 @@ import {
   dispatchAdminCreateAssistantLogsAssort,
   dispatchAdminDeleteAssistantLogs,
   dispatchAdminGetCompanySdsData,
-  dispatchAdminUpdateCompanySdsStatusId,
+  dispatchAdminUpdateSdsStatusId,
   dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableProcessing, {
@@ -168,7 +168,7 @@ const updateCompanyFileToAssort = async (
       statusId: StatusId.ASSORT.value,
       message: message,
     };
-    const updateResponse = await dispatchAdminUpdateCompanySdsStatusId(
+    const updateResponse = await dispatchAdminUpdateSdsStatusId(
       store,
       updatePayload
     );

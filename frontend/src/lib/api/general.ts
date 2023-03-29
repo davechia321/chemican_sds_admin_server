@@ -2,7 +2,7 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import {
-  CompanySdsAdminShowResponse,
+  SdsAdminShowResponse,
   CompanySdsCountResponse,
   CompanySdsDataResponse,
   CompanySdsShowResponse,
@@ -238,7 +238,7 @@ export const generalApi = {
       { indices: false }
     );
 
-    return axios.get<CompanySdsAdminShowResponse>(
+    return axios.get<SdsAdminShowResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses?${query}`,
       authHeaders(token)
     );

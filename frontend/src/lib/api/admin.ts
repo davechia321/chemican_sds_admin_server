@@ -2,21 +2,21 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
-import { AdminCompanySdsAssortLogResponse } from '@/interfaces/api/assistantLogAssort';
+import { AdminSdsAssortLogResponse } from '@/interfaces/api/assistantLogAssort';
 import { AdminGetAssistantLogCrossChecksWithSdsResponse } from '@/interfaces/api/assistantLogCrossCheck';
 import {
   AdminCreateCompanyRequestBody,
   AdminCreateCompanyResponse,
   AdminGetCompaniesResponseUnit,
-  CompanySdsAdminShowResponse,
+  SdsAdminShowResponse,
   CompanySdsSingleResponse,
-  UpdateAdminCompanySdsRequestBody,
+  UpdateAdminSdsRequestBody,
 } from '@/interfaces/api/company';
 import {
   AdminUpdateSdsRequestBody,
   AdminUpdateSdsResponse,
   IndexAdminSds,
-  UpdateAdminCompanySdsAssistantLogResponse,
+  UpdateAdminSdsAssistantLogResponse,
   UpdateAdminSdsSection8RequestBody,
 } from '@/interfaces/api/sds';
 import {
@@ -142,8 +142,8 @@ export const adminApi = {
     );
   },
 
-  async getAdminCompanySds(token: string, sdsUuid: string) {
-    return axios.get<CompanySdsAdminShowResponse>(
+  async getAdminSds(token: string, sdsUuid: string) {
+    return axios.get<SdsAdminShowResponse>(
       `${apiUrl}/api/v1/admin/sdses/${sdsUuid}`,
       authHeaders(token)
     );
@@ -160,8 +160,8 @@ export const adminApi = {
     );
   },
 
-  async getAdminGetCompanySdsAssortLogs(token: string, sdsUuid: string) {
-    return axios.get<Array<AdminCompanySdsAssortLogResponse>>(
+  async getAdminGetSdsAssortLogs(token: string, sdsUuid: string) {
+    return axios.get<Array<AdminSdsAssortLogResponse>>(
       `${apiUrl}/api/v1/admin/assistant/log/assorts/${sdsUuid}`,
       authHeaders(token)
     );
@@ -181,10 +181,10 @@ export const adminApi = {
     );
   },
 
-  async updateAdminCompanySds(
+  async updateAdminSdsByExcel(
     token: string,
     sdsId: string,
-    form: UpdateAdminCompanySdsRequestBody
+    form: UpdateAdminSdsRequestBody
   ) {
     const formData = new FormData();
     formData.append('file', form.file);
@@ -235,11 +235,7 @@ export const adminApi = {
     );
   },
 
-  async updateAdminCompanySdsStatusId(
-    token: string,
-    sdsId: string,
-    statusId: number
-  ) {
+  async updateAdminSdsStatusId(token: string, sdsId: string, statusId: number) {
     const payload = { status_id: statusId };
 
     return axios.put(
@@ -249,7 +245,7 @@ export const adminApi = {
     );
   },
 
-  async updateAdminCompanySdsType(
+  async updateAdminSdsType(
     token: string,
     id: number,
     sds_id: string,
@@ -275,7 +271,7 @@ export const adminApi = {
   async updateAdminSdsWorkingStart(token: string, sdsId: string) {
     const formData = new FormData();
 
-    return axios.put<UpdateAdminCompanySdsAssistantLogResponse>(
+    return axios.put<UpdateAdminSdsAssistantLogResponse>(
       `${apiUrl}/api/v1/admin/sdses/${sdsId}/assistant/log/start`,
       formData,
       authHeaders(token)
@@ -285,7 +281,7 @@ export const adminApi = {
   async updateAdminSdsWorkingEnd(token: string, assistantLogId: number) {
     const formData = new FormData();
 
-    return axios.put<UpdateAdminCompanySdsAssistantLogResponse>(
+    return axios.put<UpdateAdminSdsAssistantLogResponse>(
       `${apiUrl}/api/v1/admin/assistant/logs/${assistantLogId}/end`,
       formData,
       authHeaders(token)
@@ -295,7 +291,7 @@ export const adminApi = {
   async updateAdminSdsCrossCheckingStart(token: string, sdsId: string) {
     const formData = new FormData();
 
-    return axios.put<UpdateAdminCompanySdsAssistantLogResponse>(
+    return axios.put<UpdateAdminSdsAssistantLogResponse>(
       `${apiUrl}/api/v1/admin/sdses/${sdsId}/assistant/log/crosscheck/start`,
       formData,
       authHeaders(token)

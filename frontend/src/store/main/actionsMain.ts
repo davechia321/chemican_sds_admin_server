@@ -7,25 +7,15 @@ import {
   CreateBillingPortalSessionRequestBody,
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
-  UpdateAdminCompanySdsRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/company';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
 } from '@/interfaces/api/info';
-import {
-  AdminUpdateSdsRequestBody,
-  DemoRequestBody,
-  UpdateAdminSdsSection8RequestBody,
-} from '@/interfaces/api/sds';
+import { DemoRequestBody } from '@/interfaces/api/sds';
 import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
-import {
-  AdminCreateUserRequestBody,
-  AdminUpdateUserRequestBody,
-} from '@/interfaces/api/user';
 import { generalApi } from '@/lib/api/general';
-import { adminApi } from '@/lib/api/admin';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';

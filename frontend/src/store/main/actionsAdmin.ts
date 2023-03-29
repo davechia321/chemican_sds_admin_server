@@ -1,4 +1,4 @@
-import { UpdateAdminCompanySdsRequestBody } from '@/interfaces/api/company';
+import { UpdateAdminSdsRequestBody } from '@/interfaces/api/company';
 import {
   AdminUpdateSdsRequestBody,
   UpdateAdminSdsSection8RequestBody,
@@ -27,6 +27,7 @@ import {
   dispatchGetCompany,
   dispatchGetUserProfile,
   dispatchGetPaymentMethods,
+  dispatchCheckApiError,
 } from '@/store/main/actionsMain';
 
 type MainContext = ActionContext<MainState, State>;
@@ -172,14 +173,14 @@ export const actionsAdmin = {
       await dispatchCheckApiError(context, error);
     }
   },
-  async actionAdminGetCompanySds(
+  async actionAdminGetSds(
     context: MainContext,
     payload: {
       fileUuid: string;
     }
   ) {
     try {
-      const response = await adminApi.getAdminCompanySds(
+      const response = await adminApi.getAdminSds(
         context.state.token,
         payload.fileUuid
       );
@@ -190,7 +191,7 @@ export const actionsAdmin = {
       await dispatchCheckApiError(context, error);
     }
   },
-  async actionAdminUpdateCompanySdsType(
+  async actionAdminUpdateSdsType(
     context: MainContext,
     payload: {
       id: number;
@@ -201,7 +202,7 @@ export const actionsAdmin = {
     }
   ) {
     try {
-      const response = await adminApi.updateAdminCompanySdsType(
+      const response = await adminApi.updateAdminSdsType(
         context.state.token,
         payload.id,
         payload.sds_id,
@@ -318,7 +319,7 @@ export const actionsAdmin = {
     }
   },
 
-  async actionAdminUpdateCompanySdsStatusId(
+  async actionAdminUpdateSdsStatusId(
     context: MainContext,
     payload: {
       fileUuid: string;
@@ -327,7 +328,7 @@ export const actionsAdmin = {
     }
   ) {
     try {
-      const response = await adminApi.updateAdminCompanySdsStatusId(
+      const response = await adminApi.updateAdminSdsStatusId(
         context.state.token,
         payload.fileUuid,
         payload.statusId
@@ -344,38 +345,6 @@ export const actionsAdmin = {
       commitAddNotification(context, {
         content:
           'ステータス変更に失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
-  async actionAdminUpdateCompanySds(
-    context: MainContext,
-    payload: {
-      fileUuid: string;
-      form: UpdateAdminCompanySdsRequestBody;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminCompanySds(
-        context.state.token,
-        payload.fileUuid,
-        payload.form
-      );
-      commitAddNotification(context, {
-        content:
-          'Excelファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          'アップロードに失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
         color: 'error',
       });
       return error.response;
@@ -597,6 +566,38 @@ export const actionsAdmin = {
     }
   },
 
+  async actionAdminUpdateSdsByExcel(
+    context: MainContext,
+    payload: {
+      fileUuid: string;
+      form: UpdateAdminSdsRequestBody;
+    }
+  ) {
+    try {
+      const response = await adminApi.updateAdminSdsByExcel(
+        context.state.token,
+        payload.fileUuid,
+        payload.form
+      );
+      commitAddNotification(context, {
+        content:
+          'Excelファイルを受け付けました。結果が表示されるまで少々お待ちください。',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          'アップロードに失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
+
   async actionAdminUpdateSds(
     context: MainContext,
     payload: {
@@ -694,14 +695,14 @@ export const actionsAdmin = {
       await dispatchCheckApiError(context, error);
     }
   },
-  async actionGetCompanySdsAssortLogs(
+  async actionGetSdsAssortLogs(
     context: MainContext,
     payload: {
       sdsUuid: string;
     }
   ) {
     try {
-      const response = await adminApi.getAdminGetCompanySdsAssortLogs(
+      const response = await adminApi.getAdminGetSdsAssortLogs(
         context.state.token,
         payload.sdsUuid
       );
@@ -727,9 +728,7 @@ export const dispatchRouteAdminLoggedIn = dispatch(
 export const dispatchRouteAdminLogOut = dispatch(
   actionsAdmin.actionRouteAdminLogOut
 );
-export const dispatchAdminGetCompanySds = dispatch(
-  actionsAdmin.actionAdminGetCompanySds
-);
+export const dispatchAdminGetSds = dispatch(actionsAdmin.actionAdminGetSds);
 export const dispatchGetAdminSdses = dispatch(actionsAdmin.actionGetAdminSdses);
 export const dispatchGetAdminAssistantLogsWithSds = dispatch(
   actionsAdmin.actionGetAdminAssistantLogsWithSds
@@ -737,11 +736,11 @@ export const dispatchGetAdminAssistantLogsWithSds = dispatch(
 export const dispatchAdminGetAssistantLogCrossChecksWithSds = dispatch(
   actionsAdmin.actionAdminGetAssistantLogCrossChecksWithSds
 );
+export const dispatchAdminUpdateSdsByExcel = dispatch(
+  actionsAdmin.actionAdminUpdateSdsByExcel
+);
 export const dispatchAdminUpdateSds = dispatch(
   actionsAdmin.actionAdminUpdateSds
-);
-export const dispatchAdminUpdateCompanySds = dispatch(
-  actionsAdmin.actionAdminUpdateCompanySds
 );
 export const dispatchAdminUpdateSdsSection8 = dispatch(
   actionsAdmin.actionAdminUpdateSdsSection8
@@ -755,11 +754,11 @@ export const dispatchAdminCreateAssistantLogsAssort = dispatch(
 export const dispatchAdminCreateAssistantLogsCannotAnalysis = dispatch(
   actionsAdmin.actionAdminCreateAssistantLogsCannotAnalysis
 );
-export const dispatchAdminUpdateCompanySdsStatusId = dispatch(
-  actionsAdmin.actionAdminUpdateCompanySdsStatusId
+export const dispatchAdminUpdateSdsStatusId = dispatch(
+  actionsAdmin.actionAdminUpdateSdsStatusId
 );
-export const dispatchAdminUpdateCompanySdsType = dispatch(
-  actionsAdmin.actionAdminUpdateCompanySdsType
+export const dispatchAdminUpdateSdsType = dispatch(
+  actionsAdmin.actionAdminUpdateSdsType
 );
 export const dispatchUpdateAdminSdsWorkingStart = dispatch(
   actionsAdmin.actionUpdateAdminSdsWorkingStart
@@ -792,6 +791,6 @@ export const dispatchAdminCreateCompany = dispatch(
 export const dispatchAdminGetCompanySdsData = dispatch(
   actionsAdmin.actionAdminGetCompanySdsData
 );
-export const dispatchAdminGetCompanySdsAssortLogs = dispatch(
-  actionsAdmin.actionGetCompanySdsAssortLogs
+export const dispatchAdminGetSdsAssortLogs = dispatch(
+  actionsAdmin.actionGetSdsAssortLogs
 );

@@ -264,10 +264,10 @@ import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsCannotAnalysis,
-  dispatchAdminGetCompanySdsAssortLogs,
+  dispatchAdminGetSdsAssortLogs,
   dispatchAdminGetCompanySdsData,
-  dispatchAdminUpdateCompanySdsStatusId,
-  dispatchAdminUpdateCompanySdsType,
+  dispatchAdminUpdateSdsStatusId,
+  dispatchAdminUpdateSdsType,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actionsAdmin';
@@ -330,7 +330,7 @@ const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
   isLoadingSdses.value = true;
 
   assortLogs.value = [];
-  const res = await dispatchAdminGetCompanySdsAssortLogs(store, {
+  const res = await dispatchAdminGetSdsAssortLogs(store, {
     sdsUuid: sdsUuid,
   });
   if (res) {
@@ -470,7 +470,7 @@ const updateCompanyFileToCannotAnalysis = async (
     statusId: StatusId.ERROR.value,
     message: message,
   };
-  const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+  const res = await dispatchAdminUpdateSdsStatusId(store, payload);
 
   if (res.status === 200) {
     const logsPayload = {
@@ -516,15 +516,9 @@ const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
     statusId: StatusId.ANALIZED.value,
     message: message,
   };
-  const resSdsType = await dispatchAdminUpdateCompanySdsType(
-    store,
-    assortItem.value
-  );
+  const resSdsType = await dispatchAdminUpdateSdsType(store, assortItem.value);
 
-  const resSdsStatusId = await dispatchAdminUpdateCompanySdsStatusId(
-    store,
-    payload
-  );
+  const resSdsStatusId = await dispatchAdminUpdateSdsStatusId(store, payload);
 
   isLoadingSdses.value = false;
 

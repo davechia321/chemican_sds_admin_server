@@ -276,7 +276,7 @@ export interface IndexAdminSds {
   }>;
 }
 
-export interface UpdateAdminCompanySdsAssistantLogResponse {
+export interface UpdateAdminSdsAssistantLogResponse {
   assistant_log: {
     id: number;
     file_id: string;

@@ -164,7 +164,7 @@ import { onMounted, ref } from 'vue';
 import { store } from '@/store/index';
 import { adminStatusList } from '@/lib/formItem';
 import {
-  dispatchAdminGetCompanySds,
+  dispatchAdminGetSds,
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsCrossCheckingEnd,
@@ -309,7 +309,7 @@ const fetchAdminCompanySds = async (): Promise<void> => {
   isLoading.value = true;
 
   const fileUuid = props.sdsId;
-  const res = await dispatchAdminGetCompanySds(store, {
+  const res = await dispatchAdminGetSds(store, {
     fileUuid: fileUuid,
   });
   if (res) {

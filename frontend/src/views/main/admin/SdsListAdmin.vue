@@ -215,7 +215,7 @@ import {
   dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
 import {
-  dispatchAdminGetCompanySds,
+  dispatchAdminGetSds,
   dispatchGetAdminSdses,
   dispatchAdminUpdateSds,
 } from '@/store/main/actionsAdmin';
@@ -423,7 +423,7 @@ const fetchSds = async (sdsId: string): Promise<void> => {
   isLoading.value = true;
 
   const fileUuid = sdsId;
-  const res = await dispatchAdminGetCompanySds(store, {
+  const res = await dispatchAdminGetSds(store, {
     fileUuid: fileUuid,
   });
   if (res) {

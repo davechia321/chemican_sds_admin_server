@@ -244,11 +244,11 @@ import { store } from '@/store/index';
 import { adminStatusList } from '@/lib/formItem';
 import { FormItem } from '@/interfaces/lib/model';
 import {
-  dispatchAdminGetCompanySds,
+  dispatchAdminGetSds,
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateSds,
-  dispatchAdminUpdateCompanySds,
-  dispatchAdminUpdateCompanySdsStatusId,
+  dispatchAdminUpdateSdsByExcel,
+  dispatchAdminUpdateSdsStatusId,
   dispatchUpdateAdminSdsWorkingEnd,
   dispatchAdminUpdateSdsSection8,
 } from '@/store/main/actionsAdmin';
@@ -377,7 +377,7 @@ const fetchAdminCompanySds = async (): Promise<void> => {
   isLoading.value = true;
 
   const fileUuid = props.fileUuid;
-  const res = await dispatchAdminGetCompanySds(store, {
+  const res = await dispatchAdminGetSds(store, {
     fileUuid: fileUuid,
   });
   if (res) {
@@ -529,7 +529,7 @@ const updateAdminFileByExcel = async (): Promise<void> => {
       assistant_log_id: sds.value.assistant_logs[0].id,
     },
   };
-  const res = await dispatchAdminUpdateCompanySds(store, payload);
+  const res = await dispatchAdminUpdateSdsByExcel(store, payload);
   if (res?.status == 200) {
     router.push({ name: 'adminSdsCompleted' });
   }
@@ -765,7 +765,7 @@ const updateStatusId = async (): Promise<void> => {
     message: '',
   };
 
-  const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+  const res = await dispatchAdminUpdateSdsStatusId(store, payload);
   if (res.status === 200) {
     await dispatchUpdateAdminSdsWorkingEnd(store, {
       assistantLogId: sds.value.assistant_logs[0].id,

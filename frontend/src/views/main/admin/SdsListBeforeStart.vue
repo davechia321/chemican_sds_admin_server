@@ -186,7 +186,7 @@ import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsAssort,
   dispatchAdminGetCompanySdsData,
-  dispatchAdminUpdateCompanySdsStatusId,
+  dispatchAdminUpdateSdsStatusId,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actionsAdmin';
@@ -288,7 +288,7 @@ const updateCompanyFileToAssort = async (sdsId: string): Promise<void> => {
     statusId: StatusId.ASSORT.value,
     message: message,
   };
-  const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+  const res = await dispatchAdminUpdateSdsStatusId(store, payload);
 
   if (res.status === 200) {
     const logsPayload = {
