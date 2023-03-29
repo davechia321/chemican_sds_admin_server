@@ -496,6 +496,7 @@ export const section2GhsReproductiveToxicitiesList = [
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
 ];
 export const section2GhsReproductiveHazardsList = [
+  { text: '-', value: '-' },
   {
     text: '授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation',
     value:
@@ -527,6 +528,7 @@ export const section2GhsSpecificTargetOrganToxicitySingleExposuresList = [
   { text: '区分3 ; Category3', value: '区分3 ; Category3' },
 ];
 export const section2GhsSpecificTargetOrganToxicitySingleHazardsList = [
+  { text: '-', value: '-' },
   { text: '呼吸器 ; Respiratory Tract', value: '呼吸器 ; Respiratory Tract' },
   {
     text: '呼吸器系 ; Respiratory System',
@@ -604,6 +606,7 @@ export const section2GhsSpecificTargetOrganToxicityRepeatedExposuresList = [
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
 ];
 export const section2GhsSpecificTargetOrganToxicityRepeatedHazardsList = [
+  { text: '-', value: '-' },
   { text: '呼吸器 ; Respiratory Tract', value: '呼吸器 ; Respiratory Tract' },
   {
     text: '呼吸器系 ; Respiratory System',
