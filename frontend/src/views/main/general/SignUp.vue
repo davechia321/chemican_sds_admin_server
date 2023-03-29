@@ -20,6 +20,7 @@
                 <template v-slot:content>
                   <v-card-text>
                     <SignUpForm
+                      :isValidForm.sync="isValidForm"
                       :email.sync="email"
                       :userName.sync="userName"
                       :companyName.sync="companyName"
