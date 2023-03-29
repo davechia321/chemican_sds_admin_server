@@ -168,7 +168,7 @@ import {
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsCrossCheckingEnd,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { FormItem } from '@/interfaces/lib/model';
 import AdminCrossCheckDetailInfo, {

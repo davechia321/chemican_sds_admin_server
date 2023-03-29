@@ -270,7 +270,7 @@ import {
   dispatchAdminUpdateCompanySdsType,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsWorkingStart,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableAssort, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableAssort.vue';

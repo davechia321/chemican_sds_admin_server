@@ -10,12 +10,12 @@
 </template>
 
 <script setup lang="ts">
-import { dispatchUserLogOut } from '@/store/main/actions';
+import { dispatchAdminLogOut } from '@/store/main/actionsAdmin';
 import { store } from '@/store/index';
 import AdminAppBar from '@/views/components/views/dashboard/AdminAppBar.vue';
 
 const logout = async (): Promise<void> => {
-  await dispatchUserLogOut(store);
+  await dispatchAdminLogOut(store);
 };
 </script>
 

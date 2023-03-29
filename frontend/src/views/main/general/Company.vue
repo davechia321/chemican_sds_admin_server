@@ -31,7 +31,7 @@ import { reactive, ref } from 'vue';
 import {
   dispatchGetCompany,
   dispatchUpdateCompany,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { store } from '@/store/index';
 import { readCompany } from '@/store/main/getters';
 import CompanyEditForm from '@/views/components/views/company/CompanyEditForm.vue';

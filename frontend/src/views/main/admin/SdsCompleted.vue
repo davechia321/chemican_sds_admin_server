@@ -239,7 +239,7 @@ import {
   dispatchAdminUpdateCompanySds,
   dispatchAdminUpdateSdsSection8,
   dispatchAdminUpdateSds,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';

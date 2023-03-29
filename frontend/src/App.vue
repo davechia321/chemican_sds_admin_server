@@ -37,7 +37,7 @@ import { store } from '@/store/index';
 import {
   dispatchGetCompanySdsesAsExcel,
   dispatchUserLogOut,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { StatusId } from '@/lib/enum';
 import { readIsLoggedIn } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';

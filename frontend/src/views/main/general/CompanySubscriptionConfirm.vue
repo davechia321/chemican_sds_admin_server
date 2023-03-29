@@ -82,7 +82,7 @@ import { computed, ref, onMounted } from 'vue';
 import {
   dispatchCreateSubscriptionSchedule,
   dispatchUpdateSubscriptionSchedule,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { readCompany, readPaymentMethods } from '@/store/main/getters';
 import { store } from '@/store/index';
 import router from '@/router';

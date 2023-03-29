@@ -64,7 +64,7 @@ import {
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUser,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { store } from '@/store/index';
 import { CompanyUserCreateRequestBody } from '@/interfaces/api/company';

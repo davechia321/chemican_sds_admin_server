@@ -211,12 +211,14 @@ import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
-  dispatchAdminGetCompanySds,
   dispatchGetCompanySdsData,
+  dispatchUpdateCompanySds,
+} from '@/store/main/actionsMain';
+import {
+  dispatchAdminGetCompanySds,
   dispatchGetAdminSdses,
   dispatchAdminUpdateSds,
-  dispatchUpdateCompanySds,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';

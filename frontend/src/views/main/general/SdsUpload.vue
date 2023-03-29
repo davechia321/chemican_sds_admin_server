@@ -189,7 +189,7 @@ import { store } from '@/store/index';
 import {
   dispatchCreateCompanySdses,
   dispatchGetGcsSignedUrl,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';

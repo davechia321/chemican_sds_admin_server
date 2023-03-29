@@ -27,7 +27,7 @@ import { store } from '@/store/index';
 import {
   dispatchAdminGetCompanySdsData,
   dispatchAdminGetAssistantLogCrossChecksWithSds,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableCompletedCrossCheck, {
   AssistantLogCrossCheck,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableCompletedCrossCheck .vue';

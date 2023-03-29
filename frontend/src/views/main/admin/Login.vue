@@ -35,7 +35,7 @@
 import { computed, ref } from 'vue';
 
 import { store } from '@/store/index';
-import { dispatchAdminLogIn } from '@/store/main/actions';
+import { dispatchAdminLogIn } from '@/store/main/actionsAdmin';
 import { readLoginError } from '@/store/main/getters';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';

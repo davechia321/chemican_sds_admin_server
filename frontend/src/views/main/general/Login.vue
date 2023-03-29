@@ -51,7 +51,7 @@
 import { ref } from 'vue';
 import { store } from '@/store/index';
 
-import { dispatchLogIn } from '@/store/main/actions';
+import { dispatchLogIn } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseButtonText from '@/views/components/base/BaseButtonText.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';

@@ -49,7 +49,7 @@ import { AppNotification, MainState } from './state';
 
 type MainContext = ActionContext<MainState, State>;
 
-export const actions = {
+export const actionsMain = {
   async actionPostInquiry(
     context: MainContext,
     payload: {
@@ -173,46 +173,6 @@ export const actions = {
       });
       commitSetLogInError(context, true);
       await dispatchLogOut(context);
-    }
-  },
-  async actionAdminLogIn(
-    context: MainContext,
-    payload: { username: string; password: string }
-  ) {
-    try {
-      const response = await adminApi.adminLogInGetToken(
-        payload.username,
-        payload.password
-      );
-      const token = response.data.access_token;
-      if (token) {
-        saveLocalToken(token);
-        commitSetToken(context, token);
-        commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
-        await dispatchGetUserProfile(context);
-        await dispatchGetCompany(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        });
-        await dispatchGetPaymentMethods(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        });
-        await dispatchRouteAdminLoggedIn(context);
-        commitAddNotification(context, {
-          content: 'ログインに成功しました。',
-          color: 'success',
-        });
-      } else {
-        await dispatchAdminLogOut(context);
-      }
-    } catch (err) {
-      commitAddNotification(context, {
-        content:
-          'ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。',
-        color: 'error',
-      });
-      commitSetLogInError(context, true);
-      await dispatchAdminLogOut(context);
     }
   },
   async actionGetCompany(context: MainContext, payload: { companyId: string }) {
@@ -387,19 +347,9 @@ export const actions = {
     commitSetCompany(context, { ...NewCompany });
     commitSetPaymentMethods(context, [...NewPaymentMethod]);
   },
-  async actionRemoveAdminLogIn(context: MainContext) {
-    removeLocalToken();
-    commitSetToken(context, '');
-    commitSetLoggedIn(context, false);
-    commitSetUserProfile(context, { ...NewUser });
-  },
   async actionLogOut(context: MainContext) {
     await dispatchRemoveLogIn(context);
     await dispatchRouteLogOut(context);
-  },
-  async actionAdminLogOut(context: MainContext) {
-    await dispatchRemoveAdminLogIn(context);
-    await dispatchRouteAdminLogOut(context);
   },
   async actionUserLogOut(context: MainContext) {
     await dispatchLogOut(context);
@@ -410,9 +360,6 @@ export const actions = {
   },
   actionRouteLogOut(context: MainContext) {
     router.push({ name: 'login' });
-  },
-  actionRouteAdminLogOut(context: MainContext) {
-    router.push({ name: 'admin-login' });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError) {
     if (payload.response!.status === 401 || payload.response!.status === 403) {
@@ -429,14 +376,6 @@ export const actions = {
       router.currentRoute.path === '/signup'
     ) {
       router.push({ name: 'sdsList' });
-    }
-  },
-  actionRouteAdminLoggedIn(context: MainContext) {
-    if (
-      router.currentRoute.path === '/admin/login/' ||
-      router.currentRoute.path === '/admin/login'
-    ) {
-      router.push({ name: 'adminSdsBeforeStart' });
     }
   },
   async removeNotification(
@@ -797,88 +736,6 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
-
-  async actionGetAdminSdses(
-    context: MainContext,
-    payload: {
-      page: number;
-      limit: number;
-      showDeletedSds: boolean;
-      keywordList: Array<string>;
-      statusIdList?: Array<number>;
-    }
-  ) {
-    try {
-      const response = await generalApi.getAdminSdses(
-        context.state.token,
-        payload.page,
-        payload.limit,
-        payload.showDeletedSds,
-        payload.keywordList,
-        payload.statusIdList
-      );
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionGetAdminAssistantLogsWithSds(
-    context: MainContext,
-    payload: {
-      userId: string;
-      page: number;
-      limit: number;
-      showDeletedSds: boolean;
-      statusIdList: Array<number>;
-    }
-  ) {
-    try {
-      const response = await adminApi.getAdminAssistantLogsWithSds(
-        context.state.token,
-        payload.userId,
-        payload.page,
-        payload.limit,
-        payload.showDeletedSds,
-        payload.statusIdList
-      );
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionAdminGetAssistantLogCrossChecksWithSds(
-    context: MainContext,
-    payload: {
-      userId: string;
-      page: number;
-      limit: number;
-      showDeletedSds: boolean;
-      statusIdList: Array<number>;
-    }
-  ) {
-    try {
-      const response = await adminApi.adminGetAssistantLogCrossChecksWithSds(
-        context.state.token,
-        payload.userId,
-        payload.page,
-        payload.limit,
-        payload.showDeletedSds,
-        payload.statusIdList
-      );
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
   async actionGetCompanySdsesCount(
     context: MainContext,
     payload: {
@@ -922,66 +779,6 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
-
-  async actionAdminGetCompanySds(
-    context: MainContext,
-    payload: {
-      fileUuid: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.getAdminCompanySds(
-        context.state.token,
-        payload.fileUuid
-      );
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionAdminGetCompanySdsData(
-    context: MainContext,
-    payload: {
-      companyId: string;
-      fileUuid: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.getAdminCompanySdsData(
-        context.state.token,
-        payload.companyId,
-        payload.fileUuid
-      );
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionGetCompanySdsAssortLogs(
-    context: MainContext,
-    payload: {
-      sdsUuid: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.getAdminGetCompanySdsAssortLogs(
-        context.state.token,
-        payload.sdsUuid
-      );
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
   async actionGetGcsSignedUrl(
     context: MainContext,
     payload: {
@@ -1002,7 +799,6 @@ export const actions = {
       await dispatchCheckApiError(context, error);
     }
   },
-
   async actionCreateCompanySdses(
     context: MainContext,
     payload: {
@@ -1091,625 +887,81 @@ export const actions = {
       });
     }
   },
-
-  async actionAdminUpdateCompanySdsType(
-    context: MainContext,
-    payload: {
-      id: number;
-      sds_id: string;
-      language_id: number;
-      fee: number;
-      is_embedded: boolean;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminCompanySdsType(
-        context.state.token,
-        payload.id,
-        payload.sds_id,
-        payload.language_id,
-        payload.fee,
-        payload.is_embedded
-      );
-      commitAddNotification(context, {
-        content: '再仕分け結果を確定しました',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content: '再仕分け結果の変更に失敗しました。',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
-  async actionAdminDeleteAssistantLogs(
-    context: MainContext,
-    payload: {
-      assistantLogId: number;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminDeleteAssinstantLogs(
-        context.state.token,
-        payload.assistantLogId
-      );
-      commitAddNotification(context, {
-        content: '作業ログを変更しました。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content: '作業ログ変更に失敗しました。',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
-  async actionAdminCreateAssistantLogsAssort(
-    context: MainContext,
-    payload: {
-      userId: string;
-      sdsId: string;
-      comment: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.adminCreateAssinstantLogsAssort(
-        context.state.token,
-        payload.userId,
-        payload.sdsId,
-        payload.comment
-      );
-      commitAddNotification(context, {
-        content: 'コメントを保存しました。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content: 'コメントを保存に失敗しました。',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
-  async actionAdminCreateAssistantLogsCannotAnalysis(
-    context: MainContext,
-    payload: {
-      userId: string;
-      sdsId: string;
-      comment: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.adminCreateAssinstantLogsCannotAnalysis(
-        context.state.token,
-        payload.userId,
-        payload.sdsId,
-        payload.comment
-      );
-      commitAddNotification(context, {
-        content: '分析不可コメントを保存しました。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content: '分析不可コメントを保存に失敗しました。',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
-  async actionAdminUpdateCompanySdsStatusId(
-    context: MainContext,
-    payload: {
-      fileUuid: string;
-      statusId: number;
-      message: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminCompanySdsStatusId(
-        context.state.token,
-        payload.fileUuid,
-        payload.statusId
-      );
-      commitAddNotification(context, {
-        content: payload.message,
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          'ステータス変更に失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
-  async actionAdminUpdateCompanySds(
-    context: MainContext,
-    payload: {
-      fileUuid: string;
-      form: UpdateAdminCompanySdsRequestBody;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminCompanySds(
-        context.state.token,
-        payload.fileUuid,
-        payload.form
-      );
-      commitAddNotification(context, {
-        content:
-          'Excelファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          'アップロードに失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
-  async actionAdminUpdateSdsSection8(
-    context: MainContext,
-    payload: {
-      sdsId: string;
-      form: UpdateAdminSdsSection8RequestBody;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminSdsSection8(
-        context.state.token,
-        payload.sdsId,
-        payload.form
-      );
-      commitAddNotification(context, {
-        content:
-          'Excelファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          'アップロードに失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
-        color: 'error',
-      });
-      // @ts-ignore
-      return error.response;
-    }
-  },
-
-  async actionUpdateAdminSdsWorkingStart(
-    context: MainContext,
-    payload: {
-      sdsId: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminSdsWorkingStart(
-        context.state.token,
-        payload.sdsId
-      );
-      commitAddNotification(context, {
-        content: '入力作業を開始しました',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          '作業開始に失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
-        color: 'error',
-      });
-    }
-  },
-
-  async actionUpdateAdminSdsWorkingEnd(
-    context: MainContext,
-    payload: {
-      assistantLogId: number;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminSdsWorkingEnd(
-        context.state.token,
-        payload.assistantLogId
-      );
-      commitAddNotification(context, {
-        content: '入力作業を完了しました',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          '作業完了処理に失敗しました。ファイルが削除されたか、他の人が作業を完了しています',
-        color: 'error',
-      });
-    }
-  },
-
-  async actionUpdateAdminSdsCrossCheckingStart(
-    context: MainContext,
-    payload: {
-      sdsId: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminSdsCrossCheckingStart(
-        context.state.token,
-        payload.sdsId
-      );
-      commitAddNotification(context, {
-        content: '作業開始しました',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          '作業開始に失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
-        color: 'error',
-      });
-    }
-  },
-  async actionAdminGetUsers(
-    context: MainContext,
-    payload: {
-      page: number;
-      limit: number;
-    }
-  ) {
-    try {
-      return await adminApi.adminGetUsers(
-        context.state.token,
-        payload.page,
-        payload.limit
-      );
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-  async actionAdminCreateUser(
-    context: MainContext,
-    payload: {
-      payload: AdminCreateUserRequestBody;
-    }
-  ) {
-    try {
-      const response = await adminApi.adminCreateUser(
-        context.state.token,
-        payload.payload
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'ユーザーを招待しました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-  async actionAdminUpdateUser(
-    context: MainContext,
-    payload: {
-      userId: string;
-      payload: AdminUpdateUserRequestBody;
-    }
-  ) {
-    try {
-      const response = await adminApi.adminUpdateUser(
-        context.state.token,
-        payload.userId,
-        payload.payload
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'ユーザーデータを更新しました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionAdminDeleteUser(
-    context: MainContext,
-    payload: {
-      userId: string;
-    }
-  ) {
-    try {
-      const response = await adminApi.adminDeleteUser(
-        context.state.token,
-        payload.userId
-      );
-      if (response) {
-        commitAddNotification(context, {
-          content: 'ユーザーを削除しました',
-          color: 'success',
-        });
-      }
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionAdminGetCompanies(context: MainContext) {
-    try {
-      const response = await adminApi.adminGetCompanies(context.state.token);
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-    }
-  },
-
-  async actionAdminUpdateSds(
-    context: MainContext,
-    payload: {
-      sdsId: string;
-      form: AdminUpdateSdsRequestBody;
-    }
-  ) {
-    try {
-      const response = await adminApi.adminUpdateSds(
-        context.state.token,
-        payload.sdsId,
-        payload.form
-      );
-      commitAddNotification(context, {
-        content: '更新しました',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
-        color: 'error',
-      });
-    }
-  },
-
-  async actionAdminUpdateAssistantLogCrossCheckEnd(
-    context: MainContext,
-    payload: {
-      assistantLogCrossCheckId: number;
-    }
-  ) {
-    try {
-      const response = await adminApi.adminUpdateAssistantLogCrossCheckEnd(
-        context.state.token,
-        payload.assistantLogCrossCheckId
-      );
-      commitAddNotification(context, {
-        content: '更新しました',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
-        color: 'error',
-      });
-    }
-  },
-  async actionAdminCreateCompany(
-    context: MainContext,
-    payload: {
-      name: string;
-      email: string;
-      password: string;
-      company_name: string;
-      plan_id: number;
-    }
-  ) {
-    try {
-      return await adminApi.adminCreateCompany(context.state.token, payload);
-    } catch (err) {
-      commitAddNotification(context, {
-        content: '登録に失敗しました。',
-        color: 'error',
-      });
-    }
-  },
 };
-
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
-export const dispatchPostInquiry = dispatch(actions.actionPostInquiry);
-export const dispatchPostQuotation = dispatch(actions.actionPostQuoation);
-export const dispatchCheckApiError = dispatch(actions.actionCheckApiError);
-export const dispatchCheckLoggedIn = dispatch(actions.actionCheckLoggedIn);
-export const dispatchGetCompany = dispatch(actions.actionGetCompany);
-export const dispatchUpdateCompany = dispatch(actions.actionUpdateCompany);
-export const dispatchDeleteCompany = dispatch(actions.actionDeleteCompany);
+export const dispatchPostInquiry = dispatch(actionsMain.actionPostInquiry);
+export const dispatchPostQuotation = dispatch(actionsMain.actionPostQuoation);
+export const dispatchCheckApiError = dispatch(actionsMain.actionCheckApiError);
+export const dispatchCheckLoggedIn = dispatch(actionsMain.actionCheckLoggedIn);
+export const dispatchGetCompany = dispatch(actionsMain.actionGetCompany);
+export const dispatchUpdateCompany = dispatch(actionsMain.actionUpdateCompany);
+export const dispatchDeleteCompany = dispatch(actionsMain.actionDeleteCompany);
 export const dispatchGetPaymentMethods = dispatch(
-  actions.actionGetPaymentMethods
+  actionsMain.actionGetPaymentMethods
 );
-export const dispatchGetUserProfile = dispatch(actions.actionGetUserProfile);
-export const dispatchSignUp = dispatch(actions.actionSignUp);
-export const dispatchLogIn = dispatch(actions.actionLogIn);
-export const dispatchAdminLogIn = dispatch(actions.actionAdminLogIn);
-export const dispatchLogOut = dispatch(actions.actionLogOut);
-export const dispatchAdminLogOut = dispatch(actions.actionAdminLogOut);
-export const dispatchUserLogOut = dispatch(actions.actionUserLogOut);
-export const dispatchRemoveLogIn = dispatch(actions.actionRemoveLogIn);
-export const dispatchRemoveAdminLogIn = dispatch(
-  actions.actionRemoveAdminLogIn
+export const dispatchGetUserProfile = dispatch(
+  actionsMain.actionGetUserProfile
 );
-export const dispatchRouteLoggedIn = dispatch(actions.actionRouteLoggedIn);
-export const dispatchRouteAdminLoggedIn = dispatch(
-  actions.actionRouteAdminLoggedIn
-);
-export const dispatchRouteLogOut = dispatch(actions.actionRouteLogOut);
-export const dispatchRouteAdminLogOut = dispatch(
-  actions.actionRouteAdminLogOut
-);
+export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
+export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
+export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
+export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
+export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
+export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
+export const dispatchRouteLogOut = dispatch(actionsMain.actionRouteLogOut);
 export const dispatchUpdateUserProfile = dispatch(
-  actions.actionUpdateUserProfile
+  actionsMain.actionUpdateUserProfile
 );
-export const dispatchRemoveNotification = dispatch(actions.removeNotification);
-export const dispatchPasswordRecovery = dispatch(actions.passwordRecovery);
-export const dispatchResetPassword = dispatch(actions.resetPassword);
+export const dispatchRemoveNotification = dispatch(
+  actionsMain.removeNotification
+);
+export const dispatchPasswordRecovery = dispatch(actionsMain.passwordRecovery);
+export const dispatchResetPassword = dispatch(actionsMain.resetPassword);
 export const dispatchCreateSubscriptionSchedule = dispatch(
-  actions.actionCreateSubscriptionSchedule
+  actionsMain.actionCreateSubscriptionSchedule
 );
 export const dispatchUpdateSubscriptionSchedule = dispatch(
-  actions.actionUpdateSubscriptionSchedule
+  actionsMain.actionUpdateSubscriptionSchedule
 );
-export const dispatchGetSubscription = dispatch(actions.actionGetSubscription);
-export const dispatchGetCompanyUser = dispatch(actions.actionGetCompanyUser);
+export const dispatchGetSubscription = dispatch(
+  actionsMain.actionGetSubscription
+);
+export const dispatchGetCompanyUser = dispatch(
+  actionsMain.actionGetCompanyUser
+);
 export const dispatchCreateCompanyUser = dispatch(
-  actions.actionCreateCompanyUser
+  actionsMain.actionCreateCompanyUser
 );
 export const dispatchDeleteCompanyUser = dispatch(
-  actions.actionDeleteCompanyUser
+  actionsMain.actionDeleteCompanyUser
 );
 export const dispatchCreateBillingPortalSession = dispatch(
-  actions.actionCreateBillingPortalSession
+  actionsMain.actionCreateBillingPortalSession
 );
-export const dispatchPostDemo = dispatch(actions.actionPostDemo);
-export const dispatchGetCompanySds = dispatch(actions.actionGetCompanySds);
-export const dispatchGetCompanySdses = dispatch(actions.actionGetCompanySdses);
+export const dispatchPostDemo = dispatch(actionsMain.actionPostDemo);
+export const dispatchGetCompanySds = dispatch(actionsMain.actionGetCompanySds);
+export const dispatchGetCompanySdses = dispatch(
+  actionsMain.actionGetCompanySdses
+);
 export const dispatchGetCompanySdsesAsExcel = dispatch(
-  actions.actionGetCompanySdsesAsExcel
-);
-export const dispatchAdminGetCompanySds = dispatch(
-  actions.actionAdminGetCompanySds
-);
-export const dispatchGetAdminSdses = dispatch(actions.actionGetAdminSdses);
-export const dispatchGetAdminAssistantLogsWithSds = dispatch(
-  actions.actionGetAdminAssistantLogsWithSds
-);
-export const dispatchAdminGetAssistantLogCrossChecksWithSds = dispatch(
-  actions.actionAdminGetAssistantLogCrossChecksWithSds
+  actionsMain.actionGetCompanySdsesAsExcel
 );
 export const dispatchGetCompanySdsesCount = dispatch(
-  actions.actionGetCompanySdsesCount
+  actionsMain.actionGetCompanySdsesCount
 );
 export const dispatchGetCompanySdsData = dispatch(
-  actions.actionGetCompanySdsData
-);
-export const dispatchAdminGetCompanySdsData = dispatch(
-  actions.actionAdminGetCompanySdsData
-);
-export const dispatchAdminGetCompanySdsAssortLogs = dispatch(
-  actions.actionGetCompanySdsAssortLogs
+  actionsMain.actionGetCompanySdsData
 );
 export const dispatchCreateCompanySdses = dispatch(
-  actions.actionCreateCompanySdses
+  actionsMain.actionCreateCompanySdses
 );
 export const dispatchDeleteCompanySdses = dispatch(
-  actions.actionDeleteCompanySdses
+  actionsMain.actionDeleteCompanySdses
 );
 export const dispatchUpdateCompanySds = dispatch(
-  actions.actionUpdateCompanySds
+  actionsMain.actionUpdateCompanySds
 );
-export const dispatchAdminUpdateSds = dispatch(actions.actionAdminUpdateSds);
-export const dispatchAdminUpdateCompanySds = dispatch(
-  actions.actionAdminUpdateCompanySds
-);
-export const dispatchAdminUpdateSdsSection8 = dispatch(
-  actions.actionAdminUpdateSdsSection8
-);
-export const dispatchAdminDeleteAssistantLogs = dispatch(
-  actions.actionAdminDeleteAssistantLogs
-);
-export const dispatchAdminCreateAssistantLogsAssort = dispatch(
-  actions.actionAdminCreateAssistantLogsAssort
-);
-export const dispatchAdminCreateAssistantLogsCannotAnalysis = dispatch(
-  actions.actionAdminCreateAssistantLogsCannotAnalysis
-);
-export const dispatchAdminUpdateCompanySdsStatusId = dispatch(
-  actions.actionAdminUpdateCompanySdsStatusId
-);
-export const dispatchAdminUpdateCompanySdsType = dispatch(
-  actions.actionAdminUpdateCompanySdsType
-);
-export const dispatchUpdateAdminSdsWorkingStart = dispatch(
-  actions.actionUpdateAdminSdsWorkingStart
-);
-export const dispatchUpdateAdminSdsWorkingEnd = dispatch(
-  actions.actionUpdateAdminSdsWorkingEnd
-);
-export const dispatchUpdateAdminSdsCrossCheckingStart = dispatch(
-  actions.actionUpdateAdminSdsCrossCheckingStart
-);
-export const dispatchUpdateAdminSdsCrossCheckingEnd = dispatch(
-  actions.actionAdminUpdateAssistantLogCrossCheckEnd
-);
-export const dispatchAdminGetUsers = dispatch(actions.actionAdminGetUsers);
-export const dispatchAdminCreateUser = dispatch(actions.actionAdminCreateUser);
-export const dispatchAdminUpdateUser = dispatch(actions.actionAdminUpdateUser);
-export const dispatchAdminDeleteUser = dispatch(actions.actionAdminDeleteUser);
-export const dispatchAdminGetCompanies = dispatch(
-  actions.actionAdminGetCompanies
-);
-export const dispatchGetGcsSignedUrl = dispatch(actions.actionGetGcsSignedUrl);
-export const dispatchAdminCreateCompany = dispatch(
-  actions.actionAdminCreateCompany
+export const dispatchGetGcsSignedUrl = dispatch(
+  actionsMain.actionGetGcsSignedUrl
 );

@@ -251,7 +251,7 @@ import {
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchUpdateAdminSdsWorkingEnd,
   dispatchAdminUpdateSdsSection8,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';

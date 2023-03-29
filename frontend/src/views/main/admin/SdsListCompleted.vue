@@ -27,7 +27,7 @@ import { store } from '@/store/index';
 import {
   dispatchAdminGetCompanySdsData,
   dispatchGetAdminAssistantLogsWithSds,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableCompleted, {
   AssistantLog,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableCompleted.vue';

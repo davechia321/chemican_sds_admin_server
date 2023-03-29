@@ -66,7 +66,7 @@ import { ref } from 'vue';
 import { store } from '@/store/index';
 
 import { InquiryRequestBody } from '@/interfaces/api/info';
-import { dispatchPostInquiry } from '@/store/main/actions';
+import { dispatchPostInquiry } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import InquryForm from '@/views/components/views/inqury/InquryForm.vue';

@@ -94,7 +94,7 @@ import {
   dispatchCreateBillingPortalSession,
   // dispatchGetCompany,
   // dispatchGetPaymentMethods,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import {
   readCompany,
   readPaymentMethods,

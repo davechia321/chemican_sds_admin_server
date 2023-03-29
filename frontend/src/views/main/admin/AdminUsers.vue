@@ -173,7 +173,7 @@ import {
   dispatchAdminGetCompanies,
   dispatchAdminGetUsers,
   dispatchAdminCreateCompany,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 
 import {
   AdminCreateUserRequestBody,

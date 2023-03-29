@@ -83,7 +83,7 @@ import {
   dispatchAdminGetCompanySdsData,
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchGetAdminAssistantLogsWithSds,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableProcessing, {
   AssistantLog,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';

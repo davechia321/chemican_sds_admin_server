@@ -103,7 +103,7 @@ import {
   dispatchAdminGetCompanySdsData,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsCrossCheckingStart,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableBeforeStartCrossCheck, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';

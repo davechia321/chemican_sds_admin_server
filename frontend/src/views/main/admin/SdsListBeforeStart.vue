@@ -189,7 +189,7 @@ import {
   dispatchAdminUpdateCompanySdsStatusId,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsWorkingStart,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableBeforeStart, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStart.vue';

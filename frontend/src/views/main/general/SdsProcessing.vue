@@ -232,7 +232,7 @@ import {
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
   dispatchUpdateCompanySds,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';

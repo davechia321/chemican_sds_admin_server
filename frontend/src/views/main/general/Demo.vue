@@ -82,7 +82,7 @@ import { ref } from 'vue';
 
 import { store } from '@/store/index';
 import { DemoRequestBody } from '@/interfaces/api/sds';
-import { dispatchPostDemo } from '@/store/main/actions';
+import { dispatchPostDemo } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import DemoForm from '@/views/components/views/demo/DemoForm.vue';
