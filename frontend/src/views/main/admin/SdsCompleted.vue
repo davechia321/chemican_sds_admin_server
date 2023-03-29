@@ -229,20 +229,20 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 
+import { FormItem } from '@/interfaces/lib/model';
 import { adminStatusList } from '@/lib/formItem';
 import router from '@/router';
-import { FormItem } from '@/interfaces/lib/model';
 import { store } from '@/store/index';
 import {
   dispatchAdminGetSds,
-  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetSdsPdf,
+  dispatchAdminUpdateSds,
   dispatchAdminUpdateSdsByExcel,
   dispatchAdminUpdateSdsSection8,
-  dispatchAdminUpdateSds,
 } from '@/store/main/actionsAdmin';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
-import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';
+import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 
 const sds = ref<CompanySds>({
   id: 0,
@@ -368,7 +368,7 @@ const uploadAreaShowToggle = (): void => {
   uploadAreaShow.value = !uploadAreaShow.value;
 };
 
-const fetchAdminCompanySds = async (): Promise<void> => {
+const fetchAdminSds = async (): Promise<void> => {
   isLoading.value = true;
 
   const fileUuid = props.fileUuid;
@@ -765,7 +765,7 @@ const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
   isLoading.value = false;
 
   if (res) {
-    fetchAdminCompanySds();
+    fetchAdminSds();
   }
 };
 
@@ -774,7 +774,7 @@ const downloadSds = async (
   companyId: string,
   fileName: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
   });
@@ -789,6 +789,6 @@ const downloadSds = async (
 };
 
 onMounted(async (): Promise<void> => {
-  await fetchAdminCompanySds();
+  await fetchAdminSds();
 });
 </script>

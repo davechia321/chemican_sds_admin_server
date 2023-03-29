@@ -25,8 +25,8 @@
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
-  dispatchAdminGetCompanySdsData,
   dispatchAdminGetAssistantLogCrossChecksWithSds,
+  dispatchAdminGetSdsPdf,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableProcessingCrossCheck, {
   AssistantLogCrossCheck,
@@ -79,7 +79,7 @@ const downloadSds = async (
   companyId: string,
   fileName: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
   });

@@ -25,7 +25,7 @@
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
-  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetSdsPdf,
   dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableCompleted, {
@@ -90,7 +90,7 @@ const downloadSds = async (
   companyId: string,
   fileName: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
   });

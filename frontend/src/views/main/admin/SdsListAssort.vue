@@ -170,7 +170,7 @@
                     @click="
                       dialogShow = false;
                       resetAssortLogs();
-                      updateCompanyFileToBeforeStart(assortItem.sds_id);
+                      updateSdsToBeforeStart(assortItem.sds_id);
                     "
                   >
                     再仕分け結果を確定する
@@ -222,7 +222,7 @@
                       dialogShow = false;
                       cannotAnalysisDialogShow = false;
                       resetAssortLogs();
-                      updateCompanyFileToCannotAnalysis(
+                      updateSdsToCannotAnalysis(
                         assortItem.sds_id,
                         PdfToWorkWith.name,
                         LanguageId.fromLanguageId(
@@ -265,7 +265,7 @@ import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsCannotAnalysis,
   dispatchAdminGetSdsAssortLogs,
-  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSdsStatusId,
   dispatchAdminUpdateSdsType,
   dispatchGetAdminSdses,
@@ -393,18 +393,6 @@ const PdfToWorkWith = ref<PdfItem>({
   data: {},
 });
 
-const updateCompanyFile = async (sdsId: string): Promise<void> => {
-  isLoadingSdses.value = true;
-
-  await dispatchUpdateAdminSdsWorkingStart(store, {
-    sdsId: sdsId,
-  });
-
-  isLoadingSdses.value = false;
-
-  await fetchSdses();
-};
-
 watch(
   [() => assortItem.value.language_id, () => assortItem.value.is_embedded],
   ([languageId, isEmbedded], [oldLanguageId, oldIsEmbedded]) => {
@@ -456,7 +444,7 @@ const assort = (
   };
 };
 
-const updateCompanyFileToCannotAnalysis = async (
+const updateSdsToCannotAnalysis = async (
   sdsId: string,
   filename: string,
   language: string,
@@ -508,7 +496,7 @@ const updateCompanyFileToCannotAnalysis = async (
   await fetchSdses();
 };
 
-const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
+const updateSdsToBeforeStart = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
   const message = '仕分けしたSDSは作業前SDSで確認できます';
   const payload = {
@@ -536,7 +524,7 @@ const pdpageScalefApp = computed((): string => {
 });
 
 const fetchPdfData = async (fileUuid: string, companyId): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: fileUuid,
   });

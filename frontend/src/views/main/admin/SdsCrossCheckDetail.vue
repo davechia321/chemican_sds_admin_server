@@ -153,7 +153,7 @@
       "
       :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
-      @updateCompanySds="updateCompanySds(sds.uuid, sds)"
+      @updateCompanySds="updateSds(sds.uuid, sds)"
     />
   </div>
 </template>
@@ -161,16 +161,16 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 
-import { store } from '@/store/index';
+import { FormItem } from '@/interfaces/lib/model';
 import { adminStatusList } from '@/lib/formItem';
+import { store } from '@/store/index';
 import {
   dispatchAdminGetSds,
-  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsCrossCheckingEnd,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import { FormItem } from '@/interfaces/lib/model';
 import AdminCrossCheckDetailInfo, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
@@ -305,7 +305,7 @@ const closeDialog = (): void => {
   dialog.value = false;
 };
 
-const fetchAdminCompanySds = async (): Promise<void> => {
+const fetchAdminSds = async (): Promise<void> => {
   isLoading.value = true;
 
   const fileUuid = props.sdsId;
@@ -444,7 +444,7 @@ const downloadSds = async (
   companyId: string,
   fileName: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
   });
@@ -458,7 +458,7 @@ const downloadSds = async (
   }
 };
 
-const updateCompanySds = async (sdsId: string, data: Sds): Promise<void> => {
+const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
   isLoading.value = true;
 
   const res = await dispatchAdminUpdateSds(store, {
@@ -638,7 +638,7 @@ const updateCompanySds = async (sdsId: string, data: Sds): Promise<void> => {
   isLoading.value = false;
 
   if (res) {
-    fetchAdminCompanySds();
+    fetchAdminSds();
   }
 };
 
@@ -653,6 +653,6 @@ const updateCrossCheckLog = async (): Promise<void> => {
 };
 
 onMounted(async (): Promise<void> => {
-  await fetchAdminCompanySds();
+  await fetchAdminSds();
 });
 </script>

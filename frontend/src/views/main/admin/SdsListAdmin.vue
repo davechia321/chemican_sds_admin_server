@@ -210,17 +210,14 @@ import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
-  dispatchDeleteCompanySdses,
-  dispatchGetCompanySdsData,
-  dispatchUpdateCompanySds,
-} from '@/store/main/actionsMain';
-import {
   dispatchAdminGetSds,
-  dispatchGetAdminSdses,
   dispatchAdminUpdateSds,
+  dispatchGetAdminSdses,
 } from '@/store/main/actionsAdmin';
-import { readCompany } from '@/store/main/getters';
-import { commitSetCompany } from '@/store/main/mutations';
+import {
+  dispatchDeleteCompanySdses,
+  dispatchGetCompanySdsPdf,
+} from '@/store/main/actionsMain';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable, {
   CompanySds,
@@ -410,7 +407,7 @@ const pdpageScalefApp = computed((): string => {
 });
 
 const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsData(store, {
+  const res = await dispatchGetCompanySdsPdf(store, {
     companyId: store.state.main.company.uuid,
     fileUuid: fileUuid,
   });

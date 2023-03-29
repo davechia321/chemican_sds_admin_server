@@ -749,7 +749,7 @@ export const actionsMain = {
     }
   },
 
-  async actionGetCompanySdsData(
+  async actionGetCompanySdsPdf(
     context: MainContext,
     payload: {
       companyId: string;
@@ -757,7 +757,7 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.getCompanySdsData(
+      const response = await generalApi.getCompanySdsPdf(
         context.state.token,
         payload.companyId,
         payload.fileUuid
@@ -940,8 +940,8 @@ export const dispatchGetCompanySdsesAsExcel = dispatch(
 export const dispatchGetCompanySdsesCount = dispatch(
   actionsMain.actionGetCompanySdsesCount
 );
-export const dispatchGetCompanySdsData = dispatch(
-  actionsMain.actionGetCompanySdsData
+export const dispatchGetCompanySdsPdf = dispatch(
+  actionsMain.actionGetCompanySdsPdf
 );
 export const dispatchCreateCompanySdses = dispatch(
   actionsMain.actionCreateCompanySdses

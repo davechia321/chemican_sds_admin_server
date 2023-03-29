@@ -7,7 +7,6 @@ import {
   AdminCreateUserRequestBody,
   AdminUpdateUserRequestBody,
 } from '@/interfaces/api/user';
-import { generalApi } from '@/lib/api/general';
 import { adminApi } from '@/lib/api/admin';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
@@ -105,7 +104,7 @@ export const actionsAdmin = {
     }
   ) {
     try {
-      const response = await generalApi.getAdminSdses(
+      const response = await adminApi.getAdminSdses(
         context.state.token,
         payload.page,
         payload.limit,
@@ -675,7 +674,7 @@ export const actionsAdmin = {
     }
   },
 
-  async actionAdminGetCompanySdsData(
+  async actionAdminGetSdsPdf(
     context: MainContext,
     payload: {
       companyId: string;
@@ -683,7 +682,7 @@ export const actionsAdmin = {
     }
   ) {
     try {
-      const response = await adminApi.getAdminCompanySdsData(
+      const response = await adminApi.getAdminSdsPdf(
         context.state.token,
         payload.companyId,
         payload.fileUuid
@@ -788,8 +787,8 @@ export const dispatchAdminGetCompanies = dispatch(
 export const dispatchAdminCreateCompany = dispatch(
   actionsAdmin.actionAdminCreateCompany
 );
-export const dispatchAdminGetCompanySdsData = dispatch(
-  actionsAdmin.actionAdminGetCompanySdsData
+export const dispatchAdminGetSdsPdf = dispatch(
+  actionsAdmin.actionAdminGetSdsPdf
 );
 export const dispatchAdminGetSdsAssortLogs = dispatch(
   actionsAdmin.actionGetSdsAssortLogs

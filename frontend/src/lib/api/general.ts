@@ -244,31 +244,6 @@ export const generalApi = {
     );
   },
 
-  async getAdminSdses(
-    token: string,
-    page: number,
-    limit: number,
-    showDeletedSds: boolean,
-    keywordList: Array<string>,
-    statusIdList?: Array<number>
-  ) {
-    const query = qs.stringify(
-      {
-        page: page,
-        limit: limit,
-        status_id_list: statusIdList,
-        keywordList: keywordList,
-        show_deleted_sds: showDeletedSds,
-      },
-      { indices: false }
-    );
-
-    return axios.get<IndexAdminSds>(
-      `${apiUrl}/api/v1/admin/sdses?${query}`,
-      authHeaders(token)
-    );
-  },
-
   async getCompanySdsesCount(
     token: string,
     companyId: string,
@@ -285,7 +260,7 @@ export const generalApi = {
       authHeaders(token)
     );
   },
-  async getCompanySdsData(token: string, companyId: string, sdsUuid: string) {
+  async getCompanySdsPdf(token: string, companyId: string, sdsUuid: string) {
     return axios.get<CompanySdsDataResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sds/${sdsUuid}`,
       authHeaders(token)

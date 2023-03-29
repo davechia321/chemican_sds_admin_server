@@ -234,9 +234,9 @@ import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
   dispatchGetCompanySds,
-  dispatchGetCompanySdsData,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
+  dispatchGetCompanySdsPdf,
   dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
@@ -518,7 +518,7 @@ const pdpageScalefApp = computed((): string => {
 });
 
 const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsData(store, {
+  const res = await dispatchGetCompanySdsPdf(store, {
     companyId: store.state.main.company.uuid,
     fileUuid: fileUuid,
   });

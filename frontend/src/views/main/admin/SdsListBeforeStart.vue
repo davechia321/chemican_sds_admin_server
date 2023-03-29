@@ -146,7 +146,7 @@
                     :disabled="!isValidForm"
                     @click="
                       dialogShow = false;
-                      updateCompanyFileToAssort(PdfToWorkWith.uuid);
+                      updateSdsToAssort(PdfToWorkWith.uuid);
                     "
                   >
                     再仕分けを依頼する
@@ -163,7 +163,7 @@
                     text
                     @click="
                       dialogShow = false;
-                      updateCompanyFile(PdfToWorkWith.uuid);
+                      updateSds(PdfToWorkWith.uuid);
                     "
                   >
                     入力作業を開始する
@@ -185,7 +185,7 @@ import { required } from '@/lib/rule';
 import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsAssort,
-  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSdsStatusId,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsWorkingStart,
@@ -280,7 +280,7 @@ const PdfToWorkWith = ref<PdfItem>({
   comment: undefined,
 });
 
-const updateCompanyFileToAssort = async (sdsId: string): Promise<void> => {
+const updateSdsToAssort = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
   const message = '再仕分けを依頼しました';
   const payload = {
@@ -307,7 +307,7 @@ const updateCompanyFileToAssort = async (sdsId: string): Promise<void> => {
   await fetchSdses();
 };
 
-const updateCompanyFile = async (sdsId: string): Promise<void> => {
+const updateSds = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
 
   await dispatchUpdateAdminSdsWorkingStart(store, {
@@ -351,7 +351,7 @@ const fetchPdfData = async (
   fileUuid: string,
   companyId: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: fileUuid,
   });

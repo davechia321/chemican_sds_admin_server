@@ -238,14 +238,14 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 
+import { FormItem } from '@/interfaces/lib/model';
 import { StatusId } from '@/lib/enum';
+import { adminStatusList } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
-import { adminStatusList } from '@/lib/formItem';
-import { FormItem } from '@/interfaces/lib/model';
 import {
   dispatchAdminGetSds,
-  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchAdminUpdateSdsByExcel,
   dispatchAdminUpdateSdsStatusId,
@@ -373,7 +373,7 @@ const props = defineProps({
   },
 });
 
-const fetchAdminCompanySds = async (): Promise<void> => {
+const fetchAdminSds = async (): Promise<void> => {
   isLoading.value = true;
 
   const fileUuid = props.fileUuid;
@@ -559,7 +559,7 @@ const downloadSds = async (
   companyId: string,
   fileName: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
   });
@@ -753,7 +753,7 @@ const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
   isLoading.value = false;
 
   if (res) {
-    fetchAdminCompanySds();
+    fetchAdminSds();
   }
 };
 
@@ -774,7 +774,7 @@ const updateStatusId = async (): Promise<void> => {
 
   isLoading.value = false;
 
-  await fetchAdminCompanySds();
+  await fetchAdminSds();
 };
 
 const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
@@ -817,6 +817,6 @@ const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
 };
 
 onMounted(async (): Promise<void> => {
-  await fetchAdminCompanySds();
+  await fetchAdminSds();
 });
 </script>

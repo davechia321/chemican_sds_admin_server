@@ -149,11 +149,7 @@ export const adminApi = {
     );
   },
 
-  async getAdminCompanySdsData(
-    token: string,
-    companyId: string,
-    sdsUuid: string
-  ) {
+  async getAdminSdsPdf(token: string, companyId: string, sdsUuid: string) {
     return axios.get<CompanySdsSingleResponse>(
       `${apiUrl}/api/v1/admin/companies/${companyId}/sdses/${sdsUuid}`,
       authHeaders(token)
