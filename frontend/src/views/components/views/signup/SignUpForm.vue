@@ -1,5 +1,5 @@
 <template>
-  <v-form v-model="isValidForm">
+  <v-form :value="isValidForm" @input="updateIsValidForm">
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
@@ -78,6 +78,10 @@ export interface SignUpFormData {
 }
 
 defineProps({
+  isValidForm: {
+    type: Boolean,
+    required: true,
+  },
   email: {
     type: String,
     required: true,
@@ -105,10 +109,13 @@ const emits = defineEmits<{
   (e: 'update:passwordComfirmation', data: string): void;
 }>();
 
-const isValidForm = ref(false);
 const showPassword = ref(false);
 const showPasswordConfirmation = ref(false);
 const passwordComfirmation = ref('');
+
+const updateIsValidForm = (e: boolean) => {
+  emits('update:isValidForm', e);
+};
 
 const updateUserName = (e: string) => {
   emits('update:userName', e);
