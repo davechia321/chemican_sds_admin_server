@@ -252,6 +252,49 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .first()
         )
 
+    def get_expired_sdses(
+        self,
+        db: Session,
+        *,
+        skip: int = 0,
+        limit: int = 15,
+        query: str = ".*",
+        show_deleted_sds: bool = False,
+    ) -> List[Sds]:
+        sdses = (
+            db.query(Sds)
+            .join(Sds.company)
+            .options(
+                subqueryload(Sds.assistant_logs).options(
+                    subqueryload(AssistantLog.user)
+                )
+            )
+            .options(
+                subqueryload(Sds.assistant_log_cross_checks).options(
+                    subqueryload(AssistantLogCrossCheck.user)
+                )
+            )
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section2_label))
+            .options(noload(Sds.sds_section2_ghs))
+            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
+            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
+            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
+            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section14))
+            .options(noload(Sds.sds_type))
+            .options(noload(Sds.assistant_log_cannot_analysis))
+            .filter(
+                Sds.created_at <= datetime.datetime.now() - datetime.timedelta(days=7)
+            )
+            .filter(Sds.status_id < StatusId.CROSSCHECK_DONE)
+            .order_by(Sds.created_at.asc(), Sds.id.asc())
+            .all()
+        )
+
+        db.commit()
+        return sdses
+
     def count_sdses(
         self,
         db: Session,
