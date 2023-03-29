@@ -1,31 +1,31 @@
 import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
-import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/assistantLog';
-import { AdminSdsAssortLogResponse } from '@/interfaces/api/assistantLogAssort';
-import { AdminGetAssistantLogCrossChecksWithSdsResponse } from '@/interfaces/api/assistantLogCrossCheck';
+import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/admin/assistantLog';
+import { AdminSdsAssortLogResponse } from '@/interfaces/api/admin/assistantLogAssort';
+import { AdminGetAssistantLogCrossChecksWithSdsResponse } from '@/interfaces/api/admin/assistantLogCrossCheck';
 import {
+  SdsAdminShowResponse,
   AdminCreateCompanyRequestBody,
   AdminCreateCompanyResponse,
   AdminGetCompaniesResponseUnit,
-  SdsAdminShowResponse,
-  CompanySdsSingleResponse,
   UpdateAdminSdsRequestBody,
-} from '@/interfaces/api/company';
+} from '@/interfaces/api/admin/company';
+import { CompanySdsSingleResponse } from '@/interfaces/api/general/company';
 import {
   AdminUpdateSdsRequestBody,
   AdminUpdateSdsResponse,
   IndexAdminSds,
   UpdateAdminSdsAssistantLogResponse,
   UpdateAdminSdsSection8RequestBody,
-} from '@/interfaces/api/sds';
+} from '@/interfaces/api/admin/sds';
 import {
   AdminCreateUserRequestBody,
   AdminCreateUserResponse,
   AdminGetUsers,
   AdminUpdateUserRequestBody,
   AdminUpdateUserResponse,
-} from '@/interfaces/api/user';
+} from '@/interfaces/api/admin/user';
 import axios from 'axios';
 
 function authHeaders(token: string) {

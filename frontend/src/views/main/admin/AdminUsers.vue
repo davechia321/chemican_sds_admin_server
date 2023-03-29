@@ -178,11 +178,11 @@ import {
 import {
   AdminCreateUserRequestBody,
   AdminUpdateUserRequestBody,
-} from '@/interfaces/api/user';
+} from '@/interfaces/api/admin/user';
 import {
   AdminGetCompaniesResponseUnit,
   AdminCreateCompanyRequestBody,
-} from '@/interfaces/api/company';
+} from '@/interfaces/api/admin/company';
 import { RoleId, PlanId } from '@/lib/enum';
 import AdminUserForm from '@/views/components/views/dashboard/AdminUserForm.vue';
 import AdminUserTable, {

@@ -8,13 +8,13 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
-} from '@/interfaces/api/company';
+} from '@/interfaces/api/general/company';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
-} from '@/interfaces/api/info';
-import { DemoRequestBody } from '@/interfaces/api/sds';
-import { StripePaymentMethodResponseUnit } from '@/interfaces/api/stripe';
+} from '@/interfaces/api/general/info';
+import { DemoRequestBody } from '@/interfaces/api/general/sds';
+import { StripePaymentMethodResponseUnit } from '@/interfaces/api/general/stripe';
 import { generalApi } from '@/lib/api/general';
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';

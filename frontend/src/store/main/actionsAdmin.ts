@@ -1,12 +1,12 @@
-import { UpdateAdminSdsRequestBody } from '@/interfaces/api/company';
+import { UpdateAdminSdsRequestBody } from '@/interfaces/api/admin/company';
 import {
   AdminUpdateSdsRequestBody,
   UpdateAdminSdsSection8RequestBody,
-} from '@/interfaces/api/sds';
+} from '@/interfaces/api/admin/sds';
 import {
   AdminCreateUserRequestBody,
   AdminUpdateUserRequestBody,
-} from '@/interfaces/api/user';
+} from '@/interfaces/api/admin/user';
 import { adminApi } from '@/lib/api/admin';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';

@@ -67,7 +67,7 @@ import {
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { store } from '@/store/index';
-import { CompanyUserCreateRequestBody } from '@/interfaces/api/company';
+import { CompanyUserCreateRequestBody } from '@/interfaces/api/general/company';
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
 import CompanyUsersTable, {
   User,

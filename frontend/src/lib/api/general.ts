@@ -2,7 +2,6 @@ import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
 import {
-  SdsAdminShowResponse,
   CompanySdsCountResponse,
   CompanySdsDataResponse,
   CompanySdsShowResponse,
@@ -15,17 +14,17 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
-} from '@/interfaces/api/company';
+} from '@/interfaces/api/general/company';
+import { SdsAdminShowResponse } from '@/interfaces/api/admin/company';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
-} from '@/interfaces/api/info';
+} from '@/interfaces/api/general/info';
 import {
   DemoRequestBody,
   DemoResponseBody,
-  IndexAdminSds,
-} from '@/interfaces/api/sds';
-import { SignUpRequestBody } from '@/interfaces/api/signIn';
+} from '@/interfaces/api/general/sds';
+import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
   UserCreateRequestBody,
   UserCreateResponse,
@@ -33,12 +32,12 @@ import {
   UserShowResponse,
   UserUpdateRequestBody,
   UserUpdateResponse,
-} from '@/interfaces/api/user';
+} from '@/interfaces/api/general/user';
 import axios from 'axios';
 import {
   CompanySubscriptionScheduleCreateRequestBody,
   CompanySubscriptionScheduleUpdateRequestBody,
-} from '../../interfaces/api/company';
+} from '@/interfaces/api/general/company';
 
 function authHeaders(token: string) {
   return {
