@@ -170,7 +170,7 @@
                     @click="
                       dialogShow = false;
                       resetAssortLogs();
-                      updateCompanyFileToBeforeStart(assortItem.sds_id);
+                      updateSdsToBeforeStart(assortItem.sds_id);
                     "
                   >
                     再仕分け結果を確定する
@@ -222,7 +222,7 @@
                       dialogShow = false;
                       cannotAnalysisDialogShow = false;
                       resetAssortLogs();
-                      updateCompanyFileToCannotAnalysis(
+                      updateSdsToCannotAnalysis(
                         assortItem.sds_id,
                         PdfToWorkWith.name,
                         LanguageId.fromLanguageId(
@@ -264,13 +264,13 @@ import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsCannotAnalysis,
-  dispatchAdminGetCompanySdsAssortLogs,
-  dispatchAdminGetCompanySdsData,
-  dispatchAdminUpdateCompanySdsStatusId,
-  dispatchAdminUpdateCompanySdsType,
+  dispatchAdminGetSdsAssortLogs,
+  dispatchAdminGetSdsPdf,
+  dispatchAdminUpdateSdsStatusId,
+  dispatchAdminUpdateSdsType,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsWorkingStart,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableAssort, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableAssort.vue';
@@ -330,7 +330,7 @@ const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
   isLoadingSdses.value = true;
 
   assortLogs.value = [];
-  const res = await dispatchAdminGetCompanySdsAssortLogs(store, {
+  const res = await dispatchAdminGetSdsAssortLogs(store, {
     sdsUuid: sdsUuid,
   });
   if (res) {
@@ -393,18 +393,6 @@ const PdfToWorkWith = ref<PdfItem>({
   data: {},
 });
 
-const updateCompanyFile = async (sdsId: string): Promise<void> => {
-  isLoadingSdses.value = true;
-
-  await dispatchUpdateAdminSdsWorkingStart(store, {
-    sdsId: sdsId,
-  });
-
-  isLoadingSdses.value = false;
-
-  await fetchSdses();
-};
-
 watch(
   [() => assortItem.value.language_id, () => assortItem.value.is_embedded],
   ([languageId, isEmbedded], [oldLanguageId, oldIsEmbedded]) => {
@@ -456,7 +444,7 @@ const assort = (
   };
 };
 
-const updateCompanyFileToCannotAnalysis = async (
+const updateSdsToCannotAnalysis = async (
   sdsId: string,
   filename: string,
   language: string,
@@ -470,7 +458,7 @@ const updateCompanyFileToCannotAnalysis = async (
     statusId: StatusId.ERROR.value,
     message: message,
   };
-  const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+  const res = await dispatchAdminUpdateSdsStatusId(store, payload);
 
   if (res.status === 200) {
     const logsPayload = {
@@ -508,7 +496,7 @@ const updateCompanyFileToCannotAnalysis = async (
   await fetchSdses();
 };
 
-const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
+const updateSdsToBeforeStart = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
   const message = '仕分けしたSDSは作業前SDSで確認できます';
   const payload = {
@@ -516,15 +504,9 @@ const updateCompanyFileToBeforeStart = async (sdsId: string): Promise<void> => {
     statusId: StatusId.ANALIZED.value,
     message: message,
   };
-  const resSdsType = await dispatchAdminUpdateCompanySdsType(
-    store,
-    assortItem.value
-  );
+  const resSdsType = await dispatchAdminUpdateSdsType(store, assortItem.value);
 
-  const resSdsStatusId = await dispatchAdminUpdateCompanySdsStatusId(
-    store,
-    payload
-  );
+  const resSdsStatusId = await dispatchAdminUpdateSdsStatusId(store, payload);
 
   isLoadingSdses.value = false;
 
@@ -542,7 +524,7 @@ const pdpageScalefApp = computed((): string => {
 });
 
 const fetchPdfData = async (fileUuid: string, companyId): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: fileUuid,
   });

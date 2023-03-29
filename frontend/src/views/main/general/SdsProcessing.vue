@@ -221,18 +221,18 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
-import { StatusId } from '@/lib/enum';
 import { FormItem } from '@/interfaces/lib/model';
+import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
   dispatchGetCompanySds,
-  dispatchGetCompanySdsData,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
+  dispatchGetCompanySdsPdf,
   dispatchUpdateCompanySds,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
@@ -240,8 +240,8 @@ import CompanySdsTable, {
   CompanySds,
 } from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
+import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 
 const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
@@ -535,7 +535,7 @@ const pdpageScalefApp = computed((): string => {
 });
 
 const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsData(store, {
+  const res = await dispatchGetCompanySdsPdf(store, {
     companyId: store.state.main.company.uuid,
     fileUuid: fileUuid,
   });

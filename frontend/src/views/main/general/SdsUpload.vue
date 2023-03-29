@@ -181,7 +181,7 @@
 </template>
 
 <script setup lang="ts">
-import { CreateCompanySdsRequestUnit } from '@/interfaces/api/company';
+import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import router from '@/router';
@@ -189,7 +189,7 @@ import { store } from '@/store/index';
 import {
   dispatchCreateCompanySdses,
   dispatchGetGcsSignedUrl,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';

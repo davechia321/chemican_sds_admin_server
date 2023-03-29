@@ -1,19 +1,3 @@
-export interface DemoRequestBody {
-  file: File;
-}
-
-export interface DemoResponseBody {
-  data: Array<DemoResponseBodyUnit>;
-}
-
-export interface DemoResponseBodyUnit {
-  bbox?: Array<number>;
-  char_range?: Array<number>;
-  label?: string;
-  text?: string;
-  section?: number;
-}
-
 export interface IndexAdminSds {
   total: number;
   sdses: Array<{
@@ -276,7 +260,7 @@ export interface IndexAdminSds {
   }>;
 }
 
-export interface UpdateAdminCompanySdsAssistantLogResponse {
+export interface UpdateAdminSdsAssistantLogResponse {
   assistant_log: {
     id: number;
     file_id: string;

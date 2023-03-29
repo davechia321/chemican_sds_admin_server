@@ -81,7 +81,7 @@
                     text
                     @click="
                       dialogShow = false;
-                      updateCompanyFile(PdfToWorkWith.uuid);
+                      updateSds(PdfToWorkWith.uuid);
                     "
                   >
                     OK
@@ -100,10 +100,10 @@
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
-  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetSdsPdf,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsCrossCheckingStart,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableBeforeStartCrossCheck, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';
@@ -182,7 +182,7 @@ const downloadSds = async (
   companyId: string,
   fileName: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
   });
@@ -196,7 +196,7 @@ const downloadSds = async (
   }
 };
 
-const updateCompanyFile = async (sdsId: string): Promise<void> => {
+const updateSds = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
 
   await dispatchUpdateAdminSdsCrossCheckingStart(store, {

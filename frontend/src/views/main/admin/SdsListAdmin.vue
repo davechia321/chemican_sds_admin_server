@@ -210,15 +210,14 @@ import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
-  dispatchDeleteCompanySdses,
-  dispatchAdminGetCompanySds,
-  dispatchGetCompanySdsData,
-  dispatchGetAdminSdses,
+  dispatchAdminGetSds,
   dispatchAdminUpdateSds,
-  dispatchUpdateCompanySds,
-} from '@/store/main/actions';
-import { readCompany } from '@/store/main/getters';
-import { commitSetCompany } from '@/store/main/mutations';
+  dispatchGetAdminSdses,
+} from '@/store/main/actionsAdmin';
+import {
+  dispatchDeleteCompanySdses,
+  dispatchGetCompanySdsPdf,
+} from '@/store/main/actionsMain';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable, {
   CompanySds,
@@ -408,7 +407,7 @@ const pdpageScalefApp = computed((): string => {
 });
 
 const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsData(store, {
+  const res = await dispatchGetCompanySdsPdf(store, {
     companyId: store.state.main.company.uuid,
     fileUuid: fileUuid,
   });
@@ -421,7 +420,7 @@ const fetchSds = async (sdsId: string): Promise<void> => {
   isLoading.value = true;
 
   const fileUuid = sdsId;
-  const res = await dispatchAdminGetCompanySds(store, {
+  const res = await dispatchAdminGetSds(store, {
     fileUuid: fileUuid,
   });
   if (res) {

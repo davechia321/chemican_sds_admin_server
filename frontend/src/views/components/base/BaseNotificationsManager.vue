@@ -15,7 +15,7 @@
 import { ref, computed, watch } from 'vue';
 
 import { store } from '@/store/index';
-import { dispatchRemoveNotification } from '@/store/main/actions';
+import { dispatchRemoveNotification } from '@/store/main/actionsMain';
 import { readFirstNotification } from '@/store/main/getters';
 import { commitRemoveNotification } from '@/store/main/mutations';
 import { AppNotification } from '@/store/main/state';

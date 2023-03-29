@@ -3,7 +3,7 @@ import Router, { Route } from 'vue-router';
 
 import { RoleId } from '@/lib/enum';
 import { store } from '@/store/index';
-import { dispatchCheckLoggedIn } from '@/store/main/actions';
+import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
 import { readIsLoggedIn, readUserProfile } from '@/store/main/getters';
 
 Vue.use(Router);

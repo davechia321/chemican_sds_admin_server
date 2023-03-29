@@ -55,10 +55,7 @@
                     :disabled="!isValidForm"
                     @click="
                       dialogShow = false;
-                      updateCompanyFileToAssort(
-                        skipPdf.uuid,
-                        skipPdf.assistantLogId
-                      );
+                      updateSdsToAssort(skipPdf.uuid, skipPdf.assistantLogId);
                     "
                   >
                     スキップする
@@ -80,10 +77,10 @@ import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsAssort,
   dispatchAdminDeleteAssistantLogs,
-  dispatchAdminGetCompanySdsData,
-  dispatchAdminUpdateCompanySdsStatusId,
+  dispatchAdminGetSdsPdf,
+  dispatchAdminUpdateSdsStatusId,
   dispatchGetAdminAssistantLogsWithSds,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableProcessing, {
   AssistantLog,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';
@@ -145,7 +142,7 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
-const updateCompanyFileToAssort = async (
+const updateSdsToAssort = async (
   sdsId: string,
   assistantLogId: number
 ): Promise<void> => {
@@ -168,7 +165,7 @@ const updateCompanyFileToAssort = async (
       statusId: StatusId.ASSORT.value,
       message: message,
     };
-    const updateResponse = await dispatchAdminUpdateCompanySdsStatusId(
+    const updateResponse = await dispatchAdminUpdateSdsStatusId(
       store,
       updatePayload
     );
@@ -196,7 +193,7 @@ const downloadSds = async (
   companyId: string,
   fileName: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
   });

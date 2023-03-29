@@ -46,7 +46,7 @@ import {
   dispatchGetCompany,
   dispatchGetSubscription,
   dispatchUpdateSubscriptionSchedule,
-} from '@/store/main/actions';
+} from '@/store/main/actionsMain';
 import { readCompany, readPaymentMethods } from '@/store/main/getters';
 import CouponForm from '@/views/components/views/main/price/CouponForm.vue';
 import PriceForm from '@/views/components/views/main/price/PriceForm.vue';

@@ -1,7 +1,8 @@
 import { NewCompany } from '@/lib/constructor/vuex/company';
 import { NewPaymentMethod } from '@/lib/constructor/vuex/paymentMethod';
 import { NewUser } from '@/lib/constructor/vuex/user';
-import { actions } from './actions';
+import { actionsMain } from './actionsMain';
+import { actionsAdmin } from './actionsAdmin';
 import { getters } from './getters';
 import { mutations } from './mutations';
 import { MainState } from './state';
@@ -21,6 +22,6 @@ const defaultState: MainState = {
 export const mainModule = {
   state: defaultState,
   mutations,
-  actions,
+  actions: { ...actionsMain, ...actionsAdmin },
   getters,
 };

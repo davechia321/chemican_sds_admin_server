@@ -238,20 +238,20 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 
+import { FormItem } from '@/interfaces/lib/model';
 import { StatusId } from '@/lib/enum';
+import { adminStatusList } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
-import { adminStatusList } from '@/lib/formItem';
-import { FormItem } from '@/interfaces/lib/model';
 import {
-  dispatchAdminGetCompanySds,
-  dispatchAdminGetCompanySdsData,
+  dispatchAdminGetSds,
+  dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
-  dispatchAdminUpdateCompanySds,
-  dispatchAdminUpdateCompanySdsStatusId,
+  dispatchAdminUpdateSdsByExcel,
+  dispatchAdminUpdateSdsStatusId,
   dispatchUpdateAdminSdsWorkingEnd,
   dispatchAdminUpdateSdsSection8,
-} from '@/store/main/actions';
+} from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';
@@ -373,11 +373,11 @@ const props = defineProps({
   },
 });
 
-const fetchAdminCompanySds = async (): Promise<void> => {
+const fetchAdminSds = async (): Promise<void> => {
   isLoading.value = true;
 
   const fileUuid = props.fileUuid;
-  const res = await dispatchAdminGetCompanySds(store, {
+  const res = await dispatchAdminGetSds(store, {
     fileUuid: fileUuid,
   });
   if (res) {
@@ -529,7 +529,7 @@ const updateAdminFileByExcel = async (): Promise<void> => {
       assistant_log_id: sds.value.assistant_logs[0].id,
     },
   };
-  const res = await dispatchAdminUpdateCompanySds(store, payload);
+  const res = await dispatchAdminUpdateSdsByExcel(store, payload);
   if (res?.status == 200) {
     router.push({ name: 'adminSdsCompleted' });
   }
@@ -559,7 +559,7 @@ const downloadSds = async (
   companyId: string,
   fileName: string
 ): Promise<void> => {
-  const res = await dispatchAdminGetCompanySdsData(store, {
+  const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
   });
@@ -753,7 +753,7 @@ const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
   isLoading.value = false;
 
   if (res) {
-    fetchAdminCompanySds();
+    fetchAdminSds();
   }
 };
 
@@ -765,7 +765,7 @@ const updateStatusId = async (): Promise<void> => {
     message: '',
   };
 
-  const res = await dispatchAdminUpdateCompanySdsStatusId(store, payload);
+  const res = await dispatchAdminUpdateSdsStatusId(store, payload);
   if (res.status === 200) {
     await dispatchUpdateAdminSdsWorkingEnd(store, {
       assistantLogId: sds.value.assistant_logs[0].id,
@@ -774,7 +774,7 @@ const updateStatusId = async (): Promise<void> => {
 
   isLoading.value = false;
 
-  await fetchAdminCompanySds();
+  await fetchAdminSds();
 };
 
 const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
@@ -817,6 +817,6 @@ const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
 };
 
 onMounted(async (): Promise<void> => {
-  await fetchAdminCompanySds();
+  await fetchAdminSds();
 });
 </script>

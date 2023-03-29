@@ -35,7 +35,7 @@
 import { onMounted, ref } from 'vue';
 import { store } from '@/store/index';
 import router from '@/router';
-import { dispatchResetPassword } from '@/store/main/actions';
+import { dispatchResetPassword } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';

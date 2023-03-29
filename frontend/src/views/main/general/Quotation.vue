@@ -62,8 +62,8 @@
 import { ref } from 'vue';
 import { store } from '@/store/index';
 
-import { QuotationRequestBody } from '@/interfaces/api/info';
-import { dispatchPostQuotation } from '@/store/main/actions';
+import { QuotationRequestBody } from '@/interfaces/api/general/info';
+import { dispatchPostQuotation } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import QuotationForm from '@/views/components/views/quotation/QuotationForm.vue';
