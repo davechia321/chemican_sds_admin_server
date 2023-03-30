@@ -2,10 +2,10 @@
   <v-simple-table class="table-content">
     <thead>
       <tr>
-        <th class="text-left">IPアドレス</th>
+        <th class="text-left">ホワイトリストIPアドレス</th>
         <th class="text-left">名前(管理用)</th>
         <th class="text-left">作成日</th>
-        <th class="text-left"></th>
+        <th class="text-left">削除ボタン</th>
       </tr>
     </thead>
     <tbody>

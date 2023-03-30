@@ -1,5 +1,6 @@
 <template>
   <div class="d-flex flex-column pt-5 col-12">
+    
     <div class="d-flex flex-row align-center">
       <v-dialog v-model="dialog" width="500" :retain-focus="false">
         <template v-slot:activator="dialogActivator">
@@ -15,7 +16,7 @@
                 }"
               >
                 <v-icon left>mdi-plus</v-icon>
-                IPアドレスを追加する
+                ホワイトリストIPアドレスを追加する
               </v-btn>
             </template>
             <span>アクセスを許可するIPアドレスを追加します。</span>
@@ -24,7 +25,7 @@
 
         <v-card>
           <v-card-title class="text-h5 lighten-2">
-            IPアドレスを追加
+            ホワイトリストIPアドレスを追加
           </v-card-title>
           <v-card-text>
             <CompanyWhitelistIpForm
@@ -47,6 +48,36 @@
           </v-card-actions>
         </v-card>
       </v-dialog>
+    </div>
+    <div class="d-flex flex-row fill-height">
+      <v-card
+            class="mt-2"
+            color="secondary"
+            outlined
+            width="100%"
+          >
+
+        <v-card-text>
+          <div class="text-body1 text-left my-2">
+            <v-icon large color="black">mdi-information</v-icon>
+            ホワイトリストIPアドレス登録時の注意事項
+          </div>
+          <ul>
+            <li>
+              ホワイトリストIPアドレスが登録されていない場合、全てのIPアドレスからのアクセスが許可されます。
+            </li>
+            <li>
+              ホワイトリストIPアドレスが登録されている場合、登録されているIPアドレスからのアクセスのみが許可されます。
+            </li>
+            <li>名前変更したい場合は、一度IPアドレスを削除して、再登録時に名前を設定してください。</li>
+          </ul>
+          <div class="text-body1 text-left my-5">
+            詳細は<router-link :to="{ name: 'help' }"
+              >ヘルプページ</router-link
+            >をご確認ください。
+          </div>
+        </v-card-text>
+      </v-card>
     </div>
     <div class="d-flex flex-column">
       <CompanyWhitelistIpsTable
