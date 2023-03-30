@@ -279,7 +279,6 @@ const sdsDetailItem = reactive<CompanySds>({
   status_id: 20000,
   timestamp: 1671151105,
   note: '',
-  file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
   company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
   updated_by: 'ed0ac181-d367-4a38-8d25-11dc12420986',
   published_at: null,
@@ -368,7 +367,6 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.timestamp = item.timestamp;
   sdsDetailItem.note = item.note;
   sdsDetailItem.status_id = item.status_id;
-  sdsDetailItem.file_id = item.file_id;
   sdsDetailItem.company_id = item.company_id;
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;

@@ -190,12 +190,11 @@ import {
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actionsAdmin';
-import AdminCompanySdsTableBeforeStart, {
-  Sds,
-} from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStart.vue';
+import AdminCompanySdsTableBeforeStart from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStart.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { computed, onMounted, ref } from 'vue';
+import { Sds } from '@/interfaces/model/admin/sds';
 
 export interface PdfItem {
   id: string | undefined;

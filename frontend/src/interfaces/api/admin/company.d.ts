@@ -18,7 +18,6 @@ export interface CompanySdsIndexResponseUnitSds {
   uuid: string;
   assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
   company_name: string;
-  file_id: string;
   company_id: string;
   created_at: string;
   deleted_at: string | null;
@@ -94,7 +93,6 @@ export interface SdsAdminShowResponseSds {
   status_id: number;
   timestamp: number;
   updated_by: string;
-  file_id: string;
   company_id: string;
   published_at: string | null;
   revised_at: string | null;
@@ -154,7 +152,7 @@ export interface SdsAdminShowResponseSds {
   sds_section14: SdsAdminShowResponseSdsSection14;
   assistant_logs: Array<{
     id: number;
-    file_id: string;
+    sds_id: string;
     user_id: string;
     started_at: string | null;
     ended_at: string | null;
@@ -186,7 +184,7 @@ export interface AssistantLogCannotAnalysis {
 
 export interface SdsAdminShowResponseAssistantLog {
   id: number;
-  file_id: string;
+  sds_id: string;
   user_id: string;
   started_at: string | null;
   ended_at: string | null;

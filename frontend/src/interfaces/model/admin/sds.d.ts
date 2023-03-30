@@ -274,7 +274,7 @@ export interface Sds {
   }>;
   assistant_logs: Array<{
     id: number;
-    file_id: string;
+    sds_id: string;
     user_id: string;
     started_at: string | null;
     ended_at: string | null;
@@ -289,7 +289,7 @@ export interface Sds {
   }>;
   assistant_log_cross_checks: Array<{
     id: number;
-    file_id: string;
+    sds_id: string;
     user_id: string;
     started_at: string | null;
     ended_at: string | null;
