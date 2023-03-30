@@ -121,6 +121,31 @@ class StatusId(IntEnum):
             return "分析不可"
         return ""
 
+    def to_admin_string(self) -> str:
+        if self is self.DEFAULT:
+            return ""
+        if self is self.PROCESSING:
+            return "処理中"
+        if self is self.ASSORT:
+            return "再仕分け中"
+        if self is self.ANALIZED:
+            return "分析前"
+        if self is self.ASSISTANT_CHECKING:
+            return "1次入力中"
+        if self is self.ASSISTANT_DONE:
+            return "1次入力完了"
+        if self is self.CROSSCHECKING:
+            return "2次入力中"
+        if self is self.CROSSCHECK_DONE:
+            return "2次入力完了"
+        if self is self.PROCESSED:
+            return "ユーザー編集中"
+        if self is self.COMPLETED:
+            return "完了"
+        if self is self.ERROR:
+            return "分析不可"
+        return ""
+
 
 class RoleId(IntEnum):
     DEFAULT = 0

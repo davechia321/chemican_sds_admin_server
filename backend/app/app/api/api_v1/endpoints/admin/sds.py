@@ -23,6 +23,7 @@ from app.constant.constant import (
     NEED_CHECK,
     NO_CATEGORY_DATA,
     SEPARATOR,
+    LIMIT,
 )
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
@@ -1009,6 +1010,27 @@ def get_sdses(
 
     except Exception as e:
         print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.get("/expired")
+def get_expired_sdses(*, db: Session = Depends(deps.get_db),) -> None:
+    try:
+        sdses = crud.sds.get_expired_sdses(db)
+        for_range = (len(sdses) // LIMIT) + 1
+        for i in range(for_range):
+            text = "以下のSDSが分析完了期限を過ぎています\n"
+            for sds in sdses[i * LIMIT : i * LIMIT + LIMIT]:
+                text += f"【企業名】{sds.company.name}【PDF名】{sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}{'【一次入力者】'+sds.assistant_logs[0].user.name if len(sds.assistant_logs)> 0 else ''}{'【二次入力者】'+sds.assistant_log_cross_checks[0].user.name if len(sds.assistant_log_cross_checks)> 0 else ''}\n"  # noqa
+            sendSlackNotification(
+                url=settings.SLACK_WEBHOOK_URL_LOG, text=text,  # noqa
+            )
+
+    except Exception as e:
+        print(e)
+        print(traceback.format_exc())
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )
