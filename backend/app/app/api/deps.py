@@ -1,6 +1,6 @@
 from typing import Generator
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
 from pydantic import ValidationError
@@ -11,6 +11,7 @@ from app.constant.enum import RoleId
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
+from typing import List
 
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_SERVER_PATH_PREFIX}/login/access-token"
@@ -103,7 +104,10 @@ def is_company_user(
     current_user: models.User = Depends(get_current_user),
     company_id: str = "",
 ) -> models.Company:
-    company = crud.company.get_by_uuid(db=db, uuid=current_user.company_id,)
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=current_user.company_id,
+    )
 
     if company.uuid != company_id:
         raise HTTPException(status_code=403, detail="Not Company User")
@@ -115,10 +119,45 @@ def is_auth(
     current_user: models.User = Depends(get_current_user),
     user_id: str = "",
 ) -> models.User:
-    user = crud.user.get_by_uuid(db=db, uuid=user_id,)
+    user = crud.user.get_by_uuid(
+        db=db,
+        uuid=user_id,
+    )
     if user is None:
         raise HTTPException(status_code=403, detail="Not User")
 
     if user.uuid != current_user.uuid:
         raise HTTPException(status_code=403, detail="Not User")
     return user
+
+
+async def get_request(request: Request) -> Request:
+    """
+    Helper function to get the client's request
+    """
+    return request
+
+
+def is_whitelist_ip(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    request: Request = Depends(get_request),
+) -> List[models.WhitelistIp]:
+    """ """
+    """
+    FastAPI dependency that checks the client's IP address against a whitelist of allowed IP addresses
+    """
+    whitelist_ips = crud.whitelist_ip.get_multi_by_company_id(
+        db, company_id=current_user.company_id
+    )
+    # ホワイトリスト登録されたIPアドレスがない場合は、全てのIPアドレスを許可する
+    # ホワイトリスト登録されたIPアドレスがある場合は、ホワイトリストに登録されたIPアドレスのみ許可する
+    if len(whitelist_ips) == 0 or any(
+        [
+            request.client.host in whitelist_ip.ip_address
+            for whitelist_ip in whitelist_ips
+        ]
+    ):
+        return whitelist_ips
+    else:
+        raise HTTPException(status_code=400, detail="Not Allowed IP")

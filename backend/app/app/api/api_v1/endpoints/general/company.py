@@ -695,6 +695,7 @@ def get_company_whitelist_ips(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         whitelist_ips = crud.whitelist_ip.get_multi_by_company_id(
