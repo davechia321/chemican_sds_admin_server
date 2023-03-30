@@ -29,7 +29,7 @@ import {
   dispatchCheckApiError,
 } from '@/store/main/actionsMain';
 
-type MainContext = ActionContext<MainState, State>;
+export type MainContext = ActionContext<MainState, State>;
 
 export const actionsAdmin = {
   async actionAdminLogIn(
