@@ -220,17 +220,21 @@ import {
   dispatchGetCompanySdsPdf,
 } from '@/store/main/actionsMain';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
-import CompanySdsTable, {
-  CompanySds,
-} from '@/views/components/views/dashboard/CompanySdsTable.vue';
+import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { Sds } from '@/interfaces/model/admin/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
+
+export interface AdminSds extends Sds {
+  check: boolean;
+}
 
 const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
-const sdses = ref<CompanySds[]>([]);
+const sdses = ref<AdminSds[]>([]);
 const keywordList = ref<Array<string>>([]);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
 const total = ref<number>(0);
@@ -252,93 +256,7 @@ const sdsSelectedBottomSheetCheckedSum = computed((): number => {
   return sdses.value.filter((row) => row.check === true).length;
 });
 
-const sds = reactive<CompanySds>({
-  id: 1091,
-  uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
-  name: 'document.pdf',
-  company_name: '株式会社架空',
-  status_id: 20000,
-  timestamp: 1671151105,
-  note: '',
-  file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
-  company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
-  updated_by: 'ed0ac181-d367-4a38-8d25-11dc12420986',
-  published_at: null,
-  revised_at: null,
-  created_at: '2022-10-03T06:40:48.580289',
-  updated_at: '2022-10-03T06:40:48.580289',
-  deleted_at: null,
-  sds_section2_label: {
-    id: 0,
-    sds_id: '',
-    bomb: false,
-    fire: false,
-    fire_circle: false,
-    gas: false,
-    toxic: false,
-    corrosion: false,
-    exclamation: false,
-    health: false,
-    environment: false,
-    signal_words: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
-  sds_section2_ghs: {
-    id: 0,
-    sds_id: '',
-    explosives: '',
-    flammableGases: '',
-    aerosols: '',
-    oxidizingGases: '',
-    gasesUnderPressure: '',
-    flammableLiquids: '',
-    flammableSolids: '',
-    selfReactive: '',
-    pyrophoricLiquids: '',
-    pyrophoricSolids: '',
-    selfHeating: '',
-    substancesAndMixtures: '',
-    oxidizingLiquids: '',
-    oxidizingSolids: '',
-    organicPeroxides: '',
-    corrosiveToMetals: '',
-    desensitizedExplosives: '',
-    acuteToxicityOral: '',
-    acuteToxicityDermal: '',
-    acuteToxicityInhalationGases: '',
-    acuteToxicityInhalationVapours: '',
-    acuteToxicityInhalationDusts: '',
-    acuteToxicityInhalationMists: '',
-    skinCorrosionIrritation: '',
-    seriousEyeDamageIrritation: '',
-    respiratorySensitization: '',
-    skinSensitization: '',
-    germCellMutagenicity: '',
-    carcinogenicity: '',
-    aspirationHazard: '',
-    hazardousToTheAquaticEnvironmentAcute: '',
-    hazardousToTheAquaticEnvironmentLongTerm: '',
-    hazardousToTheOzoneLayer: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: '',
-  },
-  sds_section2_ghs_reproductive_toxicities: [],
-  sds_section2_ghs_toxicity_single_exposures: [],
-  sds_section2_ghs_toxicity_repeated_exposures: [],
-  sds_products: [],
-  sds_section8_list: [],
-  sds_section14: {
-    id: 0,
-    sds_id: '',
-    un_number: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
-});
+const sds = reactive<AdminSds>({ ...NewSds, check: false });
 
 const currentIndex = ref(0);
 const hasPrevSds = computed((): boolean => {
@@ -369,10 +287,7 @@ const resetSearchForm = (): void => {
   keywordList.value.splice(0);
 };
 
-const showSdsDetail = async (
-  item: CompanySds,
-  index: number
-): Promise<void> => {
+const showSdsDetail = async (item: AdminSds, index: number): Promise<void> => {
   // 一旦ビューを出す
   showSdsDetailView.value = true;
   isLoadingSds.value = true;
@@ -582,7 +497,7 @@ const deleteSdses = async (): Promise<void> => {
   }
 };
 
-const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
+const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
   const res = await dispatchAdminUpdateSds(store, {
     sdsId: sdsId,
     form: {
