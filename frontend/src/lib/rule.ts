@@ -1,8 +1,12 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 
 import { MAX_FILE_SIZE } from '@/lib/constant';
+import {
+  patternPassword,
+  patternNumberAndHyphen,
+  patternNumberAndAlphabetsAndHyphen,
+} from '@/lib/regex';
 
-const pattern = /\w{8,}/g;
 export const required = (value: any): boolean | string => {
   return !!value || '必須';
 };
@@ -15,7 +19,8 @@ export const fileSize = (file) =>
   !(file.size > MAX_FILE_SIZE) ||
   'File size should be less than 10 MB!';
 export const isRightLengthPassword = (value: any): boolean | string =>
-  !!value.match(pattern) || '8文字以上の大文字小文字英数字で入力してください';
+  !!value.match(patternPassword) ||
+  '8文字以上の大文字小文字英数字で入力してください';
 export const isComfirmed = (
   input: any,
   inputComfirmation: any,
@@ -35,8 +40,6 @@ export const phoneNumber = (value: any): boolean | string => {
   );
 };
 
-const patternNumberAndHyphen = /^[0-9\-]+$/g;
-const patternNumberAndAlphabetsAndHyphen = /^[0-9a-zA-Z\-]+$/g;
 export const isNumberAndHyphen = (value: any): boolean | string =>
   !!value.match(patternNumberAndHyphen) ||
   '半角英数字とハイフンのみ使用可能です';
