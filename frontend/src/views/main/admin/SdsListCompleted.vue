@@ -31,11 +31,6 @@ import {
 import AdminCompanySdsTableCompleted from '@/views/components/views/dashboard/AdminCompanySdsTableCompleted.vue';
 import { AssistantLog } from '@/interfaces/model/admin/assistant_log';
 import { onMounted, ref } from 'vue';
-export interface PdfItem {
-  id: string | undefined;
-  name: string | undefined;
-  remainingDate: string | undefined;
-}
 
 const assistantLogs = ref<AssistantLog[]>([]);
 const total = ref<number>(0);

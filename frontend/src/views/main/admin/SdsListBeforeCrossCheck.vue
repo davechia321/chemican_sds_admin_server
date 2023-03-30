@@ -104,18 +104,11 @@ import {
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsCrossCheckingStart,
 } from '@/store/main/actionsAdmin';
-import AdminCompanySdsTableBeforeStartCrossCheck, {
-  Sds,
-} from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';
+import AdminCompanySdsTableBeforeStartCrossCheck from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { onMounted, ref } from 'vue';
-export interface PdfItem {
-  id: number;
-  uuid: string;
-  name: string;
-  remainingDate: string;
-  data: any;
-}
+import { PdfItem } from '@/interfaces/model/admin/pdf_type';
+import { Sds } from '@/interfaces/model/admin/sds';
 
 const sdses = ref<Sds[]>([]);
 const total = ref<number>(0);
@@ -129,6 +122,7 @@ const PdfToWorkWith = ref<PdfItem>({
   uuid: '',
   name: '',
   remainingDate: '',
+  // @ts-ignore
   data: {},
 });
 

@@ -195,15 +195,7 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { computed, onMounted, ref } from 'vue';
 import { Sds } from '@/interfaces/model/admin/sds';
-
-export interface PdfItem {
-  id: string | undefined;
-  uuid: string | undefined;
-  name: string | undefined;
-  remainingDate: string | undefined;
-  data: Sds | undefined;
-  comment: string | undefined;
-}
+import { PdfItem } from '@/interfaces/model/admin/pdf_type';
 
 const isValidForm = ref<boolean>(false);
 const rules = { required: required };
@@ -271,12 +263,13 @@ const fetchSdses = async (): Promise<void> => {
 };
 
 const PdfToWorkWith = ref<PdfItem>({
-  id: undefined,
-  uuid: undefined,
-  name: undefined,
-  remainingDate: undefined,
-  data: undefined,
-  comment: undefined,
+  id: 0,
+  uuid: '',
+  name: '',
+  remainingDate: '',
+  comment: '',
+  // @ts-ignore
+  data: {},
 });
 
 const updateSdsToAssort = async (sdsId: string): Promise<void> => {
