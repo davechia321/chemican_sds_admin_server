@@ -154,10 +154,10 @@ def is_whitelist_ip(
     # ホワイトリスト登録されたIPアドレスがある場合は、ホワイトリストに登録されたIPアドレスのみ許可する
     if len(whitelist_ips) == 0 or any(
         [
-            request.client.host in whitelist_ip.ip_address
+            request.client.host == whitelist_ip.ip_address
             for whitelist_ip in whitelist_ips
         ]
     ):
         return whitelist_ips
     else:
-        raise HTTPException(status_code=400, detail="Not Allowed IP")
+        raise HTTPException(status_code=403, detail="Not Allowed IP")
