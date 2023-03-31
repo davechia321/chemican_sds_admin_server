@@ -182,7 +182,7 @@
 
 <script setup lang="ts">
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
-import { MAX_FILE_SIZE } from '@/lib/constant';
+import { MAX_FILE_SIZE, SYMBOL_REGEX } from '@/lib/constant';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
@@ -238,8 +238,7 @@ const clickForm = (): void => {
 };
 
 const renameFile = (file): File => {
-  const regExp = /[!-\/:-@\[-`{-~¥]/g;
-  const fileName = file.name.replace(regExp, function (match) {
+  const fileName = file.name.replace(SYMBOL_REGEX, function (match) {
     if (match === '.') {
       return '.';
     } else {
