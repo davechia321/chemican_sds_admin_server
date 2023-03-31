@@ -25,7 +25,7 @@ async def detect_language_and_is_text_extractable(request: Request):
         event = await request.json()
         resource_name = event["name"]
         bucket_name = event["bucket"]
-        file_name = resource_name.split("/")[-1]
+        file_name = os.path.basename(resource_name)
 
         bucket = make_bucket_obj(bucket_name=bucket_name)
         blob = bucket.blob(resource_name)
@@ -37,7 +37,10 @@ async def detect_language_and_is_text_extractable(request: Request):
         )
         detected["resource_name"] = resource_name
 
-        access_payload = {"token_type": "access_token", "project": os.environ["PROJECT_NAME"]}
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
         access_token = jwt.encode(
             access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
         )

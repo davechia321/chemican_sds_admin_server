@@ -60,3 +60,5 @@ export const LABEL_DICT = {
     '水生環境有害性　長期（慢性）',
   '61_Hazardous to the ozone layer': 'オゾン層への有害性',
 };
+
+export const SYMBOL_REGEX = /[!-\/:-@\[-`{-~¥]/g;

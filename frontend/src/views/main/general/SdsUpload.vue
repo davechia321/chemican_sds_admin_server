@@ -182,7 +182,7 @@
 
 <script setup lang="ts">
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
-import { MAX_FILE_SIZE } from '@/lib/constant';
+import { MAX_FILE_SIZE, SYMBOL_REGEX } from '@/lib/constant';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
@@ -237,6 +237,18 @@ const clickForm = (): void => {
   input.value?.click();
 };
 
+const renameFile = (file): File => {
+  const fileName = file.name.replace(SYMBOL_REGEX, function (match) {
+    if (match === '.') {
+      return '.';
+    } else {
+      return '_';
+    }
+  });
+  const renamedFile = new File([file], fileName, { type: file.type });
+  return renamedFile;
+};
+
 const selectFile = (e): void => {
   let targetFiles: Array<any> = [];
   if (!e?.dataTransfer?.files?.length && !e?.target?.files?.length) {
@@ -262,6 +274,11 @@ const selectFile = (e): void => {
   if (res.length > 50) return showUploadDialog();
   res = res.filter((file: File) => {
     return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
+  });
+
+  // ファイル名に使用できない文字をアンダーバーに置き換える
+  res = res.map((file: File) => {
+    return renameFile(file);
   });
 
   const metas: Array<CreateCompanySdsRequestUnit> = res.map((file: File) => {

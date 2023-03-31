@@ -58,10 +58,9 @@ def create_sds_type(
             return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
 
         resource_name = sds_type_obj.resource_name
-        split_resource_name = resource_name.split("/")[-1]
-        split_file_name = split_resource_name.split(".")
-        timestamp = int(split_file_name[0])
-        name = f"{split_file_name[1]}.{split_file_name[2]}"
+        file_name = os.path.basename(resource_name)
+        timestamp, name = file_name.split(".", 1)
+        timestamp = int(timestamp)
 
         sds = crud.sds.get_sds_by_timestamp_and_name(
             db=db, timestamp=timestamp, name=name
@@ -70,17 +69,23 @@ def create_sds_type(
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
         # 単価を確定する
-        language_id = LanguageId.from_name(
-            name=sds_type_obj.detected_language
-        ).value
+        language_id = LanguageId.from_name(name=sds_type_obj.detected_language).value
 
-        if language_id == LanguageId.JA and sds_type_obj.is_embedded is True: # 日本語かつコピペ可能な場合
+        if (
+            language_id == LanguageId.JA and sds_type_obj.is_embedded is True
+        ):  # 日本語かつコピペ可能な場合
             fee = 300
-        elif language_id == LanguageId.JA and sds_type_obj.is_embedded is False: # 日本語かつコピペ不可能な場合
+        elif (
+            language_id == LanguageId.JA and sds_type_obj.is_embedded is False
+        ):  # 日本語かつコピペ不可能な場合
             fee = 600
-        elif language_id == LanguageId.EN and sds_type_obj.is_embedded is True: # 英語かつコピペ可能な場合
+        elif (
+            language_id == LanguageId.EN and sds_type_obj.is_embedded is True
+        ):  # 英語かつコピペ可能な場合
             fee = 300
-        elif language_id == LanguageId.EN and sds_type_obj.is_embedded is False: # 英語かつコピペ不可能な場合
+        elif (
+            language_id == LanguageId.EN and sds_type_obj.is_embedded is False
+        ):  # 英語かつコピペ不可能な場合
             fee = 600
         else:
             fee = 0
@@ -94,7 +99,9 @@ def create_sds_type(
 
         # 日本語か英語の場合は、SDSのステータスをANALIZEDに変更する
         if language_id == LanguageId.JA or language_id == LanguageId.EN:
-            crud.sds.update_sds_status_id(db=db, db_obj=sds, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED))
+            crud.sds.update_sds_status_id(
+                db=db, db_obj=sds, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED)
+            )
 
         obj_in = SdsTypeUpdate(
             sds_id=sds.uuid,
@@ -109,7 +116,8 @@ def create_sds_type(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -141,5 +149,6 @@ def update_sds_type(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
