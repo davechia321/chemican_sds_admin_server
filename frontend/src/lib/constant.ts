@@ -61,4 +61,4 @@ export const LABEL_DICT = {
   '61_Hazardous to the ozone layer': 'オゾン層への有害性',
 };
 
-export const SYMBOL_REGEX = /[!-\/:-@\[-`{-~¥]/g;
+export const SYMBOL_REGEX = /[!-\/:-@\[-`{-~¥\.]/g;

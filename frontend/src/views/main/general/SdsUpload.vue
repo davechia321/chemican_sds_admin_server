@@ -238,14 +238,14 @@ const clickForm = (): void => {
 };
 
 const renameFile = (file): File => {
-  const fileName = file.name.replace(SYMBOL_REGEX, function (match) {
-    if (match === '.') {
-      return '.';
-    } else {
-      return '_';
-    }
-  });
-  const renamedFile = new File([file], fileName, { type: file.type });
+  const fileName = file.name;
+  const extension = fileName.split('.').pop();
+  const fileNameWithoutExtension = fileName.replace(/\.[^/.]+$/, '');
+  const newFileName = `${fileNameWithoutExtension.replace(
+    SYMBOL_REGEX,
+    '_'
+  )}.${extension}`;
+  const renamedFile = new File([file], newFileName, { type: file.type });
   return renamedFile;
 };
 
