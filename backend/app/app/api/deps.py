@@ -11,7 +11,7 @@ from app.constant.enum import RoleId
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
-from typing import List
+from typing import List, Optional
 
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_SERVER_PATH_PREFIX}/login/access-token"
@@ -131,17 +131,23 @@ def is_auth(
     return user
 
 
-async def get_request(request: Request) -> Request:
+async def get_client_ip(request: Request) -> str:
     """
-    Helper function to get the client's request
+    Helper function to get the client's IP address
     """
-    return request
+    forwarded_for = request.headers.get("X-Forwarded-For")
+    if forwarded_for:
+        # プロキシ経由の場合は、X-Forwarded-ForヘッダーからIPアドレスを取得する
+        return forwarded_for.split(",")[-1].strip()
+    else:
+        # プロキシ経由でない場合は、リクエストからIPアドレスを取得する
+        return request.client.host
 
 
 def is_whitelist_ip(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
-    request: Request = Depends(get_request),
+    client_ip: str = Depends(get_client_ip),
 ) -> List[models.WhitelistIp]:
     """ """
     """
@@ -153,10 +159,7 @@ def is_whitelist_ip(
     # ホワイトリスト登録されたIPアドレスがない場合は、全てのIPアドレスを許可する
     # ホワイトリスト登録されたIPアドレスがある場合は、ホワイトリストに登録されたIPアドレスのみ許可する
     if len(whitelist_ips) == 0 or any(
-        [
-            request.client.host == whitelist_ip.ip_address
-            for whitelist_ip in whitelist_ips
-        ]
+        [client_ip == whitelist_ip.ip_address for whitelist_ip in whitelist_ips]
     ):
         return whitelist_ips
     else:
