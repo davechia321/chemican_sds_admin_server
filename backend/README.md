@@ -159,7 +159,7 @@ cd /backend/app/scripts
 cd /backend/app/scripts
 ./migration.sh
 ```
-※stagingのDBに対してマイグレーションを実行する場合はCloud SQL Proxyを起動する必要がある。
+※stagingやproductionのDBに対してマイグレーションを実行する場合はCloud SQL Proxyを起動する必要がある。
 Cloud SQL Proxyの起動前にローカルのPostgresSQLを一旦停止してから、以下のコマンドを実行する。
 ```
 cloud_sql_proxy -instances=sds-scan:us-central1:sds-scan=tcp:5432
