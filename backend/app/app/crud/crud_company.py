@@ -6,7 +6,6 @@ from app.core.security import get_password_hash
 from app.crud.base import CRUDBase
 from app.models.company import Company
 from app.models.user import User
-from app.models.whitelist_ip import WhitelistIp
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
 
