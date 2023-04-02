@@ -1381,7 +1381,7 @@ const addSection8DNELDMEL = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  isValidSection8DNELDMEL[productIndex.value].value.push(false);
+  isValidSection8DNELDMEL.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
@@ -1403,7 +1403,7 @@ const addSection8JSOH = (): void => {
     updated_at: '',
     deleted_at: '',
   });
-  isValidSection8JSOH[productIndex.value].value.push(false);
+  isValidSection8JSOH.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
@@ -1450,7 +1450,6 @@ const updateSection8 = (e: SdsSection8, section8Index: number) => {
 const updateSection8ACGIH = (e: SdsSection8ACGIH, section8Index: number) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section8_acgih_list[section8Index] = e;
-  console.log(updatedData);
 
   emits('update:products', updatedData);
 };
