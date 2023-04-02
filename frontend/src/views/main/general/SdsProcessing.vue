@@ -214,6 +214,7 @@
       @showNextSds="showNextSds"
       @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
       @deleteCompanySds="deleteCompanySds(sdsDetailItem.uuid)"
+      @cancelEdit="cancelEdit(sdsDetailItem.uuid)"
     />
   </div>
 </template>
@@ -814,6 +815,40 @@ const deleteCompanySds = async (fileUuid: string): Promise<void> => {
     await fetchCompanySdsesCount();
     await fetchCompanySdsesCountWithCondition();
   }
+};
+
+const cancelEdit = async (sdsId: string): Promise<void> => {
+  isLoadingSds.value = true;
+
+  await fetchCompanySds(sdsId);
+
+  productFormItems.value.splice(0);
+  productFormItems.value.push(
+    ...sdsDetailItem.sds_products.map((x, idx) => {
+      return {
+        text: x.name,
+        value: idx,
+      };
+    })
+  );
+  materialFormItems.value.splice(0);
+  casFormItems.value.splice(0);
+  for (const product of sdsDetailItem.sds_products) {
+    for (const section3 of product.sds_section3_list) {
+      materialFormItems.value.push({
+        text: section3.material_name,
+        value: section3.material_name,
+      });
+      for (const cas of section3.sds_section3_cas_list) {
+        casFormItems.value.push({
+          text: cas.cas_number,
+          value: cas.cas_number,
+        });
+      }
+    }
+  }
+
+  isLoadingSds.value = false;
 };
 
 onMounted(async (): Promise<void> => {

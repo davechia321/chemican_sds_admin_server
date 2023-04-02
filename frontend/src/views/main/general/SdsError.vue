@@ -221,6 +221,7 @@
       @showNextSds="showNextSds"
       @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
       @deleteCompanySds="deleteCompanySds(sdsDetailItem.uuid)"
+      @cancelEdit="fetchCompanySds(sdsDetailItem.uuid)"
     />
   </div>
 </template>

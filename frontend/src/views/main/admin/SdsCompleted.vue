@@ -122,6 +122,7 @@
       :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
       @updateCompanySds="updateSds(sds.uuid, sds)"
+      @cancelEdit="fetchAdminSds"
     />
     <v-alert
       class="mt-2"
