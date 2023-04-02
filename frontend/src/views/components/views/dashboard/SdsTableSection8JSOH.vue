@@ -62,7 +62,6 @@
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
                   multiple
-                  deletable-chips
                 >
                   <template v-slot:selection="comboboxActivator">
                     <v-tooltip bottom>
@@ -73,7 +72,7 @@
                             ...tooltipActivator.attrs,
                           }"
                           v-on="tooltipActivator.on"
-                          close
+                          :close="isEditing"
                           @click:close="
                             comboboxActivator.parent.selectItem(
                               comboboxActivator.item
@@ -105,6 +104,7 @@
           <td class="content-item-title col-4">区分</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :items="section8JSOHCategoryConcentrationList"
               :value="section8JSOH.category_concentration"
               @change="updateCategoryConcentration"
@@ -122,6 +122,7 @@
           <td class="content-item-title col-4">粉塵の区分</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :items="section8JSOHCategoryDustList"
               :value="section8JSOH.category_dust"
               @change="updateCategoryDust"
@@ -143,6 +144,7 @@
           <td class="content-item-title col-4">吸引性区分</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :items="section8JSOHCategoryDustRespirableList"
               :value="section8JSOH.category_dust_respirable"
               @change="updateCategoryDustRespirable"
