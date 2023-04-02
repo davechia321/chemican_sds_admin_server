@@ -48,6 +48,7 @@
           <td class="content-item-title col-4">含有割合・含有量・濃度</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :items="textFormList"
               :value="data.concentration"
               @change="updateConcentration"
@@ -71,6 +72,7 @@
           </td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :items="textFormList"
               :value="encsNumberValue"
               @change="updateEncsNumber"
@@ -81,7 +83,7 @@
               hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
               chips
               multiple
-              deletable-chips
+              :deletable-chips="isEditing"
             />
           </td>
         </tr>
@@ -92,6 +94,7 @@
           </td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :items="textFormList"
               :value="ishlNumberValue"
               @change="updateIshlNumber"
@@ -102,7 +105,7 @@
               hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
               chips
               multiple
-              deletable-chips
+              :deletable-chips="isEditing"
             />
           </td>
         </tr>
@@ -111,14 +114,14 @@
           <td class="content-item-title col-4">CAS番号</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :value="bindCas(data.sds_section3_cas_list)"
               :rules="[isNumberAndAlphabetsAndHyphenArray]"
               @input="updateCas($event)"
               name="cas"
               label="CAS番号"
-              clearable
+              :clearable="isEditing"
               chips
-              deletable-chips
               multiple
               hint="1つのCAS番号を入力し終えたら、Enterを押して確定してください。"
             >
@@ -131,7 +134,7 @@
                         ...tooltipActivator.attrs,
                       }"
                       v-on="tooltipActivator.on"
-                      close
+                      :close="isEditing"
                       @click:close="
                         comboboxActivator.parent.selectItem(
                           comboboxActivator.item
