@@ -34,7 +34,7 @@
       <v-spacer></v-spacer>
       <div>最終更新日時: {{ formatToDateTime(updatedAt) }}</div>
       <div v-if="isEditing">
-        <v-btn elevation="0" color="error" class="ml-3" @click="endEdit"
+        <v-btn elevation="0" color="error" class="ml-3" @click="cancelEdit"
           >キャンセル</v-btn
         >
         <v-btn
@@ -1141,6 +1141,7 @@ const emits = defineEmits<{
   (e: 'update:hazardousToTheAquaticEnvironmentLongTerm', data: string): void;
   (e: 'update:hazardousToTheOzoneLayer', data: string): void;
   (e: 'update:unNumber', data: string): void;
+  (e: 'cancelEdit'): void;
 }>();
 
 const isAssistantAndMore = computed((): boolean => {
@@ -1188,6 +1189,13 @@ const closeModal = (): void => {
 const startEdit = () => {
   selectedPdfDisplayDetailViewOption.value = 'none';
   isEditing.value = true;
+};
+
+// 保存完了時とキャンセル時で挙動を変える。キャンセルをクリックしたら入力前に戻るようにする
+const cancelEdit = () => {
+  selectedPdfDisplayDetailViewOption.value = 'none';
+  isEditing.value = false;
+  emits('cancelEdit');
 };
 
 const endEdit = () => {
