@@ -6,12 +6,18 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.core.config import settings
 from app.constant.enum import RoleId
+from app.tests.constant.seed import (
+    customer_company_user_phone,
+    customer_company_user_position,
+    customer_company_user_department,
+)
 from app.tests.constant.regex import pattern_uuid
 from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_signup_success(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     mock_stripe_customer_create_success,
     db: Session,
     teardown,
@@ -21,10 +27,15 @@ def test_signup_success(
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
-        "name": username,
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
         "email": email,
         "password": password,
         "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
     }
     r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup/", json=data)
     created_company = r.json()
@@ -46,24 +57,24 @@ def test_signup_success(
     assert len(created_company["users"]) == 1
 
     for user in created_company["users"]:
-        assert (
-            re.search(
-                pattern_uuid,
-                user["company_id"],
-            )
-            is not None
-        )
+        assert re.search(pattern_uuid, user["company_id"],) is not None
         assert user["email"] == email
-        assert user["name"] == username
+        assert user["first_name"] == username
+        assert user["last_name"] == username
+        assert user["middle_name"] == username
         assert user["is_active"] is True
         assert user["role_id"] == RoleId.DEFAULT
         assert user["deleted_at"] is None
+        assert user["phone"] == customer_company_user_phone
+        assert user["position"] == customer_company_user_position
+        assert user["department"] == customer_company_user_department
 
     user = crud.user.get_by_email(db, email=email)
 
 
 def test_signup_fail_create_stripe_account(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     mock_stripe_customer_create_fail,
     db: Session,
     teardown,
@@ -73,10 +84,15 @@ def test_signup_fail_create_stripe_account(
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
-        "name": username,
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
         "email": email,
         "password": password,
         "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
     }
     r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup/", json=data)
     response = r.json()

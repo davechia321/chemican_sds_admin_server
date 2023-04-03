@@ -5,30 +5,46 @@ from app import crud
 from app.constant.enum import RoleId
 from app.core.security import verify_password
 from app.schemas.user import UserCreate, UserUpdate
-from app.tests.constant.seed import customer_company_second_user_uuid
+from app.tests.constant.seed import (
+    customer_company_second_user_uuid,
+    customer_company_user_first_name,
+    customer_company_user_last_name,
+    customer_company_user_middle_name,
+    customer_company_user_phone,
+    customer_company_user_position,
+    customer_company_user_department,
+)
+
 from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_create_user(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_superuser,
-    teardown,
+    db: Session, teardown_before_test, create_company, create_superuser, teardown,
 ) -> None:
     email = random_email()
     password = random_lower_string()
     user_in = UserCreate(
         uuid=customer_company_second_user_uuid,
-        name="緑谷出久",
+        first_name=customer_company_user_first_name,
+        last_name=customer_company_user_last_name,
+        middle_name=customer_company_user_middle_name,
         company_id=create_company.uuid,
         email=email,
         password=password,
         role_id=RoleId.DEFAULT,
+        phone=customer_company_user_phone,
+        position=customer_company_user_position,
+        department=customer_company_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)
     assert user.email == email
     assert hasattr(user, "hashed_password")
+    assert user.first_name == customer_company_user_first_name
+    assert user.last_name == customer_company_user_last_name
+    assert user.middle_name == customer_company_user_middle_name
+    assert user.department == customer_company_user_department
+    assert user.position == customer_company_user_position
+    assert user.phone == customer_company_user_phone
 
 
 def test_authenticate_user(
@@ -38,27 +54,31 @@ def test_authenticate_user(
     password = random_lower_string()
     user_in = UserCreate(
         uuid=customer_company_second_user_uuid,
-        name="緑谷出久",
+        first_name=customer_company_user_first_name,
+        last_name=customer_company_user_last_name,
+        middle_name=customer_company_user_middle_name,
         company_id=create_company.uuid,
         email=email,
         password=password,
         role_id=RoleId.DEFAULT,
+        phone=customer_company_user_phone,
+        position=customer_company_user_position,
+        department=customer_company_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)
-    authenticated_user = crud.user.authenticate(
-        db,
-        email=email,
-        password=password,
-    )
+    authenticated_user = crud.user.authenticate(db, email=email, password=password,)
     assert authenticated_user
     assert user.email == authenticated_user.email
+    assert user.first_name == authenticated_user.first_name
+    assert user.last_name == authenticated_user.last_name
+    assert user.middle_name == authenticated_user.middle_name
+    assert user.department == authenticated_user.department
+    assert user.position == authenticated_user.position
+    assert user.phone == authenticated_user.phone
 
 
 def test_not_authenticate_user(
-    db: Session,
-    teardown_before_test,
-    create_superuser,
-    teardown,
+    db: Session, teardown_before_test, create_superuser, teardown,
 ) -> None:
     email = random_email()
     password = random_lower_string()
@@ -82,10 +102,7 @@ def test_check_if_user_is_active(
 
 
 def test_check_if_user_is_superuser(
-    db: Session,
-    teardown_before_test,
-    create_superuser,
-    teardown,
+    db: Session, teardown_before_test, create_superuser, teardown,
 ) -> None:
     user = crud.user.get_by_email(db, email=create_superuser["user"].email)
     if user is None:
@@ -142,7 +159,12 @@ def test_get_by_email_success(
 
     assert user is not None
     assert user.email == create_user.email
-    assert user.name == create_user.name
+    assert user.first_name == create_user.first_name
+    assert user.last_name == create_user.last_name
+    assert user.middle_name == create_user.middle_name
+    assert user.department == create_user.department
+    assert user.position == create_user.position
+    assert user.phone == create_user.phone
     assert user.company_id == create_user.company_id
     assert user.is_active == create_user.is_active
     assert user.role_id == create_user.role_id
@@ -163,11 +185,7 @@ def test_get_by_email_fail_when_user_is_deleted(
 
 
 def test_delete_user_success(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_user,
-    teardown,
+    db: Session, teardown_before_test, create_company, create_user, teardown,
 ) -> None:
     response = crud.user.delete(db, email=create_user.email)
 

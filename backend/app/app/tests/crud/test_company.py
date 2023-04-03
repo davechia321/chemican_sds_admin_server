@@ -4,9 +4,17 @@ from app import crud
 from app.constant.enum import PlanId
 from app.models.company import Company
 from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.tests.constant.seed import (
+    customer_company_user_email,
+    customer_company_user_phone,
+    customer_company_user_position,
+    customer_company_user_department,
+)
 
 
-def test_create_company(db: Session,teardown_before_test, create_superuser, teardown) -> None:
+def test_create_company(
+    db: Session, teardown_before_test, create_superuser, teardown
+) -> None:
     company_in = CompanyCreate(
         name="株式会社Good Moneyger",
         uuid="86b3152a-49a8-f07a-3984-3b9213030f4f",
@@ -24,7 +32,7 @@ def test_create_company(db: Session,teardown_before_test, create_superuser, tear
 
 
 def test_update_company(
-    db: Session,teardown_before_test, create_company, create_superuser, teardown
+    db: Session, teardown_before_test, create_company, create_superuser, teardown
 ) -> None:
     prev_company = Company(
         uuid=create_company.uuid,
@@ -59,7 +67,9 @@ def test_update_company(
     assert next_company.deleted_at is None
 
 
-def test_get_by_uuid_success(db: Session,teardown_before_test, create_company, teardown) -> None:
+def test_get_by_uuid_success(
+    db: Session, teardown_before_test, create_company, teardown
+) -> None:
     company = crud.company.get_by_uuid(db, uuid=create_company.uuid)
 
     assert company is not None
@@ -75,14 +85,16 @@ def test_get_by_uuid_success(db: Session,teardown_before_test, create_company, t
 
 
 def test_get_by_uuid_fail_when_company_deleted(
-    db: Session,teardown_before_test, create_deleted_company, teardown
+    db: Session, teardown_before_test, create_deleted_company, teardown
 ) -> None:
     company = crud.company.get_by_uuid(db, uuid=create_deleted_company.uuid)
 
     assert company is None
 
 
-def test_get_by_customer_id_success(db: Session,teardown_before_test, create_company, teardown) -> None:
+def test_get_by_customer_id_success(
+    db: Session, teardown_before_test, create_company, teardown
+) -> None:
     company = crud.company.get_by_customer_id(
         db, customer_id=create_company.customer_id
     )
@@ -100,7 +112,7 @@ def test_get_by_customer_id_success(db: Session,teardown_before_test, create_com
 
 
 def test_get_by_customer_id_fail_when_company_deleted(
-    db: Session,teardown_before_test, create_deleted_company, teardown
+    db: Session, teardown_before_test, create_deleted_company, teardown
 ) -> None:
     company = crud.company.get_by_customer_id(
         db, customer_id=create_deleted_company.customer_id
@@ -110,12 +122,17 @@ def test_get_by_customer_id_fail_when_company_deleted(
 
 
 def test_get_company_users_success(
-    db: Session,teardown_before_test, create_company, create_user, teardown
+    db: Session, teardown_before_test, create_company, create_user, teardown
 ) -> None:
     users = crud.company.get_company_users(db, company_id=create_company.uuid)
 
     for user in users:
         assert user.email == create_user.email
-        assert user.name == create_user.name
+        assert user.first_name == create_user.first_name
+        assert user.last_name == create_user.last_name
+        assert user.middle_name == create_user.middle_name
         assert user.company_id == create_user.company_id
         assert user.deleted_at is None
+        assert user.department == create_user.department
+        assert user.position == create_user.position
+        assert user.phone == create_user.phone

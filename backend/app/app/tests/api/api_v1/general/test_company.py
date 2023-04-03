@@ -28,7 +28,14 @@ from app.tests.constant.seed import (
     customer_company_sds_note,
     customer_company_sds_uuid,
     customer_company_subscription_id,
+    customer_company_user_phone,
+    customer_company_user_position,
+    customer_company_user_department,
+    customer_company_other_user_phone,
+    customer_company_other_user_position,
+    customer_company_other_user_department,
 )
+
 from app.tests.utils.utils import random_email, random_lower_string
 
 
@@ -534,10 +541,15 @@ def test_get_company_user_success(
     for user in response:
         assert re.search(pattern_uuid, user["company_id"]) is not None
         assert user["email"] == create_user.email
-        assert user["name"] == create_user.name
+        assert user["first_name"] == create_user.first_name
+        assert user["last_name"] == create_user.last_name
+        assert user["middle_name"] == create_user.middle_name
         assert user["deleted_at"] is None
         assert user["is_active"] is True
         assert user["role_id"] == RoleId.DEFAULT
+        assert user["phone"] == create_user.phone
+        assert user["position"] == create_user.position
+        assert user["department"] == create_user.department
 
 
 def test_get_company_user_fail_request_from_other_company(
@@ -571,10 +583,15 @@ def test_create_company_with_user_success(
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
-        "name": username,
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
         "email": email,
         "password": password,
         "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
     }
     r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/companies/", json=data)
     created_company = r.json()
@@ -596,10 +613,15 @@ def test_create_company_with_user_success(
     for user in created_company["users"]:
         assert re.search(pattern_uuid, user["company_id"]) is not None
         assert user["email"] == email
-        assert user["name"] == username
+        assert user["first_name"] == username
+        assert user["last_name"] == username
+        assert user["middle_name"] == username
         assert user["deleted_at"] is None
         assert user["is_active"] is True
         assert user["role_id"] == RoleId.DEFAULT
+        assert user["phone"] == customer_company_user_phone
+        assert user["position"] == customer_company_user_position
+        assert user["department"] == customer_company_user_department
 
     user = crud.user.get_by_email(db, email=email)
 
@@ -616,10 +638,15 @@ def test_create_company_with_user_fail_create_stripe_account(
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
-        "name": username,
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
         "email": email,
         "password": password,
         "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
     }
     r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/companies/", json=data)
     response = r.json()
@@ -750,7 +777,9 @@ def test_delete_company_user_success(
 
     assert response["email"] == create_user.email
     assert response["company_id"] == create_user.company_id
-    assert response["name"] == create_user.name
+    assert response["first_name"] == create_user.first_name
+    assert response["last_name"] == create_user.last_name
+    assert response["middle_name"] == create_user.middle_name
     assert response["deleted_at"] is not None
 
 
@@ -849,9 +878,14 @@ def test_create_company_user_success(
     teardown,
 ) -> None:
     data = {
-        "name": customer_company_other_user_name,
+        "first_name": customer_company_other_user_name,
+        "last_name": customer_company_other_user_name,
+        "middle_name": customer_company_other_user_name,
         "email": customer_company_other_user_email,
         "password": "password",
+        "phone": customer_company_other_user_phone,
+        "position": customer_company_other_user_position,
+        "department": customer_company_other_user_department,
     }
 
     r = client.post(
@@ -865,9 +899,14 @@ def test_create_company_user_success(
 
     assert re.search(pattern_uuid, user["company_id"]) is not None
     assert user["email"] == customer_company_other_user_email
-    assert user["name"] == customer_company_other_user_name
+    assert user["first_name"] == customer_company_other_user_name
+    assert user["last_name"] == customer_company_other_user_name
+    assert user["middle_name"] == customer_company_other_user_name
     assert user["deleted_at"] is None
     assert user["is_active"] is True
+    assert user["phone"] == customer_company_other_user_phone
+    assert user["position"] == customer_company_other_user_position
+    assert user["department"] == customer_company_other_user_department
 
 
 def test_create_company_user_fail_when_other_company_user_try(
@@ -882,7 +921,9 @@ def test_create_company_user_fail_when_other_company_user_try(
     teardown,
 ) -> None:
     data = {
-        "name": customer_company_other_user_name,
+        "first_name": customer_company_other_user_name,
+        "last_name": customer_company_other_user_name,
+        "middle_name": customer_company_other_user_name,
         "email": customer_company_other_user_email,
         "password": "password",
     }
