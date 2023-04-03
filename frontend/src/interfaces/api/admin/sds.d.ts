@@ -253,7 +253,9 @@ export interface IndexAdminSds {
       deleted_at: string | null;
       user: {
         uuid: string;
-        name: string;
+        first_name: string;
+        last_name: string;
+        middle_name: string;
         email: string;
       };
     }>;
@@ -272,7 +274,9 @@ export interface UpdateAdminSdsAssistantLogResponse {
     deleted_at: string | null;
     user: {
       uuid: string;
-      name: string;
+      first_name: string;
+      last_name: string;
+      middle_name: string;
       email: string;
     };
   };

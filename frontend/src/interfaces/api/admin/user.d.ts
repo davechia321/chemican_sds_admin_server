@@ -1,36 +1,56 @@
 export interface AdminCreateUserRequestBody {
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
   company_id: string;
   role_id: number;
+  phone: string;
+  position: string;
+  department: string;
 }
 
 export interface AdminCreateUserResponse {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
   company_id: string;
   is_active: boolean;
   role_id: number;
+  phone: string;
+  position: string;
+  department: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
 }
 
 export interface AdminUpdateUserRequestBody {
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
   company_id: string;
   role_id: number;
+  phone: string;
+  position: string;
+  department: string;
 }
 
 export interface AdminUpdateUserResponse {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
   company_id: string;
   is_active: boolean;
   role_id: number;
+  phone: string;
+  position: string;
+  department: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -38,11 +58,16 @@ export interface AdminUpdateUserResponse {
 
 export interface AdminDeleteUserResponse {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
   company_id: string;
   is_active: boolean;
   role_id: number;
+  phone: string;
+  position: string;
+  department: string;
   created_at: string;
   updated_at: string;
   deleted_at: string;
@@ -52,10 +77,15 @@ export interface AdminGetUsers {
   total: number;
   users: Array<{
     uuid: string;
-    name: string;
+    first_name: string;
+    last_name: string;
+    middle_name: string;
     email: string;
     company_id: string;
     role_id: number;
+    phone: string;
+    position: string;
+    department: string;
     company: {
       uuid: string;
       name: string;

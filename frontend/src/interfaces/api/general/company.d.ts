@@ -17,7 +17,12 @@ export interface CompanyUserResponseUnit {
   email: string;
   is_active: boolean;
   role_id: number;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  phone: string;
+  department: string;
+  position: string;
   company_id: string;
   id: number;
   created_at: Date | null;
@@ -65,13 +70,20 @@ export interface CompanyDeleteResponse {
 }
 
 export interface CompanyUserCreateRequestBody {
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  department: string;
+  position: string;
+  phone: string;
   email: string;
 }
 
 export interface CompanyUserCreateResponse {
   id: number;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
   company_id: string;
   is_active: boolean;
@@ -154,7 +166,9 @@ export interface CompanySdsIndexResponseUnitSdsProduct {
 
 export interface CompanySdsIndexResponseUnitAssistantLogUser {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
 }
 

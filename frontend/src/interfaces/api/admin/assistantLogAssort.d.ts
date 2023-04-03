@@ -1,5 +1,7 @@
 export interface AdminSdsAssortLogResponseUser {
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
 }
 export interface AdminSdsAssortLogResponse {
   id: number;
