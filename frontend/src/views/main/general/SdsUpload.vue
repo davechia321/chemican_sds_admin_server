@@ -182,7 +182,8 @@
 
 <script setup lang="ts">
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
-import { MAX_FILE_SIZE, SYMBOL_REGEX } from '@/lib/constant';
+import { MAX_FILE_SIZE } from '@/lib/constant';
+import { SYMBOL_REGEX } from '@/lib/regex';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
