@@ -1,5 +1,5 @@
 <template>
-  <v-form v-model="isValidForm">
+  <v-form ref="form" v-model="isValidForm">
     <p class="mb-0">企業</p>
     <v-autocomplete
       :value="companyId"
@@ -37,13 +37,73 @@
       dense
     />
 
-    <p class="mb-0">ユーザー名</p>
+    <p class="mb-0">氏名</p>
+    <v-row>
+      <v-col cols="4">
+        <v-text-field
+          :value="lastName"
+          @input="updateLastName"
+          :rules="[required]"
+          label="姓"
+          name="lastName"
+          type="text"
+          outlined
+          dense
+        />
+      </v-col>
+      <v-col cols="4">
+        <v-text-field
+          :value="firstName"
+          @input="updateFirstName"
+          :rules="[required]"
+          label="名"
+          name="firstName"
+          type="text"
+          outlined
+          dense
+        />
+      </v-col>
+      <v-col cols="4">
+        <v-text-field
+          :value="middleName"
+          @input="updateMiddleName"
+          label="ミドルネーム"
+          name="middleName"
+          type="text"
+          outlined
+          dense
+        />
+      </v-col>
+    </v-row>
+
+    <p class="mb-0">部署</p>
     <v-text-field
-      :value="name"
-      @input="updateName"
-      :rules="[rules.required(name)]"
-      name="name"
-      label="ユーザー名"
+      :value="department"
+      @input="updateDepartment"
+      :rules="[required]"
+      name="department"
+      type="text"
+      outlined
+      dense
+    />
+
+    <p class="mb-0">役職</p>
+    <v-text-field
+      :value="position"
+      @input="updatePosition"
+      :rules="[required]"
+      name="position"
+      type="text"
+      outlined
+      dense
+    />
+
+    <p class="mb-0">連絡先</p>
+    <v-text-field
+      :value="parsePhone(phone, 'JP')"
+      @input="updatePhone(formatPhoneNumber($event, 'JP'))"
+      :rules="[required]"
+      name="phone"
       type="text"
       outlined
       dense
@@ -52,22 +112,32 @@
 </template>
 
 <script setup lang="ts">
-import { watch, ref, PropType } from 'vue';
+import { PropType, ref, watch, onMounted } from 'vue';
 
+import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { FormItem } from '@/interfaces/lib/model';
-import { required } from '@/lib/rule';
 import { RoleId } from '@/lib/enum';
 import { roleList } from '@/lib/formItem';
+import { required } from '@/lib/rule';
 
 export interface CompanyUserFormData {
   email: string;
-  name: string;
+  firstName: string;
+  lastName: string;
+  middleName: string;
 }
 defineProps({
-  name: {
+  firstName: {
     type: String,
     required: true,
-    value: '',
+  },
+  lastName: {
+    type: String,
+    required: true,
+  },
+  middleName: {
+    type: String,
+    required: true,
   },
   email: {
     type: String,
@@ -94,23 +164,49 @@ defineProps({
     required: true,
     value: () => [],
   },
+  phone: {
+    type: String,
+    required: true,
+  },
+  department: {
+    type: String,
+    required: true,
+  },
+  position: {
+    type: String,
+    required: true,
+  },
 });
 
 const emits = defineEmits<{
-  (e: 'update:name', data: string): void;
+  (e: 'update:firstName', data: string): void;
+  (e: 'update:lastName', data: string): void;
+  (e: 'update:middleName', data: string): void;
   (e: 'update:email', data: string): void;
   (e: 'update:roleId', data: number): void;
   (e: 'update:companyId', data: string): void;
+  (e: 'update:phone', data: string): void;
+  (e: 'update:department', data: string): void;
+  (e: 'update:position', data: string): void;
   (e: 'update:isValidForm', data: boolean): void;
 }>();
 
 const isValidForm = ref<boolean>(false);
+const form = ref<any | null>(null);
 const rules = {
   required: required,
 };
 
-const updateName = (e: string) => {
-  emits('update:name', e);
+const updateFirstName = (e: string) => {
+  emits('update:firstName', e);
+};
+
+const updateLastName = (e: string) => {
+  emits('update:lastName', e);
+};
+
+const updateMiddleName = (e: string) => {
+  emits('update:middleName', e);
 };
 
 const updateEmail = (e: string) => {
@@ -124,6 +220,24 @@ const updateRoleId = (e: number) => {
 const updateCompanyId = (e: string) => {
   emits('update:companyId', e);
 };
+
+const updatePhone = (e: string) => {
+  emits('update:phone', e);
+};
+
+const updateDepartment = (e: string) => {
+  emits('update:department', e);
+};
+
+const updatePosition = (e: string) => {
+  emits('update:position', e);
+};
+
+onMounted((): void => {
+  if (form.value) {
+    form.value.validate();
+  }
+});
 
 watch(
   () => isValidForm.value,
