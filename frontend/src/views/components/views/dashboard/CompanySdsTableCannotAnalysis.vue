@@ -86,7 +86,7 @@ export interface CompanySds {
   status_id: number;
   timestamp: number;
   updated_by: string;
-  file_id: string;
+  sds_id: string;
   company_id: string;
   published_at: string | null;
   revised_at: string | null;
@@ -357,7 +357,6 @@ const props = defineProps({
         status_id: 10000,
         company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
         user_id: '09c94b5b-feb4-430f-b1e5-aa18c7587e17',
-        file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
         check: false,
         published_at: '2022-10-03',
         revised_at: '2022-10-03',

@@ -9,7 +9,6 @@ export interface IndexAdminSds {
     status_id: number;
     timestamp: number;
     updated_by: string;
-    file_id: string;
     company_id: string;
     published_at: string | null;
     revised_at: string | null;
@@ -244,7 +243,7 @@ export interface IndexAdminSds {
     };
     assistant_logs: Array<{
       id: number;
-      file_id: string;
+      sds_id: string;
       user_id: string;
       started_at: string | null;
       ended_at: string | null;
@@ -265,7 +264,7 @@ export interface IndexAdminSds {
 export interface UpdateAdminSdsAssistantLogResponse {
   assistant_log: {
     id: number;
-    file_id: string;
+    sds_id: string;
     user_id: string;
     started_at: string | null;
     ended_at: string | null;
@@ -289,7 +288,6 @@ export interface UpdateAdminSdsAssistantLogResponse {
     status_id: number;
     timestamp: number;
     updated_by: string;
-    file_id: string;
     company_id: string;
     published_at: string | null;
     revised_at: string | null;
@@ -652,7 +650,7 @@ export interface AdminUpdateSdsResponse {
     status_id: number;
     timestamp: number;
     updated_by: string;
-    file_id: string;
+    sds_id: string;
     company_id: string;
     published_at: string | null;
     revised_at: string | null;

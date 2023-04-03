@@ -565,7 +565,6 @@ class GetSdsSds(BaseModel):
     status_id: int
     timestamp: int
     updated_by: str
-    file_id: str
     company_id: str
     published_at: Optional[datetime.datetime]
     revised_at: Optional[datetime.datetime]

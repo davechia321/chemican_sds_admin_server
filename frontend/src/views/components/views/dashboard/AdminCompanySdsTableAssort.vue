@@ -90,8 +90,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, PropType, ref, computed } from 'vue';
 import { FormItem } from '@/interfaces/lib/model';
+import { computed, onMounted, PropType, ref } from 'vue';
 
 import { LanguageId, RoleId, StatusId } from '@/lib/enum';
 import {
@@ -116,7 +116,7 @@ export interface Sds {
   revised_at: string;
   assistant_logs: Array<{
     id: number;
-    file_id: string;
+    sds_id: string;
     user_id: string;
     started_at: string | null;
     ended_at: string | null;
