@@ -47,10 +47,16 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             uuid=obj_in.uuid,
             email=obj_in.email,
             hashed_password=get_password_hash(obj_in.password),
-            name=obj_in.name,
+            first_name=obj_in.first_name,
+            last_name=obj_in.last_name,
+            middle_name=obj_in.middle_name,
             company_id=obj_in.company_id,
             deleted_at=obj_in.deleted_at,
             role_id=obj_in.role_id,
+            department=obj_in.department,
+            position=obj_in.position,
+            phone=obj_in.phone,
+            is_active=True,
         )
         db.add(db_obj)
         db.commit()
@@ -68,7 +74,11 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return db_obj
 
     def update(
-        self, db: Session, *, db_obj: User, obj_in: Union[UserUpdate, Dict[str, Any]]
+        self,
+        db: Session,
+        *,
+        db_obj: User,
+        obj_in: Union[UserUpdate, Dict[str, Any]],
     ) -> User:
         if isinstance(obj_in, dict):
             update_data = obj_in
