@@ -1546,8 +1546,7 @@ def update_admin_sds_by_excel(
             )
             return JSONResponse(content=res, status_code=400)
 
-        # 一時的な対応として、確定済みのSDSに対してもEXCELアップロードをできるようにする
-        if prev_sds.status_id >= StatusId.COMPLETED:
+        if prev_sds.status_id >= StatusId.CROSSCHECKING:
             res = jsonable_encoder(
                 {
                     "message": "このSDSはデータが確定しているため、EXCELアップロードができません",
