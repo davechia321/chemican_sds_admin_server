@@ -30,7 +30,7 @@ def upgrade():
     op.create_index(op.f("ix_last_name"), "user", ["last_name"], unique=False)
     op.create_index(op.f("ix_middle_name"), "user", ["middle_name"], unique=False)
     op.execute(
-        'UPDATE "user" SET first_name = split_part("user".name, \' \', 1), last_name = split_part("user".name, \' \', 2) FROM (SELECT u.uuid, u.name FROM "user" AS u) AS users WHERE "user".uuid = users.uuid;'  # noqa
+        'UPDATE "user" SET last_name = split_part("user".name, \' \', 1), first_name = split_part("user".name, \' \', 2) FROM (SELECT u.uuid, u.name FROM "user" AS u) AS users WHERE "user".uuid = users.uuid;'  # noqa
     )
     op.drop_column("user", "name")
     pass
