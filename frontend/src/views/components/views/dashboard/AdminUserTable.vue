@@ -15,7 +15,7 @@
       style="cursor: pointer"
     >
       <template v-slot:item.name="{ item }">
-        {{ item.name }}
+        {{ `${item.lastName}${item.middleName}${item.firstName}` }}
       </template>
       <template v-slot:item.email="{ item }">
         {{ item.email }}
@@ -59,7 +59,7 @@
             </v-card-title>
 
             <v-card-text>
-              ユーザー名: {{ item.name }}
+              氏名: {{ item.name }}
               この操作は取り消すことができません
             </v-card-text>
 
@@ -86,19 +86,7 @@ import { store } from '@/store/index';
 
 import { RoleId } from '@/lib/enum';
 import { readUserProfile } from '@/store/main/getters';
-
-export interface User {
-  uuid: string;
-  name: string;
-  email: string;
-  companyId: string;
-  roleId: number;
-  dialog: boolean;
-  company: {
-    uuid: string;
-    name: string;
-  };
-}
+import { User } from '@/views/composables/main/admin/useUser';
 
 const props = defineProps({
   total: {

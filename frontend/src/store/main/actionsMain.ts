@@ -82,10 +82,15 @@ export const actionsMain = {
   async actionSignUp(
     context: MainContext,
     payload: {
-      name: string;
+      first_name: string;
+      last_name: string;
+      middle_name: string;
       email: string;
       password: string;
       company_name: string;
+      department: string;
+      position: string;
+      phone: string;
     }
   ) {
     try {
@@ -250,8 +255,13 @@ export const actionsMain = {
       if (response.data) {
         commitSetUserProfile(context, {
           uuid: response.data.uuid,
-          name: response.data.name,
+          first_name: response.data.first_name,
+          last_name: response.data.last_name,
+          middle_name: response.data.middle_name,
           email: response.data.email,
+          phone: response.data.phone,
+          department: response.data.department,
+          position: response.data.position,
           company_id: response.data.company_id,
           is_active: response.data.is_active,
           role_id: response.data.role_id,
@@ -277,8 +287,13 @@ export const actionsMain = {
       )[0];
       commitSetUserProfile(context, {
         uuid: response.data.uuid,
-        name: response.data.name,
+        first_name: response.data.first_name,
+        last_name: response.data.last_name,
+        middle_name: response.data.middle_name,
         email: response.data.email,
+        phone: response.data.phone,
+        department: response.data.department,
+        position: response.data.position,
         company_id: response.data.company_id,
         is_active: response.data.is_active,
         role_id: response.data.role_id,
@@ -309,8 +324,13 @@ export const actionsMain = {
           await commitSetLoggedIn(context, true);
           await commitSetUserProfile(context, {
             uuid: response.data.uuid,
-            name: response.data.name,
+            first_name: response.data.first_name,
+            last_name: response.data.last_name,
+            middle_name: response.data.middle_name,
             email: response.data.email,
+            phone: response.data.phone,
+            department: response.data.department,
+            position: response.data.position,
             company_id: response.data.company_id,
             is_active: response.data.is_active,
             role_id: response.data.role_id,

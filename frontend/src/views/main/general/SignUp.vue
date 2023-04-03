@@ -22,8 +22,13 @@
                     <SignUpForm
                       :isValidForm.sync="isValidForm"
                       :email.sync="email"
-                      :userName.sync="userName"
+                      :firstName.sync="firstName"
+                      :lastName.sync="lastName"
+                      :middleName.sync="middleName"
                       :companyName.sync="companyName"
+                      :phone.sync="phone"
+                      :department.sync="department"
+                      :position.sync="position"
                       :password.sync="password"
                       @update:isValidForm="isValidForm = $event"
                     />
@@ -57,37 +62,25 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { store } from '@/store/index';
-
-import { dispatchSignUp } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import SignUpForm from '@/views/components/views/signup/SignUpForm.vue';
+import { useSignUpComposable } from '@/views/composables/main/general/useSignUp';
 
-const isValidForm = ref<boolean>(false);
-const isLoading = ref<boolean>(false);
-const userName = ref<string>('');
-const companyName = ref<string>('');
-const email = ref<string>('');
-const password = ref<string>('');
-
-const submit = async (): Promise<void> => {
-  isLoading.value = true;
-  try {
-    const data = {
-      name: userName.value,
-      email: email.value,
-      password: password.value,
-      company_name: companyName.value,
-    };
-    await dispatchSignUp(store, data);
-  } catch (e) {
-    console.log(e);
-  } finally {
-    isLoading.value = false;
-  }
-};
+const {
+  isValidForm,
+  isLoading,
+  firstName,
+  lastName,
+  middleName,
+  phone,
+  department,
+  position,
+  companyName,
+  email,
+  password,
+  submit,
+} = useSignUpComposable();
 </script>
 
 <style></style>

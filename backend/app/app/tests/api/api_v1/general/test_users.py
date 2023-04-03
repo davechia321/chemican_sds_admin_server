@@ -6,12 +6,18 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.core.config import settings
 from app.constant.enum import RoleId
-from app.tests.constant.seed import customer_company_user_email
+from app.tests.constant.seed import (
+    customer_company_user_email,
+    customer_company_user_phone,
+    customer_company_user_position,
+    customer_company_user_department,
+)
 from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_get_users_superuser_me(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_superuser,
     superuser_token_headers: Dict[str, str],
     teardown,
@@ -27,7 +33,8 @@ def test_get_users_superuser_me(
 
 
 def test_get_users_normal_user_me(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_superuser,
     normal_user_token_headers: Dict[str, str],
     teardown,
@@ -43,7 +50,8 @@ def test_get_users_normal_user_me(
 
 
 def test_create_user_new_email(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_superuser,
     superuser_token_headers: dict,
@@ -53,10 +61,15 @@ def test_create_user_new_email(
     username = random_email()
     password = random_lower_string()
     data = {
-        "name": "緑谷出久",
+        "first_name": "緑谷出久",
+        "last_name": "緑谷出久",
+        "middle_name": "緑谷出久",
         "email": username,
         "password": password,
         "company_id": create_company.uuid,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/users/",
@@ -72,7 +85,8 @@ def test_create_user_new_email(
 
 
 def test_get_existing_user(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_superuser,
@@ -92,7 +106,8 @@ def test_get_existing_user(
 
 
 def test_create_user_existing_username(
-    client: TestClient, teardown_before_test,
+    client: TestClient,
+    teardown_before_test,
     create_company,
     create_user,
     create_superuser,
@@ -101,10 +116,15 @@ def test_create_user_existing_username(
     teardown,
 ) -> None:
     data = {
-        "name": "麗日お茶子",
+        "first_name": "麗日お茶子",
+        "last_name": "麗日お茶子",
+        "middle_name": "麗日お茶子",
         "company_id": create_user.company_id,
         "email": create_user.email,
         "password": "password",
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/users/",
@@ -117,7 +137,10 @@ def test_create_user_existing_username(
 
 
 def test_create_user_by_normal_user(
-    client: TestClient, teardown_before_test, normal_user_token_headers: Dict[str, str], teardown
+    client: TestClient,
+    teardown_before_test,
+    normal_user_token_headers: Dict[str, str],
+    teardown,
 ) -> None:
     username = random_email()
     password = random_lower_string()

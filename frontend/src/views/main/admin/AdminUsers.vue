@@ -29,10 +29,15 @@
           <v-card-text>
             <AdminUserForm
               :isValidForm.sync="isValidForm"
-              :name.sync="name"
-              :email.sync="email"
-              :roleId.sync="roleId"
-              :companyId.sync="companyId"
+              :firstName.sync="newUser.firstName"
+              :lastName.sync="newUser.lastName"
+              :middleName.sync="newUser.middleName"
+              :email.sync="newUser.email"
+              :roleId.sync="newUser.roleId"
+              :companyId.sync="newUser.companyId"
+              :department.sync="newUser.department"
+              :position.sync="newUser.position"
+              :phone.sync="newUser.phone"
               :users.sync="users"
               :companyList="companyList"
             />
@@ -49,7 +54,7 @@
               color="primary"
               :disabled="!isValidForm"
               text
-              @click="createUser"
+              @click="postCreateUser"
             >
               作成する
             </v-btn>
@@ -86,10 +91,16 @@
             <SignUpForm
               :email.sync="newCompany.email"
               :userName.sync="newCompany.userName"
+              :firstName.sync="newCompany.firstName"
+              :lastName.sync="newCompany.lastName"
+              :middleName.sync="newCompany.middleName"
               :companyName.sync="newCompany.companyName"
               :password.sync="newCompany.password"
               :passwordComfirmation.sync="newCompany.passwordComfirmation"
               :planId.sync="newCompany.planId"
+              :department.sync="newCompany.department"
+              :position.sync="newCompany.position"
+              :phone.sync="newCompany.phone"
               :isValidForm.sync="isValidCompanyForm"
             />
           </v-card-text>
@@ -105,7 +116,7 @@
               color="primary"
               :disabled="!isValidCompanyForm"
               text
-              @click="createCompany"
+              @click="postCreateCompany"
             >
               作成する
             </v-btn>
@@ -121,8 +132,13 @@
           <v-card-text>
             <AdminUserForm
               :isValidForm.sync="isValidEditForm"
-              :name.sync="user.name"
+              :firstName.sync="user.firstName"
+              :lastName.sync="user.lastName"
+              :middleName.sync="user.middleName"
               :email.sync="user.email"
+              :department.sync="user.department"
+              :position.sync="user.position"
+              :phone.sync="user.phone"
               :roleId.sync="user.roleId"
               :companyId.sync="user.companyId"
               :companyList="companyList"
@@ -140,7 +156,7 @@
               color="primary"
               :disabled="!isValidEditForm"
               text
-              @click="updateUser"
+              @click="postUpdateUser"
             >
               更新する
             </v-btn>
@@ -155,222 +171,75 @@
         :page.sync="page"
         :total="total"
         @fetchUsers="getUsers"
-        @getUser="getUser($event), openUserEditDialog()"
-        @deleteUser="deleteUser"
+        @getUser="bindUser($event), openUserEditDialog()"
+        @deleteUser="postDeleteUser"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, reactive } from 'vue';
-import { store } from '@/store/index';
+import { onMounted } from 'vue';
 
-import {
-  dispatchAdminCreateUser,
-  dispatchAdminUpdateUser,
-  dispatchAdminDeleteUser,
-  dispatchAdminGetCompanies,
-  dispatchAdminGetUsers,
-  dispatchAdminCreateCompany,
-} from '@/store/main/actionsAdmin';
-
-import {
-  AdminCreateUserRequestBody,
-  AdminUpdateUserRequestBody,
-} from '@/interfaces/api/admin/user';
-import {
-  AdminGetCompaniesResponseUnit,
-  AdminCreateCompanyRequestBody,
-} from '@/interfaces/api/admin/company';
-import { RoleId, PlanId } from '@/lib/enum';
 import AdminUserForm from '@/views/components/views/dashboard/AdminUserForm.vue';
-import AdminUserTable, {
-  User,
-} from '@/views/components/views/dashboard/AdminUserTable.vue';
-import { FormItem } from '@/interfaces/lib/model';
-import SignUpForm, {
-  CompanyForm,
-} from '@/views/components/views/company/AdminCompanyForm.vue';
+import AdminUserTable from '@/views/components/views/dashboard/AdminUserTable.vue';
+import SignUpForm from '@/views/components/views/company/AdminCompanyForm.vue';
+import { useUserComposable } from '@/views/composables/main/admin/useUser';
+import { useCompanyComposable } from '@/views/composables/main/admin/useCompany';
 
-const dialog = ref<boolean>(false);
-const createCompanyDialog = ref<boolean>(false);
-const editUserDialog = ref<boolean>(false);
-const isValidForm = ref<boolean>(false);
-const isValidCompanyForm = ref<boolean>(false);
-const isValidEditForm = ref<boolean>(false);
-const total = ref<number>(0);
-const page = ref<number>(1);
-const limit = ref<number>(50);
-const name = ref<string>('');
-const email = ref<string>('');
-const roleId = ref<number>(RoleId.DEFAULT.value);
-const companyId = ref<string>('');
-const users = ref<Array<User>>([]);
-const newCompany = reactive<CompanyForm>({
-  email: '',
-  userName: '',
-  companyName: '',
-  password: '',
-  planId: PlanId.FREE.value,
-  passwordComfirmation: '',
-});
-const user = reactive<User>({
-  uuid: '',
-  name: '',
-  email: '',
-  companyId: '',
-  roleId: RoleId.DEFAULT.value,
-  dialog: false,
-  company: {
-    uuid: '',
-    name: '',
-  },
-});
-const companyList = ref<Array<FormItem>>([]);
+const {
+  dialog,
+  total,
+  isValidForm,
+  isValidEditForm,
+  page,
+  limit,
+  newUser,
+  user,
+  users,
+  editUserDialog,
+  openUserEditDialog,
+  closeUserEditDialog,
+  createUser,
+  updateUser,
+  bindUser,
+  getUsers,
+  deleteUser,
+} = useUserComposable();
 
-const openUserEditDialog = () => {
-  editUserDialog.value = true;
-};
+const {
+  createCompanyDialog,
+  isValidCompanyForm,
+  companyList,
+  newCompany,
+  closeCompanyCreateDialog,
+  createCompany,
+  getCompanies,
+} = useCompanyComposable();
 
-const closeUserEditDialog = () => {
-  editUserDialog.value = false;
-};
-
-const closeCompanyCreateDialog = () => {
-  createCompanyDialog.value = false;
-};
-
-const resetForm = () => {
-  name.value = '';
-  email.value = '';
-  companyId.value = '';
-  roleId.value = RoleId.DEFAULT.value;
-};
-
-const resetCompanyForm = () => {
-  newCompany.email = '';
-  newCompany.userName = '';
-  newCompany.companyName = '';
-  newCompany.password = '';
-  newCompany.passwordComfirmation = '';
-  newCompany.planId = PlanId.FREE.value;
-};
-
-const getCompanies = async (): Promise<void> => {
-  companyList.value.splice(0);
-
-  const res = await dispatchAdminGetCompanies(store);
-  if (res && res.data) {
-    companyList.value = [
-      ...res.data.map((x: AdminGetCompaniesResponseUnit) => {
-        return {
-          value: x.uuid,
-          text: x.name,
-        };
-      }),
-    ];
-  }
-};
-
-const getUsers = async (): Promise<void> => {
-  users.value.splice(0);
-
-  const res = await dispatchAdminGetUsers(store, {
-    page: page.value - 1,
-    limit: limit.value,
-  });
-  if (res && res.data) {
-    total.value = res.data.total;
-    users.value = [
-      ...res.data.users.map((x) => {
-        return {
-          uuid: x.uuid,
-          name: x.name,
-          email: x.email,
-          companyId: x.company_id,
-          roleId: x.role_id,
-          dialog: false,
-          company: {
-            uuid: x.company.uuid,
-            name: x.company.name,
-          },
-        };
-      }),
-    ];
-  }
-};
-
-const createUser = async (): Promise<void> => {
-  dialog.value = false;
-
-  const form: AdminCreateUserRequestBody = {
-    name: name.value,
-    email: email.value,
-    company_id: companyId.value,
-    role_id: roleId.value,
-  };
-
-  await dispatchAdminCreateUser(store, {
-    payload: form,
-  });
+const postCreateCompany = async (): Promise<void> => {
+  await createCompany();
   await getUsers();
-  resetForm();
+  await getCompanies();
 };
 
-const createCompany = async (): Promise<void> => {
-  closeCompanyCreateDialog();
-
-  const form: AdminCreateCompanyRequestBody = {
-    name: newCompany.userName,
-    email: newCompany.email,
-    password: newCompany.password,
-    company_name: newCompany.companyName,
-    plan_id: newCompany.planId,
-  };
-
-  await dispatchAdminCreateCompany(store, form);
-  await getUsers();
-  resetCompanyForm();
-};
-
-const updateUser = async (): Promise<void> => {
-  closeUserEditDialog();
-
-  const form: AdminUpdateUserRequestBody = {
-    name: user.name,
-    email: user.email,
-    company_id: user.companyId,
-    role_id: user.roleId,
-  };
-
-  await dispatchAdminUpdateUser(store, {
-    userId: user.uuid,
-    payload: form,
-  });
+const postCreateUser = async (): Promise<void> => {
+  await createUser();
   await getUsers();
 };
 
-const getUser = (e: User): void => {
-  user.uuid = e.uuid;
-  user.name = e.name;
-  user.email = e.email;
-  user.companyId = e.companyId;
-  user.roleId = e.roleId;
-  user.dialog = e.dialog;
-  user.company.uuid = e.company.uuid;
-  user.company.name = e.company.name;
+const postUpdateUser = async (): Promise<void> => {
+  await updateUser();
+  await getUsers();
 };
 
-const deleteUser = async (userId: string): Promise<void> => {
-  dialog.value = false;
-  await dispatchAdminDeleteUser(store, { userId: userId });
-
+const postDeleteUser = async (userId: string): Promise<void> => {
+  await deleteUser(userId);
   await getUsers();
 };
 
 onMounted(async (): Promise<void> => {
-  await getUsers();
+  getUsers();
   getCompanies();
 });
 </script>

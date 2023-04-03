@@ -1,12 +1,16 @@
 export interface InquiryRequestBody {
-  user_name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   company_name: string;
   email: string;
   phone: string;
 }
 
 export interface QuotationRequestBody {
-  user_name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   company_name: string;
   email: string;
   phone: string;

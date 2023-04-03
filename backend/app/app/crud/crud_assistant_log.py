@@ -22,7 +22,11 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .filter(AssistantLog.deleted_at.is_(None))  # noqa
             .options(
                 subqueryload(AssistantLog.user).load_only(
-                    User.uuid, User.email, User.name
+                    User.uuid,
+                    User.email,
+                    User.last_name,
+                    User.first_name,
+                    User.middle_name,
                 )
             )
             .first()

@@ -33,10 +33,15 @@ def read_users(
 def create_user(
     *,
     db: Session = Depends(deps.get_db),
-    name: str = Body(...),
+    first_name: str = Body(...),
+    last_name: str = Body(...),
+    middle_name: str = Body(...),
     password: str = Body(...),
     email: EmailStr = Body(...),
     company_id: str = Body(None),
+    department: str = Body(...),
+    position: str = Body(...),
+    phone: str = Body(...),
     current_user: models.User = Depends(deps.get_current_active_superuser),
 ) -> Any:
     """
@@ -44,11 +49,16 @@ def create_user(
     """
     user_in = schemas.UserCreate(
         uuid=str(uuid.uuid4()),
-        name=name,
+        first_name=first_name,
+        last_name=last_name,
+        middle_name=middle_name,
         email=email,
         password=password,
         company_id=company_id,
         role_id=RoleId.DEFAULT,
+        phone=phone,
+        position=position,
+        department=department,
     )
     user = crud.user.get_by_email(db, email=user_in.email)
     if user:
@@ -59,9 +69,7 @@ def create_user(
     user = crud.user.create(db, obj_in=user_in)
     if settings.EMAILS_ENABLED and user_in.email:
         send_new_account_email(
-            email_to=user_in.email,
-            username=user_in.email,
-            password=user_in.password,
+            email_to=user_in.email, username=user_in.email, password=user_in.password,
         )
     return user
 
@@ -71,8 +79,13 @@ def update_user_me(
     *,
     db: Session = Depends(deps.get_db),
     password: str = Body(None),
-    name: str = Body(None),
+    first_name: str = Body(None),
+    last_name: str = Body(None),
+    middle_name: str = Body(None),
     email: EmailStr = Body(None),
+    department: str = Body(""),
+    position: str = Body(""),
+    phone: str = Body(""),
     current_user: models.User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
@@ -82,10 +95,20 @@ def update_user_me(
     user_in = schemas.UserUpdate(**current_user_data)
     if password is not None:
         user_in.password = password
-    if name is not None:
-        user_in.name = name
+    if first_name is not None:
+        user_in.first_name = first_name
+    if last_name is not None:
+        user_in.last_name = last_name
+    if middle_name is not None:
+        user_in.middle_name = middle_name
     if email is not None:
         user_in.email = email
+    if department is not None:
+        user_in.department = department
+    if position is not None:
+        user_in.position = position
+    if phone is not None:
+        user_in.phone = phone
     user = crud.user.update(db, db_obj=current_user, obj_in=user_in)
     return user
 
@@ -107,7 +130,9 @@ def create_user_open(
     db: Session = Depends(deps.get_db),
     password: str = Body(...),
     email: EmailStr = Body(...),
-    name: str = Body(None),
+    first_name: str = Body(None),
+    last_name: str = Body(None),
+    middle_name: str = Body(None),
 ) -> Any:
     """
     Create new user without the need to be logged in.
@@ -125,7 +150,10 @@ def create_user_open(
         )
     user_id = str(uuid.uuid4())
     user_in = schemas.UserCreate(
-        uuid=user_id, password=password, email=email, name=name
+        uuid=user_id, password=password, email=email,
+        first_name=first_name,
+        last_name=last_name,
+        middle_name=middle_name,
     )
     user = crud.user.create(db, obj_in=user_in)
     return user

@@ -10,7 +10,9 @@ export interface AdminGetAssistantLogCrossChecksWithSdsResponse {
     deleted_at: string | null;
     user: {
       uuid: string;
-      name: string;
+      first_name: string;
+      last_name: string;
+      middle_name: string;
       email: string;
     };
     sds: {

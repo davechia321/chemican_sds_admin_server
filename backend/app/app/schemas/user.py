@@ -10,7 +10,12 @@ class UserBase(BaseModel):
     email: Optional[EmailStr] = None
     is_active: Optional[bool] = True
     role_id: Optional[int] = 0
-    name: Optional[str] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    middle_name: Optional[str] = None
+    department: Optional[str] = None
+    position: Optional[str] = None
+    phone: Optional[str] = None
     company_id: Optional[str] = None
     deleted_at: Optional[datetime] = None
 
@@ -22,7 +27,12 @@ class UserCreate(UserBase):
     password: str
     company_id: str
     role_id: int
-    name: str
+    first_name: str
+    last_name: str
+    middle_name: str
+    department: str
+    position: str
+    phone: str
     is_active: Optional[bool] = True
     deleted_at: Optional[datetime] = None
 

@@ -21,8 +21,10 @@ class AssistantLogAssortCreate(AssistantLogAssortBase):
 
 
 class UserInDB(BaseModel):
-    name: str
-    
+    first_name: str
+    last_name: str
+    middle_name: str
+
     class Config:
         orm_mode = True
 

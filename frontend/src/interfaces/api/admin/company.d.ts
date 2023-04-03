@@ -48,7 +48,9 @@ export interface CompanySdsIndexResponseUnitSdsProduct {
 
 export interface CompanySdsIndexResponseUnitAssistantLogUser {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
 }
 
@@ -161,7 +163,9 @@ export interface SdsAdminShowResponseSds {
     deleted_at: string | null;
     user: {
       uuid: string;
-      name: string;
+      first_name: string;
+      last_name: string;
+      middle_name: string;
       email: string;
     };
   }>;
@@ -194,7 +198,9 @@ export interface SdsAdminShowResponseAssistantLog {
 
 export interface SdsAdminShowResponseAssistantLogUser {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
 }
 
@@ -393,7 +399,9 @@ export interface SdsAdminShowResponseSdsSection14 {
 
 export interface CompanySdsAdminIndexResponseAssistantLogUser {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
 }
 
@@ -414,15 +422,22 @@ export interface AdminGetCompaniesResponseUnit {
 
 export interface AdminCreateCompanyRequestBody {
   email: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   password: string;
   company_name: string;
   plan_id: number;
+  department: string;
+  position: string;
+  phone: string;
 }
 
 export interface AdminCreateCompanyResponse {
   email: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   password: string;
   company_name: string;
 }

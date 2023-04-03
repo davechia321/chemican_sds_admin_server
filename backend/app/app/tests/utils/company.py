@@ -27,7 +27,18 @@ def create_random_user(db: Session) -> User:
     email = random_email()
     password = random_lower_string()
     user_id = str(uuid.uuid4())
-    user_in = UserCreate(uuid=user_id, username=email, email=email, password=password)
+    user_in = UserCreate(
+        uuid=user_id,
+        first_name=email,
+        last_name=email,
+        middle_name=email,
+        email=email,
+        password=password,
+        uuid="",
+        phone="",
+        position="",
+        department="",
+    )
     user = crud.user.create(db=db, obj_in=user_in)
     return user
 
@@ -43,7 +54,17 @@ def authentication_token_from_email(
     password = random_lower_string()
     user = crud.user.get_by_email(db, email=email)
     if not user:
-        user_in_create = UserCreate(username=email, email=email, password=password)
+        user_in_create = UserCreate(
+            uuid="",
+            first_name=email,
+            last_name=email,
+            middle_name=email,
+            email=email,
+            password=password,
+            phone="",
+            position="",
+            department="",
+        )
         user = crud.user.create(db, obj_in=user_in_create)
     else:
         user_in_update = UserUpdate(password=password)

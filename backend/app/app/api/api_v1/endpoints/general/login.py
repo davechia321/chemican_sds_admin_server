@@ -68,7 +68,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 
         send_email(
             toList=[email],
-            subject=f"[ケミカンSDS-OCR]パスワードのリセット - {user.name}様",
+            subject=f"[ケミカンSDS-OCR]パスワードのリセット - {user.last_name}様",
             content=f"""
 お世話になります。
 ケミカンSDS-OCRです。

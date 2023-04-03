@@ -160,14 +160,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(
                 subqueryload(Sds.assistant_logs).options(
                     subqueryload(AssistantLog.user).load_only(
-                        User.uuid, User.email, User.name
+                        User.uuid, User.email, User.last_name, User.first_name, User.middle_name
                     )
                 )
             )
             .options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user).load_only(
-                        User.uuid, User.email, User.name
+                        User.uuid, User.email, User.last_name, User.first_name, User.middle_name
                     )
                 )
             )

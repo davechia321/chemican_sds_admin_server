@@ -28,8 +28,13 @@
           </v-card-title>
           <v-card-text>
             <CompanyUserForm
-              :email.sync="email"
-              :name.sync="name"
+              :email.sync="newUserForm.email"
+              :firstName.sync="newUserForm.firstName"
+              :lastName.sync="newUserForm.lastName"
+              :middleName.sync="newUserForm.middleName"
+              :department.sync="newUserForm.department"
+              :position.sync="newUserForm.position"
+              :phone.sync="newUserForm.phone"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>
@@ -51,84 +56,30 @@
     <div class="d-flex flex-column">
       <CompanyUsersTable
         @deleteCompanyUser="deleteCompanyUser"
-        :users="users"
+        :users.sync="users"
+        :isLoading="isLoading"
       />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { onMounted } from 'vue';
 
-import {
-  dispatchCreateCompanyUser,
-  dispatchDeleteCompanyUser,
-  dispatchGetCompanyUser,
-} from '@/store/main/actionsMain';
-import { readCompany } from '@/store/main/getters';
-import { store } from '@/store/index';
-import { CompanyUserCreateRequestBody } from '@/interfaces/api/general/company';
 import CompanyUserForm from '@/views/components/views/company/CompanyUserForm.vue';
-import CompanyUsersTable, {
-  User,
-} from '@/views/components/views/company/CompanyUsersTable.vue';
+import CompanyUsersTable from '@/views/components/views/company/CompanyUsersTable.vue';
+import { useUserComposable } from '@/views/composables/main/general/useUser';
 
-const dialog = ref<boolean>(false);
-const isValidForm = ref<boolean>(false);
-const name = ref<string>('');
-const email = ref<string>('');
-const users = ref<Array<User>>([]);
-
-const resetForm = (): void => {
-  name.value = '';
-  email.value = '';
-};
-
-const getCompanyUser = async (): Promise<void> => {
-  users.value.splice(0);
-
-  const response = await dispatchGetCompanyUser(store, {
-    companyId: readCompany(store)['uuid'],
-  });
-  if (response) {
-    users.value.push(
-      ...response.data.map((x) => {
-        return {
-          name: x.name,
-          email: x.email,
-          createdAt: x.created_at,
-          dialog: false,
-        };
-      })
-    );
-  }
-};
-
-const createCompanyUser = async (): Promise<void> => {
-  dialog.value = false;
-
-  const form: CompanyUserCreateRequestBody = {
-    name: name.value,
-    email: email.value,
-  };
-
-  await dispatchCreateCompanyUser(store, {
-    payload: form,
-    companyId: readCompany(store)['uuid'],
-  });
-  await getCompanyUser();
-  resetForm();
-};
-
-const deleteCompanyUser = async (email: string): Promise<void> => {
-  dialog.value = false;
-
-  await dispatchDeleteCompanyUser(store, {
-    companyId: readCompany(store)['uuid'],
-    email: email,
-  });
-  await getCompanyUser();
-};
+const {
+  dialog,
+  isValidForm,
+  isLoading,
+  users,
+  newUserForm,
+  getCompanyUser,
+  createCompanyUser,
+  deleteCompanyUser,
+} = useUserComposable();
 
 onMounted(async () => {
   await getCompanyUser();

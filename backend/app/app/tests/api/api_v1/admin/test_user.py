@@ -7,6 +7,17 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.constant.enum import RoleId
 from app.core.config import settings
+from app.tests.constant.seed import (
+    super_user_phone,
+    super_user_position,
+    super_user_department,
+    supervisor_user_phone,
+    supervisor_user_position,
+    supervisor_user_department,
+    assistant_user_phone,
+    assistant_user_position,
+    assistant_user_department,
+)
 
 
 def test_admin_get_users_fail_with_normal_user(
@@ -73,9 +84,14 @@ def test_admin_create_user_fail_with_normal_user(
         headers=normal_user_token_headers,
         json={
             "email": "f-oda+fromassistant@good-mgr.com",
-            "name": "テスト太郎",
+            "first_name": "テスト太郎",
+            "last_name": "テスト太郎",
+            "middle_name": "テスト太郎",
             "company_id": create_admin_company.uuid,
             "role_id": RoleId.ASSISTANT,
+            "department": assistant_user_department,
+            "position": assistant_user_position,
+            "phone": assistant_user_phone,
         },
     )
     assert r.status_code == 403
@@ -95,9 +111,14 @@ def test_admin_create_user_fail_with_assistant_user(
         headers=assistant_user_token_headers,
         json={
             "email": "f-oda+fromassistant@good-mgr.com",
-            "name": "テスト太郎",
+            "first_name": "テスト太郎",
+            "last_name": "テスト太郎",
+            "middle_name": "テスト太郎",
             "company_id": create_admin_company.uuid,
             "role_id": RoleId.ASSISTANT,
+            "department": assistant_user_department,
+            "position": assistant_user_position,
+            "phone": assistant_user_phone,
         },
     )
     assert r.status_code == 403
@@ -116,10 +137,15 @@ def test_admin_create_user_success_with_admin_user(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users",  # noqa
         headers=superuser_token_headers,
         json={
-            "name": "テスト太郎",
+            "first_name": "テスト",
+            "last_name": "太郎",
+            "middle_name": "ジョナサン",
             "email": "f-oda+fromadmin@good-mgr.com",
             "company_id": create_admin_company.uuid,
             "role_id": RoleId.ASSISTANT,
+            "department": super_user_department,
+            "position": super_user_position,
+            "phone": super_user_phone,
         },
     )
     assert r.status_code == 200
@@ -127,10 +153,15 @@ def test_admin_create_user_success_with_admin_user(
 
     assert user is not None
     assert user.company_id == create_admin_company.uuid
-    assert user.name == "テスト太郎"
+    assert user.first_name == "テスト"
+    assert user.last_name == "太郎"
+    assert user.middle_name == "ジョナサン"
     assert user.email == "f-oda+fromadmin@good-mgr.com"
     assert user.role_id == RoleId.ASSISTANT
     assert user.deleted_at is None
+    assert user.department == super_user_department
+    assert user.position == super_user_position
+    assert user.phone == super_user_phone
 
 
 def test_admin_update_user_fail_with_normal_user(
@@ -150,9 +181,14 @@ def test_admin_update_user_fail_with_normal_user(
         headers=normal_user_token_headers,
         json={
             "email": "f-oda+update@good-mgr.com",
-            "name": "テスト太郎",
+            "first_name": "テスト太郎",
+            "last_name": "テスト太郎",
+            "middle_name": "テスト太郎",
             "company_id": create_admin_company.uuid,
             "role_id": int(RoleId.ASSISTANT),
+            "department": super_user_department,
+            "position": super_user_position,
+            "phone": super_user_phone,
         },
     )
     assert r.status_code == 403
@@ -173,9 +209,14 @@ def test_admin_update_user_fail_with_assistant_user(
         headers=assistant_user_token_headers,
         json={
             "email": "f-oda+update@good-mgr.com",
-            "name": "テスト太郎",
+            "first_name": "テスト太郎",
+            "last_name": "テスト太郎",
+            "middle_name": "テスト太郎",
             "company_id": create_admin_company.uuid,
             "role_id": RoleId.ASSISTANT,
+            "department": super_user_department,
+            "position": super_user_position,
+            "phone": super_user_phone,
         },
     )
     assert r.status_code == 403
@@ -193,10 +234,15 @@ def test_admin_update_user_success_with_admin_user(
     teardown,
 ) -> None:
     data = {
-        "name": "テスト更新太郎",
+        "first_name": "テスト",
+        "last_name": "更新",
+        "middle_name": "太郎",
         "email": "f-oda+update@good-mgr.com",
         "company_id": create_company.uuid,
         "role_id": RoleId.ADMIN,
+        "department": super_user_department,
+        "position": super_user_position,
+        "phone": super_user_phone,
     }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/users/{create_assistant_user2.uuid}",  # noqa
@@ -208,10 +254,15 @@ def test_admin_update_user_success_with_admin_user(
 
     assert user is not None
     assert user.company_id == data["company_id"]
-    assert user.name == data["name"]
+    assert user.first_name == data["first_name"]
+    assert user.last_name == data["last_name"]
+    assert user.middle_name == data["middle_name"]
     assert user.email == data["email"]
     assert user.role_id == data["role_id"]
     assert user.deleted_at is None
+    assert user.department == super_user_department
+    assert user.position == super_user_position
+    assert user.phone == super_user_phone
 
 
 def test_admin_delete_user_fail_with_normal_user(
