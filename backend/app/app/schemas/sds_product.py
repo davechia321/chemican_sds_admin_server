@@ -1,6 +1,40 @@
 from datetime import datetime
-from typing import Optional, List
+from typing import List, Optional
 
+from app.schemas.sds_section1 import (
+    SdsSection1ImporterBase,
+    SdsSection1ImporterCreate,
+    SdsSection1ImporterUpdate,
+    SdsSection1ManufacturerBase,
+    SdsSection1ManufacturerCreate,
+    SdsSection1ManufacturerUpdate,
+)
+from app.schemas.sds_section3 import (
+    SdsSection3Base,
+    SdsSection3Create,
+    SdsSection3Update,
+)
+from app.schemas.sds_section8 import (
+    SdsSection8ACGIHBase,
+    SdsSection8ACGIHCreate,
+    SdsSection8ACGIHUpdate,
+    SdsSection8DNELDMELBase,
+    SdsSection8DNELDMELCreate,
+    SdsSection8DNELDMELUpdate,
+    SdsSection8JSOHBase,
+    SdsSection8JSOHCreate,
+    SdsSection8JSOHUpdate,
+)
+from app.schemas.sds_section9 import (
+    SdsSection9Base,
+    SdsSection9Create,
+    SdsSection9Update,
+)
+from app.schemas.sds_section15 import (
+    SdsSection15Base,
+    SdsSection15Create,
+    SdsSection15Update,
+)
 from pydantic import BaseModel
 
 from app.schemas.sds_section1 import (
@@ -75,6 +109,7 @@ class SdsProductBase(BaseModel):
     sds_section8_acgih_list: List[SdsSection8ACGIHBase] = []
     sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELBase] = []
     sds_section8_jsoh_list: List[SdsSection8JSOHBase] = []
+    sds_section15_list: List[SdsSection15Base] = []
     deleted_at: Optional[datetime] = None
 
 
@@ -100,6 +135,7 @@ class SdsProductCreate(SdsProductBase):
     sds_section8_acgih_list: List[SdsSection8ACGIHCreate] = []
     sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELCreate] = []
     sds_section8_jsoh_list: List[SdsSection8JSOHCreate] = []
+    sds_section15_list: List[SdsSection15Base] = []
     deleted_at: Optional[datetime] = None
 
 
@@ -125,6 +161,7 @@ class SdsProductUpdate(SdsProductBase):
     sds_section8_acgih_list: List[SdsSection8ACGIHUpdate] = []
     sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELUpdate] = []
     sds_section8_jsoh_list: List[SdsSection8JSOHUpdate] = []
+    sds_section15_list: List[SdsSection15Base] = []
     deleted_at: Optional[datetime] = None
 
 
