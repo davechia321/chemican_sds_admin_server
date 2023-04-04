@@ -1,8 +1,7 @@
 import datetime
 from typing import List, Optional
 
-from fastapi.encoders import jsonable_encoder
-from app.constant.enum import StatusId, LanguageId
+from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.models import (
     AssistantLog,
@@ -17,27 +16,31 @@ from app.models import (
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure,
     SdsSection2Label,
-    SdsSection3Cas,
     SdsSection3,
+    SdsSection3Cas,
     SdsSection8,
     SdsSection8ACGIH,
-    SdsSection8ACGIHMaterial,
     SdsSection8ACGIHCas,
+    SdsSection8ACGIHMaterial,
     SdsSection8DNELDMEL,
-    SdsSection8DNELDMELMaterial,
     SdsSection8DNELDMELCas,
+    SdsSection8DNELDMELMaterial,
     SdsSection8JSOH,
-    SdsSection8JSOHMaterial,
     SdsSection8JSOHCas,
+    SdsSection8JSOHMaterial,
     SdsSection9,
     SdsSection14,
+    SdsSection15,
+    SdsSection15Cas,
+    SdsSection15Material,
     SdsType,
     User,
 )
-from sqlalchemy import func
-from sqlalchemy.sql.expression import case
 from app.schemas.sds import SdsCreate, SdsUpdate
+from fastapi.encoders import jsonable_encoder
+from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
+from sqlalchemy.sql.expression import case
 from sqlalchemy.sql.functions import coalesce
 
 
@@ -89,6 +92,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
                 )
+                .options(
+                    subqueryload(SdsProduct.sds_section15_list).options(
+                        subqueryload(SdsSection15.material_list).options(
+                            subqueryload(SdsSection15Material.cas_list)
+                        )
+                    )
+                )
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
             )
@@ -131,6 +141,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_products))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
+            .options(noload(Sds.sds_section15_list))
             .options(joinedload(Sds.sds_type))
             .options(joinedload(Sds.assistant_log_cannot_analysis))
             .filter(
@@ -150,7 +161,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
         subquery = subquery.order_by(
-            case([(Company.plan_id == 0, 1)], else_=2,),
+            case(
+                [(Company.plan_id == 0, 1)],
+                else_=2,
+            ),
             Sds.created_at.asc(),
             Sds.id.asc(),
         ).all()
@@ -226,13 +240,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
                 )
+                .options(
+                    subqueryload(SdsProduct.sds_section15_list).options(
+                        subqueryload(SdsSection15.material_list).options(
+                            subqueryload(SdsSection15Material.cas_list)
+                        )
+                    )
+                )
             )
             .options(subqueryload(Sds.sds_section8_list))
             .options(subqueryload(Sds.sds_section14))
             .options(subqueryload(Sds.sds_type))
             .options(subqueryload(Sds.assistant_log_cannot_analysis))
             .order_by(
-                case([(Company.plan_id == 0, 1)], else_=2,),
+                case(
+                    [(Company.plan_id == 0, 1)],
+                    else_=2,
+                ),
                 Sds.created_at.asc(),
                 Sds.id.asc(),
             )
@@ -240,7 +264,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
 
     def get_sdses_by_uuid(
-        self, db: Session, *, uuid_list: List[str] = [],
+        self,
+        db: Session,
+        *,
+        uuid_list: List[str] = [],
     ) -> List[Sds]:
         return (
             db.query(Sds)
@@ -256,7 +283,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
 
     def get_sds_by_timestamp_and_name(
-        self, db: Session, *, timestamp: int = 0, name: str = "",
+        self,
+        db: Session,
+        *,
+        timestamp: int = 0,
+        name: str = "",
     ) -> Sds:
         return (
             db.query(Sds)
@@ -313,7 +344,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str = "",
         show_deleted_sds: bool = False,
     ) -> int:
-
         subquery = (
             db.query(Sds)
             .join(Sds.sds_products, isouter=True)
@@ -638,12 +668,43 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                         for section9 in p.sds_section9_list
                     ],
+                    sds_section15_list=[
+                        SdsSection15(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=0,
+                            law=section15.law,
+                            regulation1=section15.regulation1,
+                            regulation2=section15.regulation2,
+                            regulation3=section15.regulation3,
+                            regulation4=section15.regulation4,
+                            regulation5=section15.regulation5,
+                            applicable=section15.applicable,
+                            material_list=[
+                                SdsSection15Material(
+                                    sds_id=obj_in.uuid,
+                                    sds_section15_id=None,
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection15Cas(
+                                            sds_id=obj_in.uuid,
+                                            sds_section15_material_id=None,
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section15.material_list
+                            ],
+                        )
+                        for section15 in p.sds_section15_list
+                    ],
                 )
                 for p in obj_in.sds_products
             ],
             sds_section8_list=[
                 SdsSection8(
-                    sds_id=obj_in.uuid, skin_protection=section8.skin_protection,
+                    sds_id=obj_in.uuid,
+                    skin_protection=section8.skin_protection,
                 )
                 for section8 in obj_in.sds_section8_list
             ],
@@ -773,6 +834,36 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             )
                             for ss3 in p.sds_section3_list
                         ],
+                        sds_section15_list=[
+                            SdsSection15(
+                                sds_id=obj_in.uuid,
+                                sds_product_id=0,
+                                law=section15.law,
+                                regulation1=section15.regulation1,
+                                regulation2=section15.regulation2,
+                                regulation3=section15.regulation3,
+                                regulation4=section15.regulation4,
+                                regulation5=section15.regulation5,
+                                applicable=section15.applicable,
+                                material_list=[
+                                    SdsSection15Material(
+                                        sds_id=obj_in.uuid,
+                                        sds_section15_id=None,
+                                        material_name=material.material_name,
+                                        cas_list=[
+                                            SdsSection15Cas(
+                                                sds_id=obj_in.uuid,
+                                                sds_section15_material_id=None,
+                                                cas_number=cas.cas_number,
+                                            )
+                                            for cas in material.cas_list
+                                        ],
+                                    )
+                                    for material in section15.material_list
+                                ],
+                            )
+                            for section15 in p.sds_section15_list
+                        ],
                         sds_section1_importers=[
                             SdsSection1Importer(
                                 sds_id=obj_in.uuid,
@@ -899,7 +990,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 ],
                 sds_section8_list=[
                     SdsSection8(
-                        sds_id=obj_in.uuid, skin_protection=section8.skin_protection,
+                        sds_id=obj_in.uuid,
+                        skin_protection=section8.skin_protection,
                     )
                     for section8 in obj_in.sds_section8_list
                 ],
@@ -924,7 +1016,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.close()
         return list_db_obj
 
-    def update(self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,) -> Sds:
+    def update(
+        self,
+        db: Session,
+        *,
+        db_obj: Sds,
+        obj_in: SdsUpdate,
+    ) -> Sds:
         sds: Optional[Sds] = (
             db.query(Sds)
             .filter(Sds.uuid == db_obj.uuid)
@@ -973,6 +1071,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
                 )
+                .options(
+                    subqueryload(SdsProduct.sds_section15_list).options(
+                        subqueryload(SdsSection15.material_list).options(
+                            subqueryload(SdsSection15Material.cas_list)
+                        )
+                    )
+                )
             )
             .options(subqueryload(Sds.sds_section8_list))
             .options(subqueryload(Sds.sds_section14))
@@ -981,6 +1086,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds is None:
             raise Exception
 
+        db.query(SdsSection15Cas).filter(SdsSection15Cas.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection15Material).filter(
+            SdsSection15Material.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection15).filter(SdsSection15.sds_id == obj_in.uuid).delete()
         db.query(SdsSection9).filter(SdsSection9.sds_id == obj_in.uuid).delete()
         db.query(SdsSection8).filter(SdsSection8.sds_id == obj_in.uuid).delete()
         db.query(SdsSection8ACGIHCas).filter(
@@ -1256,12 +1366,45 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for section9 in p.sds_section9_list
                 ],
+                sds_section15_list=[
+                    SdsSection15(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=0,
+                        law=section15.law,
+                        regulation1=section15.regulation1,
+                        regulation2=section15.regulation2,
+                        regulation3=section15.regulation3,
+                        regulation4=section15.regulation4,
+                        regulation5=section15.regulation5,
+                        applicable=section15.applicable,
+                        material_list=[
+                            SdsSection15Material(
+                                sds_id=obj_in.uuid,
+                                sds_section15_id=None,
+                                material_name=material.material_name,
+                                cas_list=[
+                                    SdsSection15Cas(
+                                        sds_id=obj_in.uuid,
+                                        sds_section15_material_id=None,
+                                        cas_number=cas.cas_number,
+                                    )
+                                    for cas in material.cas_list
+                                ],
+                            )
+                            for material in section15.material_list
+                        ],
+                    )
+                    for section15 in p.sds_section15_list
+                ],
             )
             for p in obj_in.sds_products
         ]
 
         sds.sds_section8_list = [
-            SdsSection8(sds_id=obj_in.uuid, skin_protection=section8.skin_protection,)
+            SdsSection8(
+                sds_id=obj_in.uuid,
+                skin_protection=section8.skin_protection,
+            )
             for section8 in obj_in.sds_section8_list
         ]
         sds.sds_section14.un_number = obj_in.sds_section14.un_number
@@ -1272,7 +1415,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds
 
     def update_sds_status_id(
-        self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,
+        self,
+        db: Session,
+        *,
+        db_obj: Sds,
+        obj_in: SdsUpdate,
     ) -> Sds:
         obj_data = jsonable_encoder(db_obj)
         if isinstance(obj_in, dict):
@@ -1338,6 +1485,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
                 )
+                .options(
+                    subqueryload(SdsProduct.sds_section15_list).options(
+                        joinedload(SdsSection15.material_list).options(
+                            joinedload(SdsSection15Material.cas_list)
+                        )
+                    )
+                )
             )
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
@@ -1389,6 +1543,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             cas.deleted_at = deleted_at
                 for section9 in sds_product.sds_section9_list:
                     section9.deleted_at = deleted_at
+                for section15 in sds_product.sds_section15_list:
+                    section15.deleted_at = deleted_at
+                    for material in section15.material_list:
+                        material.deleted_at = deleted_at
+                        for cas in material.cas_list:
+                            cas.deleted_at = deleted_at
 
         db.commit()
 
