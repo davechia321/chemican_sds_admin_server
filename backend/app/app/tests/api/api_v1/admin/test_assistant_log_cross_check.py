@@ -278,7 +278,7 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert assistant_logs[0].ended_at == datetime.datetime.now()
     assert assistant_logs[0].deleted_at is None
 
-    sds = crud.sds.get(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
     if sds is None:
         raise Exception
     assert sds.status_id == StatusId.CROSSCHECK_DONE
@@ -292,43 +292,6 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert sds.published_at == create_sds_analisys_completed.published_at
     assert sds.revised_at == create_sds_analisys_completed.revised_at
     assert sds.note == create_sds_analisys_completed.note
-
-    assert (
-        sds.sds_section2_label.bomb
-        == create_sds_analisys_completed.sds_section2_label.bomb
-    )
-    assert (
-        sds.sds_section2_label.fire
-        == create_sds_analisys_completed.sds_section2_label.fire
-    )
-    assert (
-        sds.sds_section2_label.fire_circle
-        == create_sds_analisys_completed.sds_section2_label.fire_circle
-    )
-    assert (
-        sds.sds_section2_label.gas
-        == create_sds_analisys_completed.sds_section2_label.gas
-    )
-    assert (
-        sds.sds_section2_label.toxic
-        == create_sds_analisys_completed.sds_section2_label.toxic
-    )
-    assert (
-        sds.sds_section2_label.corrosion
-        == create_sds_analisys_completed.sds_section2_label.corrosion
-    )
-    assert (
-        sds.sds_section2_label.exclamation
-        == create_sds_analisys_completed.sds_section2_label.exclamation
-    )
-    assert (
-        sds.sds_section2_label.health
-        == create_sds_analisys_completed.sds_section2_label.health
-    )
-    assert (
-        sds.sds_section2_label.environment
-        == create_sds_analisys_completed.sds_section2_label.environment
-    )
 
     assert (
         sds.sds_section2_ghs.explosives
@@ -474,6 +437,45 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert (
         sds.sds_products[0].sds_id
         == create_sds_analisys_completed.sds_products[0].sds_id
+    )
+
+    print(sds.sds_products[0].sds_section2_label)
+    print(create_sds_analisys_completed.sds_products[0].sds_section2_label)
+    assert (
+        sds.sds_products[0].sds_section2_label.bomb
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.bomb
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.fire
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.fire_circle
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire_circle
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.gas
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.gas
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.toxic
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.toxic
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.corrosion
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.corrosion
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.exclamation
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.exclamation
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.health
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.health
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.environment
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.environment
     )
 
     assert len(sds.assistant_log_cross_checks) == 1

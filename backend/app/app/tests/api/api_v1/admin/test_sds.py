@@ -64,17 +64,6 @@ def test_update_by_excel_section8_success_1(
 
     assert sds.deleted_at == create_sds_before_upload_section8.deleted_at
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == True
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == True
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == True
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "危険 ; Danger"
-
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1"
     assert sds.sds_section2_ghs.aerosols == "区分1 ; Category1"
@@ -143,6 +132,17 @@ def test_update_by_excel_section8_success_1(
 
     sds.sds_products.sort(key=lambda x: x.id)
     for sds_product in sds.sds_products:
+        assert sds_product.sds_section2_label.bomb is True
+        assert sds_product.sds_section2_label.fire is True
+        assert sds_product.sds_section2_label.fire_circle is True
+        assert sds_product.sds_section2_label.gas is True
+        assert sds_product.sds_section2_label.toxic is True
+        assert sds_product.sds_section2_label.corrosion is True
+        assert sds_product.sds_section2_label.exclamation is True
+        assert sds_product.sds_section2_label.health is True
+        assert sds_product.sds_section2_label.environment is True
+        assert sds_product.sds_section2_label.signal_words == "危険 ; Danger"
+
         assert sds_product.sds_id == create_sds_before_upload_section8.uuid
         assert sds_product.name != ""
         assert len(sds_product.sds_section1_importers) == 1
@@ -445,16 +445,6 @@ def test_admin_update_admin_sds_fail_with_completed(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -503,6 +493,18 @@ def test_admin_update_admin_sds_fail_with_completed(
         "products": [
             {
                 "name": "乾燥剤0",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -615,6 +617,18 @@ def test_admin_update_admin_sds_fail_with_completed(
             },
             {
                 "name": "乾燥剤1",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -757,16 +771,6 @@ def test_admin_update_admin_sds_fail_with_processed(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "警告 ; Warning",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -815,6 +819,18 @@ def test_admin_update_admin_sds_fail_with_processed(
         "products": [
             {
                 "name": "乾燥剤0",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "警告 ; Warning",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -927,6 +943,18 @@ def test_admin_update_admin_sds_fail_with_processed(
             },
             {
                 "name": "乾燥剤1",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "警告 ; Warning",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -1070,15 +1098,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
         "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
@@ -1128,6 +1147,18 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "products": [
             {
                 "name": "乾燥剤0",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "警告 ; Warning",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -1240,6 +1271,18 @@ def test_admin_update_admin_sds_success_with_admin_user(
             },
             {
                 "name": "乾燥剤1",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "警告 ; Warning",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -1364,6 +1407,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         .filter(Sds.uuid == create_sds_analisys_completed.uuid)
         .options(
             subqueryload(Sds.sds_products)
+            .options(subqueryload(SdsProduct.sds_section2_label))
             .options(
                 subqueryload(SdsProduct.sds_section3_list).options(
                     subqueryload(SdsSection3.sds_section3_cas_list)
@@ -1376,7 +1420,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
         )
-        .options(subqueryload(Sds.sds_section2_label))
         .options(subqueryload(Sds.sds_section2_ghs))
         .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
         .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -1408,17 +1451,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
     assert sds.status_id == data["status_id"]
 
     assert sds.company_name == data["company_name"]
-
-    assert sds.sds_section2_label.bomb == data["bomb"]
-    assert sds.sds_section2_label.fire == data["fire"]
-    assert sds.sds_section2_label.fire_circle == data["fire_circle"]
-    assert sds.sds_section2_label.gas == data["gas"]
-    assert sds.sds_section2_label.corrosion == data["corrosion"]
-    assert sds.sds_section2_label.toxic == data["toxic"]
-    assert sds.sds_section2_label.exclamation == data["exclamation"]
-    assert sds.sds_section2_label.health == data["health"]
-    assert sds.sds_section2_label.environment == data["environment"]
-    assert sds.sds_section2_label.signal_words == data["signal_words"]
 
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 / Category1"
@@ -1505,6 +1537,47 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
+
+        assert (
+            product.sds_section2_label.bomb
+            == data["products"][i]["sds_section2_label"]["bomb"]
+        )
+        assert (
+            product.sds_section2_label.fire
+            == data["products"][i]["sds_section2_label"]["fire"]
+        )
+        assert (
+            product.sds_section2_label.fire_circle
+            == data["products"][i]["sds_section2_label"]["fire_circle"]
+        )
+        assert (
+            product.sds_section2_label.gas
+            == data["products"][i]["sds_section2_label"]["gas"]
+        )
+        assert (
+            product.sds_section2_label.corrosion
+            == data["products"][i]["sds_section2_label"]["corrosion"]
+        )
+        assert (
+            product.sds_section2_label.toxic
+            == data["products"][i]["sds_section2_label"]["toxic"]
+        )
+        assert (
+            product.sds_section2_label.exclamation
+            == data["products"][i]["sds_section2_label"]["exclamation"]
+        )
+        assert (
+            product.sds_section2_label.health
+            == data["products"][i]["sds_section2_label"]["health"]
+        )
+        assert (
+            product.sds_section2_label.environment
+            == data["products"][i]["sds_section2_label"]["environment"]
+        )
+        assert (
+            product.sds_section2_label.signal_words
+            == data["products"][i]["sds_section2_label"]["signal_words"]
+        )
 
         assert len(product.sds_section3_list) == 2
         product.sds_section3_list.sort(key=lambda x: x.material_name)
@@ -1615,16 +1688,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -1673,6 +1736,18 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "products": [
             {
                 "name": "乾燥剤0",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -1785,6 +1860,18 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             },
             {
                 "name": "乾燥剤1",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -1909,6 +1996,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         .filter(Sds.uuid == create_sds_analisys_completed.uuid)
         .options(
             subqueryload(Sds.sds_products)
+            .options(subqueryload(SdsProduct.sds_section2_label))
             .options(
                 subqueryload(SdsProduct.sds_section3_list).options(
                     subqueryload(SdsSection3.sds_section3_cas_list)
@@ -1921,7 +2009,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
         )
-        .options(subqueryload(Sds.sds_section2_label))
         .options(subqueryload(Sds.sds_section2_ghs))
         .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
         .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -1954,17 +2041,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     assert sds.status_id == create_sds_analisys_completed.status_id
 
     assert sds.company_name == data["company_name"]
-
-    assert sds.sds_section2_label.bomb == data["bomb"]
-    assert sds.sds_section2_label.fire == data["fire"]
-    assert sds.sds_section2_label.fire_circle == data["fire_circle"]
-    assert sds.sds_section2_label.gas == data["gas"]
-    assert sds.sds_section2_label.corrosion == data["corrosion"]
-    assert sds.sds_section2_label.toxic == data["toxic"]
-    assert sds.sds_section2_label.exclamation == data["exclamation"]
-    assert sds.sds_section2_label.health == data["health"]
-    assert sds.sds_section2_label.environment == data["environment"]
-    assert sds.sds_section2_label.signal_words == data["signal_words"]
 
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 / Category1"
@@ -2047,6 +2123,47 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
+
+        assert (
+            product.sds_section2_label.bomb
+            == data["products"][i]["sds_section2_label"]["bomb"]
+        )
+        assert (
+            product.sds_section2_label.fire
+            == data["products"][i]["sds_section2_label"]["fire"]
+        )
+        assert (
+            product.sds_section2_label.fire_circle
+            == data["products"][i]["sds_section2_label"]["fire_circle"]
+        )
+        assert (
+            product.sds_section2_label.gas
+            == data["products"][i]["sds_section2_label"]["gas"]
+        )
+        assert (
+            product.sds_section2_label.corrosion
+            == data["products"][i]["sds_section2_label"]["corrosion"]
+        )
+        assert (
+            product.sds_section2_label.toxic
+            == data["products"][i]["sds_section2_label"]["toxic"]
+        )
+        assert (
+            product.sds_section2_label.exclamation
+            == data["products"][i]["sds_section2_label"]["exclamation"]
+        )
+        assert (
+            product.sds_section2_label.health
+            == data["products"][i]["sds_section2_label"]["health"]
+        )
+        assert (
+            product.sds_section2_label.environment
+            == data["products"][i]["sds_section2_label"]["environment"]
+        )
+        assert (
+            product.sds_section2_label.signal_words
+            == data["products"][i]["sds_section2_label"]["signal_words"]
+        )
 
         assert len(sds.sds_section8_list) == 1
         for section8 in sds.sds_section8_list:
@@ -2160,16 +2277,6 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -2218,6 +2325,18 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
         "products": [
             {
                 "name": "乾燥剤",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
@@ -2331,16 +2450,6 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
         "explosives": "不安定爆発物 / Unstable Explosive",
         "flammable_gases": "区分1 / Category1",
         "aerosols": "区分1 / Category1",
@@ -2389,6 +2498,18 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "products": [
             {
                 "name": "乾燥剤",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
@@ -2524,47 +2645,6 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     assert sds.published_at == create_sds_analisys_completed.published_at
     assert sds.revised_at == create_sds_analisys_completed.revised_at
     assert sds.note == create_sds_analisys_completed.note
-
-    assert (
-        sds.sds_section2_label.bomb
-        == create_sds_analisys_completed.sds_section2_label.bomb
-    )
-    assert (
-        sds.sds_section2_label.fire
-        == create_sds_analisys_completed.sds_section2_label.fire
-    )
-    assert (
-        sds.sds_section2_label.fire_circle
-        == create_sds_analisys_completed.sds_section2_label.fire_circle
-    )
-    assert (
-        sds.sds_section2_label.gas
-        == create_sds_analisys_completed.sds_section2_label.gas
-    )
-    assert (
-        sds.sds_section2_label.toxic
-        == create_sds_analisys_completed.sds_section2_label.toxic
-    )
-    assert (
-        sds.sds_section2_label.corrosion
-        == create_sds_analisys_completed.sds_section2_label.corrosion
-    )
-    assert (
-        sds.sds_section2_label.exclamation
-        == create_sds_analisys_completed.sds_section2_label.exclamation
-    )
-    assert (
-        sds.sds_section2_label.health
-        == create_sds_analisys_completed.sds_section2_label.health
-    )
-    assert (
-        sds.sds_section2_label.environment
-        == create_sds_analisys_completed.sds_section2_label.environment
-    )
-    assert (
-        sds.sds_section2_label.signal_words
-        == create_sds_analisys_completed.sds_section2_label.signal_words
-    )
 
     assert (
         sds.sds_section2_ghs.explosives
@@ -2707,9 +2787,46 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
         sds.sds_products[0].sds_id
         == create_sds_analisys_completed.sds_products[0].sds_id
     )
+
     assert (
-        sds.sds_products[0].sds_id
-        == create_sds_analisys_completed.sds_products[0].sds_id
+        sds.sds_products[0].sds_section2_label.bomb
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.bomb
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.fire
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.fire_circle
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire_circle
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.gas
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.gas
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.toxic
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.toxic
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.corrosion
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.corrosion
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.exclamation
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.exclamation
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.health
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.health
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.environment
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.environment
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.signal_words
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.signal_words
     )
 
     assert len(sds.assistant_logs) == 1
@@ -3155,17 +3272,6 @@ def test_update_by_excel_success_1(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == True
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == True
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == True
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "危険 ; Danger"
-
     assert sds.sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
     assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1"
     assert sds.sds_section2_ghs.aerosols == "区分1 ; Category1"
@@ -3236,6 +3342,28 @@ def test_update_by_excel_success_1(
     assert len(sds.sds_products) == 2
     assert sds.sds_products[0].name == "エージレス®︎"
     assert sds.sds_products[1].name == "エージレスチェッカー"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == True
+    assert sds.sds_products[0].sds_section2_label.fire == True
+    assert sds.sds_products[0].sds_section2_label.fire_circle == True
+    assert sds.sds_products[0].sds_section2_label.gas == True
+    assert sds.sds_products[0].sds_section2_label.toxic == True
+    assert sds.sds_products[0].sds_section2_label.corrosion == True
+    assert sds.sds_products[0].sds_section2_label.exclamation == True
+    assert sds.sds_products[0].sds_section2_label.health == True
+    assert sds.sds_products[0].sds_section2_label.environment == True
+    assert sds.sds_products[0].sds_section2_label.signal_words == "危険 ; Danger"
+
+    assert sds.sds_products[1].sds_section2_label.bomb == True
+    assert sds.sds_products[1].sds_section2_label.fire == True
+    assert sds.sds_products[1].sds_section2_label.fire_circle == True
+    assert sds.sds_products[1].sds_section2_label.gas == True
+    assert sds.sds_products[1].sds_section2_label.toxic == True
+    assert sds.sds_products[1].sds_section2_label.corrosion == True
+    assert sds.sds_products[1].sds_section2_label.exclamation == True
+    assert sds.sds_products[1].sds_section2_label.health == True
+    assert sds.sds_products[1].sds_section2_label.environment == True
+    assert sds.sds_products[1].sds_section2_label.signal_words == "危険 ; Danger"
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section3_list) == 2
@@ -3498,17 +3626,6 @@ def test_update_by_excel_success_2(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert sds.sds_section2_label.bomb == False
-    assert sds.sds_section2_label.fire == False
-    assert sds.sds_section2_label.fire_circle == False
-    assert sds.sds_section2_label.gas == False
-    assert sds.sds_section2_label.toxic == False
-    assert sds.sds_section2_label.corrosion == False
-    assert sds.sds_section2_label.exclamation == False
-    assert sds.sds_section2_label.health == False
-    assert sds.sds_section2_label.environment == False
-    assert sds.sds_section2_label.signal_words == "なし"
-
     assert sds.sds_section2_ghs.explosives == "イレギュラーデータ"
     assert sds.sds_section2_ghs.flammable_gases == "イレギュラーデータ"
     assert sds.sds_section2_ghs.aerosols == "イレギュラーデータ"
@@ -3567,6 +3684,17 @@ def test_update_by_excel_success_2(
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "HDPE"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == False
+    assert sds.sds_products[0].sds_section2_label.fire == False
+    assert sds.sds_products[0].sds_section2_label.fire_circle == False
+    assert sds.sds_products[0].sds_section2_label.gas == False
+    assert sds.sds_products[0].sds_section2_label.toxic == False
+    assert sds.sds_products[0].sds_section2_label.corrosion == False
+    assert sds.sds_products[0].sds_section2_label.exclamation == False
+    assert sds.sds_products[0].sds_section2_label.health == False
+    assert sds.sds_products[0].sds_section2_label.environment == False
+    assert sds.sds_products[0].sds_section2_label.signal_words == "なし"
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section3_list) == 2
     assert (
@@ -3834,17 +3962,6 @@ def test_update_by_excel_success_3(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == False
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == False
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.toxic == False
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == False
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "警告 ; Warning"
-
     assert (
         sds.sds_section2_ghs.explosives
         == "等級 1.6 ; Division 1.6|等級 1.4 ; Division 1.4|等級 1.2 ; Division 1.2"
@@ -3895,6 +4012,18 @@ def test_update_by_excel_success_3(
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "LDPE"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == True
+    assert sds.sds_products[0].sds_section2_label.fire == False
+    assert sds.sds_products[0].sds_section2_label.fire_circle == True
+    assert sds.sds_products[0].sds_section2_label.gas == False
+    assert sds.sds_products[0].sds_section2_label.corrosion == True
+    assert sds.sds_products[0].sds_section2_label.toxic == False
+    assert sds.sds_products[0].sds_section2_label.exclamation == True
+    assert sds.sds_products[0].sds_section2_label.health == False
+    assert sds.sds_products[0].sds_section2_label.environment == True
+    assert sds.sds_products[0].sds_section2_label.signal_words == "警告 ; Warning"
+
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section3_list) == 2
     assert (
@@ -4111,17 +4240,6 @@ def test_update_by_excel_success_5(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert sds.sds_section2_label.bomb is False
-    assert sds.sds_section2_label.fire is False
-    assert sds.sds_section2_label.fire_circle is False
-    assert sds.sds_section2_label.gas is False
-    assert sds.sds_section2_label.toxic is False
-    assert sds.sds_section2_label.corrosion is False
-    assert sds.sds_section2_label.exclamation is False
-    assert sds.sds_section2_label.health is False
-    assert sds.sds_section2_label.environment is False
-    assert sds.sds_section2_label.signal_words == "なし"
-
     assert sds.sds_section2_ghs.explosives == "-"
     assert sds.sds_section2_ghs.flammable_gases == "-"
     assert sds.sds_section2_ghs.aerosols == "-"
@@ -4164,6 +4282,17 @@ def test_update_by_excel_success_5(
     sds.sds_products.sort(key=lambda x: x.id)
     for i, product in enumerate(sds.sds_products):
         assert re.match(r"うまい棒[0-9]{0,1}", product.name)
+
+        assert product.sds_section2_label.bomb is False
+        assert product.sds_section2_label.fire is False
+        assert product.sds_section2_label.fire_circle is False
+        assert product.sds_section2_label.gas is False
+        assert product.sds_section2_label.toxic is False
+        assert product.sds_section2_label.corrosion is False
+        assert product.sds_section2_label.exclamation is False
+        assert product.sds_section2_label.health is False
+        assert product.sds_section2_label.environment is False
+        assert product.sds_section2_label.signal_words == "なし"
 
         product.sds_section3_list.sort(key=lambda x: x.id)
         assert len(product.sds_section3_list) == 1
@@ -4323,17 +4452,6 @@ def test_update_by_excel_success_6(
                 == "03-1111-2222|03-3333-4444|03-5555-6666|03-7777-8888|03-9999-0000"
             )
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == True
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == True
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == True
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "警告 ; Warning"
-
     assert (
         sds.sds_section2_ghs.explosives
         == "等級 1.1 ; Division 1.1|等級 1.2 ; Division 1.2|等級 1.3 ; Division 1.3|等級 1.4 ; Division 1.4"
@@ -4483,6 +4601,17 @@ def test_update_by_excel_success_6(
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "カラーボックス"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == True
+    assert sds.sds_products[0].sds_section2_label.fire == True
+    assert sds.sds_products[0].sds_section2_label.fire_circle == True
+    assert sds.sds_products[0].sds_section2_label.gas == True
+    assert sds.sds_products[0].sds_section2_label.toxic == True
+    assert sds.sds_products[0].sds_section2_label.corrosion == True
+    assert sds.sds_products[0].sds_section2_label.exclamation == True
+    assert sds.sds_products[0].sds_section2_label.health == True
+    assert sds.sds_products[0].sds_section2_label.environment == True
+    assert sds.sds_products[0].sds_section2_label.signal_words == "警告 ; Warning"
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.material_name)
     assert len(sds.sds_products[0].sds_section3_list) == 2
@@ -4834,17 +4963,6 @@ def test_update_by_excel_success_7(
                 == "03-1111-2222|03-3333-4444|03-5555-6666|03-7777-8888|03-9999-0000"
             )
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == True
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == True
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == True
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "危険(高温条件下)"
-
     assert (
         sds.sds_section2_ghs.explosives
         == "等級 1.1 ; Division 1.1|等級 1.2 ; Division 1.2|等級 1.3 ; Division 1.3|等級 1.4 ; Division 1.4"
@@ -4994,6 +5112,17 @@ def test_update_by_excel_success_7(
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "カラーボックス"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == True
+    assert sds.sds_products[0].sds_section2_label.fire == True
+    assert sds.sds_products[0].sds_section2_label.fire_circle == True
+    assert sds.sds_products[0].sds_section2_label.gas == True
+    assert sds.sds_products[0].sds_section2_label.toxic == True
+    assert sds.sds_products[0].sds_section2_label.corrosion == True
+    assert sds.sds_products[0].sds_section2_label.exclamation == True
+    assert sds.sds_products[0].sds_section2_label.health == True
+    assert sds.sds_products[0].sds_section2_label.environment == True
+    assert sds.sds_products[0].sds_section2_label.signal_words == "危険(高温条件下)"
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.material_name)
     assert len(sds.sds_products[0].sds_section3_list) == 2

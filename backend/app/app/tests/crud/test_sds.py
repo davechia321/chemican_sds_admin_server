@@ -35,47 +35,59 @@ def test_get_sds(
 
     assert sds.company_name == create_sds_analisys_cross_check_done.company_name
 
-    if sds.sds_section2_label is None:
+    if sds.sds_products[0].sds_section2_label is None:
         raise Exception("sds_section2_label is None")
     assert (
-        sds.sds_section2_label.bomb
-        == create_sds_analisys_cross_check_done.sds_section2_label.bomb
+        sds.sds_products[0].sds_section2_label.bomb
+        == create_sds_analisys_cross_check_done.sds_products[0].sds_section2_label.bomb
     )
     assert (
-        sds.sds_section2_label.fire
-        == create_sds_analisys_cross_check_done.sds_section2_label.fire
+        sds.sds_products[0].sds_section2_label.fire
+        == create_sds_analisys_cross_check_done.sds_products[0].sds_section2_label.fire
     )
     assert (
-        sds.sds_section2_label.fire_circle
-        == create_sds_analisys_cross_check_done.sds_section2_label.fire_circle
+        sds.sds_products[0].sds_section2_label.fire_circle
+        == create_sds_analisys_cross_check_done.sds_products[
+            0
+        ].sds_section2_label.fire_circle
     )
     assert (
-        sds.sds_section2_label.gas
-        == create_sds_analisys_cross_check_done.sds_section2_label.gas
+        sds.sds_products[0].sds_section2_label.gas
+        == create_sds_analisys_cross_check_done.sds_products[0].sds_section2_label.gas
     )
     assert (
-        sds.sds_section2_label.corrosion
-        == create_sds_analisys_cross_check_done.sds_section2_label.corrosion
+        sds.sds_products[0].sds_section2_label.corrosion
+        == create_sds_analisys_cross_check_done.sds_products[
+            0
+        ].sds_section2_label.corrosion
     )
     assert (
-        sds.sds_section2_label.toxic
-        == create_sds_analisys_cross_check_done.sds_section2_label.toxic
+        sds.sds_products[0].sds_section2_label.toxic
+        == create_sds_analisys_cross_check_done.sds_products[0].sds_section2_label.toxic
     )
     assert (
-        sds.sds_section2_label.exclamation
-        == create_sds_analisys_cross_check_done.sds_section2_label.exclamation
+        sds.sds_products[0].sds_section2_label.exclamation
+        == create_sds_analisys_cross_check_done.sds_products[
+            0
+        ].sds_section2_label.exclamation
     )
     assert (
-        sds.sds_section2_label.health
-        == create_sds_analisys_cross_check_done.sds_section2_label.health
+        sds.sds_products[0].sds_section2_label.health
+        == create_sds_analisys_cross_check_done.sds_products[
+            0
+        ].sds_section2_label.health
     )
     assert (
-        sds.sds_section2_label.environment
-        == create_sds_analisys_cross_check_done.sds_section2_label.environment
+        sds.sds_products[0].sds_section2_label.environment
+        == create_sds_analisys_cross_check_done.sds_products[
+            0
+        ].sds_section2_label.environment
     )
     assert (
-        sds.sds_section2_label.signal_words
-        == create_sds_analisys_cross_check_done.sds_section2_label.signal_words
+        sds.sds_products[0].sds_section2_label.signal_words
+        == create_sds_analisys_cross_check_done.sds_products[
+            0
+        ].sds_section2_label.signal_words
     )
 
     assert (
