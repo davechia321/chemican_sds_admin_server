@@ -76,7 +76,7 @@
             </v-card-actions>
           </v-card>
         </v-dialog>
-        <v-tab :disabled="true">使い方ガイド</v-tab>
+        <v-tab :href="serviceHelpUrl" target="_blank">使い方ガイド</v-tab>
         <v-tab :disabled="true" class="v-tab-end">ヘルプ</v-tab>
       </v-tabs>
     </div>
@@ -100,7 +100,7 @@ defineProps({
     default: false,
   },
 });
-
+const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const openDialog = (): void => {
   emits('update:exportDialog', true);
 };
