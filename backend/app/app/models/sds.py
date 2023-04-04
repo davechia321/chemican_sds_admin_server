@@ -104,6 +104,9 @@ class Sds(Base):
     sds_section14 = relationship(
         "SdsSection14", back_populates="sds", uselist=False, lazy="joined",
     )
+    sds_section15_list = relationship(
+        "SdsSection15", back_populates="sds", uselist=True, lazy="noload",
+    )
     sds_type = relationship(
         "SdsType", back_populates="sds", uselist=False, lazy="noload",
     )
