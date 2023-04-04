@@ -520,16 +520,6 @@ export interface AdminUpdateSdsRequestBody {
   company_name: string;
   published_at: string | null;
   revised_at: string | null;
-  bomb: boolean;
-  fire: boolean;
-  fire_circle: boolean;
-  gas: boolean;
-  corrosion: boolean;
-  toxic: boolean;
-  exclamation: boolean;
-  health: boolean;
-  environment: boolean;
-  signal_words: string;
   explosives: string;
   flammable_gases: string;
   aerosols: string;
@@ -570,6 +560,18 @@ export interface AdminUpdateSdsRequestBody {
   sds_section8_list: Array<string>;
   products: Array<{
     name: string;
+    sds_section2_label: {
+      bomb: boolean;
+      fire: boolean;
+      fire_circle: boolean;
+      gas: boolean;
+      corrosion: boolean;
+      toxic: boolean;
+      exclamation: boolean;
+      health: boolean;
+      environment: boolean;
+      signal_words: string;
+    };
     sds_section3_list: Array<{
       material_name: string;
       concentration: string;
@@ -694,23 +696,6 @@ export interface AdminUpdateSdsResponse {
       updated_at: string;
       deleted_at: string | null;
     };
-    sds_section2_label: {
-      id: number;
-      sds_id: string;
-      bomb: boolean;
-      fire: boolean;
-      fire_circle: boolean;
-      gas: boolean;
-      toxic: boolean;
-      corrosion: boolean;
-      exclamation: boolean;
-      health: boolean;
-      environment: boolean;
-      signal_words: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    };
     sds_section2_ghs_reproductive_toxicities: Array<{
       id: number;
       sds_id: string;
@@ -755,6 +740,24 @@ export interface AdminUpdateSdsResponse {
       id: number;
       name: string;
       sds_id: string;
+      sds_section2_label: {
+        id: number;
+        sds_id: string;
+        sds_product_id: number;
+        bomb: boolean;
+        fire: boolean;
+        fire_circle: boolean;
+        gas: boolean;
+        toxic: boolean;
+        corrosion: boolean;
+        exclamation: boolean;
+        health: boolean;
+        environment: boolean;
+        signal_words: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      };
       sds_section3_list: Array<{
         id: number;
         material_name: string;

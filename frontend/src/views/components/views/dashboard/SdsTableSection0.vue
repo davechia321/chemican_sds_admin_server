@@ -231,6 +231,24 @@ export interface SdsProduct {
   id: number;
   name: string;
   sds_id: string;
+  sds_section2_label: {
+      id: number;
+      sds_id: string;
+      sds_product_id: number;
+      bomb: boolean;
+      fire: boolean;
+      fire_circle: boolean;
+      gas: boolean;
+      toxic: boolean;
+      corrosion: boolean;
+      exclamation: boolean;
+      health: boolean;
+      environment: boolean;
+      signal_words: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    };
   sds_section3_list: Array<{
     id: number;
     material_name: string;
@@ -448,6 +466,24 @@ const addProduct = (): void => {
     id: 0,
     name: '追加された製品',
     sds_id: '',
+    sds_section2_label: {
+      id: 0,
+      sds_id: '',
+      sds_product_id: 0,
+      bomb: false,
+      fire: false,
+      fire_circle: false,
+      gas: false,
+      toxic: false,
+      corrosion: false,
+      exclamation: false,
+      health: false,
+      environment: false,
+      signal_words: '',
+      created_at: '2022-10-03T06:40:48.580289',
+      updated_at: '2022-10-03T06:40:48.580289',
+      deleted_at: null,
+    },
     sds_section3_list: [],
     sds_section1_manufacturers: [],
     sds_section1_importers: [],

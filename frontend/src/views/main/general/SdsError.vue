@@ -132,15 +132,6 @@
       :companyName.sync="sdsDetailItem.company_name"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
-      :bomb.sync="sdsDetailItem.sds_section2_label.bomb"
-      :fire.sync="sdsDetailItem.sds_section2_label.fire"
-      :fireCircle.sync="sdsDetailItem.sds_section2_label.fire_circle"
-      :gas.sync="sdsDetailItem.sds_section2_label.gas"
-      :toxic.sync="sdsDetailItem.sds_section2_label.toxic"
-      :corrosion.sync="sdsDetailItem.sds_section2_label.corrosion"
-      :exclamation.sync="sdsDetailItem.sds_section2_label.exclamation"
-      :health.sync="sdsDetailItem.sds_section2_label.health"
-      :environment.sync="sdsDetailItem.sds_section2_label.environment"
       :explosives.sync="sdsDetailItem.sds_section2_ghs.explosives"
       :flammableGases.sync="sdsDetailItem.sds_section2_ghs.flammableGases"
       :aerosols.sync="sdsDetailItem.sds_section2_ghs.aerosols"
@@ -243,9 +234,8 @@ import {
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
-import CompanySdsTable, {
-  CompanySds,
-} from '@/views/components/views/dashboard/CompanySdsTableCannotAnalysis.vue';
+import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableCannotAnalysis.vue';
+import { Sds } from '@/interfaces/model/general/sds';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 
@@ -253,7 +243,7 @@ const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
-const companyFiles = ref<CompanySds[]>([]);
+const companyFiles = ref<Sds[]>([]);
 const keywordList = ref<Array<string>>([]);
 const total = ref<number>(0);
 const page = ref<number>(1);
@@ -271,7 +261,7 @@ const sdsSelectedBottomSheetCheckedSum = computed((): number => {
   return companyFiles.value.filter((row) => row.check === true).length;
 });
 
-const sdsDetailItem = reactive<CompanySds>({
+const sdsDetailItem = reactive<Sds>({
   id: 1091,
   uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
   name: 'document.pdf',
@@ -286,22 +276,6 @@ const sdsDetailItem = reactive<CompanySds>({
   created_at: '2022-10-03T06:40:48.580289',
   updated_at: '2022-10-03T06:40:48.580289',
   deleted_at: null,
-  sds_section2_label: {
-    id: 0,
-    sds_id: '',
-    bomb: false,
-    fire: false,
-    fire_circle: false,
-    gas: false,
-    toxic: false,
-    corrosion: false,
-    exclamation: false,
-    health: false,
-    environment: false,
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
   sds_section2_ghs: {
     id: 0,
     sds_id: '',
@@ -345,6 +319,7 @@ const sdsDetailItem = reactive<CompanySds>({
   sds_section2_ghs_reproductive_toxicities: [],
   sds_section2_ghs_toxicity_single_exposures: [],
   sds_section2_ghs_toxicity_repeated_exposures: [],
+  sds_section8_list: [],
   sds_products: [],
   sds_section14: {
     id: 0,
@@ -370,8 +345,6 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.company_id = item.company_id;
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;
-
-  sdsDetailItem.sds_section2_label = item.sds_section2_label;
 
   sdsDetailItem.sds_section2_ghs.explosives = item.sds_section2_ghs.explosives;
   sdsDetailItem.sds_section2_ghs.flammableGases =
@@ -586,7 +559,7 @@ const fetchCompanySdsesCount = async (): Promise<void> => {
 
 const updateCompanySds = async (
   fileId: string,
-  data: CompanySds
+  data: Sds
 ): Promise<void> => {
   const res = await dispatchUpdateCompanySds(store, {
     companyId: store.state.main.company.uuid,
@@ -598,15 +571,6 @@ const updateCompanySds = async (
       company_name: data.company_name,
       published_at: data.published_at,
       revised_at: data.revised_at,
-      bomb: data.sds_section2_label.bomb,
-      fire: data.sds_section2_label.fire,
-      fire_circle: data.sds_section2_label.fire_circle,
-      gas: data.sds_section2_label.gas,
-      corrosion: data.sds_section2_label.corrosion,
-      toxic: data.sds_section2_label.toxic,
-      exclamation: data.sds_section2_label.exclamation,
-      health: data.sds_section2_label.health,
-      environment: data.sds_section2_label.environment,
       explosives: data.sds_section2_ghs.explosives,
       flammable_gases: data.sds_section2_ghs.flammableGases,
       aerosols: data.sds_section2_ghs.aerosols,
@@ -658,6 +622,18 @@ const updateCompanySds = async (
       products: data.sds_products.map((x) => {
         return {
           name: x.name,
+          sds_section2_label: {
+            bomb: x.sds_section2_label.bomb,
+            fire: x.sds_section2_label.fire,
+            fire_circle: x.sds_section2_label.fire_circle,
+            gas: x.sds_section2_label.gas,
+            corrosion: x.sds_section2_label.corrosion,
+            toxic: x.sds_section2_label.toxic,
+            exclamation: x.sds_section2_label.exclamation,
+            health: x.sds_section2_label.health,
+            environment: x.sds_section2_label.environment,
+            signal_words: x.sds_section2_label.signal_words,
+          },
           sds_section3_list: x.sds_section3_list.map((s3) => {
             return {
               material_name: s3.material_name,

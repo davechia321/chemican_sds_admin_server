@@ -157,10 +157,28 @@ class GetSdsesSdsSdsProductSection1Manufacturer(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class GetSdsesSdsSdsSection2Label(BaseModel):
+    id: int
+    sds_id: str
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
 class GetSdsesSdsSdsProduct(BaseModel):
     id: int
     name: str
     sds_id: str
+    sds_section2_label: GetSdsesSdsSdsSection2Label
     sds_section3_list: List[GetSdsesSdsSdsProductSection3]
     sds_section9_list: List[GetSdsesSdsSdsProductSection9]
     sds_section1_importers: List[GetSdsesSdsSdsProductSection1Importer]
@@ -247,23 +265,6 @@ class GetSdsesSdsSdsSection2Ghs(BaseModel):
     deleted_at: Optional[datetime]
 
 
-class GetSdsesSdsSdsSection2Label(BaseModel):
-    id: int
-    sds_id: str
-    bomb: bool
-    fire: bool
-    fire_circle: bool
-    gas: bool
-    toxic: bool
-    corrosion: bool
-    exclamation: bool
-    health: bool
-    environment: bool
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime]
-
-
 class GetSdsesSds(BaseModel):
     id: int
     uuid: str
@@ -281,7 +282,6 @@ class GetSdsesSds(BaseModel):
     deleted_at: Optional[datetime]
     sds_type: Optional[SdsTypeBase]
     sds_section2_ghs: GetSdsesSdsSdsSection2Ghs
-    sds_section2_label: GetSdsesSdsSdsSection2Label
     sds_section2_ghs_reproductive_toxicities: List[
         GetSdsesSdsSdsSection2GhsReproductiveToxicity
     ]
@@ -401,8 +401,22 @@ class SdsUpdateBodyManufacturer(BaseModel):
     phone: str
 
 
+class SdsUpdateBodySection2Label(BaseModel):
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    signal_words: str
+
+
 class SdsUpdateBodyProduct(BaseModel):
     name: str
+    sds_section2_label: SdsUpdateBodySection2Label
     sds_section3_list: List[SdsUpdateBodySection3]
     sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
@@ -507,10 +521,29 @@ class UpdateSdsSdsProductSection1Manufacturer(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class UpdateSdsSdsSection2Label(BaseModel):
+    id: int
+    sds_id: str
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    signal_words: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
 class UpdateSdsSdsProduct(BaseModel):
     id: int
     name: str
     sds_id: str
+    sds_section2_label: UpdateSdsSdsSection2Label
     sds_section3_list: List[UpdateSdsSdsProductSection3]
     sds_section9_list: List[UpdateSdsSdsProductSection9]
     sds_section8_acgih_list: List[UpdateSdsSection8ACGIH]
@@ -600,24 +633,6 @@ class UpdateSdsSdsSection2Ghs(BaseModel):
     deleted_at: Optional[datetime]
 
 
-class UpdateSdsSdsSection2Label(BaseModel):
-    id: int
-    sds_id: str
-    bomb: bool
-    fire: bool
-    fire_circle: bool
-    gas: bool
-    toxic: bool
-    corrosion: bool
-    exclamation: bool
-    health: bool
-    environment: bool
-    signal_words: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime]
-
-
 class UpdateSdsSds(BaseModel):
     id: int
     uuid: str
@@ -634,7 +649,6 @@ class UpdateSdsSds(BaseModel):
     updated_at: datetime
     deleted_at: Optional[datetime]
     sds_section2_ghs: UpdateSdsSdsSection2Ghs
-    sds_section2_label: UpdateSdsSdsSection2Label
     sds_section2_ghs_reproductive_toxicities: List[
         UpdateSdsSdsSection2GhsReproductiveToxicity
     ]
@@ -815,10 +829,29 @@ class GetSdsSdsProductSection1Manufacturer(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class GetSdsSdsSection2Label(BaseModel):
+    id: int
+    sds_id: str
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    signal_words: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
 class GetSdsSdsProduct(BaseModel):
     id: int
     name: str
     sds_id: str
+    sds_section2_label: GetSdsSdsSection2Label
     sds_section3_list: List[GetSdsSdsProductSection3]
     sds_section9_list: List[GetSdsSdsProductSection9]
     sds_section8_acgih_list: List[GetSdsSection8ACGIH]
@@ -908,24 +941,6 @@ class GetSdsSdsSection2Ghs(BaseModel):
     deleted_at: Optional[datetime]
 
 
-class GetSdsSdsSection2Label(BaseModel):
-    id: int
-    sds_id: str
-    bomb: bool
-    fire: bool
-    fire_circle: bool
-    gas: bool
-    toxic: bool
-    corrosion: bool
-    exclamation: bool
-    health: bool
-    environment: bool
-    signal_words: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime]
-
-
 class GetSdsSds(BaseModel):
     id: int
     uuid: str
@@ -942,7 +957,6 @@ class GetSdsSds(BaseModel):
     updated_at: datetime
     deleted_at: Optional[datetime]
     sds_section2_ghs: GetSdsSdsSection2Ghs
-    sds_section2_label: GetSdsSdsSection2Label
     sds_section2_ghs_reproductive_toxicities: List[
         GetSdsSdsSection2GhsReproductiveToxicity
     ]
@@ -1126,6 +1140,20 @@ def update_admin_sds_by_excel_section8(
                         )
                         for manufacturer in product.sds_section1_manufacturers
                     ],
+                    sds_section2_label=SdsSection2LabelUpdate(
+                        sds_id=product.sds_section2_label.sds_id,
+                        sds_product_id=0,
+                        bomb=product.sds_section2_label.bomb,
+                        fire=product.sds_section2_label.fire,
+                        fire_circle=product.sds_section2_label.fire_circle,
+                        gas=product.sds_section2_label.gas,
+                        toxic=product.sds_section2_label.toxic,
+                        corrosion=product.sds_section2_label.corrosion,
+                        exclamation=product.sds_section2_label.exclamation,
+                        health=product.sds_section2_label.health,
+                        environment=product.sds_section2_label.environment,
+                        signal_words=product.sds_section2_label.signal_words,
+                    ),
                     sds_section3_list=[
                         SdsSection3Update(
                             material_name=section3.material_name,
@@ -1162,19 +1190,6 @@ def update_admin_sds_by_excel_section8(
                 )
                 for product in prev_sds.sds_products
             ],
-            sds_section2_label=SdsSection2LabelUpdate(
-                sds_id=prev_sds.sds_section2_label.sds_id,
-                bomb=prev_sds.sds_section2_label.bomb,
-                fire=prev_sds.sds_section2_label.fire,
-                fire_circle=prev_sds.sds_section2_label.fire_circle,
-                gas=prev_sds.sds_section2_label.gas,
-                toxic=prev_sds.sds_section2_label.toxic,
-                corrosion=prev_sds.sds_section2_label.corrosion,
-                exclamation=prev_sds.sds_section2_label.exclamation,
-                health=prev_sds.sds_section2_label.health,
-                environment=prev_sds.sds_section2_label.environment,
-                signal_words=prev_sds.sds_section2_label.signal_words,
-            ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=prev_sds.sds_section2_ghs.sds_id,
                 deleted_at=prev_sds.sds_section2_ghs.deleted_at,
@@ -1638,6 +1653,34 @@ def update_admin_sds_by_excel(
         else:
             revised_at = published_at
 
+        # section2 ghs labelのパース
+        df_ghs_label = df_section2.loc[0:5, COLUMN_SECTION2_LABEL,].fillna("")
+        sds_section2_label = SdsSection2LabelUpdate(
+            sds_id=sds_uuid,
+            sds_product_id=0,
+            bomb=True if df_ghs_label.at[0, "bomb"] == IS_LABEL_EXIST else False,
+            fire=True if df_ghs_label.at[0, "fire"] == IS_LABEL_EXIST else False,
+            fire_circle=True
+            if df_ghs_label.at[0, "fireCircle"] == IS_LABEL_EXIST
+            else False,
+            gas=True if df_ghs_label.at[0, "gas"] == IS_LABEL_EXIST else False,
+            corrosion=True
+            if df_ghs_label.at[0, "corrosion"] == IS_LABEL_EXIST
+            else False,
+            toxic=True if df_ghs_label.at[0, "toxic"] == IS_LABEL_EXIST else False,
+            exclamation=True
+            if df_ghs_label.at[0, "exclamation"] == IS_LABEL_EXIST
+            else False,
+            health=True if df_ghs_label.at[0, "health"] == IS_LABEL_EXIST else False,
+            environment=True
+            if df_ghs_label.at[0, "environment"] == IS_LABEL_EXIST
+            else False,
+            signal_words=df_ghs_label.at[4, "signalWords"]
+            if df_ghs_label.at[4, "signalWords"] != ""
+            else "なし"
+            if df_ghs_label.at[0, "signalWords"] == IS_LABEL_NOT_EXIST
+            else df_ghs_label.at[0, "signalWords"],
+        )
         # section1のパース
         sds_products: List[SdsProductUpdate] = []
         len_data = 0
@@ -1721,40 +1764,13 @@ def update_admin_sds_by_excel(
                     name=product_name,
                     sds_id=sds_uuid,
                     deleted_at=None,
+                    sds_section2_label=sds_section2_label,
                     sds_section3_list=[],
                     sds_section1_importers=sds_section1_importers,
                     sds_section1_manufacturers=sds_section1_manufacturers,
                     sds_section9_list=sds_section9_list,
                 )
             )
-
-        # section2 ghs labelのパース
-        df_ghs_label = df_section2.loc[0:5, COLUMN_SECTION2_LABEL,].fillna("")
-        sds_section2_label = SdsSection2LabelUpdate(
-            sds_id=sds_uuid,
-            bomb=True if df_ghs_label.at[0, "bomb"] == IS_LABEL_EXIST else False,
-            fire=True if df_ghs_label.at[0, "fire"] == IS_LABEL_EXIST else False,
-            fire_circle=True
-            if df_ghs_label.at[0, "fireCircle"] == IS_LABEL_EXIST
-            else False,
-            gas=True if df_ghs_label.at[0, "gas"] == IS_LABEL_EXIST else False,
-            corrosion=True
-            if df_ghs_label.at[0, "corrosion"] == IS_LABEL_EXIST
-            else False,
-            toxic=True if df_ghs_label.at[0, "toxic"] == IS_LABEL_EXIST else False,
-            exclamation=True
-            if df_ghs_label.at[0, "exclamation"] == IS_LABEL_EXIST
-            else False,
-            health=True if df_ghs_label.at[0, "health"] == IS_LABEL_EXIST else False,
-            environment=True
-            if df_ghs_label.at[0, "environment"] == IS_LABEL_EXIST
-            else False,
-            signal_words=df_ghs_label.at[4, "signalWords"]
-            if df_ghs_label.at[4, "signalWords"] != ""
-            else "なし"
-            if df_ghs_label.at[0, "signalWords"] == IS_LABEL_NOT_EXIST
-            else df_ghs_label.at[0, "signalWords"],
-        )
 
         # section2 ghsのパース
         df_ghs = df_section2.loc[:, COLUMN_SECTION2_GHS]
@@ -2304,6 +2320,20 @@ def update_admin_sds_assistant_log(
                         )
                         for manufacturer in product.sds_section1_manufacturers
                     ],
+                    sds_section2_label=SdsSection2LabelUpdate(
+                        sds_id=product.sds_id,
+                        sds_product_id=0,
+                        bomb=product.sds_section2_label.bomb,
+                        fire=product.sds_section2_label.fire,
+                        fire_circle=product.sds_section2_label.fire_circle,
+                        gas=product.sds_section2_label.gas,
+                        toxic=product.sds_section2_label.toxic,
+                        corrosion=product.sds_section2_label.corrosion,
+                        exclamation=product.sds_section2_label.exclamation,
+                        health=product.sds_section2_label.health,
+                        environment=product.sds_section2_label.environment,
+                        signal_words=product.sds_section2_label.signal_words,
+                    ),
                     sds_section3_list=[
                         SdsSection3Update(
                             material_name=section3.material_name,
@@ -2405,19 +2435,6 @@ def update_admin_sds_assistant_log(
                 )
                 for product in prev_sds.sds_products
             ],
-            sds_section2_label=SdsSection2LabelUpdate(
-                sds_id=prev_sds.sds_section2_label.sds_id,
-                bomb=prev_sds.sds_section2_label.bomb,
-                fire=prev_sds.sds_section2_label.fire,
-                fire_circle=prev_sds.sds_section2_label.fire_circle,
-                gas=prev_sds.sds_section2_label.gas,
-                toxic=prev_sds.sds_section2_label.toxic,
-                corrosion=prev_sds.sds_section2_label.corrosion,
-                exclamation=prev_sds.sds_section2_label.exclamation,
-                health=prev_sds.sds_section2_label.health,
-                environment=prev_sds.sds_section2_label.environment,
-                signal_words=prev_sds.sds_section2_label.signal_words,
-            ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=prev_sds.sds_section2_ghs.sds_id,
                 deleted_at=prev_sds.sds_section2_ghs.deleted_at,
@@ -2568,6 +2585,20 @@ def update_admin_sds_assistant_log_crosscheck(
                         )
                         for manufacturer in product.sds_section1_manufacturers
                     ],
+                    sds_section2_label=SdsSection2LabelUpdate(
+                        sds_id=product.sds_section2_label.sds_id,
+                        sds_product_id=0,
+                        bomb=product.sds_section2_label.bomb,
+                        fire=product.sds_section2_label.fire,
+                        fire_circle=product.sds_section2_label.fire_circle,
+                        gas=product.sds_section2_label.gas,
+                        toxic=product.sds_section2_label.toxic,
+                        corrosion=product.sds_section2_label.corrosion,
+                        exclamation=product.sds_section2_label.exclamation,
+                        health=product.sds_section2_label.health,
+                        environment=product.sds_section2_label.environment,
+                        signal_words=product.sds_section2_label.signal_words,
+                    ),
                     sds_section3_list=[
                         SdsSection3Update(
                             material_name=section3.material_name,
@@ -2669,19 +2700,6 @@ def update_admin_sds_assistant_log_crosscheck(
                 )
                 for product in prev_sds.sds_products
             ],
-            sds_section2_label=SdsSection2LabelUpdate(
-                sds_id=prev_sds.sds_section2_label.sds_id,
-                bomb=prev_sds.sds_section2_label.bomb,
-                fire=prev_sds.sds_section2_label.fire,
-                fire_circle=prev_sds.sds_section2_label.fire_circle,
-                gas=prev_sds.sds_section2_label.gas,
-                toxic=prev_sds.sds_section2_label.toxic,
-                corrosion=prev_sds.sds_section2_label.corrosion,
-                exclamation=prev_sds.sds_section2_label.exclamation,
-                health=prev_sds.sds_section2_label.health,
-                environment=prev_sds.sds_section2_label.environment,
-                signal_words=prev_sds.sds_section2_label.signal_words,
-            ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=prev_sds.sds_section2_ghs.sds_id,
                 deleted_at=prev_sds.sds_section2_ghs.deleted_at,
@@ -2784,16 +2802,6 @@ async def update_sds(
     company_name: str = Body(default=""),
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
-    bomb: bool = Body(default=False),
-    fire: bool = Body(default=False),
-    fire_circle: bool = Body(default=False),
-    gas: bool = Body(default=False),
-    corrosion: bool = Body(default=False),
-    toxic: bool = Body(default=False),
-    exclamation: bool = Body(default=False),
-    health: bool = Body(default=False),
-    environment: bool = Body(default=False),
-    signal_words: str = Body(default=""),
     explosives: str = Body(default=""),
     flammable_gases: str = Body(default=""),
     aerosols: str = Body(default=""),
@@ -2916,6 +2924,21 @@ async def update_sds(
                         )
                         for manufacturer in p.manufacturers
                     ],
+                    sds_section2_label=SdsSection2LabelUpdate(
+                        sds_id=prev_sds.uuid,
+                        sds_product_id=0,
+                        bomb=p.sds_section2_label.bomb,
+                        fire=p.sds_section2_label.fire,
+                        fire_circle=p.sds_section2_label.fire_circle,
+                        gas=p.sds_section2_label.gas,
+                        corrosion=p.sds_section2_label.corrosion,
+                        toxic=p.sds_section2_label.toxic,
+                        exclamation=p.sds_section2_label.exclamation,
+                        health=p.sds_section2_label.health,
+                        environment=p.sds_section2_label.environment,
+                        signal_words=p.sds_section2_label.signal_words,
+                        deleted_at=None,
+                    ),
                     sds_section8_jsoh_list=[
                         SdsSection8JSOHUpdate(
                             category_concentration=section8.category_concentration,
@@ -2999,20 +3022,6 @@ async def update_sds(
                 )
                 for p in products
             ],
-            sds_section2_label=SdsSection2LabelUpdate(
-                sds_id=prev_sds.uuid,
-                bomb=bomb,
-                fire=fire,
-                fire_circle=fire_circle,
-                gas=gas,
-                corrosion=corrosion,
-                toxic=toxic,
-                exclamation=exclamation,
-                health=health,
-                environment=environment,
-                signal_words=signal_words,
-                deleted_at=None,
-            ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=sds_id,
                 deleted_at=None,

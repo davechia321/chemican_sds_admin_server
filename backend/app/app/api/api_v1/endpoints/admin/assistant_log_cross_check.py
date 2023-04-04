@@ -254,6 +254,20 @@ def update_cross_checking_log_end(
                         )
                         for manufacturer in product.sds_section1_manufacturers
                     ],
+                    sds_section2_label=SdsSection2LabelUpdate(
+                        sds_id=product.sds_section2_label.sds_id,
+                        sds_product_id=0,
+                        bomb=product.sds_section2_label.bomb,
+                        fire=product.sds_section2_label.fire,
+                        fire_circle=product.sds_section2_label.fire_circle,
+                        gas=product.sds_section2_label.gas,
+                        toxic=product.sds_section2_label.toxic,
+                        corrosion=product.sds_section2_label.corrosion,
+                        exclamation=product.sds_section2_label.exclamation,
+                        health=product.sds_section2_label.health,
+                        environment=product.sds_section2_label.environment,
+                        signal_words=product.sds_section2_label.signal_words,
+                    ),
                     sds_section3_list=[
                         SdsSection3Update(
                             material_name=section3.material_name,
@@ -355,19 +369,6 @@ def update_cross_checking_log_end(
                 )
                 for product in prev_sds.sds_products
             ],
-            sds_section2_label=SdsSection2LabelUpdate(
-                sds_id=prev_sds.sds_section2_label.sds_id,
-                bomb=prev_sds.sds_section2_label.bomb,
-                fire=prev_sds.sds_section2_label.fire,
-                fire_circle=prev_sds.sds_section2_label.fire_circle,
-                gas=prev_sds.sds_section2_label.gas,
-                toxic=prev_sds.sds_section2_label.toxic,
-                corrosion=prev_sds.sds_section2_label.corrosion,
-                exclamation=prev_sds.sds_section2_label.exclamation,
-                health=prev_sds.sds_section2_label.health,
-                environment=prev_sds.sds_section2_label.environment,
-                signal_words=prev_sds.sds_section2_label.signal_words,
-            ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=prev_sds.sds_section2_ghs.sds_id,
                 deleted_at=prev_sds.sds_section2_ghs.deleted_at,

@@ -334,19 +334,31 @@
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">2. GHSラベル</div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
               </v-card-text>
               <SdsTableSection2GHS
+                v-if="products.length"
                 :isValid.sync="isValidSection2Label"
-                :bomb="bomb"
-                :fire="fire"
-                :fireCircle="fireCircle"
-                :gas="gas"
-                :toxic="toxic"
-                :corrosion="corrosion"
-                :exclamation="exclamation"
-                :health="health"
-                :environment="environment"
-                :signalWords="signalWords"
+                :bomb="products[productIndex].sds_section2_label.bomb"
+                :fire="products[productIndex].sds_section2_label.fire"
+                :fireCircle="
+                  products[productIndex].sds_section2_label.fire_circle
+                "
+                :gas="products[productIndex].sds_section2_label.gas"
+                :toxic="products[productIndex].sds_section2_label.toxic"
+                :corrosion="products[productIndex].sds_section2_label.corrosion"
+                :exclamation="
+                  products[productIndex].sds_section2_label.exclamation
+                "
+                :health="products[productIndex].sds_section2_label.health"
+                :environment="
+                  products[productIndex].sds_section2_label.environment
+                "
+                :signalWords="
+                  products[productIndex].sds_section2_label.signal_words
+                "
                 @update:bomb="updateBomb"
                 @update:fire="updateFire"
                 @update:fireCircle="updateFireCircle"
@@ -635,6 +647,24 @@ export interface SdsProduct {
   id: number;
   name: string;
   sds_id: string;
+  sds_section2_label: {
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    bomb: boolean;
+    fire: boolean;
+    fire_circle: boolean;
+    gas: boolean;
+    toxic: boolean;
+    corrosion: boolean;
+    exclamation: boolean;
+    health: boolean;
+    environment: boolean;
+    signal_words: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  };
   sds_section3_list: Array<{
     id: number;
     material_name: string;
@@ -857,16 +887,6 @@ const props = defineProps({
     type: Array as PropType<Array<SdsProduct>>,
     default: () => [],
   },
-  bomb: { type: Boolean, default: false },
-  fire: { type: Boolean, default: false },
-  fireCircle: { type: Boolean, default: false },
-  gas: { type: Boolean, default: false },
-  toxic: { type: Boolean, default: false },
-  corrosion: { type: Boolean, default: false },
-  exclamation: { type: Boolean, default: false },
-  health: { type: Boolean, default: false },
-  environment: { type: Boolean, default: false },
-  signalWords: { type: String, default: false },
   explosives: {
     type: String,
     required: true,
@@ -1087,16 +1107,6 @@ const emits = defineEmits<{
   (e: 'updateCompanySds'): void;
   (e: 'deleteCompanySds'): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
-  (e: 'update:bomb', data: Object): void;
-  (e: 'update:fire', data: Object): void;
-  (e: 'update:fireCircle', data: Object): void;
-  (e: 'update:gas', data: Object): void;
-  (e: 'update:toxic', data: Object): void;
-  (e: 'update:corrosion', data: Object): void;
-  (e: 'update:exclamation', data: Object): void;
-  (e: 'update:health', data: Object): void;
-  (e: 'update:environment', data: Object): void;
-  (e: 'update:signalWords', data: string): void;
   (e: 'update:explosives', data: string): void;
   (e: 'update:flammableGases', data: string): void;
   (e: 'update:aerosols', data: string): void;
@@ -1547,44 +1557,74 @@ const updatePdf = (e: Object) => {
   emits('update:pdf', e);
 };
 
-const updateBomb = (e: Object) => {
-  emits('update:bomb', e);
+const updateBomb = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.bomb = e;
+
+  emits('update:products', updatedData);
 };
 
-const updateFire = (e: Object) => {
-  emits('update:fire', e);
+const updateFire = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.fire = e;
+
+  emits('update:products', updatedData);
 };
 
-const updateFireCircle = (e: Object) => {
-  emits('update:fireCircle', e);
+const updateFireCircle = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.fire_circle = e;
+
+  emits('update:products', updatedData);
 };
 
-const updateGas = (e: Object) => {
-  emits('update:gas', e);
+const updateGas = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.gas = e;
+
+  emits('update:products', updatedData);
 };
 
-const updateToxic = (e: Object) => {
-  emits('update:toxic', e);
+const updateToxic = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.toxic = e;
+
+  emits('update:products', updatedData);
 };
 
-const updateCorrosion = (e: Object) => {
-  emits('update:corrosion', e);
+const updateCorrosion = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.corrosion = e;
+
+  emits('update:products', updatedData);
 };
 
-const updateExclamation = (e: Object) => {
-  emits('update:exclamation', e);
+const updateExclamation = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.exclamation = e;
+
+  emits('update:products', updatedData);
 };
 
-const updateHealth = (e: Object) => {
-  emits('update:health', e);
+const updateHealth = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.health = e;
+
+  emits('update:products', updatedData);
 };
 
-const updateEnvironment = (e: Object) => {
-  emits('update:environment', e);
+const updateEnvironment = (e: boolean) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.environment = e;
+
+  emits('update:products', updatedData);
 };
 
 const updateSignalWords = (e: string) => {
-  emits('update:signalWords', e);
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label.signal_words = e;
+
+  emits('update:products', updatedData);
 };
 
 const updateExplosives = (e: string) => {

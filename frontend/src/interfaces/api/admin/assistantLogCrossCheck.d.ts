@@ -28,22 +28,6 @@ export interface AdminGetAssistantLogCrossChecksWithSdsResponse {
       company_id: string;
       published_at: string | null;
       revised_at: string | null;
-      sds_section2_label: {
-        id: number;
-        sds_id: string;
-        bomb: boolean;
-        fire: boolean;
-        fire_circle: boolean;
-        gas: boolean;
-        toxic: boolean;
-        corrosion: boolean;
-        exclamation: boolean;
-        health: boolean;
-        environment: boolean;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      };
       sds_section2_ghs: {
         id: number;
         sds_id: string;
@@ -120,6 +104,23 @@ export interface AdminGetAssistantLogCrossChecksWithSdsResponse {
         id: number;
         name: string;
         sds_id: string;
+        sds_section2_label: {
+          id: number;
+          sds_id: string;
+          sds_product_id: number;
+          bomb: boolean;
+          fire: boolean;
+          fire_circle: boolean;
+          gas: boolean;
+          toxic: boolean;
+          corrosion: boolean;
+          exclamation: boolean;
+          health: boolean;
+          environment: boolean;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        };
         sds_section3_list: Array<{
           id: number;
           material_name: string;

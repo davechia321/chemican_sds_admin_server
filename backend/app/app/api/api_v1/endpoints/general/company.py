@@ -271,8 +271,23 @@ class SdsUpdateBodyManufacturer(BaseModel):
     phone: str
 
 
+class SdsUpdateBodySection2Label(BaseModel):
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    signal_words: str
+    deleted_at: Optional[datetime.datetime]
+
+
 class SdsUpdateBodyProduct(BaseModel):
     name: str
+    sds_section2_label: SdsUpdateBodySection2Label
     sds_section3_list: List[SdsUpdateBodySection3]
     sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
@@ -1576,19 +1591,6 @@ async def post_sdses(
                 status_id=StatusId.ASSORT,
                 note=note,
                 sds_products=[],
-                sds_section2_label=SdsSection2LabelCreate(
-                    sds_id=sds_uuid,
-                    bomb=False,
-                    fire=False,
-                    fire_circle=False,
-                    gas=False,
-                    corrosion=False,
-                    toxic=False,
-                    exclamation=False,
-                    health=False,
-                    environment=False,
-                    signal_words="",
-                ),
                 sds_section2_ghs_reproductive_toxicities=[],
                 sds_section2_ghs_toxicity_repeated_exposures=[],
                 sds_section2_ghs_toxicity_single_exposures=[],
@@ -1777,16 +1779,6 @@ async def update_sds(
     data: str = Body(default=""),
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
-    bomb: bool = Body(default=False),
-    fire: bool = Body(default=False),
-    fire_circle: bool = Body(default=False),
-    gas: bool = Body(default=False),
-    corrosion: bool = Body(default=False),
-    toxic: bool = Body(default=False),
-    exclamation: bool = Body(default=False),
-    health: bool = Body(default=False),
-    environment: bool = Body(default=False),
-    signal_words: str = Body(default=""),
     explosives: str = Body(default=""),
     flammable_gases: str = Body(default=""),
     aerosols: str = Body(default=""),
@@ -1880,6 +1872,21 @@ async def update_sds(
                     name=p.name,
                     sds_id=sds_id,
                     deleted_at=None,
+                    sds_section2_label=SdsSection2LabelUpdate(
+                        sds_id=prev_sds.uuid,
+                        sds_product_id=0,
+                        bomb=p.sds_section2_label.bomb,
+                        fire=p.sds_section2_label.fire,
+                        fire_circle=p.sds_section2_label.fire_circle,
+                        gas=p.sds_section2_label.gas,
+                        corrosion=p.sds_section2_label.corrosion,
+                        toxic=p.sds_section2_label.toxic,
+                        exclamation=p.sds_section2_label.exclamation,
+                        health=p.sds_section2_label.health,
+                        environment=p.sds_section2_label.environment,
+                        signal_words=p.sds_section2_label.signal_words,
+                        deleted_at=None,
+                    ),
                     sds_section3_list=[
                         SdsSection3Update(
                             material_name=sec3.material_name,
@@ -2000,20 +2007,6 @@ async def update_sds(
                 )
                 for p in products
             ],
-            sds_section2_label=SdsSection2LabelUpdate(
-                sds_id=prev_sds.uuid,
-                bomb=bomb,
-                fire=fire,
-                fire_circle=fire_circle,
-                gas=gas,
-                corrosion=corrosion,
-                toxic=toxic,
-                exclamation=exclamation,
-                health=health,
-                environment=environment,
-                signal_words=signal_words,
-                deleted_at=None,
-            ),
             sds_section2_ghs=SdsSection2GhsUpdate(
                 sds_id=sds_id,
                 deleted_at=None,

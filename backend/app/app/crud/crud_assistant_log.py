@@ -51,7 +51,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(joinedload(AssistantLog.sds))
             .options(noload(AssistantLog.sds, Sds.assistant_logs))
             .options(noload(AssistantLog.sds, Sds.sds_products))
-            .options(noload(AssistantLog.sds, Sds.sds_section2_label))
             .options(noload(AssistantLog.sds, Sds.sds_section2_ghs))
             .options(
                 noload(AssistantLog.sds, Sds.sds_section2_ghs_reproductive_toxicities)
@@ -96,7 +95,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(joinedload(AssistantLog.sds))
             .options(noload(AssistantLog.sds, Sds.assistant_logs))
             .options(noload(AssistantLog.sds, Sds.sds_products))
-            .options(noload(AssistantLog.sds, Sds.sds_section2_label))
             .options(noload(AssistantLog.sds, Sds.sds_section2_ghs))
             .options(
                 noload(AssistantLog.sds, Sds.sds_section2_ghs_reproductive_toxicities)

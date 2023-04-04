@@ -156,16 +156,6 @@
       :companyName.sync="sds.company_name"
       :products.sync="sds.sds_products"
       :note.sync="sds.note"
-      :bomb.sync="sds.sds_section2_label.bomb"
-      :fire.sync="sds.sds_section2_label.fire"
-      :fireCircle.sync="sds.sds_section2_label.fire_circle"
-      :gas.sync="sds.sds_section2_label.gas"
-      :toxic.sync="sds.sds_section2_label.toxic"
-      :corrosion.sync="sds.sds_section2_label.corrosion"
-      :exclamation.sync="sds.sds_section2_label.exclamation"
-      :health.sync="sds.sds_section2_label.health"
-      :environment.sync="sds.sds_section2_label.environment"
-      :signalWords.sync="sds.sds_section2_label.signal_words"
       :explosives.sync="sds.sds_section2_ghs.explosives"
       :flammableGases.sync="sds.sds_section2_ghs.flammableGases"
       :aerosols.sync="sds.sds_section2_ghs.aerosols"
@@ -274,23 +264,6 @@ const sds = ref<CompanySds>({
   updated_at: '',
   deleted_at: '',
   assistant_logs: [],
-  sds_section2_label: {
-    id: 0,
-    sds_id: '',
-    bomb: false,
-    fire: false,
-    fire_circle: false,
-    gas: false,
-    toxic: false,
-    corrosion: false,
-    exclamation: false,
-    health: false,
-    environment: false,
-    signal_words: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
   sds_section2_ghs: {
     id: 0,
     sds_id: '',
@@ -397,8 +370,6 @@ const fetchAdminSds = async (): Promise<void> => {
     sds.value.created_at = res.data.sds.created_at;
     sds.value.updated_at = res.data.sds.updated_at;
     sds.value.deleted_at = res.data.sds.deleted_at;
-
-    sds.value.sds_section2_label = res.data.sds.sds_section2_label;
 
     sds.value.sds_section2_ghs.explosives =
       res.data.sds.sds_section2_ghs.explosives;
@@ -586,16 +557,6 @@ const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
       company_name: data.company_name,
       published_at: data.published_at,
       revised_at: data.revised_at,
-      bomb: data.sds_section2_label.bomb,
-      fire: data.sds_section2_label.fire,
-      fire_circle: data.sds_section2_label.fire_circle,
-      gas: data.sds_section2_label.gas,
-      corrosion: data.sds_section2_label.corrosion,
-      toxic: data.sds_section2_label.toxic,
-      exclamation: data.sds_section2_label.exclamation,
-      health: data.sds_section2_label.health,
-      environment: data.sds_section2_label.environment,
-      signal_words: data.sds_section2_label.signal_words,
       explosives: data.sds_section2_ghs.explosives,
       flammable_gases: data.sds_section2_ghs.flammableGases,
       aerosols: data.sds_section2_ghs.aerosols,
@@ -650,6 +611,18 @@ const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
       products: data.sds_products.map((x) => {
         return {
           name: x.name,
+          sds_section2_label: {
+            bomb: x.sds_section2_label.bomb,
+            fire: x.sds_section2_label.fire,
+            fire_circle: x.sds_section2_label.fire_circle,
+            gas: x.sds_section2_label.gas,
+            corrosion: x.sds_section2_label.corrosion,
+            toxic: x.sds_section2_label.toxic,
+            exclamation: x.sds_section2_label.exclamation,
+            health: x.sds_section2_label.health,
+            environment: x.sds_section2_label.environment,
+            signal_words: x.sds_section2_label.signal_words,
+          },
           sds_section3_list: x.sds_section3_list.map((s3) => {
             return {
               material_name: s3.material_name,

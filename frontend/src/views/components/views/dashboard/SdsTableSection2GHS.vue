@@ -170,15 +170,15 @@ const opacity = (value: boolean): number => {
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
-  (e: 'update:bomb', data: Object): void;
-  (e: 'update:fire', data: Object): void;
-  (e: 'update:fireCircle', data: Object): void;
-  (e: 'update:gas', data: Object): void;
-  (e: 'update:toxic', data: Object): void;
-  (e: 'update:corrosion', data: Object): void;
-  (e: 'update:exclamation', data: Object): void;
-  (e: 'update:health', data: Object): void;
-  (e: 'update:environment', data: Object): void;
+  (e: 'update:bomb', data: boolean): void;
+  (e: 'update:fire', data: boolean): void;
+  (e: 'update:fireCircle', data: boolean): void;
+  (e: 'update:gas', data: boolean): void;
+  (e: 'update:toxic', data: boolean): void;
+  (e: 'update:corrosion', data: boolean): void;
+  (e: 'update:exclamation', data: boolean): void;
+  (e: 'update:health', data: boolean): void;
+  (e: 'update:environment', data: boolean): void;
   (e: 'update:signalWords', data: string): void;
 }>();
 

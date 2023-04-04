@@ -96,7 +96,6 @@ export interface SdsAdminShowResponseSds {
   company_id: string;
   published_at: string | null;
   revised_at: string | null;
-  sds_section2_label: SdsAdminShowResponseSdsSection2Label;
   sds_section2_ghs: {
     id: number;
     sds_id: string;
@@ -205,6 +204,7 @@ export interface SdsAdminShowResponseAssistantLogUser {
 export interface SdsAdminShowResponseSdsSection2Label {
   id: number;
   sds_id: string;
+  sds_product_id: number;
   bomb: boolean;
   fire: boolean;
   fire_circle: boolean;
@@ -268,6 +268,7 @@ export interface SdsAdminShowResponseSdsProduct {
   id: number;
   name: string;
   sds_id: string;
+  sds_section2_label: SdsAdminShowResponseSdsSection2Label;
   sds_section3_list: Array<SdsAdminShowResponseSdsSection3>;
   sds_section9_list: Array<SdsAdminShowResponseSdsSection9>;
   sds_section1_importers: Array<SdsAdminShowResponseSdsSection1Importer>;
