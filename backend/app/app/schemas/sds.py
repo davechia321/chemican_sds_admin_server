@@ -16,11 +16,6 @@ from app.schemas.sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposureUpdate,
     SdsSection2GhsUpdate,
 )
-from app.schemas.sds_section2_label import (
-    SdsSection2LabelBase,
-    SdsSection2LabelCreate,
-    SdsSection2LabelUpdate,
-)
 from app.schemas.sds_section8 import (
     SdsSection8Base,
     SdsSection8Create,
@@ -50,7 +45,6 @@ class SdsBase(BaseModel):
     note: str
     status_id: int
     sds_products: List[SdsProductBase]
-    sds_section2_label: Optional[SdsSection2LabelBase]
     sds_section2_ghs: SdsSection2GhsBase
     sds_section2_ghs_reproductive_toxicities: List[
         SdsSection2GhsReproductiveToxicityBase
@@ -79,7 +73,6 @@ class SdsCreate(SdsBase):
     note: str
     status_id: int
     sds_products: List[SdsProductCreate]
-    sds_section2_label: Optional[SdsSection2LabelCreate]
     sds_section2_ghs: SdsSection2GhsCreate
     sds_section2_ghs_reproductive_toxicities: List[
         SdsSection2GhsReproductiveToxicityCreate
@@ -108,7 +101,6 @@ class SdsUpdate(SdsBase):
     note: str
     status_id: int
     sds_products: List[SdsProductUpdate]
-    sds_section2_label: Optional[SdsSection2LabelUpdate]
     sds_section2_ghs: SdsSection2GhsUpdate
     sds_section2_ghs_reproductive_toxicities: List[
         SdsSection2GhsReproductiveToxicityUpdate

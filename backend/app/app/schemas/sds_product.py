@@ -11,6 +11,11 @@ from app.schemas.sds_section1 import (
     SdsSection1ImporterCreate,
     SdsSection1ImporterUpdate,
 )
+from app.schemas.sds_section2_label import (
+    SdsSection2LabelBase,
+    SdsSection2LabelCreate,
+    SdsSection2LabelUpdate,
+)
 from app.schemas.sds_section3 import (
     SdsSection3Base,
     SdsSection3Create,
@@ -38,6 +43,7 @@ from app.schemas.sds_section9 import (
 class SdsProductBase(BaseModel):
     name: str
     sds_id: str
+    sds_section2_label: SdsSection2LabelBase
     sds_section3_list: List[SdsSection3Base]
     sds_section9_list: List[SdsSection9Base]
     sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
@@ -52,6 +58,7 @@ class SdsProductBase(BaseModel):
 class SdsProductCreate(SdsProductBase):
     name: str
     sds_id: str
+    sds_section2_label: SdsSection2LabelCreate
     sds_section3_list: List[SdsSection3Create]
     sds_section9_list: List[SdsSection9Create]
     sds_section1_manufacturers: List[SdsSection1ManufacturerCreate]
@@ -66,6 +73,7 @@ class SdsProductCreate(SdsProductBase):
 class SdsProductUpdate(SdsProductBase):
     name: str
     sds_id: str
+    sds_section2_label: SdsSection2LabelUpdate
     sds_section3_list: List[SdsSection3Update]
     sds_section9_list: List[SdsSection9Update]
     sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate]

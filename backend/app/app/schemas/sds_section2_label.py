@@ -17,6 +17,7 @@ class SdsSection2LabelBase(BaseModel):
     environment: bool
     signal_words: str
     sds_id: str
+    sds_product_id: int
     deleted_at: Optional[datetime] = None
 
 
@@ -33,6 +34,7 @@ class SdsSection2LabelCreate(SdsSection2LabelBase):
     environment: bool
     signal_words: str
     sds_id: str
+    sds_product_id: int
     deleted_at: Optional[datetime] = None
 
 
@@ -49,6 +51,7 @@ class SdsSection2LabelUpdate(SdsSection2LabelBase):
     environment: bool
     signal_words: str
     sds_id: str
+    sds_product_id: int
     deleted_at: Optional[datetime] = None
 
 
