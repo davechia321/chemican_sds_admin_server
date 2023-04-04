@@ -663,7 +663,7 @@ def create_whitelist_ip():
     session = SessionLocal()
     whitelist_ip_in = schemas.WhitelistIpCreate(
         company_id=customer_company_uuid,
-        ip_address="127.0.0.0",
+        ip_address="127.0.0.1",
         name="株式会社Before Test:IPアドレス",
     )
     whitelist_ip = crud.whitelist_ip.create(

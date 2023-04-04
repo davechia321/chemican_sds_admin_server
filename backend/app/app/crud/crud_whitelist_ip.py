@@ -29,7 +29,7 @@ class CRUDWhitelistIp(CRUDBase[WhitelistIp, WhitelistIpCreate, WhitelistIpUpdate
 
     def get_multi_by_company_id(
         self, db: Session, *, company_id: str
-    ) -> Optional[WhitelistIp]:
+    ) -> List[WhitelistIp]:
         return db.query(WhitelistIp).filter(WhitelistIp.company_id == company_id).all()
 
     def get_by_company_id_and_ip_address(
