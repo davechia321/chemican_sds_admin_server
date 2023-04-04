@@ -21,7 +21,6 @@ from app.models.sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposure,
 )
 from app.models.sds_section3 import SdsSection3
-from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_type import SdsType
 from sqlalchemy import (
     Column,
@@ -85,9 +84,6 @@ class Sds(Base):
         uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
-    )
-    sds_section2_label = relationship(
-        "SdsSection2Label", back_populates="sds", uselist=False, lazy="joined"
     )
     sds_section2_ghs = relationship(
         "SdsSection2Ghs", back_populates="sds", uselist=False, lazy="joined"
@@ -154,7 +150,6 @@ class Sds(Base):
         assistant_log_section8_list: List[AssistantLogSection8] = [],
         sds_section1_manufacturers: List[SdsSection1Manufacturer] = [],
         sds_section1_importers: List[SdsSection1Importer] = [],
-        sds_section2_label: Optional[SdsSection2Label] = None,
         sds_section2_ghs_reproductive_toxicities: List[
             SdsSection2GhsReproductiveToxicity
         ] = [],
@@ -187,7 +182,6 @@ class Sds(Base):
         self.sds_products = sds_products
         self.sds_section1_manufacturers = sds_section1_manufacturers
         self.sds_section1_importers = sds_section1_importers
-        self.sds_section2_label = sds_section2_label
         self.sds_section2_ghs = sds_section2_ghs
         self.sds_section2_ghs_toxicity_repeated_exposures = (
             sds_section2_ghs_toxicity_repeated_exposures

@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 
 from sqlalchemy import (
     Column,
@@ -13,6 +13,7 @@ from sqlalchemy.sql.functions import current_timestamp
 from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
+from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import SdsSection3
 from app.models.sds_section8 import (  # noqa
     SdsSection8,
@@ -60,6 +61,13 @@ class SdsProduct(Base):
         uselist=True,
         cascade="all, delete-orphan",
     )
+    sds_section2_label = relationship(
+        "SdsSection2Label",
+        back_populates="sds_product",
+        uselist=False,
+        cascade="all, delete-orphan",
+        lazy="subquery",
+    )
     sds_section3_list = relationship(
         "SdsSection3",
         back_populates="sds_product",
@@ -89,6 +97,7 @@ class SdsProduct(Base):
         self,
         name: str,
         sds_id: str,
+        sds_section2_label: SdsSection2Label,
         sds_section1_manufacturers: List[SdsSection1Manufacturer] = [],
         sds_section1_importers: List[SdsSection1Importer] = [],
         sds_section3_list: List[SdsSection3] = [],
@@ -102,6 +111,7 @@ class SdsProduct(Base):
         self.sds_section3_list = sds_section3_list
         self.sds_section1_manufacturers = sds_section1_manufacturers
         self.sds_section1_importers = sds_section1_importers
+        self.sds_section2_label = sds_section2_label
         self.sds_section8_jsoh_list = sds_section8_jsoh_list
         self.sds_section8_dnel_dmel_list = sds_section8_dnel_dmel_list
         self.sds_section8_acgih_list = sds_section8_acgih_list
