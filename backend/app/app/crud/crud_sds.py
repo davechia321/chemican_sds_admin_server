@@ -49,6 +49,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.deleted_at.is_(None))
             .options(
                 subqueryload(Sds.sds_products)
+                .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(
                     subqueryload(SdsProduct.sds_section3_list).options(
                         subqueryload(SdsSection3.sds_section3_cas_list)
@@ -79,7 +80,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
             )
-            .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
             .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -121,7 +121,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_label))
             .options(noload(Sds.sds_section2_ghs))
             .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -160,19 +159,28 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(
                 subqueryload(Sds.assistant_logs).options(
                     subqueryload(AssistantLog.user).load_only(
-                        User.uuid, User.email, User.last_name, User.first_name, User.middle_name
+                        User.uuid,
+                        User.email,
+                        User.last_name,
+                        User.first_name,
+                        User.middle_name,
                     )
                 )
             )
             .options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user).load_only(
-                        User.uuid, User.email, User.last_name, User.first_name, User.middle_name
+                        User.uuid,
+                        User.email,
+                        User.last_name,
+                        User.first_name,
+                        User.middle_name,
                     )
                 )
             )
             .options(
                 subqueryload(Sds.sds_products)
+                .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(
                     subqueryload(SdsProduct.sds_section3_list).options(
                         subqueryload(SdsSection3.sds_section3_cas_list)
@@ -203,7 +211,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
             .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -230,7 +237,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_label))
             .options(noload(Sds.sds_section2_ghs))
             .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -275,7 +281,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_label))
             .options(noload(Sds.sds_section2_ghs))
             .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -313,7 +318,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_label))
             .options(noload(Sds.sds_section2_ghs))
             .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -354,6 +358,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.status_id.in_(status_id_list))
             .options(
                 subqueryload(Sds.sds_products)
+                .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(
                     subqueryload(SdsProduct.sds_section3_list).options(
                         subqueryload(SdsSection3.sds_section3_cas_list)
@@ -384,7 +389,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
             .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -416,6 +420,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 SdsProduct(
                     name=p.name,
                     sds_id=p.sds_id,
+                    sds_section2_label=SdsSection2Label(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=0,
+                        bomb=p.sds_section2_label.bomb,
+                        fire=p.sds_section2_label.fire,
+                        fire_circle=p.sds_section2_label.fire_circle,
+                        gas=p.sds_section2_label.gas,
+                        toxic=p.sds_section2_label.toxic,
+                        corrosion=p.sds_section2_label.corrosion,
+                        exclamation=p.sds_section2_label.exclamation,
+                        health=p.sds_section2_label.health,
+                        environment=p.sds_section2_label.environment,
+                        signal_words=p.sds_section2_label.signal_words,
+                    ),
                     sds_section3_list=[
                         SdsSection3(
                             sds_id=obj_in.uuid,
@@ -560,19 +578,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
                 for p in obj_in.sds_products
             ],
-            sds_section2_label=SdsSection2Label(
-                sds_id=obj_in.uuid,
-                bomb=obj_in.sds_section2_label.bomb,
-                fire=obj_in.sds_section2_label.fire,
-                fire_circle=obj_in.sds_section2_label.fire_circle,
-                gas=obj_in.sds_section2_label.gas,
-                toxic=obj_in.sds_section2_label.toxic,
-                corrosion=obj_in.sds_section2_label.corrosion,
-                exclamation=obj_in.sds_section2_label.exclamation,
-                health=obj_in.sds_section2_label.health,
-                environment=obj_in.sds_section2_label.environment,
-                signal_words=obj_in.sds_section2_label.signal_words,
-            ),
             sds_section2_ghs=SdsSection2Ghs(
                 sds_id=obj_in.sds_section2_ghs.sds_id,
                 explosives=obj_in.sds_section2_ghs.explosives,
@@ -665,6 +670,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     SdsProduct(
                         name=p.name,
                         sds_id=p.sds_id,
+                        sds_section2_label=SdsSection2Label(
+                            sds_id=obj_in.uuid,
+                            sds_product_id=0,
+                            bomb=p.sds_section2_label.bomb,
+                            fire=p.sds_section2_label.fire,
+                            fire_circle=p.sds_section2_label.fire_circle,
+                            gas=p.sds_section2_label.gas,
+                            toxic=p.sds_section2_label.toxic,
+                            corrosion=p.sds_section2_label.corrosion,
+                            exclamation=p.sds_section2_label.exclamation,
+                            health=p.sds_section2_label.health,
+                            environment=p.sds_section2_label.environment,
+                            signal_words=p.sds_section2_label.signal_words,
+                        ),
                         sds_section3_list=[
                             SdsSection3(
                                 sds_id=obj_in.uuid,
@@ -809,19 +828,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for p in obj_in.sds_products
                 ],
-                sds_section2_label=SdsSection2Label(
-                    sds_id=obj_in.uuid,
-                    bomb=obj_in.sds_section2_label.bomb,
-                    fire=obj_in.sds_section2_label.fire,
-                    fire_circle=obj_in.sds_section2_label.fire_circle,
-                    gas=obj_in.sds_section2_label.gas,
-                    toxic=obj_in.sds_section2_label.toxic,
-                    corrosion=obj_in.sds_section2_label.corrosion,
-                    exclamation=obj_in.sds_section2_label.exclamation,
-                    health=obj_in.sds_section2_label.health,
-                    environment=obj_in.sds_section2_label.environment,
-                    signal_words=obj_in.sds_section2_label.signal_words,
-                ),
                 sds_section2_ghs=SdsSection2Ghs(
                     sds_id=obj_in.sds_section2_ghs.sds_id,
                     explosives=obj_in.sds_section2_ghs.explosives,
@@ -905,6 +911,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.deleted_at.is_(None))
             .options(
                 subqueryload(Sds.sds_products)
+                .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(
                     subqueryload(SdsProduct.sds_section3_list).options(
                         subqueryload(SdsSection3.sds_section3_cas_list)
@@ -935,7 +942,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(subqueryload(Sds.sds_section2_label))
             .options(subqueryload(Sds.sds_section2_ghs))
             .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -976,6 +982,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.query(SdsSection8JSOH).filter(SdsSection8JSOH.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3).filter(SdsSection3.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection2Label).filter(
+            SdsSection2Label.sds_id == obj_in.uuid
+        ).delete()
         db.query(SdsSection1Manufacturer).filter(
             SdsSection1Manufacturer.sds_id == obj_in.uuid
         ).delete()
@@ -1004,21 +1013,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.deleted_at = obj_in.deleted_at
         sds.note = obj_in.note
         sds.company_name = obj_in.company_name
-        sds.sds_section2_label.sds_id = obj_in.uuid
-        sds.sds_section2_label.bomb = obj_in.sds_section2_label.bomb
-        sds.sds_section2_label.fire = obj_in.sds_section2_label.fire
-        sds.sds_section2_label.fire_circle = obj_in.sds_section2_label.fire_circle
-        sds.sds_section2_label.gas = obj_in.sds_section2_label.gas
-        sds.sds_section2_label.toxic = obj_in.sds_section2_label.toxic
-        sds.sds_section2_label.corrosion = obj_in.sds_section2_label.corrosion
-        sds.sds_section2_label.exclamation = obj_in.sds_section2_label.exclamation
-        sds.sds_section2_label.health = obj_in.sds_section2_label.health
-        sds.sds_section2_label.environment = obj_in.sds_section2_label.environment
-        sds.sds_section2_label.signal_words = obj_in.sds_section2_label.signal_words
         sds.sds_products = [
             SdsProduct(
                 name=p.name,
                 sds_id=p.sds_id,
+                sds_section2_label=SdsSection2Label(
+                    sds_id=obj_in.uuid,
+                    sds_product_id=0,
+                    bomb=p.sds_section2_label.bomb,
+                    fire=p.sds_section2_label.fire,
+                    fire_circle=p.sds_section2_label.fire_circle,
+                    gas=p.sds_section2_label.gas,
+                    toxic=p.sds_section2_label.toxic,
+                    corrosion=p.sds_section2_label.corrosion,
+                    exclamation=p.sds_section2_label.exclamation,
+                    health=p.sds_section2_label.health,
+                    environment=p.sds_section2_label.environment,
+                    signal_words=p.sds_section2_label.signal_words,
+                ),
                 sds_section3_list=[
                     SdsSection3(
                         sds_id=obj_in.uuid,
@@ -1302,6 +1314,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(Sds.deleted_at.is_(None))
             .options(
                 joinedload(Sds.sds_products)
+                .options(joinedload(SdsProduct.sds_section2_label))
                 .options(
                     joinedload(SdsProduct.sds_section3_list).options(
                         joinedload(SdsSection3.sds_section3_cas_list)
@@ -1332,7 +1345,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(joinedload(Sds.sds_section2_label))
             .options(joinedload(Sds.sds_section2_ghs))
             .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
             .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
@@ -1344,7 +1356,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         for sds in sdses:
             sds.deleted_at = deleted_at
-            sds.sds_section2_label.deleted_at = deleted_at
             sds.sds_section2_ghs.deleted_at = deleted_at
             sds.sds_section14.deleted_at = deleted_at
             for toxicity in sds.sds_section2_ghs_reproductive_toxicities:
@@ -1357,6 +1368,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 section8.deleted_at = deleted_at
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at
+                sds_product.sds_section2_label.deleted_at = deleted_at
                 for section3 in sds_product.sds_section3_list:
                     section3.deleted_at = deleted_at
                     for cas in section3.sds_section3_cas_list:

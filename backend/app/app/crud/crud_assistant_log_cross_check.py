@@ -46,7 +46,6 @@ class CRUDAssistantLogCrossCheck(
             .options(joinedload(AssistantLogCrossCheck.sds))
             .options(noload(AssistantLogCrossCheck.sds, Sds.assistant_logs))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
-            .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section2_label))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section2_ghs))
             .options(
                 noload(
@@ -99,7 +98,6 @@ class CRUDAssistantLogCrossCheck(
             .options(joinedload(AssistantLogCrossCheck.sds))
             .options(noload(AssistantLogCrossCheck.sds, Sds.assistant_logs))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
-            .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section2_label))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section2_ghs))
             .options(
                 noload(
