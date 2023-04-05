@@ -189,8 +189,13 @@ import { store } from '@/store/index';
 import {
   dispatchCreateCompanySdses,
   dispatchGetGcsSignedUrl,
+  dispatchGetCompanySdsesCount,
 } from '@/store/main/actionsMain';
-import { commitAddNotification } from '@/store/main/mutations';
+import {
+  commitSetCompany,
+  commitAddNotification,
+} from '@/store/main/mutations';
+import { readCompany } from '@/store/main/getters';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
@@ -361,7 +366,21 @@ const createFiles = async () => {
   }
 };
 
+const fetchCompanySdsesCount = async (): Promise<void> => {
+  const res = await dispatchGetCompanySdsesCount(store, {
+    companyId: store.state.main.company.uuid,
+    keywordList: [],
+  });
+  if (res) {
+    commitSetCompany(store, {
+      ...readCompany(store),
+      uploaded_file_number: res.data.total,
+    });
+  }
+};
+
 onMounted((): void => {
   input.value;
+  fetchCompanySdsesCount();
 });
 </script>
