@@ -104,10 +104,7 @@ def is_company_user(
     current_user: models.User = Depends(get_current_user),
     company_id: str = "",
 ) -> models.Company:
-    company = crud.company.get_by_uuid(
-        db=db,
-        uuid=current_user.company_id,
-    )
+    company = crud.company.get_by_uuid(db=db, uuid=current_user.company_id,)
 
     if company.uuid != company_id:
         raise HTTPException(status_code=403, detail="Not Company User")
@@ -119,10 +116,7 @@ def is_auth(
     current_user: models.User = Depends(get_current_user),
     user_id: str = "",
 ) -> models.User:
-    user = crud.user.get_by_uuid(
-        db=db,
-        uuid=user_id,
-    )
+    user = crud.user.get_by_uuid(db=db, uuid=user_id,)
     if user is None:
         raise HTTPException(status_code=403, detail="Not User")
 
