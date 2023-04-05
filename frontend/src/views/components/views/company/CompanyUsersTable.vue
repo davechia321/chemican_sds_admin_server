@@ -13,7 +13,7 @@
     </thead>
     <tbody>
       <tr v-for="(user, index) in users" :key="user.email">
-        <td>{{ `${user.firstName}${user.middleName}${user.lastName}` }}</td>
+        <td>{{ `${user.lastName}${user.middleName}${user.firstName}` }}</td>
         <td>{{ user.email }}</td>
         <td>{{ user.department }}</td>
         <td>{{ user.position }}</td>
