@@ -25,9 +25,14 @@ class AdminGetUsersCompany(BaseModel):
 
 class AdminGetUsersUser(BaseModel):
     uuid: str
-    name: str
+    first_name: str
+    last_name: str
+    middle_name: str
     email: str
     company_id: str
+    department: str
+    position: str
+    phone: str
     role_id: int
     company: AdminGetUsersCompany
 
@@ -38,22 +43,37 @@ class AdminGetUsers(BaseModel):
 
 
 class AdminCreateUser(BaseModel):
-    name: str
+    first_name: str
+    last_name: str
+    middle_name: str
     email: str
+    department: str
+    position: str
+    phone: str
     company_id: str
 
 
 class AdminUpdateUser(BaseModel):
-    name: str
+    first_name: str
+    last_name: str
+    middle_name: str
     email: str
     company_id: str
+    department: str
+    position: str
+    phone: str
     role_id: int
 
 
 class AdminDeleteUser(BaseModel):
-    name: str
+    first_name: str
+    last_name: str
+    middle_name: str
     email: str
     company_id: str
+    department: str
+    position: str
+    phone: str
     deleted_at: datetime
 
 
@@ -88,9 +108,14 @@ def admin_get_users(
                 users=[
                     AdminGetUsersUser(
                         uuid=user.uuid,
-                        name=user.name,
+                        first_name=user.first_name,
+                        last_name=user.last_name,
+                        middle_name=user.middle_name,
                         email=user.email,
                         company_id=user.company_id,
+                        department=user.department,
+                        position=user.position,
+                        phone=user.phone,
                         role_id=user.role_id,
                         company=AdminGetUsersCompany(
                             uuid=user.company.uuid, name=user.company.name,
@@ -113,8 +138,13 @@ def admin_get_users(
 def admin_create_user(
     *,
     db: Session = Depends(deps.get_db),
-    name: str = Body(""),
+    first_name: str = Body(""),
+    last_name: str = Body(""),
+    middle_name: str = Body(""),
     email: EmailStr = Body(""),
+    phone: str = Body(""),
+    department: str = Body(""),
+    position: str = Body(""),
     company_id: str = Body(""),
     role_id: int = Body(RoleId.DEFAULT),
     current_user: User = Depends(deps.is_admin),
@@ -122,7 +152,9 @@ def admin_create_user(
     """
     Args:
         company_id(str): companyテーブルのuuid。
-        name(str): 招待したユーザーの氏名
+        first_name(str): 招待したユーザーの氏名
+        last_name(str): 招待したユーザーの氏名
+        middle_name(str): 招待したユーザーの氏名
         email(str): 招待したユーザーのemail
         password(str): 招待したユーザーのpassword
     Returns:
@@ -139,17 +171,31 @@ def admin_create_user(
         user_id = str(uuid.uuid4())
         user_in = UserCreate(
             uuid=user_id,
-            name=name,
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
             email=email,
             company_id=company_id,
             password=str(uuid.uuid4()),
             is_active=True,
             role_id=role_id,
+            department=department,
+            position=position,
+            phone=phone,
         )
         user = crud.user.create(db, obj_in=user_in)
 
         res = jsonable_encoder(
-            AdminCreateUser(name=name, email=email, company_id=company_id,)
+            AdminCreateUser(
+                first_name=first_name,
+                last_name=last_name,
+                middle_name=middle_name,
+                email=email,
+                company_id=company_id,
+                department=department,
+                position=position,
+                phone=phone,
+            )
         )
         return JSONResponse(content=res)
 
@@ -165,8 +211,13 @@ def admin_update_user(
     *,
     db: Session = Depends(deps.get_db),
     user_id: str = "",
-    name: str = Body(...),
+    first_name: str = Body(...),
+    last_name: str = Body(...),
+    middle_name: str = Body(...),
     email: EmailStr = Body(...),
+    department: str = Body(...),
+    position: str = Body(...),
+    phone: str = Body(...),
     company_id: str = Body(...),
     role_id: int = Body(...),
     current_user: User = Depends(deps.is_admin),
@@ -174,7 +225,9 @@ def admin_update_user(
     """
     Args:
         company_id(str): companyテーブルのuuid。
-        name(str): 招待したユーザーの氏名
+        first_name(str): 招待したユーザーの氏名
+        last_name(str): 招待したユーザーの氏名
+        middle_name(str): 招待したユーザーの氏名
         email(str): 招待したユーザーのemail
         password(str): 招待したユーザーのpassword
     Returns:
@@ -190,16 +243,29 @@ def admin_update_user(
             )
         user_in = UserUpdate(
             uuid=user.uuid,
-            name=name,
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
             email=email,
             company_id=company_id,
             role_id=role_id,
+            department=department,
+            position=position,
+            phone=phone,
         )
         user = crud.user.update(db, db_obj=user, obj_in=user_in)
 
         res = jsonable_encoder(
             AdminUpdateUser(
-                name=name, email=email, company_id=company_id, role_id=role_id
+                first_name=first_name,
+                last_name=last_name,
+                middle_name=middle_name,
+                email=email,
+                company_id=company_id,
+                role_id=role_id,
+                department=department,
+                position=position,
+                phone=phone,
             )
         )
         return JSONResponse(content=res)
@@ -236,9 +302,14 @@ def admin_delete_user(
 
         res = jsonable_encoder(
             AdminDeleteUser(
-                name=user.name,
+                first_name=user.first_name,
+                last_name=user.last_name,
+                middle_name=user.middle_name,
                 email=user.email,
                 company_id=user.company_id,
+                department=user.department,
+                position=user.position,
+                phone=user.phone,
                 deleted_at=user.deleted_at,
             )
         )

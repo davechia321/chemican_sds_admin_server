@@ -273,7 +273,6 @@ class GetSdsesSds(BaseModel):
     status_id: int
     timestamp: int
     updated_by: str
-    file_id: str
     company_id: str
     published_at: Optional[datetime]
     revised_at: Optional[datetime]
@@ -628,7 +627,6 @@ class UpdateSdsSds(BaseModel):
     status_id: int
     timestamp: int
     updated_by: str
-    file_id: str
     company_id: str
     published_at: Optional[datetime]
     revised_at: Optional[datetime]
@@ -937,7 +935,6 @@ class GetSdsSds(BaseModel):
     status_id: int
     timestamp: int
     updated_by: str
-    file_id: str
     company_id: str
     published_at: Optional[datetime]
     revised_at: Optional[datetime]
@@ -1023,7 +1020,7 @@ def get_expired_sdses(*, db: Session = Depends(deps.get_db),) -> None:
         for i in range(for_range):
             text = "以下のSDSが分析完了期限を過ぎています\n"
             for sds in sdses[i * LIMIT : i * LIMIT + LIMIT]:
-                text += f"【企業名】{sds.company.name}【PDF名】{sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}{'【一次入力者】'+sds.assistant_logs[0].user.name if len(sds.assistant_logs)> 0 else ''}{'【二次入力者】'+sds.assistant_log_cross_checks[0].user.name if len(sds.assistant_log_cross_checks)> 0 else ''}\n"  # noqa
+                text += f"【企業名】{sds.company.name}【PDF名】{sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}{'【一次入力者】'+sds.assistant_logs[0].user.first_name if len(sds.assistant_logs)> 0 else ''}{'【二次入力者】'+sds.assistant_log_cross_checks[0].user.first_name if len(sds.assistant_log_cross_checks)> 0 else ''}\n"  # noqa
             sendSlackNotification(
                 url=settings.SLACK_WEBHOOK_URL_LOG, text=text,  # noqa
             )
@@ -1546,8 +1543,7 @@ def update_admin_sds_by_excel(
             )
             return JSONResponse(content=res, status_code=400)
 
-        # 一時的な対応として、確定済みのSDSに対してもEXCELアップロードをできるようにする
-        if prev_sds.status_id >= StatusId.COMPLETED:
+        if prev_sds.status_id >= StatusId.CROSSCHECKING:
             res = jsonable_encoder(
                 {
                     "message": "このSDSはデータが確定しているため、EXCELアップロードができません",
@@ -2234,7 +2230,7 @@ def update_admin_sds_by_excel(
         if need_check == NEED_CHECK:
             sendSlackNotification(
                 url=settings.SLACK_WEBHOOK_URL_LOG,
-                text=f"入力データのチェック依頼が届きました\nアルバイトさん: {prev_assistant_log.user.name}\nSDS名: {prev_sds.name}\nSDSを登録した企業: {company.name}\nアルバイトさんのuser_id: {prev_assistant_log.user_id}\nSDS ID: {prev_sds.uuid}",
+                text=f"入力データのチェック依頼が届きました\nアルバイトさん: {prev_assistant_log.user.first_name}\nSDS名: {prev_sds.name}\nSDSを登録した企業: {company.name}\nアルバイトさんのuser_id: {prev_assistant_log.user_id}\nSDS ID: {prev_sds.uuid}",
             )
 
         res = jsonable_encoder({"sds": next_sds,})

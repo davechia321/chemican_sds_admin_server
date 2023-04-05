@@ -18,7 +18,7 @@
               </v-col>
               <v-col cols="5">
                 <v-combobox
-                  :disabled="!isEditing"
+                  :readonly="!isEditing"
                   :items="materialFormItems"
                   :value="material.material_name"
                   :rules="[required]"
@@ -62,7 +62,6 @@
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
                   multiple
-                  deletable-chips
                 >
                   <template v-slot:selection="comboboxActivator">
                     <v-tooltip bottom>
@@ -73,7 +72,7 @@
                             ...tooltipActivator.attrs,
                           }"
                           v-on="tooltipActivator.on"
-                          close
+                          :close="isEditing"
                           @click:close="
                             comboboxActivator.parent.selectItem(
                               comboboxActivator.item
@@ -105,6 +104,7 @@
           <td class="content-item-title col-4">区分</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :items="section8ACGIHCateoryList"
               :value="section8ACGIH.category"
               :rules="[required]"
@@ -122,6 +122,7 @@
           <td class="content-item-title col-4">ppm</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :rules="[required]"
               :items="textFormList"
               :value="section8ACGIH.ppm"
@@ -130,7 +131,6 @@
               name="ppm"
               label="ppm"
               chips
-              :readonly="!isEditing"
             />
           </td>
         </tr>
@@ -143,6 +143,7 @@
           <td class="content-item-title col-4">mg/m3</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :rules="[required]"
               :items="textFormList"
               :value="section8ACGIH.amount"
@@ -152,7 +153,6 @@
               label="mg/m3"
               type="text"
               chips
-              :readonly="!isEditing"
             />
           </td>
         </tr>
@@ -161,6 +161,7 @@
           <td class="content-item-title col-4">その他</td>
           <td>
             <v-combobox
+              :readonly="!isEditing"
               :rules="[required]"
               :items="textFormList"
               :value="section8ACGIH.other"
@@ -170,7 +171,6 @@
               label="その他"
               type="text"
               chips
-              :readonly="!isEditing"
             />
           </td>
         </tr>

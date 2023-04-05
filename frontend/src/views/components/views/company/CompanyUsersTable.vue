@@ -4,14 +4,20 @@
       <tr>
         <th class="text-left">氏名</th>
         <th class="text-left">Email</th>
+        <th class="text-left">部署名</th>
+        <th class="text-left">役職</th>
+        <th class="text-left">電話番号</th>
         <th class="text-left">作成日</th>
         <th class="text-left"></th>
       </tr>
     </thead>
     <tbody>
-      <tr v-for="user in users" :key="user.email">
-        <td>{{ user.name }}</td>
+      <tr v-for="(user, index) in users" :key="user.email">
+        <td>{{ `${user.firstName}${user.middleName}${user.lastName}` }}</td>
         <td>{{ user.email }}</td>
+        <td>{{ user.department }}</td>
+        <td>{{ user.position }}</td>
+        <td>{{ user.phone }}</td>
         <td>{{ formatDate(user.createdAt) }}</td>
         <td>
           <v-dialog
@@ -29,6 +35,7 @@
                     x-small
                     color="error"
                     v-on="{ ...tooltipActivator.on, ...dialogActivator.on }"
+                    @click="openDialog(index)"
                     v-bind="{
                       ...tooltipActivator.attrs,
                       ...dialogActivator.attrs,
@@ -59,7 +66,7 @@
                   削除する
                 </v-btn>
                 <v-spacer></v-spacer>
-                <v-btn color="primary" text @click="user.dialog = false">
+                <v-btn color="primary" text @click="closeDialog(index)">
                   キャンセル
                 </v-btn>
               </v-card-actions>
@@ -77,15 +84,9 @@ import { DateTime } from 'luxon';
 
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
+import { User } from '@/views/composables/main/general/useUser';
 
-export interface User {
-  name: string;
-  email: string;
-  createdAt: string;
-  dialog: boolean;
-}
-
-defineProps({
+const props = defineProps({
   users: {
     type: Array as PropType<Array<User>>,
     default: () => [],
@@ -95,6 +96,7 @@ defineProps({
 
 const emits = defineEmits<{
   (e: 'deleteCompanyUser', email: string): void;
+  (e: 'update:users', users: Array<User>): void;
 }>();
 
 const formatDate = (dateTime: string): string => {
@@ -108,5 +110,19 @@ const isMyAccount = (email: string): boolean => {
 
 const deleteCompanyUser = (email: string): void => {
   emits('deleteCompanyUser', email);
+};
+
+const openDialog = (index: number): void => {
+  const newUsers = [...props.users];
+  newUsers[index].dialog = true;
+
+  emits('update:users', newUsers);
+};
+
+const closeDialog = (index: number): void => {
+  const newUsers = [...props.users];
+  newUsers[index].dialog = false;
+
+  emits('update:users', newUsers);
 };
 </script>

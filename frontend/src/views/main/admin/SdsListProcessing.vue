@@ -81,16 +81,10 @@ import {
   dispatchAdminUpdateSdsStatusId,
   dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actionsAdmin';
-import AdminCompanySdsTableProcessing, {
-  AssistantLog,
-} from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';
+import AdminCompanySdsTableProcessing from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';
+import { AssistantLog } from '@/interfaces/model/admin/assistant_log';
 import { onMounted, ref } from 'vue';
-
-export interface PdfItem {
-  uuid: string | undefined;
-  assistantLogId: number | undefined;
-  comment: string | undefined;
-}
+import { PdfItem } from '@/interfaces/model/admin/pdf_type';
 
 const isValidForm = ref<boolean>(false);
 const rules = { required: required };
@@ -102,9 +96,9 @@ const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
 const dialogShow = ref<boolean>(false);
 const skipPdf = ref<PdfItem>({
-  uuid: undefined,
-  assistantLogId: undefined,
-  comment: undefined,
+  uuid: '',
+  assistantLogId: 0,
+  comment: '',
 });
 
 const fetchSdses = async (): Promise<void> => {
@@ -125,7 +119,7 @@ const fetchSdses = async (): Promise<void> => {
       ...res.data.assistant_logs.map((x) => {
         return {
           id: x.id,
-          file_id: x.file_id,
+          sds_id: x.sds_id,
           user_id: x.user_id,
           started_at: x.started_at,
           ended_at: x.ended_at,

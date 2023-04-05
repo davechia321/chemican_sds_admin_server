@@ -29,7 +29,7 @@ import {
   dispatchCheckApiError,
 } from '@/store/main/actionsMain';
 
-type MainContext = ActionContext<MainState, State>;
+export type MainContext = ActionContext<MainState, State>;
 
 export const actionsAdmin = {
   async actionAdminLogIn(
@@ -657,10 +657,15 @@ export const actionsAdmin = {
   async actionAdminCreateCompany(
     context: MainContext,
     payload: {
-      name: string;
+      first_name: string;
+      last_name: string;
+      middle_name: string;
       email: string;
       password: string;
       company_name: string;
+      phone: string;
+      department: string;
+      position: string;
       plan_id: number;
     }
   ) {

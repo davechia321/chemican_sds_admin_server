@@ -62,7 +62,6 @@
                   hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
                   chips
                   multiple
-                  deletable-chips
                 >
                   <template v-slot:selection="comboboxActivator">
                     <v-tooltip bottom>
@@ -73,7 +72,7 @@
                             ...tooltipActivator.attrs,
                           }"
                           v-on="tooltipActivator.on"
-                          close
+                          :close="isEditing"
                           @click:close="
                             comboboxActivator.parent.selectItem(
                               comboboxActivator.item

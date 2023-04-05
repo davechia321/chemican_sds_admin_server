@@ -1,42 +1,40 @@
 import base64
 import traceback
-from typing import Any, List, Optional
-from datetime import datetime
-from dateutil.relativedelta import relativedelta
 import uuid
-
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    HTTPException,
-    status,
-)
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic.networks import EmailStr
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from datetime import datetime
+from typing import Any, List, Optional
 
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
+from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
-from app.core.config import settings
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
+from dateutil.relativedelta import relativedelta
+from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 
 
 class AdminCreateCompanyCompanyUser(BaseModel):
     uuid: str
-    name: str
+    first_name: str
+    last_name: str
+    middle_name: str
     email: str
     company_id: str
     role_id: int
+    department: str
+    position: str
+    phone: str
 
 
 class AdminCreateCompanyCompany(BaseModel):
@@ -115,11 +113,16 @@ def get_admin_company_sds_data(
 def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
-    name: str = Body(...),
+    first_name: str = Body(...),
+    last_name: str = Body(...),
+    middle_name: str = Body(...),
     password: str = Body(...),
     company_name: str = Body(...),
     email: EmailStr = Body(...),
     plan_id: int = Body(...),
+    department: str = Body(...),
+    position: str = Body(...),
+    phone: str = Body(...),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
@@ -155,12 +158,17 @@ def create_company_with_user(
         )
         obj_in_user = UserCreate(
             uuid=user_id,
-            name=name,
+            first_name=first_name,
+            last_name=last_name,
+            middle_name=middle_name,
             email=email,
             company_id=company_id,
             password=password,
             is_active=True,
             role_id=RoleId.DEFAULT,
+            department=department,
+            position=position,
+            phone=phone,
         )
         crud.company.create_with_user(
             db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
@@ -168,7 +176,7 @@ def create_company_with_user(
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが登録されました\n企業名: {company_name}\nユーザー名: {name}\nEmail: {email}",  # noqa
+            text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {first_name + last_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}",  # noqa
         )
 
         res = jsonable_encoder(
@@ -186,10 +194,15 @@ def create_company_with_user(
                     users=[
                         AdminCreateCompanyCompanyUser(
                             uuid=user_id,
-                            name=name,
+                            first_name=first_name,
+                            last_name=last_name,
+                            middle_name=middle_name,
                             email=email,
                             company_id=company_id,
                             role_id=RoleId.DEFAULT,
+                            department=department,
+                            position=position,
+                            phone=phone,
                         )
                     ],
                 )

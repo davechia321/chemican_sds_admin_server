@@ -28,9 +28,8 @@ import {
   dispatchAdminGetAssistantLogCrossChecksWithSds,
   dispatchAdminGetSdsPdf,
 } from '@/store/main/actionsAdmin';
-import AdminCompanySdsTableProcessingCrossCheck, {
-  AssistantLogCrossCheck,
-} from '@/views/components/views/dashboard/AdminCompanySdsTableProcessingCrossCheck.vue';
+import AdminCompanySdsTableProcessingCrossCheck from '@/views/components/views/dashboard/AdminCompanySdsTableProcessingCrossCheck.vue';
+import { AssistantLogCrossCheck } from '@/interfaces/model/admin/assistant_log_cross_check';
 import { onMounted, ref } from 'vue';
 
 const assistantLogCrossChecks = ref<Array<AssistantLogCrossCheck>>([]);

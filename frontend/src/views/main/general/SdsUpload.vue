@@ -47,9 +47,8 @@
                 </li>
                 <li>PDFは複数枚まとめて(上限50枚まで)アップロードできます。</li>
               </ul>
-              <div class="text-body1 text-left my-5">
-                詳細は<router-link :to="{ name: 'help' }"
-                  >ヘルプページ</router-link
+              <div class="text-h5 text-left my-5">
+                詳細は<a :href="helpPageUrl" target="_blank">使い方ガイド</a
                 >をご確認ください。
               </div>
             </v-card-text>
@@ -182,7 +181,8 @@
 
 <script setup lang="ts">
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
-import { MAX_FILE_SIZE, SYMBOL_REGEX } from '@/lib/constant';
+import { MAX_FILE_SIZE } from '@/lib/constant';
+import { SYMBOL_REGEX } from '@/lib/regex';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
@@ -200,6 +200,7 @@ import UploadFileTable, {
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
 
+const helpPageUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const files = ref<Array<File>>([]);

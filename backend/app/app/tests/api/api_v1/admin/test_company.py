@@ -8,6 +8,11 @@ from sqlalchemy.orm import Session
 
 from app.tests.utils.utils import random_email, random_lower_string
 from app.constant.enum import PlanId, RoleId
+from app.tests.constant.seed import (
+    customer_company_other_user_phone,
+    customer_company_other_user_position,
+    customer_company_other_user_department,
+)
 
 
 def test_get_companies(
@@ -145,11 +150,16 @@ def test_create_company_success(
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
-        "name": username,
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
         "email": email,
         "password": password,
         "company_name": company_name,
         "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
@@ -177,8 +187,13 @@ def test_create_company_success(
 
     for user in res["company"]["users"]:
         assert user["email"] == email
-        assert user["name"] == username
+        assert user["first_name"] == username
+        assert user["last_name"] == username
+        assert user["middle_name"] == username
         assert user["role_id"] == RoleId.DEFAULT
+        assert user["department"] == customer_company_other_user_department
+        assert user["position"] == customer_company_other_user_position
+        assert user["phone"] == customer_company_other_user_phone
 
 
 def test_create_company_fail_with_supervisor(
@@ -196,11 +211,16 @@ def test_create_company_fail_with_supervisor(
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
-        "name": username,
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
         "email": email,
         "password": password,
         "company_name": company_name,
         "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
@@ -226,11 +246,16 @@ def test_create_company_fail_with_assistant(
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
-        "name": username,
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
         "email": email,
         "password": password,
         "company_name": company_name,
         "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",

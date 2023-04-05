@@ -17,7 +17,12 @@ export interface CompanyUserResponseUnit {
   email: string;
   is_active: boolean;
   role_id: number;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  phone: string;
+  department: string;
+  position: string;
   company_id: string;
   id: number;
   created_at: Date | null;
@@ -65,13 +70,20 @@ export interface CompanyDeleteResponse {
 }
 
 export interface CompanyUserCreateRequestBody {
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  department: string;
+  position: string;
+  phone: string;
   email: string;
 }
 
 export interface CompanyUserCreateResponse {
   id: number;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
   company_id: string;
   is_active: boolean;
@@ -124,7 +136,7 @@ export interface CompanySdsIndexResponseUnitSds {
   uuid: string;
   assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
   company_name: string;
-  file_id: string;
+  sds_id: string;
   company_id: string;
   created_at: string;
   deleted_at: string | null;
@@ -154,7 +166,9 @@ export interface CompanySdsIndexResponseUnitSdsProduct {
 
 export interface CompanySdsIndexResponseUnitAssistantLogUser {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
 }
 
@@ -188,7 +202,7 @@ export interface UpdateCompanySdsSdsRequestBody {
   company_id: string;
   company_name: string;
   product_name: string;
-  file_id: string;
+  sds_id: string;
 }
 
 export interface UpdateCompanySdsRequestBody {
@@ -316,7 +330,7 @@ export interface CompanySdsShowResponse {
     status_id: number;
     timestamp: number;
     updated_by: string;
-    file_id: string;
+    sds_id: string;
     company_id: string;
     published_at: string | null;
     revised_at: string | null;
@@ -493,7 +507,7 @@ export interface CompanySdsShowResponse {
     updated_at: string;
     assistant_logs: Array<{
       id: number;
-      file_id: string;
+      sds_id: string;
       user_id: string;
       started_at: string | null;
       ended_at: string | null;

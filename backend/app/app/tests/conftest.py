@@ -48,13 +48,25 @@ from app.tests.constant.seed import (
     assistant_user2_email,
     assistant_user2_name,
     assistant_user2_uuid,
+    assistant_user2_phone,
+    assistant_user2_position,
+    assistant_user2_department,
     assistant_user_email,
     assistant_user_name,
     assistant_user_uuid,
+    assistant_user_phone,
+    assistant_user_position,
+    assistant_user_department,
     customer_company_customer_id,
     customer_company_other_user_email,
     customer_company_other_user_name,
     customer_company_other_user_uuid,
+    customer_company_user_phone,
+    customer_company_user_position,
+    customer_company_user_department,
+    customer_company_other_user_phone,
+    customer_company_other_user_position,
+    customer_company_other_user_department,
     customer_company_payment_method_id,
     customer_company_phone,
     customer_company_renewed_at,
@@ -80,19 +92,34 @@ from app.tests.constant.seed import (
     other_customer_company_subscription_id,
     other_customer_company_user_email,
     other_customer_company_user_uuid,
+    other_customer_company_user_phone,
+    other_customer_company_user_position,
+    other_customer_company_user_department,
     other_customer_company_uuid,
     manager_user_uuid,
     manager_user_name,
     manager_user_email,
+    manager_user_phone,
+    manager_user_position,
+    manager_user_department,
     super_company_name,
     super_company_phone,
     super_user_uuid,
     supervisor_user2_email,
     supervisor_user2_name,
     supervisor_user2_uuid,
+    supervisor_user2_phone,
+    supervisor_user2_position,
+    supervisor_user2_department,
     supervisor_user_email,
     supervisor_user_name,
     supervisor_user_uuid,
+    supervisor_user_phone,
+    supervisor_user_position,
+    supervisor_user_department,
+    super_user_phone,
+    super_user_position,
+    super_user_department,
 )
 from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
@@ -218,11 +245,16 @@ def create_superuser():
 
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
-        name="",
+        first_name="",
+        last_name="",
+        middle_name="",
         email=settings.FIRST_SUPERUSER,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ADMIN,
+        phone=super_user_phone,
+        position=super_user_position,
+        department=super_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
     return {
@@ -254,11 +286,16 @@ def create_admin_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=super_user_uuid,
-        name="アドミン太郎",
+        first_name="アドミン太郎",
+        last_name="アドミン太郎",
+        middle_name="アドミン太郎",
         email=settings.FIRST_SUPERUSER,
         password=settings.FIRST_SUPERUSER_PASSWORD,
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ADMIN,
+        phone=super_user_phone,
+        position=super_user_position,
+        department=super_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
     return user
@@ -269,8 +306,13 @@ def create_manager_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=manager_user_uuid,
-        name=manager_user_name,
+        first_name=manager_user_name,
+        last_name=manager_user_name,
+        middle_name=manager_user_name,
         email=manager_user_email,
+        phone=manager_user_phone,
+        position=manager_user_position,
+        department=manager_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.MANAGER,
@@ -284,8 +326,13 @@ def create_supervisor_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=supervisor_user_uuid,
-        name=supervisor_user_name,
+        first_name=supervisor_user_name,
+        last_name=supervisor_user_name,
+        middle_name=supervisor_user_name,
         email=supervisor_user_email,
+        phone=supervisor_user_phone,
+        position=supervisor_user_position,
+        department=supervisor_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.SUPERVISOR,
@@ -299,8 +346,13 @@ def create_supervisor_user2():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=supervisor_user2_uuid,
-        name=supervisor_user2_name,
+        first_name=supervisor_user2_name,
+        last_name=supervisor_user2_name,
+        middle_name=supervisor_user2_name,
         email=supervisor_user2_email,
+        phone=supervisor_user2_phone,
+        position=supervisor_user2_position,
+        department=supervisor_user2_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.SUPERVISOR,
@@ -314,8 +366,13 @@ def create_assistant_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=assistant_user_uuid,
-        name=assistant_user_name,
+        first_name=assistant_user_name,
+        last_name=assistant_user_name,
+        middle_name=assistant_user_name,
         email=assistant_user_email,
+        phone=assistant_user_phone,
+        position=assistant_user_position,
+        department=assistant_user_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
@@ -329,8 +386,13 @@ def create_assistant_user2():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=assistant_user2_uuid,
-        name=assistant_user2_name,
+        first_name=assistant_user2_name,
+        last_name=assistant_user2_name,
+        middle_name=assistant_user2_name,
         email=assistant_user2_email,
+        phone=assistant_user2_phone,
+        position=assistant_user2_position,
+        department=assistant_user2_department,
         password="password",
         company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
         role_id=RoleId.ASSISTANT,
@@ -478,12 +540,17 @@ def create_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
-        name="緑谷出久",
+        first_name="緑谷出久",
+        last_name="緑谷出久",
+        middle_name="緑谷出久",
         password="password",
         email=customer_company_user_email,
         company_id=customer_company_uuid,
         is_active=True,
         role_id=RoleId.DEFAULT,
+        phone=customer_company_user_phone,
+        position=customer_company_user_position,
+        department=customer_company_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
@@ -495,12 +562,17 @@ def create_company_other_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=customer_company_other_user_uuid,
-        name=customer_company_other_user_name,
+        first_name=customer_company_other_user_name,
+        last_name=customer_company_other_user_name,
+        middle_name=customer_company_other_user_name,
         password="password",
         email=customer_company_other_user_email,
         company_id=customer_company_uuid,
         is_active=True,
         role_id=RoleId.DEFAULT,
+        phone=customer_company_other_user_phone,
+        position=customer_company_other_user_position,
+        department=customer_company_other_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
@@ -512,12 +584,17 @@ def create_other_company_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=other_customer_company_user_uuid,
-        name="緑谷出久",
+        first_name="緑谷出久",
+        last_name="緑谷出久",
+        middle_name="緑谷出久",
         password="password",
         email=other_customer_company_user_email,
         company_id=other_customer_company_uuid,
         is_active=True,
         role_id=RoleId.DEFAULT,
+        phone=other_customer_company_user_phone,
+        position=other_customer_company_user_position,
+        department=other_customer_company_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
@@ -529,13 +606,18 @@ def create_deleted_user():
     session = SessionLocal()
     user_in = schemas.UserCreate(
         uuid=customer_company_user_uuid,
-        name="緑谷出久",
+        first_name="緑谷出久",
+        last_name="緑谷出久",
+        middle_name="緑谷出久",
         password="password",
         email=customer_company_user_email,
         company_id=customer_company_uuid,
         is_active=True,
         deleted_at=datetime.datetime.fromtimestamp(0),
         role_id=RoleId.DEFAULT,
+        phone=customer_company_user_phone,
+        position=customer_company_user_position,
+        department=customer_company_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 

@@ -103,67 +103,7 @@ import {
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
-
-export interface Sds {
-  uuid: string;
-  id: number;
-  name: string;
-  note: string;
-  company_id: string;
-  status_id: number;
-  updated_by: string;
-  timestamp: number;
-  published_at: string;
-  assistant_logs: Array<{
-    id: number;
-    file_id: string;
-    user_id: string;
-    started_at: string | null;
-    ended_at: string | null;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-    user: {
-      uuid: string;
-      name: string;
-      email: string;
-    };
-  }>;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
-export interface AssistantLog {
-  id: number;
-  file_id: string;
-  user_id: string;
-  started_at: string | null;
-  ended_at: string | null;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-  user: {
-    uuid: string;
-    name: string;
-    email: string;
-  };
-  sds: {
-    uuid: string;
-    id: number;
-    name: string;
-    note: string;
-    company_id: string;
-    status_id: number;
-    updated_by: string;
-    timestamp: number;
-    published_at: string | null;
-    revised_at: string | null;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  };
-}
+import { AssistantLog } from '@/interfaces/model/admin/assistant_log';
 
 const props = defineProps({
   safetyDataSheets: {

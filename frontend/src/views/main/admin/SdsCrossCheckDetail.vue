@@ -154,6 +154,7 @@
       :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
       @updateCompanySds="updateSds(sds.uuid, sds)"
+      @cancelEdit="fetchAdminSds"
     />
   </div>
 </template>
@@ -171,115 +172,16 @@ import {
   dispatchUpdateAdminSdsCrossCheckingEnd,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
-import AdminCrossCheckDetailInfo, {
-  Sds,
-} from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
+import AdminCrossCheckDetailInfo from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { Sds } from '@/interfaces/model/admin/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
 
-const sds = ref<Sds>({
-  id: 0,
-  uuid: '',
-  name: '',
-  note: '',
-  company_id: '',
-  company_name: '',
-  status_id: 0,
-  updated_by: '',
-  timestamp: 0,
-  published_at: null,
-  revised_at: null,
-  created_at: '',
-  updated_at: '',
-  deleted_at: '',
-  sds_section2_label: {
-    id: 0,
-    sds_id: '',
-    bomb: false,
-    fire: false,
-    fire_circle: false,
-    gas: false,
-    toxic: false,
-    corrosion: false,
-    exclamation: false,
-    health: false,
-    environment: false,
-    signal_words: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
-  sds_section2_ghs: {
-    id: 0,
-    sds_id: '',
-    explosives: '',
-    flammableGases: '',
-    aerosols: '',
-    oxidizingGases: '',
-    gasesUnderPressure: '',
-    flammableLiquids: '',
-    flammableSolids: '',
-    selfReactive: '',
-    pyrophoricLiquids: '',
-    pyrophoricSolids: '',
-    selfHeating: '',
-    substancesAndMixtures: '',
-    oxidizingLiquids: '',
-    oxidizingSolids: '',
-    organicPeroxides: '',
-    corrosiveToMetals: '',
-    desensitizedExplosives: '',
-    acuteToxicityOral: '',
-    acuteToxicityDermal: '',
-    acuteToxicityInhalationGases: '',
-    acuteToxicityInhalationVapours: '',
-    acuteToxicityInhalationDusts: '',
-    acuteToxicityInhalationMists: '',
-    skinCorrosionIrritation: '',
-    seriousEyeDamageIrritation: '',
-    respiratorySensitization: '',
-    skinSensitization: '',
-    germCellMutagenicity: '',
-    carcinogenicity: '',
-    aspirationHazard: '',
-    hazardousToTheAquaticEnvironmentAcute: '',
-    hazardousToTheAquaticEnvironmentLongTerm: '',
-    hazardousToTheOzoneLayer: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: '',
-  },
-  sds_section2_ghs_reproductive_toxicities: [],
-  sds_section2_ghs_toxicity_single_exposures: [],
-  sds_section2_ghs_toxicity_repeated_exposures: [],
-  sds_products: [],
-  assistant_logs: [],
-  assistant_log_cross_checks: [
-    {
-      id: 0,
-      user_id: '',
-      sds_id: '',
-      started_at: '2022-10-03T06:40:48.580289',
-      ended_at: '',
-      created_at: '2022-10-03T06:40:48.580289',
-      updated_at: '2022-10-03T06:40:48.580289',
-      deleted_at: null,
-      user: {
-        name: '',
-        email: '',
-        uuid: '',
-      },
-    },
-  ],
-  sds_section8_list: [],
-  sds_section14: {
-    id: 0,
-    sds_id: '',
-    un_number: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
-});
+export interface AdminSds extends Sds {
+  check: boolean;
+}
+
+const sds = ref<AdminSds>({ ...NewSds, check: false });
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
 const materialFormItems = ref<Array<FormItem>>([]);
 const casFormItems = ref<Array<FormItem>>([]);

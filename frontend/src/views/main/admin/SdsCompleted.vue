@@ -122,6 +122,7 @@
       :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
       @updateCompanySds="updateSds(sds.uuid, sds)"
+      @cancelEdit="fetchAdminSds"
     />
     <v-alert
       class="mt-2"
@@ -241,96 +242,15 @@ import {
   dispatchAdminUpdateSdsSection8,
 } from '@/store/main/actionsAdmin';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
-import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { Sds } from '@/interfaces/model/admin/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
 
-const sds = ref<CompanySds>({
-  id: 0,
-  uuid: '',
-  name: '',
-  note: '',
-  company_id: '',
-  company_name: '',
-  status_id: 0,
-  updated_by: '',
-  timestamp: 0,
-  published_at: null,
-  revised_at: null,
-  created_at: '',
-  updated_at: '',
-  deleted_at: '',
-  assistant_logs: [],
-  sds_section2_label: {
-    id: 0,
-    sds_id: '',
-    bomb: false,
-    fire: false,
-    fire_circle: false,
-    gas: false,
-    toxic: false,
-    corrosion: false,
-    exclamation: false,
-    health: false,
-    environment: false,
-    signal_words: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
-  sds_section2_ghs: {
-    id: 0,
-    sds_id: '',
-    explosives: '',
-    flammableGases: '',
-    aerosols: '',
-    oxidizingGases: '',
-    gasesUnderPressure: '',
-    flammableLiquids: '',
-    flammableSolids: '',
-    selfReactive: '',
-    pyrophoricLiquids: '',
-    pyrophoricSolids: '',
-    selfHeating: '',
-    substancesAndMixtures: '',
-    oxidizingLiquids: '',
-    oxidizingSolids: '',
-    organicPeroxides: '',
-    corrosiveToMetals: '',
-    desensitizedExplosives: '',
-    acuteToxicityOral: '',
-    acuteToxicityDermal: '',
-    acuteToxicityInhalationGases: '',
-    acuteToxicityInhalationVapours: '',
-    acuteToxicityInhalationDusts: '',
-    acuteToxicityInhalationMists: '',
-    skinCorrosionIrritation: '',
-    seriousEyeDamageIrritation: '',
-    respiratorySensitization: '',
-    skinSensitization: '',
-    germCellMutagenicity: '',
-    carcinogenicity: '',
-    aspirationHazard: '',
-    hazardousToTheAquaticEnvironmentAcute: '',
-    hazardousToTheAquaticEnvironmentLongTerm: '',
-    hazardousToTheOzoneLayer: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: '',
-  },
-  sds_section2_ghs_reproductive_toxicities: [],
-  sds_section2_ghs_toxicity_single_exposures: [],
-  sds_section2_ghs_toxicity_repeated_exposures: [],
-  sds_section8_list: [],
-  sds_products: [],
-  sds_section14: {
-    id: 0,
-    sds_id: '',
-    un_number: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
-});
+export interface AdminSds extends Sds {
+  check: boolean;
+}
+
+const sds = ref<AdminSds>({ ...NewSds, check: false });
 const uploadAreaShow = ref<boolean>(false);
 const files = ref<Array<File>>([]);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
@@ -342,7 +262,20 @@ const isValid = ref<boolean>(false);
 const showData = ref<boolean>(false);
 const hasError = ref<boolean>(false);
 const pdfBlob = ref<string>('');
-const error = reactive<Object>({
+const error = reactive<{
+  message: Object;
+  filename_and_date: Object;
+  section_1: Object;
+  section_2: Object;
+  section_3: Object;
+  section_8: Object;
+  sds_section_8_acgih: Object;
+  sds_section_8_jsoh: Object;
+  sds_section_8_dnel_dmel: Object;
+  sds_section_8_skin_protection: Object;
+  section_9: Object;
+  section_14: Object;
+}>({
   message: {},
   filename_and_date: {},
   section_1: {},
@@ -585,7 +518,7 @@ const updateFiles = (e: any): void => {
   files.value.push(...e);
 };
 
-const updateSds = async (sdsId: string, data: CompanySds): Promise<void> => {
+const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
   isLoading.value = true;
 
   const res = await dispatchAdminUpdateSds(store, {

@@ -10,7 +10,12 @@ from app.constant.enum import RoleId
 from app.models.user import User
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
-from app.tests.constant.seed import customer_company_user_uuid
+from app.tests.constant.seed import (
+    customer_company_user_uuid,
+    customer_company_user_phone,
+    customer_company_user_position,
+    customer_company_user_department,
+)
 from app.tests.utils.utils import random_email, random_lower_string
 
 
@@ -30,7 +35,16 @@ def create_random_user(db: Session) -> User:
     email = random_email()
     password = random_lower_string()
     user_in = UserCreate(
-        username=email, email=email, password=password, role_id=RoleId.DEFAULT
+        uuid="",
+        first_name=email,
+        last_name=email,
+        middle_name=email,
+        email=email,
+        password=password,
+        role_id=RoleId.DEFAULT,
+        phone="",
+        position="",
+        department="",
     )
     user = crud.user.create(db=db, obj_in=user_in)
     return user
@@ -59,19 +73,20 @@ def authentication_token_from_email(
         crud.company.create(db, obj_in=company_in_create)
         user_in_create = UserCreate(
             uuid=customer_company_user_uuid,
-            name="緑谷出久",
+            first_name="緑谷出久",
+            last_name="緑谷出久",
+            middle_name="緑谷出久",
             company_id=company_id,
             email=email,
             password=password,
             role_id=RoleId.DEFAULT,
+            phone=customer_company_user_phone,
+            position=customer_company_user_position,
+            department=customer_company_user_department,
         )
         user = crud.user.create(db, obj_in=user_in_create)
     else:
         user_in_update = UserUpdate(password=password)
         user = crud.user.update(db, db_obj=user, obj_in=user_in_update)
 
-    return user_authentication_headers(
-        client=client,
-        email=email,
-        password=password,
-    )
+    return user_authentication_headers(client=client, email=email, password=password,)

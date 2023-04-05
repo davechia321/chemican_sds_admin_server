@@ -19,7 +19,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .first()
         )
 
-    def get_company_users(self, db: Session, *, company_id: str) -> List[Company]:
+    def get_company_users(self, db: Session, *, company_id: str) -> List[User]:
         return (
             db.query(User)
             .filter(User.company_id == company_id)
@@ -28,10 +28,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         )
 
     def get_by_customer_id(
-        self,
-        db: Session,
-        *,
-        customer_id: str,
+        self, db: Session, *, customer_id: str,
     ) -> Optional[Company]:
         return (
             db.query(Company)
@@ -75,9 +72,15 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         )
         db_obj_user = User(
             uuid=obj_in_user.uuid,
-            name=obj_in_user.name,
+            first_name=obj_in_user.first_name,
+            last_name=obj_in_user.last_name,
+            middle_name=obj_in_user.middle_name,
             email=obj_in_user.email,
             company_id=obj_in_company.uuid,
+            department=obj_in_user.department,
+            position=obj_in_user.position,
+            phone=obj_in_user.phone,
+            role_id=obj_in_user.role_id,
             hashed_password=get_password_hash(obj_in_user.password),
             is_active=obj_in_user.is_active,
         )
@@ -92,11 +95,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         return db_obj_company
 
     def update(
-        self,
-        db: Session,
-        *,
-        db_obj: Company,
-        obj_in: CompanyUpdate,
+        self, db: Session, *, db_obj: Company, obj_in: CompanyUpdate,
     ) -> Company:
         company = (
             db.query(Company)

@@ -1,7 +1,7 @@
 export interface GetAdminAssistantLogsWithSds {
   assistant_logs: Array<{
     id: number;
-    file_id: string;
+    sds_id: string;
     user_id: string;
     started_at: string | null;
     ended_at: string | null;
@@ -10,7 +10,9 @@ export interface GetAdminAssistantLogsWithSds {
     deleted_at: string | null;
     user: {
       uuid: string;
-      name: string;
+      first_name: string;
+      last_name: string;
+      middle_name: string;
       email: string;
     };
     sds: {
@@ -23,7 +25,7 @@ export interface GetAdminAssistantLogsWithSds {
       status_id: number;
       timestamp: number;
       updated_by: string;
-      file_id: string;
+      sds_id: string;
       company_id: string;
       published_at: string | null;
       revised_at: string | null;

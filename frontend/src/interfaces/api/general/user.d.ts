@@ -3,7 +3,12 @@ import { StringLiteral } from 'typescript';
 export interface UserIndexResponseUnit {
   email: string;
   is_active: boolean;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
+  phone: string;
+  department: string;
+  position: string;
   company_id: string;
   uuid: string;
   role_id: number;
@@ -14,8 +19,13 @@ export interface UserIndexResponseUnit {
 
 export interface UserShowResponse {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
+  phone: string;
+  department: string;
+  position: string;
   company_id: string;
   is_active: boolean;
   role_id: number;
@@ -26,8 +36,13 @@ export interface UserShowResponse {
 
 export interface UserUpdateRequestBody {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
+  phone: string;
+  department: string;
+  position: string;
   company_id: string;
   is_active: boolean;
   created_at: Date | null;
@@ -37,8 +52,13 @@ export interface UserUpdateRequestBody {
 
 export interface UserUpdateResponse {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
+  phone: string;
+  department: string;
+  position: string;
   company_id: string;
   is_active: boolean;
   role_id: number;
@@ -48,16 +68,26 @@ export interface UserUpdateResponse {
 }
 
 export interface UserCreateRequestBody {
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
+  phone: string;
+  department: string;
+  position: string;
   company_id: string;
   is_active: boolean;
 }
 
 export interface UserCreateResponse {
   uuid: string;
-  name: string;
+  first_name: string;
+  last_name: string;
+  middle_name: string;
   email: string;
+  phone: string;
+  department: string;
+  position: string;
   company_id: string;
   is_active: boolean;
   role_id: number;

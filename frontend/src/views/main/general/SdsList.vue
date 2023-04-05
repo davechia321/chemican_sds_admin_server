@@ -215,6 +215,7 @@
       @showNextSds="showNextSds"
       @updateCompanySds="updateCompanySds(sdsDetailItem.uuid, sdsDetailItem)"
       @deleteCompanySds="deleteCompanySds(sdsDetailItem.uuid)"
+      @cancelEdit="cancelEdit(sdsDetailItem.uuid)"
     />
   </div>
 </template>
@@ -237,12 +238,16 @@ import {
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
-import CompanySdsTable, {
-  CompanySds,
-} from '@/views/components/views/dashboard/CompanySdsTable.vue';
+import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { Sds } from '@/interfaces/model/general/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
+
+export interface CompanySds extends Sds {
+  check: boolean;
+}
 
 const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
@@ -268,93 +273,7 @@ const sdsSelectedBottomSheetCheckedSum = computed((): number => {
   return companyFiles.value.filter((row) => row.check === true).length;
 });
 
-const sdsDetailItem = reactive<CompanySds>({
-  id: 1091,
-  uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
-  name: 'document.pdf',
-  company_name: '株式会社架空',
-  status_id: 20000,
-  timestamp: 1671151105,
-  note: '',
-  file_id: '5bcee672-8a7b-4c69-8929-7d7653adfa59',
-  company_id: '9b0186d2-26fc-4dc8-833d-14904d31610e',
-  updated_by: 'ed0ac181-d367-4a38-8d25-11dc12420986',
-  published_at: null,
-  revised_at: null,
-  created_at: '2022-10-03T06:40:48.580289',
-  updated_at: '2022-10-03T06:40:48.580289',
-  deleted_at: null,
-  sds_section2_label: {
-    id: 0,
-    sds_id: '',
-    bomb: false,
-    fire: false,
-    fire_circle: false,
-    gas: false,
-    toxic: false,
-    corrosion: false,
-    exclamation: false,
-    health: false,
-    environment: false,
-    signal_words: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
-  sds_section2_ghs: {
-    id: 0,
-    sds_id: '',
-    explosives: '',
-    flammableGases: '',
-    aerosols: '',
-    oxidizingGases: '',
-    gasesUnderPressure: '',
-    flammableLiquids: '',
-    flammableSolids: '',
-    selfReactive: '',
-    pyrophoricLiquids: '',
-    pyrophoricSolids: '',
-    selfHeating: '',
-    substancesAndMixtures: '',
-    oxidizingLiquids: '',
-    oxidizingSolids: '',
-    organicPeroxides: '',
-    corrosiveToMetals: '',
-    desensitizedExplosives: '',
-    acuteToxicityOral: '',
-    acuteToxicityDermal: '',
-    acuteToxicityInhalationGases: '',
-    acuteToxicityInhalationVapours: '',
-    acuteToxicityInhalationDusts: '',
-    acuteToxicityInhalationMists: '',
-    skinCorrosionIrritation: '',
-    seriousEyeDamageIrritation: '',
-    respiratorySensitization: '',
-    skinSensitization: '',
-    germCellMutagenicity: '',
-    carcinogenicity: '',
-    aspirationHazard: '',
-    hazardousToTheAquaticEnvironmentAcute: '',
-    hazardousToTheAquaticEnvironmentLongTerm: '',
-    hazardousToTheOzoneLayer: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: '',
-  },
-  sds_section2_ghs_reproductive_toxicities: [],
-  sds_section2_ghs_toxicity_single_exposures: [],
-  sds_section2_ghs_toxicity_repeated_exposures: [],
-  sds_section8_list: [],
-  sds_products: [],
-  sds_section14: {
-    id: 0,
-    sds_id: '',
-    un_number: '',
-    created_at: '2022-10-03T06:40:48.580289',
-    updated_at: '2022-10-03T06:40:48.580289',
-    deleted_at: null,
-  },
-});
+const sdsDetailItem = reactive<CompanySds>({ ...NewSds, check: false });
 
 const bindSdsData = (item: any): void => {
   sdsDetailItem.check = item.check;
@@ -367,7 +286,6 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.timestamp = item.timestamp;
   sdsDetailItem.note = item.note;
   sdsDetailItem.status_id = item.status_id;
-  sdsDetailItem.file_id = item.file_id;
   sdsDetailItem.company_id = item.company_id;
   sdsDetailItem.published_at = item.published_at;
   sdsDetailItem.revised_at = item.revised_at;
@@ -854,6 +772,40 @@ const downloadExportData = (): void => {
     link.download = `SDS一覧.xlsx`;
     link.click();
   }
+};
+
+const cancelEdit = async (sdsId: string): Promise<void> => {
+  isLoadingSds.value = true;
+
+  await fetchCompanySds(sdsId);
+
+  productFormItems.value.splice(0);
+  productFormItems.value.push(
+    ...sdsDetailItem.sds_products.map((x, idx) => {
+      return {
+        text: x.name,
+        value: idx,
+      };
+    })
+  );
+  materialFormItems.value.splice(0);
+  casFormItems.value.splice(0);
+  for (const product of sdsDetailItem.sds_products) {
+    for (const section3 of product.sds_section3_list) {
+      materialFormItems.value.push({
+        text: section3.material_name,
+        value: section3.material_name,
+      });
+      for (const cas of section3.sds_section3_cas_list) {
+        casFormItems.value.push({
+          text: cas.cas_number,
+          value: cas.cas_number,
+        });
+      }
+    }
+  }
+
+  isLoadingSds.value = false;
 };
 
 onMounted(async (): Promise<void> => {

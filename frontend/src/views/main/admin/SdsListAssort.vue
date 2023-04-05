@@ -275,24 +275,10 @@ import AdminCompanySdsTableAssort, {
   Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableAssort.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
+import { SdsType } from '@/interfaces/model/admin/sds_type';
+import { NewSdsType } from '@/lib/constructor/model/admin/sds_type';
+import { PdfItem } from '@/interfaces/model/admin/pdf_type';
 import { computed, onMounted, ref, watch } from 'vue';
-
-export interface PdfItem {
-  id: number;
-  uuid: string;
-  name: string;
-  remainingDate: string;
-  data: Sds;
-}
-
-export interface PdfType {
-  id: number;
-  sds_id: string;
-  language_id?: number;
-  is_embedded?: boolean;
-  fee: number;
-  comment?: string;
-}
 
 const isValidCannotAnalysis = ref<boolean>(false);
 const isValidAssort = computed(() => {
@@ -317,14 +303,7 @@ const cannotAnalysisDialogShow = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
 const pdfName = ref<string>('');
-const assortItem = ref<PdfType>({
-  id: 0,
-  sds_id: '',
-  language_id: undefined,
-  is_embedded: undefined,
-  fee: 0,
-  comment: undefined,
-});
+const assortItem = ref<SdsType>({ ...NewSdsType });
 
 const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
   isLoadingSdses.value = true;
@@ -390,6 +369,7 @@ const PdfToWorkWith = ref<PdfItem>({
   uuid: '',
   name: '',
   remainingDate: '',
+  // @ts-ignore
   data: {},
 });
 
@@ -438,9 +418,12 @@ const assort = (
     id: data.id ? data.id : 0,
     sds_id: data.uuid ? data.uuid : '',
     fee: 0,
-    language_id: undefined,
-    is_embedded: undefined,
-    comment: undefined,
+    language_id: 0,
+    is_embedded: false,
+    comment: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
   };
 };
 
