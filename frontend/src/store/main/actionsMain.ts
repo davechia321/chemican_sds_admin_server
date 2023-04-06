@@ -30,8 +30,8 @@ import {
   commitAddNotification,
   commitRemoveNotification,
   commitSetCompany,
-  commitSetLoggedIn,
   commitSetLogInError,
+  commitSetLoggedIn,
   commitSetPaymentMethods,
   commitSetToken,
   commitSetUserProfile,
@@ -696,6 +696,20 @@ export const actionsMain = {
     }
   },
 
+  async actionGetClientIp(
+    context: MainContext,
+    payload: {}
+  ) {
+    try {
+      return await generalApi.getClientIp(
+        context.state.token
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
   async actionCreateCompanyWhitelistIp(
     context: MainContext,
     payload: {
@@ -1051,4 +1065,7 @@ export const dispatchDeleteCompanyWhitelistIp = dispatch(
 );
 export const dispatchGetGcsSignedUrl = dispatch(
   actionsMain.actionGetGcsSignedUrl
+);
+export const dispatchGetClientIp = dispatch(
+  actionsMain.actionGetClientIp
 );

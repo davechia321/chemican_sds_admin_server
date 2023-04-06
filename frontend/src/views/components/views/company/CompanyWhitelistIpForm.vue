@@ -1,5 +1,6 @@
 <template>
   <v-form v-model="isValidForm" @input="updateIsValidForm">
+    <p class="mb-0 text-right primary--text">あなたのIPアドレス: {{ client_ip }}</p>
     <p class="mb-0">IPアドレス</p>
     <v-text-field
       :value="ip_address"
@@ -33,6 +34,7 @@ import { ref } from 'vue';
 export interface CompanyWhitelistIpFormData {
   ip_address: string;
   name: string;
+  client_ip: string;
 }
 
 defineProps({
@@ -42,7 +44,10 @@ defineProps({
   },
   name: {
     type: String
-  }
+  },
+  client_ip: {
+    type: String,
+  },
 });
 
 const isValidForm = ref<boolean>(false);
