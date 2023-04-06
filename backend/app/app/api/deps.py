@@ -104,7 +104,10 @@ def is_company_user(
     current_user: models.User = Depends(get_current_user),
     company_id: str = "",
 ) -> models.Company:
-    company = crud.company.get_by_uuid(db=db, uuid=current_user.company_id,)
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=current_user.company_id,
+    )
 
     if company.uuid != company_id:
         raise HTTPException(status_code=403, detail="Not Company User")
@@ -116,7 +119,10 @@ def is_auth(
     current_user: models.User = Depends(get_current_user),
     user_id: str = "",
 ) -> models.User:
-    user = crud.user.get_by_uuid(db=db, uuid=user_id,)
+    user = crud.user.get_by_uuid(
+        db=db,
+        uuid=user_id,
+    )
     if user is None:
         raise HTTPException(status_code=403, detail="Not User")
 
@@ -129,8 +135,12 @@ async def get_client_ip(request: Request) -> str:
     """
     Helper function to get the client's IP address
     """
+    fastly_client_ip = request.headers.get("fastly-client-ip")
     forwarded_for = request.headers.get("X-Forwarded-For")
-    if forwarded_for:
+    if fastly_client_ip:
+        # Fastlyがリクエストを受信した場合は、fastly-client-ipヘッダーからIPアドレスを取得する
+        return fastly_client_ip
+    elif forwarded_for:
         # プロキシ経由の場合は、X-Forwarded-ForヘッダーからIPアドレスを取得する
         return forwarded_for.split(",")[-1].strip()
     else:
@@ -142,7 +152,7 @@ def is_whitelist_ip(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
     client_ip: str = Depends(get_client_ip),
-) -> List[models.WhitelistIp]:
+) -> Optional[str]:
     """ """
     """
     FastAPI dependency that checks the client's IP address against a whitelist of allowed IP addresses
@@ -155,6 +165,6 @@ def is_whitelist_ip(
     if len(whitelist_ips) == 0 or any(
         [client_ip == whitelist_ip.ip_address for whitelist_ip in whitelist_ips]
     ):
-        return whitelist_ips
+        return client_ip
     else:
-        raise HTTPException(status_code=403, detail="Not Allowed IP")
+        raise HTTPException(status_code=403, detail="Not Allowed IP: " + client_ip)

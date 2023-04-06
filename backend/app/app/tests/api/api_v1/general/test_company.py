@@ -3776,7 +3776,7 @@ def test_get_company_whitelist_ips_fail(
     db: Session,
     teardown,
 ) -> None:
-    normal_user_token_headers["X-Forwarded-For"] = "192.168.0.1"
+    normal_user_token_headers["fastly-client-ip"] = "192.168.0.1"
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
         headers=normal_user_token_headers,
