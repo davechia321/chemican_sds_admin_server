@@ -373,12 +373,42 @@ export const actionsMain = {
     router.push({ name: 'login' });
   },
   async actionCheckApiError(context: MainContext, payload: AxiosError) {
-    if (payload.response!.status === 401 || payload.response!.status === 403) {
+    if (payload.response!.status === 401) {
       commitAddNotification(context, {
         content: 'トークンの有効期限が切れました再度ログインしてください。',
         color: 'error',
       });
       await dispatchLogOut(context);
+    } else if (payload.response!.status === 403) {
+      commitAddNotification(context, {
+        content: '権限がありません。' + payload.response!.data.detail, 
+        color: 'error',
+      });
+    } else if (payload.response!.status === 400) {
+      commitAddNotification(context, {
+        content: '入力内容に誤りがあります。' + payload.response!.data.detail,
+        color: 'error',
+      });
+    } else if (payload.response!.status === 404) {
+      commitAddNotification(context, {
+        content: 'リソースが見つかりませんでした。' + payload.response!.data.detail,
+        color: 'error',
+      });
+    } else if (payload.response!.status === 415) {
+      commitAddNotification(context, {
+        content: 'ファイル形式が不正です。' + payload.response!.data.detail,
+        color: 'error',
+      });
+    } else if (payload.response!.status === 500) {
+      commitAddNotification(context, {
+        content: 'サーバーエラーです。' + payload.response!.data.detail,
+        color: 'error',
+      });
+    } else {
+      commitAddNotification(context, {
+        content: '不明なエラーです。' + payload.response!.data.detail,
+        color: 'error',
+      });
     }
   },
   actionRouteLoggedIn(context: MainContext) {
