@@ -33,3 +33,13 @@ def test_email(
     """
     send_test_email(email_to=email_to)
     return {"msg": "Test email sent"}
+
+
+@router.get("/get-client-ip/", response_model=schemas.IpAddress, status_code=200)
+def get_client_ip(
+    client_ip: str = Depends(deps.get_client_ip),
+) -> Any:
+    """
+    Get client IP.
+    """
+    return {"ip_address": client_ip}

@@ -144,3 +144,4 @@ from .stripe import Stripe, StripeCreate  # noqa
 from .token import Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa
 from .whitelist_ip import WhitelistIp, WhitelistIpCreate, WhitelistIpInDB  # noqa
+from .ip_address import IpAddress  # noqa
