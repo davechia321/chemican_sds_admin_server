@@ -158,6 +158,8 @@
 import { onMounted, reactive, ref } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { Sds } from '@/interfaces/model/admin/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
 import { adminStatusList } from '@/lib/formItem';
 import router from '@/router';
 import { store } from '@/store/index';
@@ -170,8 +172,6 @@ import {
 } from '@/store/main/actionsAdmin';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
-import { Sds } from '@/interfaces/model/admin/sds';
-import { NewSds } from '@/lib/constructor/model/admin/sds';
 
 export interface AdminSds extends Sds {
   check: boolean;
@@ -720,6 +720,27 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
               };
             }
           ),
+          sds_section15_list: x.sds_section15_list.map((section15) => {
+            return {
+              law: section15.law,
+              regulation1: section15.regulation1,
+              regulation2: section15.regulation2,
+              regulation3: section15.regulation3,
+              regulation4: section15.regulation4,
+              regulation5: section15.regulation5,
+              applicable: section15.applicable,
+              material_list: section15.material_list.map((material) => {
+                return {
+                  material_name: material.material_name,
+                  cas_list: material.cas_list.map((cas) => {
+                    return {
+                      cas_number: cas.cas_number,
+                    };
+                  }),
+                };
+              }),
+            };
+          }),
           sds_section9_list: x.sds_section9_list.map((s9) => {
             return {
               condition: s9.condition,

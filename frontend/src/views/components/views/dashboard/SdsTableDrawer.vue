@@ -457,6 +457,63 @@
                 @update:unNumber="updateUnNumber"
               />
             </v-card>
+
+            <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
+              <v-card-text>
+                <div class="content-subtitle">15. 適用法令</div>
+              </v-card-text>
+
+              <!-- Section15 -->
+              <div elevation="0" class="mx-auto mb-5 ml-5">
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
+                <div class="font-weight-bold ml-3">該当</div>
+                <SdsTableSection15
+                  :isValid.sync="isValidSection15[productIndex][index]"
+                  v-for="(section15, index) in getFilteredSection15List(true)"
+                  :section15="section15"
+                  :isEditing="isEditing"
+                  :materialFormItems="materialFormItems"
+                  :casFormItems="casFormItems"
+                  @deleteData="deleteSection15(index, true)"
+                  @update:section15="updateSection15($event, index)"
+                  @update:materialFormItems="updateMaterialFormItems"
+                  @update:casFormItems="updateCasFormItems"
+                />
+                <div class="d-flex justify-center">
+                  <v-btn
+                    color="primary"
+                    v-if="isEditing && products.length"
+                    @click="addSection15(true)"
+                  >
+                    <v-icon> mdi-plus </v-icon>該当を追加
+                  </v-btn>
+                </div>
+                <div class="font-weight-bold ml-3">非該当</div>
+                <SdsTableSection15
+                  :isValid.sync="isValidSection15[productIndex][index]"
+                  v-for="(section15, index) in getFilteredSection15List(false)"
+                  :section15="section15"
+                  :isEditing="isEditing"
+                  :materialFormItems="materialFormItems"
+                  :casFormItems="casFormItems"
+                  @deleteData="deleteSection15(index, false)"
+                  @update:section15="updateSection15($event, index)"
+                  @update:materialFormItems="updateMaterialFormItems"
+                  @update:casFormItems="updateCasFormItems"
+                />
+                <div class="d-flex justify-center">
+                  <v-btn
+                    color="primary"
+                    v-if="isEditing && products.length"
+                    @click="addSection15(false)"
+                  >
+                    <v-icon> mdi-plus </v-icon> 非該当を追加
+                  </v-btn>
+                </div>
+              </div>
+            </v-card>
           </div>
           <div
             v-bind:class="{
@@ -481,24 +538,17 @@
 </template>
 
 <script setup lang="ts">
-import {
-  PropType,
-  computed,
-  onBeforeMount,
-  ref,
-  watch,
-  watchEffect,
-} from 'vue';
-
 import { FormItem } from '@/interfaces/lib/model';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { formatToDateTime } from '@/lib/formatter';
-
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
+import SdsTableSection15, {
+  SdsSection15,
+} from '@/views/components/views/dashboard/SdsTableSection15.vue';
 import SdsTableSection1Importer, {
   SdsSection1Importer,
 } from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
@@ -532,7 +582,14 @@ import SdsTableSection8JSOH, {
 import SdsTableSection9, {
   SdsSection9,
 } from '@/views/components/views/dashboard/SdsTableSection9.vue';
-
+import {
+  PropType,
+  computed,
+  onBeforeMount,
+  ref,
+  watch,
+  watchEffect,
+} from 'vue';
 export interface SdsProduct {
   id: number;
   name: string;
@@ -760,6 +817,39 @@ export interface SdsProduct {
       deleted_at: string | null;
     }>;
   }>;
+  sds_section15_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    law: string;
+    regulation1: string;
+    regulation2: string;
+    regulation3: string;
+    regulation4: string;
+    regulation5: string;
+    applicable: boolean;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section15_id: string;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section15_material_id: string;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
+  }>;
   sds_section9_list: Array<{
     id: number;
     sds_id: string;
@@ -897,6 +987,7 @@ const isValidSection8JSOH = ref<Array<Array<boolean>>>([]);
 const isValidSection8DNELDMEL = ref<Array<Array<boolean>>>([]);
 const isValidSection9 = ref<Array<Array<boolean>>>([]);
 const isValidSection14 = ref<boolean>(false);
+const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<string>('none');
 const productIndex = ref<number>(0);
 
@@ -912,9 +1003,18 @@ const isValidForm = computed((): boolean => {
     isValidSection8JSOH.value.flat().every((value) => value == true) &&
     isValidSection8DNELDMEL.value.flat().every((value) => value == true) &&
     isValidSection9.value.flat().every((value) => value == true) &&
-    isValidSection14.value
+    isValidSection14.value &&
+    isValidSection15.value.flat().every((value) => value == true)
   );
 });
+
+const getFilteredSection15List = (isApplicable) => {
+  return (
+    props.products[productIndex.value]?.sds_section15_list?.filter(
+      (section15) => section15.applicable === isApplicable
+    ) ?? []
+  );
+};
 
 const closeModal = (): void => {
   dialog.value = false;
@@ -1196,6 +1296,68 @@ const deleteSection8JSOH = (index: number): void => {
   emits('update:products', updatedData);
 };
 
+const findIndexOfApplicable = (data, index, applicable) => {
+  let count = 0;
+  for (let i = 0; i < data.length; i++) {
+    if (data[i].applicable === applicable) {
+      if (count === index) {
+        return i;
+      }
+      count++;
+    }
+  }
+  return -1;
+};
+
+const addSection15 = (applicable): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section15_list.push({
+    id: 0,
+    sds_id: '',
+    sds_product_id: '',
+    law: '',
+    regulation1: '',
+    regulation2: '',
+    regulation3: '',
+    regulation4: '',
+    regulation5: '',
+    applicable: applicable,
+    material_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: '',
+  });
+  isValidSection15.value[productIndex.value].push(false);
+
+  emits('update:products', updatedData);
+};
+
+const deleteSection15 = (index: number, applicable: boolean): void => {
+  const updatedData = [...props.products];
+  const data = updatedData[productIndex.value].sds_section15_list;
+  const indexOfApplicable = findIndexOfApplicable(data, index, applicable);
+
+  data.splice(indexOfApplicable, 1);
+  isValidSection15.value[productIndex.value].splice(index, 1);
+
+  emits('update:products', updatedData);
+};
+
+const updateSection15 = (e: SdsSection15, section15Index: number) => {
+  const updatedData = [...props.products];
+  const data = updatedData[productIndex.value].sds_section15_list;
+  const indexOfApplicable = findIndexOfApplicable(
+    data,
+    section15Index,
+    e.applicable
+  );
+
+  data.splice(indexOfApplicable, 1, e);
+  isValidSection15.value[productIndex.value].splice(section15Index, 1);
+
+  emits('update:products', updatedData);
+};
+
 const updateSection8 = (e: SdsSection8, section8Index: number) => {
   const updatedData = [...props.sdsSection8List];
   updatedData[section8Index] = e;
@@ -1340,7 +1502,8 @@ watchEffect((): void => {
     isValidSection8JSOH.value.flat().every((value) => value == true) &&
     isValidSection8DNELDMEL.value.flat().every((value) => value == true) &&
     isValidSection9.value.flat().every((value) => value == true) &&
-    isValidSection14.value;
+    isValidSection14.value &&
+    isValidSection15.value.flat().every((value) => value == true);
   emits('update:isValid', isValid);
 });
 
@@ -1378,6 +1541,11 @@ onBeforeMount(() => {
   });
   isValidSection8DNELDMEL.value = props.products.map((product) => {
     return product.sds_section8_dnel_dmel_list.map((acgih) => {
+      return true;
+    });
+  });
+  isValidSection15.value = props.products.map((product) => {
+    return product.sds_section15_list.map((x) => {
       return true;
     });
   });
@@ -1430,6 +1598,11 @@ watch(
       });
       isValidSection9.value = next.map((product) => {
         return product.sds_section9_list.map((x) => {
+          return true;
+        });
+      });
+      isValidSection15.value = next.map((product) => {
+        return product.sds_section15_list.map((x) => {
           return true;
         });
       });

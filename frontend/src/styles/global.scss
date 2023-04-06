@@ -288,3 +288,20 @@
 .sds-table-section2 .editable .v-image {
   cursor: pointer;
 }
+.sds-table-section15 .editable td:first-child {
+  width: 30px !important;
+}
+.sds-table-section15 .non-editable td:first-child {
+  width: 200px !important;
+  min-width: 200px !important;
+}
+.sds-table-section15 .editable td:nth-child(2) {
+  width: 200px !important;
+  min-width: 200px !important;
+}
+.sds-table-section15 .v-select-list {
+  font-size: 0.8rem !important;
+}
+.opacity-1 {
+  opacity: 1 !important;
+}

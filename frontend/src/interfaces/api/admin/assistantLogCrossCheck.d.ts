@@ -200,6 +200,21 @@ export interface AdminGetAssistantLogCrossChecksWithSdsResponse {
           updated_at: string;
           deleted_at: string | null;
         }>;
+        sds_section15_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_product_id: string;
+          law: string;
+          regulation1: string;
+          regulation2: string;
+          regulation3: string;
+          regulation4: string;
+          regulation5: string;
+          applicable: boolean;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
         sds_section9_list: Array<{
           id: number;
           sds_id: string;

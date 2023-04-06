@@ -388,6 +388,21 @@ export interface SdsProduct {
     updated_at: string;
     deleted_at: string | null;
   }>;
+  sds_section15_list: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: string;
+    law: string;
+    regulation1: string;
+    regulation2: string;
+    regulation3: string;
+    regulation4: string;
+    regulation5: string;
+    applicable: boolean;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
   sds_section9_list: Array<{
     id: number;
     sds_id: string;
@@ -581,6 +596,7 @@ const addProduct = (): void => {
     sds_section8_dnel_dmel_list: [],
     sds_section8_jsoh_list: [],
     sds_section8_acgih_list: [],
+    sds_section15_list: [],
     created_at: '',
     updated_at: '',
     deleted_at: null,
