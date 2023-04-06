@@ -39,6 +39,12 @@ const pages = [
     disabled: false,
   },
   {
+    title: 'ホワイトリストIP一覧',
+    to: { name: 'companyWhitelistIps' },
+    exact: true,
+    disabled: false,
+  },
+  {
     title: 'ユーザー一覧',
     to: { name: 'companyUsers' },
     exact: true,

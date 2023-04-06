@@ -153,15 +153,22 @@ cd /backend/app/scripts
 # 例: ./generateMigrationFile.sh "add_user_table"
 ```
 2. マイグレーションを実行し、最新のスキーマにDBを更新
+※この際、migration.shのファイル内で適用先のDBを指定する(デフォルトはapp_test)
+
 ```terminal:sh
 cd /backend/app/scripts
-./migrate.sh
+./migration.sh
 ```
-
+※stagingやproductionのDBに対してマイグレーションを実行する場合はCloud SQL Proxyを起動する必要がある。
+Cloud SQL Proxyの起動前にローカルのPostgresSQLを一旦停止してから、以下のコマンドを実行する。
+```
+cloud_sql_proxy -instances=sds-scan:us-central1:sds-scan=tcp:5432
+```
+ステージングのDB名、ユーザー名は環境変数を参照。
 ### DBのダウングレード
 1. migration.shの`alembic upgrade head`をコメントアウト、`alembic downgrade -1`をコメントインする
-2. migrate.shを実行
+2. migration.shを実行
 ```terminal:sh
 cd /backend/app/scripts
-./migrate.sh
+./migration.sh
 ```

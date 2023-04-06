@@ -85,6 +85,7 @@ from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Create, SdsSection14Update
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
+from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils import generate_password_reset_token
 from fastapi import (
     APIRouter,
@@ -98,6 +99,9 @@ from fastapi import (
 )
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr, IPvAnyAddress
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 from openpyxl import load_workbook
 from openpyxl.styles import PatternFill
 from openpyxl.styles.alignment import Alignment
@@ -596,6 +600,7 @@ def get_company(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -618,6 +623,7 @@ def get_company_payment_methods(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ):
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -643,6 +649,7 @@ def get_company_customer_portal(
     company_id: str = "",
     url: str = Body(default="", embed=True),
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -671,11 +678,35 @@ def get_company_users(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         users = crud.company.get_company_users(db=db, company_id=company_id)
 
         res = jsonable_encoder(users)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
+@router.get("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
+def get_company_whitelist_ips(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
+) -> Any:
+    try:
+        whitelist_ips = crud.whitelist_ip.get_multi_by_company_id(
+            db=db, company_id=company_id
+        )
+
+        res = jsonable_encoder(whitelist_ips)
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -691,6 +722,7 @@ def get_company_subscription(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
@@ -794,6 +826,7 @@ def create_company_user(
     phone: str = Body(""),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args:
@@ -883,6 +916,7 @@ def update_company(
     name: str = Body(..., min_length=1),
     phone: str = Body(..., min_length=1),
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args:
@@ -931,6 +965,46 @@ def update_company(
         )
 
 
+@router.post("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
+def create_company_whitelist_ip(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    ip_address: IPvAnyAddress = Body("", embed=True),
+    name: str = Body("", embed=True),
+    company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        ip_address(str): whitelist_ipテーブルのip_address。
+    Returns:
+        None
+    """
+    try:
+        whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
+            company_id=company_id, ip_address=ip_address.exploded, db=db
+        )
+        if whitelist_ip:
+            raise HTTPException(
+                status_code=400,
+                detail="The whitelist_ip with this ip_address already exists in this company account.",
+            )
+        whitelist_ip_in = WhitelistIpCreate(
+            ip_address=ip_address.exploded, company_id=company_id, name=name,
+        )
+        whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
+
+        return whitelist_ip
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
 @router.delete("/{company_id}/users/{email}", response_model=schemas.User)
 def delete_company_user(
     *,
@@ -938,6 +1012,7 @@ def delete_company_user(
     company_id: str = "",
     email: str = "",
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args:
@@ -970,6 +1045,42 @@ def delete_company_user(
         )
 
 
+@router.delete(
+    "/{company_id}/whitelist_ips/{ip_address}", response_model=schemas.WhitelistIp
+)
+def delete_company_whitelist_ip(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    ip_address: str = "",
+    company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
+) -> Any:
+    """
+    Args:
+        company_id(str): companyテーブルのuuid。
+        ip_address(str): 削除するIPアドレス
+    Returns:
+        None
+    """
+    try:
+        if ip_address is None:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
+
+        whitelist_ip = crud.whitelist_ip.delete(
+            db, company_id=company_id, ip_address=ip_address
+        )
+        return whitelist_ip
+
+    except Exception as e:
+        print(e)
+        raise HTTPException(
+            status_code=400, detail="Bad Request",
+        )
+
+
 @router.post("/{company_id}/subscription/schedule", response_model=schemas.Company)
 def create_company_subscription_schedule(
     *,
@@ -980,6 +1091,7 @@ def create_company_subscription_schedule(
     description: str = Body(default=""),
     coupon_code: str = Body(default=""),
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args:
@@ -1089,6 +1201,7 @@ def update_company_subscription_schedule(
     company_id: str = Path(...),
     plan_id: int = Body(default=PlanId.FREE, embed=True),
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args:
@@ -1233,6 +1346,7 @@ def delete_company(
     db: Session = Depends(deps.get_db),
     company_id: str = Path(...),
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -1285,6 +1399,11 @@ def delete_company(
         crud.user.delete_company_users(
             db, company_id=prev_company.uuid,
         )
+        # comanyに登録されたホワイトリストIPアドレスを削除する
+        crud.whitelist_ip.delete_company_whitelist_ips(
+            db, company_id=prev_company.uuid,
+        )
+
         next_company = crud.company.update(
             db, db_obj=prev_company, obj_in=obj_in_company,
         )
@@ -1307,6 +1426,7 @@ async def post_sdses(
     sds_list: list[schemas.SdsFile],
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -1442,6 +1562,7 @@ async def post_sds_get_signed_url(
     sds_list: list[schemas.SdsFile],
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -1490,6 +1611,7 @@ def delete_company_sdses(
     company_id: str = "",
     sds_uuid_list: list[str] = Form(...),
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args:
@@ -1588,6 +1710,7 @@ async def update_sds(
     products: List[SdsUpdateBodyProduct] = Body(default=[]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
@@ -1845,6 +1968,7 @@ def get_company_sds_data(
     company_id: str = "",
     uuid: str = "",
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
@@ -1880,6 +2004,7 @@ def get_company_sdses(
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         if len(status_id_list) == 0:
@@ -1924,6 +2049,7 @@ def get_company_sdses_count(
     keywordList: List[str] = Query(default=[]),
     status_id_list: List[int] = Query(default=[]),
     company=Depends(deps.is_company_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         if len(status_id_list) == 0:
@@ -2531,6 +2657,7 @@ async def get_sds_export(
     status_id_list: Optional[List[int]] = Query(default=[StatusId.PROCESSED]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         if status_id_list is None:
@@ -2559,6 +2686,7 @@ def get_company_sds(
     sds_id: str = "",
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
+    whitelist_ips=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         sds = crud.sds.get_sds(db, uuid=sds_id)

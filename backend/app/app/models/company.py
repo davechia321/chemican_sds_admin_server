@@ -35,3 +35,4 @@ class Company(Base):
     subscription_id = Column("subscription_id", String, default="")
     users = relationship("User", back_populates="company")
     sdses = relationship("Sds", back_populates="company")
+    whitelist_ips = relationship("WhitelistIp", back_populates="company")

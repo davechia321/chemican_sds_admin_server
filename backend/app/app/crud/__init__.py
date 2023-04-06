@@ -3,6 +3,7 @@ from .crud_sds import sds  # noqa
 from .crud_sds_type import sds_type  # noqa
 from .crud_storage import storage  # noqa
 from .crud_user import user
+from .crud_whitelist_ip import whitelist_ip  # noqa
 from .crud_assistant_log import assistant_log  # noqa
 from .crud_assistant_log_section8 import assistant_log_section8  # noqa
 from .crud_assistant_log_cross_check import assistant_log_cross_check  # noqa

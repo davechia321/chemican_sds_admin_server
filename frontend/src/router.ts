@@ -169,6 +169,14 @@ export default new Router({
               /* webpackChunkName: "sds-list" */ './views/main/general/CompanyUsers.vue'
             ),
         },
+        {
+          path: 'company/whitelist_ips',
+          name: 'companyWhitelistIps',
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/general/CompanyWhitelistIps.vue'
+            ),
+        },
         // {
         //   path: 'company/subscription/confirm',
         //   name: 'companySubscriptionConfirm',

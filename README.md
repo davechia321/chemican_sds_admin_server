@@ -53,15 +53,41 @@
 
 ## リリース
 
-1. `/frontend`ディレクトリに移動し、`npm run build:<buildする環境を指定>`でフロントのコードを`/backend/app/dist`にビルドする
-2. ルートディレクトリに戻り、gcloud コマンドでデプロイする
-3. gcloud に`gcloud auth login`でログインをして、`gcloud config set project <project_name>`でデプロイ先を指定する
-4. Cloud SQL が起動していることを確認
+1. ルートディレクトリに戻り、gcloud コマンドでデプロイする
+2. gcloud に`gcloud auth login`でログインをして、`gcloud config set project <project_name>`でデプロイ先を指定する
+3. Cloud SQL が起動していることを確認
+
+### ステージング環境へデプロイ
 
 ```terminal:sh
-# ステージング環境(staging)へのデプロイ
 bash scripts/deploy.stg.sh
+```
+Google Cloud SDKへのログインを促されるので承認。
+Service nameを求められるがここは空欄でOK
+```terminal:sh
+Service name (stg-sds-ocr):
+```
+regionの選択を求められるので、us-central1の番号を指定。
+※2023/04/01現在では29
+```terminal:sh
+Please enter numeric choice or text value (must exactly match list item):29
+```
+デプロイ完了したら、以下のアドレスでステージングにアクセスできる
+※IPアドレスでアクセス制限がかかっているため、ケミカンのVPNを経由してアクセスすること。
 
-# 本番環境(production)へのデプロイ
+https://stg.sdsocr.com/
+
+なお、フロントエンドのみをデプロイしたい場合は以下を実行する。
+
+```terminal:sh
+cd frontend
+
+firebase login
+firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
+```
+
+### 本番環境(production)へのデプロイ
+
+```terminal:sh
 bash scripts/deploy.prod.sh
 ```

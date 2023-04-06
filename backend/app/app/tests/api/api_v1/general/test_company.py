@@ -599,7 +599,13 @@ def test_create_company_with_user_success(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, created_company["uuid"]) is not None
-    assert re.search(pattern_customer_id, created_company["customer_id"],) is not None
+    assert (
+        re.search(
+            pattern_customer_id,
+            created_company["customer_id"],
+        )
+        is not None
+    )
     assert created_company["name"] == company_name
     assert created_company["phone"] == ""
     assert created_company["next_paid_at"] is None
@@ -674,7 +680,10 @@ def test_update_company_success(
         headers=normal_user_token_headers,
     )
 
-    updated_company = crud.company.get_by_uuid(db=db, uuid=create_company.uuid,)
+    updated_company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_company.uuid,
+    )
     if updated_company is None:
         raise Exception
 
@@ -794,7 +803,8 @@ def test_delete_company_user_fail_user_is_already_deleted(
     teardown,
 ) -> None:
     crud.user.delete(
-        db, email=create_company_other_user.email,
+        db,
+        email=create_company_other_user.email,
     )
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users/{create_company_other_user.email}",  # noqa
@@ -854,7 +864,13 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None
-    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company["customer_id"],
+        )
+        is not None
+    )
     assert updated_company["name"] == create_company.name
     assert updated_company["phone"] == create_company.phone
     assert datetime.datetime.strptime(
@@ -967,7 +983,11 @@ def test_create_company_subscription_schedule_success_with_coupon(
 
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None
     assert (
-        re.search(r"cus_[0-9a-zA-Z]{13}", updated_company["customer_id"],) is not None
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            updated_company["customer_id"],
+        )
+        is not None
     )
     assert updated_company["name"] == create_company.name
     assert updated_company["phone"] == create_company.phone
@@ -1004,7 +1024,9 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
         subscribed_at=None,
     )
     crud.company.update(
-        db, db_obj=create_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_company,
+        obj_in=obj_in_company,
     )
 
     data = {
@@ -1046,7 +1068,9 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
         subscribed_at=None,
     )
     crud.company.update(
-        db, db_obj=create_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_company,
+        obj_in=obj_in_company,
     )
 
     data = {
@@ -1147,15 +1171,33 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_subscribed_free_company.uuid,
+    )
     assert company is not None
 
-    assert re.search(pattern_uuid, res_company["uuid"],) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            res_company["uuid"],
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            res_company["customer_id"],
+        )
+        is not None
+    )
     assert res_company["name"] == create_subscribed_free_company.name
     assert res_company["phone"] == create_subscribed_free_company.phone
     assert (
-        datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S",)
+        datetime.datetime.strptime(
+            res_company["next_paid_at"],
+            "%Y-%m-%dT%H:%M:%S",
+        )
         == company.next_paid_at
     )
     assert res_company["plan_id"] == company.plan_id
@@ -1196,7 +1238,9 @@ def test_update_company_subscription_schedule_success_with_downgrade(
         subscribed_at=create_subscribed_standard_company.subscribed_at,
     )
     crud.company.update(
-        db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_subscribed_standard_company,
+        obj_in=obj_in_company,
     )
 
     data = {"plan_id": PlanId.FREE}
@@ -1211,12 +1255,19 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert r.status_code == 200
 
     company = crud.company.get_by_uuid(
-        db=db, uuid=create_subscribed_standard_company.uuid,
+        db=db,
+        uuid=create_subscribed_standard_company.uuid,
     )
     assert company is not None
 
     assert re.search(pattern_uuid, res_company["uuid"]) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
+    assert (
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            res_company["customer_id"],
+        )
+        is not None
+    )
     assert res_company["name"] == create_subscribed_standard_company.name
     assert res_company["phone"] == create_subscribed_standard_company.phone
     assert (
@@ -1280,8 +1331,20 @@ def test_delete_company_success(
 
     assert 200 == r.status_code
 
-    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
-    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            updated_company["uuid"],
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company["customer_id"],
+        )
+        is not None
+    )
     assert updated_company["name"] == create_subscribed_free_company.name
     assert updated_company["phone"] == create_subscribed_free_company.phone
     assert updated_company["uuid"] == create_subscribed_free_company.uuid
@@ -1314,8 +1377,20 @@ def test_delete_company_success_with_payment_is_already_empty(
 
     assert 200 == r.status_code
 
-    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
-    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            updated_company["uuid"],
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company["customer_id"],
+        )
+        is not None
+    )
     assert updated_company["name"] == create_subscribed_free_company.name
     assert updated_company["phone"] == create_subscribed_free_company.phone
     assert updated_company["uuid"] == create_subscribed_free_company.uuid
@@ -2832,7 +2907,11 @@ def test_update_company_sds_success(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -2844,7 +2923,11 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -2861,7 +2944,11 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -2877,7 +2964,11 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -3196,7 +3287,11 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -3208,7 +3303,11 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -3225,7 +3324,11 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -3241,7 +3344,11 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -3367,7 +3474,11 @@ def test_update_company_sds_fail_with_other_company_user(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -3379,7 +3490,11 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -3396,7 +3511,11 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -3412,7 +3531,11 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "100-000-000",},],
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
                             },
                         ],
                     }
@@ -3617,4 +3740,135 @@ def test_get_company_sds_fail_from_other_company_id(
         headers=other_company_user_token_headers,
     )
 
+    assert r.status_code == 400
+
+
+def test_get_company_whitelist_ips(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_whitelist_ip,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 200
+
+    response = r.json()
+
+    assert response[0]["ip_address"] == create_whitelist_ip.ip_address
+
+
+def test_get_company_whitelist_ips_fail(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_whitelist_ip,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    normal_user_token_headers["X-Forwarded-For"] = "192.168.0.1"
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+def test_create_company_whitelist_ip(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
+        json={"ip_address": "127.0.0.1"},
+        headers=normal_user_token_headers,
+    )
+    assert 200 <= r.status_code < 300
+    created_whitelist_ip = r.json()
+    whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
+        db=db,
+        company_id=create_company.uuid,
+        ip_address=created_whitelist_ip["ip_address"],
+    )
+    assert whitelist_ip
+    assert whitelist_ip.ip_address == created_whitelist_ip["ip_address"]
+    assert whitelist_ip.company_id == create_company.uuid
+
+
+def test_create_company_whitelist_ip_fail_exist_ip(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_whitelist_ip,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
+        json={"ip_address": "127.0.0.1"},
+        headers=normal_user_token_headers,
+    )
+    # 存在するIPアドレスを登録しようとした場合は400エラー
+    assert r.status_code == 400
+
+
+def test_delete_company_whitelist_ip(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_whitelist_ip,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips/{create_whitelist_ip.ip_address}",
+        headers=normal_user_token_headers,
+    )
+    assert r.status_code == 200
+
+    whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
+        db=db, company_id=create_company.uuid, ip_address=create_whitelist_ip.ip_address
+    )
+    assert whitelist_ip is None
+
+
+def test_delete_company_whitelist_ip_fail(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_whitelist_ip,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    normal_user_token_headers["X-Forwarded-For"] = "127.0.0.1"
+    delete_ip_address = "192.168.0.1"
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips/{delete_ip_address}",
+        headers=normal_user_token_headers,
+    )
     assert r.status_code == 400

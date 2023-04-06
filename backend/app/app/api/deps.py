@@ -1,6 +1,6 @@
 from typing import Generator
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
 from pydantic import ValidationError
@@ -11,6 +11,7 @@ from app.constant.enum import RoleId
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
+from typing import List, Optional
 
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_SERVER_PATH_PREFIX}/login/access-token"
@@ -122,3 +123,38 @@ def is_auth(
     if user.uuid != current_user.uuid:
         raise HTTPException(status_code=403, detail="Not User")
     return user
+
+
+async def get_client_ip(request: Request) -> str:
+    """
+    Helper function to get the client's IP address
+    """
+    forwarded_for = request.headers.get("X-Forwarded-For")
+    if forwarded_for:
+        # プロキシ経由の場合は、X-Forwarded-ForヘッダーからIPアドレスを取得する
+        return forwarded_for.split(",")[-1].strip()
+    else:
+        # プロキシ経由でない場合は、リクエストからIPアドレスを取得する
+        return request.client.host
+
+
+def is_whitelist_ip(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    client_ip: str = Depends(get_client_ip),
+) -> List[models.WhitelistIp]:
+    """ """
+    """
+    FastAPI dependency that checks the client's IP address against a whitelist of allowed IP addresses
+    """
+    whitelist_ips = crud.whitelist_ip.get_multi_by_company_id(
+        db, company_id=current_user.company_id
+    )
+    # ホワイトリスト登録されたIPアドレスがない場合は、全てのIPアドレスを許可する
+    # ホワイトリスト登録されたIPアドレスがある場合は、ホワイトリストに登録されたIPアドレスのみ許可する
+    if len(whitelist_ips) == 0 or any(
+        [client_ip == whitelist_ip.ip_address for whitelist_ip in whitelist_ips]
+    ):
+        return whitelist_ips
+    else:
+        raise HTTPException(status_code=403, detail="Not Allowed IP")
