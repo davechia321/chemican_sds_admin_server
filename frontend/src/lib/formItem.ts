@@ -1597,7 +1597,7 @@ export const section15List = [
       '化粧品原料基準 ; - ; The Japanese Standards of Cosmetic Ingredients ; JSCI',
     ja: '化粧品原料基準 ; -',
   },
-  {
+  /* {
     text: '有害物質規制法 ; - ; Toxic Substances Control Act ; TSCA',
     value: '有害物質規制法 ; - ; Toxic Substances Control Act ; TSCA',
     ja: '有害物質規制法 ; -',
@@ -2026,5 +2026,5 @@ export const section15List = [
     value:
       '国家化学品インベントリ ; - ; Vietnam National Chemical Inventory ; NCI',
     ja: '国家化学品インベントリ ; -',
-  },
+  }, */
 ];
