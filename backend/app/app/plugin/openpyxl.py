@@ -141,6 +141,18 @@ def get_subdata_list(text: str) -> List[str]:
     return []
 
 
+def get_law_names(string, type):
+    split_string = string.split(";")
+    if len(split_string) == 1:
+        return string
+    cleaned_list = [s.strip() for s in split_string]
+    if type == "law":
+        law_name = cleaned_list[0]
+    if type == "law_abbreviation":
+        law_name = cleaned_list[1]
+    return law_name
+
+
 def parseSdsSection0(
     sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
 ):
@@ -1295,3 +1307,61 @@ def parseSdsSection14(
         section14[i][0] = start_row + i + 1
 
     return section14
+
+
+def parseSdsSection15(
+    sdses: List[Sds], start_row: int = 0, start_serial_number: int = 0
+):
+    section15 = [
+        [
+            0,
+            start_serial_number + i + 1,
+            sds.name,
+            formatDate(sds.published_at),
+            formatDate(sds.revised_at),
+            isExpired(sds.revised_at),
+            product.name,
+            material.material_name if material is not None else "-",
+            *[
+                cas.cas_number if cas is not None else "-"
+                for cas, num in zip_longest(
+                    (
+                        material.cas_list
+                        if material and material.cas_list
+                        else [None] * 10
+                    ),
+                    range(10),
+                )
+            ],
+            "該当"
+            if sds_section15 and sds_section15.applicable is True
+            else "非該当"
+            if sds_section15 and sds_section15.applicable is False
+            else "-",
+            get_law_names(string=sds_section15.law, type="law")
+            if sds_section15
+            else "-",
+            get_law_names(string=sds_section15.law, type="law_abbreviation")
+            if sds_section15
+            else "-",
+            sds_section15.regulation1 if sds_section15 else "-",
+            sds_section15.regulation2 if sds_section15 else "-",
+            sds_section15.regulation3 if sds_section15 else "-",
+            sds_section15.regulation4 if sds_section15 else "-",
+            sds_section15.regulation5 if sds_section15 else "-",
+        ]
+        for i, sds in enumerate(sdses)
+        for product in sds.sds_products
+        for sds_section15 in (
+            product.sds_section15_list if product.sds_section15_list else [None]
+        )
+        for material in (
+            sds_section15.material_list
+            if sds_section15 and sds_section15.material_list
+            else [None]
+        )
+    ]
+    for i in range(len(section15)):
+        section15[i][0] = start_row + i + 1
+
+    return section15

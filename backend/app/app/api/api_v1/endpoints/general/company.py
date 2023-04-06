@@ -47,6 +47,7 @@ from app.plugin.openpyxl import (
     parseSdsSection8SkinProtection,
     parseSdsSection9,
     parseSdsSection14,
+    parseSdsSection15,
     write_list_2d,
 )
 from app.plugin.slack import sendSlackNotification
@@ -806,7 +807,8 @@ def get_company_whitelist_ips(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1131,7 +1133,8 @@ def create_company_whitelist_ip(
         )
         if whitelist_ip:
             raise HTTPException(
-                status_code=400, detail="このIPアドレスは既に登録されています。",
+                status_code=400,
+                detail="このIPアドレスは既に登録されています。",
             )
         elif (
             client_ip != ip_address.exploded
@@ -1141,10 +1144,13 @@ def create_company_whitelist_ip(
             == 0
         ):
             raise HTTPException(
-                status_code=400, detail="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
+                status_code=400,
+                detail="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
             )
         whitelist_ip_in = WhitelistIpCreate(
-            ip_address=ip_address.exploded, company_id=company_id, name=name,
+            ip_address=ip_address.exploded,
+            company_id=company_id,
+            name=name,
         )
         whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
 
@@ -1152,11 +1158,13 @@ def create_company_whitelist_ip(
 
     except HTTPException as e:
         raise HTTPException(
-            status_code=400, detail=e.detail,
+            status_code=400,
+            detail=e.detail,
         )
     except Exception:
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1226,7 +1234,8 @@ def delete_company_whitelist_ip(
     try:
         if ip_address is None:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
 
         whitelist_ip = crud.whitelist_ip.delete(
@@ -1237,7 +1246,8 @@ def delete_company_whitelist_ip(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1600,7 +1610,8 @@ def delete_company(
         )
         # comanyに登録されたホワイトリストIPアドレスを削除する
         crud.whitelist_ip.delete_company_whitelist_ips(
-            db, company_id=prev_company.uuid,
+            db,
+            company_id=prev_company.uuid,
         )
 
         next_company = crud.company.update(
@@ -1794,7 +1805,9 @@ def delete_company_sdses(
 
         db.commit()
         sdses = crud.sds.updateDeletedAtBulk(
-            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.datetime.now(),
+            db=db,
+            uuid_list=sds_uuid_list,
+            deleted_at=datetime.datetime.now(),
         )
         res = jsonable_encoder(sdses)
         return JSONResponse(content=res)
@@ -2265,6 +2278,7 @@ def export_task(
         wb_section8_skin_protection = wb["第8章 - Section 8（保護具）"]
         wb_section9 = wb["第9章 - Section 9"]
         wb_section14 = wb["第14章 - Section 14"]
+        wb_section15 = wb["第15章 - Section 15"]
 
         max_row_wb_section0 = 5
         max_row_wb_section1 = 5
@@ -2276,6 +2290,7 @@ def export_task(
         max_row_wb_section8_skin_protection = 5
         max_row_wb_section9 = 5
         max_row_wb_section14 = 5
+        max_row_wb_section15 = 5
 
         for page in range((total // LIMIT) + 1):
             sdses = crud.sds.get_sdses(
@@ -2338,6 +2353,11 @@ def export_task(
                 start_row=max_row_wb_section14 - 5,
                 start_serial_number=page * LIMIT,
             )
+            section15 = parseSdsSection15(
+                sdses,
+                start_row=max_row_wb_section15 - 5,
+                start_serial_number=page * LIMIT,
+            )
 
             write_list_2d(wb_section0, section0, max_row_wb_section0, 1)
             write_list_2d(wb_section1, section1, max_row_wb_section1, 1)
@@ -2361,6 +2381,7 @@ def export_task(
             )
             write_list_2d(wb_section9, section9, max_row_wb_section9, 1)
             write_list_2d(wb_section14, section14, max_row_wb_section14, 1)
+            write_list_2d(wb_section15, section15, max_row_wb_section15, 1)
 
             max_row_wb_section0 += len(section0)
             max_row_wb_section1 += len(section1)
@@ -2372,6 +2393,7 @@ def export_task(
             max_row_wb_section8_skin_protection += len(section8_skin_protection)
             max_row_wb_section9 += len(section9)
             max_row_wb_section14 += len(section14)
+            max_row_wb_section15 += len(section15)
 
         filename = ""
         file_path = ""
@@ -2525,7 +2547,6 @@ def get_company_sds(
 ) -> Any:
     try:
         sds = crud.sds.get_sds(db, uuid=sds_id)
-        print(sds)
         if sds is None:
             raise HTTPException(
                 status_code=400,
