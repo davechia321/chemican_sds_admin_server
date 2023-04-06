@@ -1031,7 +1031,18 @@ def create_company_whitelist_ip(
         if whitelist_ip:
             raise HTTPException(
                 status_code=400,
-                detail="The whitelist_ip with this ip_address already exists in this company account.",
+                detail="このIPアドレスは既に登録されています。",
+            )
+        elif (
+            client_ip != ip_address.exploded
+            and len(
+                crud.whitelist_ip.get_multi_by_company_id(company_id=company_id, db=db)
+            )
+            == 0
+        ):
+            raise HTTPException(
+                status_code=400,
+                detail="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
             )
         whitelist_ip_in = WhitelistIpCreate(
             ip_address=ip_address.exploded,
