@@ -1,6 +1,6 @@
 <template>
   <v-form v-model="isValidForm" @input="updateIsValidForm">
-    <p class="mb-0 text-right primary--text">あなたのIPアドレス: {{ client_ip }}</p>
+    <p class="mb-0 text-right primary--text">現在のIPアドレス: {{ client_ip }}</p>
     <p class="mb-0">IPアドレス</p>
     <v-text-field
       :value="ip_address"

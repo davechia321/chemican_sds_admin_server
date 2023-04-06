@@ -64,13 +64,12 @@
               ホワイトリストIPアドレスが登録されている場合、登録されているIPアドレスからのアクセスのみが許可されます。
             </li>
             <li>
+              最初に登録できるIPアドレスは、現在のIPアドレスのみです。
+            </li>
+            <li>
               名前変更したい場合は、一度IPアドレスを削除して、再登録時に名前を設定してください。
             </li>
           </ul>
-          <div class="text-body1 text-left my-5">
-            詳細は<router-link :to="{ name: 'help' }">ヘルプページ</router-link
-            >をご確認ください。
-          </div>
         </v-card-text>
       </v-card>
     </div>
