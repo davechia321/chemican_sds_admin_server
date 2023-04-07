@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 router = APIRouter()
 
 
-@router.get("/get-client-ip/", response_model=schemas.IpAddress, status_code=200)
+@router.get("/get-client-ip", response_model=schemas.IpAddress, status_code=200)
 def get_client_ip(
     *,
     client_ip: str = Depends(deps.get_client_ip),
