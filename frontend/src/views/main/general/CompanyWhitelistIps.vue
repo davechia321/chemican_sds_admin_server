@@ -64,7 +64,7 @@
               ホワイトリストIPアドレスが登録されている場合、登録されているIPアドレスからのアクセスのみが許可されます。
             </li>
             <li>
-              最初に登録できるIPアドレスは、現在のIPアドレスのみです。
+              最初にIPアドレスを登録する際は、必ず許可したいIPアドレスからアクセスしてください。初回登録IPアドレスとアクセスIPアドレスが一致しない場合は、登録できません。
             </li>
             <li>
               名前変更したい場合は、一度IPアドレスを削除して、再登録時に名前を設定してください。
@@ -104,7 +104,7 @@ const isValidForm = ref<boolean>(false);
 const ip_address = ref<string>('');
 const name = ref<string>('');
 const whitelist_ips = ref<Array<WhitelistIp>>([]);
-const client_ip = ref<string>('');
+const client_ip = ref<string>('IPアドレスを取得中です...');
 
 const resetForm = (): void => {
   ip_address.value = '';
