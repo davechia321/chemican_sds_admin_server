@@ -12,7 +12,7 @@ from app.api import deps
 from app.constant.enum import StatusId
 from app.models.user import User
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckUpdate
-from app.schemas.sds import SdsUpdate
+from app.schemas.sds import SdsUpdate, SdsUpdateStatusId
 from app.schemas.sds_section1 import (
     SdsSection1ManufacturerUpdate,
     SdsSection1ImporterUpdate,
@@ -172,7 +172,8 @@ def get_cross_checking_logs(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -187,22 +188,32 @@ def update_cross_checking_log_end(
 ) -> Any:
     try:
         prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(
-            db=db, id=assistant_log_cross_check_id,
+            db=db,
+            id=assistant_log_cross_check_id,
         )
         if prev_assistant_log_cross_check is None:
             print("No Data")
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
         prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)
         if prev_sds is None:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
         if prev_sds.status_id >= StatusId.PROCESSED:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
+
+        # DBに保存(status_idだけ更新して、あとは元の値のまま)
+        obj_in = SdsUpdateStatusId(
+            status_id=StatusId.CROSSCHECK_DONE,
+        )
+        crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckUpdate(
             id=assistant_log_cross_check_id,
@@ -437,15 +448,16 @@ def update_cross_checking_log_end(
             id=assistant_log_cross_check_id,
             obj_in=obj_in_assistant_log_cross_check,
         )
-        crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
-
         res = jsonable_encoder(
-            {"assistant_log_cross_check": assistant_log_cross_check,}
+            {
+                "assistant_log_cross_check": assistant_log_cross_check,
+            }
         )
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
