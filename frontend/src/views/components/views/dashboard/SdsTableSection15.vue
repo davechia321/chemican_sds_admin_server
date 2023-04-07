@@ -131,7 +131,7 @@
                 <v-chip
                   v-show="item"
                   :key="index"
-                  :selected="index === item"
+                  :input-value="index === item"
                   :disabled="!isEditing"
                   :class="{ 'opacity-1': !isEditing }"
                   @click:close="deleteSelectedLaw(index)"
@@ -160,11 +160,12 @@
               type="text"
               hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
               chips
-              ><template v-slot:selection="{ item, index }">
+            >
+              <template v-slot:selection="{ item, index }">
                 <v-chip
                   v-show="item"
                   :key="index"
-                  :selected="index === item"
+                  :input-value="index === item"
                   :disabled="!isEditing"
                   :class="{ 'opacity-1': !isEditing }"
                   @click:close="deleteSelectedRegulation1(index)"
@@ -196,7 +197,7 @@
                 <v-chip
                   v-show="item"
                   :key="index"
-                  :selected="index === item"
+                  :input-value="index === item"
                   :disabled="!isEditing"
                   :class="{ 'opacity-1': !isEditing }"
                   @click:close="deleteSelectedRegulation2(index)"
@@ -228,7 +229,7 @@
                 <v-chip
                   v-show="item"
                   :key="index"
-                  :selected="index === item"
+                  :input-value="index === item"
                   :disabled="!isEditing"
                   :class="{ 'opacity-1': !isEditing }"
                   @click:close="deleteSelectedRegulation3(index)"
@@ -260,7 +261,7 @@
                 <v-chip
                   v-show="item"
                   :key="index"
-                  :selected="index === item"
+                  :input-value="index === item"
                   :disabled="!isEditing"
                   :class="{ 'opacity-1': !isEditing }"
                   @click:close="deleteSelectedRegulation4(index)"
@@ -292,7 +293,7 @@
                 <v-chip
                   v-show="item"
                   :key="index"
-                  :selected="index === item"
+                  :input-value="index === item"
                   :disabled="!isEditing"
                   :class="{ 'opacity-1': !isEditing }"
                   @click:close="deleteSelectedRegulation5(index)"
