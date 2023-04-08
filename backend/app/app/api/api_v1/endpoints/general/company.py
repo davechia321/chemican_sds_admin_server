@@ -1054,13 +1054,11 @@ def create_company_whitelist_ip(
         return whitelist_ip
 
     except HTTPException as e:
-        print(e)
         raise HTTPException(
             status_code=400,
             detail=e.detail,
         )
-    except Exception as e:
-        print(e)
+    except Exception:
         raise HTTPException(
             status_code=400,
             detail="Bad Request",
