@@ -98,11 +98,13 @@ bash scripts/deploy.prod.sh
 
 **Frontend**
 [Firebase](https://console.firebase.google.com/u/0/project/sds-ocr/overview?hl=ja)
+
 　ロールバックしたい場合はHostingからリリース履歴をたどって、以下の画面から行う
  ![スクリーンショット 2023-04-08 16 39 20](https://user-images.githubusercontent.com/6913669/230709967-fe9e42c2-21c8-4300-8e29-37d46caa8ecc.png)
 
 **Backend**
 [Cloud
 Run](https://console.cloud.google.com/run?referrer=search&project=sds-scan&authuser=0)
+
 ロールバックしたい場合はrevisionからトラフィックの管理で、過去のバージョンに100%のトラフィックを送る
 ![スクリーンショット 2023-04-08 16 39 11](https://user-images.githubusercontent.com/6913669/230710063-33d2bfc1-d4ce-49b3-b96b-934df9ed410a.png)
