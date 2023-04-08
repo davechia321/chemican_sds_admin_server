@@ -88,6 +88,17 @@ firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
 
 ### 本番環境(production)へのデプロイ
 
+以下のコマンドでデプロイし、その後の流れはステージング環境と同様
 ```terminal:sh
 bash scripts/deploy.prod.sh
 ```
+
+### デプロイ後の確認
+ステージングや本番環境へデプロイ後に実行ログを確認したい場合は以下を参照する
+
+**Frontend**
+[Firebase](https://console.firebase.google.com/u/0/project/sds-ocr/overview?hl=ja)
+
+**Backend**
+[Cloud
+Run](https://console.cloud.google.com/run?referrer=search&project=sds-scan&authuser=0)

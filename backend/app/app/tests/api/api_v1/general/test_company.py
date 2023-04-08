@@ -3776,7 +3776,7 @@ def test_get_company_whitelist_ips_fail(
     db: Session,
     teardown,
 ) -> None:
-    normal_user_token_headers["X-Forwarded-For"] = "192.168.0.1"
+    normal_user_token_headers["fastly-client-ip"] = "192.168.0.1"
     r = client.get(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
         headers=normal_user_token_headers,
@@ -3829,6 +3829,25 @@ def test_create_company_whitelist_ip_fail_exist_ip(
         headers=normal_user_token_headers,
     )
     # 存在するIPアドレスを登録しようとした場合は400エラー
+    assert r.status_code == 400
+
+
+def test_create_company_whitelist_ip_fail_first_ip(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    normal_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    normal_user_token_headers["fastly-client-ip"] = "127.0.0.1"
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/whitelist_ips",
+        json={"ip_address": "192.168.0.1"},
+        headers=normal_user_token_headers,
+    )
+    # 最初に登録するIPアドレスは現在のIPアドレスと一致していなければならない
     assert r.status_code == 400
 
 

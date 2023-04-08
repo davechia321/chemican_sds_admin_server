@@ -10,6 +10,8 @@ source ./config/env.test.sh
 #source ./config/env.dev.sh
 # ステージングのapp_stgデータベースに適用する場合はこっちをコメントイン
 #source ./config/env.stg.sh
+# 本番環境のappデータベースに適用する場合はこっちをコメントイン
+#source ./config/env.prod.sh
 
 # alembicのスキーマを元にデータベースを最新の状態にする
 alembic upgrade head

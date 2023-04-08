@@ -30,6 +30,7 @@
             <CompanyWhitelistIpForm
               :ip_address.sync="ip_address"
               :name.sync="name"
+              :client_ip="client_ip"
               @update:isValidForm="isValidForm = $event"
             />
           </v-card-text>
@@ -63,13 +64,12 @@
               ホワイトリストIPアドレスが登録されている場合、登録されているIPアドレスからのアクセスのみが許可されます。
             </li>
             <li>
+              最初にIPアドレスを登録する際は、必ず許可したいIPアドレスからアクセスしてください。初回登録IPアドレスとアクセスIPアドレスが一致しない場合は、登録できません。
+            </li>
+            <li>
               名前変更したい場合は、一度IPアドレスを削除して、再登録時に名前を設定してください。
             </li>
           </ul>
-          <div class="text-body1 text-left my-5">
-            詳細は<router-link :to="{ name: 'help' }">ヘルプページ</router-link
-            >をご確認ください。
-          </div>
         </v-card-text>
       </v-card>
     </div>
@@ -88,14 +88,15 @@ import { onMounted, ref } from 'vue';
 import { CompanyWhitelistIpCreateRequestBody } from '@/interfaces/api/general/company';
 import { store } from '@/store/index';
 import {
-  dispatchCreateCompanyWhitelistIp,
-  dispatchDeleteCompanyWhitelistIp,
-  dispatchGetCompanyWhitelistIp,
+dispatchCreateCompanyWhitelistIp,
+dispatchDeleteCompanyWhitelistIp,
+dispatchGetClientIp,
+dispatchGetCompanyWhitelistIp,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import CompanyWhitelistIpForm from '@/views/components/views/company/CompanyWhitelistIpForm.vue';
 import CompanyWhitelistIpsTable, {
-  WhitelistIp,
+WhitelistIp,
 } from '@/views/components/views/company/CompanyWhitelistIpsTable.vue';
 
 const dialog = ref<boolean>(false);
@@ -103,6 +104,7 @@ const isValidForm = ref<boolean>(false);
 const ip_address = ref<string>('');
 const name = ref<string>('');
 const whitelist_ips = ref<Array<WhitelistIp>>([]);
+const client_ip = ref<string>('IPアドレスを取得中です...');
 
 const resetForm = (): void => {
   ip_address.value = '';
@@ -154,7 +156,16 @@ const deleteCompanyWhitelistIp = async (ip_address: string): Promise<void> => {
   await getCompanyWhitelistIp();
 };
 
+const getClientIp = async (): Promise<void> => {
+
+  const response = await dispatchGetClientIp(store, {});
+  if (response) {
+    client_ip.value = response.data['ip_address'];
+  }
+};
+
 onMounted(async () => {
   await getCompanyWhitelistIp();
+  await getClientIp();
 });
 </script>

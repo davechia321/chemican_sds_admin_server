@@ -1,11 +1,14 @@
 import * as qs from 'qs';
 
 import { apiUrl } from '@/env';
+import { SdsAdminShowResponse } from '@/interfaces/api/admin/company';
 import {
   CompanySdsCountResponse,
   CompanySdsDataResponse,
   CompanySdsShowResponse,
   CompanyShowResponse,
+  CompanySubscriptionScheduleCreateRequestBody,
+  CompanySubscriptionScheduleUpdateRequestBody,
   CompanyUpdateRequestBody,
   CompanyUpdateRequestParams,
   CompanyUserCreateRequestBody,
@@ -17,7 +20,6 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
-import { SdsAdminShowResponse } from '@/interfaces/api/admin/company';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
@@ -36,10 +38,6 @@ import {
   UserUpdateResponse,
 } from '@/interfaces/api/general/user';
 import axios from 'axios';
-import {
-  CompanySubscriptionScheduleCreateRequestBody,
-  CompanySubscriptionScheduleUpdateRequestBody,
-} from '@/interfaces/api/general/company';
 
 function authHeaders(token: string) {
   return {
@@ -364,6 +362,13 @@ export const generalApi = {
   ) {
     return axios.delete(
       `${apiUrl}/api/v1/companies/${companyId}/whitelist_ips/${ip_address}`,
+      authHeaders(token)
+    );
+  },
+
+  async getClientIp(token: string) {
+    return axios.get(
+      `${apiUrl}/api/v1/utils/get-client-ip`,
       authHeaders(token)
     );
   },

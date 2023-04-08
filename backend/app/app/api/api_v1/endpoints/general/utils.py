@@ -1,35 +1,22 @@
 from typing import Any
 
 from fastapi import APIRouter, Depends
-from pydantic.networks import EmailStr
 
-from app import models, schemas
+from app import schemas
 from app.api import deps
-from app.core.celery_app import celery_app
-from app.utils import send_test_email
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 
 router = APIRouter()
 
 
-@router.post("/test-celery/", response_model=schemas.Msg, status_code=201)
-def test_celery(
-    msg: schemas.Msg,
-    current_user: models.User = Depends(deps.get_current_active_superuser),
+@router.get("/get-client-ip", response_model=schemas.IpAddress, status_code=200)
+def get_client_ip(
+    *,
+    client_ip: str = Depends(deps.get_client_ip),
 ) -> Any:
     """
-    Test Celery worker.
+    Get client IP.
     """
-    celery_app.send_task("app.worker.test_celery", args=[msg.msg])
-    return {"msg": "Word received"}
-
-
-@router.post("/test-email/", response_model=schemas.Msg, status_code=201)
-def test_email(
-    email_to: EmailStr,
-    current_user: models.User = Depends(deps.get_current_active_superuser),
-) -> Any:
-    """
-    Test emails.
-    """
-    send_test_email(email_to=email_to)
-    return {"msg": "Test email sent"}
+    res = jsonable_encoder({"ip_address": client_ip})
+    return JSONResponse(content=res)
