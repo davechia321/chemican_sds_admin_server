@@ -59,6 +59,15 @@ class SdsProductBase(BaseModel):
     sds_id: str
     sds_section2_label: SdsSection2LabelBase
     sds_section2_ghs: SdsSection2GhsBase
+    sds_section2_ghs_reproductive_toxicities: List[
+        SdsSection2GhsReproductiveToxicityBase
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        SdsSection2GhsToxicityRepeatedExposureBase
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        SdsSection2GhsToxicitySingleExposureBase
+    ]
     sds_section3_list: List[SdsSection3Base]
     sds_section9_list: List[SdsSection9Base]
     sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
@@ -75,6 +84,15 @@ class SdsProductCreate(SdsProductBase):
     sds_id: str
     sds_section2_label: SdsSection2LabelCreate
     sds_section2_ghs: SdsSection2GhsCreate
+    sds_section2_ghs_reproductive_toxicities: List[
+        SdsSection2GhsReproductiveToxicityCreate
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        SdsSection2GhsToxicityRepeatedExposureCreate
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        SdsSection2GhsToxicitySingleExposureCreate
+    ]
     sds_section3_list: List[SdsSection3Create]
     sds_section9_list: List[SdsSection9Create]
     sds_section1_manufacturers: List[SdsSection1ManufacturerCreate]
@@ -91,6 +109,15 @@ class SdsProductUpdate(SdsProductBase):
     sds_id: str
     sds_section2_label: SdsSection2LabelUpdate
     sds_section2_ghs: SdsSection2GhsUpdate
+    sds_section2_ghs_reproductive_toxicities: List[
+        SdsSection2GhsReproductiveToxicityUpdate
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        SdsSection2GhsToxicityRepeatedExposureUpdate
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        SdsSection2GhsToxicitySingleExposureUpdate
+    ]
     sds_section3_list: List[SdsSection3Update]
     sds_section9_list: List[SdsSection9Update]
     sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate]
