@@ -45,7 +45,6 @@ class SdsBase(BaseModel):
     note: str
     status_id: int
     sds_products: List[SdsProductBase]
-    sds_section2_ghs: SdsSection2GhsBase
     sds_section2_ghs_reproductive_toxicities: List[
         SdsSection2GhsReproductiveToxicityBase
     ]
@@ -73,7 +72,6 @@ class SdsCreate(SdsBase):
     note: str
     status_id: int
     sds_products: List[SdsProductCreate]
-    sds_section2_ghs: SdsSection2GhsCreate
     sds_section2_ghs_reproductive_toxicities: List[
         SdsSection2GhsReproductiveToxicityCreate
     ]
@@ -101,7 +99,6 @@ class SdsUpdate(SdsBase):
     note: str
     status_id: int
     sds_products: List[SdsProductUpdate]
-    sds_section2_ghs: SdsSection2GhsUpdate
     sds_section2_ghs_reproductive_toxicities: List[
         SdsSection2GhsReproductiveToxicityUpdate
     ]

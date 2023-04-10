@@ -16,6 +16,20 @@ from app.schemas.sds_section2_label import (
     SdsSection2LabelCreate,
     SdsSection2LabelUpdate,
 )
+from app.schemas.sds_section2_ghs import (
+    SdsSection2GhsBase,
+    SdsSection2GhsCreate,
+    SdsSection2GhsReproductiveToxicityBase,
+    SdsSection2GhsReproductiveToxicityCreate,
+    SdsSection2GhsReproductiveToxicityUpdate,
+    SdsSection2GhsToxicityRepeatedExposureBase,
+    SdsSection2GhsToxicityRepeatedExposureCreate,
+    SdsSection2GhsToxicityRepeatedExposureUpdate,
+    SdsSection2GhsToxicitySingleExposureBase,
+    SdsSection2GhsToxicitySingleExposureCreate,
+    SdsSection2GhsToxicitySingleExposureUpdate,
+    SdsSection2GhsUpdate,
+)
 from app.schemas.sds_section3 import (
     SdsSection3Base,
     SdsSection3Create,
@@ -44,6 +58,7 @@ class SdsProductBase(BaseModel):
     name: str
     sds_id: str
     sds_section2_label: SdsSection2LabelBase
+    sds_section2_ghs: SdsSection2GhsBase
     sds_section3_list: List[SdsSection3Base]
     sds_section9_list: List[SdsSection9Base]
     sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
@@ -59,6 +74,7 @@ class SdsProductCreate(SdsProductBase):
     name: str
     sds_id: str
     sds_section2_label: SdsSection2LabelCreate
+    sds_section2_ghs: SdsSection2GhsCreate
     sds_section3_list: List[SdsSection3Create]
     sds_section9_list: List[SdsSection9Create]
     sds_section1_manufacturers: List[SdsSection1ManufacturerCreate]
@@ -74,6 +90,7 @@ class SdsProductUpdate(SdsProductBase):
     name: str
     sds_id: str
     sds_section2_label: SdsSection2LabelUpdate
+    sds_section2_ghs: SdsSection2GhsUpdate
     sds_section3_list: List[SdsSection3Update]
     sds_section9_list: List[SdsSection9Update]
     sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate]
