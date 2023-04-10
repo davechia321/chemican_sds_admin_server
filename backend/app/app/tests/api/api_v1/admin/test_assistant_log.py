@@ -291,7 +291,6 @@ def test_delete_assistant_logs_with_done(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}",  # noqa
         headers=assistant_user_token_headers,
     )
-    response = r.json()
 
     assistant_log = crud.assistant_log.get_by_id(db=db, id=create_assistant_log.id)
 
