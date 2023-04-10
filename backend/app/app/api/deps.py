@@ -156,7 +156,7 @@ async def get_client_ip(request: Request) -> str:
             # IPv6アドレスの形式であるかをチェックする
             return IPv6Address(client_ip).exploded
     except Exception:
-        raise HTTPException(status_code=400, detail="不正なIPアドレスです")
+        return ""
 
 
 def is_whitelist_ip(
