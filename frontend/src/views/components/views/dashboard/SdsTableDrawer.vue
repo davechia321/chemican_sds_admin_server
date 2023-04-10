@@ -232,12 +232,17 @@
                 :isEditing="isEditing"
                 v-if="!!products[productIndex]"
                 :sdsSection2Ghs="products[productIndex].sds_section2_ghs"
-                :reproductiveToxicities="reproductiveToxicities"
+                :reproductiveToxicities="
+                  products[productIndex]
+                    .sds_section2_ghs_reproductive_toxicities
+                "
                 :specificTargetOrganToxicitySingleExposures="
-                  specificTargetOrganToxicitySingleExposures
+                  products[productIndex]
+                    .sds_section2_ghs_toxicity_single_exposures
                 "
                 :specificTargetOrganToxicityRepeatedExposures="
-                  specificTargetOrganToxicityRepeatedExposures
+                  products[productIndex]
+                    .sds_section2_ghs_toxicity_repeated_exposures
                 "
                 @update:sdsSection2Ghs="updateSection2Ghs"
                 @update:reproductiveToxicities="updateReproductiveToxicities"
@@ -600,6 +605,33 @@ export interface SdsProduct {
     updated_at: string;
     deleted_at: string | null;
   };
+  sds_section2_ghs_reproductive_toxicities: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section2_ghs_toxicity_single_exposures: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section2_ghs_toxicity_repeated_exposures: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
   sds_section3_list: Array<{
     id: number;
     material_name: string;
@@ -822,21 +854,6 @@ const props = defineProps({
     type: Array as PropType<Array<SdsProduct>>,
     default: () => [],
   },
-  reproductiveToxicities: {
-    type: Array as PropType<Array<ReproductiveToxicity>>,
-    required: true,
-    default: () => [],
-  },
-  specificTargetOrganToxicitySingleExposures: {
-    type: Array as PropType<Array<ToxicitySingleExposure>>,
-    required: true,
-    default: () => [],
-  },
-  specificTargetOrganToxicityRepeatedExposures: {
-    type: Array as PropType<Array<ToxicityRepeatedExposure>>,
-    required: true,
-    default: () => [],
-  },
   sdsSection8List: {
     type: Array as PropType<Array<SdsSection8>>,
     required: true,
@@ -877,15 +894,6 @@ const emits = defineEmits<{
   (e: 'updateCompanySds'): void;
   (e: 'deleteCompanySds'): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
-  (e: 'update:reproductiveToxicities', data: Array<ReproductiveToxicity>): void;
-  (
-    e: 'update:specificTargetOrganToxicitySingleExposures',
-    data: Array<ToxicitySingleExposure>
-  ): void;
-  (
-    e: 'update:specificTargetOrganToxicityRepeatedExposures',
-    data: Array<ToxicityRepeatedExposure>
-  ): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
@@ -1309,19 +1317,30 @@ const updatePdf = (e: Object) => {
 };
 
 const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
-  emits('update:reproductiveToxicities', e);
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_ghs_reproductive_toxicities = e;
+
+  emits('update:products', updatedData);
 };
 
 const updateSpecificTargetOrganToxicitySingleExposures = (
   e: Array<ToxicitySingleExposure>
 ) => {
-  emits('update:specificTargetOrganToxicitySingleExposures', e);
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_ghs_toxicity_single_exposures =
+    e;
+
+  emits('update:products', updatedData);
 };
 
 const updateSpecificTargetOrganToxicityRepeatedExposures = (
   e: Array<ToxicityRepeatedExposure>
 ) => {
-  emits('update:specificTargetOrganToxicityRepeatedExposures', e);
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_ghs_toxicity_repeated_exposures =
+    e;
+
+  emits('update:products', updatedData);
 };
 
 const updateUnNumber = (e: string) => {
