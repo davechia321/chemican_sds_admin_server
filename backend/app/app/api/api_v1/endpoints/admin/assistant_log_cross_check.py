@@ -305,6 +305,24 @@ def update_cross_checking_log_end(
                         environment=product.sds_section2_label.environment,
                         signal_words=product.sds_section2_label.signal_words,
                     ),
+                    sds_section2_ghs_reproductive_toxicities=[
+                        SdsSection2GhsReproductiveToxicityUpdate(
+                            sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
+                        )
+                        for rt in product.sds_section2_ghs_reproductive_toxicities
+                    ],
+                    sds_section2_ghs_toxicity_single_exposures=[
+                        SdsSection2GhsToxicitySingleExposureUpdate(
+                            sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
+                        )
+                        for tse in product.sds_section2_ghs_toxicity_single_exposures
+                    ],
+                    sds_section2_ghs_toxicity_repeated_exposures=[
+                        SdsSection2GhsToxicityRepeatedExposureUpdate(
+                            sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
+                        )
+                        for tre in product.sds_section2_ghs_toxicity_repeated_exposures
+                    ],
                     sds_section3_list=[
                         SdsSection3Update(
                             material_name=section3.material_name,
@@ -405,24 +423,6 @@ def update_cross_checking_log_end(
                     ],
                 )
                 for product in prev_sds.sds_products
-            ],
-            sds_section2_ghs_reproductive_toxicities=[
-                SdsSection2GhsReproductiveToxicityUpdate(
-                    sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
-                )
-                for rt in prev_sds.sds_section2_ghs_reproductive_toxicities
-            ],
-            sds_section2_ghs_toxicity_single_exposures=[
-                SdsSection2GhsToxicitySingleExposureUpdate(
-                    sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
-                )
-                for tse in prev_sds.sds_section2_ghs_toxicity_single_exposures
-            ],
-            sds_section2_ghs_toxicity_repeated_exposures=[
-                SdsSection2GhsToxicityRepeatedExposureUpdate(
-                    sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
-                )
-                for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
             ],
             sds_section8_list=[
                 SdsSection8Update(skin_protection=section8.skin_protection,)
