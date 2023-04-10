@@ -29,7 +29,6 @@ def upgrade():
     op.execute(
         "UPDATE sds_section2_label SET sds_product_id = sds_product.id FROM sds_product WHERE sds_section2_label.sds_id = sds_product.sds_id;"  # noqa
     )
-    op.execute("DELETE FROM sds_section2_label WHERE sds_product_id IS NULL;")  # noqa
     op.execute(
         """
         INSERT INTO sds_section2_label(sds_id, sds_product_id, bomb, fire, fire_circle, gas, toxic, corrosion, exclamation, health, environment, signal_words)
