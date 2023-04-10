@@ -52,6 +52,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(subqueryload(SdsProduct.sds_section2_ghs))
                 .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                )
+                .options(
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                )
+                .options(
                     subqueryload(SdsProduct.sds_section3_list).options(
                         subqueryload(SdsSection3.sds_section3_cas_list)
                     )
@@ -81,9 +92,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
             )
-            .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(subqueryload(Sds.sds_section8_list))
             .options(subqueryload(Sds.sds_section14))
             .options(
@@ -121,9 +129,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
             .options(joinedload(Sds.sds_type))
@@ -182,6 +187,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(subqueryload(SdsProduct.sds_section2_ghs))
                 .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                )
+                .options(
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                )
+                .options(
                     subqueryload(SdsProduct.sds_section3_list).options(
                         subqueryload(SdsSection3.sds_section3_cas_list)
                     )
@@ -211,9 +227,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(subqueryload(Sds.sds_section8_list))
             .options(subqueryload(Sds.sds_section14))
             .options(subqueryload(Sds.sds_type))
@@ -236,9 +249,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
             .order_by(Sds.created_at.desc(), Sds.id.asc())
@@ -279,9 +289,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
             .options(noload(Sds.sds_type))
@@ -315,9 +322,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
-            .options(noload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(noload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(noload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
             .options(joinedload(Sds.sds_type))
@@ -357,6 +361,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(subqueryload(SdsProduct.sds_section2_ghs))
                 .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                )
+                .options(
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                )
+                .options(
                     subqueryload(SdsProduct.sds_section3_list).options(
                         subqueryload(SdsSection3.sds_section3_cas_list)
                     )
@@ -386,9 +401,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(subqueryload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section3_list))
             .options(noload(Sds.sds_section9_list))
@@ -468,6 +480,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
                         deleted_at=None,
                     ),
+                    sds_section2_ghs_reproductive_toxicities=[
+                        SdsSection2GhsReproductiveToxicity(
+                            text=t.text, sds_id=p.sds_id, sds_product_id=None
+                        )
+                        for t in p.sds_section2_ghs_reproductive_toxicities
+                    ],
+                    sds_section2_ghs_toxicity_single_exposures=[
+                        SdsSection2GhsToxicitySingleExposure(
+                            text=t.text, sds_id=p.sds_id, sds_product_id=None
+                        )
+                        for t in p.sds_section2_ghs_toxicity_single_exposures
+                    ],
+                    sds_section2_ghs_toxicity_repeated_exposures=[
+                        SdsSection2GhsToxicityRepeatedExposure(
+                            text=t.text, sds_id=p.sds_id, sds_product_id=None
+                        )
+                        for t in p.sds_section2_ghs_toxicity_repeated_exposures
+                    ],
                     sds_section3_list=[
                         SdsSection3(
                             sds_id=obj_in.uuid,
@@ -612,18 +642,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
                 for p in obj_in.sds_products
             ],
-            sds_section2_ghs_reproductive_toxicities=[
-                SdsSection2GhsReproductiveToxicity(text=p.text, sds_id=p.sds_id)
-                for p in obj_in.sds_section2_ghs_reproductive_toxicities
-            ],
-            sds_section2_ghs_toxicity_single_exposures=[
-                SdsSection2GhsToxicitySingleExposure(text=p.text, sds_id=p.sds_id)
-                for p in obj_in.sds_section2_ghs_toxicity_single_exposures
-            ],
-            sds_section2_ghs_toxicity_repeated_exposures=[
-                SdsSection2GhsToxicityRepeatedExposure(text=p.text, sds_id=p.sds_id)
-                for p in obj_in.sds_section2_ghs_toxicity_repeated_exposures
-            ],
             sds_section8_list=[
                 SdsSection8(
                     sds_id=obj_in.uuid, skin_protection=section8.skin_protection,
@@ -719,6 +737,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
                             deleted_at=None,
                         ),
+                        sds_section2_ghs_reproductive_toxicities=[
+                            SdsSection2GhsReproductiveToxicity(
+                                text=t.text, sds_id=p.sds_id, sds_product_id=None
+                            )
+                            for t in p.sds_section2_ghs_reproductive_toxicities
+                        ],
+                        sds_section2_ghs_toxicity_single_exposures=[
+                            SdsSection2GhsToxicitySingleExposure(
+                                text=t.text, sds_id=p.sds_id, sds_product_id=None
+                            )
+                            for t in p.sds_section2_ghs_toxicity_single_exposures
+                        ],
+                        sds_section2_ghs_toxicity_repeated_exposures=[
+                            SdsSection2GhsToxicityRepeatedExposure(
+                                text=t.text, sds_id=p.sds_id, sds_product_id=None
+                            )
+                            for t in p.sds_section2_ghs_toxicity_repeated_exposures
+                        ],
                         sds_section3_list=[
                             SdsSection3(
                                 sds_id=obj_in.uuid,
@@ -863,18 +899,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for p in obj_in.sds_products
                 ],
-                sds_section2_ghs_reproductive_toxicities=[
-                    SdsSection2GhsReproductiveToxicity(text=p.text, sds_id=p.sds_id)
-                    for p in obj_in.sds_section2_ghs_reproductive_toxicities
-                ],
-                sds_section2_ghs_toxicity_single_exposures=[
-                    SdsSection2GhsToxicitySingleExposure(text=p.text, sds_id=p.sds_id)
-                    for p in obj_in.sds_section2_ghs_toxicity_single_exposures
-                ],
-                sds_section2_ghs_toxicity_repeated_exposures=[
-                    SdsSection2GhsToxicityRepeatedExposure(text=p.text, sds_id=p.sds_id)
-                    for p in obj_in.sds_section2_ghs_toxicity_repeated_exposures
-                ],
                 sds_section8_list=[
                     SdsSection8(
                         sds_id=obj_in.uuid, skin_protection=section8.skin_protection,
@@ -912,6 +936,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(subqueryload(SdsProduct.sds_section2_ghs))
                 .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                )
+                .options(
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                )
+                .options(
                     subqueryload(SdsProduct.sds_section3_list).options(
                         subqueryload(SdsSection3.sds_section3_cas_list)
                     )
@@ -941,9 +976,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(subqueryload(Sds.sds_section8_list))
             .options(subqueryload(Sds.sds_section14))
             .first()
@@ -984,13 +1016,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             SdsSection2Label.sds_id == obj_in.uuid
         ).delete()
         db.query(SdsSection2Ghs).filter(SdsSection2Ghs.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection1Manufacturer).filter(
-            SdsSection1Manufacturer.sds_id == obj_in.uuid
-        ).delete()
-        db.query(SdsSection1Importer).filter(
-            SdsSection1Importer.sds_id == obj_in.uuid
-        ).delete()
-        db.query(SdsProduct).filter(SdsProduct.sds_id == obj_in.uuid).delete()
         db.query(SdsSection2GhsReproductiveToxicity).filter(
             SdsSection2GhsReproductiveToxicity.sds_id == obj_in.uuid
         ).delete()
@@ -1000,6 +1025,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.query(SdsSection2GhsToxicityRepeatedExposure).filter(
             SdsSection2GhsToxicityRepeatedExposure.sds_id == obj_in.uuid
         ).delete()
+        db.query(SdsSection1Manufacturer).filter(
+            SdsSection1Manufacturer.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsSection1Importer).filter(
+            SdsSection1Importer.sds_id == obj_in.uuid
+        ).delete()
+        db.query(SdsProduct).filter(SdsProduct.sds_id == obj_in.uuid).delete()
         db.flush()
 
         sds.name = obj_in.name
@@ -1068,6 +1100,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
                     deleted_at=None,
                 ),
+                sds_section2_ghs_reproductive_toxicities=[
+                    SdsSection2GhsReproductiveToxicity(
+                        text=t.text, sds_id=p.sds_id, sds_product_id=None
+                    )
+                    for t in p.sds_section2_ghs_reproductive_toxicities
+                ],
+                sds_section2_ghs_toxicity_single_exposures=[
+                    SdsSection2GhsToxicitySingleExposure(
+                        text=t.text, sds_id=p.sds_id, sds_product_id=None
+                    )
+                    for t in p.sds_section2_ghs_toxicity_single_exposures
+                ],
+                sds_section2_ghs_toxicity_repeated_exposures=[
+                    SdsSection2GhsToxicityRepeatedExposure(
+                        text=t.text, sds_id=p.sds_id, sds_product_id=None
+                    )
+                    for t in p.sds_section2_ghs_toxicity_repeated_exposures
+                ],
                 sds_section3_list=[
                     SdsSection3(
                         sds_id=obj_in.uuid,
@@ -1213,19 +1263,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for p in obj_in.sds_products
         ]
 
-        sds.sds_section2_ghs_reproductive_toxicities = [
-            SdsSection2GhsReproductiveToxicity(text=p.text, sds_id=p.sds_id)
-            for p in obj_in.sds_section2_ghs_reproductive_toxicities
-        ]
-
-        sds.sds_section2_ghs_toxicity_single_exposures = [
-            SdsSection2GhsToxicitySingleExposure(text=p.text, sds_id=p.sds_id)
-            for p in obj_in.sds_section2_ghs_toxicity_single_exposures
-        ]
-        sds.sds_section2_ghs_toxicity_repeated_exposures = [
-            SdsSection2GhsToxicityRepeatedExposure(text=p.text, sds_id=p.sds_id)
-            for p in obj_in.sds_section2_ghs_toxicity_repeated_exposures
-        ]
         sds.sds_section8_list = [
             SdsSection8(sds_id=obj_in.uuid, skin_protection=section8.skin_protection,)
             for section8 in obj_in.sds_section8_list
@@ -1271,6 +1308,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(joinedload(SdsProduct.sds_section2_label))
                 .options(joinedload(SdsProduct.sds_section2_ghs))
                 .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                )
+                .options(
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                )
+                .options(
                     joinedload(SdsProduct.sds_section3_list).options(
                         joinedload(SdsSection3.sds_section3_cas_list)
                     )
@@ -1300,9 +1348,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(joinedload(Sds.sds_section2_ghs_reproductive_toxicities))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-            .options(joinedload(Sds.sds_section2_ghs_toxicity_single_exposures))
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
             .all()
@@ -1311,18 +1356,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         for sds in sdses:
             sds.deleted_at = deleted_at
             sds.sds_section14.deleted_at = deleted_at
-            for toxicity in sds.sds_section2_ghs_reproductive_toxicities:
-                toxicity.deleted_at = deleted_at
-            for exposure in sds.sds_section2_ghs_toxicity_repeated_exposures:
-                exposure.deleted_at = deleted_at
-            for exposure in sds.sds_section2_ghs_toxicity_single_exposures:
-                exposure.deleted_at = deleted_at
             for section8 in sds.sds_section8_list:
                 section8.deleted_at = deleted_at
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at
                 sds_product.sds_section2_label.deleted_at = deleted_at
                 sds_product.sds_section2_ghs.deleted_at = deleted_at
+                for toxicity in sds_product.sds_section2_ghs_reproductive_toxicities:
+                    toxicity.deleted_at = deleted_at
+                for (
+                    exposure
+                ) in sds_product.sds_section2_ghs_toxicity_repeated_exposures:
+                    exposure.deleted_at = deleted_at
+                for exposure in sds_product.sds_section2_ghs_toxicity_single_exposures:
+                    exposure.deleted_at = deleted_at
                 for section3 in sds_product.sds_section3_list:
                     section3.deleted_at = deleted_at
                     for cas in section3.sds_section3_cas_list:

@@ -51,17 +51,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(joinedload(AssistantLog.sds))
             .options(noload(AssistantLog.sds, Sds.assistant_logs))
             .options(noload(AssistantLog.sds, Sds.sds_products))
-            .options(
-                noload(AssistantLog.sds, Sds.sds_section2_ghs_reproductive_toxicities)
-            )
-            .options(
-                noload(
-                    AssistantLog.sds, Sds.sds_section2_ghs_toxicity_repeated_exposures
-                )
-            )
-            .options(
-                noload(AssistantLog.sds, Sds.sds_section2_ghs_toxicity_single_exposures)
-            )
             .options(noload(AssistantLog.sds, Sds.sds_section3_list))
             .options(noload(AssistantLog.sds, Sds.sds_section9_list))
             .options(noload(AssistantLog.sds, Sds.sds_section14))
@@ -94,17 +83,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             .options(joinedload(AssistantLog.sds))
             .options(noload(AssistantLog.sds, Sds.assistant_logs))
             .options(noload(AssistantLog.sds, Sds.sds_products))
-            .options(
-                noload(AssistantLog.sds, Sds.sds_section2_ghs_reproductive_toxicities)
-            )
-            .options(
-                noload(
-                    AssistantLog.sds, Sds.sds_section2_ghs_toxicity_repeated_exposures
-                )
-            )
-            .options(
-                noload(AssistantLog.sds, Sds.sds_section2_ghs_toxicity_single_exposures)
-            )
             .options(noload(AssistantLog.sds, Sds.sds_section3_list))
             .options(noload(AssistantLog.sds, Sds.sds_section9_list))
             .options(noload(AssistantLog.sds, Sds.sds_section14))
