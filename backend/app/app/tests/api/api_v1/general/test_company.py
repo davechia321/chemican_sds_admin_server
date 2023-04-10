@@ -599,13 +599,7 @@ def test_create_company_with_user_success(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, created_company["uuid"]) is not None
-    assert (
-        re.search(
-            pattern_customer_id,
-            created_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_customer_id, created_company["customer_id"],) is not None
     assert created_company["name"] == company_name
     assert created_company["phone"] == ""
     assert created_company["next_paid_at"] is None
@@ -680,10 +674,7 @@ def test_update_company_success(
         headers=normal_user_token_headers,
     )
 
-    updated_company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_company.uuid,
-    )
+    updated_company = crud.company.get_by_uuid(db=db, uuid=create_company.uuid,)
     if updated_company is None:
         raise Exception
 
@@ -803,8 +794,7 @@ def test_delete_company_user_fail_user_is_already_deleted(
     teardown,
 ) -> None:
     crud.user.delete(
-        db,
-        email=create_company_other_user.email,
+        db, email=create_company_other_user.email,
     )
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users/{create_company_other_user.email}",  # noqa
@@ -864,13 +854,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_company.name
     assert updated_company["phone"] == create_company.phone
     assert datetime.datetime.strptime(
@@ -983,11 +967,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
 
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None
     assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            updated_company["customer_id"],
-        )
-        is not None
+        re.search(r"cus_[0-9a-zA-Z]{13}", updated_company["customer_id"],) is not None
     )
     assert updated_company["name"] == create_company.name
     assert updated_company["phone"] == create_company.phone
@@ -1024,9 +1004,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
         subscribed_at=None,
     )
     crud.company.update(
-        db,
-        db_obj=create_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_company, obj_in=obj_in_company,
     )
 
     data = {
@@ -1068,9 +1046,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
         subscribed_at=None,
     )
     crud.company.update(
-        db,
-        db_obj=create_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_company, obj_in=obj_in_company,
     )
 
     data = {
@@ -1171,33 +1147,15 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_subscribed_free_company.uuid,
-    )
+    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
     assert company is not None
 
-    assert (
-        re.search(
-            pattern_uuid,
-            res_company["uuid"],
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            res_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, res_company["uuid"],) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
     assert res_company["name"] == create_subscribed_free_company.name
     assert res_company["phone"] == create_subscribed_free_company.phone
     assert (
-        datetime.datetime.strptime(
-            res_company["next_paid_at"],
-            "%Y-%m-%dT%H:%M:%S",
-        )
+        datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S",)
         == company.next_paid_at
     )
     assert res_company["plan_id"] == company.plan_id
@@ -1238,9 +1196,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
         subscribed_at=create_subscribed_standard_company.subscribed_at,
     )
     crud.company.update(
-        db,
-        db_obj=create_subscribed_standard_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
     )
 
     data = {"plan_id": PlanId.FREE}
@@ -1255,19 +1211,12 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert r.status_code == 200
 
     company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_subscribed_standard_company.uuid,
+        db=db, uuid=create_subscribed_standard_company.uuid,
     )
     assert company is not None
 
     assert re.search(pattern_uuid, res_company["uuid"]) is not None
-    assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            res_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
     assert res_company["name"] == create_subscribed_standard_company.name
     assert res_company["phone"] == create_subscribed_standard_company.phone
     assert (
@@ -1331,20 +1280,8 @@ def test_delete_company_success(
 
     assert 200 == r.status_code
 
-    assert (
-        re.search(
-            pattern_uuid,
-            updated_company["uuid"],
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
+    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_subscribed_free_company.name
     assert updated_company["phone"] == create_subscribed_free_company.phone
     assert updated_company["uuid"] == create_subscribed_free_company.uuid
@@ -1377,20 +1314,8 @@ def test_delete_company_success_with_payment_is_already_empty(
 
     assert 200 == r.status_code
 
-    assert (
-        re.search(
-            pattern_uuid,
-            updated_company["uuid"],
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
+    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_subscribed_free_company.name
     assert updated_company["phone"] == create_subscribed_free_company.phone
     assert updated_company["uuid"] == create_subscribed_free_company.uuid
@@ -2216,9 +2141,17 @@ def test_get_company_sdses_success(
         assert len(sds["sds_products"]) == 1
         assert sds["sds_products"][0]["sds_section2_label"] is not None
         assert sds["sds_products"][0]["sds_section2_ghs"] is not None
-        assert len(sds["sds_section2_ghs_reproductive_toxicities"]) == 0
-        assert len(sds["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
-        assert len(sds["sds_section2_ghs_toxicity_single_exposures"]) == 0
+        assert (
+            len(sds["sds_products"][0]["sds_section2_ghs_reproductive_toxicities"]) == 0
+        )
+        assert (
+            len(sds["sds_products"][0]["sds_section2_ghs_toxicity_repeated_exposures"])
+            == 0
+        )
+        assert (
+            len(sds["sds_products"][0]["sds_section2_ghs_toxicity_single_exposures"])
+            == 0
+        )
         assert len(sds["sds_section3_list"]) == 0
         assert len(sds["sds_section9_list"]) == 0
 
@@ -2844,16 +2777,6 @@ def test_update_company_sds_success(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -2905,17 +2828,29 @@ def test_update_company_sds_success(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    },
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"},
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -2927,11 +2862,7 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -2948,11 +2879,7 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -2968,11 +2895,7 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3016,6 +2939,13 @@ def test_update_company_sds_success(
             subqueryload(Sds.sds_products)
             .options(subqueryload(SdsProduct.sds_section2_label))
             .options(subqueryload(SdsProduct.sds_section2_ghs))
+            .options(subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities))
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
+            )
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+            )
             .options(
                 subqueryload(SdsProduct.sds_section3_list).options(
                     subqueryload(SdsSection3.sds_section3_cas_list)
@@ -3028,9 +2958,6 @@ def test_update_company_sds_success(
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
         )
-        .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
         .options(noload(Sds.sds_section3_list))
         .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section9_list))
@@ -3141,26 +3068,28 @@ def test_update_company_sds_success(
         == "区分1 / Category1"
     )
 
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
+    sds.sds_products[0].sds_section2_ghs_reproductive_toxicities.sort(
+        key=lambda x: x.id
+    )
+    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 2
     assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)"
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[0].text
+        == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
     )
     assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)"  # noqa
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[1].text
+        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
     )
 
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 1
     assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
+        sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures[0].text
+        == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+    )
+
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures[0].text
         == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
     )
 
@@ -3300,16 +3229,6 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -3361,17 +3280,29 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                     "environment": True,
                     "signal_words": "危険 ; Danger",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    },
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"},
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -3383,11 +3314,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3404,11 +3331,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3424,11 +3347,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3491,16 +3410,6 @@ def test_update_company_sds_fail_with_other_company_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -3552,17 +3461,23 @@ def test_update_company_sds_fail_with_other_company_user(
                     "environment": True,
                     "signal_words": "危険 ; Danger",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -3574,11 +3489,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3595,11 +3506,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3615,11 +3522,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3695,16 +3598,15 @@ def test_get_company_sds_success(
     assert response["sds"]["note"] == create_sds_analisys_completed.note
 
     assert len(response["sds"]["assistant_logs"]) == 0
-    assert len(response["sds"]["sds_section2_ghs_reproductive_toxicities"]) == 0
-    assert len(response["sds"]["sds_section2_ghs_reproductive_toxicities"]) == 0
-    assert len(response["sds"]["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
-    assert len(response["sds"]["sds_section2_ghs_toxicity_single_exposures"]) == 0
     assert len(response["sds"]["sds_section8_list"]) == 1
     for section8 in response["sds"]["sds_section8_list"]:
         assert section8["skin_protection"] == "あり"
     assert len(response["sds"]["sds_products"]) == 1
     for product in response["sds"]["sds_products"]:
         assert len(product["sds_section8_jsoh_list"]) == 1
+        assert len(product["sds_section2_ghs_reproductive_toxicities"]) == 0
+        assert len(product["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
+        assert len(product["sds_section2_ghs_toxicity_single_exposures"]) == 0
 
         assert product["sds_section2_label"]["bomb"] == False
         assert product["sds_section2_label"]["fire"] == False

@@ -3,7 +3,6 @@ import datetime
 import pytest
 from app.core.config import settings
 from fastapi.testclient import TestClient
-from app import crud
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_create_assistant_logs_assort_success_with_admin_user(

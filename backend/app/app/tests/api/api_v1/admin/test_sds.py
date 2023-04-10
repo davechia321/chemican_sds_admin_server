@@ -64,29 +64,6 @@ def test_update_by_excel_section8_success_1(
 
     assert sds.deleted_at == create_sds_before_upload_section8.deleted_at
 
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
-    )
-
     assert len(sds.sds_section8_list) == 1
     assert sds.sds_section8_list[0].skin_protection == "あり"
 
@@ -183,6 +160,28 @@ def test_update_by_excel_section8_success_1(
             assert manufacturer.address == "東京都千代田区大手町1-2-3"
             assert manufacturer.phone == "03-1234-5678"
 
+        sds_product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        assert len(sds_product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
+        )
+
+        assert len(sds_product.sds_section2_ghs_toxicity_single_exposures) == 1
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
+        )
+
+        assert len(sds_product.sds_section2_ghs_toxicity_repeated_exposures) == 1
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
+        )
     assert len(sds.sds_products) == 2
     assert sds.sds_products[0].name == "エージレス®︎"
     assert sds.sds_products[1].name == "エージレスチェッカー"
@@ -472,16 +471,6 @@ def test_admin_update_admin_sds_fail_with_completed(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -533,6 +522,22 @@ def test_admin_update_admin_sds_fail_with_completed(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -692,6 +697,22 @@ def test_admin_update_admin_sds_fail_with_completed(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -835,16 +856,6 @@ def test_admin_update_admin_sds_fail_with_processed(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -896,6 +907,22 @@ def test_admin_update_admin_sds_fail_with_processed(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    },
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",},
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -1055,6 +1082,22 @@ def test_admin_update_admin_sds_fail_with_processed(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)",
+                    },
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",},
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -1199,16 +1242,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -1260,6 +1293,22 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -1419,6 +1468,22 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -1545,6 +1610,13 @@ def test_admin_update_admin_sds_success_with_admin_user(
             subqueryload(Sds.sds_products)
             .options(subqueryload(SdsProduct.sds_section2_label))
             .options(subqueryload(SdsProduct.sds_section2_ghs))
+            .options(subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities))
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
+            )
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+            )
             .options(
                 subqueryload(SdsProduct.sds_section3_list).options(
                     subqueryload(SdsSection3.sds_section3_cas_list)
@@ -1557,9 +1629,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
         )
-        .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
         .options(noload(Sds.sds_section3_list))
         .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section9_list))
@@ -1587,29 +1656,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
     assert sds.status_id == data["status_id"]
 
     assert sds.company_name == data["company_name"]
-
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-    )
 
     assert len(sds.sds_section8_list) == 1
     for section8 in sds.sds_section8_list:
@@ -1730,6 +1776,29 @@ def test_admin_update_admin_sds_success_with_admin_user(
             == data["products"][i]["sds_section2_label"]["signal_words"]
         )
 
+        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert (
+            product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+        )
+        assert (
+            product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
+        )
+
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
+        assert (
+            product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+        )
+
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 1
+        assert (
+            product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
+        )
+
         assert len(product.sds_section3_list) == 2
         product.sds_section3_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3_list):
@@ -1840,16 +1909,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -1901,6 +1960,22 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -2060,6 +2135,22 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -2186,6 +2277,13 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             subqueryload(Sds.sds_products)
             .options(subqueryload(SdsProduct.sds_section2_label))
             .options(subqueryload(SdsProduct.sds_section2_ghs))
+            .options(subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities))
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
+            )
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+            )
             .options(
                 subqueryload(SdsProduct.sds_section3_list).options(
                     subqueryload(SdsSection3.sds_section3_cas_list)
@@ -2198,9 +2296,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
         )
-        .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
         .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section3_list))
         .options(noload(Sds.sds_section9_list))
@@ -2229,29 +2324,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     assert sds.status_id == create_sds_analisys_completed.status_id
 
     assert sds.company_name == data["company_name"]
-
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-    )
 
     assert len(sds.sds_products) == 2
     sds.sds_products.sort(key=lambda x: x.name)
@@ -2369,6 +2441,29 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             product.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
         )
 
+        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert (
+            product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+        )
+        assert (
+            product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
+        )
+
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
+        assert (
+            product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+        )
+
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 1
+        assert (
+            product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
+        )
+
         assert len(sds.sds_section8_list) == 1
         for section8 in sds.sds_section8_list:
             assert section8.skin_protection == "あり"
@@ -2482,16 +2577,6 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -2543,6 +2628,22 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
@@ -2657,16 +2758,6 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -2718,6 +2809,22 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
@@ -3540,29 +3647,6 @@ def test_update_by_excel_success_1(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
-    )
-
     assert len(sds.sds_section8_list) == 1
     assert sds.sds_section8_list[0].skin_protection == "あり"
 
@@ -3666,6 +3750,31 @@ def test_update_by_excel_success_1(
         == "区分1 ; Category1"
     )
 
+    sds.sds_products[0].sds_section2_ghs_reproductive_toxicities.sort(
+        key=lambda x: x.id
+    )
+    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 2
+    assert (
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[1].text
+        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[0].text
+        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
+    )
+
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures[0].text
+        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
+    )
+
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures[0].text
+        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
+    )
+
     assert sds.sds_products[1].sds_section2_label.bomb == True
     assert sds.sds_products[1].sds_section2_label.fire == True
     assert sds.sds_products[1].sds_section2_label.fire_circle == True
@@ -3759,6 +3868,31 @@ def test_update_by_excel_success_1(
     assert (
         sds.sds_products[1].sds_section2_ghs.hazardous_to_the_ozone_layer
         == "区分1 ; Category1"
+    )
+
+    sds.sds_products[1].sds_section2_ghs_reproductive_toxicities.sort(
+        key=lambda x: x.id
+    )
+    assert len(sds.sds_products[1].sds_section2_ghs_reproductive_toxicities) == 2
+    assert (
+        sds.sds_products[1].sds_section2_ghs_reproductive_toxicities[1].text
+        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs_reproductive_toxicities[0].text
+        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
+    )
+
+    assert len(sds.sds_products[1].sds_section2_ghs_toxicity_single_exposures) == 1
+    assert (
+        sds.sds_products[1].sds_section2_ghs_toxicity_single_exposures[0].text
+        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
+    )
+
+    assert len(sds.sds_products[1].sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert (
+        sds.sds_products[1].sds_section2_ghs_toxicity_repeated_exposures[0].text
+        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
     )
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
@@ -4022,22 +4156,6 @@ def test_update_by_excel_success_2(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 1
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
-    )
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
-    )
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
-    )
-
     assert len(sds.sds_section8_list) == 0
 
     assert len(sds.sds_products) == 1
@@ -4112,6 +4230,22 @@ def test_update_by_excel_success_2(
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer == "イレギュラーデータ"
+    )
+
+    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[0].text
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
+    )
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures[0].text
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
+    )
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures[0].text
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
     )
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
@@ -4381,9 +4515,6 @@ def test_update_by_excel_success_3(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
     assert len(sds.sds_section8_list) == 0
 
     assert len(sds.sds_products) == 1
@@ -4453,6 +4584,10 @@ def test_update_by_excel_success_3(
         == "区分1 ; Category1|区分3 ; Category3"
     )
     assert sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
+
+    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 0
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 0
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 0
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section3_list) == 2
@@ -4670,10 +4805,6 @@ def test_update_by_excel_success_5(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
-
     assert len(sds.sds_products) == 50
     sds.sds_products.sort(key=lambda x: x.id)
     for i, product in enumerate(sds.sds_products):
@@ -4729,6 +4860,10 @@ def test_update_by_excel_success_5(
             == "-"
         )
         assert product.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
+
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 0
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 0
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 0
 
         product.sds_section3_list.sort(key=lambda x: x.id)
         assert len(product.sds_section3_list) == 1
@@ -4888,50 +5023,54 @@ def test_update_by_excel_success_6(
                 == "03-1111-2222|03-3333-4444|03-5555-6666|03-7777-8888|03-9999-0000"
             )
 
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 4
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[2].text
-        == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[3].text
-        == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
+        assert len(sds_product.sds_section2_ghs_reproductive_toxicities) == 4
+        sds_product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[2].text
+            == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[3].text
+            == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
 
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 3
-    sds.sds_section2_ghs_toxicity_single_exposures.sort(key=lambda x: x.text)
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[2].text
-        == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
+        assert len(sds_product.sds_section2_ghs_toxicity_single_exposures) == 3
+        sds_product.sds_section2_ghs_toxicity_single_exposures.sort(
+            key=lambda x: x.text
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[1].text
+            == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[2].text
+            == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
 
-    sds.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 2
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
-    )
+        sds_product.sds_section2_ghs_toxicity_repeated_exposures.sort(
+            key=lambda x: x.text
+        )
+        assert len(sds_product.sds_section2_ghs_toxicity_repeated_exposures) == 2
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[1].text
+            == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        )
 
     assert len(sds.sds_section8_list) == 0
 
@@ -5420,50 +5559,54 @@ def test_update_by_excel_success_7(
                 == "03-1111-2222|03-3333-4444|03-5555-6666|03-7777-8888|03-9999-0000"
             )
 
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 4
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[2].text
-        == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[3].text
-        == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
+        assert len(sds_product.sds_section2_ghs_reproductive_toxicities) == 4
+        sds_product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[2].text
+            == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[3].text
+            == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
 
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 3
-    sds.sds_section2_ghs_toxicity_single_exposures.sort(key=lambda x: x.text)
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[2].text
-        == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
+        assert len(sds_product.sds_section2_ghs_toxicity_single_exposures) == 3
+        sds_product.sds_section2_ghs_toxicity_single_exposures.sort(
+            key=lambda x: x.text
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[1].text
+            == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[2].text
+            == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
 
-    sds.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 2
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
-    )
+        sds_product.sds_section2_ghs_toxicity_repeated_exposures.sort(
+            key=lambda x: x.text
+        )
+        assert len(sds_product.sds_section2_ghs_toxicity_repeated_exposures) == 2
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[1].text
+            == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        )
 
     assert len(sds.sds_section8_list) == 0
 
