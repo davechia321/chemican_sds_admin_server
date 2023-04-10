@@ -174,10 +174,52 @@ class GetSdsesSdsSdsSection2Label(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class GetSdsesSdsSdsSection2Ghs(BaseModel):
+    id: int
+    sds_id: str
+    oxidizing_gases: str
+    substances_and_mixtures: str
+    acute_toxicity_dermal: str
+    respiratory_sensitization: str
+    gases_under_pressure: str
+    oxidizing_liquids: str
+    acute_toxicity_inhalation_gases: str
+    skin_sensitization: str
+    flammable_liquids: str
+    oxidizing_solids: str
+    acute_toxicity_inhalation_vapours: str
+    germ_cell_mutagenicity: str
+    flammable_solids: str
+    organic_peroxides: str
+    acute_toxicity_inhalation_dusts: str
+    carcinogenicity: str
+    explosives: str
+    self_reactive: str
+    corrosive_to_metals: str
+    acute_toxicity_inhalation_mists: str
+    aspiration_hazard: str
+    flammable_gases: str
+    pyrophoric_liquids: str
+    desensitized_explosives: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    aerosols: str
+    pyrophoric_solids: str
+    acute_toxicity_oral: str
+    skin_corrosion_irritation: str
+    hazardous_to_the_ozone_layer: str
+    self_heating: str
+    serious_eye_damage_irritation: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
 class GetSdsesSdsSdsProduct(BaseModel):
     id: int
     name: str
     sds_id: str
+    sds_section2_ghs: GetSdsesSdsSdsSection2Ghs
     sds_section2_label: GetSdsesSdsSdsSection2Label
     sds_section3_list: List[GetSdsesSdsSdsProductSection3]
     sds_section9_list: List[GetSdsesSdsSdsProductSection9]
@@ -224,47 +266,6 @@ class GetSdsesSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
     deleted_at: Optional[datetime]
 
 
-class GetSdsesSdsSdsSection2Ghs(BaseModel):
-    id: int
-    sds_id: str
-    oxidizing_gases: str
-    substances_and_mixtures: str
-    acute_toxicity_dermal: str
-    respiratory_sensitization: str
-    gases_under_pressure: str
-    oxidizing_liquids: str
-    acute_toxicity_inhalation_gases: str
-    skin_sensitization: str
-    flammable_liquids: str
-    oxidizing_solids: str
-    acute_toxicity_inhalation_vapours: str
-    germ_cell_mutagenicity: str
-    flammable_solids: str
-    organic_peroxides: str
-    acute_toxicity_inhalation_dusts: str
-    carcinogenicity: str
-    explosives: str
-    self_reactive: str
-    corrosive_to_metals: str
-    acute_toxicity_inhalation_mists: str
-    aspiration_hazard: str
-    flammable_gases: str
-    pyrophoric_liquids: str
-    desensitized_explosives: str
-    hazardous_to_the_aquatic_environment_acute: str
-    hazardous_to_the_aquatic_environment_long_term: str
-    aerosols: str
-    pyrophoric_solids: str
-    acute_toxicity_oral: str
-    skin_corrosion_irritation: str
-    hazardous_to_the_ozone_layer: str
-    self_heating: str
-    serious_eye_damage_irritation: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime]
-
-
 class GetSdsesSds(BaseModel):
     id: int
     uuid: str
@@ -281,7 +282,6 @@ class GetSdsesSds(BaseModel):
     updated_at: datetime
     deleted_at: Optional[datetime]
     sds_type: Optional[SdsTypeBase]
-    sds_section2_ghs: GetSdsesSdsSdsSection2Ghs
     sds_section2_ghs_reproductive_toxicities: List[
         GetSdsesSdsSdsSection2GhsReproductiveToxicity
     ]
@@ -414,9 +414,46 @@ class SdsUpdateBodySection2Label(BaseModel):
     signal_words: str
 
 
+class SdsUpdateBodySection2Ghs(BaseModel):
+    oxidizing_gases: str
+    substances_and_mixtures: str
+    acute_toxicity_dermal: str
+    respiratory_sensitization: str
+    gases_under_pressure: str
+    oxidizing_liquids: str
+    acute_toxicity_inhalation_gases: str
+    skin_sensitization: str
+    flammable_liquids: str
+    oxidizing_solids: str
+    acute_toxicity_inhalation_vapours: str
+    germ_cell_mutagenicity: str
+    flammable_solids: str
+    organic_peroxides: str
+    acute_toxicity_inhalation_dusts: str
+    carcinogenicity: str
+    explosives: str
+    self_reactive: str
+    corrosive_to_metals: str
+    acute_toxicity_inhalation_mists: str
+    aspiration_hazard: str
+    flammable_gases: str
+    pyrophoric_liquids: str
+    desensitized_explosives: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    aerosols: str
+    pyrophoric_solids: str
+    acute_toxicity_oral: str
+    skin_corrosion_irritation: str
+    hazardous_to_the_ozone_layer: str
+    self_heating: str
+    serious_eye_damage_irritation: str
+
+
 class SdsUpdateBodyProduct(BaseModel):
     name: str
     sds_section2_label: SdsUpdateBodySection2Label
+    sds_section2_ghs: SdsUpdateBodySection2Ghs
     sds_section3_list: List[SdsUpdateBodySection3]
     sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
@@ -539,10 +576,52 @@ class UpdateSdsSdsSection2Label(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class UpdateSdsSdsSection2Ghs(BaseModel):
+    id: int
+    sds_id: str
+    oxidizing_gases: str
+    substances_and_mixtures: str
+    acute_toxicity_dermal: str
+    respiratory_sensitization: str
+    gases_under_pressure: str
+    oxidizing_liquids: str
+    acute_toxicity_inhalation_gases: str
+    skin_sensitization: str
+    flammable_liquids: str
+    oxidizing_solids: str
+    acute_toxicity_inhalation_vapours: str
+    germ_cell_mutagenicity: str
+    flammable_solids: str
+    organic_peroxides: str
+    acute_toxicity_inhalation_dusts: str
+    carcinogenicity: str
+    explosives: str
+    self_reactive: str
+    corrosive_to_metals: str
+    acute_toxicity_inhalation_mists: str
+    aspiration_hazard: str
+    flammable_gases: str
+    pyrophoric_liquids: str
+    desensitized_explosives: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    aerosols: str
+    pyrophoric_solids: str
+    acute_toxicity_oral: str
+    skin_corrosion_irritation: str
+    hazardous_to_the_ozone_layer: str
+    self_heating: str
+    serious_eye_damage_irritation: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
 class UpdateSdsSdsProduct(BaseModel):
     id: int
     name: str
     sds_id: str
+    sds_section2_ghs: UpdateSdsSdsSection2Ghs
     sds_section2_label: UpdateSdsSdsSection2Label
     sds_section3_list: List[UpdateSdsSdsProductSection3]
     sds_section9_list: List[UpdateSdsSdsProductSection9]
@@ -592,47 +671,6 @@ class UpdateSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
     deleted_at: Optional[datetime]
 
 
-class UpdateSdsSdsSection2Ghs(BaseModel):
-    id: int
-    sds_id: str
-    oxidizing_gases: str
-    substances_and_mixtures: str
-    acute_toxicity_dermal: str
-    respiratory_sensitization: str
-    gases_under_pressure: str
-    oxidizing_liquids: str
-    acute_toxicity_inhalation_gases: str
-    skin_sensitization: str
-    flammable_liquids: str
-    oxidizing_solids: str
-    acute_toxicity_inhalation_vapours: str
-    germ_cell_mutagenicity: str
-    flammable_solids: str
-    organic_peroxides: str
-    acute_toxicity_inhalation_dusts: str
-    carcinogenicity: str
-    explosives: str
-    self_reactive: str
-    corrosive_to_metals: str
-    acute_toxicity_inhalation_mists: str
-    aspiration_hazard: str
-    flammable_gases: str
-    pyrophoric_liquids: str
-    desensitized_explosives: str
-    hazardous_to_the_aquatic_environment_acute: str
-    hazardous_to_the_aquatic_environment_long_term: str
-    aerosols: str
-    pyrophoric_solids: str
-    acute_toxicity_oral: str
-    skin_corrosion_irritation: str
-    hazardous_to_the_ozone_layer: str
-    self_heating: str
-    serious_eye_damage_irritation: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime]
-
-
 class UpdateSdsSds(BaseModel):
     id: int
     uuid: str
@@ -648,7 +686,6 @@ class UpdateSdsSds(BaseModel):
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime]
-    sds_section2_ghs: UpdateSdsSdsSection2Ghs
     sds_section2_ghs_reproductive_toxicities: List[
         UpdateSdsSdsSection2GhsReproductiveToxicity
     ]
@@ -847,11 +884,53 @@ class GetSdsSdsSection2Label(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class GetSdsSdsSection2Ghs(BaseModel):
+    id: int
+    sds_id: str
+    oxidizing_gases: str
+    substances_and_mixtures: str
+    acute_toxicity_dermal: str
+    respiratory_sensitization: str
+    gases_under_pressure: str
+    oxidizing_liquids: str
+    acute_toxicity_inhalation_gases: str
+    skin_sensitization: str
+    flammable_liquids: str
+    oxidizing_solids: str
+    acute_toxicity_inhalation_vapours: str
+    germ_cell_mutagenicity: str
+    flammable_solids: str
+    organic_peroxides: str
+    acute_toxicity_inhalation_dusts: str
+    carcinogenicity: str
+    explosives: str
+    self_reactive: str
+    corrosive_to_metals: str
+    acute_toxicity_inhalation_mists: str
+    aspiration_hazard: str
+    flammable_gases: str
+    pyrophoric_liquids: str
+    desensitized_explosives: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    aerosols: str
+    pyrophoric_solids: str
+    acute_toxicity_oral: str
+    skin_corrosion_irritation: str
+    hazardous_to_the_ozone_layer: str
+    self_heating: str
+    serious_eye_damage_irritation: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime]
+
+
 class GetSdsSdsProduct(BaseModel):
     id: int
     name: str
     sds_id: str
     sds_section2_label: GetSdsSdsSection2Label
+    sds_section2_ghs: GetSdsSdsSection2Ghs
     sds_section3_list: List[GetSdsSdsProductSection3]
     sds_section9_list: List[GetSdsSdsProductSection9]
     sds_section8_acgih_list: List[GetSdsSection8ACGIH]
@@ -900,47 +979,6 @@ class GetSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
     deleted_at: Optional[datetime]
 
 
-class GetSdsSdsSection2Ghs(BaseModel):
-    id: int
-    sds_id: str
-    oxidizing_gases: str
-    substances_and_mixtures: str
-    acute_toxicity_dermal: str
-    respiratory_sensitization: str
-    gases_under_pressure: str
-    oxidizing_liquids: str
-    acute_toxicity_inhalation_gases: str
-    skin_sensitization: str
-    flammable_liquids: str
-    oxidizing_solids: str
-    acute_toxicity_inhalation_vapours: str
-    germ_cell_mutagenicity: str
-    flammable_solids: str
-    organic_peroxides: str
-    acute_toxicity_inhalation_dusts: str
-    carcinogenicity: str
-    explosives: str
-    self_reactive: str
-    corrosive_to_metals: str
-    acute_toxicity_inhalation_mists: str
-    aspiration_hazard: str
-    flammable_gases: str
-    pyrophoric_liquids: str
-    desensitized_explosives: str
-    hazardous_to_the_aquatic_environment_acute: str
-    hazardous_to_the_aquatic_environment_long_term: str
-    aerosols: str
-    pyrophoric_solids: str
-    acute_toxicity_oral: str
-    skin_corrosion_irritation: str
-    hazardous_to_the_ozone_layer: str
-    self_heating: str
-    serious_eye_damage_irritation: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime]
-
-
 class GetSdsSds(BaseModel):
     id: int
     uuid: str
@@ -956,7 +994,6 @@ class GetSdsSds(BaseModel):
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime]
-    sds_section2_ghs: GetSdsSdsSection2Ghs
     sds_section2_ghs_reproductive_toxicities: List[
         GetSdsSdsSection2GhsReproductiveToxicity
     ]
@@ -1140,6 +1177,43 @@ def update_admin_sds_by_excel_section8(
                         )
                         for manufacturer in product.sds_section1_manufacturers
                     ],
+                    sds_section2_ghs=SdsSection2GhsUpdate(
+                        sds_id=product.sds_section2_ghs.sds_id,
+                        sds_product_id=0,
+                        explosives=product.sds_section2_ghs.explosives,
+                        flammable_gases=product.sds_section2_ghs.flammable_gases,
+                        aerosols=product.sds_section2_ghs.aerosols,
+                        oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
+                        gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
+                        flammable_liquids=product.sds_section2_ghs.flammable_liquids,
+                        flammable_solids=product.sds_section2_ghs.flammable_solids,
+                        self_reactive=product.sds_section2_ghs.self_reactive,
+                        pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
+                        pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
+                        self_heating=product.sds_section2_ghs.self_heating,
+                        substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
+                        oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
+                        oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
+                        organic_peroxides=product.sds_section2_ghs.organic_peroxides,
+                        corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
+                        desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
+                        acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
+                        acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
+                        acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
+                        acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+                        acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+                        acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
+                        skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
+                        serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
+                        respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
+                        skin_sensitization=product.sds_section2_ghs.skin_sensitization,
+                        germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
+                        carcinogenicity=product.sds_section2_ghs.carcinogenicity,
+                        aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
+                        hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
+                        hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
+                        hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
+                    ),
                     sds_section2_label=SdsSection2LabelUpdate(
                         sds_id=product.sds_section2_label.sds_id,
                         sds_product_id=0,
@@ -1190,43 +1264,6 @@ def update_admin_sds_by_excel_section8(
                 )
                 for product in prev_sds.sds_products
             ],
-            sds_section2_ghs=SdsSection2GhsUpdate(
-                sds_id=prev_sds.sds_section2_ghs.sds_id,
-                deleted_at=prev_sds.sds_section2_ghs.deleted_at,
-                explosives=prev_sds.sds_section2_ghs.explosives,
-                flammable_gases=prev_sds.sds_section2_ghs.flammable_gases,
-                aerosols=prev_sds.sds_section2_ghs.aerosols,
-                oxidizing_gases=prev_sds.sds_section2_ghs.oxidizing_gases,
-                gases_under_pressure=prev_sds.sds_section2_ghs.gases_under_pressure,
-                flammable_liquids=prev_sds.sds_section2_ghs.flammable_liquids,
-                flammable_solids=prev_sds.sds_section2_ghs.flammable_solids,
-                self_reactive=prev_sds.sds_section2_ghs.self_reactive,
-                pyrophoric_liquids=prev_sds.sds_section2_ghs.pyrophoric_liquids,
-                pyrophoric_solids=prev_sds.sds_section2_ghs.pyrophoric_solids,
-                self_heating=prev_sds.sds_section2_ghs.self_heating,
-                substances_and_mixtures=prev_sds.sds_section2_ghs.substances_and_mixtures,
-                oxidizing_liquids=prev_sds.sds_section2_ghs.oxidizing_liquids,
-                oxidizing_solids=prev_sds.sds_section2_ghs.oxidizing_solids,
-                organic_peroxides=prev_sds.sds_section2_ghs.organic_peroxides,
-                corrosive_to_metals=prev_sds.sds_section2_ghs.corrosive_to_metals,
-                desensitized_explosives=prev_sds.sds_section2_ghs.desensitized_explosives,
-                acute_toxicity_oral=prev_sds.sds_section2_ghs.acute_toxicity_oral,
-                acute_toxicity_dermal=prev_sds.sds_section2_ghs.acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=prev_sds.sds_section2_ghs.skin_corrosion_irritation,
-                serious_eye_damage_irritation=prev_sds.sds_section2_ghs.serious_eye_damage_irritation,
-                respiratory_sensitization=prev_sds.sds_section2_ghs.respiratory_sensitization,
-                skin_sensitization=prev_sds.sds_section2_ghs.skin_sensitization,
-                germ_cell_mutagenicity=prev_sds.sds_section2_ghs.germ_cell_mutagenicity,
-                carcinogenicity=prev_sds.sds_section2_ghs.carcinogenicity,
-                aspiration_hazard=prev_sds.sds_section2_ghs.aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
-                hazardous_to_the_aquatic_environment_long_term=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
-                hazardous_to_the_ozone_layer=prev_sds.sds_section2_ghs.hazardous_to_the_ozone_layer,
-            ),
             sds_section2_ghs_reproductive_toxicities=[
                 SdsSection2GhsReproductiveToxicityUpdate(
                     sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
@@ -1681,101 +1718,12 @@ def update_admin_sds_by_excel(
             if df_ghs_label.at[0, "signalWords"] == IS_LABEL_NOT_EXIST
             else df_ghs_label.at[0, "signalWords"],
         )
-        # section1のパース
-        sds_products: List[SdsProductUpdate] = []
-        len_data = 0
-        for index, id in enumerate(df_section1.iloc[:, 0].fillna(0)):
-            if id == 0:
-                len_data = int(df_section1.iat[index - 1, 0])
-                break
-
-        product_names = df_section1.iloc[:len_data, 1].dropna(how="any").to_list()
-
-        for product_name in product_names:
-            sds_section1_importers: List[SdsSection1ImporterUpdate] = []
-            sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate] = []
-            for row in (
-                df_section1[df_section1.iloc[:, 1] == product_name]
-                .fillna("")
-                .itertuples(name=None)
-            ):
-                manufacturer_name = row[3]
-                manufacturer_address = row[4]
-                manufacturer_phone = SEPARATOR.join([x for x in row[5:10] if x])
-                if manufacturer_name != "":
-                    sds_section1_manufacturers.append(
-                        SdsSection1ManufacturerUpdate(
-                            sds_id=sds_uuid,
-                            sds_product_id=0,
-                            name=manufacturer_name,
-                            address=manufacturer_address,
-                            phone=manufacturer_phone,
-                        )
-                    )
-            for row in (
-                df_section1[df_section1.iloc[:, 1] == product_name]
-                .fillna("")
-                .itertuples(name=None)
-            ):
-                importer_name = row[10]
-                importer_address = row[11]
-                importer_phone = SEPARATOR.join([x for x in row[12:17] if x])
-                if importer_name != "":
-                    sds_section1_importers.append(
-                        SdsSection1ImporterUpdate(
-                            sds_id=sds_uuid,
-                            sds_product_id=0,
-                            name=importer_name,
-                            address=importer_address,
-                            phone=importer_phone,
-                        )
-                    )
-
-            # section9のパース
-            sds_section9_list: List[SdsSection9Update] = []
-            for row in (
-                df_section9[df_section9.iloc[:, 1] == product_name]
-                .fillna("-")
-                .itertuples(name=None)
-            ):
-                condition = row[3]
-                physical_condition = row[4]
-                form = row[5]
-                flash_point = SEPARATOR.join(
-                    [x for x in [row[6], row[8], row[10], row[12], row[14]] if x != "-"]
-                )
-                measurement_method = SEPARATOR.join(
-                    [x for x in [row[7], row[9], row[11], row[13], row[15]] if x != "-"]
-                )
-                sds_section9_list.append(
-                    SdsSection9Update(
-                        sds_id=sds_uuid,
-                        sds_product_id=0,
-                        condition=condition,
-                        flash_point=flash_point,
-                        physical_condition=physical_condition,
-                        form=form,
-                        measurement_method=measurement_method,
-                    )
-                )
-
-            sds_products.append(
-                SdsProductUpdate(
-                    name=product_name,
-                    sds_id=sds_uuid,
-                    deleted_at=None,
-                    sds_section2_label=sds_section2_label,
-                    sds_section3_list=[],
-                    sds_section1_importers=sds_section1_importers,
-                    sds_section1_manufacturers=sds_section1_manufacturers,
-                    sds_section9_list=sds_section9_list,
-                )
-            )
 
         # section2 ghsのパース
         df_ghs = df_section2.loc[:, COLUMN_SECTION2_GHS]
         sds_section2_ghs = SdsSection2GhsUpdate(
             sds_id=sds_uuid,
+            sds_product_id=0,
             deleted_at=None,
             explosives=df_ghs.loc[0:5, "explosives"]
             .replace(NO_CATEGORY_DATA, "-")
@@ -1923,6 +1871,98 @@ def update_admin_sds_by_excel(
             .replace("-|", "")
             .replace("-|", ""),
         )
+
+        # section1のパース
+        sds_products: List[SdsProductUpdate] = []
+        len_data = 0
+        for index, id in enumerate(df_section1.iloc[:, 0].fillna(0)):
+            if id == 0:
+                len_data = int(df_section1.iat[index - 1, 0])
+                break
+
+        product_names = df_section1.iloc[:len_data, 1].dropna(how="any").to_list()
+
+        for product_name in product_names:
+            sds_section1_importers: List[SdsSection1ImporterUpdate] = []
+            sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate] = []
+            for row in (
+                df_section1[df_section1.iloc[:, 1] == product_name]
+                .fillna("")
+                .itertuples(name=None)
+            ):
+                manufacturer_name = row[3]
+                manufacturer_address = row[4]
+                manufacturer_phone = SEPARATOR.join([x for x in row[5:10] if x])
+                if manufacturer_name != "":
+                    sds_section1_manufacturers.append(
+                        SdsSection1ManufacturerUpdate(
+                            sds_id=sds_uuid,
+                            sds_product_id=0,
+                            name=manufacturer_name,
+                            address=manufacturer_address,
+                            phone=manufacturer_phone,
+                        )
+                    )
+            for row in (
+                df_section1[df_section1.iloc[:, 1] == product_name]
+                .fillna("")
+                .itertuples(name=None)
+            ):
+                importer_name = row[10]
+                importer_address = row[11]
+                importer_phone = SEPARATOR.join([x for x in row[12:17] if x])
+                if importer_name != "":
+                    sds_section1_importers.append(
+                        SdsSection1ImporterUpdate(
+                            sds_id=sds_uuid,
+                            sds_product_id=0,
+                            name=importer_name,
+                            address=importer_address,
+                            phone=importer_phone,
+                        )
+                    )
+
+            # section9のパース
+            sds_section9_list: List[SdsSection9Update] = []
+            for row in (
+                df_section9[df_section9.iloc[:, 1] == product_name]
+                .fillna("-")
+                .itertuples(name=None)
+            ):
+                condition = row[3]
+                physical_condition = row[4]
+                form = row[5]
+                flash_point = SEPARATOR.join(
+                    [x for x in [row[6], row[8], row[10], row[12], row[14]] if x != "-"]
+                )
+                measurement_method = SEPARATOR.join(
+                    [x for x in [row[7], row[9], row[11], row[13], row[15]] if x != "-"]
+                )
+                sds_section9_list.append(
+                    SdsSection9Update(
+                        sds_id=sds_uuid,
+                        sds_product_id=0,
+                        condition=condition,
+                        flash_point=flash_point,
+                        physical_condition=physical_condition,
+                        form=form,
+                        measurement_method=measurement_method,
+                    )
+                )
+
+            sds_products.append(
+                SdsProductUpdate(
+                    name=product_name,
+                    sds_id=sds_uuid,
+                    deleted_at=None,
+                    sds_section2_ghs=sds_section2_ghs,
+                    sds_section2_label=sds_section2_label,
+                    sds_section3_list=[],
+                    sds_section1_importers=sds_section1_importers,
+                    sds_section1_manufacturers=sds_section1_manufacturers,
+                    sds_section9_list=sds_section9_list,
+                )
+            )
 
         sds_section2_ghs_reproductive_toxicities: List[
             SdsSection2GhsReproductiveToxicityUpdate
@@ -2205,8 +2245,6 @@ def update_admin_sds_by_excel(
             status_id=status_id,
             note=prev_sds.note,
             sds_products=sds_products,
-            sds_section2_label=sds_section2_label,
-            sds_section2_ghs=sds_section2_ghs,
             sds_section2_ghs_reproductive_toxicities=[
                 SdsSection2GhsReproductiveToxicityUpdate(text=p.text, sds_id=p.sds_id)
                 for p in sds_section2_ghs_reproductive_toxicities
@@ -2320,6 +2358,43 @@ def update_admin_sds_assistant_log(
                         )
                         for manufacturer in product.sds_section1_manufacturers
                     ],
+                    sds_section2_ghs=SdsSection2GhsUpdate(
+                        sds_id=product.sds_section2_ghs.sds_id,
+                        sds_product_id=0,
+                        explosives=product.sds_section2_ghs.explosives,
+                        flammable_gases=product.sds_section2_ghs.flammable_gases,
+                        aerosols=product.sds_section2_ghs.aerosols,
+                        oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
+                        gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
+                        flammable_liquids=product.sds_section2_ghs.flammable_liquids,
+                        flammable_solids=product.sds_section2_ghs.flammable_solids,
+                        self_reactive=product.sds_section2_ghs.self_reactive,
+                        pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
+                        pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
+                        self_heating=product.sds_section2_ghs.self_heating,
+                        substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
+                        oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
+                        oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
+                        organic_peroxides=product.sds_section2_ghs.organic_peroxides,
+                        corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
+                        desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
+                        acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
+                        acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
+                        acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
+                        acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+                        acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+                        acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
+                        skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
+                        serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
+                        respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
+                        skin_sensitization=product.sds_section2_ghs.skin_sensitization,
+                        germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
+                        carcinogenicity=product.sds_section2_ghs.carcinogenicity,
+                        aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
+                        hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
+                        hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
+                        hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
+                    ),
                     sds_section2_label=SdsSection2LabelUpdate(
                         sds_id=product.sds_id,
                         sds_product_id=0,
@@ -2435,43 +2510,6 @@ def update_admin_sds_assistant_log(
                 )
                 for product in prev_sds.sds_products
             ],
-            sds_section2_ghs=SdsSection2GhsUpdate(
-                sds_id=prev_sds.sds_section2_ghs.sds_id,
-                deleted_at=prev_sds.sds_section2_ghs.deleted_at,
-                explosives=prev_sds.sds_section2_ghs.explosives,
-                flammable_gases=prev_sds.sds_section2_ghs.flammable_gases,
-                aerosols=prev_sds.sds_section2_ghs.aerosols,
-                oxidizing_gases=prev_sds.sds_section2_ghs.oxidizing_gases,
-                gases_under_pressure=prev_sds.sds_section2_ghs.gases_under_pressure,
-                flammable_liquids=prev_sds.sds_section2_ghs.flammable_liquids,
-                flammable_solids=prev_sds.sds_section2_ghs.flammable_solids,
-                self_reactive=prev_sds.sds_section2_ghs.self_reactive,
-                pyrophoric_liquids=prev_sds.sds_section2_ghs.pyrophoric_liquids,
-                pyrophoric_solids=prev_sds.sds_section2_ghs.pyrophoric_solids,
-                self_heating=prev_sds.sds_section2_ghs.self_heating,
-                substances_and_mixtures=prev_sds.sds_section2_ghs.substances_and_mixtures,
-                oxidizing_liquids=prev_sds.sds_section2_ghs.oxidizing_liquids,
-                oxidizing_solids=prev_sds.sds_section2_ghs.oxidizing_solids,
-                organic_peroxides=prev_sds.sds_section2_ghs.organic_peroxides,
-                corrosive_to_metals=prev_sds.sds_section2_ghs.corrosive_to_metals,
-                desensitized_explosives=prev_sds.sds_section2_ghs.desensitized_explosives,
-                acute_toxicity_oral=prev_sds.sds_section2_ghs.acute_toxicity_oral,
-                acute_toxicity_dermal=prev_sds.sds_section2_ghs.acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=prev_sds.sds_section2_ghs.skin_corrosion_irritation,
-                serious_eye_damage_irritation=prev_sds.sds_section2_ghs.serious_eye_damage_irritation,
-                respiratory_sensitization=prev_sds.sds_section2_ghs.respiratory_sensitization,
-                skin_sensitization=prev_sds.sds_section2_ghs.skin_sensitization,
-                germ_cell_mutagenicity=prev_sds.sds_section2_ghs.germ_cell_mutagenicity,
-                carcinogenicity=prev_sds.sds_section2_ghs.carcinogenicity,
-                aspiration_hazard=prev_sds.sds_section2_ghs.aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
-                hazardous_to_the_aquatic_environment_long_term=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
-                hazardous_to_the_ozone_layer=prev_sds.sds_section2_ghs.hazardous_to_the_ozone_layer,
-            ),
             sds_section2_ghs_reproductive_toxicities=[
                 SdsSection2GhsReproductiveToxicityUpdate(
                     sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
@@ -2585,6 +2623,44 @@ def update_admin_sds_assistant_log_crosscheck(
                         )
                         for manufacturer in product.sds_section1_manufacturers
                     ],
+                    sds_section2_ghs=SdsSection2GhsUpdate(
+                        sds_id=product.sds_section2_ghs.sds_id,
+                        sds_product_id=0,
+                        deleted_at=product.sds_section2_ghs.deleted_at,
+                        explosives=product.sds_section2_ghs.explosives,
+                        flammable_gases=product.sds_section2_ghs.flammable_gases,
+                        aerosols=product.sds_section2_ghs.aerosols,
+                        oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
+                        gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
+                        flammable_liquids=product.sds_section2_ghs.flammable_liquids,
+                        flammable_solids=product.sds_section2_ghs.flammable_solids,
+                        self_reactive=product.sds_section2_ghs.self_reactive,
+                        pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
+                        pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
+                        self_heating=product.sds_section2_ghs.self_heating,
+                        substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
+                        oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
+                        oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
+                        organic_peroxides=product.sds_section2_ghs.organic_peroxides,
+                        corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
+                        desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
+                        acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
+                        acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
+                        acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
+                        acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+                        acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+                        acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
+                        skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
+                        serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
+                        respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
+                        skin_sensitization=product.sds_section2_ghs.skin_sensitization,
+                        germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
+                        carcinogenicity=product.sds_section2_ghs.carcinogenicity,
+                        aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
+                        hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
+                        hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
+                        hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
+                    ),
                     sds_section2_label=SdsSection2LabelUpdate(
                         sds_id=product.sds_section2_label.sds_id,
                         sds_product_id=0,
@@ -2700,43 +2776,6 @@ def update_admin_sds_assistant_log_crosscheck(
                 )
                 for product in prev_sds.sds_products
             ],
-            sds_section2_ghs=SdsSection2GhsUpdate(
-                sds_id=prev_sds.sds_section2_ghs.sds_id,
-                deleted_at=prev_sds.sds_section2_ghs.deleted_at,
-                explosives=prev_sds.sds_section2_ghs.explosives,
-                flammable_gases=prev_sds.sds_section2_ghs.flammable_gases,
-                aerosols=prev_sds.sds_section2_ghs.aerosols,
-                oxidizing_gases=prev_sds.sds_section2_ghs.oxidizing_gases,
-                gases_under_pressure=prev_sds.sds_section2_ghs.gases_under_pressure,
-                flammable_liquids=prev_sds.sds_section2_ghs.flammable_liquids,
-                flammable_solids=prev_sds.sds_section2_ghs.flammable_solids,
-                self_reactive=prev_sds.sds_section2_ghs.self_reactive,
-                pyrophoric_liquids=prev_sds.sds_section2_ghs.pyrophoric_liquids,
-                pyrophoric_solids=prev_sds.sds_section2_ghs.pyrophoric_solids,
-                self_heating=prev_sds.sds_section2_ghs.self_heating,
-                substances_and_mixtures=prev_sds.sds_section2_ghs.substances_and_mixtures,
-                oxidizing_liquids=prev_sds.sds_section2_ghs.oxidizing_liquids,
-                oxidizing_solids=prev_sds.sds_section2_ghs.oxidizing_solids,
-                organic_peroxides=prev_sds.sds_section2_ghs.organic_peroxides,
-                corrosive_to_metals=prev_sds.sds_section2_ghs.corrosive_to_metals,
-                desensitized_explosives=prev_sds.sds_section2_ghs.desensitized_explosives,
-                acute_toxicity_oral=prev_sds.sds_section2_ghs.acute_toxicity_oral,
-                acute_toxicity_dermal=prev_sds.sds_section2_ghs.acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=prev_sds.sds_section2_ghs.skin_corrosion_irritation,
-                serious_eye_damage_irritation=prev_sds.sds_section2_ghs.serious_eye_damage_irritation,
-                respiratory_sensitization=prev_sds.sds_section2_ghs.respiratory_sensitization,
-                skin_sensitization=prev_sds.sds_section2_ghs.skin_sensitization,
-                germ_cell_mutagenicity=prev_sds.sds_section2_ghs.germ_cell_mutagenicity,
-                carcinogenicity=prev_sds.sds_section2_ghs.carcinogenicity,
-                aspiration_hazard=prev_sds.sds_section2_ghs.aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
-                hazardous_to_the_aquatic_environment_long_term=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
-                hazardous_to_the_ozone_layer=prev_sds.sds_section2_ghs.hazardous_to_the_ozone_layer,
-            ),
             sds_section2_ghs_reproductive_toxicities=[
                 SdsSection2GhsReproductiveToxicityUpdate(
                     sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
@@ -2802,39 +2841,6 @@ async def update_sds(
     company_name: str = Body(default=""),
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
-    explosives: str = Body(default=""),
-    flammable_gases: str = Body(default=""),
-    aerosols: str = Body(default=""),
-    oxidizing_gases: str = Body(default=""),
-    gases_under_pressure: str = Body(default=""),
-    flammable_liquids: str = Body(default=""),
-    flammable_solids: str = Body(default=""),
-    self_reactive: str = Body(default=""),
-    pyrophoric_liquids: str = Body(default=""),
-    pyrophoric_solids: str = Body(default=""),
-    self_heating: str = Body(default=""),
-    substances_and_mixtures: str = Body(default=""),
-    oxidizing_liquids: str = Body(default=""),
-    oxidizing_solids: str = Body(default=""),
-    organic_peroxides: str = Body(default=""),
-    corrosive_to_metals: str = Body(default=""),
-    desensitized_explosives: str = Body(default=""),
-    acute_toxicity_oral: str = Body(default=""),
-    acute_toxicity_dermal: str = Body(default=""),
-    acute_toxicity_inhalation_gases: str = Body(default=""),
-    acute_toxicity_inhalation_vapours: str = Body(default=""),
-    acute_toxicity_inhalation_dusts: str = Body(default=""),
-    acute_toxicity_inhalation_mists: str = Body(default=""),
-    skin_corrosion_irritation: str = Body(default=""),
-    serious_eye_damage_irritation: str = Body(default=""),
-    respiratory_sensitization: str = Body(default=""),
-    skin_sensitization: str = Body(default=""),
-    germ_cell_mutagenicity: str = Body(default=""),
-    carcinogenicity: str = Body(default=""),
-    aspiration_hazard: str = Body(default=""),
-    hazardous_to_the_aquatic_environment_acute: str = Body(default=""),
-    hazardous_to_the_aquatic_environment_long_term: str = Body(default=""),
-    hazardous_to_the_ozone_layer: str = Body(default=""),
     un_number: str = Body(default=""),
     reproductive_toxicities: List[str] = Body(default=[]),
     specific_target_organ_toxicity_single_exposures: List[str] = Body(default=[]),
@@ -2924,6 +2930,44 @@ async def update_sds(
                         )
                         for manufacturer in p.manufacturers
                     ],
+                    sds_section2_ghs=SdsSection2GhsUpdate(
+                        sds_id=sds_id,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        explosives=p.sds_section2_ghs.explosives,
+                        flammable_gases=p.sds_section2_ghs.flammable_gases,
+                        aerosols=p.sds_section2_ghs.aerosols,
+                        oxidizing_gases=p.sds_section2_ghs.oxidizing_gases,
+                        gases_under_pressure=p.sds_section2_ghs.gases_under_pressure,
+                        flammable_liquids=p.sds_section2_ghs.flammable_liquids,
+                        flammable_solids=p.sds_section2_ghs.flammable_solids,
+                        self_reactive=p.sds_section2_ghs.self_reactive,
+                        pyrophoric_liquids=p.sds_section2_ghs.pyrophoric_liquids,
+                        pyrophoric_solids=p.sds_section2_ghs.pyrophoric_solids,
+                        self_heating=p.sds_section2_ghs.self_heating,
+                        substances_and_mixtures=p.sds_section2_ghs.substances_and_mixtures,
+                        oxidizing_liquids=p.sds_section2_ghs.oxidizing_liquids,
+                        oxidizing_solids=p.sds_section2_ghs.oxidizing_solids,
+                        organic_peroxides=p.sds_section2_ghs.organic_peroxides,
+                        corrosive_to_metals=p.sds_section2_ghs.corrosive_to_metals,
+                        desensitized_explosives=p.sds_section2_ghs.desensitized_explosives,
+                        acute_toxicity_oral=p.sds_section2_ghs.acute_toxicity_oral,
+                        acute_toxicity_dermal=p.sds_section2_ghs.acute_toxicity_dermal,
+                        acute_toxicity_inhalation_gases=p.sds_section2_ghs.acute_toxicity_inhalation_gases,
+                        acute_toxicity_inhalation_vapours=p.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+                        acute_toxicity_inhalation_dusts=p.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+                        acute_toxicity_inhalation_mists=p.sds_section2_ghs.acute_toxicity_inhalation_mists,
+                        skin_corrosion_irritation=p.sds_section2_ghs.skin_corrosion_irritation,
+                        serious_eye_damage_irritation=p.sds_section2_ghs.serious_eye_damage_irritation,
+                        respiratory_sensitization=p.sds_section2_ghs.respiratory_sensitization,
+                        skin_sensitization=p.sds_section2_ghs.skin_sensitization,
+                        germ_cell_mutagenicity=p.sds_section2_ghs.germ_cell_mutagenicity,
+                        carcinogenicity=p.sds_section2_ghs.carcinogenicity,
+                        aspiration_hazard=p.sds_section2_ghs.aspiration_hazard,
+                        hazardous_to_the_aquatic_environment_acute=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
+                        hazardous_to_the_aquatic_environment_long_term=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
+                        hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
+                    ),
                     sds_section2_label=SdsSection2LabelUpdate(
                         sds_id=prev_sds.uuid,
                         sds_product_id=0,
@@ -3022,43 +3066,6 @@ async def update_sds(
                 )
                 for p in products
             ],
-            sds_section2_ghs=SdsSection2GhsUpdate(
-                sds_id=sds_id,
-                deleted_at=None,
-                explosives=explosives,
-                flammable_gases=flammable_gases,
-                aerosols=aerosols,
-                oxidizing_gases=oxidizing_gases,
-                gases_under_pressure=gases_under_pressure,
-                flammable_liquids=flammable_liquids,
-                flammable_solids=flammable_solids,
-                self_reactive=self_reactive,
-                pyrophoric_liquids=pyrophoric_liquids,
-                pyrophoric_solids=pyrophoric_solids,
-                self_heating=self_heating,
-                substances_and_mixtures=substances_and_mixtures,
-                oxidizing_liquids=oxidizing_liquids,
-                oxidizing_solids=oxidizing_solids,
-                organic_peroxides=organic_peroxides,
-                corrosive_to_metals=corrosive_to_metals,
-                desensitized_explosives=desensitized_explosives,
-                acute_toxicity_oral=acute_toxicity_oral,
-                acute_toxicity_dermal=acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=skin_corrosion_irritation,
-                serious_eye_damage_irritation=serious_eye_damage_irritation,
-                respiratory_sensitization=respiratory_sensitization,
-                skin_sensitization=skin_sensitization,
-                germ_cell_mutagenicity=germ_cell_mutagenicity,
-                carcinogenicity=carcinogenicity,
-                aspiration_hazard=aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=hazardous_to_the_aquatic_environment_acute,
-                hazardous_to_the_aquatic_environment_long_term=hazardous_to_the_aquatic_environment_long_term,
-                hazardous_to_the_ozone_layer=hazardous_to_the_ozone_layer,
-            ),
             sds_section2_ghs_reproductive_toxicities=[
                 SdsSection2GhsReproductiveToxicityUpdate(text=text, sds_id=sds_id)
                 for text in reproductive_toxicities
