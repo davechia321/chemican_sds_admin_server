@@ -223,39 +223,15 @@
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
               <v-card-text>
                 <div class="content-subtitle">2. 危険有害性の要約</div>
+                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
+                  >製品を選択すると入力できるようになります</v-chip
+                >
               </v-card-text>
-              <SdsTableSection2
-                :isValid.sync="isValidSection2Ghs"
+              <SdsTableSection2Ghs
+                :isValid.sync="isValidSection2Ghs[productIndex]"
                 :isEditing="isEditing"
-                :explosives="explosives"
-                :flammableGases="flammableGases"
-                :aerosols="aerosols"
-                :oxidizingGases="oxidizingGases"
-                :gasesUnderPressure="gasesUnderPressure"
-                :flammableLiquids="flammableLiquids"
-                :flammableSolids="flammableSolids"
-                :selfReactive="selfReactive"
-                :pyrophoricLiquids="pyrophoricLiquids"
-                :pyrophoricSolids="pyrophoricSolids"
-                :selfHeating="selfHeating"
-                :substancesAndMixtures="substancesAndMixtures"
-                :oxidizingLiquids="oxidizingLiquids"
-                :oxidizingSolids="oxidizingSolids"
-                :organicPeroxides="organicPeroxides"
-                :corrosiveToMetals="corrosiveToMetals"
-                :desensitizedExplosives="desensitizedExplosives"
-                :acuteToxicityOral="acuteToxicityOral"
-                :acuteToxicityDermal="acuteToxicityDermal"
-                :acuteToxicityInhalationGases="acuteToxicityInhalationGases"
-                :acuteToxicityInhalationVapours="acuteToxicityInhalationVapours"
-                :acuteToxicityInhalationDusts="acuteToxicityInhalationDusts"
-                :acuteToxicityInhalationMists="acuteToxicityInhalationMists"
-                :skinCorrosionIrritation="skinCorrosionIrritation"
-                :seriousEyeDamageIrritation="seriousEyeDamageIrritation"
-                :respiratorySensitization="respiratorySensitization"
-                :skinSensitization="skinSensitization"
-                :germCellMutagenicity="germCellMutagenicity"
-                :carcinogenicity="carcinogenicity"
+                v-if="!!products[productIndex]"
+                :sdsSection2Ghs="products[productIndex].sds_section2_ghs"
                 :reproductiveToxicities="reproductiveToxicities"
                 :specificTargetOrganToxicitySingleExposures="
                   specificTargetOrganToxicitySingleExposures
@@ -263,71 +239,13 @@
                 :specificTargetOrganToxicityRepeatedExposures="
                   specificTargetOrganToxicityRepeatedExposures
                 "
-                :aspirationHazard="aspirationHazard"
-                :hazardousToTheAquaticEnvironmentAcute="
-                  hazardousToTheAquaticEnvironmentAcute
-                "
-                :hazardousToTheAquaticEnvironmentLongTerm="
-                  hazardousToTheAquaticEnvironmentLongTerm
-                "
-                :hazardousToTheOzoneLayer="hazardousToTheOzoneLayer"
-                @update:explosives="updateExplosives"
-                @update:flammableGases="updateFlammableGases"
-                @update:aerosols="updateAerosols"
-                @update:oxidizingGases="updateOxidizingGases"
-                @update:gasesUnderPressure="updateGasesUnderPressure"
-                @update:flammableLiquids="updateFlammableLiquids"
-                @update:flammableSolids="updateFlammableSolids"
-                @update:selfReactive="updateSelfReactive"
-                @update:pyrophoricLiquids="updatePyrophoricLiquids"
-                @update:pyrophoricSolids="updatePyrophoricSolids"
-                @update:selfHeating="updateSelfHeating"
-                @update:substancesAndMixtures="updateSubstancesAndMixtures"
-                @update:oxidizingLiquids="updateOxidizingLiquids"
-                @update:oxidizingSolids="updateOxidizingSolids"
-                @update:organicPeroxides="updateOrganicPeroxides"
-                @update:corrosiveToMetals="updateCorrosiveToMetals"
-                @update:desensitizedExplosives="updateDesensitizedExplosives"
-                @update:acuteToxicityOral="updateAcuteToxicityOral"
-                @update:acuteToxicityDermal="updateAcuteToxicityDermal"
-                @update:acuteToxicityInhalationGases="
-                  updateAcuteToxicityInhalationGases
-                "
-                @update:acuteToxicityInhalationVapours="
-                  updateAcuteToxicityInhalationVapours
-                "
-                @update:acuteToxicityInhalationDusts="
-                  updateAcuteToxicityInhalationDusts
-                "
-                @update:acuteToxicityInhalationMists="
-                  updateAcuteToxicityInhalationMists
-                "
-                @update:skinCorrosionIrritation="updateSkinCorrosionIrritation"
-                @update:seriousEyeDamageIrritation="
-                  updateSeriousEyeDamageIrritation
-                "
-                @update:respiratorySensitization="
-                  updateRespiratorySensitization
-                "
-                @update:skinSensitization="updateSkinSensitization"
-                @update:germCellMutagenicity="updateGermCellMutagenicity"
-                @update:carcinogenicity="updateCarcinogenicity"
+                @update:sdsSection2Ghs="updateSection2Ghs"
                 @update:reproductiveToxicities="updateReproductiveToxicities"
                 @update:specificTargetOrganToxicitySingleExposures="
                   updateSpecificTargetOrganToxicitySingleExposures
                 "
                 @update:specificTargetOrganToxicityRepeatedExposures="
                   updateSpecificTargetOrganToxicityRepeatedExposures
-                "
-                @update:aspirationHazard="updateAspirationHazard"
-                @update:hazardousToTheAquaticEnvironmentAcute="
-                  updateHazardousToTheAquaticEnvironmentAcute
-                "
-                @update:hazardousToTheAquaticEnvironmentLongTerm="
-                  updateHazardousToTheAquaticEnvironmentLongTerm
-                "
-                @update:hazardousToTheOzoneLayer="
-                  updateHazardousToTheOzoneLayer
                 "
               />
             </v-card>
@@ -338,37 +256,11 @@
                   >製品を選択すると入力できるようになります</v-chip
                 >
               </v-card-text>
-              <SdsTableSection2GHS
+              <SdsTableSection2Label
                 v-if="products.length"
-                :isValid.sync="isValidSection2Label"
-                :bomb="products[productIndex].sds_section2_label.bomb"
-                :fire="products[productIndex].sds_section2_label.fire"
-                :fireCircle="
-                  products[productIndex].sds_section2_label.fire_circle
-                "
-                :gas="products[productIndex].sds_section2_label.gas"
-                :toxic="products[productIndex].sds_section2_label.toxic"
-                :corrosion="products[productIndex].sds_section2_label.corrosion"
-                :exclamation="
-                  products[productIndex].sds_section2_label.exclamation
-                "
-                :health="products[productIndex].sds_section2_label.health"
-                :environment="
-                  products[productIndex].sds_section2_label.environment
-                "
-                :signalWords="
-                  products[productIndex].sds_section2_label.signal_words
-                "
-                @update:bomb="updateBomb"
-                @update:fire="updateFire"
-                @update:fireCircle="updateFireCircle"
-                @update:gas="updateGas"
-                @update:toxic="updateToxic"
-                @update:corrosion="updateCorrosion"
-                @update:exclamation="updateExclamation"
-                @update:health="updateHealth"
-                @update:environment="updateEnvironment"
-                @update:signalWords="updateSignalWords"
+                :isValid.sync="isValidSection2Label[productIndex]"
+                :sdsSection2Label="products[productIndex].sds_section2_label"
+                @update:sdsSection2Label="updateSection2Label"
                 :isEditing="isEditing"
               />
             </v-card>
@@ -618,12 +510,15 @@ import SdsTableSection1Importer, {
 import SdsTableSection1Manufacturer, {
   SdsSection1Manufacturer,
 } from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
-import SdsTableSection2, {
+import SdsTableSection2Ghs, {
+  SdsSection2Ghs,
   ReproductiveToxicity,
   ToxicityRepeatedExposure,
   ToxicitySingleExposure,
-} from '@/views/components/views/dashboard/SdsTableSection2.vue';
-import SdsTableSection2GHS from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
+} from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
+import SdsTableSection2Label, {
+  SdsSection2Label,
+} from '@/views/components/views/dashboard/SdsTableSection2Label.vue';
 import SdsTableSection3, {
   SdsSection3,
 } from '@/views/components/views/dashboard/SdsTableSection3.vue';
@@ -647,6 +542,46 @@ export interface SdsProduct {
   id: number;
   name: string;
   sds_id: string;
+  sds_section2_ghs: {
+    id: number;
+    sds_id: string;
+    explosives: string;
+    flammableGases: string;
+    aerosols: string;
+    oxidizingGases: string;
+    gasesUnderPressure: string;
+    flammableLiquids: string;
+    flammableSolids: string;
+    selfReactive: string;
+    pyrophoricLiquids: string;
+    pyrophoricSolids: string;
+    selfHeating: string;
+    substancesAndMixtures: string;
+    oxidizingLiquids: string;
+    oxidizingSolids: string;
+    organicPeroxides: string;
+    corrosiveToMetals: string;
+    desensitizedExplosives: string;
+    acuteToxicityOral: string;
+    acuteToxicityDermal: string;
+    acuteToxicityInhalationGases: string;
+    acuteToxicityInhalationVapours: string;
+    acuteToxicityInhalationDusts: string;
+    acuteToxicityInhalationMists: string;
+    skinCorrosionIrritation: string;
+    seriousEyeDamageIrritation: string;
+    respiratorySensitization: string;
+    skinSensitization: string;
+    germCellMutagenicity: string;
+    carcinogenicity: string;
+    aspirationHazard: string;
+    hazardousToTheAquaticEnvironmentAcute: string;
+    hazardousToTheAquaticEnvironmentLongTerm: string;
+    hazardousToTheOzoneLayer: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  };
   sds_section2_label: {
     id: number;
     sds_id: string;
@@ -887,151 +822,6 @@ const props = defineProps({
     type: Array as PropType<Array<SdsProduct>>,
     default: () => [],
   },
-  explosives: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  flammableGases: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  aerosols: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  oxidizingGases: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  gasesUnderPressure: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  flammableLiquids: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  flammableSolids: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  selfReactive: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  pyrophoricLiquids: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  pyrophoricSolids: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  selfHeating: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  substancesAndMixtures: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  oxidizingLiquids: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  oxidizingSolids: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  organicPeroxides: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  corrosiveToMetals: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  desensitizedExplosives: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  acuteToxicityOral: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  acuteToxicityDermal: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  acuteToxicityInhalationGases: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  acuteToxicityInhalationVapours: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  acuteToxicityInhalationDusts: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  acuteToxicityInhalationMists: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  skinCorrosionIrritation: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  seriousEyeDamageIrritation: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  respiratorySensitization: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  skinSensitization: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  germCellMutagenicity: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  carcinogenicity: {
-    type: String,
-    required: true,
-    default: '',
-  },
   reproductiveToxicities: {
     type: Array as PropType<Array<ReproductiveToxicity>>,
     required: true,
@@ -1051,26 +841,6 @@ const props = defineProps({
     type: Array as PropType<Array<SdsSection8>>,
     required: true,
     default: () => [],
-  },
-  aspirationHazard: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  hazardousToTheAquaticEnvironmentAcute: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  hazardousToTheAquaticEnvironmentLongTerm: {
-    type: String,
-    required: true,
-    default: '',
-  },
-  hazardousToTheOzoneLayer: {
-    type: String,
-    required: true,
-    default: '',
   },
   unNumber: {
     type: String,
@@ -1107,35 +877,6 @@ const emits = defineEmits<{
   (e: 'updateCompanySds'): void;
   (e: 'deleteCompanySds'): void;
   (e: 'update:products', d: Array<SdsProduct>): void;
-  (e: 'update:explosives', data: string): void;
-  (e: 'update:flammableGases', data: string): void;
-  (e: 'update:aerosols', data: string): void;
-  (e: 'update:oxidizingGases', data: string): void;
-  (e: 'update:gasesUnderPressure', data: string): void;
-  (e: 'update:flammableLiquids', data: string): void;
-  (e: 'update:flammableSolids', data: string): void;
-  (e: 'update:selfReactive', data: string): void;
-  (e: 'update:pyrophoricLiquids', data: string): void;
-  (e: 'update:pyrophoricSolids', data: string): void;
-  (e: 'update:selfHeating', data: string): void;
-  (e: 'update:substancesAndMixtures', data: string): void;
-  (e: 'update:oxidizingLiquids', data: string): void;
-  (e: 'update:oxidizingSolids', data: string): void;
-  (e: 'update:organicPeroxides', data: string): void;
-  (e: 'update:corrosiveToMetals', data: string): void;
-  (e: 'update:desensitizedExplosives', data: string): void;
-  (e: 'update:acuteToxicityOral', data: string): void;
-  (e: 'update:acuteToxicityDermal', data: string): void;
-  (e: 'update:acuteToxicityInhalationGases', data: string): void;
-  (e: 'update:acuteToxicityInhalationVapours', data: string): void;
-  (e: 'update:acuteToxicityInhalationDusts', data: string): void;
-  (e: 'update:acuteToxicityInhalationMists', data: string): void;
-  (e: 'update:skinCorrosionIrritation', data: string): void;
-  (e: 'update:seriousEyeDamageIrritation', data: string): void;
-  (e: 'update:respiratorySensitization', data: string): void;
-  (e: 'update:skinSensitization', data: string): void;
-  (e: 'update:germCellMutagenicity', data: string): void;
-  (e: 'update:carcinogenicity', data: string): void;
   (e: 'update:reproductiveToxicities', data: Array<ReproductiveToxicity>): void;
   (
     e: 'update:specificTargetOrganToxicitySingleExposures',
@@ -1146,10 +887,6 @@ const emits = defineEmits<{
     data: Array<ToxicityRepeatedExposure>
   ): void;
   (e: 'update:sdsSection8List', data: Array<SdsSection8>): void;
-  (e: 'update:aspirationHazard', data: string): void;
-  (e: 'update:hazardousToTheAquaticEnvironmentAcute', data: string): void;
-  (e: 'update:hazardousToTheAquaticEnvironmentLongTerm', data: string): void;
-  (e: 'update:hazardousToTheOzoneLayer', data: string): void;
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
 }>();
@@ -1164,8 +901,8 @@ const dialog = ref<boolean>(false);
 const isEditing = ref<boolean>(false);
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
-const isValidSection2Ghs = ref<boolean>(false);
-const isValidSection2Label = ref<boolean>(false);
+const isValidSection2Ghs = ref<Array<boolean>>([]);
+const isValidSection2Label = ref<Array<boolean>>([]);
 const isValidSection3 = ref<Array<Array<boolean>>>([]);
 const isValidSection8 = ref<Array<boolean>>([]);
 const isValidSection8ACGIH = ref<Array<Array<boolean>>>([]);
@@ -1180,8 +917,8 @@ const isValidForm = computed((): boolean => {
   return (
     isValidSection1Manufacturers.value.flat().every((value) => value == true) &&
     isValidSection1Importers.value.flat().every((value) => value == true) &&
-    isValidSection2Ghs.value &&
-    isValidSection2Label.value &&
+    isValidSection2Ghs.value.flat().every((value) => value == true) &&
+    isValidSection2Label.value.flat().every((value) => value == true) &&
     isValidSection3.value.flat().every((value) => value == true) &&
     isValidSection8.value.every((value) => value == true) &&
     isValidSection8ACGIH.value.flat().every((value) => value == true) &&
@@ -1307,6 +1044,20 @@ const updateSection1Manufacturers = (
 const updateSection1Importers = (e: SdsSection1Importer, index: number) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section1_importers[index] = e;
+
+  emits('update:products', updatedData);
+};
+
+const updateSection2Ghs = (e: SdsSection2Ghs) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_ghs = e;
+
+  emits('update:products', updatedData);
+};
+
+const updateSection2Label = (e: SdsSection2Label) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_label = e;
 
   emits('update:products', updatedData);
 };
@@ -1557,177 +1308,6 @@ const updatePdf = (e: Object) => {
   emits('update:pdf', e);
 };
 
-const updateBomb = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.bomb = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateFire = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.fire = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateFireCircle = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.fire_circle = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateGas = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.gas = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateToxic = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.toxic = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateCorrosion = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.corrosion = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateExclamation = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.exclamation = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateHealth = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.health = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateEnvironment = (e: boolean) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.environment = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateSignalWords = (e: string) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_label.signal_words = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateExplosives = (e: string) => {
-  emits('update:explosives', e);
-};
-
-const updateFlammableGases = (e: string) => {
-  emits('update:flammableGases', e);
-};
-const updateAerosols = (e: string) => {
-  emits('update:aerosols', e);
-};
-const updateOxidizingGases = (e: string) => {
-  emits('update:oxidizingGases', e);
-};
-const updateGasesUnderPressure = (e: string) => {
-  emits('update:gasesUnderPressure', e);
-};
-const updateFlammableLiquids = (e: string) => {
-  emits('update:flammableLiquids', e);
-};
-const updateFlammableSolids = (e: string) => {
-  emits('update:flammableSolids', e);
-};
-const updateSelfReactive = (e: string) => {
-  emits('update:selfReactive', e);
-};
-const updatePyrophoricLiquids = (e: string) => {
-  emits('update:pyrophoricLiquids', e);
-};
-const updatePyrophoricSolids = (e: string) => {
-  emits('update:pyrophoricSolids', e);
-};
-const updateSelfHeating = (e: string) => {
-  emits('update:selfHeating', e);
-};
-const updateSubstancesAndMixtures = (e: string) => {
-  emits('update:substancesAndMixtures', e);
-};
-const updateOxidizingLiquids = (e: string) => {
-  emits('update:oxidizingLiquids', e);
-};
-const updateOxidizingSolids = (e: string) => {
-  emits('update:oxidizingSolids', e);
-};
-const updateOrganicPeroxides = (e: string) => {
-  emits('update:organicPeroxides', e);
-};
-const updateCorrosiveToMetals = (e: string) => {
-  emits('update:corrosiveToMetals', e);
-};
-const updateDesensitizedExplosives = (e: string) => {
-  emits('update:desensitizedExplosives', e);
-};
-const updateAcuteToxicityOral = (e: string) => {
-  emits('update:acuteToxicityOral', e);
-};
-const updateAcuteToxicityDermal = (e: string) => {
-  emits('update:acuteToxicityDermal', e);
-};
-const updateAcuteToxicityInhalationGases = (e: string) => {
-  emits('update:acuteToxicityInhalationGases', e);
-};
-const updateAcuteToxicityInhalationVapours = (e: string) => {
-  emits('update:acuteToxicityInhalationVapours', e);
-};
-const updateAcuteToxicityInhalationDusts = (e: string) => {
-  emits('update:acuteToxicityInhalationDusts', e);
-};
-const updateAcuteToxicityInhalationMists = (e: string) => {
-  emits('update:acuteToxicityInhalationMists', e);
-};
-const updateSkinCorrosionIrritation = (e: string) => {
-  emits('update:skinCorrosionIrritation', e);
-};
-const updateSeriousEyeDamageIrritation = (e: string) => {
-  emits('update:seriousEyeDamageIrritation', e);
-};
-const updateRespiratorySensitization = (e: string) => {
-  emits('update:respiratorySensitization', e);
-};
-const updateSkinSensitization = (e: string) => {
-  emits('update:skinSensitization', e);
-};
-const updateGermCellMutagenicity = (e: string) => {
-  emits('update:germCellMutagenicity', e);
-};
-const updateCarcinogenicity = (e: string) => {
-  emits('update:carcinogenicity', e);
-};
-const updateAspirationHazard = (e: string) => {
-  emits('update:aspirationHazard', e);
-};
-const updateHazardousToTheAquaticEnvironmentAcute = (e: string) => {
-  emits('update:hazardousToTheAquaticEnvironmentAcute', e);
-};
-const updateHazardousToTheAquaticEnvironmentLongTerm = (e: string) => {
-  emits('update:hazardousToTheAquaticEnvironmentLongTerm', e);
-};
-const updateHazardousToTheOzoneLayer = (e: string) => {
-  emits('update:hazardousToTheOzoneLayer', e);
-};
-
 const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
   emits('update:reproductiveToxicities', e);
 };
@@ -1758,8 +1338,8 @@ watchEffect((): void => {
   const isValid =
     isValidSection1Manufacturers.value.flat().every((value) => value == true) &&
     isValidSection1Importers.value.flat().every((value) => value == true) &&
-    isValidSection2Ghs.value &&
-    isValidSection2Label.value &&
+    isValidSection2Ghs.value.flat().every((value) => value == true) &&
+    isValidSection2Label.value.flat().every((value) => value == true) &&
     isValidSection3.value.flat().every((value) => value == true) &&
     isValidSection8.value.every((value) => value == true) &&
     isValidSection8ACGIH.value.flat().every((value) => value == true) &&
@@ -1780,6 +1360,12 @@ onBeforeMount(() => {
     return product.sds_section1_manufacturers.map((acgih) => {
       return true;
     });
+  });
+  isValidSection2Ghs.value = props.products.map((product) => {
+    return true;
+  });
+  isValidSection2Label.value = props.products.map((product) => {
+    return true;
   });
   isValidSection3.value = props.products.map((product) => {
     return product.sds_section3_list.map((acgih) => {
@@ -1821,6 +1407,12 @@ watch(
         return product.sds_section1_manufacturers.map((x) => {
           return true;
         });
+      });
+      isValidSection2Ghs.value = props.products.map((product) => {
+        return true;
+      });
+      isValidSection2Label.value = props.products.map((product) => {
+        return true;
       });
       isValidSection3.value = next.map((product) => {
         return product.sds_section3_list.map((x) => {
