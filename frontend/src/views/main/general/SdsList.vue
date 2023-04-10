@@ -232,7 +232,163 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.updated_at = item.updated_at;
   sdsDetailItem.deleted_at = item.deleted_at;
 
-  sdsDetailItem.sds_products = item.sds_products;
+  sdsDetailItem.sds_products = item.sds_products.map((x) => {
+    return {
+      name: x.name,
+      sds_section2_ghs: {
+        explosives: x.sds_section2_ghs.explosives,
+        flammableGases: x.sds_section2_ghs.flammable_gases,
+        aerosols: x.sds_section2_ghs.aerosols,
+        oxidizingGases: x.sds_section2_ghs.oxidizing_gases,
+        gasesUnderPressure: x.sds_section2_ghs.gases_under_pressure,
+        flammableLiquids: x.sds_section2_ghs.flammable_liquids,
+        flammableSolids: x.sds_section2_ghs.flammable_solids,
+        selfReactive: x.sds_section2_ghs.self_reactive,
+        pyrophoricLiquids: x.sds_section2_ghs.pyrophoric_liquids,
+        pyrophoricSolids: x.sds_section2_ghs.pyrophoric_solids,
+        selfHeating: x.sds_section2_ghs.self_heating,
+        substancesAndMixtures: x.sds_section2_ghs.substances_and_mixtures,
+        oxidizingLiquids: x.sds_section2_ghs.oxidizing_liquids,
+        oxidizingSolids: x.sds_section2_ghs.oxidizing_solids,
+        organicPeroxides: x.sds_section2_ghs.organic_peroxides,
+        corrosiveToMetals: x.sds_section2_ghs.corrosive_to_metals,
+        desensitizedExplosives: x.sds_section2_ghs.desensitized_explosives,
+        acuteToxicityOral: x.sds_section2_ghs.acute_toxicity_oral,
+        acuteToxicityDermal: x.sds_section2_ghs.acute_toxicity_dermal,
+        acuteToxicityInhalationGases:
+          x.sds_section2_ghs.acute_toxicity_inhalation_gases,
+        acuteToxicityInhalationVapours:
+          x.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+        acuteToxicityInhalationDusts:
+          x.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+        acuteToxicityInhalationMists:
+          x.sds_section2_ghs.acute_toxicity_inhalation_mists,
+        skinCorrosionIrritation: x.sds_section2_ghs.skin_corrosion_irritation,
+        seriousEyeDamageIrritation:
+          x.sds_section2_ghs.serious_eye_damage_irritation,
+        respiratorySensitization: x.sds_section2_ghs.respiratory_sensitization,
+        skinSensitization: x.sds_section2_ghs.skin_sensitization,
+        germCellMutagenicity: x.sds_section2_ghs.germ_cell_mutagenicity,
+        carcinogenicity: x.sds_section2_ghs.carcinogenicity,
+        aspirationHazard: x.sds_section2_ghs.aspiration_hazard,
+        hazardousToTheAquaticEnvironmentAcute:
+          x.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
+        hazardousToTheAquaticEnvironmentLongTerm:
+          x.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
+        hazardousToTheOzoneLayer:
+          x.sds_section2_ghs.hazardous_to_the_ozone_layer,
+      },
+      sds_section2_label: {
+        bomb: x.sds_section2_label.bomb,
+        fire: x.sds_section2_label.fire,
+        fire_circle: x.sds_section2_label.fire_circle,
+        gas: x.sds_section2_label.gas,
+        corrosion: x.sds_section2_label.corrosion,
+        toxic: x.sds_section2_label.toxic,
+        exclamation: x.sds_section2_label.exclamation,
+        health: x.sds_section2_label.health,
+        environment: x.sds_section2_label.environment,
+        signal_words: x.sds_section2_label.signal_words,
+      },
+      sds_section3_list: x.sds_section3_list.map((s3) => {
+        return {
+          material_name: s3.material_name,
+          concentration: s3.concentration,
+          encs_number: s3.encs_number,
+          ishl_number: s3.ishl_number,
+          sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+            return {
+              cas_number: cas.cas_number,
+            };
+          }),
+        };
+      }),
+      sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
+        return {
+          category: section8.category,
+          ppm: section8.ppm,
+          amount: section8.amount,
+          other: section8.other,
+          material_list: section8.material_list.map((material) => {
+            return {
+              material_name: material.material_name,
+              cas_list: material.cas_list.map((cas) => {
+                return {
+                  cas_number: cas.cas_number,
+                };
+              }),
+            };
+          }),
+        };
+      }),
+      sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
+        return {
+          category_concentration: section8.category_concentration,
+          category_dust: section8.category_dust,
+          category_dust_respirable: section8.category_dust_respirable,
+          ppm: section8.ppm,
+          amount: section8.amount,
+          other: section8.other,
+          material_list: section8.material_list.map((material) => {
+            return {
+              material_name: material.material_name,
+              cas_list: material.cas_list.map((cas) => {
+                return {
+                  cas_number: cas.cas_number,
+                };
+              }),
+            };
+          }),
+        };
+      }),
+      sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
+        (section8) => {
+          return {
+            category_user: section8.category_user,
+            category_term: section8.category_term,
+            category_dust_route: section8.category_dust_route,
+            category_measurement: section8.category_measurement,
+            ppm: section8.ppm,
+            amount: section8.amount,
+            other: section8.other,
+            material_list: section8.material_list.map((material) => {
+              return {
+                material_name: material.material_name,
+                cas_list: material.cas_list.map((cas) => {
+                  return {
+                    cas_number: cas.cas_number,
+                  };
+                }),
+              };
+            }),
+          };
+        }
+      ),
+      sds_section9_list: x.sds_section9_list.map((s9) => {
+        return {
+          condition: s9.condition,
+          flash_point: s9.flash_point,
+          physical_condition: s9.physical_condition,
+          form: s9.form,
+          measurement_method: s9.measurement_method,
+        };
+      }),
+      sds_section1_importers: x.sds_section1_importers.map((im) => {
+        return {
+          name: im.name,
+          phone: im.phone,
+          address: im.address,
+        };
+      }),
+      sds_section1_manufacturers: x.sds_section1_manufacturers.map((im) => {
+        return {
+          name: im.name,
+          phone: im.phone,
+          address: im.address,
+        };
+      }),
+    };
+  });
 };
 
 const currentIndex = ref(0);
