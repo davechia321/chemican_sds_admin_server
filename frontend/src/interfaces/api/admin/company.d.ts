@@ -96,46 +96,6 @@ export interface SdsAdminShowResponseSds {
   company_id: string;
   published_at: string | null;
   revised_at: string | null;
-  sds_section2_ghs: {
-    id: number;
-    sds_id: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-    oxidizing_gases: string;
-    substances_and_mixtures: string;
-    acute_toxicity_dermal: string;
-    respiratory_sensitization: string;
-    gases_under_pressure: string;
-    oxidizing_liquids: string;
-    acute_toxicity_inhalation_gases: string;
-    skin_sensitization: string;
-    flammable_liquids: string;
-    oxidizing_solids: string;
-    acute_toxicity_inhalation_vapours: string;
-    germ_cell_mutagenicity: string;
-    flammable_solids: string;
-    organic_peroxides: string;
-    acute_toxicity_inhalation_dusts: string;
-    carcinogenicity: string;
-    explosives: string;
-    self_reactive: string;
-    corrosive_to_metals: string;
-    acute_toxicity_inhalation_mists: string;
-    aspiration_hazard: string;
-    flammable_gases: string;
-    pyrophoric_liquids: string;
-    desensitized_explosives: string;
-    hazardous_to_the_aquatic_environment_acute: string;
-    hazardous_to_the_aquatic_environment_long_term: string;
-    aerosols: string;
-    pyrophoric_solids: string;
-    acute_toxicity_oral: string;
-    skin_corrosion_irritation: string;
-    hazardous_to_the_ozone_layer: string;
-    self_heating: string;
-    serious_eye_damage_irritation: string;
-  };
   sds_section2_ghs_reproductive_toxicities: Array<SdsAdminShowResponseSdsSection2GhsReproductiveToxicity>;
   sds_section2_ghs_toxicity_single_exposures: Array<SdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
   sds_section2_ghs_toxicity_repeated_exposures: Array<SdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
@@ -220,23 +180,6 @@ export interface SdsAdminShowResponseSdsSection2Label {
   deleted_at: string | null;
 }
 
-export interface SdsAdminShowResponseSdsSection2Ghs {
-  id: number;
-  sds_id: string;
-  bomb: boolean;
-  fire: boolean;
-  fire_circle: boolean;
-  gas: boolean;
-  toxic: boolean;
-  corrosion: boolean;
-  exclamation: boolean;
-  health: boolean;
-  environment: boolean;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
-
 export interface SdsAdminShowResponseSdsSection2GhsReproductiveToxicity {
   id: number;
   sds_id: string;
@@ -268,6 +211,46 @@ export interface SdsAdminShowResponseSdsProduct {
   id: number;
   name: string;
   sds_id: string;
+  sds_section2_ghs: {
+    id: number;
+    sds_id: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+    oxidizing_gases: string;
+    substances_and_mixtures: string;
+    acute_toxicity_dermal: string;
+    respiratory_sensitization: string;
+    gases_under_pressure: string;
+    oxidizing_liquids: string;
+    acute_toxicity_inhalation_gases: string;
+    skin_sensitization: string;
+    flammable_liquids: string;
+    oxidizing_solids: string;
+    acute_toxicity_inhalation_vapours: string;
+    germ_cell_mutagenicity: string;
+    flammable_solids: string;
+    organic_peroxides: string;
+    acute_toxicity_inhalation_dusts: string;
+    carcinogenicity: string;
+    explosives: string;
+    self_reactive: string;
+    corrosive_to_metals: string;
+    acute_toxicity_inhalation_mists: string;
+    aspiration_hazard: string;
+    flammable_gases: string;
+    pyrophoric_liquids: string;
+    desensitized_explosives: string;
+    hazardous_to_the_aquatic_environment_acute: string;
+    hazardous_to_the_aquatic_environment_long_term: string;
+    aerosols: string;
+    pyrophoric_solids: string;
+    acute_toxicity_oral: string;
+    skin_corrosion_irritation: string;
+    hazardous_to_the_ozone_layer: string;
+    self_heating: string;
+    serious_eye_damage_irritation: string;
+  };
   sds_section2_label: SdsAdminShowResponseSdsSection2Label;
   sds_section3_list: Array<SdsAdminShowResponseSdsSection3>;
   sds_section9_list: Array<SdsAdminShowResponseSdsSection9>;
