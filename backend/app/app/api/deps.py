@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
 from pydantic import ValidationError
+from pydantic.networks import IPv4Address, IPv6Address
 from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
@@ -135,17 +136,27 @@ async def get_client_ip(request: Request) -> str:
     """
     Helper function to get the client's IP address
     """
-    fastly_client_ip = request.headers.get("fastly-client-ip")
-    forwarded_for = request.headers.get("X-Forwarded-For")
-    if fastly_client_ip:
+    try:
         # Fastlyがリクエストを受信した場合は、fastly-client-ipヘッダーからIPアドレスを取得する
-        return fastly_client_ip
-    elif forwarded_for:
-        # プロキシ経由の場合は、X-Forwarded-ForヘッダーからIPアドレスを取得する
-        return forwarded_for.split(",")[-1].strip()
-    else:
-        # プロキシ経由でない場合は、リクエストからIPアドレスを取得する
-        return request.client.host
+        client_ip = request.headers.get("fastly-client-ip")
+        if not client_ip:
+            # プロキシ経由の場合は、X-Forwarded-ForヘッダーからIPアドレスを取得する
+            if request.headers.get("X-Forwarded-For"):
+                client_ip = (
+                    request.headers.get("X-Forwarded-For").split(",")[-1].strip()
+                )
+            # プロキシ経由でない場合は、リクエストからIPアドレスを取得する
+            else:
+                client_ip = request.client.host
+        # IPアドレスの形式であるかをチェックする
+        try:
+            # IPv4アドレスの形式であるかをチェックする
+            return IPv4Address(client_ip).exploded
+        except (ValidationError, ValueError):
+            # IPv6アドレスの形式であるかをチェックする
+            return IPv6Address(client_ip).exploded
+    except Exception:
+        raise HTTPException(status_code=400, detail="不正なIPアドレスです")
 
 
 def is_whitelist_ip(
