@@ -96,9 +96,6 @@ export interface SdsAdminShowResponseSds {
   company_id: string;
   published_at: string | null;
   revised_at: string | null;
-  sds_section2_ghs_reproductive_toxicities: Array<SdsAdminShowResponseSdsSection2GhsReproductiveToxicity>;
-  sds_section2_ghs_toxicity_single_exposures: Array<SdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
-  sds_section2_ghs_toxicity_repeated_exposures: Array<SdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
   sds_section8_list: Array<{
     id: number;
     sds_id: string;
@@ -183,6 +180,7 @@ export interface SdsAdminShowResponseSdsSection2Label {
 export interface SdsAdminShowResponseSdsSection2GhsReproductiveToxicity {
   id: number;
   sds_id: string;
+  sds_product_id: number;
   text: string;
   created_at: string;
   updated_at: string;
@@ -192,6 +190,7 @@ export interface SdsAdminShowResponseSdsSection2GhsReproductiveToxicity {
 export interface SdsAdminShowResponseSdsSection2GhsToxicitySingleExposure {
   id: number;
   sds_id: string;
+  sds_product_id: number;
   text: string;
   created_at: string;
   updated_at: string;
@@ -201,6 +200,7 @@ export interface SdsAdminShowResponseSdsSection2GhsToxicitySingleExposure {
 export interface SdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure {
   id: number;
   sds_id: string;
+  sds_product_id: number;
   text: string;
   created_at: string;
   updated_at: string;
@@ -252,6 +252,9 @@ export interface SdsAdminShowResponseSdsProduct {
     serious_eye_damage_irritation: string;
   };
   sds_section2_label: SdsAdminShowResponseSdsSection2Label;
+  sds_section2_ghs_reproductive_toxicities: Array<SdsAdminShowResponseSdsSection2GhsReproductiveToxicity>;
+  sds_section2_ghs_toxicity_single_exposures: Array<SdsAdminShowResponseSdsSection2GhsToxicitySingleExposure>;
+  sds_section2_ghs_toxicity_repeated_exposures: Array<SdsAdminShowResponseSdsSection2GhsToxicityRepeatedExposure>;
   sds_section3_list: Array<SdsAdminShowResponseSdsSection3>;
   sds_section9_list: Array<SdsAdminShowResponseSdsSection9>;
   sds_section1_importers: Array<SdsAdminShowResponseSdsSection1Importer>;

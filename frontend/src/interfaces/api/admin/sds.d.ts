@@ -12,30 +12,6 @@ export interface IndexAdminSds {
     company_id: string;
     published_at: string | null;
     revised_at: string | null;
-    sds_section2_ghs_reproductive_toxicities: Array<{
-      id: number;
-      sds_id: string;
-      text: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    sds_section2_ghs_toxicity_single_exposure: Array<{
-      id: number;
-      sds_id: string;
-      text: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    sds_section2_ghs_toxicity_repeated_exposure: Array<{
-      id: number;
-      sds_id: string;
-      text: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
     sds_section8_list: Array<{
       id: number;
       sds_id: string;
@@ -56,6 +32,90 @@ export interface IndexAdminSds {
       id: number;
       name: string;
       sds_id: string;
+      sds_section2_ghs: {
+        id: number;
+        sds_id: string;
+        explosives: string;
+        flammableGases: string;
+        aerosols: string;
+        oxidizingGases: string;
+        gasesUnderPressure: string;
+        flammableLiquids: string;
+        flammableSolids: string;
+        selfReactive: string;
+        pyrophoricLiquids: string;
+        pyrophoricSolids: string;
+        selfHeating: string;
+        substancesAndMixtures: string;
+        oxidizingLiquids: string;
+        oxidizingSolids: string;
+        organicPeroxides: string;
+        corrosiveToMetals: string;
+        desensitizedExplosives: string;
+        acuteToxicityOral: string;
+        acuteToxicityDermal: string;
+        acuteToxicityInhalationGases: string;
+        acuteToxicityInhalationVapours: string;
+        acuteToxicityInhalationDusts: string;
+        acuteToxicityInhalationMists: string;
+        skinCorrosionIrritation: string;
+        seriousEyeDamageIrritation: string;
+        respiratorySensitization: string;
+        skinSensitization: string;
+        germCellMutagenicity: string;
+        carcinogenicity: string;
+        aspirationHazard: string;
+        hazardousToTheAquaticEnvironmentAcute: string;
+        hazardousToTheAquaticEnvironmentLongTerm: string;
+        hazardousToTheOzoneLayer: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      };
+      sds_section2_label: {
+        id: number;
+        sds_id: string;
+        sds_product_id: number;
+        bomb: boolean;
+        fire: boolean;
+        fire_circle: boolean;
+        gas: boolean;
+        toxic: boolean;
+        corrosion: boolean;
+        exclamation: boolean;
+        health: boolean;
+        environment: boolean;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      };
+      sds_section2_ghs_reproductive_toxicities: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: number;
+        text: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section2_ghs_toxicity_single_exposure: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: number;
+        text: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section2_ghs_toxicity_repeated_exposure: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: number;
+        text: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
       sds_section3_list: Array<{
         id: number;
         material_name: string;
@@ -544,9 +604,6 @@ export interface AdminUpdateSdsRequestBody {
   published_at: string | null;
   revised_at: string | null;
   un_number: string;
-  reproductive_toxicities: Array<string>;
-  specific_target_organ_toxicity_single_exposures: Array<string>;
-  specific_target_organ_toxicity_repeated_exposures: Array<string>;
   sds_section8_list: Array<string>;
   products: Array<{
     name: string;
@@ -597,6 +654,15 @@ export interface AdminUpdateSdsRequestBody {
       hazardous_to_the_aquatic_environment_long_term: string;
       hazardous_to_the_ozone_layer: string;
     };
+    sds_section2_ghs_reproductive_toxicities: Array<{
+      text: string;
+    }>;
+    sds_section2_ghs_toxicity_single_exposures: Array<{
+      text: string;
+    }>;
+    sds_section2_ghs_toxicity_repeated_exposures: Array<{
+      text: string;
+    }>;
     sds_section3_list: Array<{
       material_name: string;
       concentration: string;
