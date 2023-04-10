@@ -228,6 +228,7 @@ class SdsSection2GhsReproductiveToxicity(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     text = Column("text", String(), server_default="", nullable=False,)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
@@ -238,12 +239,21 @@ class SdsSection2GhsReproductiveToxicity(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section2_ghs_reproductive_toxicities")
+    sds_product = relationship(
+        "SdsProduct",
+        back_populates="sds_section2_ghs_reproductive_toxicities",
+        uselist=True,
+    )
 
     def __init__(
-        self, sds_id: str, text: str, deleted_at: Optional[str] = None,
+        self,
+        sds_id: str,
+        sds_product_id: str,
+        text: str,
+        deleted_at: Optional[str] = None,
     ):
         self.sds_id = sds_id
+        self.sds_product_id = sds_product_id
         self.text = text
         self.deleted_at = deleted_at
 
@@ -261,6 +271,7 @@ class SdsSection2GhsToxicitySingleExposure(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     text = Column("text", String(), server_default="", nullable=False,)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
@@ -271,14 +282,21 @@ class SdsSection2GhsToxicitySingleExposure(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="sds_section2_ghs_toxicity_single_exposures",
+    sds_product = relationship(
+        "SdsProduct",
+        back_populates="sds_section2_ghs_toxicity_single_exposures",
+        uselist=True,
     )
 
     def __init__(
-        self, sds_id: str, text: str, deleted_at: Optional[str] = None,
+        self,
+        sds_id: str,
+        sds_product_id: str,
+        text: str,
+        deleted_at: Optional[str] = None,
     ):
         self.sds_id = sds_id
+        self.sds_product_id = sds_product_id
         self.text = text
         self.deleted_at = deleted_at
 
@@ -296,6 +314,7 @@ class SdsSection2GhsToxicityRepeatedExposure(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     text = Column("text", String(), server_default="", nullable=False,)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
@@ -306,13 +325,20 @@ class SdsSection2GhsToxicityRepeatedExposure(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="sds_section2_ghs_toxicity_repeated_exposures",
+    sds_product = relationship(
+        "SdsProduct",
+        back_populates="sds_section2_ghs_toxicity_repeated_exposures",
+        uselist=True,
     )
 
     def __init__(
-        self, sds_id: str, text: str, deleted_at: Optional[str] = None,
+        self,
+        sds_id: str,
+        sds_product_id: str,
+        text: str,
+        deleted_at: Optional[str] = None,
     ):
         self.sds_id = sds_id
+        self.sds_product_id = sds_product_id
         self.text = text
         self.deleted_at = deleted_at
