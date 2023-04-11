@@ -21,9 +21,6 @@ def upgrade():
         "sds_section2_ghs_reproductive_toxicity",
         sa.Column("sds_product_id", sa.Integer(), sa.ForeignKey("sds_product.id"),),
     )
-    op.execute(
-        "UPDATE sds_section2_ghs_reproductive_toxicity SET sds_product_id = sds_product.id FROM sds_product WHERE sds_section2_ghs_reproductive_toxicity.sds_id = sds_product.sds_id;"  # noqa
-    )
     op.create_unique_constraint(
         "unique_sds_section2_ghs_sds_id_sds_product_id_text",
         "sds_section2_ghs_reproductive_toxicity",
@@ -31,13 +28,18 @@ def upgrade():
     )
     op.execute(
         """
-        INSERT INTO sds_section2_ghs_reproductive_toxicity(sds_id, sds_product_id, text) 
+        INSERT INTO sds_section2_ghs_reproductive_toxicity(sds_id, sds_product_id, text)
         SELECT sds_section2_ghs_reproductive_toxicity.sds_id, sds_product.id, text
-        FROM sds_section2_ghs_reproductive_toxicity 
-        INNER JOIN sds_product ON sds_product.sds_id = sds_section2_ghs_reproductive_toxicity.sds_id 
+        FROM sds_section2_ghs_reproductive_toxicity
+        INNER JOIN sds_product ON sds_product.sds_id = sds_section2_ghs_reproductive_toxicity.sds_id
         WHERE sds_section2_ghs_reproductive_toxicity.sds_id in (SELECT sds_id FROM sds_product GROUP BY sds_id)
-        ON CONFLICT (sds_id, sds_product_id, text) 
+        ON CONFLICT (sds_id, sds_product_id, text)
         DO NOTHING;
+        """  # noqa
+    )
+    op.execute(
+        """
+        DELETE FROM sds_section2_ghs_reproductive_toxicity WHERE sds_product_id IS NULL;
         """  # noqa
     )
     op.drop_constraint(
@@ -45,13 +47,10 @@ def upgrade():
         "sds_section2_ghs_reproductive_toxicity",
     )
 
-    # sds_section2_ghs_toxicity_repeated_exposure
+    # # sds_section2_ghs_toxicity_repeated_exposure
     op.add_column(
         "sds_section2_ghs_toxicity_repeated_exposure",
         sa.Column("sds_product_id", sa.Integer(), sa.ForeignKey("sds_product.id"),),
-    )
-    op.execute(
-        "UPDATE sds_section2_ghs_toxicity_repeated_exposure SET sds_product_id = sds_product.id FROM sds_product WHERE sds_section2_ghs_toxicity_repeated_exposure.sds_id = sds_product.sds_id;"  # noqa
     )
     op.create_unique_constraint(
         "unique_sds_section2_ghs_sds_id_sds_product_id_text",
@@ -60,13 +59,18 @@ def upgrade():
     )
     op.execute(
         """
-        INSERT INTO sds_section2_ghs_toxicity_repeated_exposure(sds_id, sds_product_id, text) 
+        INSERT INTO sds_section2_ghs_toxicity_repeated_exposure(sds_id, sds_product_id, text)
         SELECT sds_section2_ghs_toxicity_repeated_exposure.sds_id, sds_product.id, text
-        FROM sds_section2_ghs_toxicity_repeated_exposure 
-        INNER JOIN sds_product ON sds_product.sds_id = sds_section2_ghs_toxicity_repeated_exposure.sds_id 
+        FROM sds_section2_ghs_toxicity_repeated_exposure
+        INNER JOIN sds_product ON sds_product.sds_id = sds_section2_ghs_toxicity_repeated_exposure.sds_id
         WHERE sds_section2_ghs_toxicity_repeated_exposure.sds_id in (SELECT sds_id FROM sds_product GROUP BY sds_id)
-        ON CONFLICT (sds_id, sds_product_id, text) 
+        ON CONFLICT (sds_id, sds_product_id, text)
         DO NOTHING;
+        """  # noqa
+    )
+    op.execute(
+        """
+        DELETE FROM sds_section2_ghs_toxicity_repeated_exposure WHERE sds_product_id IS NULL;
         """  # noqa
     )
     op.drop_constraint(
@@ -74,13 +78,10 @@ def upgrade():
         "sds_section2_ghs_toxicity_repeated_exposure",
     )
 
-    # sds_section2_ghs_toxicity_single_exposure
+    # # sds_section2_ghs_toxicity_single_exposure
     op.add_column(
         "sds_section2_ghs_toxicity_single_exposure",
         sa.Column("sds_product_id", sa.Integer(), sa.ForeignKey("sds_product.id"),),
-    )
-    op.execute(
-        "UPDATE sds_section2_ghs_toxicity_single_exposure SET sds_product_id = sds_product.id FROM sds_product WHERE sds_section2_ghs_toxicity_single_exposure.sds_id = sds_product.sds_id;"  # noqa
     )
     op.create_unique_constraint(
         "unique_sds_section2_ghs_sds_id_sds_product_id_text",
@@ -89,13 +90,18 @@ def upgrade():
     )
     op.execute(
         """
-        INSERT INTO sds_section2_ghs_toxicity_single_exposure(sds_id, sds_product_id, text) 
+        INSERT INTO sds_section2_ghs_toxicity_single_exposure(sds_id, sds_product_id, text)
         SELECT sds_section2_ghs_toxicity_single_exposure.sds_id, sds_product.id, text
-        FROM sds_section2_ghs_toxicity_single_exposure 
-        INNER JOIN sds_product ON sds_product.sds_id = sds_section2_ghs_toxicity_single_exposure.sds_id 
+        FROM sds_section2_ghs_toxicity_single_exposure
+        INNER JOIN sds_product ON sds_product.sds_id = sds_section2_ghs_toxicity_single_exposure.sds_id
         WHERE sds_section2_ghs_toxicity_single_exposure.sds_id in (SELECT sds_id FROM sds_product GROUP BY sds_id)
-        ON CONFLICT (sds_id, sds_product_id, text) 
+        ON CONFLICT (sds_id, sds_product_id, text)
         DO NOTHING;
+        """  # noqa
+    )
+    op.execute(
+        """
+        DELETE FROM sds_section2_ghs_toxicity_single_exposure WHERE sds_product_id IS NULL;
         """  # noqa
     )
     op.drop_constraint(

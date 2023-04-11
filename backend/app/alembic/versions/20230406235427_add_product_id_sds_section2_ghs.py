@@ -40,6 +40,11 @@ def upgrade():
         DO NOTHING;
         ;"""  # noqa
     )
+    op.execute(
+        """
+        DELETE FROM sds_section2_ghs WHERE sds_product_id IS NULL;
+        """  # noqa
+    )
     pass
 
 
