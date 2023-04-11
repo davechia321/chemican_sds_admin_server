@@ -16,10 +16,22 @@ from app.models.sds_section2_ghs import (
 from app.models.sds_section3 import SdsSection3Cas
 
 
+def illegal_char_remover(data):
+    ILLEGAL_CHARACTERS_RE = re.compile(
+        r"[\000-\010]|[\013-\014]|[\016-\037]|[\x00-\x1f\x7f-\x9f]|[\uffff]"
+    )
+    """Remove ILLEGAL CHARACTER."""
+    if isinstance(data, str):
+        return ILLEGAL_CHARACTERS_RE.sub("", data)
+    else:
+        return data
+
+
 def write_list_2d(sheet, l_2d, start_row=1, start_col=1):
     for y, row in enumerate(l_2d):
         for x, cell in enumerate(row):
-            sheet.cell(row=start_row + y, column=start_col + x, value=l_2d[y][x])
+            value = illegal_char_remover(l_2d[y][x])
+            sheet.cell(row=start_row + y, column=start_col + x, value=value)
 
 
 def get_item_from_list(array: List, index: int) -> str:
