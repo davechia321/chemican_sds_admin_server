@@ -15,7 +15,6 @@ from app.models.sds_section9 import SdsSection9
 from app.models.sds_section14 import SdsSection14
 from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
 from app.models.sds_section2_ghs import (
-    SdsSection2Ghs,
     SdsSection2GhsReproductiveToxicity,
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure,
@@ -85,27 +84,6 @@ class Sds(Base):
         cascade="all, delete-orphan",
         lazy="noload",
     )
-    sds_section2_ghs = relationship(
-        "SdsSection2Ghs", back_populates="sds", uselist=False, lazy="joined"
-    )
-    sds_section2_ghs_reproductive_toxicities = relationship(
-        "SdsSection2GhsReproductiveToxicity",
-        back_populates="sds",
-        uselist=True,
-        lazy="joined",
-    )
-    sds_section2_ghs_toxicity_single_exposures = relationship(
-        "SdsSection2GhsToxicitySingleExposure",
-        back_populates="sds",
-        uselist=True,
-        lazy="joined",
-    )
-    sds_section2_ghs_toxicity_repeated_exposures = relationship(
-        "SdsSection2GhsToxicityRepeatedExposure",
-        back_populates="sds",
-        uselist=True,
-        lazy="joined",
-    )
     sds_section3_list = relationship(
         "SdsSection3", back_populates="sds", uselist=True, lazy="noload",
     )
@@ -133,7 +111,6 @@ class Sds(Base):
 
     def __init__(
         self,
-        sds_section2_ghs: SdsSection2Ghs,
         sds_section14: SdsSection14,
         uuid: Optional[str] = None,
         company_id: Optional[str] = None,
@@ -182,7 +159,6 @@ class Sds(Base):
         self.sds_products = sds_products
         self.sds_section1_manufacturers = sds_section1_manufacturers
         self.sds_section1_importers = sds_section1_importers
-        self.sds_section2_ghs = sds_section2_ghs
         self.sds_section2_ghs_toxicity_repeated_exposures = (
             sds_section2_ghs_toxicity_repeated_exposures
         )

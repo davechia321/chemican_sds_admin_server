@@ -2,20 +2,6 @@ from datetime import date, datetime
 from typing import List, Optional
 
 from app.schemas.sds_product import SdsProductBase, SdsProductCreate, SdsProductUpdate
-from app.schemas.sds_section2_ghs import (
-    SdsSection2GhsBase,
-    SdsSection2GhsCreate,
-    SdsSection2GhsReproductiveToxicityBase,
-    SdsSection2GhsReproductiveToxicityCreate,
-    SdsSection2GhsReproductiveToxicityUpdate,
-    SdsSection2GhsToxicityRepeatedExposureBase,
-    SdsSection2GhsToxicityRepeatedExposureCreate,
-    SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureBase,
-    SdsSection2GhsToxicitySingleExposureCreate,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
-)
 from app.schemas.sds_section8 import (
     SdsSection8Base,
     SdsSection8Create,
@@ -45,16 +31,6 @@ class SdsBase(BaseModel):
     note: str
     status_id: int
     sds_products: List[SdsProductBase]
-    sds_section2_ghs: SdsSection2GhsBase
-    sds_section2_ghs_reproductive_toxicities: List[
-        SdsSection2GhsReproductiveToxicityBase
-    ]
-    sds_section2_ghs_toxicity_repeated_exposures: List[
-        SdsSection2GhsToxicityRepeatedExposureBase
-    ]
-    sds_section2_ghs_toxicity_single_exposures: List[
-        SdsSection2GhsToxicitySingleExposureBase
-    ]
     sds_section8_list: List[SdsSection8Base]
     sds_section14: SdsSection14Base
     sds_type: Optional[SdsTypeBase] = None
@@ -73,16 +49,6 @@ class SdsCreate(SdsBase):
     note: str
     status_id: int
     sds_products: List[SdsProductCreate]
-    sds_section2_ghs: SdsSection2GhsCreate
-    sds_section2_ghs_reproductive_toxicities: List[
-        SdsSection2GhsReproductiveToxicityCreate
-    ]
-    sds_section2_ghs_toxicity_repeated_exposures: List[
-        SdsSection2GhsToxicityRepeatedExposureCreate
-    ]
-    sds_section2_ghs_toxicity_single_exposures: List[
-        SdsSection2GhsToxicitySingleExposureCreate
-    ]
     sds_section8_list: List[SdsSection8Create]
     sds_section14: SdsSection14Create
     sds_type: Optional[SdsTypeCreate] = None
@@ -101,16 +67,6 @@ class SdsUpdate(SdsBase):
     note: str
     status_id: int
     sds_products: List[SdsProductUpdate]
-    sds_section2_ghs: SdsSection2GhsUpdate
-    sds_section2_ghs_reproductive_toxicities: List[
-        SdsSection2GhsReproductiveToxicityUpdate
-    ]
-    sds_section2_ghs_toxicity_repeated_exposures: List[
-        SdsSection2GhsToxicityRepeatedExposureUpdate
-    ]
-    sds_section2_ghs_toxicity_single_exposures: List[
-        SdsSection2GhsToxicitySingleExposureUpdate
-    ]
     sds_section8_list: List[SdsSection8Update]
     sds_section14: SdsSection14Update
     sds_type: Optional[SdsTypeUpdate] = None

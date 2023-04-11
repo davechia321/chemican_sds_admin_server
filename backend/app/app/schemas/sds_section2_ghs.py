@@ -40,6 +40,7 @@ class SdsSection2GhsBase(BaseModel):
     hazardous_to_the_aquatic_environment_long_term: str
     hazardous_to_the_ozone_layer: str
     sds_id: str
+    sds_product_id: int
     deleted_at: Optional[datetime] = None
 
 
@@ -79,6 +80,7 @@ class SdsSection2GhsCreate(SdsSection2GhsBase):
     hazardous_to_the_aquatic_environment_long_term: str
     hazardous_to_the_ozone_layer: str
     sds_id: str
+    sds_product_id: int
     deleted_at: Optional[datetime] = None
 
 
@@ -118,6 +120,7 @@ class SdsSection2GhsUpdate(SdsSection2GhsBase):
     hazardous_to_the_aquatic_environment_long_term: str
     hazardous_to_the_ozone_layer: str
     sds_id: str
+    sds_product_id: int
     deleted_at: Optional[datetime] = None
 
 

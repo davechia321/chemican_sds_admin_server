@@ -46,25 +46,6 @@ class CRUDAssistantLogCrossCheck(
             .options(joinedload(AssistantLogCrossCheck.sds))
             .options(noload(AssistantLogCrossCheck.sds, Sds.assistant_logs))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
-            .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section2_ghs))
-            .options(
-                noload(
-                    AssistantLogCrossCheck.sds,
-                    Sds.sds_section2_ghs_reproductive_toxicities,
-                )
-            )
-            .options(
-                noload(
-                    AssistantLogCrossCheck.sds,
-                    Sds.sds_section2_ghs_toxicity_repeated_exposures,
-                )
-            )
-            .options(
-                noload(
-                    AssistantLogCrossCheck.sds,
-                    Sds.sds_section2_ghs_toxicity_single_exposures,
-                )
-            )
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section3_list))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section9_list))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section14))
@@ -98,25 +79,6 @@ class CRUDAssistantLogCrossCheck(
             .options(joinedload(AssistantLogCrossCheck.sds))
             .options(noload(AssistantLogCrossCheck.sds, Sds.assistant_logs))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
-            .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section2_ghs))
-            .options(
-                noload(
-                    AssistantLogCrossCheck.sds,
-                    Sds.sds_section2_ghs_reproductive_toxicities,
-                )
-            )
-            .options(
-                noload(
-                    AssistantLogCrossCheck.sds,
-                    Sds.sds_section2_ghs_toxicity_repeated_exposures,
-                )
-            )
-            .options(
-                noload(
-                    AssistantLogCrossCheck.sds,
-                    Sds.sds_section2_ghs_toxicity_single_exposures,
-                )
-            )
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section3_list))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section9_list))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section14))

@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List
 
 from sqlalchemy import (
     Column,
@@ -14,9 +14,14 @@ from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
 from app.models.sds_section2_label import SdsSection2Label
+from app.models.sds_section2_ghs import (
+    SdsSection2Ghs,
+    SdsSection2GhsReproductiveToxicity,
+    SdsSection2GhsToxicityRepeatedExposure,
+    SdsSection2GhsToxicitySingleExposure,
+)
 from app.models.sds_section3 import SdsSection3
 from app.models.sds_section8 import (  # noqa
-    SdsSection8,
     SdsSection8JSOH,
     SdsSection8DNELDMEL,
     SdsSection8ACGIH,
@@ -68,6 +73,31 @@ class SdsProduct(Base):
         cascade="all, delete-orphan",
         lazy="subquery",
     )
+    sds_section2_ghs = relationship(
+        "SdsSection2Ghs",
+        back_populates="sds_product",
+        uselist=False,
+        cascade="all, delete-orphan",
+        lazy="subquery",
+    )
+    sds_section2_ghs_reproductive_toxicities = relationship(
+        "SdsSection2GhsReproductiveToxicity",
+        back_populates="sds_product",
+        uselist=True,
+        lazy="subquery",
+    )
+    sds_section2_ghs_toxicity_single_exposures = relationship(
+        "SdsSection2GhsToxicitySingleExposure",
+        back_populates="sds_product",
+        uselist=True,
+        lazy="subquery",
+    )
+    sds_section2_ghs_toxicity_repeated_exposures = relationship(
+        "SdsSection2GhsToxicityRepeatedExposure",
+        back_populates="sds_product",
+        uselist=True,
+        lazy="subquery",
+    )
     sds_section3_list = relationship(
         "SdsSection3",
         back_populates="sds_product",
@@ -98,6 +128,16 @@ class SdsProduct(Base):
         name: str,
         sds_id: str,
         sds_section2_label: SdsSection2Label,
+        sds_section2_ghs: SdsSection2Ghs,
+        sds_section2_ghs_reproductive_toxicities: List[
+            SdsSection2GhsReproductiveToxicity
+        ] = [],
+        sds_section2_ghs_toxicity_single_exposures: List[
+            SdsSection2GhsToxicitySingleExposure
+        ] = [],
+        sds_section2_ghs_toxicity_repeated_exposures: List[
+            SdsSection2GhsToxicityRepeatedExposure
+        ] = [],
         sds_section1_manufacturers: List[SdsSection1Manufacturer] = [],
         sds_section1_importers: List[SdsSection1Importer] = [],
         sds_section3_list: List[SdsSection3] = [],
@@ -112,6 +152,16 @@ class SdsProduct(Base):
         self.sds_section1_manufacturers = sds_section1_manufacturers
         self.sds_section1_importers = sds_section1_importers
         self.sds_section2_label = sds_section2_label
+        self.sds_section2_ghs = sds_section2_ghs
+        self.sds_section2_ghs_reproductive_toxicities = (
+            sds_section2_ghs_reproductive_toxicities
+        )
+        self.sds_section2_ghs_toxicity_single_exposures = (
+            sds_section2_ghs_toxicity_single_exposures
+        )
+        self.sds_section2_ghs_toxicity_repeated_exposures = (
+            sds_section2_ghs_toxicity_repeated_exposures
+        )
         self.sds_section8_jsoh_list = sds_section8_jsoh_list
         self.sds_section8_dnel_dmel_list = sds_section8_dnel_dmel_list
         self.sds_section8_acgih_list = sds_section8_acgih_list
