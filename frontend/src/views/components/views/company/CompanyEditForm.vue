@@ -47,8 +47,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { DateTime } from 'luxon';
+import { computed } from 'vue';
 
 import { PlanId } from '@/lib/enum';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
@@ -62,7 +62,7 @@ export interface UserProfileEditFormData {
 const props = defineProps({
   name: {
     type: String,
-    default: '株式会社Good Moneyger',
+    default: '株式会社ケミカン',
     required: true,
   },
   phone: {
