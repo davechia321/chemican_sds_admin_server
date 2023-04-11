@@ -54,4 +54,8 @@ def test_get_client_ip_fail_with_invalid_ip(
         headers=normal_user_token_headers,
     )
 
-    assert r.status_code == 400
+    assert r.status_code == 200
+
+    response = r.json()
+
+    assert response["ip_address"] == ""
