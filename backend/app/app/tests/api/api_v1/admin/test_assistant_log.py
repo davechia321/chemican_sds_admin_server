@@ -54,9 +54,6 @@ def test_get_assistant_logs_with_sds_status_assistant_done(
         assert log["sds"]["id"] == create_sds_analisys_assistant_done.id
         assert len(log["sds"]["sds_products"]) == 0
         assert len(log["sds"]["assistant_logs"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_reproductive_toxicities"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_toxicity_single_exposures"]) == 0
         assert len(log["sds"]["sds_section3_list"]) == 0
         assert len(log["sds"]["sds_section9_list"]) == 0
 

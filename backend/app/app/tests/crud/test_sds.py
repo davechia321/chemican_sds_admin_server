@@ -291,9 +291,6 @@ def test_get_sds(
         ].sds_section2_ghs.hazardous_to_the_ozone_layer
     )
 
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
     assert len(sds.sds_section8_list) == 1
 
     assert len(sds.sds_products) == 1
@@ -308,6 +305,10 @@ def test_get_sds(
         assert len(product.sds_section8_jsoh_list) == 1
         assert len(product.sds_section8_dnel_dmel_list) == 1
         assert len(product.sds_section9_list) == 1
+
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 0
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 0
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 0
 
     assert (
         sds.sds_section14.un_number

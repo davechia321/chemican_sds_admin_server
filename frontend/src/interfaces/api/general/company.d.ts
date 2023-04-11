@@ -227,9 +227,6 @@ export interface UpdateCompanySdsRequestBody {
   published_at: string | null;
   revised_at: string | null;
   un_number: string;
-  reproductive_toxicities: Array<string>;
-  specific_target_organ_toxicity_single_exposures: Array<string>;
-  specific_target_organ_toxicity_repeated_exposures: Array<string>;
   sds_section8_list: Array<string>;
   products: Array<{
     name: string;
@@ -280,6 +277,15 @@ export interface UpdateCompanySdsRequestBody {
       hazardous_to_the_aquatic_environment_long_term: string;
       hazardous_to_the_ozone_layer: string;
     };
+    sds_section2_ghs_reproductive_toxicities: Array<{
+      text: string;
+    }>;
+    sds_section2_ghs_toxicity_single_exposure: Array<{
+      text: string;
+    }>;
+    sds_section2_ghs_toxicity_repeated_exposure: Array<{
+      text: string;
+    }>;
     sds_section3_list: Array<{
       material_name: string;
       concentration: string;
@@ -352,30 +358,6 @@ export interface CompanySdsShowResponse {
     company_id: string;
     published_at: string | null;
     revised_at: string | null;
-    sds_section2_ghs_reproductive_toxicities: Array<{
-      id: number;
-      sds_id: string;
-      text: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    sds_section2_ghs_toxicity_single_exposure: Array<{
-      id: number;
-      sds_id: string;
-      text: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    sds_section2_ghs_toxicity_repeated_exposure: Array<{
-      id: number;
-      sds_id: string;
-      text: string;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
     sds_section8_list: Array<{
       id: number;
       sds_id: string;
@@ -454,6 +436,30 @@ export interface CompanySdsShowResponse {
         updated_at: string;
         deleted_at: string | null;
       };
+      sds_section2_ghs_reproductive_toxicities: Array<{
+        id: number;
+        sds_id: string;
+        text: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section2_ghs_toxicity_single_exposure: Array<{
+        id: number;
+        sds_id: string;
+        text: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      sds_section2_ghs_toxicity_repeated_exposure: Array<{
+        id: number;
+        sds_id: string;
+        text: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
       sds_section3_list: Array<{
         id: number;
         material_name: string;

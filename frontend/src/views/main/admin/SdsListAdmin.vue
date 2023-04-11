@@ -118,15 +118,6 @@
       :companyName.sync="sds.company_name"
       :products.sync="sds.sds_products"
       :note.sync="sds.note"
-      :reproductiveToxicities.sync="
-        sds.sds_section2_ghs_reproductive_toxicities
-      "
-      :specificTargetOrganToxicitySingleExposures.sync="
-        sds.sds_section2_ghs_toxicity_single_exposures
-      "
-      :specificTargetOrganToxicityRepeatedExposures.sync="
-        sds.sds_section2_ghs_toxicity_repeated_exposures
-      "
       :sdsSection8List.sync="sds.sds_section8_list"
       :unNumber.sync="sds.sds_section14.un_number"
       :hasPrevSds="hasPrevSds"
@@ -291,12 +282,6 @@ const fetchSds = async (sdsId: string): Promise<void> => {
     sds.created_at = res.data.sds.created_at;
     sds.updated_at = res.data.sds.updated_at;
     sds.deleted_at = res.data.sds.deleted_at;
-    sds.sds_section2_ghs_reproductive_toxicities =
-      res.data.sds.sds_section2_ghs_reproductive_toxicities;
-    sds.sds_section2_ghs_toxicity_single_exposures =
-      res.data.sds.sds_section2_ghs_toxicity_single_exposures;
-    sds.sds_section2_ghs_toxicity_repeated_exposures =
-      res.data.sds.sds_section2_ghs_toxicity_repeated_exposures;
 
     sds.sds_section8_list = res.data.sds.sds_section8_list;
     sds.sds_section14 = res.data.sds.sds_section14;
@@ -359,6 +344,33 @@ const fetchSds = async (sdsId: string): Promise<void> => {
           environment: x.sds_section2_label.environment,
           signal_words: x.sds_section2_label.signal_words,
         },
+        sds_section2_ghs_reproductive_toxicities:
+          x.sds_section2_ghs_reproductive_toxicities.map((r) => {
+            return {
+              text: r.text,
+              id: r.id,
+              sds_id: r.sds_id,
+              sds_product_id: r.sds_product_id,
+            };
+          }),
+        sds_section2_ghs_toxicity_single_exposures:
+          x.sds_section2_ghs_toxicity_single_exposures.map((r) => {
+            return {
+              text: r.text,
+              id: r.id,
+              sds_id: r.sds_id,
+              sds_product_id: r.sds_product_id,
+            };
+          }),
+        sds_section2_ghs_toxicity_repeated_exposures:
+          x.sds_section2_ghs_toxicity_repeated_exposures.map((r) => {
+            return {
+              text: r.text,
+              id: r.id,
+              sds_id: r.sds_id,
+              sds_product_id: r.sds_product_id,
+            };
+          }),
         sds_section3_list: x.sds_section3_list.map((s3) => {
           return {
             material_name: s3.material_name,
@@ -535,12 +547,6 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
       published_at: data.published_at,
       revised_at: data.revised_at,
       un_number: data.sds_section14.un_number,
-      reproductive_toxicities:
-        data.sds_section2_ghs_reproductive_toxicities.map((x) => x.text),
-      specific_target_organ_toxicity_single_exposures:
-        data.sds_section2_ghs_toxicity_single_exposures.map((x) => x.text),
-      specific_target_organ_toxicity_repeated_exposures:
-        data.sds_section2_ghs_toxicity_repeated_exposures.map((x) => x.text),
       sds_section8_list: sds.sds_section8_list.map((x) => {
         return x.skin_protection;
       }),
@@ -604,6 +610,24 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
             environment: x.sds_section2_label.environment,
             signal_words: x.sds_section2_label.signal_words,
           },
+          sds_section2_ghs_reproductive_toxicities:
+            x.sds_section2_ghs_reproductive_toxicities.map((r) => {
+              return {
+                text: r.text,
+              };
+            }),
+          sds_section2_ghs_toxicity_single_exposures:
+            x.sds_section2_ghs_toxicity_single_exposures.map((r) => {
+              return {
+                text: r.text,
+              };
+            }),
+          sds_section2_ghs_toxicity_repeated_exposures:
+            x.sds_section2_ghs_toxicity_repeated_exposures.map((r) => {
+              return {
+                text: r.text,
+              };
+            }),
           sds_section3_list: x.sds_section3_list.map((s3) => {
             return {
               material_name: s3.material_name,

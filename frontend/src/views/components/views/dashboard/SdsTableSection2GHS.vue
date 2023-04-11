@@ -1131,6 +1131,7 @@ export interface SdsSection2Ghs {
 export interface ReproductiveToxicity {
   id: number;
   sds_id: string;
+  sds_product_id: number;
   text: string;
   created_at: string;
   updated_at: string;
@@ -1140,6 +1141,7 @@ export interface ReproductiveToxicity {
 export interface ToxicitySingleExposure {
   id: number;
   sds_id: string;
+  sds_product_id: number;
   text: string;
   created_at: string;
   updated_at: string;
@@ -1149,6 +1151,7 @@ export interface ToxicitySingleExposure {
 export interface ToxicityRepeatedExposure {
   id: number;
   sds_id: string;
+  sds_product_id: number;
   text: string;
   created_at: string;
   updated_at: string;
@@ -1157,7 +1160,7 @@ export interface ToxicityRepeatedExposure {
 
 const props = defineProps({
   sdsSection2Ghs: {
-    type: Object as PropType<SdsSEction2Ghs>,
+    type: Object as PropType<SdsSection2Ghs>,
     required: true,
   },
   reproductiveToxicities: {
@@ -1891,6 +1894,7 @@ const addReproductiveToxicities = (): void => {
   data.push({
     id: 0,
     sds_id: '',
+    sds_product_id: 0,
     text: '',
     created_at: '',
     updated_at: '',
@@ -1904,6 +1908,7 @@ const addSpecificTargetOrganToxicitySingleExposures = (): void => {
   data.push({
     id: 0,
     sds_id: '',
+    sds_product_id: 0,
     text: '',
     created_at: '',
     updated_at: '',
@@ -1917,6 +1922,7 @@ const addSpecificTargetOrganToxicityRepeatedExposureHazard = (): void => {
   data.push({
     id: 0,
     sds_id: '',
+    sds_product_id: 0,
     text: '',
     created_at: '',
     updated_at: '',

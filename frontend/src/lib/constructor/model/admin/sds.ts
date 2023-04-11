@@ -15,9 +15,6 @@ export const NewSds: Sds = {
   created_at: '',
   updated_at: '',
   deleted_at: null,
-  sds_section2_ghs_reproductive_toxicities: [],
-  sds_section2_ghs_toxicity_single_exposures: [],
-  sds_section2_ghs_toxicity_repeated_exposures: [],
   sds_products: [],
   sds_section8_list: [],
   sds_section14: {

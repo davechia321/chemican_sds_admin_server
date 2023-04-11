@@ -70,30 +70,6 @@ export interface Sds {
   deleted_at: string | null;
   updated_at: string;
   check?: boolean;
-  sds_section2_ghs_reproductive_toxicities: Array<{
-    id: number;
-    sds_id: string;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section2_ghs_toxicity_single_exposures: Array<{
-    id: number;
-    sds_id: string;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section2_ghs_toxicity_repeated_exposures: Array<{
-    id: number;
-    sds_id: string;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
   sds_section8_list: Array<{
     id: number;
     sds_id: string;
@@ -171,6 +147,33 @@ export interface Sds {
       updated_at: string;
       deleted_at: string | null;
     };
+    sds_section2_ghs_reproductive_toxicities: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section2_ghs_toxicity_single_exposures: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section2_ghs_toxicity_repeated_exposures: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
     sds_section3_list: Array<{
       id: number;
       material_name: string;

@@ -320,10 +320,31 @@ class SdsUpdateBodySection2Ghs(BaseModel):
     serious_eye_damage_irritation: str
 
 
+class SdsUpdateBodyReproductiveToxicity(BaseModel):
+    text: str
+
+
+class SdsUpdateBodyToxicitySingleExposure(BaseModel):
+    text: str
+
+
+class SdsUpdateBodyToxicityRepeatedExposure(BaseModel):
+    text: str
+
+
 class SdsUpdateBodyProduct(BaseModel):
     name: str
     sds_section2_label: SdsUpdateBodySection2Label
     sds_section2_ghs: SdsUpdateBodySection2Ghs
+    sds_section2_ghs_reproductive_toxicities: List[
+        SdsUpdateBodyReproductiveToxicity
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        SdsUpdateBodyToxicitySingleExposure
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        SdsUpdateBodyToxicityRepeatedExposure
+    ]
     sds_section3_list: List[SdsUpdateBodySection3]
     sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
@@ -562,30 +583,6 @@ class GetSdsSdsSection2Label(BaseModel):
     deleted_at: Optional[datetime.datetime]
 
 
-class GetSdsSdsProduct(BaseModel):
-    id: int
-    name: str
-    sds_id: str
-    sds_section2_label: GetSdsSdsSection2Label
-    sds_section2_ghs: GetSdsSdsSection2Ghs
-    sds_section3_list: List[GetSdsSdsProductSection3]
-    sds_section9_list: List[GetSdsSdsProductSection9]
-    sds_section1_importers: List[GetSdsSdsProductSection1Importer]
-    sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsSection14(BaseModel):
-    id: int
-    sds_id: str
-    un_number: str
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: Optional[datetime.datetime]
-
-
 class GetSdsSdsSection2GhsReproductiveToxicity(BaseModel):
     id: int
     sds_id: str
@@ -613,6 +610,39 @@ class GetSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
     deleted_at: Optional[datetime.datetime]
 
 
+class GetSdsSdsProduct(BaseModel):
+    id: int
+    name: str
+    sds_id: str
+    sds_section2_label: GetSdsSdsSection2Label
+    sds_section2_ghs: GetSdsSdsSection2Ghs
+    sds_section2_ghs_reproductive_toxicities: List[
+        GetSdsSdsSection2GhsReproductiveToxicity
+    ]
+    sds_section2_ghs_toxicity_single_exposures: List[
+        GetSdsSdsSection2GhsToxicitySingleExposure
+    ]
+    sds_section2_ghs_toxicity_repeated_exposures: List[
+        GetSdsSdsSection2GhsToxicityRepeatedExposure
+    ]
+    sds_section3_list: List[GetSdsSdsProductSection3]
+    sds_section9_list: List[GetSdsSdsProductSection9]
+    sds_section1_importers: List[GetSdsSdsProductSection1Importer]
+    sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsSection14(BaseModel):
+    id: int
+    sds_id: str
+    un_number: str
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: Optional[datetime.datetime]
+
+
 class GetSdsSds(BaseModel):
     id: int
     uuid: str
@@ -628,15 +658,6 @@ class GetSdsSds(BaseModel):
     created_at: datetime.datetime
     updated_at: datetime.datetime
     deleted_at: Optional[datetime.datetime]
-    sds_section2_ghs_reproductive_toxicities: List[
-        GetSdsSdsSection2GhsReproductiveToxicity
-    ]
-    sds_section2_ghs_toxicity_single_exposures: List[
-        GetSdsSdsSection2GhsToxicitySingleExposure
-    ]
-    sds_section2_ghs_toxicity_repeated_exposures: List[
-        GetSdsSdsSection2GhsToxicityRepeatedExposure
-    ]
     sds_section14: GetSdsSdsSection14
     sds_products: List[GetSdsSdsProduct]
 
@@ -1779,9 +1800,6 @@ async def update_sds(
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
     un_number: str = Body(default=""),
-    reproductive_toxicities: List[str] = Body(default=[]),
-    specific_target_organ_toxicity_single_exposures: List[str] = Body(default=[]),
-    specific_target_organ_toxicity_repeated_exposures: List[str] = Body(default=[]),
     sds_section8_list: List[str] = Body(default=[]),
     products: List[SdsUpdateBodyProduct] = Body(default=[]),
     company=Depends(deps.is_company_user),
@@ -1891,6 +1909,18 @@ async def update_sds(
                         hazardous_to_the_aquatic_environment_long_term=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
                         hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
                     ),
+                    sds_section2_ghs_reproductive_toxicities=[
+                        SdsSection2GhsReproductiveToxicityUpdate(text=t.text, sds_id=sds_id)
+                        for t in p.sds_section2_ghs_reproductive_toxicities
+                    ],
+                    sds_section2_ghs_toxicity_single_exposures=[
+                        SdsSection2GhsToxicitySingleExposureUpdate(text=t.text, sds_id=sds_id)
+                        for t in p.sds_section2_ghs_toxicity_single_exposures
+                    ],
+                    sds_section2_ghs_toxicity_repeated_exposures=[
+                        SdsSection2GhsToxicityRepeatedExposureUpdate(text=t.text, sds_id=sds_id)
+                        for t in p.sds_section2_ghs_toxicity_repeated_exposures
+                    ],
                     sds_section3_list=[
                         SdsSection3Update(
                             material_name=sec3.material_name,
@@ -2010,18 +2040,6 @@ async def update_sds(
                     ],
                 )
                 for p in products
-            ],
-            sds_section2_ghs_reproductive_toxicities=[
-                SdsSection2GhsReproductiveToxicityUpdate(text=text, sds_id=sds_id)
-                for text in reproductive_toxicities
-            ],
-            sds_section2_ghs_toxicity_single_exposures=[
-                SdsSection2GhsToxicitySingleExposureUpdate(text=text, sds_id=sds_id)
-                for text in specific_target_organ_toxicity_single_exposures
-            ],
-            sds_section2_ghs_toxicity_repeated_exposures=[
-                SdsSection2GhsToxicityRepeatedExposureUpdate(text=text, sds_id=sds_id)
-                for text in specific_target_organ_toxicity_repeated_exposures
             ],
             sds_section8_list=[
                 SdsSection8Update(

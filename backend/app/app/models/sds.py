@@ -84,24 +84,6 @@ class Sds(Base):
         cascade="all, delete-orphan",
         lazy="noload",
     )
-    sds_section2_ghs_reproductive_toxicities = relationship(
-        "SdsSection2GhsReproductiveToxicity",
-        back_populates="sds",
-        uselist=True,
-        lazy="joined",
-    )
-    sds_section2_ghs_toxicity_single_exposures = relationship(
-        "SdsSection2GhsToxicitySingleExposure",
-        back_populates="sds",
-        uselist=True,
-        lazy="joined",
-    )
-    sds_section2_ghs_toxicity_repeated_exposures = relationship(
-        "SdsSection2GhsToxicityRepeatedExposure",
-        back_populates="sds",
-        uselist=True,
-        lazy="joined",
-    )
     sds_section3_list = relationship(
         "SdsSection3", back_populates="sds", uselist=True, lazy="noload",
     )

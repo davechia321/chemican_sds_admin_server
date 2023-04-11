@@ -24,7 +24,6 @@ def upgrade():
     op.execute(
         "UPDATE sds_section2_ghs SET sds_product_id = sds_product.id FROM sds_product WHERE sds_section2_ghs.sds_id = sds_product.sds_id;"  # noqa
     )
-    op.execute("DELETE FROM sds_section2_ghs WHERE sds_product_id IS NULL;")  # noqa
     op.create_unique_constraint(
         "unique_sds_section2_ghs_sds_id_sds_product_id",
         "sds_section2_ghs",
@@ -40,6 +39,11 @@ def upgrade():
         ON CONFLICT (sds_id, sds_product_id) 
         DO NOTHING;
         ;"""  # noqa
+    )
+    op.execute(
+        """
+        DELETE FROM sds_section2_ghs WHERE sds_product_id IS NULL;
+        """  # noqa
     )
     pass
 
