@@ -73,7 +73,7 @@
         <v-divider />
 
         <v-card-text class="text-center" style="color: #4b5768">
-          © Good Moneyger, Inc. All Rights Reserved
+          © Chemican, Inc. All Rights Reserved
         </v-card-text>
       </v-container>
     </v-card>

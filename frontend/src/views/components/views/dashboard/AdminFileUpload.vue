@@ -68,7 +68,7 @@
       >
       <div class="red--text ma-3">
         ※
-        基本的には修正Excelの再アップロードしないようお願いします。GoodMoneyger担当者の指示があった場合のみ、再アップロードしてください。
+        基本的には修正Excelの再アップロードしないようお願いします。ケミカン担当者の指示があった場合のみ、再アップロードしてください。
       </div>
     </div>
 
@@ -150,13 +150,13 @@
 <script setup lang="ts">
 import { onMounted, PropType, ref } from 'vue';
 
+import { MAX_FILE_SIZE } from '@/lib/constant';
 import { StatusId } from '@/lib/enum';
 import {
   formatToDate,
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
-import { MAX_FILE_SIZE } from '@/lib/constant';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';

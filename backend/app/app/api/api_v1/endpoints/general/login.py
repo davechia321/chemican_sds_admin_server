@@ -90,14 +90,14 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-株式会社Good Moneyger： https://goodmoneyger.com/
+株式会社ケミカン： https://goodmoneyger.com/
 ケミカンSDS-OCR： https://sdsocr.com/
 お問い合わせ先：support@sdsocr.com
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ===================================
-株式会社Good Moneyger（グッドマネージャー）
+株式会社ケミカン
 〒104-0045
 東京都中央区築地 3-7-1
 ===================================

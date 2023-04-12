@@ -44,7 +44,9 @@ def create_company_with_user(
         company_id = str(uuid.uuid4())
         user_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id, company_name=company_name, email=email,
+            company_id=company_id,
+            company_name=company_name,
+            email=email,
         )
 
         obj_in_company = CompanyCreate(
@@ -73,7 +75,9 @@ def create_company_with_user(
             phone=phone,
         )
         company = crud.company.create_with_user(
-            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
+            db,
+            obj_in_company=obj_in_company,
+            obj_in_user=obj_in_user,
         )
 
         sendSlackNotification(
@@ -108,14 +112,14 @@ https://sdsocr.com/#/login
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-株式会社Good Moneyger： https://goodmoneyger.com/
+株式会社ケミカン： https://goodmoneyger.com/
 ケミカンSDS-OCR： https://sdsocr.com/
 お問い合わせ先：support@sdsocr.com
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ===================================
-株式会社Good Moneyger（グッドマネージャー）
+株式会社ケミカン
 〒104-0045
 東京都中央区築地 3-7-1
 ===================================
@@ -128,5 +132,6 @@ https://sdsocr.com/#/login
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )

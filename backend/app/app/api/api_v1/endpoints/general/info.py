@@ -64,14 +64,14 @@ def send_document(
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-株式会社Good Moneyger： https://goodmoneyger.com/
+株式会社ケミカン： https://goodmoneyger.com/
 ケミカンSDS-OCR： https://sdsocr.com/
 お問い合わせ先：support@sdsocr.com
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ===================================
-株式会社Good Moneyger（グッドマネージャー）
+株式会社ケミカン
 〒104-0045
 東京都中央区築地 3-7-1
 ===================================
@@ -84,7 +84,8 @@ def send_document(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -143,14 +144,14 @@ def post_quotation(
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-株式会社Good Moneyger： https://goodmoneyger.com/
+株式会社ケミカン： https://goodmoneyger.com/
 ケミカンSDS-OCR： https://sdsocr.com/
 お問い合わせ先：support@sdsocr.com
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ===================================
-株式会社Good Moneyger（グッドマネージャー）
+株式会社ケミカン
 〒104-0045
 東京都中央区築地 3-7-1
 ===================================""",
@@ -162,5 +163,6 @@ def post_quotation(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
