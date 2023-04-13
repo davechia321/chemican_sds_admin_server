@@ -143,6 +143,7 @@ import {
   dispatchAdminUpdateSds,
   dispatchGetAdminSdses,
   dispatchAdminGetSdsPdf,
+  dispatchAdminDeleteSdses,
 } from '@/store/main/actionsAdmin';
 import { dispatchDeleteCompanySdses } from '@/store/main/actionsMain';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
@@ -511,12 +512,12 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
-const deleteSds = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchDeleteCompanySdses(store, {
-    companyId: store.state.main.company.uuid,
-    form: {
-      sds_uuid_list: [fileUuid],
-    },
+const deleteSds = async (
+  fileUuid: string,
+  companyId: string
+): Promise<void> => {
+  const res = await dispatchAdminDeleteSdses(store, {
+    sds_uuid_list: [fileUuid],
   });
   if (res) {
     await fetchSdses();
@@ -526,11 +527,8 @@ const deleteSds = async (fileUuid: string): Promise<void> => {
 const deleteSdses = async (): Promise<void> => {
   const checkedFileList = sdses.value.filter((row) => row.check === true);
 
-  const res = await dispatchDeleteCompanySdses(store, {
-    companyId: store.state.main.company.uuid,
-    form: {
-      sds_uuid_list: checkedFileList.map((x) => x.uuid),
-    },
+  const res = await dispatchAdminDeleteSdses(store, {
+    sds_uuid_list: checkedFileList.map((x) => x.uuid),
   });
   if (res) {
     await fetchSdses();

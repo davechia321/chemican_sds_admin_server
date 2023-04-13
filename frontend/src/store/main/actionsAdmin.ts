@@ -717,6 +717,23 @@ export const actionsAdmin = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionDeleteSdses(
+    context: MainContext,
+    payload: {
+      sds_uuid_list: Array<string>;
+    }
+  ) {
+    try {
+      const response = await adminApi.deleteSdses(context.state.token, {
+        sds_uuid_list: payload.sds_uuid_list,
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
@@ -797,4 +814,7 @@ export const dispatchAdminGetSdsPdf = dispatch(
 );
 export const dispatchAdminGetSdsAssortLogs = dispatch(
   actionsAdmin.actionGetSdsAssortLogs
+);
+export const dispatchAdminDeleteSdses = dispatch(
+  actionsAdmin.actionDeleteSdses
 );
