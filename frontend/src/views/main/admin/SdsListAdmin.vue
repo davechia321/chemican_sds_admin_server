@@ -142,11 +142,9 @@ import {
   dispatchAdminGetSds,
   dispatchAdminUpdateSds,
   dispatchGetAdminSdses,
+  dispatchAdminGetSdsPdf,
 } from '@/store/main/actionsAdmin';
-import {
-  dispatchDeleteCompanySdses,
-  dispatchGetCompanySdsPdf,
-} from '@/store/main/actionsMain';
+import { dispatchDeleteCompanySdses } from '@/store/main/actionsMain';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
@@ -221,7 +219,7 @@ const showSdsDetail = async (item: AdminSds, index: number): Promise<void> => {
   isLoadingSds.value = true;
 
   await fetchSds(item.uuid);
-  await fetchPdfData(item.uuid);
+  await fetchPdfData(item.uuid, item.company_id);
 
   selectedPdfDisplayOption.value = 'none';
   currentIndex.value = index;
@@ -240,7 +238,7 @@ const showSdsDetail = async (item: AdminSds, index: number): Promise<void> => {
 };
 
 const showPdf = async (item): Promise<void> => {
-  await fetchPdfData(item.uuid);
+  await fetchPdfData(item.uuid, item.company_id);
 
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
@@ -250,9 +248,12 @@ const pdpageScalefApp = computed((): string => {
   return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
 });
 
-const fetchPdfData = async (fileUuid: string): Promise<void> => {
-  const res = await dispatchGetCompanySdsPdf(store, {
-    companyId: store.state.main.company.uuid,
+const fetchPdfData = async (
+  fileUuid: string,
+  companyId: string
+): Promise<void> => {
+  const res = await dispatchAdminGetSdsPdf(store, {
+    companyId: companyId,
     fileUuid: fileUuid,
   });
   if (res) {
