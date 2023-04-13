@@ -1953,11 +1953,18 @@ def update_admin_sds_by_excel(
                 condition = row[3]
                 physical_condition = row[4]
                 form = row[5]
+
                 flash_point = SEPARATOR.join(
-                    [x for x in [row[6], row[8], row[10], row[12], row[14]] if x != "-"]
+                    [
+                        row[6],
+                        *[x for x in [row[8], row[10], row[12], row[14]] if x != "-"],
+                    ]
                 )
                 measurement_method = SEPARATOR.join(
-                    [x for x in [row[7], row[9], row[11], row[13], row[15]] if x != "-"]
+                    [
+                        row[7],
+                        *[x for x in [row[9], row[11], row[13], row[15]] if x != "-"],
+                    ]
                 )
                 sds_section9_list.append(
                     SdsSection9Update(
