@@ -18,6 +18,7 @@ import {
   IndexAdminSds,
   UpdateAdminSdsAssistantLogResponse,
   UpdateAdminSdsSection8RequestBody,
+  DeleteSdsesRequestBody,
 } from '@/interfaces/api/admin/sds';
 import {
   AdminCreateUserRequestBody,
@@ -346,6 +347,18 @@ export const adminApi = {
     return axios.post<AdminCreateCompanyResponse>(
       `${apiUrl}/api/v1/admin/companies`,
       data,
+      authHeaders(token)
+    );
+  },
+  async deleteSdses(token: string, formData: DeleteSdsesRequestBody) {
+    const form = new FormData();
+    for (const uuid of formData.sds_uuid_list) {
+      form.append('sds_uuid_list', uuid);
+    }
+
+    return axios.post(
+      `${apiUrl}/api/v1/admin/sdses/delete`,
+      form,
       authHeaders(token)
     );
   },

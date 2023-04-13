@@ -1014,3 +1014,7 @@ export interface AdminUpdateSdsResponse {
 export interface UpdateAdminSdsSection8RequestBody {
   file: File;
 }
+
+export interface DeleteSdsesRequestBody {
+  sds_uuid_list: Array<string>;
+}
