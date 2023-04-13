@@ -1291,17 +1291,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return db_obj
 
     def updateDeletedAtBulk(
-        self,
-        db: Session,
-        *,
-        uuid_list: list[str],
-        company_id: str,
-        deleted_at: datetime.datetime,
+        self, db: Session, *, uuid_list: list[str], deleted_at: datetime.datetime,
     ) -> List[Sds]:
         sdses: List[Sds] = (
             db.query(Sds)
             .filter(Sds.uuid.in_(uuid_list))
-            .filter(Sds.company_id == company_id)
             .filter(Sds.deleted_at.is_(None))
             .options(
                 joinedload(Sds.sds_products)

@@ -3147,3 +3147,41 @@ async def update_sds_status_id(
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )
+
+
+@router.post("/delete")
+def delete_company_sdses(
+    *,
+    db: Session = Depends(deps.get_db),
+    sds_uuid_list: list[str] = Form(default=[]),
+    client_ip=Depends(deps.is_whitelist_ip),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    """
+    Args:
+        sds_uuid_list(list[str]): 削除するsdsデータのuuidのリスト
+    Returns:
+        None
+    """
+    try:
+        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+        # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
+        for sds in sdses:
+            if sds.status_id in [
+                StatusId.ASSISTANT_CHECKING,
+                StatusId.ASSISTANT_DONE,
+                StatusId.CROSSCHECKING,
+            ]:
+                return JSONResponse(content="分析中のデータは削除できません", status_code=400)
+
+        db.commit()
+        sdses = crud.sds.updateDeletedAtBulk(
+            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.now(),
+        )
+        res = jsonable_encoder(sdses)
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        print(e)
+        return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)
+

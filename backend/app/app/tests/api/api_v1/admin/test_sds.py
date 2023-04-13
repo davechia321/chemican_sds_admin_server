@@ -12,9 +12,6 @@ from app.models import (
     Sds,
     SdsProduct,
     SdsSection3,
-    SdsSection8ACGIH,
-    SdsSection8JSOH,
-    SdsSection8DNELDMEL,
     User,
 )
 
@@ -6056,5 +6053,98 @@ def test_admin_update_admin_sds_status_id_fail_with_normal_user(
     sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
     if sds is None:
         raise Exception
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_sdses_success(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 200
+
+    sdses = db.query(Sds).filter(Sds.uuid == create_sds_analisys_completed.uuid).all()
+
+    for sds in sdses:
+        assert sds.deleted_at == datetime.datetime.now()
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_sdses_fail_with_assistant_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        headers=assistant_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_sdses_fail_with_manager_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_manager_user,
+    manager_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        headers=manager_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_delete_sdses_fail_with_supervisor_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_supervisor_user,
+    supervisor_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
+        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        headers=supervisor_user_token_headers,
+    )
 
     assert r.status_code == 403
