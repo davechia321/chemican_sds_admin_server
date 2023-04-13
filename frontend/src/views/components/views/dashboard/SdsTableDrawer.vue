@@ -78,13 +78,7 @@
             </template>
           </BaseFormCard>
         </v-dialog>
-        <v-btn
-          v-if="isAssistantAndMore"
-          elevation="0"
-          color="primary"
-          class="ml-3"
-          @click="startEdit"
-        >
+        <v-btn elevation="0" color="primary" class="ml-3" @click="startEdit">
           編集
         </v-btn>
       </div>
@@ -898,12 +892,6 @@ const emits = defineEmits<{
   (e: 'update:unNumber', data: string): void;
   (e: 'cancelEdit'): void;
 }>();
-
-const isAssistantAndMore = computed((): boolean => {
-  const roleId = readUserProfile(store)['role_id'];
-
-  return roleId >= RoleId.ASSISTANT.value;
-});
 
 const dialog = ref<boolean>(false);
 const isEditing = ref<boolean>(false);
