@@ -53,9 +53,6 @@ def test_get_assistant_log_cross_checks_with_sds_status_assistant_done(
         ] == create_sds_analisys_assistant_done.revised_at.strftime("%Y-%m-%d")
         assert log["sds"]["id"] == create_sds_analisys_assistant_done.id
         assert len(log["sds"]["sds_products"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_reproductive_toxicities"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_toxicity_single_exposures"]) == 0
         assert len(log["sds"]["sds_section3_list"]) == 0
         assert len(log["sds"]["sds_section9_list"]) == 0
 
@@ -278,7 +275,7 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert assistant_logs[0].ended_at == datetime.datetime.now()
     assert assistant_logs[0].deleted_at is None
 
-    sds = crud.sds.get(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
     if sds is None:
         raise Exception
     assert sds.status_id == StatusId.CROSSCHECK_DONE
@@ -294,173 +291,196 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert sds.note == create_sds_analisys_completed.note
 
     assert (
-        sds.sds_section2_label.bomb
-        == create_sds_analisys_completed.sds_section2_label.bomb
+        sds.sds_products[0].sds_section2_ghs.explosives
+        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.explosives
     )
     assert (
-        sds.sds_section2_label.fire
-        == create_sds_analisys_completed.sds_section2_label.fire
+        sds.sds_products[0].sds_section2_ghs.flammable_gases
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.flammable_gases
     )
     assert (
-        sds.sds_section2_label.fire_circle
-        == create_sds_analisys_completed.sds_section2_label.fire_circle
+        sds.sds_products[0].sds_section2_ghs.aerosols
+        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.aerosols
     )
     assert (
-        sds.sds_section2_label.gas
-        == create_sds_analisys_completed.sds_section2_label.gas
+        sds.sds_products[0].sds_section2_ghs.oxidizing_gases
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.oxidizing_gases
     )
     assert (
-        sds.sds_section2_label.toxic
-        == create_sds_analisys_completed.sds_section2_label.toxic
+        sds.sds_products[0].sds_section2_ghs.gases_under_pressure
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.gases_under_pressure
     )
     assert (
-        sds.sds_section2_label.corrosion
-        == create_sds_analisys_completed.sds_section2_label.corrosion
+        sds.sds_products[0].sds_section2_ghs.flammable_liquids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.flammable_liquids
     )
     assert (
-        sds.sds_section2_label.exclamation
-        == create_sds_analisys_completed.sds_section2_label.exclamation
+        sds.sds_products[0].sds_section2_ghs.flammable_solids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.flammable_solids
     )
     assert (
-        sds.sds_section2_label.health
-        == create_sds_analisys_completed.sds_section2_label.health
+        sds.sds_products[0].sds_section2_ghs.self_reactive
+        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.self_reactive
     )
     assert (
-        sds.sds_section2_label.environment
-        == create_sds_analisys_completed.sds_section2_label.environment
-    )
-
-    assert (
-        sds.sds_section2_ghs.explosives
-        == create_sds_analisys_completed.sds_section2_ghs.explosives
+        sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.pyrophoric_liquids
     )
     assert (
-        sds.sds_section2_ghs.flammable_gases
-        == create_sds_analisys_completed.sds_section2_ghs.flammable_gases
+        sds.sds_products[0].sds_section2_ghs.pyrophoric_solids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.pyrophoric_solids
     )
     assert (
-        sds.sds_section2_ghs.aerosols
-        == create_sds_analisys_completed.sds_section2_ghs.aerosols
+        sds.sds_products[0].sds_section2_ghs.self_heating
+        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.self_heating
     )
     assert (
-        sds.sds_section2_ghs.oxidizing_gases
-        == create_sds_analisys_completed.sds_section2_ghs.oxidizing_gases
+        sds.sds_products[0].sds_section2_ghs.substances_and_mixtures
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.substances_and_mixtures
     )
     assert (
-        sds.sds_section2_ghs.gases_under_pressure
-        == create_sds_analisys_completed.sds_section2_ghs.gases_under_pressure
+        sds.sds_products[0].sds_section2_ghs.oxidizing_liquids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.oxidizing_liquids
     )
     assert (
-        sds.sds_section2_ghs.flammable_liquids
-        == create_sds_analisys_completed.sds_section2_ghs.flammable_liquids
+        sds.sds_products[0].sds_section2_ghs.oxidizing_solids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.oxidizing_solids
     )
     assert (
-        sds.sds_section2_ghs.flammable_solids
-        == create_sds_analisys_completed.sds_section2_ghs.flammable_solids
+        sds.sds_products[0].sds_section2_ghs.organic_peroxides
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.organic_peroxides
     )
     assert (
-        sds.sds_section2_ghs.self_reactive
-        == create_sds_analisys_completed.sds_section2_ghs.self_reactive
+        sds.sds_products[0].sds_section2_ghs.corrosive_to_metals
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.corrosive_to_metals
     )
     assert (
-        sds.sds_section2_ghs.pyrophoric_liquids
-        == create_sds_analisys_completed.sds_section2_ghs.pyrophoric_liquids
+        sds.sds_products[0].sds_section2_ghs.desensitized_explosives
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.desensitized_explosives
     )
     assert (
-        sds.sds_section2_ghs.pyrophoric_solids
-        == create_sds_analisys_completed.sds_section2_ghs.pyrophoric_solids
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_oral
     )
     assert (
-        sds.sds_section2_ghs.self_heating
-        == create_sds_analisys_completed.sds_section2_ghs.self_heating
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_dermal
     )
     assert (
-        sds.sds_section2_ghs.substances_and_mixtures
-        == create_sds_analisys_completed.sds_section2_ghs.substances_and_mixtures
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_inhalation_gases
     )
     assert (
-        sds.sds_section2_ghs.oxidizing_liquids
-        == create_sds_analisys_completed.sds_section2_ghs.oxidizing_liquids
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_inhalation_vapours
     )
     assert (
-        sds.sds_section2_ghs.oxidizing_solids
-        == create_sds_analisys_completed.sds_section2_ghs.oxidizing_solids
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_inhalation_dusts
     )
     assert (
-        sds.sds_section2_ghs.organic_peroxides
-        == create_sds_analisys_completed.sds_section2_ghs.organic_peroxides
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_inhalation_mists
     )
     assert (
-        sds.sds_section2_ghs.corrosive_to_metals
-        == create_sds_analisys_completed.sds_section2_ghs.corrosive_to_metals
+        sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.skin_corrosion_irritation
     )
     assert (
-        sds.sds_section2_ghs.desensitized_explosives
-        == create_sds_analisys_completed.sds_section2_ghs.desensitized_explosives
+        sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.serious_eye_damage_irritation
     )
     assert (
-        sds.sds_section2_ghs.acute_toxicity_oral
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_oral
+        sds.sds_products[0].sds_section2_ghs.respiratory_sensitization
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.respiratory_sensitization
     )
     assert (
-        sds.sds_section2_ghs.acute_toxicity_dermal
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_dermal
+        sds.sds_products[0].sds_section2_ghs.skin_sensitization
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.skin_sensitization
     )
     assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_gases
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_inhalation_gases
+        sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.germ_cell_mutagenicity
     )
     assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_vapours
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_inhalation_vapours
+        sds.sds_products[0].sds_section2_ghs.carcinogenicity
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.carcinogenicity
     )
     assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_dusts
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_inhalation_dusts
+        sds.sds_products[0].sds_section2_ghs.aspiration_hazard
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.aspiration_hazard
     )
     assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_mists
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_inhalation_mists
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
     )
     assert (
-        sds.sds_section2_ghs.skin_corrosion_irritation
-        == create_sds_analisys_completed.sds_section2_ghs.skin_corrosion_irritation
+        sds.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
     )
     assert (
-        sds.sds_section2_ghs.serious_eye_damage_irritation
-        == create_sds_analisys_completed.sds_section2_ghs.serious_eye_damage_irritation
-    )
-    assert (
-        sds.sds_section2_ghs.respiratory_sensitization
-        == create_sds_analisys_completed.sds_section2_ghs.respiratory_sensitization
-    )
-    assert (
-        sds.sds_section2_ghs.skin_sensitization
-        == create_sds_analisys_completed.sds_section2_ghs.skin_sensitization
-    )
-    assert (
-        sds.sds_section2_ghs.germ_cell_mutagenicity
-        == create_sds_analisys_completed.sds_section2_ghs.germ_cell_mutagenicity
-    )
-    assert (
-        sds.sds_section2_ghs.carcinogenicity
-        == create_sds_analisys_completed.sds_section2_ghs.carcinogenicity
-    )
-    assert (
-        sds.sds_section2_ghs.aspiration_hazard
-        == create_sds_analisys_completed.sds_section2_ghs.aspiration_hazard
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == create_sds_analisys_completed.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == create_sds_analisys_completed.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_ozone_layer
-        == create_sds_analisys_completed.sds_section2_ghs.hazardous_to_the_ozone_layer
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_ozone_layer
     )
 
     assert len(sds.sds_products) == len(create_sds_analisys_completed.sds_products)
@@ -474,6 +494,43 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert (
         sds.sds_products[0].sds_id
         == create_sds_analisys_completed.sds_products[0].sds_id
+    )
+
+    assert (
+        sds.sds_products[0].sds_section2_label.bomb
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.bomb
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.fire
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.fire_circle
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire_circle
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.gas
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.gas
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.toxic
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.toxic
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.corrosion
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.corrosion
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.exclamation
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.exclamation
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.health
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.health
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.environment
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.environment
     )
 
     assert len(sds.assistant_log_cross_checks) == 1

@@ -54,9 +54,6 @@ def test_get_assistant_logs_with_sds_status_assistant_done(
         assert log["sds"]["id"] == create_sds_analisys_assistant_done.id
         assert len(log["sds"]["sds_products"]) == 0
         assert len(log["sds"]["assistant_logs"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_reproductive_toxicities"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_toxicity_repeated_exposures"]) == 0
-        assert len(log["sds"]["sds_section2_ghs_toxicity_single_exposures"]) == 0
         assert len(log["sds"]["sds_section3_list"]) == 0
         assert len(log["sds"]["sds_section9_list"]) == 0
 
@@ -291,7 +288,6 @@ def test_delete_assistant_logs_with_done(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}",  # noqa
         headers=assistant_user_token_headers,
     )
-    response = r.json()
 
     assistant_log = crud.assistant_log.get_by_id(db=db, id=create_assistant_log.id)
 

@@ -27,6 +27,7 @@ class SdsSection2Label(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     bomb = Column(Boolean, server_default="False", nullable=False)
     fire = Column(Boolean, server_default="False", nullable=False)
     fire_circle = Column(Boolean, server_default="False", nullable=False)
@@ -45,12 +46,14 @@ class SdsSection2Label(Base):
         nullable=False,
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
-
-    sds = relationship("Sds", back_populates="sds_section2_label", lazy="noload")
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section2_label", uselist=False,
+    )
 
     def __init__(
         self,
         sds_id: str,
+        sds_product_id: str,
         bomb: bool = False,
         fire: bool = False,
         fire_circle: bool = False,
@@ -63,6 +66,7 @@ class SdsSection2Label(Base):
         signal_words: str = "",
     ):
         self.sds_id = sds_id
+        self.sds_product_id = sds_product_id
         self.bomb = bomb
         self.fire = fire
         self.fire_circle = fire_circle

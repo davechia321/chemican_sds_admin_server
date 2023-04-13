@@ -254,6 +254,75 @@ def update_cross_checking_log_end(
                         )
                         for manufacturer in product.sds_section1_manufacturers
                     ],
+                    sds_section2_ghs=SdsSection2GhsUpdate(
+                        sds_id=product.sds_section2_ghs.sds_id,
+                        sds_product_id=0,
+                        explosives=product.sds_section2_ghs.explosives,
+                        flammable_gases=product.sds_section2_ghs.flammable_gases,
+                        aerosols=product.sds_section2_ghs.aerosols,
+                        oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
+                        gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
+                        flammable_liquids=product.sds_section2_ghs.flammable_liquids,
+                        flammable_solids=product.sds_section2_ghs.flammable_solids,
+                        self_reactive=product.sds_section2_ghs.self_reactive,
+                        pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
+                        pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
+                        self_heating=product.sds_section2_ghs.self_heating,
+                        substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
+                        oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
+                        oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
+                        organic_peroxides=product.sds_section2_ghs.organic_peroxides,
+                        corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
+                        desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
+                        acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
+                        acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
+                        acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
+                        acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+                        acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+                        acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
+                        skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
+                        serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
+                        respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
+                        skin_sensitization=product.sds_section2_ghs.skin_sensitization,
+                        germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
+                        carcinogenicity=product.sds_section2_ghs.carcinogenicity,
+                        aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
+                        hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
+                        hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
+                        hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
+                    ),
+                    sds_section2_label=SdsSection2LabelUpdate(
+                        sds_id=product.sds_section2_label.sds_id,
+                        sds_product_id=0,
+                        bomb=product.sds_section2_label.bomb,
+                        fire=product.sds_section2_label.fire,
+                        fire_circle=product.sds_section2_label.fire_circle,
+                        gas=product.sds_section2_label.gas,
+                        toxic=product.sds_section2_label.toxic,
+                        corrosion=product.sds_section2_label.corrosion,
+                        exclamation=product.sds_section2_label.exclamation,
+                        health=product.sds_section2_label.health,
+                        environment=product.sds_section2_label.environment,
+                        signal_words=product.sds_section2_label.signal_words,
+                    ),
+                    sds_section2_ghs_reproductive_toxicities=[
+                        SdsSection2GhsReproductiveToxicityUpdate(
+                            sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
+                        )
+                        for rt in product.sds_section2_ghs_reproductive_toxicities
+                    ],
+                    sds_section2_ghs_toxicity_single_exposures=[
+                        SdsSection2GhsToxicitySingleExposureUpdate(
+                            sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
+                        )
+                        for tse in product.sds_section2_ghs_toxicity_single_exposures
+                    ],
+                    sds_section2_ghs_toxicity_repeated_exposures=[
+                        SdsSection2GhsToxicityRepeatedExposureUpdate(
+                            sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
+                        )
+                        for tre in product.sds_section2_ghs_toxicity_repeated_exposures
+                    ],
                     sds_section3_list=[
                         SdsSection3Update(
                             material_name=section3.material_name,
@@ -354,74 +423,6 @@ def update_cross_checking_log_end(
                     ],
                 )
                 for product in prev_sds.sds_products
-            ],
-            sds_section2_label=SdsSection2LabelUpdate(
-                sds_id=prev_sds.sds_section2_label.sds_id,
-                bomb=prev_sds.sds_section2_label.bomb,
-                fire=prev_sds.sds_section2_label.fire,
-                fire_circle=prev_sds.sds_section2_label.fire_circle,
-                gas=prev_sds.sds_section2_label.gas,
-                toxic=prev_sds.sds_section2_label.toxic,
-                corrosion=prev_sds.sds_section2_label.corrosion,
-                exclamation=prev_sds.sds_section2_label.exclamation,
-                health=prev_sds.sds_section2_label.health,
-                environment=prev_sds.sds_section2_label.environment,
-                signal_words=prev_sds.sds_section2_label.signal_words,
-            ),
-            sds_section2_ghs=SdsSection2GhsUpdate(
-                sds_id=prev_sds.sds_section2_ghs.sds_id,
-                deleted_at=prev_sds.sds_section2_ghs.deleted_at,
-                explosives=prev_sds.sds_section2_ghs.explosives,
-                flammable_gases=prev_sds.sds_section2_ghs.flammable_gases,
-                aerosols=prev_sds.sds_section2_ghs.aerosols,
-                oxidizing_gases=prev_sds.sds_section2_ghs.oxidizing_gases,
-                gases_under_pressure=prev_sds.sds_section2_ghs.gases_under_pressure,
-                flammable_liquids=prev_sds.sds_section2_ghs.flammable_liquids,
-                flammable_solids=prev_sds.sds_section2_ghs.flammable_solids,
-                self_reactive=prev_sds.sds_section2_ghs.self_reactive,
-                pyrophoric_liquids=prev_sds.sds_section2_ghs.pyrophoric_liquids,
-                pyrophoric_solids=prev_sds.sds_section2_ghs.pyrophoric_solids,
-                self_heating=prev_sds.sds_section2_ghs.self_heating,
-                substances_and_mixtures=prev_sds.sds_section2_ghs.substances_and_mixtures,
-                oxidizing_liquids=prev_sds.sds_section2_ghs.oxidizing_liquids,
-                oxidizing_solids=prev_sds.sds_section2_ghs.oxidizing_solids,
-                organic_peroxides=prev_sds.sds_section2_ghs.organic_peroxides,
-                corrosive_to_metals=prev_sds.sds_section2_ghs.corrosive_to_metals,
-                desensitized_explosives=prev_sds.sds_section2_ghs.desensitized_explosives,
-                acute_toxicity_oral=prev_sds.sds_section2_ghs.acute_toxicity_oral,
-                acute_toxicity_dermal=prev_sds.sds_section2_ghs.acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=prev_sds.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=prev_sds.sds_section2_ghs.skin_corrosion_irritation,
-                serious_eye_damage_irritation=prev_sds.sds_section2_ghs.serious_eye_damage_irritation,
-                respiratory_sensitization=prev_sds.sds_section2_ghs.respiratory_sensitization,
-                skin_sensitization=prev_sds.sds_section2_ghs.skin_sensitization,
-                germ_cell_mutagenicity=prev_sds.sds_section2_ghs.germ_cell_mutagenicity,
-                carcinogenicity=prev_sds.sds_section2_ghs.carcinogenicity,
-                aspiration_hazard=prev_sds.sds_section2_ghs.aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
-                hazardous_to_the_aquatic_environment_long_term=prev_sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
-                hazardous_to_the_ozone_layer=prev_sds.sds_section2_ghs.hazardous_to_the_ozone_layer,
-            ),
-            sds_section2_ghs_reproductive_toxicities=[
-                SdsSection2GhsReproductiveToxicityUpdate(
-                    sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
-                )
-                for rt in prev_sds.sds_section2_ghs_reproductive_toxicities
-            ],
-            sds_section2_ghs_toxicity_single_exposures=[
-                SdsSection2GhsToxicitySingleExposureUpdate(
-                    sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
-                )
-                for tse in prev_sds.sds_section2_ghs_toxicity_single_exposures
-            ],
-            sds_section2_ghs_toxicity_repeated_exposures=[
-                SdsSection2GhsToxicityRepeatedExposureUpdate(
-                    sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
-                )
-                for tre in prev_sds.sds_section2_ghs_toxicity_repeated_exposures
             ],
             sds_section8_list=[
                 SdsSection8Update(skin_protection=section8.skin_protection,)

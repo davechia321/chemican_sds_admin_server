@@ -64,85 +64,88 @@ def test_update_by_excel_section8_success_1(
 
     assert sds.deleted_at == create_sds_before_upload_section8.deleted_at
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == True
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == True
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == True
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "危険 ; Danger"
-
-    assert sds.sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
-    assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.aerosols == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.gases_under_pressure == "圧縮ガス ; Compressed gas"
-    assert sds.sds_section2_ghs.flammable_liquids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.flammable_solids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.self_reactive == "タイプ A ; TypeA"
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.self_heating == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.substances_and_mixtures == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.oxidizing_solids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.organic_peroxides == "タイプ A ; TypeA"
-    assert sds.sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.desensitized_explosives == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.skin_corrosion_irritation == "区分1A ; Category1A"
-    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.respiratory_sensitization == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "区分1A ; Category1A"
-    assert sds.sds_section2_ghs.carcinogenicity == "区分1A ; Category1A"
-    assert sds.sds_section2_ghs.aspiration_hazard == "区分1 ; Category1"
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 ; Category1"
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 ; Category1"
-    )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 ; Category1"
-
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
-    )
-
     assert len(sds.sds_section8_list) == 1
     assert sds.sds_section8_list[0].skin_protection == "あり"
 
     sds.sds_products.sort(key=lambda x: x.id)
     for sds_product in sds.sds_products:
+        assert sds_product.sds_section2_label.bomb is True
+        assert sds_product.sds_section2_label.fire is True
+        assert sds_product.sds_section2_label.fire_circle is True
+        assert sds_product.sds_section2_label.gas is True
+        assert sds_product.sds_section2_label.toxic is True
+        assert sds_product.sds_section2_label.corrosion is True
+        assert sds_product.sds_section2_label.exclamation is True
+        assert sds_product.sds_section2_label.health is True
+        assert sds_product.sds_section2_label.environment is True
+        assert sds_product.sds_section2_label.signal_words == "危険 ; Danger"
+
+        assert sds_product.sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
+        assert sds_product.sds_section2_ghs.flammable_gases == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.aerosols == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
+        assert (
+            sds_product.sds_section2_ghs.gases_under_pressure == "圧縮ガス ; Compressed gas"
+        )
+        assert sds_product.sds_section2_ghs.flammable_liquids == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.flammable_solids == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.self_reactive == "タイプ A ; TypeA"
+        assert sds_product.sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.self_heating == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.substances_and_mixtures == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.oxidizing_liquids == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.oxidizing_solids == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.organic_peroxides == "タイプ A ; TypeA"
+        assert sds_product.sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.desensitized_explosives == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.acute_toxicity_oral == "区分1 ; Category1"
+        assert sds_product.sds_section2_ghs.acute_toxicity_dermal == "区分1 ; Category1"
+        assert (
+            sds_product.sds_section2_ghs.acute_toxicity_inhalation_gases
+            == "区分1 ; Category1"
+        )
+        assert (
+            sds_product.sds_section2_ghs.acute_toxicity_inhalation_vapours
+            == "区分1 ; Category1"
+        )
+        assert (
+            sds_product.sds_section2_ghs.acute_toxicity_inhalation_dusts
+            == "区分1 ; Category1"
+        )
+        assert (
+            sds_product.sds_section2_ghs.acute_toxicity_inhalation_mists
+            == "区分1 ; Category1"
+        )
+        assert (
+            sds_product.sds_section2_ghs.skin_corrosion_irritation
+            == "区分1A ; Category1A"
+        )
+        assert (
+            sds_product.sds_section2_ghs.serious_eye_damage_irritation
+            == "区分1 ; Category1"
+        )
+        assert (
+            sds_product.sds_section2_ghs.respiratory_sensitization == "区分1 ; Category1"
+        )
+        assert sds_product.sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
+        assert (
+            sds_product.sds_section2_ghs.germ_cell_mutagenicity == "区分1A ; Category1A"
+        )
+        assert sds_product.sds_section2_ghs.carcinogenicity == "区分1A ; Category1A"
+        assert sds_product.sds_section2_ghs.aspiration_hazard == "区分1 ; Category1"
+        assert (
+            sds_product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+            == "区分1 ; Category1"
+        )
+        assert (
+            sds_product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+            == "区分1 ; Category1"
+        )
+        assert (
+            sds_product.sds_section2_ghs.hazardous_to_the_ozone_layer
+            == "区分1 ; Category1"
+        )
         assert sds_product.sds_id == create_sds_before_upload_section8.uuid
         assert sds_product.name != ""
         assert len(sds_product.sds_section1_importers) == 1
@@ -157,6 +160,28 @@ def test_update_by_excel_section8_success_1(
             assert manufacturer.address == "東京都千代田区大手町1-2-3"
             assert manufacturer.phone == "03-1234-5678"
 
+        sds_product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        assert len(sds_product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
+        )
+
+        assert len(sds_product.sds_section2_ghs_toxicity_single_exposures) == 1
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
+        )
+
+        assert len(sds_product.sds_section2_ghs_toxicity_repeated_exposures) == 1
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
+        )
     assert len(sds.sds_products) == 2
     assert sds.sds_products[0].name == "エージレス®︎"
     assert sds.sds_products[1].name == "エージレスチェッカー"
@@ -445,64 +470,74 @@ def test_admin_update_admin_sds_fail_with_completed(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
-        "explosives": "不安定爆発物 / Unstable Explosive",
-        "flammable_gases": "区分1 / Category1",
-        "aerosols": "区分1 / Category1",
-        "oxidizing_gases": "区分1 / Category1",
-        "gases_under_pressure": "圧縮ガス / Compressed gas",
-        "flammable_liquids": "区分1 / Category1",
-        "flammable_solids": "区分1 / Category1",
-        "self_reactive": "タイプ A / TypeA",
-        "pyrophoric_liquids": "区分1 / Category1",
-        "pyrophoric_solids": "区分1 / Category1",
-        "self_heating": "区分1 / Category1",
-        "substances_and_mixtures": "区分1 / Category1",
-        "oxidizing_liquids": "区分1 / Category1",
-        "oxidizing_solids": "区分1 / Category1",
-        "organic_peroxides": "タイプ A / TypeA",
-        "corrosive_to_metals": "区分1 / Category1",
-        "desensitized_explosives": "区分1 / Category1",
-        "acute_toxicity_oral": "区分1 / Category1",
-        "acute_toxicity_dermal": "区分1 / Category1",
-        "acute_toxicity_inhalation_gases": "区分1 / Category1",
-        "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-        "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-        "acute_toxicity_inhalation_mists": "区分1 / Category1",
-        "skin_corrosion_irritation": "区分1A / Category1A",
-        "serious_eye_damage_irritation": "区分1 / Category1",
-        "respiratory_sensitization": "区分1 / Category1",
-        "skin_sensitization": "区分1 / Category1",
-        "germ_cell_mutagenicity": "区分1A / Category1A",
-        "carcinogenicity": "区分1A / Category1A",
-        "aspiration_hazard": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-        "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "un_number": "1294|1295",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -615,6 +650,69 @@ def test_admin_update_admin_sds_fail_with_completed(
             },
             {
                 "name": "乾燥剤1",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -757,64 +855,74 @@ def test_admin_update_admin_sds_fail_with_processed(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "警告 ; Warning",
-        "explosives": "不安定爆発物 / Unstable Explosive",
-        "flammable_gases": "区分1 / Category1",
-        "aerosols": "区分1 / Category1",
-        "oxidizing_gases": "区分1 / Category1",
-        "gases_under_pressure": "圧縮ガス / Compressed gas",
-        "flammable_liquids": "区分1 / Category1",
-        "flammable_solids": "区分1 / Category1",
-        "self_reactive": "タイプ A / TypeA",
-        "pyrophoric_liquids": "区分1 / Category1",
-        "pyrophoric_solids": "区分1 / Category1",
-        "self_heating": "区分1 / Category1",
-        "substances_and_mixtures": "区分1 / Category1",
-        "oxidizing_liquids": "区分1 / Category1",
-        "oxidizing_solids": "区分1 / Category1",
-        "organic_peroxides": "タイプ A / TypeA",
-        "corrosive_to_metals": "区分1 / Category1",
-        "desensitized_explosives": "区分1 / Category1",
-        "acute_toxicity_oral": "区分1 / Category1",
-        "acute_toxicity_dermal": "区分1 / Category1",
-        "acute_toxicity_inhalation_gases": "区分1 / Category1",
-        "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-        "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-        "acute_toxicity_inhalation_mists": "区分1 / Category1",
-        "skin_corrosion_irritation": "区分1A / Category1A",
-        "serious_eye_damage_irritation": "区分1 / Category1",
-        "respiratory_sensitization": "区分1 / Category1",
-        "skin_sensitization": "区分1 / Category1",
-        "germ_cell_mutagenicity": "区分1A / Category1A",
-        "carcinogenicity": "区分1A / Category1A",
-        "aspiration_hazard": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-        "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "un_number": "1294|1295",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "警告 ; Warning",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    },
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",},
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -927,6 +1035,69 @@ def test_admin_update_admin_sds_fail_with_processed(
             },
             {
                 "name": "乾燥剤1",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "警告 ; Warning",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)",
+                    },
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",},
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -1070,64 +1241,74 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
-        "explosives": "不安定爆発物 / Unstable Explosive",
-        "flammable_gases": "区分1 / Category1",
-        "aerosols": "区分1 / Category1",
-        "oxidizing_gases": "区分1 / Category1",
-        "gases_under_pressure": "圧縮ガス / Compressed gas",
-        "flammable_liquids": "区分1 / Category1",
-        "flammable_solids": "区分1 / Category1",
-        "self_reactive": "タイプ A / TypeA",
-        "pyrophoric_liquids": "区分1 / Category1",
-        "pyrophoric_solids": "区分1 / Category1",
-        "self_heating": "区分1 / Category1",
-        "substances_and_mixtures": "区分1 / Category1",
-        "oxidizing_liquids": "区分1 / Category1",
-        "oxidizing_solids": "区分1 / Category1",
-        "organic_peroxides": "タイプ A / TypeA",
-        "corrosive_to_metals": "区分1 / Category1",
-        "desensitized_explosives": "区分1 / Category1",
-        "acute_toxicity_oral": "区分1 / Category1",
-        "acute_toxicity_dermal": "区分1 / Category1",
-        "acute_toxicity_inhalation_gases": "区分1 / Category1",
-        "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-        "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-        "acute_toxicity_inhalation_mists": "区分1 / Category1",
-        "skin_corrosion_irritation": "区分1A / Category1A",
-        "serious_eye_damage_irritation": "区分1 / Category1",
-        "respiratory_sensitization": "区分1 / Category1",
-        "skin_sensitization": "区分1 / Category1",
-        "germ_cell_mutagenicity": "区分1A / Category1A",
-        "carcinogenicity": "区分1A / Category1A",
-        "aspiration_hazard": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-        "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "un_number": "1294|1295",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "警告 ; Warning",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -1240,6 +1421,69 @@ def test_admin_update_admin_sds_success_with_admin_user(
             },
             {
                 "name": "乾燥剤1",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "警告 ; Warning",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -1364,6 +1608,15 @@ def test_admin_update_admin_sds_success_with_admin_user(
         .filter(Sds.uuid == create_sds_analisys_completed.uuid)
         .options(
             subqueryload(Sds.sds_products)
+            .options(subqueryload(SdsProduct.sds_section2_label))
+            .options(subqueryload(SdsProduct.sds_section2_ghs))
+            .options(subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities))
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
+            )
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+            )
             .options(
                 subqueryload(SdsProduct.sds_section3_list).options(
                     subqueryload(SdsSection3.sds_section3_cas_list)
@@ -1376,11 +1629,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
         )
-        .options(subqueryload(Sds.sds_section2_label))
-        .options(subqueryload(Sds.sds_section2_ghs))
-        .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
         .options(noload(Sds.sds_section3_list))
         .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section9_list))
@@ -1409,80 +1657,6 @@ def test_admin_update_admin_sds_success_with_admin_user(
 
     assert sds.company_name == data["company_name"]
 
-    assert sds.sds_section2_label.bomb == data["bomb"]
-    assert sds.sds_section2_label.fire == data["fire"]
-    assert sds.sds_section2_label.fire_circle == data["fire_circle"]
-    assert sds.sds_section2_label.gas == data["gas"]
-    assert sds.sds_section2_label.corrosion == data["corrosion"]
-    assert sds.sds_section2_label.toxic == data["toxic"]
-    assert sds.sds_section2_label.exclamation == data["exclamation"]
-    assert sds.sds_section2_label.health == data["health"]
-    assert sds.sds_section2_label.environment == data["environment"]
-    assert sds.sds_section2_label.signal_words == data["signal_words"]
-
-    assert sds.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
-    assert sds.sds_section2_ghs.flammable_gases == "区分1 / Category1"
-    assert sds.sds_section2_ghs.aerosols == "区分1 / Category1"
-    assert sds.sds_section2_ghs.oxidizing_gases == "区分1 / Category1"
-    assert sds.sds_section2_ghs.gases_under_pressure == "圧縮ガス / Compressed gas"
-    assert sds.sds_section2_ghs.flammable_liquids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.flammable_solids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.self_reactive == "タイプ A / TypeA"
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.self_heating == "区分1 / Category1"
-    assert sds.sds_section2_ghs.substances_and_mixtures == "区分1 / Category1"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.oxidizing_solids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.organic_peroxides == "タイプ A / TypeA"
-    assert sds.sds_section2_ghs.corrosive_to_metals == "区分1 / Category1"
-    assert sds.sds_section2_ghs.desensitized_explosives == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "区分1 / Category1"
-    assert sds.sds_section2_ghs.skin_corrosion_irritation == "区分1A / Category1A"
-    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "区分1 / Category1"
-    assert sds.sds_section2_ghs.respiratory_sensitization == "区分1 / Category1"
-    assert sds.sds_section2_ghs.skin_sensitization == "区分1 / Category1"
-    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "区分1A / Category1A"
-    assert sds.sds_section2_ghs.carcinogenicity == "区分1A / Category1A"
-    assert sds.sds_section2_ghs.aspiration_hazard == "区分1 / Category1"
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 / Category1"
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 / Category1"
-    )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
-
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-    )
-
     assert len(sds.sds_section8_list) == 1
     for section8 in sds.sds_section8_list:
         assert section8.skin_protection == "あり"
@@ -1492,6 +1666,61 @@ def test_admin_update_admin_sds_success_with_admin_user(
     for i, product in enumerate(sds.sds_products):
         assert product.name == f"乾燥剤{i}"
 
+        assert product.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
+        assert product.sds_section2_ghs.flammable_gases == "区分1 / Category1"
+        assert product.sds_section2_ghs.aerosols == "区分1 / Category1"
+        assert product.sds_section2_ghs.oxidizing_gases == "区分1 / Category1"
+        assert product.sds_section2_ghs.gases_under_pressure == "圧縮ガス / Compressed gas"
+        assert product.sds_section2_ghs.flammable_liquids == "区分1 / Category1"
+        assert product.sds_section2_ghs.flammable_solids == "区分1 / Category1"
+        assert product.sds_section2_ghs.self_reactive == "タイプ A / TypeA"
+        assert product.sds_section2_ghs.pyrophoric_liquids == "区分1 / Category1"
+        assert product.sds_section2_ghs.pyrophoric_solids == "区分1 / Category1"
+        assert product.sds_section2_ghs.self_heating == "区分1 / Category1"
+        assert product.sds_section2_ghs.substances_and_mixtures == "区分1 / Category1"
+        assert product.sds_section2_ghs.oxidizing_liquids == "区分1 / Category1"
+        assert product.sds_section2_ghs.oxidizing_solids == "区分1 / Category1"
+        assert product.sds_section2_ghs.organic_peroxides == "タイプ A / TypeA"
+        assert product.sds_section2_ghs.corrosive_to_metals == "区分1 / Category1"
+        assert product.sds_section2_ghs.desensitized_explosives == "区分1 / Category1"
+        assert product.sds_section2_ghs.acute_toxicity_oral == "区分1 / Category1"
+        assert product.sds_section2_ghs.acute_toxicity_dermal == "区分1 / Category1"
+        assert (
+            product.sds_section2_ghs.acute_toxicity_inhalation_gases
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.acute_toxicity_inhalation_vapours
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.acute_toxicity_inhalation_dusts
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.acute_toxicity_inhalation_mists
+            == "区分1 / Category1"
+        )
+        assert product.sds_section2_ghs.skin_corrosion_irritation == "区分1A / Category1A"
+        assert (
+            product.sds_section2_ghs.serious_eye_damage_irritation == "区分1 / Category1"
+        )
+        assert product.sds_section2_ghs.respiratory_sensitization == "区分1 / Category1"
+        assert product.sds_section2_ghs.skin_sensitization == "区分1 / Category1"
+        assert product.sds_section2_ghs.germ_cell_mutagenicity == "区分1A / Category1A"
+        assert product.sds_section2_ghs.carcinogenicity == "区分1A / Category1A"
+        assert product.sds_section2_ghs.aspiration_hazard == "区分1 / Category1"
+        assert (
+            product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
+        )
         assert len(product.sds_section1_importers) == 2
         product.sds_section1_importers.sort(key=lambda x: x.name)
         for j, importer in enumerate(product.sds_section1_importers):
@@ -1505,6 +1734,70 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
+
+        assert (
+            product.sds_section2_label.bomb
+            == data["products"][i]["sds_section2_label"]["bomb"]
+        )
+        assert (
+            product.sds_section2_label.fire
+            == data["products"][i]["sds_section2_label"]["fire"]
+        )
+        assert (
+            product.sds_section2_label.fire_circle
+            == data["products"][i]["sds_section2_label"]["fire_circle"]
+        )
+        assert (
+            product.sds_section2_label.gas
+            == data["products"][i]["sds_section2_label"]["gas"]
+        )
+        assert (
+            product.sds_section2_label.corrosion
+            == data["products"][i]["sds_section2_label"]["corrosion"]
+        )
+        assert (
+            product.sds_section2_label.toxic
+            == data["products"][i]["sds_section2_label"]["toxic"]
+        )
+        assert (
+            product.sds_section2_label.exclamation
+            == data["products"][i]["sds_section2_label"]["exclamation"]
+        )
+        assert (
+            product.sds_section2_label.health
+            == data["products"][i]["sds_section2_label"]["health"]
+        )
+        assert (
+            product.sds_section2_label.environment
+            == data["products"][i]["sds_section2_label"]["environment"]
+        )
+        assert (
+            product.sds_section2_label.signal_words
+            == data["products"][i]["sds_section2_label"]["signal_words"]
+        )
+
+        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert (
+            product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+        )
+        assert (
+            product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
+        )
+
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
+        assert (
+            product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+        )
+
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 1
+        assert (
+            product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
+        )
 
         assert len(product.sds_section3_list) == 2
         product.sds_section3_list.sort(key=lambda x: x.material_name)
@@ -1615,64 +1908,74 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
-        "explosives": "不安定爆発物 / Unstable Explosive",
-        "flammable_gases": "区分1 / Category1",
-        "aerosols": "区分1 / Category1",
-        "oxidizing_gases": "区分1 / Category1",
-        "gases_under_pressure": "圧縮ガス / Compressed gas",
-        "flammable_liquids": "区分1 / Category1",
-        "flammable_solids": "区分1 / Category1",
-        "self_reactive": "タイプ A / TypeA",
-        "pyrophoric_liquids": "区分1 / Category1",
-        "pyrophoric_solids": "区分1 / Category1",
-        "self_heating": "区分1 / Category1",
-        "substances_and_mixtures": "区分1 / Category1",
-        "oxidizing_liquids": "区分1 / Category1",
-        "oxidizing_solids": "区分1 / Category1",
-        "organic_peroxides": "タイプ A / TypeA",
-        "corrosive_to_metals": "区分1 / Category1",
-        "desensitized_explosives": "区分1 / Category1",
-        "acute_toxicity_oral": "区分1 / Category1",
-        "acute_toxicity_dermal": "区分1 / Category1",
-        "acute_toxicity_inhalation_gases": "区分1 / Category1",
-        "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-        "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-        "acute_toxicity_inhalation_mists": "区分1 / Category1",
-        "skin_corrosion_irritation": "区分1A / Category1A",
-        "serious_eye_damage_irritation": "区分1 / Category1",
-        "respiratory_sensitization": "区分1 / Category1",
-        "skin_sensitization": "区分1 / Category1",
-        "germ_cell_mutagenicity": "区分1A / Category1A",
-        "carcinogenicity": "区分1A / Category1A",
-        "aspiration_hazard": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-        "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "un_number": "1294|1295",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤0",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰00",
@@ -1785,6 +2088,69 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             },
             {
                 "name": "乾燥剤1",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰10",
@@ -1909,6 +2275,15 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         .filter(Sds.uuid == create_sds_analisys_completed.uuid)
         .options(
             subqueryload(Sds.sds_products)
+            .options(subqueryload(SdsProduct.sds_section2_label))
+            .options(subqueryload(SdsProduct.sds_section2_ghs))
+            .options(subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities))
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
+            )
+            .options(
+                subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+            )
             .options(
                 subqueryload(SdsProduct.sds_section3_list).options(
                     subqueryload(SdsSection3.sds_section3_cas_list)
@@ -1921,11 +2296,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
         )
-        .options(subqueryload(Sds.sds_section2_label))
-        .options(subqueryload(Sds.sds_section2_ghs))
-        .options(subqueryload(Sds.sds_section2_ghs_reproductive_toxicities))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_repeated_exposures))
-        .options(subqueryload(Sds.sds_section2_ghs_toxicity_single_exposures))
         .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section3_list))
         .options(noload(Sds.sds_section9_list))
@@ -1955,80 +2325,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
 
     assert sds.company_name == data["company_name"]
 
-    assert sds.sds_section2_label.bomb == data["bomb"]
-    assert sds.sds_section2_label.fire == data["fire"]
-    assert sds.sds_section2_label.fire_circle == data["fire_circle"]
-    assert sds.sds_section2_label.gas == data["gas"]
-    assert sds.sds_section2_label.corrosion == data["corrosion"]
-    assert sds.sds_section2_label.toxic == data["toxic"]
-    assert sds.sds_section2_label.exclamation == data["exclamation"]
-    assert sds.sds_section2_label.health == data["health"]
-    assert sds.sds_section2_label.environment == data["environment"]
-    assert sds.sds_section2_label.signal_words == data["signal_words"]
-
-    assert sds.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
-    assert sds.sds_section2_ghs.flammable_gases == "区分1 / Category1"
-    assert sds.sds_section2_ghs.aerosols == "区分1 / Category1"
-    assert sds.sds_section2_ghs.oxidizing_gases == "区分1 / Category1"
-    assert sds.sds_section2_ghs.gases_under_pressure == "圧縮ガス / Compressed gas"
-    assert sds.sds_section2_ghs.flammable_liquids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.flammable_solids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.self_reactive == "タイプ A / TypeA"
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.self_heating == "区分1 / Category1"
-    assert sds.sds_section2_ghs.substances_and_mixtures == "区分1 / Category1"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.oxidizing_solids == "区分1 / Category1"
-    assert sds.sds_section2_ghs.organic_peroxides == "タイプ A / TypeA"
-    assert sds.sds_section2_ghs.corrosive_to_metals == "区分1 / Category1"
-    assert sds.sds_section2_ghs.desensitized_explosives == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "区分1 / Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "区分1 / Category1"
-    assert sds.sds_section2_ghs.skin_corrosion_irritation == "区分1A / Category1A"
-    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "区分1 / Category1"
-    assert sds.sds_section2_ghs.respiratory_sensitization == "区分1 / Category1"
-    assert sds.sds_section2_ghs.skin_sensitization == "区分1 / Category1"
-    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "区分1A / Category1A"
-    assert sds.sds_section2_ghs.carcinogenicity == "区分1A / Category1A"
-    assert sds.sds_section2_ghs.aspiration_hazard == "区分1 / Category1"
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 / Category1"
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 / Category1"
-    )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
-
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-    )
-
     assert len(sds.sds_products) == 2
     sds.sds_products.sort(key=lambda x: x.name)
     for i, product in enumerate(sds.sds_products):
@@ -2047,6 +2343,126 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
+
+        assert (
+            product.sds_section2_label.bomb
+            == data["products"][i]["sds_section2_label"]["bomb"]
+        )
+        assert (
+            product.sds_section2_label.fire
+            == data["products"][i]["sds_section2_label"]["fire"]
+        )
+        assert (
+            product.sds_section2_label.fire_circle
+            == data["products"][i]["sds_section2_label"]["fire_circle"]
+        )
+        assert (
+            product.sds_section2_label.gas
+            == data["products"][i]["sds_section2_label"]["gas"]
+        )
+        assert (
+            product.sds_section2_label.corrosion
+            == data["products"][i]["sds_section2_label"]["corrosion"]
+        )
+        assert (
+            product.sds_section2_label.toxic
+            == data["products"][i]["sds_section2_label"]["toxic"]
+        )
+        assert (
+            product.sds_section2_label.exclamation
+            == data["products"][i]["sds_section2_label"]["exclamation"]
+        )
+        assert (
+            product.sds_section2_label.health
+            == data["products"][i]["sds_section2_label"]["health"]
+        )
+        assert (
+            product.sds_section2_label.environment
+            == data["products"][i]["sds_section2_label"]["environment"]
+        )
+        assert (
+            product.sds_section2_label.signal_words
+            == data["products"][i]["sds_section2_label"]["signal_words"]
+        )
+
+        assert product.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
+        assert product.sds_section2_ghs.flammable_gases == "区分1 / Category1"
+        assert product.sds_section2_ghs.aerosols == "区分1 / Category1"
+        assert product.sds_section2_ghs.oxidizing_gases == "区分1 / Category1"
+        assert product.sds_section2_ghs.gases_under_pressure == "圧縮ガス / Compressed gas"
+        assert product.sds_section2_ghs.flammable_liquids == "区分1 / Category1"
+        assert product.sds_section2_ghs.flammable_solids == "区分1 / Category1"
+        assert product.sds_section2_ghs.self_reactive == "タイプ A / TypeA"
+        assert product.sds_section2_ghs.pyrophoric_liquids == "区分1 / Category1"
+        assert product.sds_section2_ghs.pyrophoric_solids == "区分1 / Category1"
+        assert product.sds_section2_ghs.self_heating == "区分1 / Category1"
+        assert product.sds_section2_ghs.substances_and_mixtures == "区分1 / Category1"
+        assert product.sds_section2_ghs.oxidizing_liquids == "区分1 / Category1"
+        assert product.sds_section2_ghs.oxidizing_solids == "区分1 / Category1"
+        assert product.sds_section2_ghs.organic_peroxides == "タイプ A / TypeA"
+        assert product.sds_section2_ghs.corrosive_to_metals == "区分1 / Category1"
+        assert product.sds_section2_ghs.desensitized_explosives == "区分1 / Category1"
+        assert product.sds_section2_ghs.acute_toxicity_oral == "区分1 / Category1"
+        assert product.sds_section2_ghs.acute_toxicity_dermal == "区分1 / Category1"
+        assert (
+            product.sds_section2_ghs.acute_toxicity_inhalation_gases
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.acute_toxicity_inhalation_vapours
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.acute_toxicity_inhalation_dusts
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.acute_toxicity_inhalation_mists
+            == "区分1 / Category1"
+        )
+        assert product.sds_section2_ghs.skin_corrosion_irritation == "区分1A / Category1A"
+        assert (
+            product.sds_section2_ghs.serious_eye_damage_irritation == "区分1 / Category1"
+        )
+        assert product.sds_section2_ghs.respiratory_sensitization == "区分1 / Category1"
+        assert product.sds_section2_ghs.skin_sensitization == "区分1 / Category1"
+        assert product.sds_section2_ghs.germ_cell_mutagenicity == "区分1A / Category1A"
+        assert product.sds_section2_ghs.carcinogenicity == "区分1A / Category1A"
+        assert product.sds_section2_ghs.aspiration_hazard == "区分1 / Category1"
+        assert (
+            product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+            == "区分1 / Category1"
+        )
+        assert (
+            product.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
+        )
+
+        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert (
+            product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
+        )
+        assert (
+            product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
+        )
+
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
+        assert (
+            product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+        )
+
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 1
+        assert (
+            product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
+        )
 
         assert len(sds.sds_section8_list) == 1
         for section8 in sds.sds_section8_list:
@@ -2160,64 +2576,74 @@ def test_admin_update_admin_sds_fail_with_assistant_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
-        "explosives": "不安定爆発物 / Unstable Explosive",
-        "flammable_gases": "区分1 / Category1",
-        "aerosols": "区分1 / Category1",
-        "oxidizing_gases": "区分1 / Category1",
-        "gases_under_pressure": "圧縮ガス / Compressed gas",
-        "flammable_liquids": "区分1 / Category1",
-        "flammable_solids": "区分1 / Category1",
-        "self_reactive": "タイプ A / TypeA",
-        "pyrophoric_liquids": "区分1 / Category1",
-        "pyrophoric_solids": "区分1 / Category1",
-        "self_heating": "区分1 / Category1",
-        "substances_and_mixtures": "区分1 / Category1",
-        "oxidizing_liquids": "区分1 / Category1",
-        "oxidizing_solids": "区分1 / Category1",
-        "organic_peroxides": "タイプ A / TypeA",
-        "corrosive_to_metals": "区分1 / Category1",
-        "desensitized_explosives": "区分1 / Category1",
-        "acute_toxicity_oral": "区分1 / Category1",
-        "acute_toxicity_dermal": "区分1 / Category1",
-        "acute_toxicity_inhalation_gases": "区分1 / Category1",
-        "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-        "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-        "acute_toxicity_inhalation_mists": "区分1 / Category1",
-        "skin_corrosion_irritation": "区分1A / Category1A",
-        "serious_eye_damage_irritation": "区分1 / Category1",
-        "respiratory_sensitization": "区分1 / Category1",
-        "skin_sensitization": "区分1 / Category1",
-        "germ_cell_mutagenicity": "区分1A / Category1A",
-        "carcinogenicity": "区分1A / Category1A",
-        "aspiration_hazard": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-        "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "un_number": "1294",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
@@ -2331,64 +2757,74 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "bomb": True,
-        "fire": False,
-        "fire_circle": True,
-        "gas": False,
-        "corrosion": True,
-        "toxic": False,
-        "exclamation": True,
-        "health": False,
-        "environment": True,
-        "signal_words": "危険 ; Danger",
-        "explosives": "不安定爆発物 / Unstable Explosive",
-        "flammable_gases": "区分1 / Category1",
-        "aerosols": "区分1 / Category1",
-        "oxidizing_gases": "区分1 / Category1",
-        "gases_under_pressure": "圧縮ガス / Compressed gas",
-        "flammable_liquids": "区分1 / Category1",
-        "flammable_solids": "区分1 / Category1",
-        "self_reactive": "タイプ A / TypeA",
-        "pyrophoric_liquids": "区分1 / Category1",
-        "pyrophoric_solids": "区分1 / Category1",
-        "self_heating": "区分1 / Category1",
-        "substances_and_mixtures": "区分1 / Category1",
-        "oxidizing_liquids": "区分1 / Category1",
-        "oxidizing_solids": "区分1 / Category1",
-        "organic_peroxides": "タイプ A / TypeA",
-        "corrosive_to_metals": "区分1 / Category1",
-        "desensitized_explosives": "区分1 / Category1",
-        "acute_toxicity_oral": "区分1 / Category1",
-        "acute_toxicity_dermal": "区分1 / Category1",
-        "acute_toxicity_inhalation_gases": "区分1 / Category1",
-        "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-        "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-        "acute_toxicity_inhalation_mists": "区分1 / Category1",
-        "skin_corrosion_irritation": "区分1A / Category1A",
-        "serious_eye_damage_irritation": "区分1 / Category1",
-        "respiratory_sensitization": "区分1 / Category1",
-        "skin_sensitization": "区分1 / Category1",
-        "germ_cell_mutagenicity": "区分1A / Category1A",
-        "carcinogenicity": "区分1A / Category1A",
-        "aspiration_hazard": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-        "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-        "hazardous_to_the_ozone_layer": "区分1 / Category1",
         "un_number": "1294",
-        "reproductive_toxicities": [
-            "区分1B / Category1B(発生への影響 / Developmental Effects/骨化遅延 / Ossification Delay/体重減少 / Weight Loss)",
-            "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation/授乳影響 / Lactation Effects/水頭症 / Hydrocephalus)",  # noqa
-        ],
-        "specific_target_organ_toxicity_single_exposures": [
-            "区分2 / Category2(呼吸器系 / Respiratory System/全身毒性 / Systemic Toxicity)"
-        ],
-        "specific_target_organ_toxicity_repeated_exposures": [
-            "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
-        ],
         "sds_section8_list": ["あり"],
         "products": [
             {
                 "name": "乾燥剤",
+                "sds_section2_label": {
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                },
+                "sds_section2_ghs": {
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    }
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                ],
                 "sds_section3_list": [
                     {
                         "material_name": "生石灰",
@@ -2525,180 +2961,6 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     assert sds.revised_at == create_sds_analisys_completed.revised_at
     assert sds.note == create_sds_analisys_completed.note
 
-    assert (
-        sds.sds_section2_label.bomb
-        == create_sds_analisys_completed.sds_section2_label.bomb
-    )
-    assert (
-        sds.sds_section2_label.fire
-        == create_sds_analisys_completed.sds_section2_label.fire
-    )
-    assert (
-        sds.sds_section2_label.fire_circle
-        == create_sds_analisys_completed.sds_section2_label.fire_circle
-    )
-    assert (
-        sds.sds_section2_label.gas
-        == create_sds_analisys_completed.sds_section2_label.gas
-    )
-    assert (
-        sds.sds_section2_label.toxic
-        == create_sds_analisys_completed.sds_section2_label.toxic
-    )
-    assert (
-        sds.sds_section2_label.corrosion
-        == create_sds_analisys_completed.sds_section2_label.corrosion
-    )
-    assert (
-        sds.sds_section2_label.exclamation
-        == create_sds_analisys_completed.sds_section2_label.exclamation
-    )
-    assert (
-        sds.sds_section2_label.health
-        == create_sds_analisys_completed.sds_section2_label.health
-    )
-    assert (
-        sds.sds_section2_label.environment
-        == create_sds_analisys_completed.sds_section2_label.environment
-    )
-    assert (
-        sds.sds_section2_label.signal_words
-        == create_sds_analisys_completed.sds_section2_label.signal_words
-    )
-
-    assert (
-        sds.sds_section2_ghs.explosives
-        == create_sds_analisys_completed.sds_section2_ghs.explosives
-    )
-    assert (
-        sds.sds_section2_ghs.flammable_gases
-        == create_sds_analisys_completed.sds_section2_ghs.flammable_gases
-    )
-    assert (
-        sds.sds_section2_ghs.aerosols
-        == create_sds_analisys_completed.sds_section2_ghs.aerosols
-    )
-    assert (
-        sds.sds_section2_ghs.oxidizing_gases
-        == create_sds_analisys_completed.sds_section2_ghs.oxidizing_gases
-    )
-    assert (
-        sds.sds_section2_ghs.gases_under_pressure
-        == create_sds_analisys_completed.sds_section2_ghs.gases_under_pressure
-    )
-    assert (
-        sds.sds_section2_ghs.flammable_liquids
-        == create_sds_analisys_completed.sds_section2_ghs.flammable_liquids
-    )
-    assert (
-        sds.sds_section2_ghs.flammable_solids
-        == create_sds_analisys_completed.sds_section2_ghs.flammable_solids
-    )
-    assert (
-        sds.sds_section2_ghs.self_reactive
-        == create_sds_analisys_completed.sds_section2_ghs.self_reactive
-    )
-    assert (
-        sds.sds_section2_ghs.pyrophoric_liquids
-        == create_sds_analisys_completed.sds_section2_ghs.pyrophoric_liquids
-    )
-    assert (
-        sds.sds_section2_ghs.pyrophoric_solids
-        == create_sds_analisys_completed.sds_section2_ghs.pyrophoric_solids
-    )
-    assert (
-        sds.sds_section2_ghs.self_heating
-        == create_sds_analisys_completed.sds_section2_ghs.self_heating
-    )
-    assert (
-        sds.sds_section2_ghs.substances_and_mixtures
-        == create_sds_analisys_completed.sds_section2_ghs.substances_and_mixtures
-    )
-    assert (
-        sds.sds_section2_ghs.oxidizing_liquids
-        == create_sds_analisys_completed.sds_section2_ghs.oxidizing_liquids
-    )
-    assert (
-        sds.sds_section2_ghs.oxidizing_solids
-        == create_sds_analisys_completed.sds_section2_ghs.oxidizing_solids
-    )
-    assert (
-        sds.sds_section2_ghs.organic_peroxides
-        == create_sds_analisys_completed.sds_section2_ghs.organic_peroxides
-    )
-    assert (
-        sds.sds_section2_ghs.corrosive_to_metals
-        == create_sds_analisys_completed.sds_section2_ghs.corrosive_to_metals
-    )
-    assert (
-        sds.sds_section2_ghs.desensitized_explosives
-        == create_sds_analisys_completed.sds_section2_ghs.desensitized_explosives
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_oral
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_oral
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_dermal
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_dermal
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_gases
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_inhalation_gases
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_vapours
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_inhalation_vapours
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_dusts
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_inhalation_dusts
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_mists
-        == create_sds_analisys_completed.sds_section2_ghs.acute_toxicity_inhalation_mists
-    )
-    assert (
-        sds.sds_section2_ghs.skin_corrosion_irritation
-        == create_sds_analisys_completed.sds_section2_ghs.skin_corrosion_irritation
-    )
-    assert (
-        sds.sds_section2_ghs.serious_eye_damage_irritation
-        == create_sds_analisys_completed.sds_section2_ghs.serious_eye_damage_irritation
-    )
-    assert (
-        sds.sds_section2_ghs.respiratory_sensitization
-        == create_sds_analisys_completed.sds_section2_ghs.respiratory_sensitization
-    )
-    assert (
-        sds.sds_section2_ghs.skin_sensitization
-        == create_sds_analisys_completed.sds_section2_ghs.skin_sensitization
-    )
-    assert (
-        sds.sds_section2_ghs.germ_cell_mutagenicity
-        == create_sds_analisys_completed.sds_section2_ghs.germ_cell_mutagenicity
-    )
-    assert (
-        sds.sds_section2_ghs.carcinogenicity
-        == create_sds_analisys_completed.sds_section2_ghs.carcinogenicity
-    )
-    assert (
-        sds.sds_section2_ghs.aspiration_hazard
-        == create_sds_analisys_completed.sds_section2_ghs.aspiration_hazard
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == create_sds_analisys_completed.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == create_sds_analisys_completed.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_ozone_layer
-        == create_sds_analisys_completed.sds_section2_ghs.hazardous_to_the_ozone_layer
-    )
-
     assert len(sds.sds_products) == len(create_sds_analisys_completed.sds_products)
     assert (
         sds.sds_products[0].name == create_sds_analisys_completed.sds_products[0].name
@@ -2707,9 +2969,239 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
         sds.sds_products[0].sds_id
         == create_sds_analisys_completed.sds_products[0].sds_id
     )
+
     assert (
-        sds.sds_products[0].sds_id
-        == create_sds_analisys_completed.sds_products[0].sds_id
+        sds.sds_products[0].sds_section2_label.bomb
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.bomb
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.fire
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.fire_circle
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire_circle
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.gas
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.gas
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.toxic
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.toxic
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.corrosion
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.corrosion
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.exclamation
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.exclamation
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.health
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.health
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.environment
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.environment
+    )
+    assert (
+        sds.sds_products[0].sds_section2_label.signal_words
+        == create_sds_analisys_completed.sds_products[0].sds_section2_label.signal_words
+    )
+
+    assert (
+        sds.sds_products[0].sds_section2_ghs.explosives
+        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.explosives
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_gases
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.flammable_gases
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.aerosols
+        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.aerosols
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.oxidizing_gases
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.oxidizing_gases
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.gases_under_pressure
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.gases_under_pressure
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_liquids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.flammable_liquids
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_solids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.flammable_solids
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.self_reactive
+        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.self_reactive
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.pyrophoric_liquids
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.pyrophoric_solids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.pyrophoric_solids
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.self_heating
+        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.self_heating
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.substances_and_mixtures
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.substances_and_mixtures
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.oxidizing_liquids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.oxidizing_liquids
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.oxidizing_solids
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.oxidizing_solids
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.organic_peroxides
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.organic_peroxides
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.corrosive_to_metals
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.corrosive_to_metals
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.desensitized_explosives
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.desensitized_explosives
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_oral
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_dermal
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_inhalation_gases
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_inhalation_vapours
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_inhalation_dusts
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.acute_toxicity_inhalation_mists
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.skin_corrosion_irritation
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.serious_eye_damage_irritation
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.respiratory_sensitization
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.respiratory_sensitization
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.skin_sensitization
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.skin_sensitization
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.germ_cell_mutagenicity
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.carcinogenicity
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.carcinogenicity
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.aspiration_hazard
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.aspiration_hazard
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+    )
+    assert (
+        sds.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer
+        == create_sds_analisys_completed.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_ozone_layer
     )
 
     assert len(sds.assistant_logs) == 1
@@ -3155,80 +3647,6 @@ def test_update_by_excel_success_1(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == True
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == True
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == True
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "危険 ; Danger"
-
-    assert sds.sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
-    assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.aerosols == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.gases_under_pressure == "圧縮ガス ; Compressed gas"
-    assert sds.sds_section2_ghs.flammable_liquids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.flammable_solids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.self_reactive == "タイプ A ; TypeA"
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.self_heating == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.substances_and_mixtures == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.oxidizing_solids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.organic_peroxides == "タイプ A ; TypeA"
-    assert sds.sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.desensitized_explosives == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.skin_corrosion_irritation == "区分1A ; Category1A"
-    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.respiratory_sensitization == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "区分1A ; Category1A"
-    assert sds.sds_section2_ghs.carcinogenicity == "区分1A ; Category1A"
-    assert sds.sds_section2_ghs.aspiration_hazard == "区分1 ; Category1"
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 ; Category1"
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 ; Category1"
-    )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 ; Category1"
-
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 2
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
-    )
-
     assert len(sds.sds_section8_list) == 1
     assert sds.sds_section8_list[0].skin_protection == "あり"
 
@@ -3236,6 +3654,246 @@ def test_update_by_excel_success_1(
     assert len(sds.sds_products) == 2
     assert sds.sds_products[0].name == "エージレス®︎"
     assert sds.sds_products[1].name == "エージレスチェッカー"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == True
+    assert sds.sds_products[0].sds_section2_label.fire == True
+    assert sds.sds_products[0].sds_section2_label.fire_circle == True
+    assert sds.sds_products[0].sds_section2_label.gas == True
+    assert sds.sds_products[0].sds_section2_label.toxic == True
+    assert sds.sds_products[0].sds_section2_label.corrosion == True
+    assert sds.sds_products[0].sds_section2_label.exclamation == True
+    assert sds.sds_products[0].sds_section2_label.health == True
+    assert sds.sds_products[0].sds_section2_label.environment == True
+    assert sds.sds_products[0].sds_section2_label.signal_words == "危険 ; Danger"
+
+    assert sds.sds_products[0].sds_section2_ghs.sds_id is not None
+    assert sds.sds_products[0].sds_section2_ghs.sds_product_id is not None
+    assert (
+        sds.sds_products[0].sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.flammable_gases == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.aerosols == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.gases_under_pressure
+        == "圧縮ガス ; Compressed gas"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.flammable_liquids == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.flammable_solids == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.self_reactive == "タイプ A ; TypeA"
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.self_heating == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.substances_and_mixtures
+        == "区分1 ; Category1"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_liquids == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_solids == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.organic_peroxides == "タイプ A ; TypeA"
+    assert sds.sds_products[0].sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.desensitized_explosives
+        == "区分1 ; Category1"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation
+        == "区分1A ; Category1A"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.respiratory_sensitization
+        == "区分1 ; Category1"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity
+        == "区分1A ; Category1A"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.carcinogenicity == "区分1A ; Category1A"
+    assert sds.sds_products[0].sds_section2_ghs.aspiration_hazard == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer
+        == "区分1 ; Category1"
+    )
+
+    sds.sds_products[0].sds_section2_ghs_reproductive_toxicities.sort(
+        key=lambda x: x.id
+    )
+    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 2
+    assert (
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[1].text
+        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[0].text
+        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
+    )
+
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures[0].text
+        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
+    )
+
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures[0].text
+        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
+    )
+
+    assert sds.sds_products[1].sds_section2_label.bomb == True
+    assert sds.sds_products[1].sds_section2_label.fire == True
+    assert sds.sds_products[1].sds_section2_label.fire_circle == True
+    assert sds.sds_products[1].sds_section2_label.gas == True
+    assert sds.sds_products[1].sds_section2_label.toxic == True
+    assert sds.sds_products[1].sds_section2_label.corrosion == True
+    assert sds.sds_products[1].sds_section2_label.exclamation == True
+    assert sds.sds_products[1].sds_section2_label.health == True
+    assert sds.sds_products[1].sds_section2_label.environment == True
+    assert sds.sds_products[1].sds_section2_label.signal_words == "危険 ; Danger"
+
+    assert sds.sds_products[1].sds_section2_ghs.sds_id is not None
+    assert sds.sds_products[1].sds_section2_ghs.sds_product_id is not None
+    assert (
+        sds.sds_products[1].sds_section2_ghs.explosives == "不安定爆発物 ; Unstable Explosive"
+    )
+    assert sds.sds_products[1].sds_section2_ghs.flammable_gases == "区分1 ; Category1"
+    assert sds.sds_products[1].sds_section2_ghs.aerosols == "区分1 ; Category1"
+    assert sds.sds_products[1].sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
+    assert (
+        sds.sds_products[1].sds_section2_ghs.gases_under_pressure
+        == "圧縮ガス ; Compressed gas"
+    )
+    assert sds.sds_products[1].sds_section2_ghs.flammable_liquids == "区分1 ; Category1"
+    assert sds.sds_products[1].sds_section2_ghs.flammable_solids == "区分1 ; Category1"
+    assert sds.sds_products[1].sds_section2_ghs.self_reactive == "タイプ A ; TypeA"
+    assert sds.sds_products[1].sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
+    assert sds.sds_products[1].sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
+    assert sds.sds_products[1].sds_section2_ghs.self_heating == "区分1 ; Category1"
+    assert (
+        sds.sds_products[1].sds_section2_ghs.substances_and_mixtures
+        == "区分1 ; Category1"
+    )
+    assert sds.sds_products[1].sds_section2_ghs.oxidizing_liquids == "区分1 ; Category1"
+    assert sds.sds_products[1].sds_section2_ghs.oxidizing_solids == "区分1 ; Category1"
+    assert sds.sds_products[1].sds_section2_ghs.organic_peroxides == "タイプ A ; TypeA"
+    assert sds.sds_products[1].sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
+    assert (
+        sds.sds_products[1].sds_section2_ghs.desensitized_explosives
+        == "区分1 ; Category1"
+    )
+    assert sds.sds_products[1].sds_section2_ghs.acute_toxicity_oral == "区分1 ; Category1"
+    assert (
+        sds.sds_products[1].sds_section2_ghs.acute_toxicity_dermal == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs.acute_toxicity_inhalation_gases
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs.acute_toxicity_inhalation_vapours
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs.acute_toxicity_inhalation_dusts
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs.acute_toxicity_inhalation_mists
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs.skin_corrosion_irritation
+        == "区分1A ; Category1A"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs.serious_eye_damage_irritation
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs.respiratory_sensitization
+        == "区分1 ; Category1"
+    )
+    assert sds.sds_products[1].sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
+    assert (
+        sds.sds_products[1].sds_section2_ghs.germ_cell_mutagenicity
+        == "区分1A ; Category1A"
+    )
+    assert sds.sds_products[1].sds_section2_ghs.carcinogenicity == "区分1A ; Category1A"
+    assert sds.sds_products[1].sds_section2_ghs.aspiration_hazard == "区分1 ; Category1"
+    assert (
+        sds.sds_products[1].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[
+            1
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == "区分1 ; Category1"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs.hazardous_to_the_ozone_layer
+        == "区分1 ; Category1"
+    )
+
+    sds.sds_products[1].sds_section2_ghs_reproductive_toxicities.sort(
+        key=lambda x: x.id
+    )
+    assert len(sds.sds_products[1].sds_section2_ghs_reproductive_toxicities) == 2
+    assert (
+        sds.sds_products[1].sds_section2_ghs_reproductive_toxicities[1].text
+        == "区分1B ; Category1B(発生への影響 ; Developmental Effects|骨化遅延 ; Ossification Delay|体重減少 ; Weight Loss)"
+    )
+    assert (
+        sds.sds_products[1].sds_section2_ghs_reproductive_toxicities[0].text
+        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|水頭症 ; Hydrocephalus)"
+    )
+
+    assert len(sds.sds_products[1].sds_section2_ghs_toxicity_single_exposures) == 1
+    assert (
+        sds.sds_products[1].sds_section2_ghs_toxicity_single_exposures[0].text
+        == "区分2 ; Category2(呼吸器系 ; Respiratory System|全身毒性 ; Systemic Toxicity)"
+    )
+
+    assert len(sds.sds_products[1].sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert (
+        sds.sds_products[1].sds_section2_ghs_toxicity_repeated_exposures[0].text
+        == "区分1 ; Category1(気道刺激性 ; Respiratory Tract Irritation)"
+    )
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section3_list) == 2
@@ -3498,75 +4156,98 @@ def test_update_by_excel_success_2(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert sds.sds_section2_label.bomb == False
-    assert sds.sds_section2_label.fire == False
-    assert sds.sds_section2_label.fire_circle == False
-    assert sds.sds_section2_label.gas == False
-    assert sds.sds_section2_label.toxic == False
-    assert sds.sds_section2_label.corrosion == False
-    assert sds.sds_section2_label.exclamation == False
-    assert sds.sds_section2_label.health == False
-    assert sds.sds_section2_label.environment == False
-    assert sds.sds_section2_label.signal_words == "なし"
-
-    assert sds.sds_section2_ghs.explosives == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.flammable_gases == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.aerosols == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.oxidizing_gases == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.gases_under_pressure == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.flammable_liquids == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.flammable_solids == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.self_reactive == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.self_heating == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.substances_and_mixtures == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.oxidizing_solids == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.organic_peroxides == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.corrosive_to_metals == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.desensitized_explosives == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.skin_corrosion_irritation == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.respiratory_sensitization == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.skin_sensitization == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.carcinogenicity == "イレギュラーデータ"
-    assert sds.sds_section2_ghs.aspiration_hazard == "イレギュラーデータ"
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute == "イレギュラーデータ"
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "イレギュラーデータ"
-    )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "イレギュラーデータ"
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 1
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
-    )
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
-    )
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 1
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
-    )
-
     assert len(sds.sds_section8_list) == 0
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "HDPE"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == False
+    assert sds.sds_products[0].sds_section2_label.fire == False
+    assert sds.sds_products[0].sds_section2_label.fire_circle == False
+    assert sds.sds_products[0].sds_section2_label.gas == False
+    assert sds.sds_products[0].sds_section2_label.toxic == False
+    assert sds.sds_products[0].sds_section2_label.corrosion == False
+    assert sds.sds_products[0].sds_section2_label.exclamation == False
+    assert sds.sds_products[0].sds_section2_label.health == False
+    assert sds.sds_products[0].sds_section2_label.environment == False
+    assert sds.sds_products[0].sds_section2_label.signal_words == "なし"
+    assert sds.sds_products[0].sds_section2_ghs.sds_id is not None
+    assert sds.sds_products[0].sds_section2_ghs.sds_product_id is not None
+    assert sds.sds_products[0].sds_section2_ghs.explosives == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.flammable_gases == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.aerosols == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_gases == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.gases_under_pressure == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.flammable_liquids == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.flammable_solids == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.self_reactive == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_solids == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.self_heating == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.substances_and_mixtures == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_liquids == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_solids == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.organic_peroxides == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.corrosive_to_metals == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.desensitized_explosives == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal == "イレギュラーデータ"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
+        == "イレギュラーデータ"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
+        == "イレギュラーデータ"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
+        == "イレギュラーデータ"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
+        == "イレギュラーデータ"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation == "イレギュラーデータ"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
+        == "イレギュラーデータ"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.respiratory_sensitization == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.skin_sensitization == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.carcinogenicity == "イレギュラーデータ"
+    assert sds.sds_products[0].sds_section2_ghs.aspiration_hazard == "イレギュラーデータ"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == "イレギュラーデータ"
+    )
+    assert (
+        sds.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == "イレギュラーデータ"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer == "イレギュラーデータ"
+    )
+
+    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[0].text
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
+    )
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures[0].text
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
+    )
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 1
+    assert (
+        sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures[0].text
+        == "イレギュラーデータ(イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ|イレギュラーデータ)"
+    )
+
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section3_list) == 2
     assert (
@@ -3834,67 +4515,80 @@ def test_update_by_excel_success_3(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == False
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == False
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.toxic == False
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == False
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "警告 ; Warning"
-
-    assert (
-        sds.sds_section2_ghs.explosives
-        == "等級 1.6 ; Division 1.6|等級 1.4 ; Division 1.4|等級 1.2 ; Division 1.2"
-    )
-    assert sds.sds_section2_ghs.flammable_gases == "区分2 ; Category2|区分1 ; Category1"
-    assert sds.sds_section2_ghs.aerosols == "-"
-    assert sds.sds_section2_ghs.oxidizing_gases == "-"
-    assert sds.sds_section2_ghs.gases_under_pressure == "-"
-    assert sds.sds_section2_ghs.flammable_liquids == "区分3 ; Category3"
-    assert sds.sds_section2_ghs.flammable_solids == "-"
-    assert sds.sds_section2_ghs.self_reactive == "-"
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "-"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "-"
-    assert sds.sds_section2_ghs.self_heating == "-"
-    assert sds.sds_section2_ghs.substances_and_mixtures == "-"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "区分3 ; Category3"
-    assert sds.sds_section2_ghs.oxidizing_solids == "-"
-    assert sds.sds_section2_ghs.organic_peroxides == "-"
-    assert sds.sds_section2_ghs.corrosive_to_metals == "-"
-    assert sds.sds_section2_ghs.desensitized_explosives == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "区分2 ; Category2"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "区分4 ; Category4"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "区分3 ; Category3"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
-    assert sds.sds_section2_ghs.skin_corrosion_irritation == "-"
-    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "-"
-    assert sds.sds_section2_ghs.respiratory_sensitization == "-"
-    assert sds.sds_section2_ghs.skin_sensitization == "-"
-    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "-"
-    assert sds.sds_section2_ghs.carcinogenicity == "-"
-    assert sds.sds_section2_ghs.aspiration_hazard == "-"
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 ; Category1|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 ; Category1|区分3 ; Category3"
-    )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
-
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
     assert len(sds.sds_section8_list) == 0
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "LDPE"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == True
+    assert sds.sds_products[0].sds_section2_label.fire == False
+    assert sds.sds_products[0].sds_section2_label.fire_circle == True
+    assert sds.sds_products[0].sds_section2_label.gas == False
+    assert sds.sds_products[0].sds_section2_label.corrosion == True
+    assert sds.sds_products[0].sds_section2_label.toxic == False
+    assert sds.sds_products[0].sds_section2_label.exclamation == True
+    assert sds.sds_products[0].sds_section2_label.health == False
+    assert sds.sds_products[0].sds_section2_label.environment == True
+    assert sds.sds_products[0].sds_section2_label.signal_words == "警告 ; Warning"
+    assert sds.sds_products[0].sds_section2_ghs.sds_id is not None
+    assert sds.sds_products[0].sds_section2_ghs.sds_product_id is not None
+    assert (
+        sds.sds_products[0].sds_section2_ghs.explosives
+        == "等級 1.6 ; Division 1.6|等級 1.4 ; Division 1.4|等級 1.2 ; Division 1.2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_gases
+        == "区分2 ; Category2|区分1 ; Category1"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.aerosols == "-"
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_gases == "-"
+    assert sds.sds_products[0].sds_section2_ghs.gases_under_pressure == "-"
+    assert sds.sds_products[0].sds_section2_ghs.flammable_liquids == "区分3 ; Category3"
+    assert sds.sds_products[0].sds_section2_ghs.flammable_solids == "-"
+    assert sds.sds_products[0].sds_section2_ghs.self_reactive == "-"
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids == "-"
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_solids == "-"
+    assert sds.sds_products[0].sds_section2_ghs.self_heating == "-"
+    assert sds.sds_products[0].sds_section2_ghs.substances_and_mixtures == "-"
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_liquids == "区分3 ; Category3"
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_solids == "-"
+    assert sds.sds_products[0].sds_section2_ghs.organic_peroxides == "-"
+    assert sds.sds_products[0].sds_section2_ghs.corrosive_to_metals == "-"
+    assert sds.sds_products[0].sds_section2_ghs.desensitized_explosives == "-"
+    assert sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral == "区分2 ; Category2"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal == "区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
+        == "区分3 ; Category3"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
+    assert sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
+    assert sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
+    assert sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation == "-"
+    assert sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation == "-"
+    assert sds.sds_products[0].sds_section2_ghs.respiratory_sensitization == "-"
+    assert sds.sds_products[0].sds_section2_ghs.skin_sensitization == "-"
+    assert sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity == "-"
+    assert sds.sds_products[0].sds_section2_ghs.carcinogenicity == "-"
+    assert sds.sds_products[0].sds_section2_ghs.aspiration_hazard == "-"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == "区分1 ; Category1|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == "区分1 ; Category1|区分3 ; Category3"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
+
+    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 0
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 0
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 0
+
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section3_list) == 2
     assert (
@@ -4111,59 +4805,65 @@ def test_update_by_excel_success_5(
 
     assert sds.deleted_at == create_sdses_analisys_completed[0].deleted_at
 
-    assert sds.sds_section2_label.bomb is False
-    assert sds.sds_section2_label.fire is False
-    assert sds.sds_section2_label.fire_circle is False
-    assert sds.sds_section2_label.gas is False
-    assert sds.sds_section2_label.toxic is False
-    assert sds.sds_section2_label.corrosion is False
-    assert sds.sds_section2_label.exclamation is False
-    assert sds.sds_section2_label.health is False
-    assert sds.sds_section2_label.environment is False
-    assert sds.sds_section2_label.signal_words == "なし"
-
-    assert sds.sds_section2_ghs.explosives == "-"
-    assert sds.sds_section2_ghs.flammable_gases == "-"
-    assert sds.sds_section2_ghs.aerosols == "-"
-    assert sds.sds_section2_ghs.oxidizing_gases == "-"
-    assert sds.sds_section2_ghs.gases_under_pressure == "-"
-    assert sds.sds_section2_ghs.flammable_liquids == "-"
-    assert sds.sds_section2_ghs.flammable_solids == "-"
-    assert sds.sds_section2_ghs.self_reactive == "-"
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "-"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "-"
-    assert sds.sds_section2_ghs.self_heating == "-"
-    assert sds.sds_section2_ghs.substances_and_mixtures == "-"
-    assert sds.sds_section2_ghs.oxidizing_liquids == "-"
-    assert sds.sds_section2_ghs.oxidizing_solids == "-"
-    assert sds.sds_section2_ghs.organic_peroxides == "-"
-    assert sds.sds_section2_ghs.corrosive_to_metals == "-"
-    assert sds.sds_section2_ghs.desensitized_explosives == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_oral == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_dermal == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_gases == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
-    assert sds.sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
-    assert sds.sds_section2_ghs.skin_corrosion_irritation == "-"
-    assert sds.sds_section2_ghs.serious_eye_damage_irritation == "-"
-    assert sds.sds_section2_ghs.respiratory_sensitization == "-"
-    assert sds.sds_section2_ghs.skin_sensitization == "-"
-    assert sds.sds_section2_ghs.germ_cell_mutagenicity == "-"
-    assert sds.sds_section2_ghs.carcinogenicity == "-"
-    assert sds.sds_section2_ghs.aspiration_hazard == "-"
-    assert sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute == "-"
-    assert sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term == "-"
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
-
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 0
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 0
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 0
-
     assert len(sds.sds_products) == 50
     sds.sds_products.sort(key=lambda x: x.id)
     for i, product in enumerate(sds.sds_products):
         assert re.match(r"うまい棒[0-9]{0,1}", product.name)
+
+        assert product.sds_section2_label.bomb is False
+        assert product.sds_section2_label.fire is False
+        assert product.sds_section2_label.fire_circle is False
+        assert product.sds_section2_label.gas is False
+        assert product.sds_section2_label.toxic is False
+        assert product.sds_section2_label.corrosion is False
+        assert product.sds_section2_label.exclamation is False
+        assert product.sds_section2_label.health is False
+        assert product.sds_section2_label.environment is False
+        assert product.sds_section2_label.signal_words == "なし"
+        assert product.sds_section2_ghs.sds_id is not None
+        assert product.sds_section2_ghs.sds_product_id is not None
+        assert product.sds_section2_ghs.explosives == "-"
+        assert product.sds_section2_ghs.flammable_gases == "-"
+        assert product.sds_section2_ghs.aerosols == "-"
+        assert product.sds_section2_ghs.oxidizing_gases == "-"
+        assert product.sds_section2_ghs.gases_under_pressure == "-"
+        assert product.sds_section2_ghs.flammable_liquids == "-"
+        assert product.sds_section2_ghs.flammable_solids == "-"
+        assert product.sds_section2_ghs.self_reactive == "-"
+        assert product.sds_section2_ghs.pyrophoric_liquids == "-"
+        assert product.sds_section2_ghs.pyrophoric_solids == "-"
+        assert product.sds_section2_ghs.self_heating == "-"
+        assert product.sds_section2_ghs.substances_and_mixtures == "-"
+        assert product.sds_section2_ghs.oxidizing_liquids == "-"
+        assert product.sds_section2_ghs.oxidizing_solids == "-"
+        assert product.sds_section2_ghs.organic_peroxides == "-"
+        assert product.sds_section2_ghs.corrosive_to_metals == "-"
+        assert product.sds_section2_ghs.desensitized_explosives == "-"
+        assert product.sds_section2_ghs.acute_toxicity_oral == "-"
+        assert product.sds_section2_ghs.acute_toxicity_dermal == "-"
+        assert product.sds_section2_ghs.acute_toxicity_inhalation_gases == "-"
+        assert product.sds_section2_ghs.acute_toxicity_inhalation_vapours == "-"
+        assert product.sds_section2_ghs.acute_toxicity_inhalation_dusts == "-"
+        assert product.sds_section2_ghs.acute_toxicity_inhalation_mists == "-"
+        assert product.sds_section2_ghs.skin_corrosion_irritation == "-"
+        assert product.sds_section2_ghs.serious_eye_damage_irritation == "-"
+        assert product.sds_section2_ghs.respiratory_sensitization == "-"
+        assert product.sds_section2_ghs.skin_sensitization == "-"
+        assert product.sds_section2_ghs.germ_cell_mutagenicity == "-"
+        assert product.sds_section2_ghs.carcinogenicity == "-"
+        assert product.sds_section2_ghs.aspiration_hazard == "-"
+        assert (
+            product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute == "-"
+        )
+        assert (
+            product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+            == "-"
+        )
+        assert product.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
+
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 0
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 0
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 0
 
         product.sds_section3_list.sort(key=lambda x: x.id)
         assert len(product.sds_section3_list) == 1
@@ -4323,166 +5023,191 @@ def test_update_by_excel_success_6(
                 == "03-1111-2222|03-3333-4444|03-5555-6666|03-7777-8888|03-9999-0000"
             )
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == True
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == True
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == True
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "警告 ; Warning"
+        assert len(sds_product.sds_section2_ghs_reproductive_toxicities) == 4
+        sds_product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[2].text
+            == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[3].text
+            == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
 
-    assert (
-        sds.sds_section2_ghs.explosives
-        == "等級 1.1 ; Division 1.1|等級 1.2 ; Division 1.2|等級 1.3 ; Division 1.3|等級 1.4 ; Division 1.4"
-    )
-    assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1|区分2 ; Category2"
-    assert sds.sds_section2_ghs.aerosols == "区分1 ; Category1|区分2 ; Category2"
-    assert sds.sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
-    assert (
-        sds.sds_section2_ghs.gases_under_pressure
-        == "圧縮ガス ; Compressed gas|液化ガス ; Liquefied gas|深冷液化ガス ; Refrigerated liquefied gas|溶解ガス ; Dissolved gas"
-    )
-    assert (
-        sds.sds_section2_ghs.flammable_liquids
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert sds.sds_section2_ghs.flammable_solids == "区分1 ; Category1|区分2 ; Category2"
-    assert (
-        sds.sds_section2_ghs.self_reactive
-        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
-    )
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.self_heating == "区分1 ; Category1|区分2 ; Category2"
-    assert (
-        sds.sds_section2_ghs.substances_and_mixtures
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.oxidizing_liquids
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.oxidizing_solids
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.organic_peroxides
-        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
-    )
-    assert sds.sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
-    assert (
-        sds.sds_section2_ghs.desensitized_explosives
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_oral
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_dermal
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_gases
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_vapours
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_dusts
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_mists
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.skin_corrosion_irritation
-        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分1C ; Category1C"
-    )
-    assert (
-        sds.sds_section2_ghs.serious_eye_damage_irritation
-        == "区分1 ; Category1|区分2 ; Category2|区分2A ; Category2A|区分2B ; Category2B"
-    )
-    assert (
-        sds.sds_section2_ghs.respiratory_sensitization
-        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B"
-    )
-    assert sds.sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
-    assert (
-        sds.sds_section2_ghs.germ_cell_mutagenicity
-        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
-    )
-    assert (
-        sds.sds_section2_ghs.carcinogenicity
-        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
-    )
-    assert sds.sds_section2_ghs.aspiration_hazard == "区分1 ; Category1|区分2 ; Category2"
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 ; Category1"
+        assert len(sds_product.sds_section2_ghs_toxicity_single_exposures) == 3
+        sds_product.sds_section2_ghs_toxicity_single_exposures.sort(
+            key=lambda x: x.text
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[1].text
+            == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[2].text
+            == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
 
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 4
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[2].text
-        == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[3].text
-        == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 3
-    sds.sds_section2_ghs_toxicity_single_exposures.sort(key=lambda x: x.text)
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[2].text
-        == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-
-    sds.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 2
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
-    )
+        sds_product.sds_section2_ghs_toxicity_repeated_exposures.sort(
+            key=lambda x: x.text
+        )
+        assert len(sds_product.sds_section2_ghs_toxicity_repeated_exposures) == 2
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[1].text
+            == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        )
 
     assert len(sds.sds_section8_list) == 0
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "カラーボックス"
+
+    assert sds.sds_products[0].sds_section2_label.bomb == True
+    assert sds.sds_products[0].sds_section2_label.fire == True
+    assert sds.sds_products[0].sds_section2_label.fire_circle == True
+    assert sds.sds_products[0].sds_section2_label.gas == True
+    assert sds.sds_products[0].sds_section2_label.toxic == True
+    assert sds.sds_products[0].sds_section2_label.corrosion == True
+    assert sds.sds_products[0].sds_section2_label.exclamation == True
+    assert sds.sds_products[0].sds_section2_label.health == True
+    assert sds.sds_products[0].sds_section2_label.environment == True
+    assert sds.sds_products[0].sds_section2_label.signal_words == "警告 ; Warning"
+    assert sds.sds_products[0].sds_section2_ghs.sds_id is not None
+    assert sds.sds_products[0].sds_section2_ghs.sds_product_id is not None
+    assert (
+        sds.sds_products[0].sds_section2_ghs.explosives
+        == "等級 1.1 ; Division 1.1|等級 1.2 ; Division 1.2|等級 1.3 ; Division 1.3|等級 1.4 ; Division 1.4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_gases
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.aerosols
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.gases_under_pressure
+        == "圧縮ガス ; Compressed gas|液化ガス ; Liquefied gas|深冷液化ガス ; Refrigerated liquefied gas|溶解ガス ; Dissolved gas"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_liquids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_solids
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.self_reactive
+        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.self_heating
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.substances_and_mixtures
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.oxidizing_liquids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.oxidizing_solids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.organic_peroxides
+        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.desensitized_explosives
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分1C ; Category1C"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
+        == "区分1 ; Category1|区分2 ; Category2|区分2A ; Category2A|区分2B ; Category2B"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.respiratory_sensitization
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.carcinogenicity
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.aspiration_hazard
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer
+        == "区分1 ; Category1"
+    )
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.material_name)
     assert len(sds.sds_products[0].sds_section3_list) == 2
@@ -4834,166 +5559,191 @@ def test_update_by_excel_success_7(
                 == "03-1111-2222|03-3333-4444|03-5555-6666|03-7777-8888|03-9999-0000"
             )
 
-    assert sds.sds_section2_label.bomb == True
-    assert sds.sds_section2_label.fire == True
-    assert sds.sds_section2_label.fire_circle == True
-    assert sds.sds_section2_label.gas == True
-    assert sds.sds_section2_label.toxic == True
-    assert sds.sds_section2_label.corrosion == True
-    assert sds.sds_section2_label.exclamation == True
-    assert sds.sds_section2_label.health == True
-    assert sds.sds_section2_label.environment == True
-    assert sds.sds_section2_label.signal_words == "危険(高温条件下)"
+        assert len(sds_product.sds_section2_ghs_reproductive_toxicities) == 4
+        sds_product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[0].text
+            == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[1].text
+            == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[2].text
+            == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_reproductive_toxicities[3].text
+            == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
+        )
 
-    assert (
-        sds.sds_section2_ghs.explosives
-        == "等級 1.1 ; Division 1.1|等級 1.2 ; Division 1.2|等級 1.3 ; Division 1.3|等級 1.4 ; Division 1.4"
-    )
-    assert sds.sds_section2_ghs.flammable_gases == "区分1 ; Category1|区分2 ; Category2"
-    assert sds.sds_section2_ghs.aerosols == "区分1 ; Category1|区分2 ; Category2"
-    assert sds.sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
-    assert (
-        sds.sds_section2_ghs.gases_under_pressure
-        == "圧縮ガス ; Compressed gas|液化ガス ; Liquefied gas|深冷液化ガス ; Refrigerated liquefied gas|溶解ガス ; Dissolved gas"
-    )
-    assert (
-        sds.sds_section2_ghs.flammable_liquids
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert sds.sds_section2_ghs.flammable_solids == "区分1 ; Category1|区分2 ; Category2"
-    assert (
-        sds.sds_section2_ghs.self_reactive
-        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
-    )
-    assert sds.sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
-    assert sds.sds_section2_ghs.self_heating == "区分1 ; Category1|区分2 ; Category2"
-    assert (
-        sds.sds_section2_ghs.substances_and_mixtures
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.oxidizing_liquids
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.oxidizing_solids
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.organic_peroxides
-        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
-    )
-    assert sds.sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
-    assert (
-        sds.sds_section2_ghs.desensitized_explosives
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_oral
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_dermal
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_gases
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_vapours
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_dusts
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.acute_toxicity_inhalation_mists
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert (
-        sds.sds_section2_ghs.skin_corrosion_irritation
-        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分1C ; Category1C"
-    )
-    assert (
-        sds.sds_section2_ghs.serious_eye_damage_irritation
-        == "区分1 ; Category1|区分2 ; Category2|区分2A ; Category2A|区分2B ; Category2B"
-    )
-    assert (
-        sds.sds_section2_ghs.respiratory_sensitization
-        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B"
-    )
-    assert sds.sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
-    assert (
-        sds.sds_section2_ghs.germ_cell_mutagenicity
-        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
-    )
-    assert (
-        sds.sds_section2_ghs.carcinogenicity
-        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
-    )
-    assert sds.sds_section2_ghs.aspiration_hazard == "区分1 ; Category1|区分2 ; Category2"
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
-    )
-    assert (
-        sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
-    )
-    assert sds.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 ; Category1"
+        assert len(sds_product.sds_section2_ghs_toxicity_single_exposures) == 3
+        sds_product.sds_section2_ghs_toxicity_single_exposures.sort(
+            key=lambda x: x.text
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[0].text
+            == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[1].text
+            == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_single_exposures[2].text
+            == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
+        )
 
-    assert len(sds.sds_section2_ghs_reproductive_toxicities) == 4
-    sds.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[0].text
-        == "区分1 ; Category1(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[1].text
-        == "区分1A ; Category1A(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[2].text
-        == "区分1B ; Category1B(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-    assert (
-        sds.sds_section2_ghs_reproductive_toxicities[3].text
-        == "区分2 ; Category2(授乳に対するまたは授乳を介した影響 ; Effects on or Through Lactation|授乳影響 ; Lactation Effects|奇形 ; Malformations|体重減少 ; Weight Loss|水頭症 ; Hydrocephalus|骨化遅延 ; Ossification Delay|発生への影響 ; Developmental Effects)"
-    )
-
-    assert len(sds.sds_section2_ghs_toxicity_single_exposures) == 3
-    sds.sds_section2_ghs_toxicity_single_exposures.sort(key=lambda x: x.text)
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_single_exposures[2].text
-        == "区分3 ; Category3(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|神経系 ; Nervous System|中枢神経系 ; Central Nervous System|腎臓 ; Kidney|全身毒性 ; Systemic Toxicity|肝臓 ; Liver)"
-    )
-
-    sds.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
-    assert len(sds.sds_section2_ghs_toxicity_repeated_exposures) == 2
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[0].text
-        == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
-    )
-    assert (
-        sds.sds_section2_ghs_toxicity_repeated_exposures[1].text
-        == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
-    )
+        sds_product.sds_section2_ghs_toxicity_repeated_exposures.sort(
+            key=lambda x: x.text
+        )
+        assert len(sds_product.sds_section2_ghs_toxicity_repeated_exposures) == 2
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[0].text
+            == "区分1 ; Category1(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        )
+        assert (
+            sds_product.sds_section2_ghs_toxicity_repeated_exposures[1].text
+            == "区分2 ; Category2(呼吸器 ; Respiratory Tract|呼吸器系 ; Respiratory System|肺 ; Lung|気道刺激性 ; Respiratory Tract Irritation|麻酔性 ; Anesthetic Properties|麻酔作用 ; Anesthetic Effects|麻酔効果 ; Anesthetic Effect|骨化遅延 ; Ossification Delay|末梢神経系 ; Peripheral Nervous System)"
+        )
 
     assert len(sds.sds_section8_list) == 0
 
     assert len(sds.sds_products) == 1
     assert sds.sds_products[0].name == "カラーボックス"
+    assert sds.sds_products[0].sds_section2_ghs.sds_id is not None
+    assert sds.sds_products[0].sds_section2_ghs.sds_product_id is not None
+    assert sds.sds_products[0].sds_section2_label.bomb == True
+    assert sds.sds_products[0].sds_section2_label.fire == True
+    assert sds.sds_products[0].sds_section2_label.fire_circle == True
+    assert sds.sds_products[0].sds_section2_label.gas == True
+    assert sds.sds_products[0].sds_section2_label.toxic == True
+    assert sds.sds_products[0].sds_section2_label.corrosion == True
+    assert sds.sds_products[0].sds_section2_label.exclamation == True
+    assert sds.sds_products[0].sds_section2_label.health == True
+    assert sds.sds_products[0].sds_section2_label.environment == True
+    assert sds.sds_products[0].sds_section2_label.signal_words == "危険(高温条件下)"
+
+    assert (
+        sds.sds_products[0].sds_section2_ghs.explosives
+        == "等級 1.1 ; Division 1.1|等級 1.2 ; Division 1.2|等級 1.3 ; Division 1.3|等級 1.4 ; Division 1.4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_gases
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.aerosols
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.oxidizing_gases == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.gases_under_pressure
+        == "圧縮ガス ; Compressed gas|液化ガス ; Liquefied gas|深冷液化ガス ; Refrigerated liquefied gas|溶解ガス ; Dissolved gas"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_liquids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.flammable_solids
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.self_reactive
+        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids == "区分1 ; Category1"
+    assert sds.sds_products[0].sds_section2_ghs.pyrophoric_solids == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.self_heating
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.substances_and_mixtures
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.oxidizing_liquids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.oxidizing_solids
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.organic_peroxides
+        == "タイプ A ; TypeA|タイプ B ; TypeB|タイプ C ; TypeC|タイプ D ; TypeD"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.corrosive_to_metals == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.desensitized_explosives
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分1C ; Category1C"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
+        == "区分1 ; Category1|区分2 ; Category2|区分2A ; Category2A|区分2B ; Category2B"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.respiratory_sensitization
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B"
+    )
+    assert sds.sds_products[0].sds_section2_ghs.skin_sensitization == "区分1 ; Category1"
+    assert (
+        sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.carcinogenicity
+        == "区分1 ; Category1|区分1A ; Category1A|区分1B ; Category1B|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.aspiration_hazard
+        == "区分1 ; Category1|区分2 ; Category2"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3"
+    )
+    assert (
+        sds.sds_products[
+            0
+        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
+        == "区分1 ; Category1|区分2 ; Category2|区分3 ; Category3|区分4 ; Category4"
+    )
+    assert (
+        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer
+        == "区分1 ; Category1"
+    )
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.material_name)
     assert len(sds.sds_products[0].sds_section3_list) == 2

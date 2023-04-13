@@ -126,7 +126,7 @@ export const section8ACGIHCateoryList: Array<FormItem> = [
 export const section8DNELDMELCateoryUserList: Array<FormItem> = [
   { value: '-', text: '-' },
   { value: '作業者 ; Worker', text: '作業者 ; Worker' },
-  { value: '消費者 ; Consumer DNEL', text: '消費者 ; Consumer DNEL' },
+  { value: '消費者 ; Consumer', text: '消費者 ; Consumer' },
   { value: 'その他 ; Other', text: 'その他 ; Other' },
 ];
 

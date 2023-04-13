@@ -231,6 +231,92 @@ export interface SdsProduct {
   id: number;
   name: string;
   sds_id: string;
+  sds_section2_label: {
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    bomb: boolean;
+    fire: boolean;
+    fire_circle: boolean;
+    gas: boolean;
+    toxic: boolean;
+    corrosion: boolean;
+    exclamation: boolean;
+    health: boolean;
+    environment: boolean;
+    signal_words: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  };
+  sds_section2_ghs: {
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    explosives: string;
+    flammableGases: string;
+    aerosols: string;
+    oxidizingGases: string;
+    gasesUnderPressure: string;
+    flammableLiquids: string;
+    flammableSolids: string;
+    selfReactive: string;
+    pyrophoricLiquids: string;
+    pyrophoricSolids: string;
+    selfHeating: string;
+    substancesAndMixtures: string;
+    oxidizingLiquids: string;
+    oxidizingSolids: string;
+    organicPeroxides: string;
+    corrosiveToMetals: string;
+    desensitizedExplosives: string;
+    acuteToxicityOral: string;
+    acuteToxicityDermal: string;
+    acuteToxicityInhalationGases: string;
+    acuteToxicityInhalationVapours: string;
+    acuteToxicityInhalationDusts: string;
+    acuteToxicityInhalationMists: string;
+    skinCorrosionIrritation: string;
+    seriousEyeDamageIrritation: string;
+    respiratorySensitization: string;
+    skinSensitization: string;
+    germCellMutagenicity: string;
+    carcinogenicity: string;
+    aspirationHazard: string;
+    hazardousToTheAquaticEnvironmentAcute: string;
+    hazardousToTheAquaticEnvironmentLongTerm: string;
+    hazardousToTheOzoneLayer: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  };
+  sds_section2_ghs_reproductive_toxicities: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section2_ghs_toxicity_single_exposures: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
+  sds_section2_ghs_toxicity_repeated_exposures: Array<{
+    id: number;
+    sds_id: string;
+    sds_product_id: number;
+    text: string;
+    created_at: string;
+    updated_at: string;
+    deleted_at: string | null;
+  }>;
   sds_section3_list: Array<{
     id: number;
     material_name: string;
@@ -448,6 +534,68 @@ const addProduct = (): void => {
     id: 0,
     name: '追加された製品',
     sds_id: '',
+    sds_section2_label: {
+      id: 0,
+      sds_id: '',
+      sds_product_id: 0,
+      bomb: false,
+      fire: false,
+      fire_circle: false,
+      gas: false,
+      toxic: false,
+      corrosion: false,
+      exclamation: false,
+      health: false,
+      environment: false,
+      signal_words: 'なし',
+      created_at: '2022-10-03T06:40:48.580289',
+      updated_at: '2022-10-03T06:40:48.580289',
+      deleted_at: null,
+    },
+    sds_section2_ghs: {
+      id: 0,
+      sds_id: '',
+      sds_product_id: 0,
+      explosives: '-',
+      flammableGases: '-',
+      aerosols: '-',
+      oxidizingGases: '-',
+      gasesUnderPressure: '-',
+      flammableLiquids: '-',
+      flammableSolids: '-',
+      selfReactive: '-',
+      pyrophoricLiquids: '-',
+      pyrophoricSolids: '-',
+      selfHeating: '-',
+      substancesAndMixtures: '-',
+      oxidizingLiquids: '-',
+      oxidizingSolids: '-',
+      organicPeroxides: '-',
+      corrosiveToMetals: '-',
+      desensitizedExplosives: '-',
+      acuteToxicityOral: '-',
+      acuteToxicityDermal: '-',
+      acuteToxicityInhalationGases: '-',
+      acuteToxicityInhalationVapours: '-',
+      acuteToxicityInhalationDusts: '-',
+      acuteToxicityInhalationMists: '-',
+      skinCorrosionIrritation: '-',
+      seriousEyeDamageIrritation: '-',
+      respiratorySensitization: '-',
+      skinSensitization: '-',
+      germCellMutagenicity: '-',
+      carcinogenicity: '-',
+      aspirationHazard: '-',
+      hazardousToTheAquaticEnvironmentAcute: '-',
+      hazardousToTheAquaticEnvironmentLongTerm: '-',
+      hazardousToTheOzoneLayer: '-',
+      created_at: '',
+      updated_at: '',
+      deleted_at: null,
+    },
+    sds_section2_ghs_reproductive_toxicities: [],
+    sds_section2_ghs_toxicity_single_exposures: [],
+    sds_section2_ghs_toxicity_repeated_exposures: [],
     sds_section3_list: [],
     sds_section1_manufacturers: [],
     sds_section1_importers: [],
