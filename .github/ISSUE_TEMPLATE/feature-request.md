@@ -13,15 +13,11 @@ assignees: kazk1210
 slackなどのコミュニケーションログがあればそれも記載
 -->
 
-# Current Problem
+# Details
 <!--
-現状の課題の説明
+現状の課題の説明と提案する機能の内容
 -->
 
-# Proposed Solution
-<!--
-課題に対して、提案する機能の内容
--->
 
 # Todos
 <!--
