@@ -1,7 +1,7 @@
 """add_whitelist_ip_table
 
 Revision ID: 1647cd4b337e
-Revises: 3bf91f1a773c
+Revises: 17b5defb5348
 Create Date: 2023-03-24 13:55:15.357948
 
 """
@@ -12,7 +12,7 @@ from datetime import datetime
 
 # revision identifiers, used by Alembic.
 revision = "1647cd4b337e"
-down_revision = "3bf91f1a773c"
+down_revision = "17b5defb5348"
 branch_labels = None
 depends_on = None
 
