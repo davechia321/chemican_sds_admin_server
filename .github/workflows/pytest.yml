@@ -28,10 +28,19 @@ jobs:
       run: |
         cd backend/app
         poetry install
+    
+    - name: Setup Google Cloud SDK
+      uses: google-github-actions/setup-gcloud@v0.2.1
+      with:
+        service_account_key: ${{ secrets.GCP_SA_KEY }}
+        project_id: sds-ocr
+        export_default_credentials: true
 
     - name: Run pytest
       run: |
         cd backend/app
+        # シークレットを取得して環境変数に設定
+        export PROJECT_NAME=$(gcloud secrets versions access latest --secret="PROJECT_NAME")
         set -e
         set -x
         poetry run pytest -s --cov=app --cov-report=term-missing app/tests/api/api_v1/general/test_utils.py "${@}"
