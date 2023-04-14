@@ -245,6 +245,10 @@ class SdsUpdateBodySection8JSOH(BaseModel):
     material_list: List[SdsUpdateBodySection8JSOHMaterial]
 
 
+class SdsUpdateBodySection15(SdsSection15Update):
+    pass
+
+
 class SdsUpdateBodySection3Cas(BaseModel):
     cas_number: str
 
