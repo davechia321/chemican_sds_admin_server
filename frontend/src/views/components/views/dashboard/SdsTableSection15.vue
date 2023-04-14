@@ -170,7 +170,7 @@
                   :class="{ 'opacity-1': !isEditing }"
                   @click:close="deleteSelectedRegulation1(index)"
                 >
-                  {{ extractJapaneseRegulation1Name(item) }}
+                  {{ extractJapaneseRegulationName(item) }}
                   <v-icon small @click.stop="deleteSelectedRegulation1(index)"
                     >mdi-close</v-icon
                   >
@@ -185,7 +185,7 @@
           <td>
             <v-combobox
               :readonly="!isEditing"
-              :items="[]"
+              :items="selectedRegulation1Children"
               :value="section15.regulation2"
               @change="updateRegulation2"
               name="regulation2"
@@ -202,7 +202,7 @@
                   :class="{ 'opacity-1': !isEditing }"
                   @click:close="deleteSelectedRegulation2(index)"
                 >
-                  {{ item }}
+                  {{ extractJapaneseRegulationName(item) }}
                   <v-icon small @click.stop="deleteSelectedRegulation2(index)"
                     >mdi-close</v-icon
                   >
@@ -253,7 +253,7 @@
               :value="section15.regulation4"
               @change="updateRegulation4"
               name="regulation4"
-              label="細則1"
+              label="細則4"
               type="text"
               hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
               chips
@@ -319,7 +319,15 @@ import { FormItem } from '@/interfaces/lib/model';
 import { section15List } from '@/lib/formItem';
 import { isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
 
-export interface SdsSection15 {
+interface LawItem {
+  text: string;
+  value: string;
+  children?: LawItem[];
+}
+
+type ComputedChildren = LawItem[] | [];
+
+interface SdsSection15 {
   id: number;
   sds_id: string;
   sds_product_id: string;
@@ -401,7 +409,7 @@ const extractJapaneseLawName = (text) => {
   return parts[0].trim() + ' ; ' + parts[1].trim();
 };
 
-const extractJapaneseRegulation1Name = (text) => {
+const extractJapaneseRegulationName = (text) => {
   const parts = text.split(';');
   if (parts.length <= 1) {
     return text;
@@ -652,11 +660,17 @@ const deleteData = (): void => {
   emits('deleteData');
 };
 
-const selectedLawChildren = computed(() => {
-  const selectedLaw = section15List.find(
-    (law) => law.value === props.section15.law
-  );
-  return selectedLaw && selectedLaw.children ? selectedLaw.children : [];
+const findSelected = (list: LawItem[], value: string): ComputedChildren => {
+  const selected = list.find((item) => item.value === value);
+  return selected && selected.children ? selected.children : [];
+};
+
+const selectedLawChildren = computed<ComputedChildren>(() => {
+  return findSelected(section15List, props.section15.law);
+});
+
+const selectedRegulation1Children = computed<ComputedChildren>(() => {
+  return findSelected(selectedLawChildren.value, props.section15.regulation1);
 });
 
 onMounted((): void => {

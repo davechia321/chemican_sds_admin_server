@@ -827,18 +827,18 @@ export const section15List = [
     ],
   },
   {
-    text: '労働安全衛生法 ; 安衛法 ; 労安法 ; Industrial Safety and Health Act ; ISHA ; ISHL',
+    text: '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
     value:
-      '労働安全衛生法 ; 安衛法 ; 労安法 ; Industrial Safety and Health Act ; ISHA ; ISHL',
-    ja: '労働安全衛生法 ; 安衛法 ; 労安法',
+      '労働安全衛生法 ; 安衛法 | 労安法 ; Industrial Safety and Health Act ; ISHA | ISHL',
+    ja: '労働安全衛生法 ; 安衛法 | 労安法',
     children: [
       {
         text: '名称公表化学物質 ; Existing Chemical Substances',
         value: '名称公表化学物質 ; Existing Chemical Substances',
       },
       {
-        text: '新規名称公表化学物質 ;Newly Announced Chemical Substances',
-        value: '新規名称公表化学物質 ;Newly Announced Chemical Substances',
+        text: '新規名称公表化学物質 ; Newly Announced Chemical Substances',
+        value: '新規名称公表化学物質 ; Newly Announced Chemical Substances',
       },
       {
         text: '製造等が禁止される有害物等 ; Chemical Substances Prohibited to Manufacturing, etc',
@@ -856,56 +856,52 @@ export const section15List = [
           '表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物） ; Chemical Substances Requiring Labeling and Delivery of Documents, etc.',
       },
       {
+        text: 'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances',
+        value:
+          'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances',
+      },
+      {
         text: '危険物 ; Dangerous Substances',
         value: '危険物 ; Dangerous Substances',
       },
       {
-        text: '危険物（爆発性） ; Dangerous Substances',
-        value: '危険物（爆発性） ; Dangerous Substances',
+        text: '危険物_爆発性 ; Dangerous Substances_Explosive',
+        value: '危険物_爆発性 ; Dangerous Substances_Explosive',
       },
       {
-        text: '危険物（発火性） ; Dangerous Substances',
-        value: '危険物（発火性） ; Dangerous Substances',
+        text: '危険物_発火性 ; Dangerous Substances_Ignitable',
+        value: '危険物_発火性 ; Dangerous Substances_Ignitable',
       },
       {
-        text: '危険物（酸化性） ; Dangerous Substances',
-        value: '危険物（酸化性） ; Dangerous Substances',
+        text: '危険物_酸化性 ; Dangerous Substances_Oxidizing',
+        value: '危険物_酸化性 ; Dangerous Substances_Oxidizing',
       },
       {
-        text: '危険物（引火性） ; Dangerous Substances',
-        value: '危険物（引火性） ; Dangerous Substances',
+        text: '危険物_引火性 ; Dangerous Substances_Flammable',
+        value: '危険物_引火性 ; Dangerous Substances_Flammable',
       },
       {
-        text: '危険物（可燃性ガス） ; Dangerous Substances',
-        value: '危険物（可燃性ガス） ; Dangerous Substances',
+        text: '危険物_可燃性ガス ; Dangerous Substances_Flammable Gas',
+        value: '危険物_可燃性ガス ; Dangerous Substances_Flammable Gas',
       },
       {
         text: '特定化学物質等（特化則） ; Specified Chemical Substances',
         value: '特定化学物質等（特化則） ; Specified Chemical Substances',
       },
       {
-        text: '特定化学物質等（特化則）第一類特定化学物質 ; Specified Chemical Substances Class I',
+        text: '特定化学物質等（特化則）_第一類特定化学物質 ; Specified Chemical Substances_Class I',
         value:
-          '特定化学物質等（特化則）第一類特定化学物質 ; Specified Chemical Substances Class I',
+          '特定化学物質等（特化則）_第一類特定化学物質 ; Specified Chemical Substances_Class I',
       },
       {
-        text: '特定化学物質等（特化則）第二類特定化学物質 ; Specified Chemical Substances Class III',
+        text: '特定化学物質等（特化則）_第二類特定化学物質 ; Specified Chemical Substances_Class II',
         value:
-          '特定化学物質等（特化則）第二類特定化学物質 ; Specified Chemical Substances Class III',
+          '特定化学物質等（特化則）_第二類特定化学物質 ; Specified Chemical Substances_Class II',
       },
       {
-        text: '特定化学物質等（特化則）第三類特定化学物質 ; Specified Chemical Substances Class III',
+        text: '特定化学物質等（特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
         value:
-          '特定化学物質等（特化則）第三類特定化学物質 ; Specified Chemical Substances Class III',
-      },
-      {
-        text: '鉛等（鉛中毒予防規則） ; Tetraalkyl lead, etc',
-        value: '鉛等（鉛中毒予防規則） ; Tetraalkyl lead, etc',
-      },
-      {
-        text: '四アルキル鉛等（四アルキル鉛中毒予防規則） ; Tetraalkyl lead, etc',
-        value:
-          '四アルキル鉛等（四アルキル鉛中毒予防規則） ; Tetraalkyl lead, etc',
+          '特定化学物質等（特化則）_第三類特定化学物質 ; Specified Chemical Substances_Class III',
       },
       {
         text: '有機溶剤等（有機則） ; Ordinance on Prevention of Organic Solvent Poisoning',
@@ -913,14 +909,19 @@ export const section15List = [
           '有機溶剤等（有機則） ; Ordinance on Prevention of Organic Solvent Poisoning',
       },
       {
-        text: '作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
+        text: '有機溶剤等（有機則）_第一種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class I',
         value:
-          '作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
+          '有機溶剤等（有機則）_第一種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class I',
       },
       {
-        text: 'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances',
+        text: '有機溶剤等（有機則）_第二種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class II',
         value:
-          'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances',
+          '有機溶剤等（有機則）_第二種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class II',
+      },
+      {
+        text: '有機溶剤等（有機則）_第三種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class III',
+        value:
+          '有機溶剤等（有機則）_第三種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class III',
       },
       {
         text: '強い変異原性が認められた化学物質（変異原性） ; Strong Mutagenic Chemical Substances',
@@ -928,14 +929,29 @@ export const section15List = [
           '強い変異原性が認められた化学物質（変異原性） ; Strong Mutagenic Chemical Substances',
       },
       {
-        text: '強い変異原性が認められた化学物質（変異原性）既存化学物質 ; Strong Mutagenic Chemical Substances',
+        text: '強い変異原性が認められた化学物質（変異原性）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
         value:
-          '強い変異原性が認められた化学物質（変異原性）既存化学物質 ; Strong Mutagenic Chemical Substances',
+          '強い変異原性が認められた化学物質（変異原性）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
       },
       {
-        text: '強い変異原性が認められた化学物質（変異原性）新規届出化学物質 ; Strong Mutagenic Chemical Substances',
+        text: '強い変異原性が認められた化学物質（変異原性）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
         value:
-          '強い変異原性が認められた化学物質（変異原性）新規届出化学物質 ; Strong Mutagenic Chemical Substances',
+          '強い変異原性が認められた化学物質（変異原性）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
+      },
+      {
+        text: '鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning',
+        value:
+          '鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning',
+      },
+      {
+        text: '四アルキル鉛等（四アルキル鉛中毒予防規則） ; Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc',
+        value:
+          '四アルキル鉛等（四アルキル鉛中毒予防規則） ; Ordinance on Prevention of Tetraalkyl Lead Poisoning, etc',
+      },
+      {
+        text: '作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
+        value:
+          '作業環境評価基準で定める管理濃度 ; Administrative Control Levels of Working Environment Evaluation Standards',
       },
       {
         text: '粉塵障害防止規則 ; Ordinance on Prevention of Hazards due to Dust',
@@ -1029,74 +1045,181 @@ export const section15List = [
     ja: '消防法 ; -',
     children: [
       {
-        text: '第1類 - 酸化性固体 ; Class 1 - Oxidizing solids',
-        value: '第1類 - 酸化性固体 ; Class 1 - Oxidizing solids',
+        text: '第1類 ; Category1',
+        value: '第1類 ; Category1',
+        children: [
+          {
+            text: '酸化性固体 ; Oxidizing Solids',
+            value: '酸化性固体 ; Oxidizing Solids',
+          },
+          {
+            text: '酸化性固体_第1種 ; Oxidizing Solids_Class1',
+            value: '酸化性固体_第1種 ; Oxidizing Solids_Class1',
+          },
+          {
+            text: '酸化性固体_第2種 ; Oxidizing Solids_Class2',
+            value: '酸化性固体_第2種 ; Oxidizing Solids_Class2',
+          },
+          {
+            text: '酸化性固体_第3種 ; Oxidizing Solids_Class3',
+            value: '酸化性固体_第3種 ; Oxidizing Solids_Class3',
+          },
+        ],
       },
       {
-        text: '第2類 - 可燃性固体 ; Class 2 - Flammable solids',
-        value: '第2類 - 可燃性固体 ; Class 2 - Flammable solids',
+        text: '第2類 ; Category2',
+        value: '第2類 ; Category2',
+        children: [
+          {
+            text: '可燃性固体 ; Flammable Solids',
+            value: '可燃性固体 ; Flammable Solids',
+          },
+          {
+            text: '可燃性固体_第1種 ; Flammable Solids_Class1',
+            value: '可燃性固体_第1種 ; Flammable Solids_Class1',
+          },
+          {
+            text: '可燃性固体_第2種 ; Flammable Solids_Class2',
+            value: '可燃性固体_第2種 ; Flammable Solids_Class2',
+          },
+        ],
       },
       {
-        text: '第3類 - 自然発火性物質及び禁水性物質 ; Class 3 - Pyrophoric and water-prohibiting substances',
+        text: '第3類 ; Category3',
+        value: '第3類 ; Category3',
+        children: [
+          {
+            text: '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
+            value:
+              '自然発火性及び禁水性物質 ; Pyrophoric And Water-Prohibiting Substances',
+          },
+          {
+            text: '自然発火性及び禁水性物質_第1種 ; Pyrophoric And Water-Prohibiting Substances_Class1',
+            value:
+              '自然発火性及び禁水性物質_第1種 ; Pyrophoric And Water-Prohibiting Substances_Class1',
+          },
+          {
+            text: '自然発火性及び禁水性物質_第2種 ; Pyrophoric And Water-Prohibiting Substances_Class2',
+            value:
+              '自然発火性及び禁水性物質_第2種 ; Pyrophoric And Water-Prohibiting Substances_Class2',
+          },
+          {
+            text: '自然発火性及び禁水性物質_第3種 ; Pyrophoric And Water-Prohibiting Substances_Class3',
+            value:
+              '自然発火性及び禁水性物質_第3種 ; Pyrophoric And Water-Prohibiting Substances_Class3',
+          },
+        ],
+      },
+      {
+        text: '第4類 ; Category4',
+        value: '第4類 ; Category4',
+        children: [
+          {
+            text: '引火性液体 ; Flammable Liquids',
+            value: '引火性液体 ; Flammable Liquids',
+          },
+          {
+            text: '引火性液体_特殊引火物 ; Flammable Liquids_Special Inflammable Materials',
+            value:
+              '引火性液体_特殊引火物 ; Flammable Liquids_Special Inflammable Materials',
+          },
+          {
+            text: '引火性液体_第1石油類 ; Flammable Liquids_Class I Petroleums',
+            value:
+              '引火性液体_第1石油類 ; Flammable Liquids_Class I Petroleums',
+          },
+          {
+            text: '引火性液体_第1石油類_非水溶性 ; Flammable Liquids_Class I Petroleums_Water-Insoluble',
+            value:
+              '引火性液体_第1石油類_非水溶性 ; Flammable Liquids_Class I Petroleums_Water-Insoluble',
+          },
+          {
+            text: '引火性液体_第1石油類_水溶性 ; Flammable Liquids_Class I Petroleums_Water-Soluble',
+            value:
+              '引火性液体_第1石油類_水溶性 ; Flammable Liquids_Class I Petroleums_Water-Soluble',
+          },
+          {
+            text: '引火性液体_アルコール類 ; Flammable Liquids_Alcohols',
+            value: '引火性液体_アルコール類 ; Flammable Liquids_Alcohols',
+          },
+          {
+            text: '引火性液体_第2石油類 ; Flammable Liquids_Class II Petroleums',
+            value:
+              '引火性液体_第2石油類 ; Flammable Liquids_Class II Petroleums',
+          },
+          {
+            text: '引火性液体_第2石油類_非水溶性 ; Flammable Liquids_Class II Petroleums_Water-Insoluble',
+            value:
+              '引火性液体_第2石油類_非水溶性 ; Flammable Liquids_Class II Petroleums_Water-Insoluble',
+          },
+          {
+            text: '引火性液体_第2石油類_水溶性 ; Flammable Liquids_Class II Petroleums_Water-Soluble',
+            value:
+              '引火性液体_第2石油類_水溶性 ; Flammable Liquids_Class II Petroleums_Water-Soluble',
+          },
+          {
+            text: '引火性液体_第3石油類 ; Flammable Liquids_Class III Petroleums',
+            value:
+              '引火性液体_第3石油類 ; Flammable Liquids_Class III Petroleums',
+          },
+          {
+            text: '引火性液体_第3石油類_非水溶性 ; Flammable Liquids_Class III Petroleums_Water-Insoluble',
+            value:
+              '引火性液体_第3石油類_非水溶性 ; Flammable Liquids_Class III Petroleums_Water-Insoluble',
+          },
+          {
+            text: '引火性液体_第3石油類_水溶性 ; Flammable Liquids_Class III Petroleums_Water-Soluble',
+            value:
+              '引火性液体_第3石油類_水溶性 ; Flammable Liquids_Class III Petroleums_Water-Soluble',
+          },
+          {
+            text: '引火性液体_第4石油類 ; Flammable Liquids_Class IV Petroleums',
+            value:
+              '引火性液体_第4石油類 ; Flammable Liquids_Class IV Petroleums',
+          },
+          {
+            text: '引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
+            value:
+              '引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
+          },
+        ],
+      },
+      {
+        text: '第5類 ; Category5',
+        value: '第5類 ; Category5',
+        children: [
+          {
+            text: '自己反応性物質 ; Self-Reactive Substances',
+            value: '自己反応性物質 ; Self-Reactive Substances',
+          },
+          {
+            text: '自己反応性物質_第1種 ; Self-Reactive Substances_Class1',
+            value: '自己反応性物質_第1種 ; Self-Reactive Substances_Class1',
+          },
+          {
+            text: '自己反応性物質_第2種 ; Self-Reactive Substances_Class2',
+            value: '自己反応性物質_第2種 ; Self-Reactive Substances_Class2',
+          },
+        ],
+      },
+      {
+        text: '第6類 ; Category6',
+        value: '第6類 ; Category6',
+        children: [
+          {
+            text: '酸化性液体 ; Oxidizing Liquids',
+            value: '酸化性液体 ; Oxidizing Liquids',
+          },
+        ],
+      },
+      {
+        text: '指定可燃物 ; Specified Combustibles',
+        value: '指定可燃物 ; Specified Combustibles',
+      },
+      {
+        text: '貯蔵等の届出を要する物質（法第9条の3） 圧縮アセチレンガス等の貯蔵・取扱いの届出 ; Article 9-3 Substances requiring notification of storage (compressed acetylene gas, liquefied petroleum gas, etc)',
         value:
-          '第3類 - 自然発火性物質及び禁水性物質 ; Class 3 - Pyrophoric and water-prohibiting substances',
-      },
-      { text: '第4類 ; Category 4', value: '第4類 ; Category 4' },
-      {
-        text: '第4類 - 引火性液体 ; Category 4 - Flammable liquids',
-        value: '第4類 - 引火性液体 ; Category 4 - Flammable liquids',
-      },
-      {
-        text: '第4類 - 引火性液体（特殊引火物） ; Category 4 - flammable liquids (special flammables)',
-        value:
-          '第4類 - 引火性液体（特殊引火物） ; Category 4 - flammable liquids (special flammables)',
-      },
-      {
-        text: '第4類 - 引火性液体（第１石油類） ; Category 4 - flammable liquids (class 1 petroleum)',
-        value:
-          '第4類 - 引火性液体（第１石油類） ; Category 4 - flammable liquids (class 1 petroleum)',
-      },
-      {
-        text: '第4類 - 引火性液体（アルコール類） ; Class 4 - flammable liquids (alcohols)',
-        value:
-          '第4類 - 引火性液体（アルコール類） ; Class 4 - flammable liquids (alcohols)',
-      },
-      {
-        text: '第4類 - 引火性液体（第２石油類） ; Class 4 - flammable liquids (class 2 petroleum)',
-        value:
-          '第4類 - 引火性液体（第２石油類） ; Class 4 - flammable liquids (class 2 petroleum)',
-      },
-      {
-        text: '第4類 - 引火性液体（第３石油類） ; Class 4 - flammable liquids (class 3 petroleum)',
-        value:
-          '第4類 - 引火性液体（第３石油類） ; Class 4 - flammable liquids (class 3 petroleum)',
-      },
-      {
-        text: '第4類 - 引火性液体（第４石油類） ; Class 4 - flammable liquids (class 4 petroleum)',
-        value:
-          '第4類 - 引火性液体（第４石油類） ; Class 4 - flammable liquids (class 4 petroleum)',
-      },
-      {
-        text: '第4類 - 引火性液体（動植物油類） ; Class 4 - flammable liquids (animal and vegetable oils)',
-        value:
-          '第4類 - 引火性液体（動植物油類） ; Class 4 - flammable liquids (animal and vegetable oils)',
-      },
-      {
-        text: '第5類 - 自己反応性物質 ; Category 5 - Self-reactive substances',
-        value: '第5類 - 自己反応性物質 ; Category 5 - Self-reactive substances',
-      },
-      {
-        text: '第6類 - 酸化性液体 ; Category 6 - Oxidizing liquids',
-        value: '第6類 - 酸化性液体 ; Category 6 - Oxidizing liquids',
-      },
-      {
-        text: '指定可燃物 ; Specified combustibles',
-        value: '指定可燃物 ; Specified combustibles',
-      },
-      {
-        text: '貯蔵等の届出を要する物質（法第9条の3） 圧縮アセチレンガス等の貯蔵・取扱いの届出',
-        value:
-          '貯蔵等の届出を要する物質（法第9条の3） 圧縮アセチレンガス等の貯蔵・取扱いの届出',
+          '貯蔵等の届出を要する物質（法第9条の3） 圧縮アセチレンガス等の貯蔵・取扱いの届出 ; Article 9-3 Substances requiring notification of storage (compressed acetylene gas, liquefied petroleum gas, etc)',
       },
     ],
   },
