@@ -5,8 +5,16 @@ on:
   pull_request:
 
 jobs:
-  test:
+  pytest:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:13
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+
     steps:
     - name: Check out repository
       uses: actions/checkout@v2
@@ -38,11 +46,13 @@ jobs:
 
     - name: Run pytest
       run: |
-        cd backend/app
-        # シークレットを取得して環境変数に設定
-        export PROJECT_NAME=$(gcloud secrets versions access latest --secret="PROJECT_NAME")
-        set -e
-        set -x
-        poetry run pytest -s --cov=app --cov-report=term-missing app/tests/api/api_v1/general/test_utils.py "${@}"
+        cd backend/app/scripts
+        chmod +x ./set_env_vars_and_run_pytest.sh
+        ./set_env_vars_and_run_pytest.sh
+        ## シークレットを取得して環境変数に設定
+        #export PROJECT_NAME=$(gcloud secrets versions access latest --secret="PROJECT_NAME")
+        #set -e
+        #set -x
+        #poetry run pytest -s --cov=app --cov-report=term-missing app/tests/api/api_v1/general/test_utils.py "${@}"
 
 
