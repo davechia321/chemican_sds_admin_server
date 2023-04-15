@@ -9,7 +9,7 @@ set -e
 set -x
 
 # Let the DB start
-portry run python app/backend_pre_start.py
+poetry run python app/backend_pre_start.py
 
 # Run migrations
 poetry run alembic upgrade head
