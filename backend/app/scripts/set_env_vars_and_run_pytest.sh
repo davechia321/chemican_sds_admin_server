@@ -3,7 +3,7 @@ cd ..
 
 # 環境変数を読み込む
 source ./config/load_env.sh
-#source ./config/env.test.sh
+source ./config/load_env_test.sh
 
 set -e
 set -x

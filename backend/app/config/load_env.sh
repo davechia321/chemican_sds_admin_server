@@ -6,12 +6,12 @@ export BACKEND_CORS_ORIGINS=$(gcloud secrets versions access latest --secret="BA
 export PROJECT_NAME=$(gcloud secrets versions access latest --secret="PROJECT_NAME")
 
 export SMTP_TLS=true
-export SMTP_PORT=587
-export SMTP_HOST=
-export SMTP_USER=
-export SMTP_PASSWORD=
-export EMAILS_FROM_EMAIL="info.dev@sdsocr.com"
-export EMAILS_FROM_NAME="SDS-OCR(dev)"
+export SMTP_PORT=$(($(gcloud secrets versions access latest --secret="SMTP_PORT")))
+export SMTP_HOST=$(gcloud secrets versions access latest --secret="SMTP_HOST")
+export SMTP_USER=$(gcloud secrets versions access latest --secret="SMTP_USER")
+export SMTP_PASSWORD=$(gcloud secrets versions access latest --secret="SMTP_PASSWORD")
+export EMAILS_FROM_EMAIL=$(gcloud secrets versions access latest --secret="EMAILS_FROM_EMAIL")
+export EMAILS_FROM_NAME=$(gcloud secrets versions access latest --secret="EMAILS_FROM_NAME")
 
 export USERS_OPEN_REGISTRATION=false
 

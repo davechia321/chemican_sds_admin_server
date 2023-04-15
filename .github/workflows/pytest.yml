@@ -12,9 +12,9 @@ jobs:
       postgres:
         image: postgres:13
         env:
-          POSTGRES_USER: ${{ secrets.SDS_SCAN_DB_USER_NAME }}
-          POSTGRES_PASSWORD: ${{ secrets.SDS_SCAN_DB_PASSWORD }}
-          POSTGRES_DB: ${{ secrets.SDS_SCAN_DB_DATABASE }}
+          POSTGRES_USER: ${{ secrets.TEST_DB_USER_NAME }}
+          POSTGRES_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.TEST_DB_DATABASE }}
         ports:
           - 5432:5432
         options: >-
@@ -62,8 +62,9 @@ jobs:
         chmod +x ./set_env_vars_and_run_pytest.sh
         ./set_env_vars_and_run_pytest.sh
       env:
-        SDS_SCAN_DB_DATABASE: ${{ secrets.SDS_SCAN_DB_DATABASE }}
-        SDS_SCAN_DB_USER_NAME: ${{ secrets.SDS_SCAN_DB_USER_NAME }}
-        SDS_SCAN_DB_PASSWORD: ${{ secrets.SDS_SCAN_DB_PASSWORD }}
+        SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+        SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+        SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+        SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
 
 
