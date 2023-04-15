@@ -45,7 +45,7 @@ jobs:
         cd backend/app
         poetry install
     
-    - id: 'GCP Service Account Authorization'
+    - name: 'GCP Service Account Authorization'
       uses: 'google-github-actions/auth@v1'
       with:
         credentials_json: '${{ secrets.GCP_FASTAPI_DEV_SA_KEY }}'
