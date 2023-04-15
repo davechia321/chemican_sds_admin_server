@@ -14,4 +14,4 @@ poetry run python app/backend_pre_start.py
 # Run migrations
 poetry run alembic upgrade head
 
-poetry run pytest -s --cov=app --cov-report=term-missing app/tests/api/api_v1/general/test_utils.py "${@}"
+poetry run pytest -s --cov=app --cov-report=term-missing app/tests "${@}"
