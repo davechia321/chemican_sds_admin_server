@@ -7,9 +7,9 @@ export PROJECT_NAME=$(gcloud secrets versions access latest --secret="PROJECT_NA
 
 export SMTP_TLS=true
 export SMTP_PORT=$(($(gcloud secrets versions access latest --secret="SMTP_PORT")))
-export SMTP_HOST=$(gcloud secrets versions access latest --secret="SMTP_HOST")
-export SMTP_USER=$(gcloud secrets versions access latest --secret="SMTP_USER")
-export SMTP_PASSWORD=$(gcloud secrets versions access latest --secret="SMTP_PASSWORD")
+export SMTP_HOST=
+export SMTP_USER=
+export SMTP_PASSWORD=
 export EMAILS_FROM_EMAIL=$(gcloud secrets versions access latest --secret="EMAILS_FROM_EMAIL")
 export EMAILS_FROM_NAME=$(gcloud secrets versions access latest --secret="EMAILS_FROM_NAME")
 
