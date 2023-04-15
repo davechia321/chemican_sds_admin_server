@@ -45,12 +45,13 @@ jobs:
         cd backend/app
         poetry install
     
-    - name: Setup Google Cloud SDK
-      uses: google-github-actions/setup-gcloud@v0.3.0
+    - id: 'GCP Service Account Authorization'
+      uses: 'google-github-actions/auth@v1'
       with:
-        service_account_key: ${{ secrets.GCP_FASTAPI_DEV_SA_KEY }}
-        project_id: sds-ocr
-        export_default_credentials: true
+        credentials_json: '${{ secrets.GCP_FASTAPI_DEV_SA_KEY }}'
+
+    - name: 'Set up Cloud SDK'
+      uses: 'google-github-actions/setup-gcloud@v1'
 
     - name: Run pytest
       run: |
