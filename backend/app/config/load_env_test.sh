@@ -22,7 +22,7 @@ export FIRST_SUPERUSER_COMPANY_UUID=$(gcloud secrets versions access latest --se
 
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
 
-export GOOGLE_APPLICATION_CREDENTIALS=$(gcloud secrets versions access latest --secret="TEST_GOOGLE_APPLICATION_CREDENTIALS")
+#export GOOGLE_APPLICATION_CREDENTIALS=$(gcloud secrets versions access latest --secret="TEST_GOOGLE_APPLICATION_CREDENTIALS")
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="TEST_GOOGLE_STORAGE_BUCKET")
 
 export SENDGRID_API_KEY=$(gcloud secrets versions access latest --secret="TEST_SENDGRID_API_KEY")
