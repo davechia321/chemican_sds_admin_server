@@ -32,7 +32,7 @@ jobs:
     - name: 'GCP Service Account Authorization'
       uses: 'google-github-actions/auth@v1'
       with:
-        credentials_json: '${{ secrets.GCP_FASTAPI_STG_SA_KEY }}'
+        credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
 
     - name: 'Set up Cloud SDK'
       uses: 'google-github-actions/setup-gcloud@v1'
