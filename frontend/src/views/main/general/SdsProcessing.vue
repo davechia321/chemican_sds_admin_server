@@ -92,7 +92,7 @@
               class="sds-pdf-container"
               v-if="selectedPdfDisplayOption != 'none'"
               :pdf="pdfBlob"
-              :fileName="sdsDetailItem.name"
+              :fileName="pdfName"
               :pdpageScalefApp="pdpageScalefApp"
             />
           </v-card>
@@ -141,15 +141,17 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { Sds } from '@/interfaces/model/general/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
   dispatchGetCompanySds,
+  dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchGetCompanySdsPdf,
   dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
@@ -159,8 +161,6 @@ import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
-import { Sds } from '@/interfaces/model/general/sds';
-import { NewSds } from '@/lib/constructor/model/admin/sds';
 
 export interface CompanySds extends Sds {
   check: boolean;
@@ -170,6 +170,7 @@ const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
+const pdfName = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
 const keywordList = ref<Array<string>>([]);
 const total = ref<number>(0);
@@ -473,6 +474,7 @@ const showPdf = async (item): Promise<void> => {
 
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
+  pdfName.value = item.name;
 };
 
 const pdpageScalefApp = computed((): string => {
