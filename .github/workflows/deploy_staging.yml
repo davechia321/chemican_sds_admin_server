@@ -24,13 +24,14 @@ jobs:
       with:
         node-version: 18.14.0
 
-    - name: Set up Google Cloud SDK
-      uses: google-github-actions/setup-gcloud@v1
+    - name: 'GCP Service Account Authorization'
+      uses: 'google-github-actions/auth@v1'
       with:
-        project_id: sds-scan
-        service_account_key: ${{ secrets.GCP_FASTAPI_STG_SA_KEY }}
-        export_default_credentials: true
+        credentials_json: '${{ secrets.GCP_FASTAPI_STG_SA_KEY }}'
 
+    - name: 'Set up Cloud SDK'
+      uses: 'google-github-actions/setup-gcloud@v1'
+      
     - name: Install Firebase CLI
       run: npm install -g firebase-tools
 
@@ -38,6 +39,7 @@ jobs:
       run: |
         # GCP Service Accountの認証
         gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+        gcloud config set project sds-scan
 
         # Make the script executable
         chmod +x scripts/load_frontend_env.sh
@@ -58,6 +60,7 @@ jobs:
       run: |
         # GCP Service Accountの認証
         gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+        gcloud config set project sds-scan
 
         cd backend/app
         ## Make the script executable
