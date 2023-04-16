@@ -24,6 +24,9 @@ jobs:
       with:
         node-version: 18.14.0
 
+    - name: Install Vue CLI Service
+      run: npm install -g @vue/cli-service
+
     - name: 'GCP Service Account Authorization'
       uses: 'google-github-actions/auth@v1'
       with:
