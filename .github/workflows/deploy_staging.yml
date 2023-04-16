@@ -55,6 +55,8 @@ jobs:
         source scripts/load_frontend_env_stg.sh
 
         cd frontend
+        mkdir dist
+        chmod +x dist
         export NODE_OPTIONS=--openssl-legacy-provider
         npm run build:stg
 
