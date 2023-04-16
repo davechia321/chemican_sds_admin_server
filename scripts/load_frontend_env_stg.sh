@@ -9,7 +9,7 @@ export VUE_APP_STRIPE_API_PUBLIC_KEY=$(gcloud secrets versions access latest --s
  
 export # 毎日支払いのプラン(テスト用)
 export VUE_APP_STRIPE_PRICE_FREE=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_FREE")
-export VUE_APP_STRIPE_PRICE_STANDARD=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_STANDARD")
+export VUE_APP_STRIPE_PRICE_STANDARD=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_STARTER")
 export VUE_APP_STRIPE_PRICE_SPECIAL=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_BUSINESS")
  
 export VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access latest --secret="VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY")

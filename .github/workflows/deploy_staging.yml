@@ -60,7 +60,7 @@ jobs:
         export NODE_OPTIONS=--openssl-legacy-provider
         npm run build:stg
 
-        firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions --token $FIREBASE_TOKEN
+        firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions --token "$FIREBASE_TOKEN"
       env:
         FIREBASE_TOKEN: ${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}
 
