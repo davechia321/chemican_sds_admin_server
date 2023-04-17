@@ -29,10 +29,11 @@ jobs:
         cd frontend
         npm ci
 
-    - name: 'GCP Service Account Authorization'
+    - name: 'GCP Service Account Authorization for Firebase'
+      id: auth_firebase
       uses: 'google-github-actions/auth@v1'
       with:
-        credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
+        credentials_json: '${{ secrets.GCP_FIREBASE_PROD_SA_KEY }}'
 
     - name: 'Set up Cloud SDK'
       uses: 'google-github-actions/setup-gcloud@v1'
@@ -44,7 +45,7 @@ jobs:
       run: |
         # GCP Service Accountの認証
         gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
-        gcloud config set project sds-scan
+        gcloud config set project sds-ocr
 
         # Make the script executable
         chmod +x scripts/load_frontend_env.sh
@@ -60,10 +61,16 @@ jobs:
         export NODE_OPTIONS=--openssl-legacy-provider
         npm run build:stg
 
-        firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions --token "$FIREBASE_TOKEN"
+        #firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions --token "$FIREBASE_TOKEN"
       env:
-        FIREBASE_TOKEN: ${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}
+        FIREBASE_TOKEN: ${{ steps.auth_firebase.outputs.access_token }}
 
+    - name: 'GCP Service Account Authorization for Backend'
+      id: auth_backend
+      uses: 'google-github-actions/auth@v1'
+      with:
+        credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
+    
     - name: Deploy to Google Cloud Run
       run: |
         # GCP Service Accountの認証
@@ -71,13 +78,13 @@ jobs:
         gcloud config set project sds-scan
 
         cd backend/app
-        ## Make the script executable
-        #chmod +x config/load_env.sh
-        #chmod +x config/load_env_stg.sh
+        # Make the script executable
+        chmod +x config/load_env.sh
+        chmod +x config/load_env_stg.sh
 
-        ## Load environment variables from GCP Secret Manager
-        #source config/load_env.sh
-        #source config/load_env_stg.sh
+        # Load environment variables from GCP Secret Manager
+        source config/load_env.sh
+        source config/load_env_stg.sh
 
-        gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
-        gcloud run deploy stg-sds-ocr-service --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+        #gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
+        #gcloud run deploy stg-sds-ocr-service --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
