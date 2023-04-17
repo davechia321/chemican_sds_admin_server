@@ -1,6 +1,6 @@
 export VUE_APP_NAME="ケミカンSDS-OCR"
  
-export # ここから下はそのうち消す
+# ここから下はそのうち消す
 export VUE_APP_DOMAIN_PROD=$(gcloud secrets versions access latest --secret="VUE_APP_DOMAIN_PROD")
 export VUE_APP_DOMAIN_STAG=$(gcloud secrets versions access latest --secret="VUE_APP_DOMAIN_STAG")
 export VUE_APP_DOMAIN_DEV=$(gcloud secrets versions access latest --secret="VUE_APP_DOMAIN_DEV")
