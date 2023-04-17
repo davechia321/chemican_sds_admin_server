@@ -1,19 +1,17 @@
 name: Deploy to Staging
 
-#on:
-#  workflow_run:
-#    workflows: ["Run pytest"]
-#    #branches:
-#    #  - staging
-#    types:
-#      - completed
 on:
-  push:
+  workflow_run:
+    workflows: ["Run pytest"]
+    #branches:
+    #  - staging
+    types:
+      - completed
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    #if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
 
     steps:
     - name: Checkout code
