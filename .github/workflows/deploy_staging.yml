@@ -61,7 +61,7 @@ jobs:
         export NODE_OPTIONS=--openssl-legacy-provider
         npm run build:stg
 
-        #firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions --token "$FIREBASE_TOKEN"
+        firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions --token "$FIREBASE_TOKEN"
       env:
         FIREBASE_TOKEN: ${{ steps.auth_firebase.outputs.access_token }}
 
@@ -78,13 +78,5 @@ jobs:
         gcloud config set project sds-scan
 
         cd backend/app
-        # Make the script executable
-        chmod +x config/load_env.sh
-        chmod +x config/load_env_stg.sh
-
-        # Load environment variables from GCP Secret Manager
-        source config/load_env.sh
-        source config/load_env_stg.sh
-
-        #gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
-        #gcloud run deploy stg-sds-ocr-service --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+        gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
+        gcloud run deploy stg-sds-ocr-service --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
