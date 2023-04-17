@@ -1,7 +1,7 @@
 export NODE_ENV=production
  
 export VUE_APP_ENV=staging
-export VUE_APP_DOMAIN=$(gcloud secrets versions access latest --secret="STG_VUE_APP_DOMAIN")
+export VUE_APP_DOMAIN=$(gcloud secrets versions access latest --secret="VUE_APP_DOMAIN_STAG")
  
 export VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL=$(gcloud secrets versions access latest --secret="VUE_APP_STRIPE_PAYMENT_DASHBOARD_URL")
 export VUE_APP_STRIPE_API_PUBLIC_KEY=$(gcloud secrets versions access latest --secret="VUE_APP_STRIPE_API_PUBLIC_KEY")
