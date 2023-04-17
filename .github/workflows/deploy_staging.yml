@@ -61,10 +61,7 @@ jobs:
         export NODE_OPTIONS=--openssl-legacy-provider
         npm run build:stg
 
-        firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions --token "$FIREBASE_TOKEN"
-      env:
-        #FIREBASE_TOKEN: ${{ steps.auth_firebase.outputs.access_token }}
-        FIREBASE_TOKEN: ${{ secrets.GCP_FIREBASE_PROD_SA_KEY }}
+        firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions --token ${{ secrets.GCP_FIREBASE_PROD_SA_KEY }}
 
     - name: 'GCP Service Account Authorization for Backend'
       id: auth_backend
