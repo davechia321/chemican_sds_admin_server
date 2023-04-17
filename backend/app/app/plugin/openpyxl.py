@@ -67,7 +67,9 @@ def get_reproductive_toxicities_from_list(
     array: List[SdsSection2GhsReproductiveToxicity], index: int
 ) -> SdsSection2GhsReproductiveToxicity:
     if index >= len(array):
-        return SdsSection2GhsReproductiveToxicity(sds_id="", text="-", deleted_at=None)
+        return SdsSection2GhsReproductiveToxicity(
+            sds_id="", sds_product_id="", text="-", deleted_at=None
+        )
     else:
         return array[index]
 
@@ -77,7 +79,7 @@ def get_single_exposure_from_list(
 ) -> SdsSection2GhsToxicitySingleExposure:
     if index >= len(array):
         return SdsSection2GhsToxicitySingleExposure(
-            sds_id="", text="-", deleted_at=None
+            sds_id="", sds_product_id="", text="-", deleted_at=None
         )
     else:
         return array[index]
@@ -88,7 +90,7 @@ def get_multiple_exposure_from_list(
 ) -> SdsSection2GhsToxicityRepeatedExposure:
     if index >= len(array):
         return SdsSection2GhsToxicityRepeatedExposure(
-            sds_id="", text="-", deleted_at=None
+            sds_id="", sds_product_id="", text="-", deleted_at=None
         )
     else:
         return array[index]
@@ -261,53 +263,53 @@ def parseSdsSection2(
             formatDate(sds.revised_at),
             isExpired(sds.revised_at),
             product.name,
-            "ラベルあり" if sds.sds_section2_label.bomb is True else "-",
-            "ラベルあり" if sds.sds_section2_label.fire is True else "-",
-            "ラベルあり" if sds.sds_section2_label.fire_circle is True else "-",
-            "ラベルあり" if sds.sds_section2_label.gas is True else "-",
-            "ラベルあり" if sds.sds_section2_label.corrosion is True else "-",
-            "ラベルあり" if sds.sds_section2_label.toxic is True else "-",
-            "ラベルあり" if sds.sds_section2_label.exclamation is True else "-",
-            "ラベルあり" if sds.sds_section2_label.health is True else "-",
-            "ラベルあり" if sds.sds_section2_label.environment is True else "-",
-            sds.sds_section2_label.signal_words,
-            sds.sds_section2_ghs.explosives,
-            sds.sds_section2_ghs.flammable_gases,
-            sds.sds_section2_ghs.aerosols,
-            sds.sds_section2_ghs.oxidizing_gases,
-            sds.sds_section2_ghs.gases_under_pressure,
-            sds.sds_section2_ghs.flammable_liquids,
-            sds.sds_section2_ghs.flammable_solids,
-            sds.sds_section2_ghs.self_reactive,
-            sds.sds_section2_ghs.pyrophoric_liquids,
-            sds.sds_section2_ghs.pyrophoric_solids,
-            sds.sds_section2_ghs.self_heating,
-            sds.sds_section2_ghs.substances_and_mixtures,
-            sds.sds_section2_ghs.oxidizing_liquids,
-            sds.sds_section2_ghs.oxidizing_solids,
-            sds.sds_section2_ghs.organic_peroxides,
-            sds.sds_section2_ghs.corrosive_to_metals,
-            sds.sds_section2_ghs.desensitized_explosives,
-            sds.sds_section2_ghs.acute_toxicity_oral,
-            sds.sds_section2_ghs.acute_toxicity_dermal,
-            sds.sds_section2_ghs.acute_toxicity_inhalation_gases,
-            sds.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-            sds.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-            sds.sds_section2_ghs.acute_toxicity_inhalation_mists,
-            sds.sds_section2_ghs.skin_corrosion_irritation,
-            sds.sds_section2_ghs.serious_eye_damage_irritation,
-            sds.sds_section2_ghs.respiratory_sensitization,
-            sds.sds_section2_ghs.skin_sensitization,
-            sds.sds_section2_ghs.germ_cell_mutagenicity,
-            sds.sds_section2_ghs.carcinogenicity,
+            "ラベルあり" if product.sds_section2_label.bomb is True else "-",
+            "ラベルあり" if product.sds_section2_label.fire is True else "-",
+            "ラベルあり" if product.sds_section2_label.fire_circle is True else "-",
+            "ラベルあり" if product.sds_section2_label.gas is True else "-",
+            "ラベルあり" if product.sds_section2_label.corrosion is True else "-",
+            "ラベルあり" if product.sds_section2_label.toxic is True else "-",
+            "ラベルあり" if product.sds_section2_label.exclamation is True else "-",
+            "ラベルあり" if product.sds_section2_label.health is True else "-",
+            "ラベルあり" if product.sds_section2_label.environment is True else "-",
+            product.sds_section2_label.signal_words,
+            product.sds_section2_ghs.explosives,
+            product.sds_section2_ghs.flammable_gases,
+            product.sds_section2_ghs.aerosols,
+            product.sds_section2_ghs.oxidizing_gases,
+            product.sds_section2_ghs.gases_under_pressure,
+            product.sds_section2_ghs.flammable_liquids,
+            product.sds_section2_ghs.flammable_solids,
+            product.sds_section2_ghs.self_reactive,
+            product.sds_section2_ghs.pyrophoric_liquids,
+            product.sds_section2_ghs.pyrophoric_solids,
+            product.sds_section2_ghs.self_heating,
+            product.sds_section2_ghs.substances_and_mixtures,
+            product.sds_section2_ghs.oxidizing_liquids,
+            product.sds_section2_ghs.oxidizing_solids,
+            product.sds_section2_ghs.organic_peroxides,
+            product.sds_section2_ghs.corrosive_to_metals,
+            product.sds_section2_ghs.desensitized_explosives,
+            product.sds_section2_ghs.acute_toxicity_oral,
+            product.sds_section2_ghs.acute_toxicity_dermal,
+            product.sds_section2_ghs.acute_toxicity_inhalation_gases,
+            product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+            product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+            product.sds_section2_ghs.acute_toxicity_inhalation_mists,
+            product.sds_section2_ghs.skin_corrosion_irritation,
+            product.sds_section2_ghs.serious_eye_damage_irritation,
+            product.sds_section2_ghs.respiratory_sensitization,
+            product.sds_section2_ghs.skin_sensitization,
+            product.sds_section2_ghs.germ_cell_mutagenicity,
+            product.sds_section2_ghs.carcinogenicity,
             # 生殖毒性
             get_reproductive_toxicities_from_list(
-                sds.sds_section2_ghs_reproductive_toxicities, 0
+                product.sds_section2_ghs_reproductive_toxicities, 0
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 0,
@@ -315,7 +317,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 1,
@@ -323,7 +325,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 2,
@@ -331,7 +333,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 3,
@@ -339,7 +341,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 4,
@@ -347,7 +349,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 5,
@@ -355,7 +357,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 6,
@@ -363,7 +365,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 7,
@@ -371,7 +373,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 8,
@@ -379,18 +381,18 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 0
+                        product.sds_section2_ghs_reproductive_toxicities, 0
                     ).text
                 ),
                 9,
             ),
             get_reproductive_toxicities_from_list(
-                sds.sds_section2_ghs_reproductive_toxicities, 1
+                product.sds_section2_ghs_reproductive_toxicities, 1
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 0,
@@ -398,7 +400,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 1,
@@ -406,7 +408,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 2,
@@ -414,7 +416,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 3,
@@ -422,7 +424,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 4,
@@ -430,7 +432,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 5,
@@ -438,7 +440,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 6,
@@ -446,7 +448,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 7,
@@ -454,7 +456,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 8,
@@ -462,18 +464,18 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 1
+                        product.sds_section2_ghs_reproductive_toxicities, 1
                     ).text
                 ),
                 9,
             ),
             get_reproductive_toxicities_from_list(
-                sds.sds_section2_ghs_reproductive_toxicities, 2
+                product.sds_section2_ghs_reproductive_toxicities, 2
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 0,
@@ -481,7 +483,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 1,
@@ -489,7 +491,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 2,
@@ -497,7 +499,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 3,
@@ -505,7 +507,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 4,
@@ -513,7 +515,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 5,
@@ -521,7 +523,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 6,
@@ -529,7 +531,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 7,
@@ -537,7 +539,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 8,
@@ -545,18 +547,18 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 2
+                        product.sds_section2_ghs_reproductive_toxicities, 2
                     ).text
                 ),
                 9,
             ),
             get_reproductive_toxicities_from_list(
-                sds.sds_section2_ghs_reproductive_toxicities, 3
+                product.sds_section2_ghs_reproductive_toxicities, 3
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 0,
@@ -564,7 +566,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 1,
@@ -572,7 +574,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 2,
@@ -580,7 +582,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 3,
@@ -588,7 +590,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 4,
@@ -596,7 +598,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 5,
@@ -604,7 +606,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 6,
@@ -612,7 +614,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 7,
@@ -620,7 +622,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 8,
@@ -628,19 +630,19 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_reproductive_toxicities_from_list(
-                        sds.sds_section2_ghs_reproductive_toxicities, 3
+                        product.sds_section2_ghs_reproductive_toxicities, 3
                     ).text
                 ),
                 9,
             ),
             # 単回暴露
             get_single_exposure_from_list(
-                sds.sds_section2_ghs_toxicity_single_exposures, 0
+                product.sds_section2_ghs_toxicity_single_exposures, 0
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 0,
@@ -648,7 +650,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 1,
@@ -656,7 +658,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 2,
@@ -664,7 +666,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 3,
@@ -672,7 +674,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 4,
@@ -680,7 +682,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 5,
@@ -688,7 +690,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 6,
@@ -696,7 +698,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 7,
@@ -704,7 +706,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 8,
@@ -712,18 +714,18 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 0
+                        product.sds_section2_ghs_toxicity_single_exposures, 0
                     ).text
                 ),
                 9,
             ),
             get_single_exposure_from_list(
-                sds.sds_section2_ghs_toxicity_single_exposures, 1
+                product.sds_section2_ghs_toxicity_single_exposures, 1
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 0,
@@ -731,7 +733,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 1,
@@ -739,7 +741,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 2,
@@ -747,7 +749,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 3,
@@ -755,7 +757,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 4,
@@ -763,7 +765,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 5,
@@ -771,7 +773,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 6,
@@ -779,7 +781,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 7,
@@ -787,7 +789,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 8,
@@ -795,18 +797,18 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 1
+                        product.sds_section2_ghs_toxicity_single_exposures, 1
                     ).text
                 ),
                 9,
             ),
             get_single_exposure_from_list(
-                sds.sds_section2_ghs_toxicity_single_exposures, 2
+                product.sds_section2_ghs_toxicity_single_exposures, 2
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 0,
@@ -814,7 +816,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 1,
@@ -822,7 +824,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 2,
@@ -830,7 +832,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 3,
@@ -838,7 +840,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 4,
@@ -846,7 +848,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 5,
@@ -854,7 +856,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 6,
@@ -862,7 +864,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 7,
@@ -870,7 +872,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 8,
@@ -878,19 +880,19 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_single_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_single_exposures, 2
+                        product.sds_section2_ghs_toxicity_single_exposures, 2
                     ).text
                 ),
                 9,
             ),
             # 複数暴露
             get_multiple_exposure_from_list(
-                sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                product.sds_section2_ghs_toxicity_repeated_exposures, 0
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 0,
@@ -898,7 +900,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 1,
@@ -906,7 +908,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 2,
@@ -914,7 +916,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 3,
@@ -922,7 +924,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 4,
@@ -930,7 +932,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 5,
@@ -938,7 +940,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 6,
@@ -946,7 +948,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 7,
@@ -954,7 +956,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 8,
@@ -962,18 +964,18 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 0
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 0
                     ).text
                 ),
                 9,
             ),
             get_multiple_exposure_from_list(
-                sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                product.sds_section2_ghs_toxicity_repeated_exposures, 1
             ).text.split("(")[0],
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 0,
@@ -981,7 +983,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 1,
@@ -989,7 +991,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 2,
@@ -997,7 +999,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 3,
@@ -1005,7 +1007,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 4,
@@ -1013,7 +1015,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 5,
@@ -1021,7 +1023,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 6,
@@ -1029,7 +1031,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 7,
@@ -1037,7 +1039,7 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 8,
@@ -1045,15 +1047,15 @@ def parseSdsSection2(
             get_item_from_list(
                 get_subdata_list(
                     get_multiple_exposure_from_list(
-                        sds.sds_section2_ghs_toxicity_repeated_exposures, 1
+                        product.sds_section2_ghs_toxicity_repeated_exposures, 1
                     ).text
                 ),
                 9,
             ),
-            sds.sds_section2_ghs.aspiration_hazard,
-            sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-            sds.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
-            sds.sds_section2_ghs.hazardous_to_the_ozone_layer,
+            product.sds_section2_ghs.aspiration_hazard,
+            product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
+            product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
+            product.sds_section2_ghs.hazardous_to_the_ozone_layer,
         ]
         for i, sds in enumerate(sdses)
         for product in sds.sds_products
