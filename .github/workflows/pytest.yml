@@ -2,9 +2,6 @@ name: Run pytest
 
 on:
   push:
-    branches-ignore:
-      - feature/auto_deploy_staging 
-      #- production
   pull_request:
 
 jobs:

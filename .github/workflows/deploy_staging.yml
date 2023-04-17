@@ -3,7 +3,7 @@ name: Deploy to Staging
 on:
   push:
     branches:
-      - feature/auto_deploy_staging
+      - staging
 
 jobs:
   deploy:
@@ -123,4 +123,4 @@ jobs:
 
         cd backend/app
         gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
-        gcloud run deploy stg-sds-ocr-service --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+        gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
