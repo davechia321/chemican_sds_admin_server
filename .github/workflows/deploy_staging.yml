@@ -81,7 +81,12 @@ jobs:
       with:
         credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
 
-    #pytest実行のためpoetryイントール
+    #pytest実行のためpythonとpoetryイントール
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.9.x'
+
     - name: Install Poetry
       run: |
         curl -sSL https://install.python-poetry.org | python3 -
