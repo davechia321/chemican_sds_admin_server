@@ -3,7 +3,7 @@ cd frontend
 npm run build:prod
 
 firebase login
-firebase deploy --project=sds-ocr --only hosting:sds-ocr
+firebase deploy --project=sds-ocr --only hosting:sds-ocr,functions
 
 gcloud auth login
 gcloud config set project sds-scan
