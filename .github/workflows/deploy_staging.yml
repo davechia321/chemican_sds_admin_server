@@ -9,10 +9,27 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    # pytestのためのpostgres起動
+    services:
+      postgres:
+        image: postgres:13
+        env:
+          POSTGRES_USER: ${{ secrets.TEST_DB_USER_NAME }}
+          POSTGRES_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.TEST_DB_DATABASE }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v2
 
+    #frontendをfirebaseにデプロイ
     - name: Set up Node.js 18.14.0
       uses: actions/setup-node@v2
       with:
@@ -57,11 +74,41 @@ jobs:
 
         firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
 
+    # backendをCloud Runにデプロイ
     - name: 'GCP Service Account Authorization for Backend'
       id: auth_backend
       uses: 'google-github-actions/auth@v1'
       with:
         credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
+
+    #pytest実行のためpoetryイントール
+    - name: Install Poetry
+      run: |
+        curl -sSL https://install.python-poetry.org | python3 -
+
+    - name: Configure Poetry
+      run: |
+        echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+    - name: Install dependencies
+      run: |
+        cd backend/app
+        poetry install
+
+    - name: Run pytest
+      run: |
+        # GCP Service Accountの認証
+        gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+        gcloud config set project sds-scan
+        # 環境変数の読み込みとテスト実行
+        cd backend/app/scripts
+        chmod +x ./set_env_vars_and_run_pytest.sh
+        ./set_env_vars_and_run_pytest.sh
+      env:
+        SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+        SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+        SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+        SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
     
     - name: Deploy to Google Cloud Run
       run: |
