@@ -1,5 +1,8 @@
 #!/bin/bash
 cd frontend
+
+rm -rf dist
+mkdir dist
 npm run build:prod
 
 firebase login
