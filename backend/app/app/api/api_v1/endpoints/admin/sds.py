@@ -1997,14 +1997,24 @@ def update_admin_sds_by_excel(
             for k in range(5):
                 if df_.iloc[:, k].count().max() > 0:
                     data = df_.iloc[0, k]
+                    if k == 0 and data == "":
+                        data = "-"
                     if df_.iloc[1:, k].count().max() > 0:
                         data = f"{data}({df_.iloc[1:, k].str.cat(sep=SEPARATOR)})"
+                    else:
+                        data = f"{data}(-)"
 
                     sds_section2_ghs_reproductive_toxicities.append(
                         SdsSection2GhsReproductiveToxicityUpdate(
                             sds_id=sds_uuid, text=data, deleted_at=None,
                         )
                     )
+            if len(sds_section2_ghs_reproductive_toxicities) == 0:
+                sds_section2_ghs_reproductive_toxicities.append(
+                    SdsSection2GhsReproductiveToxicityUpdate(
+                        sds_id=sds_uuid, text="-(-)", deleted_at=None,
+                    )
+                )
 
             df_ = (
                 df_ghs.loc[0:5, COLUMN_SECTION2_GHS_SINGLE_EXPOSURE,]
@@ -2015,14 +2025,23 @@ def update_admin_sds_by_excel(
             for k in range(5):
                 if df_.iloc[:, k].count().max() > 0:
                     data = df_.iloc[0, k]
+                    if k == 0 and data == "":
+                        data = "-"
                     if df_.iloc[1:, k].count().max() > 0:
                         data = f"{data}({df_.iloc[1:, k].str.cat(sep=SEPARATOR)})"
-
+                    else:
+                        data = f"{data}(-)"
                     sds_section2_ghs_toxicity_single_exposures.append(
                         SdsSection2GhsToxicitySingleExposureUpdate(
                             sds_id=sds_uuid, text=data, deleted_at=None,
                         )
                     )
+            if len(sds_section2_ghs_toxicity_single_exposures) == 0:
+                sds_section2_ghs_toxicity_single_exposures.append(
+                    SdsSection2GhsToxicitySingleExposureUpdate(
+                        sds_id=sds_uuid, text="-(-)", deleted_at=None,
+                    )
+                )
 
             df_ = (
                 df_ghs.loc[0:5, COLUMN_SECTION2_GHS_REPEATED_EXPOSURE,]
@@ -2033,14 +2052,25 @@ def update_admin_sds_by_excel(
             for k in range(5):
                 if df_.iloc[:, k].count().max() > 0:
                     data = df_.iloc[0, k]
+                    if k == 0 and data == "":
+                        data = "-"
                     if df_.iloc[1:, k].count().max() > 0:
                         data = f"{data}({df_.iloc[1:, k].str.cat(sep=SEPARATOR)})"
+                    else:
+                        data = f"{data}(-)"
 
                     sds_section2_ghs_toxicity_repeated_exposures.append(
                         SdsSection2GhsToxicityRepeatedExposureUpdate(
                             sds_id=sds_uuid, text=data, deleted_at=None,
                         )
                     )
+            if len(sds_section2_ghs_toxicity_repeated_exposures) == 0:
+                sds_section2_ghs_toxicity_repeated_exposures.append(
+                    SdsSection2GhsToxicityRepeatedExposureUpdate(
+                        sds_id=sds_uuid, text="-(-)", deleted_at=None,
+                    )
+                )
+
             sds_products.append(
                 SdsProductUpdate(
                     name=product_name,
