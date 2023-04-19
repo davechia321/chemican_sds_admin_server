@@ -2860,7 +2860,7 @@ async def update_sds(
     un_number: str = Body(default=""),
     sds_section8_list: List[str] = Body(default=[]),
     products: List[SdsUpdateBodyProduct] = Body(default=[]),
-    supervisor: User = Depends(deps.is_supervisor_and_more),
+    supervisor: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     """
     Args: company_id(str): companyテーブルのuuid。
