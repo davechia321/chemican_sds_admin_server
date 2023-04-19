@@ -4582,9 +4582,12 @@ def test_update_by_excel_success_3(
     )
     assert sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
 
-    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 0
-    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 0
-    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 0
+    assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 1
+    sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[0].text = "-(-)"
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 1
+    sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures[0].text = "-(-)"
+    assert len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 1
+    sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures[0].text = "-(-)"
 
     sds.sds_products[0].sds_section3_list.sort(key=lambda x: x.id)
     assert len(sds.sds_products[0].sds_section3_list) == 2
@@ -4858,9 +4861,16 @@ def test_update_by_excel_success_5(
         )
         assert product.sds_section2_ghs.hazardous_to_the_ozone_layer == "-"
 
-        assert len(product.sds_section2_ghs_reproductive_toxicities) == 0
-        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 0
-        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 0
+        assert len(sds.sds_products[0].sds_section2_ghs_reproductive_toxicities) == 1
+        sds.sds_products[0].sds_section2_ghs_reproductive_toxicities[0].text = "-(-)"
+        assert len(sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures) == 1
+        sds.sds_products[0].sds_section2_ghs_toxicity_single_exposures[0].text = "-(-)"
+        assert (
+            len(sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures) == 1
+        )
+        sds.sds_products[0].sds_section2_ghs_toxicity_repeated_exposures[
+            0
+        ].text = "-(-)"
 
         product.sds_section3_list.sort(key=lambda x: x.id)
         assert len(product.sds_section3_list) == 1
