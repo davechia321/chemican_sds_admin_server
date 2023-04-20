@@ -4,7 +4,6 @@ export interface IndexAdminSds {
     id: number;
     uuid: string;
     name: string;
-    company_name: string;
     note: string;
     status_id: number;
     timestamp: number;
@@ -326,7 +325,6 @@ export interface UpdateAdminSdsAssistantLogResponse {
     id: number;
     uuid: string;
     name: string;
-    company_name: string;
     note: string;
     status_id: number;
     timestamp: number;
@@ -600,7 +598,6 @@ export interface AdminUpdateSdsRequestBody {
   name: string;
   note: string;
   status_id: number;
-  company_name: string;
   published_at: string | null;
   revised_at: string | null;
   un_number: string;
@@ -738,7 +735,6 @@ export interface AdminUpdateSdsResponse {
     id: number;
     uuid: string;
     name: string;
-    company_name: string;
     note: string;
     status_id: number;
     timestamp: number;

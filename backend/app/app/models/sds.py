@@ -42,7 +42,6 @@ class Sds(Base):
     name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
     updated_by = Column(String, ForeignKey("user.uuid"))
-    company_name = Column(String, nullable=False, default="")
     status_id = Column(
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"
     )
@@ -117,7 +116,6 @@ class Sds(Base):
         name: Optional[str] = None,
         timestamp: Optional[int] = None,
         updated_by: Optional[str] = None,
-        company_name: Optional[str] = None,
         status_id: Optional[int] = None,
         note: Optional[str] = None,
         published_at: Optional[date] = None,
@@ -149,7 +147,6 @@ class Sds(Base):
         self.name = name
         self.timestamp = timestamp
         self.updated_by = updated_by
-        self.company_name = company_name
         self.status_id = status_id
         self.note = note
         self.published_at = published_at

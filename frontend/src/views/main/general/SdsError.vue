@@ -129,7 +129,6 @@
       :updatedAt="sdsDetailItem.updated_at"
       :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
-      :companyName.sync="sdsDetailItem.company_name"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
       :explosives.sync="sdsDetailItem.sds_section2_ghs.explosives"
@@ -265,7 +264,6 @@ const sdsDetailItem = reactive<Sds>({
   id: 1091,
   uuid: 'ad6d466f-66e0-4b2b-bc0a-cd714924a44c',
   name: 'document.pdf',
-  company_name: '株式会社架空',
   status_id: 20000,
   timestamp: 1671151105,
   note: '',
@@ -337,7 +335,6 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.id = item.id;
   sdsDetailItem.name = item.name;
   sdsDetailItem.uuid = item.uuid;
-  sdsDetailItem.company_name = item.company_name;
   sdsDetailItem.updated_by = item.updated_by;
   sdsDetailItem.timestamp = item.timestamp;
   sdsDetailItem.note = item.note;
@@ -568,7 +565,6 @@ const updateCompanySds = async (
       name: data.name,
       note: data.note,
       status_id: data.status_id,
-      company_name: data.company_name,
       published_at: data.published_at,
       revised_at: data.revised_at,
       explosives: data.sds_section2_ghs.explosives,

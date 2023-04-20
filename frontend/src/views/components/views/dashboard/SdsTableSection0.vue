@@ -102,19 +102,6 @@
           </td>
         </tr>
         <tr>
-          <td class="content-item-title col-4">発行企業</td>
-          <td v-if="!isEditing">
-            <div>{{ companyName }}</div>
-          </td>
-          <td v-else>
-            <v-text-field
-              :value="companyName"
-              @input="updateCompanyName"
-              label="発行企業名"
-            />
-          </td>
-        </tr>
-        <tr>
           <td class="content-item-title col-4">備考欄</td>
           <td v-if="!isEditing">
             <div>{{ note }}</div>
@@ -450,10 +437,6 @@ const props = defineProps({
     type: String,
     default: null,
   },
-  companyName: {
-    type: String,
-    default: '',
-  },
   note: {
     type: String,
     default: '',
@@ -492,7 +475,6 @@ const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:publishedAt', data: string | null): void;
   (e: 'update:revisedAt', data: string | null): void;
-  (e: 'update:companyName', data: Object): void;
   (e: 'update:statusId', data: Object): void;
   (e: 'update:note', data: Object): void;
   (e: 'update:products', data: Array<SdsProduct>): void;
@@ -510,10 +492,6 @@ const updatePublishedAt = (e: string | null) => {
 
 const updateRevisedAt = (e: string | null) => {
   emits('update:revisedAt', e);
-};
-
-const updateCompanyName = (e: string) => {
-  emits('update:companyName', e);
 };
 
 const updateStatusId = (e: string) => {

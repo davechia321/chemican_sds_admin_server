@@ -20,7 +20,6 @@ export interface AdminGetAssistantLogCrossChecksWithSdsResponse {
       uuid: string;
       name: string;
       data: Array<any>;
-      company_name: string;
       note: string;
       status_id: number;
       timestamp: number;
