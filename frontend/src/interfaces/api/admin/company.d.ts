@@ -17,7 +17,6 @@ export interface CompanySdsIndexResponseUnit {
 export interface CompanySdsIndexResponseUnitSds {
   uuid: string;
   assistant_logs: Array<CompanySdsIndexResponseUnitAssistantLog>;
-  company_name: string;
   company_id: string;
   created_at: string;
   deleted_at: string | null;
@@ -88,7 +87,6 @@ export interface SdsAdminShowResponseSds {
   id: number;
   uuid: string;
   name: string;
-  company_name: string;
   note: string;
   status_id: number;
   timestamp: number;

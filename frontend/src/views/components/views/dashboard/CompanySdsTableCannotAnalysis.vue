@@ -33,11 +33,6 @@
           </span>
         </div>
       </template>
-      <template v-slot:item.company_name="{ item }">
-        <span>
-          {{ omitString(item.company_name, 10) }}
-        </span>
-      </template>
       <template v-slot:item.status_id="{ item }">
         <div>
           {{ StatusId.fromStatusId(item.status_id).text }}
@@ -81,7 +76,6 @@ export interface CompanySds {
   id: number;
   uuid: string;
   name: string;
-  company_name: string;
   note: string;
   status_id: number;
   timestamp: number;
@@ -363,7 +357,6 @@ const props = defineProps({
         created_at: '2022-10-03T06:40:48.580289',
         updated_at: '2022-10-03T06:40:48.580289',
         deleted_at: null,
-        company_name: '株式会社架空',
       },
     ],
   },

@@ -4,7 +4,6 @@ export const NewSds: Sds = {
   id: 0,
   uuid: '',
   name: '',
-  company_name: '',
   status_id: 0,
   timestamp: 0,
   note: '',

@@ -74,11 +74,6 @@
           +{{ item.sds_products.length - 3 }}件
         </v-chip>
       </template>
-      <template v-slot:item.company_name="{ item }">
-        <span>
-          {{ omitString(item.company_name, 10) }}
-        </span>
-      </template>
       <template v-slot:item.status_id="{ item }">
         <div>
           {{ StatusId.fromStatusId(item.status_id).text }}
@@ -164,7 +159,6 @@ const props = defineProps({
         created_at: '2022-10-03T06:40:48.580289',
         updated_at: '2022-10-03T06:40:48.580289',
         deleted_at: null,
-        company_name: '株式会社架空',
       },
     ],
   },
@@ -232,7 +226,6 @@ const headers = [
   { text: '詳細', value: 'detail', sortable: false, width: '30px' },
   { text: 'PDF名', value: 'name', sortable: false, width: '200px' },
   { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
-  { text: '発行企業', value: 'company_name', sortable: false, width: '200px' },
   { text: 'ステータス', value: 'status_id', sortable: false, width: '120px' },
   { text: 'SDS改訂日', value: 'revised_at', sortable: false, width: '140px' },
   {

@@ -115,7 +115,6 @@
       :updatedAt="sds.updated_at"
       :fileName.sync="sds.name"
       :check="sds.check"
-      :companyName.sync="sds.company_name"
       :products.sync="sds.sds_products"
       :note.sync="sds.note"
       :sdsSection8List.sync="sds.sds_section8_list"
@@ -275,7 +274,6 @@ const fetchSds = async (sdsId: string): Promise<void> => {
     sds.name = res.data.sds.name;
     sds.note = res.data.sds.note;
     sds.company_id = res.data.sds.company_id;
-    sds.company_name = res.data.sds.company_name;
     sds.status_id = res.data.sds.status_id;
     sds.updated_by = res.data.sds.updated_by;
     sds.timestamp = res.data.sds.timestamp;
@@ -542,7 +540,6 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
       name: data.name,
       note: data.note,
       status_id: data.status_id,
-      company_name: data.company_name,
       published_at: data.published_at,
       revised_at: data.revised_at,
       un_number: data.sds_section14.un_number,

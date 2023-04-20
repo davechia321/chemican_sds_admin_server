@@ -119,7 +119,6 @@
       :updatedAt="sdsDetailItem.updated_at"
       :fileName.sync="sdsDetailItem.name"
       :check="sdsDetailItem.check"
-      :companyName.sync="sdsDetailItem.company_name"
       :products.sync="sdsDetailItem.sds_products"
       :note.sync="sdsDetailItem.note"
       :sdsSection8List.sync="sdsDetailItem.sds_section8_list"
@@ -199,7 +198,6 @@ const bindSdsData = (item: any): void => {
   sdsDetailItem.id = item.id;
   sdsDetailItem.name = item.name;
   sdsDetailItem.uuid = item.uuid;
-  sdsDetailItem.company_name = item.company_name;
   sdsDetailItem.updated_by = item.updated_by;
   sdsDetailItem.timestamp = item.timestamp;
   sdsDetailItem.note = item.note;
@@ -600,7 +598,6 @@ const updateCompanySds = async (
       name: data.name,
       note: data.note,
       status_id: data.status_id,
-      company_name: data.company_name,
       published_at: data.published_at,
       revised_at: data.revised_at,
       un_number: data.sds_section14.un_number,

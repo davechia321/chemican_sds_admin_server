@@ -16,7 +16,6 @@ export interface AssistantLogCrossCheck {
     id: number;
     uuid: string;
     name: string;
-    company_name: string;
     note: string;
     status_id: number;
     timestamp: number;

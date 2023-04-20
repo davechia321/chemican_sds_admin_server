@@ -129,7 +129,6 @@
                 :createdAt="createdAt"
                 :publishedAt="publishedAt"
                 :revisedAt="revisedAt"
-                :companyName="companyName"
                 :statusId="statusId"
                 :note="note"
                 :isEditing="isEditing"
@@ -140,7 +139,6 @@
                 @update:publishedAt="updatePublishedAt"
                 @update:revisedAt="updateRevisedAt"
                 @update:statusId="updateStatusId"
-                @update:companyName="updateCompanyName"
                 @update:note="updateNote"
                 @update:products="updateProducts"
                 @update:productFormItems="updateProductFormItems"
@@ -824,10 +822,6 @@ const props = defineProps({
     required: false,
     default: null,
   },
-  companyName: {
-    type: String,
-    required: true,
-  },
   createdAt: {
     type: String,
     required: true,
@@ -881,7 +875,6 @@ const emits = defineEmits<{
   (e: 'update:data', d: Object): void;
   (e: 'update:publishedAt', d: Object): void;
   (e: 'update:revisedAt', d: Object): void;
-  (e: 'update:companyName', d: Object): void;
   (e: 'update:statusId', d: Object): void;
   (e: 'update:note', d: Object): void;
   (e: 'update:pdf', d: Object): void;
@@ -1286,10 +1279,6 @@ const updatePublishedAt = (e: Object) => {
 
 const updateRevisedAt = (e: Object) => {
   emits('update:revisedAt', e);
-};
-
-const updateCompanyName = (e: Object) => {
-  emits('update:companyName', e);
 };
 
 const updateStatusId = (e: Object) => {
