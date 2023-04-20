@@ -2283,7 +2283,6 @@ def test_delete_company_sdses_success_with_analisys_completed(
         assert sds.status_id == create_sds_analisys_completed.status_id
         assert sds.timestamp == create_sds_analisys_completed.timestamp
         assert sds.name == create_sds_analisys_completed.name
-        assert sds.company_name == create_sds_analisys_completed.company_name
 
         assert len(sds.sds_products) == 1
 
@@ -2332,7 +2331,6 @@ def test_delete_company_sdses_success_with_cross_checking_done(
         assert sds.status_id == create_sds_analisys_cross_check_done.status_id
         assert sds.timestamp == create_sds_analisys_cross_check_done.timestamp
         assert sds.name == create_sds_analisys_cross_check_done.name
-        assert sds.company_name == create_sds_analisys_cross_check_done.company_name
 
         assert len(sds.sds_products) == 1
 
@@ -2441,7 +2439,6 @@ def test_delete_company_sdses_success_with_processed(
         assert sds.status_id == create_sds_analisys_processed.status_id
         assert sds.timestamp == create_sds_analisys_processed.timestamp
         assert sds.name == create_sds_analisys_processed.name
-        assert sds.company_name == create_sds_analisys_processed.company_name
 
         assert len(sds.sds_products) == 1
 
@@ -2490,7 +2487,6 @@ def test_delete_company_sdses_success_with_completed(
         assert sds.status_id == create_sds_completed.status_id
         assert sds.timestamp == create_sds_completed.timestamp
         assert sds.name == create_sds_completed.name
-        assert sds.company_name == create_sds_completed.company_name
 
         assert len(sds.sds_products) == 1
 
@@ -2546,7 +2542,6 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         assert sds.status_id == create_sds_analisys_completed.status_id
         assert sds.timestamp == create_sds_analisys_completed.timestamp
         assert sds.uuid == create_sds_analisys_completed.uuid
-        assert sds.company_name == create_sds_analisys_completed.company_name
 
         assert len(sds.sds_products) == 1
 
@@ -2571,9 +2566,6 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         assert sds.id == create_other_company_sds_analisys_completed.id
         assert sds.status_id == create_other_company_sds_analisys_completed.status_id
         assert sds.timestamp == create_other_company_sds_analisys_completed.timestamp
-        assert (
-            sds.company_name == create_other_company_sds_analisys_completed.company_name
-        )
         assert len(sds.sds_products) == 1
         for product in sds.sds_products:
             assert (
@@ -2639,7 +2631,6 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.deleted_at is None
 
         assert sds.status_id == create_sds_analisys_completed.status_id
-        assert sds.company_name == create_sds_analisys_completed.company_name
 
     for sds in other_company_sdses:
         assert sds.uuid == create_other_company_sds_analisys_completed.uuid
@@ -2653,9 +2644,6 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.revised_at == create_other_company_sds_analisys_completed.revised_at
         assert sds.note == create_other_company_sds_analisys_completed.note
         assert sds.status_id == create_other_company_sds_analisys_completed.status_id
-        assert (
-            sds.company_name == create_other_company_sds_analisys_completed.company_name
-        )
 
         # 他の企業のdeleted_atは更新されない
         assert sds.deleted_at is None
@@ -2708,7 +2696,6 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
         assert sds.revised_at == create_sds_analisys_completed.revised_at
         assert sds.note == create_sds_analisys_completed.note
         assert sds.status_id == create_sds_analisys_completed.status_id
-        assert sds.company_name == create_sds_analisys_completed.company_name
         assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
@@ -2751,7 +2738,6 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
         assert sds.published_at == create_sds_analisys_completed.published_at
         assert sds.revised_at == create_sds_analisys_completed.revised_at
         assert sds.note == create_sds_analisys_completed.note
-        assert sds.company_name == create_sds_analisys_completed.company_name
         assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
@@ -2772,7 +2758,6 @@ def test_update_company_sds_success(
     data = {
         "note": "test",
         "status_id": StatusId.PROCESSED,
-        "company_name": "株式会社テスト",
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -2983,8 +2968,6 @@ def test_update_company_sds_success(
     assert sds.deleted_at is None
 
     assert sds.status_id == data["status_id"]
-
-    assert sds.company_name == data["company_name"]
 
     assert (
         sds.sds_products[0].sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
@@ -3224,7 +3207,6 @@ def test_update_company_sds_fail_with_invalid_sds_id(
     data = {
         "note": "test",
         "status_id": StatusId.ASSISTANT_DONE,
-        "company_name": "株式会社テスト",
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -3405,7 +3387,6 @@ def test_update_company_sds_fail_with_other_company_user(
     data = {
         "note": "test",
         "status_id": StatusId.ASSISTANT_DONE,
-        "company_name": "株式会社テスト",
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),

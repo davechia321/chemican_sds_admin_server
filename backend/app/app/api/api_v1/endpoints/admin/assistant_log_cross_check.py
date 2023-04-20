@@ -80,7 +80,6 @@ class GetCrossCheckingLogsUnitSds(BaseModel):
     id: int
     uuid: str
     name: str
-    company_name: str
     note: str
     status_id: int
     timestamp: int
@@ -219,7 +218,6 @@ def update_cross_checking_log_end(
             uuid=str(prev_sds.uuid),
             company_id=str(prev_sds.company_id),
             deleted_at=prev_sds.deleted_at,
-            company_name=prev_sds.company_name,
             name=prev_sds.name,
             timestamp=prev_sds.timestamp,
             updated_by=prev_sds.updated_by,

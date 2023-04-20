@@ -279,7 +279,6 @@ class GetSdsesSds(BaseModel):
     id: int
     uuid: str
     name: str
-    company_name: str
     note: str
     status_id: int
     timestamp: int
@@ -705,7 +704,6 @@ class UpdateSdsSds(BaseModel):
     id: int
     uuid: str
     name: str
-    company_name: str
     note: str
     status_id: int
     timestamp: int
@@ -1013,7 +1011,6 @@ class GetSdsSds(BaseModel):
     id: int
     uuid: str
     name: str
-    company_name: str
     note: str
     status_id: int
     timestamp: int
@@ -1163,7 +1160,6 @@ def update_admin_sds_by_excel_section8(
             uuid=str(prev_sds.uuid),
             company_id=str(prev_sds.company_id),
             deleted_at=prev_sds.deleted_at,
-            company_name=str(prev_sds.company_name),
             name=str(prev_sds.name),
             timestamp=prev_sds.timestamp,
             updated_by=str(prev_sds.updated_by),
@@ -2296,7 +2292,6 @@ def update_admin_sds_by_excel(
             uuid=prev_sds.uuid,
             company_id=prev_sds.company_id,
             deleted_at=None,
-            company_name="",
             name=prev_sds.name,
             timestamp=prev_sds.timestamp,
             updated_by=prev_sds.updated_by,
@@ -2369,7 +2364,6 @@ def update_admin_sds_assistant_log(
             uuid=str(prev_sds.uuid),
             company_id=str(prev_sds.company_id),
             deleted_at=prev_sds.deleted_at,
-            company_name=prev_sds.company_name,
             name=prev_sds.name,
             timestamp=prev_sds.timestamp,
             updated_by=prev_sds.updated_by,
@@ -2634,7 +2628,6 @@ def update_admin_sds_assistant_log_crosscheck(
             uuid=str(prev_sds.uuid),
             company_id=str(prev_sds.company_id),
             deleted_at=prev_sds.deleted_at,
-            company_name=prev_sds.company_name,
             name=prev_sds.name,
             timestamp=prev_sds.timestamp,
             updated_by=prev_sds.updated_by,
@@ -2884,7 +2877,6 @@ async def update_sds(
     sds_id: str = "",
     note: str = Body(default=""),
     status_id: str = Body(default=""),
-    company_name: str = Body(default=""),
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
     un_number: str = Body(default=""),
@@ -2924,7 +2916,6 @@ async def update_sds(
             uuid=prev_sds.uuid,
             company_id=prev_sds.company_id,
             deleted_at=None,
-            company_name=company_name,
             name=prev_sds.name,
             timestamp=prev_sds.timestamp,
             updated_by=prev_sds.updated_by,

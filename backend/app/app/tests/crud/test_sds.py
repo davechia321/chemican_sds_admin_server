@@ -33,8 +33,6 @@ def test_get_sds(
 
     assert sds.status_id == create_sds_analisys_cross_check_done.status_id
 
-    assert sds.company_name == create_sds_analisys_cross_check_done.company_name
-
     if sds.sds_products[0].sds_section2_label is None:
         raise Exception("sds_section2_label is None")
     assert (

@@ -646,7 +646,6 @@ class GetSdsSds(BaseModel):
     id: int
     uuid: str
     name: str
-    company_name: str
     note: str
     status_id: int
     timestamp: int
@@ -1684,7 +1683,6 @@ async def update_sds(
     sds_id: str = "",
     note: str = Body(default=""),
     status_id: int = Body(default=0),
-    company_name: str = Body(default=""),
     product_name: str = Body(default=""),
     data: str = Body(default=""),
     published_at: str = Body(default=None),
@@ -1730,7 +1728,6 @@ async def update_sds(
             uuid=prev_sds.uuid,
             company_id=prev_sds.company_id,
             deleted_at=None,
-            company_name=company_name,
             name=prev_sds.name,
             timestamp=prev_sds.timestamp,
             updated_by=current_user.uuid,
