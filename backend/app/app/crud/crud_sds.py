@@ -132,9 +132,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> List[Sds]:
         subquery = (
             db.query(Sds)
-            .join(Sds.sds_products, isouter=True)
-            .join(SdsProduct.sds_section3_list, isouter=True)
-            .join(SdsSection3.sds_section3_cas_list, isouter=True)
             .join(Sds.company)
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
@@ -144,16 +141,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section15_list))
             .options(joinedload(Sds.sds_type))
             .options(joinedload(Sds.assistant_log_cannot_analysis))
-            .filter(
-                (
-                    coalesce(func.lower(Sds.name), "")
-                    + coalesce(func.lower(SdsProduct.name), "")
-                    + coalesce(func.lower(SdsSection3.material_name), "")
-                    + coalesce(func.lower(SdsSection3Cas.cas_number), "")
-                ).regexp_match(query)
-            )
             .filter(Sds.status_id.in_(status_id_list))
         )
+
+        # テーブルのフルスキャン+JOINが走るため極力regexを使わない
+        if query != ".*":
+            subquery = (
+                subquery.join(Sds.sds_products, isouter=True)
+                .join(SdsProduct.sds_section3_list, isouter=True)
+                .join(SdsSection3.sds_section3_cas_list, isouter=True)
+                .filter(
+                    (
+                        coalesce(func.lower(Sds.name), "")
+                        + coalesce(func.lower(SdsProduct.name), "")
+                        + coalesce(func.lower(SdsSection3.material_name), "")
+                        + coalesce(func.lower(SdsSection3Cas.cas_number), "")
+                    ).regexp_match(query)
+                )
+            )
 
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
@@ -346,25 +351,30 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> int:
         subquery = (
             db.query(Sds)
-            .join(Sds.sds_products, isouter=True)
-            .join(SdsProduct.sds_section3_list, isouter=True)
-            .join(SdsSection3.sds_section3_cas_list, isouter=True)
             .options(noload(Sds.assistant_log_cross_checks))
             .options(noload(Sds.assistant_logs))
             .options(noload(Sds.sds_products))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
             .options(joinedload(Sds.sds_type))
-            .filter(
-                (
-                    coalesce(func.lower(Sds.name), "")
-                    + coalesce(func.lower(SdsProduct.name), "")
-                    + coalesce(func.lower(SdsSection3.material_name), "")
-                    + coalesce(func.lower(SdsSection3Cas.cas_number), "")
-                ).regexp_match(query)
-            )
             .filter(Sds.status_id.in_(status_id_list))
         )
+
+        # テーブルのフルスキャン+JOINが走るため極力regexを使わない
+        if query != ".*":
+            subquery = (
+                subquery.join(Sds.sds_products, isouter=True)
+                .join(SdsProduct.sds_section3_list, isouter=True)
+                .join(SdsSection3.sds_section3_cas_list, isouter=True)
+                .filter(
+                    (
+                        coalesce(func.lower(Sds.name), "")
+                        + coalesce(func.lower(SdsProduct.name), "")
+                        + coalesce(func.lower(SdsSection3.material_name), "")
+                        + coalesce(func.lower(SdsSection3Cas.cas_number), "")
+                    ).regexp_match(query)
+                )
+            )
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
         if show_deleted_sds is False:
