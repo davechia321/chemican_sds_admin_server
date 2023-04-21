@@ -940,23 +940,49 @@ def create_company_user(
 
         send_email(
             toList=[email],
-            subject=f"[ケミカンSDS-OCR]{current_user.last_name}様からケミカンSDS-OCRに招待されています",  # noqa
+            subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
             content=f"""
-お世話になります。
-ケミカンSDS-OCRです。
+{current_user.last_name}様
 
-ケミカンSDS-OCRは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
+お世話になります。ケミカンです。
+ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
 
 下記URLからパスワードを変更の上ご利用ください。
 パスワード変更画面はこちらです。
-{settings.API_SERVER_HOST}/#/reset-password?token={password_reset_token}
+{settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}
 
-ぜひご利用ください。
+ぜひご利用くださいませ。
+
+-----
+SDSのデータ化は簡単２ステップです。
+1. {settings.ORIGIN_URL}/#/login にログイン
+2. データ化したいSDSをアップロード（無料プランは上限10件）
+
+ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。
+https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
+
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
+
+ケミカンについて、オンラインで詳しくご説明することも可能です。
+以下の日程調整ツールでご都合の良い日時を1つお選びください。
+
+https://meeting.eeasy.jp/t-shimizu/online
+
+どうぞよろしくお願いいたします。
+
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+あらかじめご了承ください。
 
 ===================================
 株式会社ケミカン
 〒104-0045
 東京都中央区築地 3-7-1
+
+会社ウェブサイト： https://goodmoneyger.com/
+ケミカンウェブサイト： https://sdsocr.com/
+お問い合わせ： support@sdsocr.com
 ===================================
             """,
         )
@@ -2216,24 +2242,39 @@ def export_task(
 
         send_email(
             toList=[current_user.email],
-            subject=f"[ケミカンSDS-OCR]SDSデータのエクスポートが完了しました",  # noqa
+            subject=f"[ケミカン]SDSデータのエクスポートが完了しました",  # noqa
             mime_type="html",
             content=f"""
-いつもお世話になっております。<br>
-ケミカンです。<br>
+{current_user.last_name}様<br>
 <br>
+お世話になります。ケミカンです。<br>
 SDSデータのエクスポートが完了しました。<br>
-<a href="{settings.ORIGIN_URL}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}">こちら</a>のリンクからダウンロードをお願いいたします。<br>
-リンクの有効期限は2時間です。<br>
 <br>
+<a href="{settings.ORIGIN_URL}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}">こちらのリンク</a>をクリックして、ダウンロードをお願いいたします。<br>
+リンクの有効期限は2時間です。<br>
 有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。<br>
 <br>
-このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
 あらかじめご了承ください。<br>
 <br>
+-----<br>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+<br>
+https://meeting.eeasy.jp/t-shimizu/online<br>
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+===================================<br>
 株式会社ケミカン<br>
-ケミカン運営事務局<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://goodmoneyger.com/<br>
+ケミカンウェブサイト： https://sdsocr.com/<br>
+お問い合わせ： support@sdsocr.com<br>
+===================================<br>
             """,
         )
 
@@ -2252,10 +2293,14 @@ SDSデータのエクスポートが完了しました。<br>
         )
         send_email(
             toList=[current_user.email],
-            subject=f"[ケミカンSDS-OCR]SDSデータのエクスポートに失敗しました",  # noqa
+            subject=f"[ケミカン]SDSデータのエクスポートに失敗しました",  # noqa
             content=f"""
-いつもお世話になっております。
-ケミカンです。
+{current_user.last_name}様
+
+お世話になります。ケミカンです。
+SDSデータのエクスポートが完了しました。
+
+
 
 SDSデータのエクスポートに失敗しました。
 再度エクスポートをお試しいただくか、下記サポート窓口までご連絡ください。

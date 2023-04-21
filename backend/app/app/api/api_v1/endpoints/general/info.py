@@ -39,41 +39,47 @@ def send_document(
         file: bytes = open("app/asset/overview.pdf", "rb").read()
         send_email(
             toList=[email],
-            subject=f"[ケミカンSDS-OCR]資料の送付 - {user_name}様",
+            subject=f"[ケミカン][概要資料]の送付 - {user_name}様",
             files=[{"data": file, "name": "overview.pdf"}],
             content=f"""
 {user_name}様
 
-お世話になります。
-ケミカンSDS-OCRです。
+お世話になります。ケミカンです。
+ケミカンに興味を持っていただき、大変ありがとうございます。
+概要資料を送付いたしますので、ご査収ください。
 
-ケミカンSDS-OCRに興味を持っていただき、大変ありがとうございます。
-ケミカンSDS-OCRの資料を送付いたしますので、ご査収ください。
+ケミカンは、無料アカウントを作成いただくと、2週間、10枚までなら無料でSDSをデータ化できます。
+ぜひ無料アカウントを作成し、お試しくださいませ。
 
-ケミカンSDS-OCRは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
-下記URLから会員登録するとお使いいただけます。
+無料アカウントを作成する
+{settings.ORIGIN_URL}/#/signup
 
+-----
+ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。
+https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-◆◇ケミカンSDS-OCRへの登録手順◇◆
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-登録から使用までは簡単3ステップ!!
-1. https://sdsocr.com/#/signup にアクセス
-2. 登録フォームに入力して、「登録してSDS OCRを無料で使う」をクリック
-3. 登録後、すぐにSDS-OCRを使用することができます！（無料プランは上限10件のみ）
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ケミカンについて、オンラインで詳しくご説明することも可能です。
+以下の日程調整ツールでご都合の良い日時を1つお選びください。
 
-株式会社ケミカン： https://goodmoneyger.com/
-ケミカンSDS-OCR： https://sdsocr.com/
-お問い合わせ先：support@sdsocr.com
+https://meeting.eeasy.jp/t-shimizu/online
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+どうぞよろしくお願いいたします。
+
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+あらかじめご了承ください。
 
 ===================================
 株式会社ケミカン
 〒104-0045
 東京都中央区築地 3-7-1
+
+会社ウェブサイト： https://goodmoneyger.com/
+ケミカンウェブサイト： https://sdsocr.com/
+お問い合わせ： support@sdsocr.com
 ===================================
 """,
         )
@@ -84,8 +90,7 @@ def send_document(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -120,41 +125,49 @@ def post_quotation(
         # リクエストが成功
         send_email(
             toList=[email],
-            subject=f"[ケミカンチェック]お見積書の送付 - {user_name}様",
+            subject=f"[ケミカンチェック][お見積書]の送付 - {user_name}様",
             files=[{"data": response.content, "name": "overview.pdf"}],
             content=f"""
 {user_name}様
 
-お世話になります。
-ケミカンSDS-OCRに興味を持っていただき、大変ありがとうございます。
-
+お世話になります。ケミカンです。
+ケミカンに興味を持っていただき、大変ありがとうございます。
 見積書を送付いたしますので、ご査収ください。
 
-ケミカンSDS-OCRは、無料でトライアル利用ができます。
-トライアルでは、SDSを10ファイルまで無料でスキャンすることができます。
-ぜひご利用ください。
+ケミカンは、無料アカウントを作成いただくと、2週間、10枚までなら無料でSDSをデータ化できます。
+ぜひ無料アカウントを作成し、お試しくださいませ。
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-◆◇ケミカンSDS-OCRへの登録手順◇◆
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-登録から使用までは簡単3ステップ!!
-1. https://sdsocr.com/#/signup にアクセス
-2. 登録フォームに入力して、「登録してSDS OCRを無料で使う」をクリック
-3. 登録後、すぐにSDS-OCRを使用することができます！（無料プランは上限10件のみ）
+無料アカウントを作成する
+{settings.ORIGIN_URL}/#/signup
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-----
+ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。
+https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
 
-株式会社ケミカン： https://goodmoneyger.com/
-ケミカンSDS-OCR： https://sdsocr.com/
-お問い合わせ先：support@sdsocr.com
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ケミカンについて、オンラインで詳しくご説明することも可能です。
+以下の日程調整ツールでご都合の良い日時を1つお選びください。
+
+https://meeting.eeasy.jp/t-shimizu/online
+
+どうぞよろしくお願いいたします。
+
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+あらかじめご了承ください。
 
 ===================================
 株式会社ケミカン
 〒104-0045
 東京都中央区築地 3-7-1
-===================================""",
+
+会社ウェブサイト： https://goodmoneyger.com/
+ケミカンウェブサイト： https://sdsocr.com/
+お問い合わせ： support@sdsocr.com
+===================================
+""",
         )
 
         res = jsonable_encoder({"message": "success"})
@@ -163,6 +176,5 @@ def post_quotation(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
