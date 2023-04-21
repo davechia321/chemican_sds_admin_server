@@ -10,24 +10,23 @@ import {
 import { adminApi } from '@/lib/api/admin';
 import { NewUser } from '@/lib/constructor/vuex/user';
 import router from '@/router';
+import {
+  dispatchCheckApiError,
+  dispatchGetCompany,
+  dispatchGetUserProfile,
+} from '@/store/main/actionsMain';
+import { MainState } from '@/store/main/state';
 import { removeLocalToken, saveLocalToken } from '@/utils';
 import { getStoreAccessors } from 'typesafe-vuex';
 import { ActionContext } from 'vuex';
 import { State } from '../state';
 import {
   commitAddNotification,
-  commitSetLoggedIn,
   commitSetLogInError,
+  commitSetLoggedIn,
   commitSetToken,
   commitSetUserProfile,
 } from './mutations';
-import { MainState } from '@/store/main/state';
-import {
-  dispatchGetCompany,
-  dispatchGetUserProfile,
-  dispatchGetPaymentMethods,
-  dispatchCheckApiError,
-} from '@/store/main/actionsMain';
 
 export type MainContext = ActionContext<MainState, State>;
 
@@ -51,9 +50,10 @@ export const actionsAdmin = {
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
         });
-        await dispatchGetPaymentMethods(context, {
+        // 2023/04/21 一旦コメントアウト
+        /* await dispatchGetPaymentMethods(context, {
           companyId: context.state.userProfile?.company_id ?? '',
-        });
+        }); */
         await dispatchRouteAdminLoggedIn(context);
         commitAddNotification(context, {
           content: 'ログインに成功しました。',

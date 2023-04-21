@@ -110,9 +110,10 @@ export const actionsMain = {
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
         });
-        await dispatchGetPaymentMethods(context, {
+        // 2023/04/21 一旦コメントアウト
+        /* await dispatchGetPaymentMethods(context, {
           companyId: context.state.userProfile?.company_id ?? '',
-        });
+        }); */
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
           content: '新規登録に成功しました。引き続き機能をお使いください。',
@@ -150,9 +151,10 @@ export const actionsMain = {
         await dispatchGetCompany(context, {
           companyId: context.state.userProfile?.company_id ?? '',
         });
-        await dispatchGetPaymentMethods(context, {
+        // 2023/04/21 一旦コメントアウト
+        /* await dispatchGetPaymentMethods(context, {
           companyId: context.state.userProfile?.company_id ?? '',
-        });
+        }); */
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
           content: 'ログインに成功しました。引き続きSDS-OCRをご利用ください。',
@@ -339,9 +341,10 @@ export const actionsMain = {
           await dispatchGetCompany(context, {
             companyId: context.state.userProfile?.company_id ?? '',
           });
-          await dispatchGetPaymentMethods(context, {
+          // 2023/04/21 一旦コメントアウト
+          /* await dispatchGetPaymentMethods(context, {
             companyId: context.state.userProfile?.company_id ?? '',
-          });
+          }); */
         } catch (error) {
           await dispatchRemoveLogIn(context);
         }
@@ -381,7 +384,7 @@ export const actionsMain = {
       await dispatchLogOut(context);
     } else if (payload.response!.status === 403) {
       commitAddNotification(context, {
-        content: '権限がありません。' + payload.response!.data.detail, 
+        content: '権限がありません。' + payload.response!.data.detail,
         color: 'error',
       });
     } else if (payload.response!.status === 400) {
@@ -391,7 +394,8 @@ export const actionsMain = {
       });
     } else if (payload.response!.status === 404) {
       commitAddNotification(context, {
-        content: 'リソースが見つかりませんでした。' + payload.response!.data.detail,
+        content:
+          'リソースが見つかりませんでした。' + payload.response!.data.detail,
         color: 'error',
       });
     } else if (payload.response!.status === 415) {
@@ -726,14 +730,9 @@ export const actionsMain = {
     }
   },
 
-  async actionGetClientIp(
-    context: MainContext,
-    payload: {}
-  ) {
+  async actionGetClientIp(context: MainContext, payload: {}) {
     try {
-      return await generalApi.getClientIp(
-        context.state.token
-      );
+      return await generalApi.getClientIp(context.state.token);
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
@@ -1096,6 +1095,4 @@ export const dispatchDeleteCompanyWhitelistIp = dispatch(
 export const dispatchGetGcsSignedUrl = dispatch(
   actionsMain.actionGetGcsSignedUrl
 );
-export const dispatchGetClientIp = dispatch(
-  actionsMain.actionGetClientIp
-);
+export const dispatchGetClientIp = dispatch(actionsMain.actionGetClientIp);
