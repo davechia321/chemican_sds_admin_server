@@ -388,8 +388,16 @@ export const actionsMain = {
         color: 'error',
       });
     } else if (payload.response!.status === 400) {
+      let errorMessage = '';
+
+      if (payload.config.method === 'get') {
+        errorMessage = 'データ取得エラーです。';
+      } else {
+        errorMessage = '入力内容に誤りがあります。';
+      }
+
       commitAddNotification(context, {
-        content: '入力内容に誤りがあります。' + payload.response!.data.detail,
+        content: errorMessage + payload.response!.data.detail,
         color: 'error',
       });
     } else if (payload.response!.status === 404) {
