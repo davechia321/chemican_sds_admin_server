@@ -43,9 +43,7 @@ def login_access_token(
 
 
 @router.post("/login/test-token", response_model=schemas.User)
-def test_token(
-    current_user: models.User = Depends(deps.get_current_user),
-) -> Any:
+def test_token(current_user: models.User = Depends(deps.get_current_user),) -> Any:
     """
     Test access token
     """
@@ -68,39 +66,47 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
 
         send_email(
             toList=[email],
-            subject=f"[ケミカンSDS-OCR]パスワードのリセット - {user.last_name}様",
+            subject=f"[ケミカン]パスワードのリセット - {user.last_name}様",
+            mime_type="html",
             content=f"""
-お世話になります。
-ケミカンSDS-OCRです。
-
-下記URLよりパスワードの変更を行ってください。
-パスワード変更画面はこちらです。
-{settings.API_SERVER_HOST}/#/reset-password?token={password_reset_token}
-
-どうぞよろしくお願いいたします。
-
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-◆◇ケミカンSDS-OCRへの登録手順◇◆
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-登録から使用までは簡単3ステップ!!
-1. https://sdsocr.com/#/signup にアクセス
-2. 登録フォームに入力して、「登録してSDS OCRを無料で使う」をクリック
-3. 登録後、すぐにSDS-OCRを使用することができます！（無料プランは上限10件のみ）
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-株式会社ケミカン： https://goodmoneyger.com/
-ケミカンSDS-OCR： https://sdsocr.com/
-お問い合わせ先：support@sdsocr.com
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-===================================
-株式会社ケミカン
-〒104-0045
-東京都中央区築地 3-7-1
-===================================
+{user.last_name}様<br>
+<br>
+お世話になります。ケミカンです。<br>
+<br>
+下記URLよりパスワードの変更を行ってください。<br>
+パスワード変更画面は<a href="{settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}">こちら</a>です。<br>
+<br>
+-----<br>
+SDSのデータ化は簡単２ステップです。<br>
+1. {settings.ORIGIN_URL}/#/login にログイン<br>
+2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
+<br>
+ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。<br>
+https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton<br>
+<br>
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+<br>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+<br>
+https://meeting.eeasy.jp/t-shimizu/online<br>
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+あらかじめご了承ください。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://goodmoneyger.com/<br>
+ケミカンウェブサイト： https://sdsocr.com/<br>
+お問い合わせ： support@sdsocr.com<br>
+===================================<br>
             """,
         )
 
@@ -109,8 +115,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -148,6 +153,5 @@ def reset_password(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )

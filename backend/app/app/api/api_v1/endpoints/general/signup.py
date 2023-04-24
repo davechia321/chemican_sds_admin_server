@@ -44,9 +44,7 @@ def create_company_with_user(
         company_id = str(uuid.uuid4())
         user_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id,
-            company_name=company_name,
-            email=email,
+            company_id=company_id, company_name=company_name, email=email,
         )
 
         obj_in_company = CompanyCreate(
@@ -75,9 +73,7 @@ def create_company_with_user(
             phone=phone,
         )
         company = crud.company.create_with_user(
-            db,
-            obj_in_company=obj_in_company,
-            obj_in_user=obj_in_user,
+            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
         )
 
         sendSlackNotification(
@@ -86,42 +82,54 @@ def create_company_with_user(
         )
         send_email(
             toList=[email],
-            subject=f"[ケミカンSDS-OCR]アカウント作成完了 - {last_name}様",
+            subject=f"[ケミカン]アカウント作成完了 - {last_name}様",
             content=f"""
 {last_name}様
 
 お世話になります。
-ケミカンSDS-OCRです。
+ケミカンのアカウント作成が完了いたしました。
+本日から2週間、SDSは10枚までなら無料でデータ化できます。
+ログインして、ぜひSDSをスキャンしてみてください。
 
-ご登録いただいた内容でアカウント作成が完了いたしました。
-ログインいただくと化学物質の検索ができます。
-
+——
 ログイン画面はこちらです。
-https://sdsocr.com/#/login
+{settings.ORIGIN_URL}/#/login
+
+ログインメールアドレスはこちらです。
+{email}
+
+ログインパスワードは、お客様が設定されたパスワードです。
+——
+
+SDSのデータ化は簡単２ステップです。
+1. {settings.ORIGIN_URL}/#/login にログイン
+2. データ化したいSDSをアップロード（無料プランは上限10件）
+
+ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。
+https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
+
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
+
+ケミカンについて、オンラインで詳しくご説明することも可能です。
+以下の日程調整ツールでご都合の良い日時を1つお選びください。
+
+https://meeting.eeasy.jp/t-shimizu/online
 
 どうぞよろしくお願いいたします。
 
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-◆◇ケミカンSDS-OCRへの登録手順◇◆
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-登録から使用までは簡単3ステップ!!
-1. https://sdsocr.com/#/signup にアクセス
-2. 登録フォームに入力して、「登録してSDS OCRを無料で使う」をクリック
-3. 登録後、すぐにSDS-OCRを使用することができます！（無料プランは上限10件のみ）
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-株式会社ケミカン： https://goodmoneyger.com/
-ケミカンSDS-OCR： https://sdsocr.com/
-お問い合わせ先：support@sdsocr.com
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。
+送信専用アドレスのため、ご返信いただいてもお返事ができません。
+あらかじめご了承ください。
 
 ===================================
 株式会社ケミカン
 〒104-0045
 東京都中央区築地 3-7-1
+
+会社ウェブサイト： https://goodmoneyger.com/
+ケミカンウェブサイト： https://sdsocr.com/
+お問い合わせ： support@sdsocr.com
 ===================================
 """,
         )
@@ -132,6 +140,5 @@ https://sdsocr.com/#/login
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
