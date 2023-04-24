@@ -90,7 +90,7 @@
               class="sds-pdf-container"
               v-if="selectedPdfDisplayOption != 'none'"
               :pdf="pdfBlob"
-              :fileName="sds.name"
+              :fileName="pdfName"
               :pdpageScalefApp="pdpageScalefApp"
             />
           </v-card>
@@ -134,23 +134,22 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
+import { Sds } from '@/interfaces/model/admin/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
+  dispatchAdminDeleteSdses,
   dispatchAdminGetSds,
+  dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchGetAdminSdses,
-  dispatchAdminGetSdsPdf,
-  dispatchAdminDeleteSdses,
 } from '@/store/main/actionsAdmin';
-import { dispatchDeleteCompanySdses } from '@/store/main/actionsMain';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
-import { Sds } from '@/interfaces/model/admin/sds';
-import { NewSds } from '@/lib/constructor/model/admin/sds';
 
 export interface AdminSds extends Sds {
   check: boolean;
@@ -160,6 +159,7 @@ const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
+const pdfName = ref<string>('');
 const sdses = ref<AdminSds[]>([]);
 const keywordList = ref<Array<string>>([]);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
@@ -242,6 +242,7 @@ const showPdf = async (item): Promise<void> => {
 
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
+  pdfName.value = item.name;
 };
 
 const pdpageScalefApp = computed((): string => {

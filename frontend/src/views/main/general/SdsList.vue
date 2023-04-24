@@ -94,7 +94,7 @@
               class="sds-pdf-container"
               v-if="selectedPdfDisplayOption != 'none'"
               :pdf="pdfBlob"
-              :fileName="sdsDetailItem.name"
+              :fileName="pdfName"
               :pdpageScalefApp="pdpageScalefApp"
             />
           </v-card>
@@ -141,15 +141,17 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { Sds } from '@/interfaces/model/general/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
   dispatchGetCompanySds,
+  dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchGetCompanySdsPdf,
   dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
@@ -159,8 +161,6 @@ import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
-import { Sds } from '@/interfaces/model/general/sds';
-import { NewSds } from '@/lib/constructor/model/admin/sds';
 
 export interface CompanySds extends Sds {
   check: boolean;
@@ -170,6 +170,7 @@ const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
+const pdfName = ref<string>('');
 const companyFiles = ref<CompanySds[]>([]);
 const keywordList = ref<Array<string>>([]);
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
@@ -273,32 +274,32 @@ const bindSdsData = (item: any): void => {
         signal_words: x.sds_section2_label.signal_words,
       },
       sds_section2_ghs_reproductive_toxicities:
-          x.sds_section2_ghs_reproductive_toxicities.map((r) => {
-            return {
-              text: r.text,
-              id: r.id,
-              sds_id: r.sds_id,
-              sds_product_id: r.sds_product_id,
-            };
-          }),
-        sds_section2_ghs_toxicity_single_exposures:
-          x.sds_section2_ghs_toxicity_single_exposures.map((r) => {
-            return {
-              text: r.text,
-              id: r.id,
-              sds_id: r.sds_id,
-              sds_product_id: r.sds_product_id,
-            };
-          }),
-        sds_section2_ghs_toxicity_repeated_exposures:
-          x.sds_section2_ghs_toxicity_repeated_exposures.map((r) => {
-            return {
-              text: r.text,
-              id: r.id,
-              sds_id: r.sds_id,
-              sds_product_id: r.sds_product_id,
-            };
-          }),
+        x.sds_section2_ghs_reproductive_toxicities.map((r) => {
+          return {
+            text: r.text,
+            id: r.id,
+            sds_id: r.sds_id,
+            sds_product_id: r.sds_product_id,
+          };
+        }),
+      sds_section2_ghs_toxicity_single_exposures:
+        x.sds_section2_ghs_toxicity_single_exposures.map((r) => {
+          return {
+            text: r.text,
+            id: r.id,
+            sds_id: r.sds_id,
+            sds_product_id: r.sds_product_id,
+          };
+        }),
+      sds_section2_ghs_toxicity_repeated_exposures:
+        x.sds_section2_ghs_toxicity_repeated_exposures.map((r) => {
+          return {
+            text: r.text,
+            id: r.id,
+            sds_id: r.sds_id,
+            sds_product_id: r.sds_product_id,
+          };
+        }),
       sds_section3_list: x.sds_section3_list.map((s3) => {
         return {
           material_name: s3.material_name,
@@ -474,6 +475,7 @@ const showPdf = async (item): Promise<void> => {
 
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
+  pdfName.value = item.name;
 };
 
 const pdpageScalefApp = computed((): string => {
@@ -665,23 +667,23 @@ const updateCompanySds = async (
             signal_words: x.sds_section2_label.signal_words,
           },
           sds_section2_ghs_reproductive_toxicities:
-          x.sds_section2_ghs_reproductive_toxicities.map((r) => {
-            return {
-              text: r.text,
-            };
-          }),
-        sds_section2_ghs_toxicity_single_exposures:
-          x.sds_section2_ghs_toxicity_single_exposures.map((r) => {
-            return {
-              text: r.text,
-            };
-          }),
-        sds_section2_ghs_toxicity_repeated_exposures:
-          x.sds_section2_ghs_toxicity_repeated_exposures.map((r) => {
-            return {
-              text: r.text,
-            };
-          }),
+            x.sds_section2_ghs_reproductive_toxicities.map((r) => {
+              return {
+                text: r.text,
+              };
+            }),
+          sds_section2_ghs_toxicity_single_exposures:
+            x.sds_section2_ghs_toxicity_single_exposures.map((r) => {
+              return {
+                text: r.text,
+              };
+            }),
+          sds_section2_ghs_toxicity_repeated_exposures:
+            x.sds_section2_ghs_toxicity_repeated_exposures.map((r) => {
+              return {
+                text: r.text,
+              };
+            }),
           sds_section3_list: x.sds_section3_list.map((s3) => {
             return {
               material_name: s3.material_name,

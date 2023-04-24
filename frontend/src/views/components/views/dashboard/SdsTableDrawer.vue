@@ -468,6 +468,7 @@
           >
             <PdfViewer
               v-if="selectedPdfDisplayDetailViewOption != 'none'"
+              :fileName="props.fileName"
               :pdf="pdf"
               :pdpageScalefApp="pdpageScalefApp"
             >
@@ -481,20 +482,17 @@
 
 <script setup lang="ts">
 import {
-  computed,
   PropType,
-  ref,
-  watchEffect,
+  computed,
   onBeforeMount,
+  ref,
   watch,
+  watchEffect,
 } from 'vue';
 
-import { RoleId } from '@/lib/enum';
-import { formatToDateTime } from '@/lib/formatter';
-import { pdfDisplayOptions } from '@/lib/formItem';
 import { FormItem } from '@/interfaces/lib/model';
-import { store } from '@/store/index';
-import { readUserProfile } from '@/store/main/getters';
+import { pdfDisplayOptions } from '@/lib/formItem';
+import { formatToDateTime } from '@/lib/formatter';
 
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
@@ -508,8 +506,8 @@ import SdsTableSection1Manufacturer, {
   SdsSection1Manufacturer,
 } from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
 import SdsTableSection2Ghs, {
-  SdsSection2Ghs,
   ReproductiveToxicity,
+  SdsSection2Ghs,
   ToxicityRepeatedExposure,
   ToxicitySingleExposure,
 } from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';

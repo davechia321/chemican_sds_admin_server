@@ -51,12 +51,13 @@ const initPdfjsExpressInstance = async () => {
     pdfview.value
   );
   instance.value = inst;
-  return;
 };
 
-const renderPdf = () => {
+const renderPdf = async () => {
   loading.value = true;
-  instance.value.UI.loadDocument(base64ToBlob(props.pdf), {
+  const doc = base64ToBlob(props.pdf);
+  const url = URL.createObjectURL(doc);
+  await instance.value.UI.loadDocument(url, {
     filename: props.fileName,
   });
   instance.value.setFitMode(instance.value.FitMode.FitWidth);
@@ -65,13 +66,13 @@ const renderPdf = () => {
 
 onMounted(async () => {
   await initPdfjsExpressInstance();
-  renderPdf();
+  await renderPdf();
 });
 
 watch(
-  () => props.pdf,
-  () => {
-    renderPdf();
+  () => [props.pdf, props.fileName],
+  async () => {
+    await renderPdf();
   }
 );
 </script>

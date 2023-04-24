@@ -104,7 +104,7 @@
               class="sds-pdf-container"
               v-if="selectedPdfDisplayOption != 'none'"
               :pdf="pdfBlob"
-              :fileName="sdsDetailItem.name"
+              :fileName="pdfName"
               :pdpageScalefApp="pdpageScalefApp"
             />
           </v-card>
@@ -219,22 +219,22 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 
+import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
   dispatchDeleteCompanySdses,
   dispatchGetCompanySds,
+  dispatchGetCompanySdsPdf,
   dispatchGetCompanySdses,
   dispatchGetCompanySdsesCount,
-  dispatchGetCompanySdsPdf,
   dispatchUpdateCompanySds,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import { commitSetCompany } from '@/store/main/mutations';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTableCannotAnalysis.vue';
-import { Sds } from '@/interfaces/model/general/sds';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 
@@ -242,6 +242,7 @@ const allSdsCheck = ref<boolean>(false);
 const showSdsDetailView = ref<boolean>(false);
 const selectedPdfDisplayOption = ref<string>('none');
 const pdfBlob = ref<string>('');
+const pdfName = ref<string>('');
 const companyFiles = ref<Sds[]>([]);
 const keywordList = ref<Array<string>>([]);
 const total = ref<number>(0);
@@ -480,6 +481,7 @@ const showPdf = async (item): Promise<void> => {
 
   selectedPdfDisplayOption.value = 'max';
   showSdsDetailView.value = false;
+  pdfName.value = item.name;
 };
 
 const pdpageScalefApp = computed((): string => {
@@ -554,10 +556,7 @@ const fetchCompanySdsesCount = async (): Promise<void> => {
   }
 };
 
-const updateCompanySds = async (
-  fileId: string,
-  data: Sds
-): Promise<void> => {
+const updateCompanySds = async (fileId: string, data: Sds): Promise<void> => {
   const res = await dispatchUpdateCompanySds(store, {
     companyId: store.state.main.company.uuid,
     fileId: fileId,
