@@ -3075,6 +3075,27 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         ],
                     }
                 ],
+                "sds_section15_list": [
+                    {
+                        "law": "化審法",
+                        "regulation1": "regulation1",
+                        "regulation2": "regulation2",
+                        "regulation3": "regulation3",
+                        "regulation4": "regulation4",
+                        "regulation5": "regulation5",
+                        "applicable": True,
+                        "material_list": [
+                            {
+                                "cas_list": [
+                                    {"cas_number": "121-111-111"},
+                                    {"cas_number": "212-222-222"},
+                                    {"cas_number": "323-333-333"},
+                                ],
+                                "material_name": "生石灰01",
+                            }
+                        ],
+                    }
+                ],
                 "sds_section9_list": [
                     {
                         "condition": "粉末00",
@@ -3270,6 +3291,27 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         ],
                     }
                 ],
+                "sds_section15_list": [
+                    {
+                        "law": "化審法",
+                        "regulation1": "regulation1",
+                        "regulation2": "regulation2",
+                        "regulation3": "regulation3",
+                        "regulation4": "regulation4",
+                        "regulation5": "regulation5",
+                        "applicable": True,
+                        "material_list": [
+                            {
+                                "cas_list": [
+                                    {"cas_number": "121-111-111"},
+                                    {"cas_number": "212-222-222"},
+                                    {"cas_number": "323-333-333"},
+                                ],
+                                "material_name": "生石灰01",
+                            }
+                        ],
+                    }
+                ],
                 "sds_section9_list": [
                     {
                         "condition": "粉末10",
@@ -3345,6 +3387,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             .options(subqueryload(SdsProduct.sds_section8_acgih_list))
             .options(subqueryload(SdsProduct.sds_section8_dnel_dmel_list))
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
+            .options(subqueryload(SdsProduct.sds_section15_list))
         )
         .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section3_list))

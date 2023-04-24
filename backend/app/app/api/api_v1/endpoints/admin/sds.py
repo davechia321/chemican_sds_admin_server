@@ -738,6 +738,7 @@ class UpdateSdsSdsProduct(BaseModel):
     sds_section8_acgih_list: List[UpdateSdsSection8ACGIH]
     sds_section8_dnel_dmel_list: List[UpdateSdsSection8DNELDMEL]
     sds_section8_jsoh_list: List[UpdateSdsSection8JSOH]
+    sds_section15_list: List[SdsUpdateBodySection15]
     sds_section1_importers: List[UpdateSdsSdsProductSection1Importer]
     sds_section1_manufacturer: List[UpdateSdsSdsProductSection1Manufacturer]
     created_at: datetime
