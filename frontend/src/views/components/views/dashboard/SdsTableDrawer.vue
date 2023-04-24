@@ -1327,6 +1327,9 @@ const addSection15 = (applicable): void => {
     updated_at: '',
     deleted_at: '',
   });
+
+  isValidSection15.value[productIndex.value] =
+    isValidSection15.value[productIndex.value] || [];
   isValidSection15.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
