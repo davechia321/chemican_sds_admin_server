@@ -1,8 +1,8 @@
 """create_section15_table
 
 Revision ID: 17b5defb5348
-Revises: 3bf91f1a773c
-Create Date: 2023-04-04 10:47:06.710568
+Revises: b0c8fb524d7e
+Create Date: 2023-04-25 10:47:06.710568
 
 """
 from alembic import op
@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = "17b5defb5348"
-down_revision = "3bf91f1a773c"
+down_revision = "b0c8fb524d7e"
 branch_labels = None
 depends_on = None
 

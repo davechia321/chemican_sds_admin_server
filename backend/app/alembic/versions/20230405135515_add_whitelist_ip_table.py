@@ -1,7 +1,7 @@
 """add_whitelist_ip_table
 
 Revision ID: 1647cd4b337e
-Revises: 17b5defb5348
+Revises: 3bf91f1a773c
 Create Date: 2023-03-24 13:55:15.357948
 
 """
@@ -12,7 +12,7 @@ from datetime import datetime
 
 # revision identifiers, used by Alembic.
 revision = "1647cd4b337e"
-down_revision = "17b5defb5348"
+down_revision = "3bf91f1a773c"
 branch_labels = None
 depends_on = None
 
@@ -24,7 +24,12 @@ def upgrade():
         sa.Column("company_id", sa.String(), nullable=False, default=""),
         sa.Column("ip_address", sa.String(), nullable=False, default=""),
         sa.Column("name", sa.String(), nullable=True, default=""),
-        sa.Column("created_at", sa.DateTime(), nullable=False, default=datetime.now(),),
+        sa.Column(
+            "created_at",
+            sa.DateTime(),
+            nullable=False,
+            default=datetime.now(),
+        ),
         sa.Column(
             "updated_at",
             sa.DateTime(),
