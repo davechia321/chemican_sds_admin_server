@@ -418,12 +418,6 @@
                       本格的にSDS管理を行うプラン
                     </div>
                     <br />
-                    <div class="text-left white--text">
-                      <span class="text-h4 text-left font-weight-medium"
-                        >40,000円</span
-                      >/月
-                    </div>
-                    <br />
                     <v-btn
                       color="white"
                       @click="$router.push({ name: 'signUp' })"
@@ -509,12 +503,6 @@
                     </div>
                     <div class="text-body2 text-left primary--text">
                       アップロード件数上限なしのプラン
-                    </div>
-                    <br />
-                    <div class="text-left primary--text">
-                      <span class="text-h4 text-left font-weight-medium"
-                        >100,000円</span
-                      >/月
                     </div>
                     <br />
                     <v-btn
@@ -605,7 +593,7 @@
     >
       <v-flex>
         <v-row class="d-flex justify-center">
-          <v-col cols="6" align="center">
+          <v-col align="center">
             <v-btn
               color="black"
               depressed
@@ -617,22 +605,6 @@
                 class="text-body1 text-center font-weight-medium black--text"
               >
                 資料をダウンロード
-              </div>
-            </v-btn>
-          </v-col>
-
-          <v-col cols="6" align="center">
-            <v-btn
-              color="black"
-              depressed
-              outlined
-              style="background-color: white"
-              :to="{ name: 'quotation' }"
-            >
-              <div
-                class="text-body1 text-center font-weight-medium black--text"
-              >
-                見積書をダウンロード
               </div>
             </v-btn>
           </v-col>

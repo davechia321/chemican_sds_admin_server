@@ -6,19 +6,23 @@
       >
         <div class="d-flex flex-row fill-height">
           <AdminFileUpload
-            :files.sync="files"
             :companyFile="sds"
-            :isUploading="isUploading"
-            @postExcel="updateAdminFileByExcel"
-            @updateFiles="updateFiles"
-            @downloadSds="downloadSds"
-            @updateSection8="updateAdminSdsSection8ByExcel"
+            @downloadSds="downloadSds(sds.uuid, sds.company_id, sds.name)"
           />
         </div>
+        <v-btn
+          @click="downloadSds(sds.uuid, sds.company_id, sds.name)"
+          :loading="isLoading"
+          :disabled="isLoading"
+          class="my-2"
+        >
+          このSDSのPDFをダウンロードする
+        </v-btn>
         <v-btn
           @click="showData = true"
           :loading="isLoading"
           :disabled="isLoading"
+          class="my-2"
         >
           データを表示する(削除機能は使わないでください)
         </v-btn>
@@ -58,81 +62,6 @@
             </v-card-actions>
           </v-card>
         </v-dialog>
-        <v-alert
-          class="mt-2"
-          v-model="hasError"
-          type="error"
-          border="left"
-          dismissible
-          colored-border
-        >
-          <p class="my-0">[message]</p>
-          <div>
-            {{ error.message }}
-          </div>
-          <p class="my-0">[filename_and_date]</p>
-          <div v-for="(value, key) in error.filename_and_date">
-            行番号: {{ key }}<br />
-            <p v-for="(value, key) in value" class="my-0">
-              {{ key }}: {{ value.error_message }}(入力した値:
-              {{ value.value }})
-            </p>
-          </div>
-          <br />
-          <p class="my-0">[section_1]</p>
-          <div v-for="(value, key) in error.section_1">
-            行番号: {{ key }}<br />
-            <p v-for="(value, key) in value" class="my-0">
-              {{ key }}: {{ value.error_message }}(入力した値:
-              {{ value.value }})
-            </p>
-          </div>
-          <br />
-          <p class="my-0">[section_2]</p>
-          <div v-for="(value, key) in error.section_2">
-            行番号: {{ key }}<br />
-            <p v-for="(value, key) in value" class="my-0">
-              {{ key }}: {{ value.error_message }}(入力した値:
-              {{ value.value }})
-            </p>
-          </div>
-          <br />
-          <p class="my-0">[section_3]</p>
-          <div v-for="(value, key) in error.section_3">
-            行番号: {{ key }}<br />
-            <p v-for="(value, key) in value" class="my-0">
-              {{ key }}: {{ value.error_message }}(入力した値:
-              {{ value.value }})
-            </p>
-          </div>
-          <br />
-          <p class="my-0">[section_8]</p>
-          <div v-for="(value, key) in error.section_8">
-            行番号: {{ key }}<br />
-            <p v-for="(value, key) in value" class="my-0">
-              {{ key }}: {{ value.error_message }}(入力した値:
-              {{ value.value }})
-            </p>
-          </div>
-          <br />
-          <p class="my-0">[section_9]</p>
-          <div v-for="(value, key) in error.section_9">
-            行番号: {{ key }}<br />
-            <p v-for="(value, key) in value" class="my-0">
-              {{ key }}: {{ value.error_message }}(入力した値:
-              {{ value.value }})
-            </p>
-          </div>
-          <br />
-          <p class="my-0">[section_14]</p>
-          <div v-for="(value, key) in error.section_14">
-            行番号: {{ key }}<br />
-            <p v-for="(value, key) in value" class="my-0">
-              {{ key }}: {{ value.error_message }}(入力した値:
-              {{ value.value }})
-            </p>
-          </div>
-        </v-alert>
       </div>
     </v-main>
     <SdsTableDrawer
@@ -169,16 +98,13 @@ import { onMounted, reactive, ref } from 'vue';
 import { FormItem } from '@/interfaces/lib/model';
 import { StatusId } from '@/lib/enum';
 import { adminStatusList } from '@/lib/formItem';
-import router from '@/router';
 import { store } from '@/store/index';
 import {
-dispatchAdminGetSds,
-dispatchAdminGetSdsPdf,
-dispatchAdminUpdateSds,
-dispatchAdminUpdateSdsByExcel,
-dispatchAdminUpdateSdsSection8,
-dispatchAdminUpdateSdsStatusId,
-dispatchUpdateAdminSdsWorkingEnd,
+  dispatchAdminGetSds,
+  dispatchAdminGetSdsPdf,
+  dispatchAdminUpdateSds,
+  dispatchAdminUpdateSdsStatusId,
+  dispatchUpdateAdminSdsWorkingEnd,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
@@ -191,23 +117,11 @@ const sds = ref<Sds>({ ...NewSds });
 const productFormItems = ref<Array<{ text: string; value: number }>>([]);
 const materialFormItems = ref<Array<FormItem>>([]);
 const casFormItems = ref<Array<FormItem>>([]);
-const files = ref<Array<File>>([]);
 const isLoading = ref<boolean>(false);
 const showData = ref<boolean>(false);
 const pdfBlob = ref<string>('');
-const isUploading = ref<boolean>(false);
-const hasError = ref<boolean>(false);
 const dialog = ref<boolean>(false);
 const isValid = ref<boolean>(false);
-const error = reactive<Object>({
-  message: {},
-  filename_and_date: {},
-  section_1: {},
-  section_2: {},
-  section_3: {},
-  section_9: {},
-  section_14: {},
-});
 
 const props = defineProps({
   fileUuid: {
@@ -465,51 +379,13 @@ const closeDialog = (): void => {
   dialog.value = false;
 };
 
-const updateAdminFileByExcel = async (): Promise<void> => {
-  if (!files.value.length) {
-    return;
-  }
-
-  isUploading.value = true;
-
-  const payload = {
-    fileUuid: props.fileUuid,
-    form: {
-      file: files.value[0],
-      status_id: StatusId.ASSISTANT_DONE.value,
-      assistant_log_id: sds.value.assistant_logs[0].id,
-    },
-  };
-  const res = await dispatchAdminUpdateSdsByExcel(store, payload);
-  if (res?.status == 200) {
-    router.push({ name: 'adminSdsCompleted' });
-  }
-  if (res.status == 400 && res.data) {
-    hasError.value = true;
-    error.message = res.data.message;
-    error.filename_and_date = res.data.filename_and_date;
-    error.section_1 = res.data.section_1;
-    error.section_2 = res.data.section_2;
-    error.section_3 = res.data.section_3;
-    error.section_9 = res.data.section_9;
-    error.section_8 = res.data.section_8;
-    error.section_14 = res.data.section_14;
-    updateFiles([]);
-  }
-
-  isUploading.value = false;
-};
-
-const updateFiles = (e: any): void => {
-  files.value.splice(0);
-  files.value.push(...e);
-};
-
 const downloadSds = async (
   sdsId: string,
   companyId: string,
   fileName: string
 ): Promise<void> => {
+  isLoading.value = true;
+
   const res = await dispatchAdminGetSdsPdf(store, {
     companyId: companyId,
     fileUuid: sdsId,
@@ -522,6 +398,8 @@ const downloadSds = async (
     element.target = '_blank';
     element.click();
   }
+
+  isLoading.value = false;
 };
 
 const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
@@ -764,45 +642,6 @@ const updateStatusId = async (): Promise<void> => {
   isLoading.value = false;
 
   await fetchAdminSds();
-};
-
-const updateAdminSdsSection8ByExcel = async (): Promise<void> => {
-  if (!files.value.length) {
-    return;
-  }
-
-  isUploading.value = true;
-
-  const payload = {
-    sdsId: props.fileUuid,
-    form: {
-      file: files.value[0],
-    },
-  };
-  const res = await dispatchAdminUpdateSdsSection8(store, payload);
-  if (res?.status == 200) {
-    router.push({ name: 'adminSdsCompleted' });
-  }
-  if (res.status == 400 && res.data) {
-    hasError.value = true;
-    error.message = res.data.message;
-    error.filename_and_date = res.data.filename_and_date;
-    error.section_1 = res.data.section_1;
-    error.section_2 = res.data.section_2;
-    error.section_3 = res.data.section_3;
-    error.section_8 = res.data.section_8;
-    error.sds_section_8_acgih = res.data.sds_section_8_acgih;
-    error.sds_section_8_jsoh = res.data.sds_section_8_jsoh;
-    error.sds_section_8_dnel_dmel = res.data.sds_section_8_dnel_dmel;
-    error.sds_section_8_skin_protection =
-      res.data.sds_section_8_skin_protection;
-    error.section_9 = res.data.section_9;
-    error.section_14 = res.data.section_14;
-    console.log(error);
-    updateFiles([]);
-  }
-
-  isUploading.value = false;
 };
 
 onMounted(async (): Promise<void> => {
