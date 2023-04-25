@@ -135,6 +135,14 @@ from .sds_section14 import (  # noqa
     SdsSection14InDBBase,
     SdsSection14Update,
 )
+from .sds_section15 import (
+    SdsSection15Create,
+    SdsSection15Update,
+    SdsSection15MaterialCreate,
+    SdsSection15MaterialUpdate,
+    SdsSection15CasCreate,
+    SdsSection15CasUpdate,
+)  # noqa
 from .sds_type import (  # noqa
     SdsTypeBase,
     SdsTypeCreate,

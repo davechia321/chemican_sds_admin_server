@@ -273,6 +273,39 @@ export interface AssistantLogCrossCheck {
           deleted_at: string | null;
         }>;
       }>;
+      sds_section15_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_product_id: string;
+        law: string;
+        regulation1: string;
+        regulation2: string;
+        regulation3: string;
+        regulation4: string;
+        regulation5: string;
+        applicable: boolean;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section15_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section15_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
+      }>;
       sds_section9_list: Array<{
         id: number;
         sds_id: string;

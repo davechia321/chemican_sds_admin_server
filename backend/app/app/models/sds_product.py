@@ -26,6 +26,7 @@ from app.models.sds_section8 import (  # noqa
     SdsSection8DNELDMEL,
     SdsSection8ACGIH,
 )
+from app.models.sds_section15 import SdsSection15
 from app.models.sds_section9 import SdsSection9
 from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
 
@@ -105,7 +106,10 @@ class SdsProduct(Base):
         cascade="all, delete-orphan",
     )
     sds_section8_jsoh_list = relationship(
-        "SdsSection8JSOH", back_populates="sds_product", uselist=True, lazy="noload",
+        "SdsSection8JSOH",
+        back_populates="sds_product",
+        uselist=True,
+        lazy="noload",
     )
     sds_section8_dnel_dmel_list = relationship(
         "SdsSection8DNELDMEL",
@@ -114,13 +118,22 @@ class SdsProduct(Base):
         lazy="noload",
     )
     sds_section8_acgih_list = relationship(
-        "SdsSection8ACGIH", back_populates="sds_product", uselist=True, lazy="noload",
+        "SdsSection8ACGIH",
+        back_populates="sds_product",
+        uselist=True,
+        lazy="noload",
     )
     sds_section9_list = relationship(
         "SdsSection9",
         back_populates="sds_product",
         uselist=True,
         cascade="all, delete-orphan",
+    )
+    sds_section15_list = relationship(
+        "SdsSection15",
+        back_populates="sds_product",
+        uselist=True,
+        lazy="noload",
     )
 
     def __init__(
@@ -145,6 +158,7 @@ class SdsProduct(Base):
         sds_section8_dnel_dmel_list: List[SdsSection8DNELDMEL] = [],
         sds_section8_acgih_list: List[SdsSection8ACGIH] = [],
         sds_section9_list: List[SdsSection9] = [],
+        sds_section15_list: List[SdsSection15] = [],
     ):
         self.name = name
         self.sds_id = sds_id
@@ -166,3 +180,4 @@ class SdsProduct(Base):
         self.sds_section8_dnel_dmel_list = sds_section8_dnel_dmel_list
         self.sds_section8_acgih_list = sds_section8_acgih_list
         self.sds_section9_list = sds_section9_list
+        self.sds_section15_list = sds_section15_list

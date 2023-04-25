@@ -333,6 +333,42 @@ class SdsUpdateBodySection8JSOH(BaseModel):
     material_list: List[SdsUpdateBodySection8JSOHMaterial]
 
 
+class SdsUpdateBodySection15Cas(BaseModel):
+    cas_number: str
+
+
+class SdsUpdateBodySection15Material(BaseModel):
+    material_name: str
+    cas_list: List[SdsUpdateBodySection15Cas]
+
+
+class SdsUpdateBodySection15(BaseModel):
+    law: str
+    regulation1: str
+    regulation2: str
+    regulation3: str
+    regulation4: str
+    regulation5: str
+    applicable: bool
+    material_list: List[SdsUpdateBodySection15Material]
+
+
+class SdsSection15Update(SdsUpdateBodySection15):
+    pass
+
+
+class SdsSection15MaterialUpdate(SdsUpdateBodySection15Material):
+    pass
+
+
+class SdsSection15CasUpdate(SdsUpdateBodySection15Cas):
+    pass
+
+
+class GetSdsSection15(SdsUpdateBodySection15):
+    pass
+
+
 class SdsUpdateBodySection3Cas(BaseModel):
     cas_number: str
 
@@ -444,6 +480,7 @@ class SdsUpdateBodyProduct(BaseModel):
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
     sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
     sds_section9_list: List[SdsUpdateBodySection9]
+    sds_section15_list: List[SdsUpdateBodySection15]
     importers: List[SdsUpdateBodyImporter]
     manufacturers: List[SdsUpdateBodyManufacturer]
 
@@ -544,6 +581,23 @@ class UpdateSdsSdsProductSection1Manufacturer(BaseModel):
 
 
 class UpdateSdsSdsSection2Label(BaseModel):
+    id: int
+    name: str
+    sds_id: str
+    sds_section3_list: List[UpdateSdsSdsProductSection3]
+    sds_section9_list: List[UpdateSdsSdsProductSection9]
+    sds_section8_acgih_list: List[UpdateSdsSection8ACGIH]
+    sds_section8_dnel_dmel_list: List[UpdateSdsSection8DNELDMEL]
+    sds_section8_jsoh_list: List[UpdateSdsSection8JSOH]
+    sds_section15_list: List[SdsSection15Update]
+    sds_section1_importers: List[UpdateSdsSdsProductSection1Importer]
+    sds_section1_manufacturer: List[UpdateSdsSdsProductSection1Manufacturer]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class UpdateSdsSdsSection14(BaseModel):
     id: int
     sds_id: str
     bomb: bool
@@ -649,6 +703,7 @@ class UpdateSdsSdsProduct(BaseModel):
     sds_section8_acgih_list: List[UpdateSdsSection8ACGIH]
     sds_section8_dnel_dmel_list: List[UpdateSdsSection8DNELDMEL]
     sds_section8_jsoh_list: List[UpdateSdsSection8JSOH]
+    sds_section15_list: List[SdsUpdateBodySection15]
     sds_section1_importers: List[UpdateSdsSdsProductSection1Importer]
     sds_section1_manufacturer: List[UpdateSdsSdsProductSection1Manufacturer]
     created_at: datetime
@@ -681,6 +736,7 @@ class UpdateSdsSds(BaseModel):
     deleted_at: Optional[datetime]
     sds_section8_list: List[SdsUpdateBodySection8]
     sds_section14: UpdateSdsSdsSection14
+    sds_section15_list: List[SdsUpdateBodySection15]
     sds_products: List[UpdateSdsSdsProduct]
 
 
@@ -851,6 +907,23 @@ class GetSdsSdsProductSection1Manufacturer(BaseModel):
 
 
 class GetSdsSdsSection2Label(BaseModel):
+    id: int
+    name: str
+    sds_id: str
+    sds_section3_list: List[GetSdsSdsProductSection3]
+    sds_section9_list: List[GetSdsSdsProductSection9]
+    sds_section8_acgih_list: List[GetSdsSection8ACGIH]
+    sds_section8_dnel_dmel_list: List[GetSdsSection8DNELDMEL]
+    sds_section8_jsoh_list: List[GetSdsSection8JSOH]
+    sds_section15_list: List[GetSdsSection15]
+    sds_section1_importers: List[GetSdsSdsProductSection1Importer]
+    sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
+
+
+class GetSdsSdsSection14(BaseModel):
     id: int
     sds_id: str
     bomb: bool
@@ -1036,18 +1109,27 @@ def get_sdses(
             show_deleted_sds=show_deleted_sds,
         )
 
-        res = jsonable_encoder({"sdses": sdses, "total": total,})
+        res = jsonable_encoder(
+            {
+                "sdses": sdses,
+                "total": total,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
 @router.get("/expired")
-def get_expired_sdses(*, db: Session = Depends(deps.get_db),) -> None:
+def get_expired_sdses(
+    *,
+    db: Session = Depends(deps.get_db),
+) -> None:
     try:
         sdses = crud.sds.get_expired_sdses(db)
         for_range = (len(sdses) // LIMIT) + 1
@@ -1056,14 +1138,16 @@ def get_expired_sdses(*, db: Session = Depends(deps.get_db),) -> None:
             for sds in sdses[i * LIMIT : i * LIMIT + LIMIT]:
                 text += f"【企業名】{sds.company.name}【PDF名】{sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}{'【一次入力者】'+sds.assistant_logs[0].user.first_name if len(sds.assistant_logs)> 0 else ''}{'【二次入力者】'+sds.assistant_log_cross_checks[0].user.first_name if len(sds.assistant_log_cross_checks)> 0 else ''}\n"  # noqa
             sendSlackNotification(
-                url=settings.SLACK_WEBHOOK_URL_LOG, text=text,  # noqa
+                url=settings.SLACK_WEBHOOK_URL_LOG,
+                text=text,  # noqa
             )
 
     except Exception as e:
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1078,16 +1162,22 @@ def get_sds(
         sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
         if sds is None:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
 
-        res = jsonable_encoder({"sds": sds,})
+        res = jsonable_encoder(
+            {
+                "sds": sds,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1102,235 +1192,22 @@ def update_admin_sds_assistant_log(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
         if prev_sds is None:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_logs) > 0:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdate(
-            uuid=str(prev_sds.uuid),
-            company_id=str(prev_sds.company_id),
-            deleted_at=prev_sds.deleted_at,
-            name=prev_sds.name,
-            timestamp=prev_sds.timestamp,
-            updated_by=prev_sds.updated_by,
-            published_at=prev_sds.published_at,
-            revised_at=prev_sds.revised_at,
+        obj_in = SdsUpdateStatusId(
             status_id=StatusId.ASSISTANT_CHECKING,
-            note=prev_sds.note,
-            sds_products=[
-                SdsProductUpdate(
-                    sds_id=product.sds_id,
-                    name=product.name,
-                    deleted_at=product.deleted_at,
-                    sds_section1_importers=[
-                        SdsSection1ImporterUpdate(
-                            sds_id=importer.sds_id,
-                            sds_product_id=importer.sds_product_id,
-                            name=importer.name,
-                            address=importer.address,
-                            phone=importer.phone,
-                            deleted_at=importer.deleted_at,
-                        )
-                        for importer in product.sds_section1_importers
-                    ],
-                    sds_section1_manufacturers=[
-                        SdsSection1ManufacturerUpdate(
-                            sds_id=manufacturer.sds_id,
-                            sds_product_id=manufacturer.sds_product_id,
-                            name=manufacturer.name,
-                            address=manufacturer.address,
-                            phone=manufacturer.phone,
-                            deleted_at=manufacturer.deleted_at,
-                        )
-                        for manufacturer in product.sds_section1_manufacturers
-                    ],
-                    sds_section2_ghs=SdsSection2GhsUpdate(
-                        sds_id=product.sds_section2_ghs.sds_id,
-                        sds_product_id=0,
-                        explosives=product.sds_section2_ghs.explosives,
-                        flammable_gases=product.sds_section2_ghs.flammable_gases,
-                        aerosols=product.sds_section2_ghs.aerosols,
-                        oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
-                        gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
-                        flammable_liquids=product.sds_section2_ghs.flammable_liquids,
-                        flammable_solids=product.sds_section2_ghs.flammable_solids,
-                        self_reactive=product.sds_section2_ghs.self_reactive,
-                        pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
-                        pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
-                        self_heating=product.sds_section2_ghs.self_heating,
-                        substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
-                        oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
-                        oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
-                        organic_peroxides=product.sds_section2_ghs.organic_peroxides,
-                        corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
-                        desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
-                        acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
-                        acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
-                        acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                        acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                        acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                        acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                        skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
-                        serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
-                        respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
-                        skin_sensitization=product.sds_section2_ghs.skin_sensitization,
-                        germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
-                        carcinogenicity=product.sds_section2_ghs.carcinogenicity,
-                        aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
-                        hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
-                        hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
-                        hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
-                    ),
-                    sds_section2_label=SdsSection2LabelUpdate(
-                        sds_id=product.sds_id,
-                        sds_product_id=0,
-                        bomb=product.sds_section2_label.bomb,
-                        fire=product.sds_section2_label.fire,
-                        fire_circle=product.sds_section2_label.fire_circle,
-                        gas=product.sds_section2_label.gas,
-                        toxic=product.sds_section2_label.toxic,
-                        corrosion=product.sds_section2_label.corrosion,
-                        exclamation=product.sds_section2_label.exclamation,
-                        health=product.sds_section2_label.health,
-                        environment=product.sds_section2_label.environment,
-                        signal_words=product.sds_section2_label.signal_words,
-                    ),
-                    sds_section2_ghs_reproductive_toxicities=[
-                        SdsSection2GhsReproductiveToxicityUpdate(
-                            sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
-                        )
-                        for rt in product.sds_section2_ghs_reproductive_toxicities
-                    ],
-                    sds_section2_ghs_toxicity_single_exposures=[
-                        SdsSection2GhsToxicitySingleExposureUpdate(
-                            sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
-                        )
-                        for tse in product.sds_section2_ghs_toxicity_single_exposures
-                    ],
-                    sds_section2_ghs_toxicity_repeated_exposures=[
-                        SdsSection2GhsToxicityRepeatedExposureUpdate(
-                            sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
-                        )
-                        for tre in product.sds_section2_ghs_toxicity_repeated_exposures
-                    ],
-                    sds_section3_list=[
-                        SdsSection3Update(
-                            material_name=section3.material_name,
-                            concentration=section3.concentration,
-                            encs_number=section3.encs_number,
-                            ishl_number=section3.ishl_number,
-                            deleted_at=section3.deleted_at,
-                            sds_section3_cas_list=[
-                                SdsSection3CasUpdate(
-                                    cas_number=cas.cas_number,
-                                    deleted_at=cas.deleted_at,
-                                )
-                                for cas in section3.sds_section3_cas_list
-                            ],
-                        )
-                        for section3 in product.sds_section3_list
-                    ],
-                    sds_section8_jsoh_list=[
-                        SdsSection8JSOHUpdate(
-                            category_concentration=section8.category_concentration,
-                            category_dust=section8.category_dust,
-                            category_dust_respirable=section8.category_dust_respirable,
-                            ppm=section8.ppm,
-                            amount=section8.amount,
-                            other=section8.other,
-                            material_list=[
-                                SdsSection8JSOHMaterialUpdate(
-                                    material_name=material.material_name,
-                                    cas_list=[
-                                        SdsSection8JSOHCasUpdate(
-                                            cas_number=cas.cas_number,
-                                        )
-                                        for cas in material.cas_list
-                                    ],
-                                )
-                                for material in section8.material_list
-                            ],
-                        )
-                        for section8 in product.sds_section8_jsoh_list
-                    ],
-                    sds_section8_dnel_dmel_list=[
-                        SdsSection8DNELDMELUpdate(
-                            category_user=section8.category_user,
-                            category_term=section8.category_term,
-                            category_dust_route=section8.category_dust_route,
-                            category_measurement=section8.category_measurement,
-                            ppm=section8.ppm,
-                            amount=section8.amount,
-                            other=section8.other,
-                            material_list=[
-                                SdsSection8DNELDMELMaterialUpdate(
-                                    material_name=material.material_name,
-                                    cas_list=[
-                                        SdsSection8DNELDMELCasUpdate(
-                                            cas_number=cas.cas_number,
-                                        )
-                                        for cas in material.cas_list
-                                    ],
-                                )
-                                for material in section8.material_list
-                            ],
-                        )
-                        for section8 in product.sds_section8_dnel_dmel_list
-                    ],
-                    sds_section8_acgih_list=[
-                        SdsSection8ACGIHUpdate(
-                            category=section8.category,
-                            ppm=section8.ppm,
-                            amount=section8.amount,
-                            other=section8.other,
-                            material_list=[
-                                SdsSection8ACGIHMaterialUpdate(
-                                    material_name=material.material_name,
-                                    cas_list=[
-                                        SdsSection8ACGIHCasUpdate(
-                                            cas_number=cas.cas_number,
-                                        )
-                                        for cas in material.cas_list
-                                    ],
-                                )
-                                for material in section8.material_list
-                            ],
-                        )
-                        for section8 in product.sds_section8_acgih_list
-                    ],
-                    sds_section9_list=[
-                        SdsSection9Update(
-                            sds_id=section9.sds_id,
-                            sds_product_id=section9.sds_product_id,
-                            condition=section9.condition,
-                            flash_point=section9.flash_point,
-                            physical_condition=section9.physical_condition,
-                            form=section9.form,
-                            measurement_method=section9.measurement_method,
-                            deleted_at=section9.deleted_at,
-                        )
-                        for section9 in product.sds_section9_list
-                    ],
-                )
-                for product in prev_sds.sds_products
-            ],
-            sds_section8_list=[
-                SdsSection8Update(skin_protection=section8.skin_protection,)
-                for section8 in prev_sds.sds_section8_list
-            ],
-            sds_section14=SdsSection14Update(
-                sds_id=prev_sds.sds_section14.sds_id,
-                un_number=prev_sds.sds_section14.un_number,
-                deleted_at=prev_sds.sds_section14.deleted_at,
-            ),
         )
-        next_sds = crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
+        next_sds = crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         obj_in_assistant_log = AssistantLogCreate(
             id=None,
@@ -1342,14 +1219,20 @@ def update_admin_sds_assistant_log(
         )
         assistant_log = crud.assistant_log.create(db=db, obj_in=obj_in_assistant_log)
 
-        res = jsonable_encoder({"sds": next_sds, "assistant_log": assistant_log,})
+        res = jsonable_encoder(
+            {
+                "sds": next_sds,
+                "assistant_log": assistant_log,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1366,236 +1249,22 @@ def update_admin_sds_assistant_log_crosscheck(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid)
         if prev_sds is None:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_log_cross_checks) > 0:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdate(
-            uuid=str(prev_sds.uuid),
-            company_id=str(prev_sds.company_id),
-            deleted_at=prev_sds.deleted_at,
-            name=prev_sds.name,
-            timestamp=prev_sds.timestamp,
-            updated_by=prev_sds.updated_by,
-            published_at=prev_sds.published_at,
-            revised_at=prev_sds.revised_at,
+        obj_in = SdsUpdateStatusId(
             status_id=StatusId.CROSSCHECKING,
-            note=prev_sds.note,
-            sds_products=[
-                SdsProductUpdate(
-                    sds_id=product.sds_id,
-                    name=product.name,
-                    deleted_at=product.deleted_at,
-                    sds_section1_importers=[
-                        SdsSection1ImporterUpdate(
-                            sds_id=importer.sds_id,
-                            sds_product_id=importer.sds_product_id,
-                            name=importer.name,
-                            address=importer.address,
-                            phone=importer.phone,
-                            deleted_at=importer.deleted_at,
-                        )
-                        for importer in product.sds_section1_importers
-                    ],
-                    sds_section1_manufacturers=[
-                        SdsSection1ManufacturerUpdate(
-                            sds_id=manufacturer.sds_id,
-                            sds_product_id=manufacturer.sds_product_id,
-                            name=manufacturer.name,
-                            address=manufacturer.address,
-                            phone=manufacturer.phone,
-                            deleted_at=manufacturer.deleted_at,
-                        )
-                        for manufacturer in product.sds_section1_manufacturers
-                    ],
-                    sds_section2_ghs=SdsSection2GhsUpdate(
-                        sds_id=product.sds_section2_ghs.sds_id,
-                        sds_product_id=0,
-                        deleted_at=product.sds_section2_ghs.deleted_at,
-                        explosives=product.sds_section2_ghs.explosives,
-                        flammable_gases=product.sds_section2_ghs.flammable_gases,
-                        aerosols=product.sds_section2_ghs.aerosols,
-                        oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
-                        gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
-                        flammable_liquids=product.sds_section2_ghs.flammable_liquids,
-                        flammable_solids=product.sds_section2_ghs.flammable_solids,
-                        self_reactive=product.sds_section2_ghs.self_reactive,
-                        pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
-                        pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
-                        self_heating=product.sds_section2_ghs.self_heating,
-                        substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
-                        oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
-                        oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
-                        organic_peroxides=product.sds_section2_ghs.organic_peroxides,
-                        corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
-                        desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
-                        acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
-                        acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
-                        acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                        acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                        acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                        acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                        skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
-                        serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
-                        respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
-                        skin_sensitization=product.sds_section2_ghs.skin_sensitization,
-                        germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
-                        carcinogenicity=product.sds_section2_ghs.carcinogenicity,
-                        aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
-                        hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
-                        hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
-                        hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
-                    ),
-                    sds_section2_label=SdsSection2LabelUpdate(
-                        sds_id=product.sds_section2_label.sds_id,
-                        sds_product_id=0,
-                        bomb=product.sds_section2_label.bomb,
-                        fire=product.sds_section2_label.fire,
-                        fire_circle=product.sds_section2_label.fire_circle,
-                        gas=product.sds_section2_label.gas,
-                        toxic=product.sds_section2_label.toxic,
-                        corrosion=product.sds_section2_label.corrosion,
-                        exclamation=product.sds_section2_label.exclamation,
-                        health=product.sds_section2_label.health,
-                        environment=product.sds_section2_label.environment,
-                        signal_words=product.sds_section2_label.signal_words,
-                    ),
-                    sds_section2_ghs_reproductive_toxicities=[
-                        SdsSection2GhsReproductiveToxicityUpdate(
-                            sds_id=rt.sds_id, text=rt.text, deleted_at=rt.deleted_at,
-                        )
-                        for rt in product.sds_section2_ghs_reproductive_toxicities
-                    ],
-                    sds_section2_ghs_toxicity_single_exposures=[
-                        SdsSection2GhsToxicitySingleExposureUpdate(
-                            sds_id=tse.sds_id, text=tse.text, deleted_at=tse.deleted_at,
-                        )
-                        for tse in product.sds_section2_ghs_toxicity_single_exposures
-                    ],
-                    sds_section2_ghs_toxicity_repeated_exposures=[
-                        SdsSection2GhsToxicityRepeatedExposureUpdate(
-                            sds_id=tre.sds_id, text=tre.text, deleted_at=tre.deleted_at,
-                        )
-                        for tre in product.sds_section2_ghs_toxicity_repeated_exposures
-                    ],
-                    sds_section3_list=[
-                        SdsSection3Update(
-                            material_name=section3.material_name,
-                            concentration=section3.concentration,
-                            encs_number=section3.encs_number,
-                            ishl_number=section3.ishl_number,
-                            deleted_at=section3.deleted_at,
-                            sds_section3_cas_list=[
-                                SdsSection3CasUpdate(
-                                    cas_number=cas.cas_number,
-                                    deleted_at=cas.deleted_at,
-                                )
-                                for cas in section3.sds_section3_cas_list
-                            ],
-                        )
-                        for section3 in product.sds_section3_list
-                    ],
-                    sds_section8_jsoh_list=[
-                        SdsSection8JSOHUpdate(
-                            category_concentration=section8.category_concentration,
-                            category_dust=section8.category_dust,
-                            category_dust_respirable=section8.category_dust_respirable,
-                            ppm=section8.ppm,
-                            amount=section8.amount,
-                            other=section8.other,
-                            material_list=[
-                                SdsSection8JSOHMaterialUpdate(
-                                    material_name=material.material_name,
-                                    cas_list=[
-                                        SdsSection8JSOHCasUpdate(
-                                            cas_number=cas.cas_number,
-                                        )
-                                        for cas in material.cas_list
-                                    ],
-                                )
-                                for material in section8.material_list
-                            ],
-                        )
-                        for section8 in product.sds_section8_jsoh_list
-                    ],
-                    sds_section8_dnel_dmel_list=[
-                        SdsSection8DNELDMELUpdate(
-                            category_user=section8.category_user,
-                            category_term=section8.category_term,
-                            category_dust_route=section8.category_dust_route,
-                            category_measurement=section8.category_measurement,
-                            ppm=section8.ppm,
-                            amount=section8.amount,
-                            other=section8.other,
-                            material_list=[
-                                SdsSection8DNELDMELMaterialUpdate(
-                                    material_name=material.material_name,
-                                    cas_list=[
-                                        SdsSection8DNELDMELCasUpdate(
-                                            cas_number=cas.cas_number,
-                                        )
-                                        for cas in material.cas_list
-                                    ],
-                                )
-                                for material in section8.material_list
-                            ],
-                        )
-                        for section8 in product.sds_section8_dnel_dmel_list
-                    ],
-                    sds_section8_acgih_list=[
-                        SdsSection8ACGIHUpdate(
-                            category=section8.category,
-                            ppm=section8.ppm,
-                            amount=section8.amount,
-                            other=section8.other,
-                            material_list=[
-                                SdsSection8ACGIHMaterialUpdate(
-                                    material_name=material.material_name,
-                                    cas_list=[
-                                        SdsSection8ACGIHCasUpdate(
-                                            cas_number=cas.cas_number,
-                                        )
-                                        for cas in material.cas_list
-                                    ],
-                                )
-                                for material in section8.material_list
-                            ],
-                        )
-                        for section8 in product.sds_section8_acgih_list
-                    ],
-                    sds_section9_list=[
-                        SdsSection9Update(
-                            sds_id=section9.sds_id,
-                            sds_product_id=section9.sds_product_id,
-                            condition=section9.condition,
-                            flash_point=section9.flash_point,
-                            physical_condition=section9.physical_condition,
-                            form=section9.form,
-                            measurement_method=section9.measurement_method,
-                            deleted_at=section9.deleted_at,
-                        )
-                        for section9 in product.sds_section9_list
-                    ],
-                )
-                for product in prev_sds.sds_products
-            ],
-            sds_section8_list=[
-                SdsSection8Update(skin_protection=section8.skin_protection,)
-                for section8 in prev_sds.sds_section8_list
-            ],
-            sds_section14=SdsSection14Update(
-                sds_id=prev_sds.sds_section14.sds_id,
-                un_number=prev_sds.sds_section14.un_number,
-                deleted_at=prev_sds.sds_section14.deleted_at,
-            ),
         )
-        next_sds = crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
+        next_sds = crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckCreate(
             id=None,
@@ -1610,7 +1279,10 @@ def update_admin_sds_assistant_log_crosscheck(
         )
 
         res = jsonable_encoder(
-            {"sds": next_sds, "assistant_log_cross_check": assistant_log_cross_check,}
+            {
+                "sds": next_sds,
+                "assistant_log_cross_check": assistant_log_cross_check,
+            }
         )
         return JSONResponse(content=res)
 
@@ -1618,7 +1290,8 @@ def update_admin_sds_assistant_log_crosscheck(
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1651,12 +1324,14 @@ async def update_sds(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if prev_sds is None:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
         # ユーザーが編集中または完了にした場合は編集できなくする
         if prev_sds.status_id >= StatusId.PROCESSED:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
 
         # Admin以外はステータス変更をできなくする
@@ -1689,7 +1364,8 @@ async def update_sds(
                             deleted_at=None,
                             sds_section3_cas_list=[
                                 SdsSection3CasUpdate(
-                                    cas_number=cas.cas_number, deleted_at=None,
+                                    cas_number=cas.cas_number,
+                                    deleted_at=None,
                                 )
                                 for cas in sec3.sds_section3_cas_list
                             ],
@@ -1855,6 +1531,30 @@ async def update_sds(
                         )
                         for section8 in p.sds_section8_acgih_list
                     ],
+                    sds_section15_list=[
+                        SdsSection15Update(
+                            law=section15.law,
+                            regulation1=section15.regulation1,
+                            regulation2=section15.regulation2,
+                            regulation3=section15.regulation3,
+                            regulation4=section15.regulation4,
+                            regulation5=section15.regulation5,
+                            applicable=section15.applicable,
+                            material_list=[
+                                SdsSection15MaterialUpdate(
+                                    material_name=material.material_name,
+                                    cas_list=[
+                                        SdsSection15CasUpdate(
+                                            cas_number=cas.cas_number,
+                                        )
+                                        for cas in material.cas_list
+                                    ],
+                                )
+                                for material in section15.material_list
+                            ],
+                        )
+                        for section15 in p.sds_section15_list
+                    ],
                     sds_section9_list=[
                         SdsSection9Update(
                             sds_id=sds_id,
@@ -1871,11 +1571,15 @@ async def update_sds(
                 for p in products
             ],
             sds_section8_list=[
-                SdsSection8Update(skin_protection=section8,)
+                SdsSection8Update(
+                    skin_protection=section8,
+                )
                 for section8 in sds_section8_list
             ],
             sds_section14=SdsSection14Update(
-                sds_id=sds_id, un_number=un_number, deleted_at=None,
+                sds_id=sds_id,
+                un_number=un_number,
+                deleted_at=None,
             ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
@@ -1886,7 +1590,8 @@ async def update_sds(
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1906,7 +1611,8 @@ async def update_sds_status_id(
 
         if prev_sds is None:
             raise HTTPException(
-                status_code=400, detail="Bad Request",
+                status_code=400,
+                detail="Bad Request",
             )
 
         # DBに保存
@@ -1918,7 +1624,8 @@ async def update_sds_status_id(
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -1937,7 +1644,10 @@ def delete_company_sdses(
         None
     """
     try:
-        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+        sdses = crud.sds.get_sdses_by_uuid(
+            db=db,
+            uuid_list=sds_uuid_list,
+        )
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
         for sds in sdses:
             if sds.status_id in [
@@ -1949,7 +1659,9 @@ def delete_company_sdses(
 
         db.commit()
         sdses = crud.sds.updateDeletedAtBulk(
-            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.now(),
+            db=db,
+            uuid_list=sds_uuid_list,
+            deleted_at=datetime.now(),
         )
         res = jsonable_encoder(sdses)
         return JSONResponse(content=res)
@@ -1957,4 +1669,3 @@ def delete_company_sdses(
     except Exception as e:
         print(e)
         return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)
-

@@ -158,7 +158,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
+import { PropType, computed, onMounted, ref } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
@@ -311,6 +311,7 @@ const updateCas = (e: Array<string>) => {
       sds_section8_acgih_list: [],
       sds_section8_jsoh_list: [],
       sds_section8_dnel_dmel_list: [],
+      sds_section15_list: [],
     };
   });
   data.sds_section3_cas_list = cas;
