@@ -350,39 +350,6 @@ export const actionsAdmin = {
     }
   },
 
-  async actionAdminUpdateSdsSection8(
-    context: MainContext,
-    payload: {
-      sdsId: string;
-      form: UpdateAdminSdsSection8RequestBody;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminSdsSection8(
-        context.state.token,
-        payload.sdsId,
-        payload.form
-      );
-      commitAddNotification(context, {
-        content:
-          'Excelファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          'アップロードに失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
-        color: 'error',
-      });
-      // @ts-ignore
-      return error.response;
-    }
-  },
-
   async actionUpdateAdminSdsWorkingStart(
     context: MainContext,
     payload: {
@@ -565,38 +532,6 @@ export const actionsAdmin = {
     }
   },
 
-  async actionAdminUpdateSdsByExcel(
-    context: MainContext,
-    payload: {
-      fileUuid: string;
-      form: UpdateAdminSdsRequestBody;
-    }
-  ) {
-    try {
-      const response = await adminApi.updateAdminSdsByExcel(
-        context.state.token,
-        payload.fileUuid,
-        payload.form
-      );
-      commitAddNotification(context, {
-        content:
-          'Excelファイルを受け付けました。結果が表示されるまで少々お待ちください。',
-        color: 'success',
-      });
-
-      return response;
-    } catch (error) {
-      // @ts-ignore
-      await dispatchCheckApiError(context, error);
-      commitAddNotification(context, {
-        content:
-          'アップロードに失敗しました。ファイルが削除されたか、他の人が作業を開始しています',
-        color: 'error',
-      });
-      return error.response;
-    }
-  },
-
   async actionAdminUpdateSds(
     context: MainContext,
     payload: {
@@ -757,14 +692,8 @@ export const dispatchGetAdminAssistantLogsWithSds = dispatch(
 export const dispatchAdminGetAssistantLogCrossChecksWithSds = dispatch(
   actionsAdmin.actionAdminGetAssistantLogCrossChecksWithSds
 );
-export const dispatchAdminUpdateSdsByExcel = dispatch(
-  actionsAdmin.actionAdminUpdateSdsByExcel
-);
 export const dispatchAdminUpdateSds = dispatch(
   actionsAdmin.actionAdminUpdateSds
-);
-export const dispatchAdminUpdateSdsSection8 = dispatch(
-  actionsAdmin.actionAdminUpdateSdsSection8
 );
 export const dispatchAdminDeleteAssistantLogs = dispatch(
   actionsAdmin.actionAdminDeleteAssistantLogs
