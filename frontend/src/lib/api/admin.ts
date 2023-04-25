@@ -163,37 +163,6 @@ export const adminApi = {
       authHeaders(token)
     );
   },
-  async updateAdminSdsSection8(
-    token: string,
-    sdsId: string,
-    form: UpdateAdminSdsSection8RequestBody
-  ) {
-    const formData = new FormData();
-    formData.append('file', form.file);
-
-    return axios.put(
-      `${apiUrl}/api/v1/admin/sdses/${sdsId}/excel/section8`,
-      formData,
-      authHeaders(token)
-    );
-  },
-
-  async updateAdminSdsByExcel(
-    token: string,
-    sdsId: string,
-    form: UpdateAdminSdsRequestBody
-  ) {
-    const formData = new FormData();
-    formData.append('file', form.file);
-    formData.append('status_id', String(form.status_id));
-    formData.append('assistant_log_id', String(form.assistant_log_id));
-
-    return axios.put(
-      `${apiUrl}/api/v1/admin/sdses/${sdsId}/excel`,
-      formData,
-      authHeaders(token)
-    );
-  },
 
   async updateAdminDeleteAssinstantLogs(token: string, assistantLogid: number) {
     return axios.delete(
