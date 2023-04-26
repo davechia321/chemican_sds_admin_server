@@ -1511,7 +1511,6 @@ watchEffect((): void => {
 });
 
 onBeforeMount(() => {
-  console.log(props.products);
   isValidSection1Importers.value = props.products.map((product) => {
     return product.sds_section1_importers.map((acgih) => {
       return true;
