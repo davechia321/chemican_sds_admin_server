@@ -125,11 +125,11 @@
                   v-if="isEditing && !productFormItems.length"
                   ripple
                   style="cursor: pointer"
+                  @mousedown.prevent
+                  @click="addProduct"
                 >
                   <v-list-item-action>
-                    <v-icon @mousedown.prevent @click="addProduct">
-                      mdi-plus-circle-outline
-                    </v-icon>
+                    <v-icon> mdi-plus-circle-outline </v-icon>
                   </v-list-item-action>
                   <v-list-item-content>
                     <v-list-item-title> 製品を追加する </v-list-item-title>
