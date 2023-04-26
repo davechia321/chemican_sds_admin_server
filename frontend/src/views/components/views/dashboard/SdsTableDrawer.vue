@@ -423,9 +423,9 @@
                 >
               </v-card-text>
               <SdsTableSection9
-                :isValid.sync="isValidSection9[productIndex][index]"
                 v-for="(section9, index) in products[productIndex]
                   ?.sds_section9_list ?? []"
+                :isValid.sync="isValidSection9[productIndex][index]"
                 :data="section9"
                 :isEditing="isEditing"
                 :length="products[productIndex].sds_section9_list.length"
@@ -1511,6 +1511,7 @@ watchEffect((): void => {
 });
 
 onBeforeMount(() => {
+  console.log(props.products);
   isValidSection1Importers.value = props.products.map((product) => {
     return product.sds_section1_importers.map((acgih) => {
       return true;
