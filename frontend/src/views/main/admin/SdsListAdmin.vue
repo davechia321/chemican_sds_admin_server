@@ -455,6 +455,45 @@ const fetchSds = async (sdsId: string): Promise<void> => {
             measurement_method: s9.measurement_method,
           };
         }),
+        sds_section15_list: x.sds_section15_list.map((s15) => {
+          return {
+            id: s15.id,
+            sds_id: s15.sds_id,
+            sds_product_id: s15.sds_product_id,
+            law: s15.law,
+            regulation1: s15.regulation1,
+            regulation2: s15.regulation2,
+            regulation3: s15.regulation3,
+            regulation4: s15.regulation4,
+            regulation5: s15.regulation5,
+            applicable: s15.applicable,
+            created_at: s15.created_at,
+            updated_at: s15.updated_at,
+            deleted_at: s15.deleted_at,
+            material_list: s15.material_list.map((material) => {
+              return {
+                id: material.id,
+                sds_id: material.sds_id,
+                sds_section15_id: material.sds_section15_id,
+                material_name: material.material_name,
+                created_at: material.created_at,
+                updated_at: material.updated_at,
+                deleted_at: material.deleted_at,
+                cas_list: material.cas_list.map((cas) => {
+                  return {
+                    id: cas.id,
+                    sds_id: cas.sds_id,
+                    sds_section15_material_id: cas.sds_section15_material_id,
+                    cas_number: cas.cas_number,
+                    created_at: cas.created_at,
+                    updated_at: cas.updated_at,
+                    deleted_at: cas.deleted_at,
+                  }
+                }),
+              };
+            }),
+          };
+        }),
         sds_section1_importers: x.sds_section1_importers.map((im) => {
           return {
             name: im.name,
