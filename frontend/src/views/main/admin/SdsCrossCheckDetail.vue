@@ -141,7 +141,7 @@ const fetchAdminSds = async (): Promise<void> => {
   const res = await dispatchAdminGetSds(store, {
     fileUuid: fileUuid,
   });
-  console.log(res);
+
   if (res) {
     sds.value.uuid = res.data.sds.uuid;
     sds.value.id = res.data.sds.id;
