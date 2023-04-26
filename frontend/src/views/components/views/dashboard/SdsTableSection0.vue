@@ -124,12 +124,12 @@
                 <v-list-item
                   v-if="isEditing && !productFormItems.length"
                   ripple
-                  @mousedown.prevent
-                  @click="addProduct"
                   style="cursor: pointer"
                 >
                   <v-list-item-action>
-                    <v-icon> mdi-plus-circle-outline </v-icon>
+                    <v-icon @mousedown.prevent @click="addProduct">
+                      mdi-plus-circle-outline
+                    </v-icon>
                   </v-list-item-action>
                   <v-list-item-content>
                     <v-list-item-title> 製品を追加する </v-list-item-title>
@@ -613,6 +613,10 @@ const addProduct = (): void => {
 };
 
 const deleteProduct = (index: number): void => {
+  if (props.productIndex >= index) {
+    emits('update:productIndex', props.productIndex - 1);
+  }
+
   const updatedData = [...props.products];
   updatedData.splice(index, 1);
   emits('update:products', updatedData);
