@@ -117,6 +117,7 @@
               :value="selectedItem"
               @input="updateProductIndex"
               :items="productFormItems"
+              :disabled="!products.length"
               @update:search-input="updateProductName($event, productIndex)"
               label="製品名の変更(製品名を入力してください)"
             >
