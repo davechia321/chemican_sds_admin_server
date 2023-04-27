@@ -2086,6 +2086,12 @@ def get_company_sdses_count(
         )
 
 
+def request_export(url: str,):
+    res = requests.get(url)
+
+    return res
+
+
 @router.get("/{company_id}/sdses/export", response_model=GetSdsExport)
 async def get_sds_export(
     *,
@@ -2105,10 +2111,10 @@ async def get_sds_export(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
+
         background_tasks.add_task(
-            requests.get(
-                f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export"
-            )
+            request_export,
+            f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
         )
 
         res = jsonable_encoder(GetSdsExport(sdses=[]))
