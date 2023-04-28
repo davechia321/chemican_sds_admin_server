@@ -488,7 +488,7 @@ const fetchSds = async (sdsId: string): Promise<void> => {
                     created_at: cas.created_at,
                     updated_at: cas.updated_at,
                     deleted_at: cas.deleted_at,
-                  }
+                  };
                 }),
               };
             }),
@@ -539,6 +539,7 @@ const fetchSdses = async (): Promise<void> => {
     statusIdList: statusIdList,
   });
   if (res) {
+    sdses.value.splice(0);
     sdses.value.push(
       ...res.data.sdses.map((x) => {
         return { ...x, check: false };

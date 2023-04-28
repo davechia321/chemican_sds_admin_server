@@ -520,6 +520,7 @@ const fetchCompanySdses = async (): Promise<void> => {
     statusIdList: [StatusId.ERROR.value],
   });
   if (res) {
+    companyFiles.value.splice(0);
     companyFiles.value.push(
       ...res.data.sdses.map((x) => {
         return { ...x, check: false };

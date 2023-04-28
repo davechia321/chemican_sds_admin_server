@@ -97,6 +97,8 @@
 </template>
 
 <script setup lang="ts">
+import { PdfItem } from '@/interfaces/model/admin/pdf_type';
+import { Sds } from '@/interfaces/model/admin/sds';
 import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
@@ -107,8 +109,6 @@ import {
 import AdminCompanySdsTableBeforeStartCrossCheck from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { onMounted, ref } from 'vue';
-import { PdfItem } from '@/interfaces/model/admin/pdf_type';
-import { Sds } from '@/interfaces/model/admin/sds';
 
 const sdses = ref<Sds[]>([]);
 const total = ref<number>(0);
@@ -147,6 +147,7 @@ const fetchSdses = async (): Promise<void> => {
     statusIdList: statusIdList,
   });
   if (res) {
+    sdses.value.splice(0);
     sdses.value = [
       ...res.data.sdses.map((x) => {
         return {

@@ -179,6 +179,8 @@
 </template>
 
 <script setup lang="ts">
+import { PdfItem } from '@/interfaces/model/admin/pdf_type';
+import { Sds } from '@/interfaces/model/admin/sds';
 import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { required } from '@/lib/rule';
@@ -194,8 +196,6 @@ import AdminCompanySdsTableBeforeStart from '@/views/components/views/dashboard/
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { computed, onMounted, ref } from 'vue';
-import { Sds } from '@/interfaces/model/admin/sds';
-import { PdfItem } from '@/interfaces/model/admin/pdf_type';
 
 const isValidForm = ref<boolean>(false);
 const rules = { required: required };
@@ -234,6 +234,7 @@ const fetchSdses = async (): Promise<void> => {
     statusIdList: statusIdList,
   });
   if (res) {
+    sdses.value.splice(0);
     sdses.value = [
       ...res.data.sdses.map((x) => {
         return {
