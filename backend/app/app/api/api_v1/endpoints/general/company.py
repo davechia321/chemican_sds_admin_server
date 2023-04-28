@@ -1,24 +1,15 @@
 import base64
 import datetime
-import os
+import requests
 import re
 import time
 import traceback
 import uuid
-from tempfile import TemporaryDirectory
 from typing import Any, List, Optional
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.constant import (
-    EXCEL_BLUE,
-    EXCEL_BRIGHT_YELLOW,
-    EXCEL_GRAY,
-    EXCEL_GREEN,
-    EXCEL_RED,
-    EXCEL_YELLOW,
-    LIMIT,
-)
+from app.constant.constant import LIMIT
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.crud.crud_stripe import (
@@ -36,20 +27,6 @@ from app.crud.crud_stripe import (
 from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.aws import send_email
-from app.plugin.openpyxl import (
-    parseSdsSection0,
-    parseSdsSection1,
-    parseSdsSection2,
-    parseSdsSection3,
-    parseSdsSection8Acgih,
-    parseSdsSection8DnelDmel,
-    parseSdsSection8Jsoh,
-    parseSdsSection8SkinProtection,
-    parseSdsSection9,
-    parseSdsSection14,
-    parseSdsSection15,
-    write_list_2d,
-)
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate, SdsUpdate
@@ -59,16 +36,12 @@ from app.schemas.sds_section1 import (
     SdsSection1ManufacturerUpdate,
 )
 from app.schemas.sds_section2_ghs import (
-    SdsSection2GhsCreate,
     SdsSection2GhsReproductiveToxicityUpdate,
     SdsSection2GhsToxicityRepeatedExposureUpdate,
     SdsSection2GhsToxicitySingleExposureUpdate,
     SdsSection2GhsUpdate,
 )
-from app.schemas.sds_section2_label import (
-    SdsSection2LabelCreate,
-    SdsSection2LabelUpdate,
-)
+from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
 from app.schemas.sds_section8 import (
     SdsSection8ACGIHCasUpdate,
@@ -107,14 +80,6 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr, IPvAnyAddress
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
-from openpyxl import load_workbook
-from openpyxl.styles import PatternFill
-from openpyxl.styles.alignment import Alignment
-from openpyxl.styles.borders import Border, Side
-from openpyxl.styles.fonts import Font
-from pydantic import BaseModel
-from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -684,10 +649,7 @@ def get_company(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(company)
         return JSONResponse(content=res)
@@ -695,14 +657,12 @@ def get_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.get(
-    "/{company_id}/payment/methods",
-    response_model=GetPaymentMethods,
+    "/{company_id}/payment/methods", response_model=GetPaymentMethods,
 )
 def get_company_payment_methods(
     *,
@@ -712,26 +672,19 @@ def get_company_payment_methods(
     client_ip=Depends(deps.is_whitelist_ip),
 ):
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
-        customer = stripe_payment_method_index(
-            customer_id=company.customer_id,
-        )
+        customer = stripe_payment_method_index(customer_id=company.customer_id,)
 
         res = jsonable_encoder(customer)
         return JSONResponse(content=res)
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=500,
-            detail="Server error",
+            status_code=500, detail="Server error",
         )
 
 
@@ -745,14 +698,10 @@ def get_company_customer_portal(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         session = stripe_billing_portal_session_create(
@@ -765,8 +714,7 @@ def get_company_customer_portal(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -787,8 +735,7 @@ def get_company_users(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -811,8 +758,7 @@ def get_company_whitelist_ips(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -825,14 +771,10 @@ def get_company_subscription(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # サブスクリプションデータを取得
@@ -846,8 +788,7 @@ def get_company_subscription(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -869,16 +810,13 @@ def create_company_with_user(
         user = crud.user.get_by_email(db, email=email)
         if user:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         company_id = str(uuid.uuid4())
         user_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id,
-            company_name=company_name,
-            email=email,
+            company_id=company_id, company_name=company_name, email=email,
         )
 
         obj_in_company = CompanyCreate(
@@ -907,9 +845,7 @@ def create_company_with_user(
             department=department,
         )
         company = crud.company.create_with_user(
-            db,
-            obj_in_company=obj_in_company,
-            obj_in_user=obj_in_user,
+            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
         )
 
         res = jsonable_encoder(company)
@@ -918,8 +854,7 @@ def create_company_with_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1028,10 +963,7 @@ https://meeting.eeasy.jp/t-shimizu/online
             """,
         )
 
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -1042,14 +974,12 @@ https://meeting.eeasy.jp/t-shimizu/online
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.put(
-    "/{company_id}",
-    response_model=schemas.Company,
+    "/{company_id}", response_model=schemas.Company,
 )
 def update_company(
     *,
@@ -1073,15 +1003,11 @@ def update_company(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         obj_in_company = CompanyUpdate(
@@ -1099,9 +1025,7 @@ def update_company(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
         res = jsonable_encoder(next_company)
         return JSONResponse(content=res)
@@ -1109,8 +1033,7 @@ def update_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1137,8 +1060,7 @@ def create_company_whitelist_ip(
         )
         if whitelist_ip:
             raise HTTPException(
-                status_code=400,
-                detail="このIPアドレスは既に登録されています。",
+                status_code=400, detail="このIPアドレスは既に登録されています。",
             )
         elif (
             client_ip != ip_address.exploded
@@ -1148,13 +1070,10 @@ def create_company_whitelist_ip(
             == 0
         ):
             raise HTTPException(
-                status_code=400,
-                detail="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
+                status_code=400, detail="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
             )
         whitelist_ip_in = WhitelistIpCreate(
-            ip_address=ip_address.exploded,
-            company_id=company_id,
-            name=name,
+            ip_address=ip_address.exploded, company_id=company_id, name=name,
         )
         whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
 
@@ -1162,13 +1081,11 @@ def create_company_whitelist_ip(
 
     except HTTPException as e:
         raise HTTPException(
-            status_code=400,
-            detail=e.detail,
+            status_code=400, detail=e.detail,
         )
     except Exception:
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1192,16 +1109,12 @@ def delete_company_user(
         user = crud.user.get_by_email(db, email=email)
         if user is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         user = crud.user.delete(db, email=email)
 
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -1212,8 +1125,7 @@ def delete_company_user(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1238,8 +1150,7 @@ def delete_company_whitelist_ip(
     try:
         if ip_address is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         whitelist_ip = crud.whitelist_ip.delete(
@@ -1250,8 +1161,7 @@ def delete_company_whitelist_ip(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1282,19 +1192,14 @@ def create_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         if prev_company.plan_id != PlanId.FREE:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         prev_plan_id = prev_company.plan_id
 
@@ -1305,20 +1210,13 @@ def create_company_subscription_schedule(
             phases=[
                 {
                     "items": [
-                        {
-                            "price": PlanId(plan_id).to_price_id(),
-                            "quantity": 1,
-                        },
+                        {"price": PlanId(plan_id).to_price_id(), "quantity": 1,},
                     ],
                     "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
                 },
             ],
-            metadata={
-                "company_id": company_id,
-            },
-            default_settings={
-                "description": description,
-            },
+            metadata={"company_id": company_id,},
+            default_settings={"description": description,},
         )
 
         # クーポンのID(promo_xxxxxx)を取得
@@ -1332,9 +1230,7 @@ def create_company_subscription_schedule(
                 ]  # type: ignore
 
         # サブスクリプションのスケジュールを作成
-        schedule = stripe_subscription_schedule_create(
-            obj_in_subscription_schedule,
-        )
+        schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule,)
 
         # 作成したサブスクリプションのデータを取得し、current_period_end(次の支払日)を取得する
         subscription = stripe_subscription_show(
@@ -1362,9 +1258,7 @@ def create_company_subscription_schedule(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         sendSlackNotification(
@@ -1378,14 +1272,12 @@ def create_company_subscription_schedule(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.put(
-    "/{company_id}/subscription/schedule",
-    response_model=schemas.Company,
+    "/{company_id}/subscription/schedule", response_model=schemas.Company,
 )
 def update_company_subscription_schedule(
     *,
@@ -1408,27 +1300,21 @@ def update_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 購読してなければエラー
         if prev_company.subscription_id == "":
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 同じプランでリクエストをしようとするとエラーにする
         if prev_company.plan_id == plan_id:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         prev_plan_id = prev_company.plan_id
 
@@ -1486,9 +1372,7 @@ def update_company_subscription_schedule(
 
             # DBのアップデート
             next_company = crud.company.update(
-                db,
-                db_obj=prev_company,
-                obj_in=obj_in_company,
+                db, db_obj=prev_company, obj_in=obj_in_company,
             )
 
             sendSlackNotification(
@@ -1521,10 +1405,7 @@ def update_company_subscription_schedule(
                 ),
             )
             # DBはアップデートしないが、返却する値を一定にするために、fetchする
-            next_company = crud.company.get_by_uuid(
-                db=db,
-                uuid=company_id,
-            )
+            next_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
             sendSlackNotification(
                 url=settings.SLACK_WEBHOOK_URL_PLAN,
@@ -1537,14 +1418,12 @@ def update_company_subscription_schedule(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
 @router.delete(
-    "/{company_id}",
-    response_model=schemas.Stripe,
+    "/{company_id}", response_model=schemas.Stripe,
 )
 def delete_company(
     *,
@@ -1564,27 +1443,20 @@ def delete_company(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 有料アカウントならエラー
         if prev_company.plan_id >= PlanId.STARTER:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         if prev_company.subscription_id != "":
-            stripe_subscription_delete(
-                subscription_id=prev_company.subscription_id,
-            )
+            stripe_subscription_delete(subscription_id=prev_company.subscription_id,)
 
         payments = stripe_payment_method_index(customer_id=prev_company.customer_id)
 
@@ -1609,19 +1481,15 @@ def delete_company(
 
         # DBのアップデート: 企業に属するuserにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
         crud.user.delete_company_users(
-            db,
-            company_id=prev_company.uuid,
+            db, company_id=prev_company.uuid,
         )
         # comanyに登録されたホワイトリストIPアドレスを削除する
         crud.whitelist_ip.delete_company_whitelist_ips(
-            db,
-            company_id=prev_company.uuid,
+            db, company_id=prev_company.uuid,
         )
 
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         res = jsonable_encoder(next_company)
@@ -1630,8 +1498,7 @@ def delete_company(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1659,8 +1526,7 @@ async def post_sdses(
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         obj_in_list: list[SdsCreate] = []
         for sds in sds_list:
@@ -1705,8 +1571,7 @@ async def post_sdses(
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_SDS,
@@ -1718,8 +1583,7 @@ async def post_sdses(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1749,8 +1613,7 @@ async def post_sds_get_signed_url(
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         res = []
@@ -1772,8 +1635,7 @@ async def post_sds_get_signed_url(
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -1794,10 +1656,7 @@ def delete_company_sdses(
         None
     """
     try:
-        sdses = crud.sds.get_sdses_by_uuid(
-            db=db,
-            uuid_list=sds_uuid_list,
-        )
+        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
         for sds in sdses:
             if sds.status_id in [
@@ -1809,9 +1668,7 @@ def delete_company_sdses(
 
         db.commit()
         sdses = crud.sds.updateDeletedAtBulk(
-            db=db,
-            uuid_list=sds_uuid_list,
-            deleted_at=datetime.datetime.now(),
+            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.datetime.now(),
         )
         res = jsonable_encoder(sdses)
         return JSONResponse(content=res)
@@ -1855,18 +1712,15 @@ async def update_sds(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if prev_sds is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         if prev_sds.status_id <= StatusId.CROSSCHECKING:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         if status_id <= StatusId.CROSSCHECKING:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         # Admin用のデータは隠す
@@ -1969,8 +1823,7 @@ async def update_sds(
                             deleted_at=None,
                             sds_section3_cas_list=[
                                 SdsSection3CasUpdate(
-                                    cas_number=cas.cas_number,
-                                    deleted_at=None,
+                                    cas_number=cas.cas_number, deleted_at=None,
                                 )
                                 for cas in sec3.sds_section3_cas_list
                             ],
@@ -2105,15 +1958,11 @@ async def update_sds(
                 for p in products
             ],
             sds_section8_list=[
-                SdsSection8Update(
-                    skin_protection=skin_protection,
-                )
+                SdsSection8Update(skin_protection=skin_protection,)
                 for skin_protection in sds_section8_list
             ],
             sds_section14=SdsSection14Update(
-                sds_id=sds_id,
-                un_number=un_number,
-                deleted_at=None,
+                sds_id=sds_id, un_number=un_number, deleted_at=None,
             ),
         )
         crud.sds.update(db=db, db_obj=prev_sds, obj_in=obj_in)
@@ -2124,8 +1973,7 @@ async def update_sds(
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -2140,14 +1988,10 @@ def get_company_sds_data(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        sds = crud.sds.get_sds(
-            db,
-            uuid=uuid,
-        )
+        sds = crud.sds.get_sds(db, uuid=uuid,)
         if sds is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
@@ -2156,18 +2000,13 @@ def get_company_sds_data(
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
 
-        res = jsonable_encoder(
-            {
-                "data": base64.b64encode(content),
-            }
-        )
+        res = jsonable_encoder({"data": base64.b64encode(content),})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -2206,18 +2045,13 @@ def get_company_sdses(
             sdses[i].assistant_log_cross_checks = []
             sdses[i].sds_type = None
 
-        res = jsonable_encoder(
-            {
-                "sdses": sdses,
-            }
-        )
+        res = jsonable_encoder({"sdses": sdses,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -2242,264 +2076,20 @@ def get_company_sdses_count(
             db, company_id=company_id, status_id_list=status_id_list, query=query
         )
 
-        res = jsonable_encoder(
-            {
-                "total": count,
-            }
-        )
+        res = jsonable_encoder({"total": count,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
-def export_task(
-    current_user: User,
-    company_id: str,
-    db: Session = Depends(deps.get_db),
-    keyword: Optional[list[str]] = Query(default=[StatusId.PROCESSED]),
-    status_id_list: Optional[List[int]] = Query(default=[StatusId.PROCESSED]),
-) -> None:
-    try:
-        total = crud.sds.count_sdses(
-            db,
-            company_id=company_id,
-            status_id_list=status_id_list,
-        )
+def request_export(url: str,):
+    res = requests.get(url)
 
-        wb = load_workbook("./export.xlsx")
-        wb_section0 = wb["0 - その他"]
-        wb_section1 = wb["第1章 - Section 1"]
-        wb_section2 = wb["第2章 - Section 2"]
-        wb_section3 = wb["第3章 - Section 3"]
-        wb_section8_acgih = wb["第8章 - Section 8 (ACGIH)"]
-        wb_section8_dnel_dmel = wb["第8章 - Section 8 (DNEL)"]
-        wb_section8_jsoh = wb["第8章 - Section 8 (日本産業衛生学会)"]
-        wb_section8_skin_protection = wb["第8章 - Section 8（保護具）"]
-        wb_section9 = wb["第9章 - Section 9"]
-        wb_section14 = wb["第14章 - Section 14"]
-        wb_section15 = wb["第15章 - Section 15"]
-
-        max_row_wb_section0 = 5
-        max_row_wb_section1 = 5
-        max_row_wb_section2 = 5
-        max_row_wb_section3 = 5
-        max_row_wb_section8_acgih = 5
-        max_row_wb_section8_dnel_dmel = 5
-        max_row_wb_section8_jsoh = 5
-        max_row_wb_section8_skin_protection = 5
-        max_row_wb_section9 = 5
-        max_row_wb_section14 = 5
-        max_row_wb_section15 = 5
-
-        for page in range((total // LIMIT) + 1):
-            sdses = crud.sds.get_sdses(
-                db,
-                company_id=company_id,
-                status_id_list=status_id_list,
-                limit=LIMIT,
-                skip=page * LIMIT,
-                show_deleted_sds=False,
-            )
-
-            section0 = parseSdsSection0(
-                sdses,
-                start_row=max_row_wb_section0 - 5,
-                start_serial_number=page * LIMIT,
-            )
-
-            section1 = parseSdsSection1(
-                sdses,
-                start_row=max_row_wb_section1 - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section2 = parseSdsSection2(
-                sdses,
-                start_row=max_row_wb_section2 - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section3 = parseSdsSection3(
-                sdses,
-                start_row=max_row_wb_section3 - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section8_acgih = parseSdsSection8Acgih(
-                sdses,
-                start_row=max_row_wb_section8_acgih - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section8_dnel_dmel = parseSdsSection8DnelDmel(
-                sdses,
-                start_row=max_row_wb_section8_dnel_dmel - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section8_jsoh = parseSdsSection8Jsoh(
-                sdses,
-                start_row=max_row_wb_section8_jsoh - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section8_skin_protection = parseSdsSection8SkinProtection(
-                sdses,
-                start_row=max_row_wb_section8_skin_protection - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section9 = parseSdsSection9(
-                sdses,
-                start_row=max_row_wb_section9 - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section14 = parseSdsSection14(
-                sdses,
-                start_row=max_row_wb_section14 - 5,
-                start_serial_number=page * LIMIT,
-            )
-            section15 = parseSdsSection15(
-                sdses,
-                start_row=max_row_wb_section15 - 5,
-                start_serial_number=page * LIMIT,
-            )
-
-            write_list_2d(wb_section0, section0, max_row_wb_section0, 1)
-            write_list_2d(wb_section1, section1, max_row_wb_section1, 1)
-            write_list_2d(wb_section2, section2, max_row_wb_section2, 1)
-            write_list_2d(wb_section3, section3, max_row_wb_section3, 1)
-            write_list_2d(
-                wb_section8_acgih, section8_acgih, max_row_wb_section8_acgih, 1
-            )
-            write_list_2d(
-                wb_section8_dnel_dmel,
-                section8_dnel_dmel,
-                max_row_wb_section8_dnel_dmel,
-                1,
-            )
-            write_list_2d(wb_section8_jsoh, section8_jsoh, max_row_wb_section8_jsoh, 1)
-            write_list_2d(
-                wb_section8_skin_protection,
-                section8_skin_protection,
-                max_row_wb_section8_skin_protection,
-                1,
-            )
-            write_list_2d(wb_section9, section9, max_row_wb_section9, 1)
-            write_list_2d(wb_section14, section14, max_row_wb_section14, 1)
-            write_list_2d(wb_section15, section15, max_row_wb_section15, 1)
-
-            max_row_wb_section0 += len(section0)
-            max_row_wb_section1 += len(section1)
-            max_row_wb_section2 += len(section2)
-            max_row_wb_section3 += len(section3)
-            max_row_wb_section8_acgih += len(section8_acgih)
-            max_row_wb_section8_dnel_dmel += len(section8_dnel_dmel)
-            max_row_wb_section8_jsoh += len(section8_jsoh)
-            max_row_wb_section8_skin_protection += len(section8_skin_protection)
-            max_row_wb_section9 += len(section9)
-            max_row_wb_section14 += len(section14)
-            max_row_wb_section15 += len(section15)
-
-        filename = ""
-        file_path = ""
-        with TemporaryDirectory() as tmpdir:
-            wb.save(os.path.join(tmpdir, "export.xlsx"))
-
-            with open(os.path.join(tmpdir, "export.xlsx"), mode="rb") as f:
-                stream = f.read()
-            filename = "SDS一覧"
-            file_path = f"export/{company_id}/{filename}.xlsx"
-
-            # ファイルをstorageにアップロード
-            crud.crud_storage.upload(
-                bucket=settings.GOOGLE_STORAGE_BUCKET,
-                filebytes=stream,
-                path=file_path,
-                content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                metadata={
-                    "filename": filename,
-                    "company_id": company_id,
-                },
-            )
-
-        # Cloud Storageから署名付きURLを取得
-        url = crud.crud_storage.get_signed_url(
-            filepath=file_path, filename=filename, expiration=120
-        )
-
-        send_email(
-            toList=[current_user.email],
-            subject=f"[ケミカン]SDSデータのエクスポートが完了しました",  # noqa
-            mime_type="html",
-            content=f"""
-{current_user.last_name}様<br>
-<br>
-お世話になります。ケミカンです。<br>
-SDSデータのエクスポートが完了しました。<br>
-<br>
-<a href="{settings.ORIGIN_URL}/#/dashboard/sds/index?export=1&filename={filename}&bucket={settings.GOOGLE_STORAGE_BUCKET}&companyId={company_id}&{url.split('?')[-1]}">こちらのリンク</a>をクリックして、ダウンロードをお願いいたします。<br>
-リンクの有効期限は2時間です。<br>
-有効期限が切れた後は、ファイルは削除され、このリンクからアクセスできなくなります。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-あらかじめご了承ください。<br>
-<br>
------<br>
-ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
-以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
-<br>
-https://meeting.eeasy.jp/t-shimizu/online<br>
-<br>
-どうぞよろしくお願いいたします。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://goodmoneyger.com/<br>
-ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： support@sdsocr.com<br>
-===================================<br>
-            """,
-        )
-
-    except Exception as e:
-        print(e)
-        print(traceback.format_exc())
-
-        company = crud.company.get_by_uuid(db, uuid=company_id)
-        company_name = ""
-        if company:
-            company_name = company.name
-
-        sendSlackNotification(
-            url=settings.SLACK_WEBHOOK_URL_LOG,
-            text=f"エクスポートに失敗しました\n企業名: {company_name}\n氏名: {current_user.first_name + current_user.last_name}\nEmail: {current_user.email}\nエラーログ:\n{traceback.format_exc()}",  # noqa
-        )
-        send_email(
-            toList=[current_user.email],
-            subject=f"[ケミカン]SDSデータのエクスポートに失敗しました",  # noqa
-            content=f"""
-{current_user.last_name}様
-
-お世話になります。ケミカンです。
-SDSデータのエクスポートが完了しました。
-
-
-
-SDSデータのエクスポートに失敗しました。
-再度エクスポートをお試しいただくか、下記サポート窓口までご連絡ください。
-https://goodmoneyger.zendesk.com/hc/ja/requests/new
-
-このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-あらかじめご了承ください。
-
-株式会社ケミカン
-ケミカン運営事務局
-            """,
-        )
+    return res
 
 
 @router.get("/{company_id}/sdses/export", response_model=GetSdsExport)
@@ -2517,14 +2107,14 @@ async def get_sds_export(
     try:
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
+        if current_user.company_id != company_id:
+            raise HTTPException(
+                status_code=400, detail="Bad Request",
+            )
 
         background_tasks.add_task(
-            export_task,
-            current_user,
-            company_id,
-            db,
-            keyword,
-            status_id_list,
+            request_export,
+            f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
         )
 
         res = jsonable_encoder(GetSdsExport(sdses=[]))
@@ -2534,8 +2124,7 @@ async def get_sds_export(
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
 
 
@@ -2553,29 +2142,23 @@ def get_company_sds(
         sds = crud.sds.get_sds(db, uuid=sds_id)
         if sds is None:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
             raise HTTPException(
-                status_code=400,
-                detail="Bad Request",
+                status_code=400, detail="Bad Request",
             )
 
         sds.assistant_log_cross_checks = []
         sds.assistant_logs = []
 
-        res = jsonable_encoder(
-            {
-                "sds": sds,
-            }
-        )
+        res = jsonable_encoder({"sds": sds,})
         return JSONResponse(content=res)
 
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+            status_code=400, detail="Bad Request",
         )
+

@@ -868,12 +868,10 @@ const downloadExportData = (): void => {
       'X-Goog-Date': params.get('X-Goog-Date') ?? '',
       'X-Goog-Expires': params.get('X-Goog-Expires') ?? '',
       'X-Goog-SignedHeaders': params.get('X-Goog-SignedHeaders') ?? '',
-      'response-content-type': params.get('response-content-type') ?? '',
       'X-Goog-Signature': params.get('X-Goog-Signature') ?? '',
     };
     const urlSearchParam = new URLSearchParams(query).toString();
-
-    const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}.xlsx?${urlSearchParam}`;
+    const url = `https://storage.googleapis.com/${bucket}/export/${companyId}/${filename}?${urlSearchParam}`;
     link.href = url;
     link.download = `SDS一覧.xlsx`;
     link.click();
