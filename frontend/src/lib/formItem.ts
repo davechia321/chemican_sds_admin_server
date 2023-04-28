@@ -1525,10 +1525,10 @@ export const section15List = [
     ],
   },
   {
-    text: '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 ; 廃掃法 ; Waste Management and Public Cleansing Act ; -',
+    text: '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 | 廃掃法 ; Waste Management and Public Cleansing Act ; -',
     value:
-      '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 ; 廃掃法 ; Waste Management and Public Cleansing Act ; -',
-    ja: '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 ; 廃掃法',
+      '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 | 廃掃法 ; Waste Management and Public Cleansing Act ; -',
+    ja: '廃棄物の処理及び清掃に関する法律 ; 廃棄物処理法 | 廃掃法',
     children: [
       {
         text: '特別管理産業廃棄物 ; Specially Controlled Industrial Waste',
