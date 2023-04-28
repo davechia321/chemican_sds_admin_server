@@ -395,7 +395,7 @@ const addMaterial = (): void => {
 const deleteMaterial = (i: number): void => {
   const data = { ...props.section8DNELDMEL };
 
-  data.material_list.splice(i);
+  data.material_list.splice(i, 1);
 
   emits('update:section8DNELDMEL', data);
 };
