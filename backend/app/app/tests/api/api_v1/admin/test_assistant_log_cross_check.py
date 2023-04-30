@@ -275,7 +275,25 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert assistant_logs[0].ended_at == datetime.datetime.now()
     assert assistant_logs[0].deleted_at is None
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_analisys_completed.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )
     if sds is None:
         raise Exception
     assert sds.status_id == StatusId.CROSSCHECK_DONE

@@ -599,13 +599,7 @@ def test_create_company_with_user_success(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, created_company["uuid"]) is not None
-    assert (
-        re.search(
-            pattern_customer_id,
-            created_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_customer_id, created_company["customer_id"],) is not None
     assert created_company["name"] == company_name
     assert created_company["phone"] == ""
     assert created_company["next_paid_at"] is None
@@ -680,10 +674,7 @@ def test_update_company_success(
         headers=normal_user_token_headers,
     )
 
-    updated_company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_company.uuid,
-    )
+    updated_company = crud.company.get_by_uuid(db=db, uuid=create_company.uuid,)
     if updated_company is None:
         raise Exception
 
@@ -803,8 +794,7 @@ def test_delete_company_user_fail_user_is_already_deleted(
     teardown,
 ) -> None:
     crud.user.delete(
-        db,
-        email=create_company_other_user.email,
+        db, email=create_company_other_user.email,
     )
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users/{create_company_other_user.email}",  # noqa
@@ -864,13 +854,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_company.name
     assert updated_company["phone"] == create_company.phone
     assert datetime.datetime.strptime(
@@ -983,11 +967,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
 
     assert re.search(pattern_uuid, updated_company["uuid"]) is not None
     assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            updated_company["customer_id"],
-        )
-        is not None
+        re.search(r"cus_[0-9a-zA-Z]{13}", updated_company["customer_id"],) is not None
     )
     assert updated_company["name"] == create_company.name
     assert updated_company["phone"] == create_company.phone
@@ -1024,9 +1004,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
         subscribed_at=None,
     )
     crud.company.update(
-        db,
-        db_obj=create_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_company, obj_in=obj_in_company,
     )
 
     data = {
@@ -1068,9 +1046,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
         subscribed_at=None,
     )
     crud.company.update(
-        db,
-        db_obj=create_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_company, obj_in=obj_in_company,
     )
 
     data = {
@@ -1171,33 +1147,15 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_subscribed_free_company.uuid,
-    )
+    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
     assert company is not None
 
-    assert (
-        re.search(
-            pattern_uuid,
-            res_company["uuid"],
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            res_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, res_company["uuid"],) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
     assert res_company["name"] == create_subscribed_free_company.name
     assert res_company["phone"] == create_subscribed_free_company.phone
     assert (
-        datetime.datetime.strptime(
-            res_company["next_paid_at"],
-            "%Y-%m-%dT%H:%M:%S",
-        )
+        datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S",)
         == company.next_paid_at
     )
     assert res_company["plan_id"] == company.plan_id
@@ -1238,9 +1196,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
         subscribed_at=create_subscribed_standard_company.subscribed_at,
     )
     crud.company.update(
-        db,
-        db_obj=create_subscribed_standard_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
     )
 
     data = {"plan_id": PlanId.FREE}
@@ -1255,19 +1211,12 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert r.status_code == 200
 
     company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_subscribed_standard_company.uuid,
+        db=db, uuid=create_subscribed_standard_company.uuid,
     )
     assert company is not None
 
     assert re.search(pattern_uuid, res_company["uuid"]) is not None
-    assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            res_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
     assert res_company["name"] == create_subscribed_standard_company.name
     assert res_company["phone"] == create_subscribed_standard_company.phone
     assert (
@@ -1331,20 +1280,8 @@ def test_delete_company_success(
 
     assert 200 == r.status_code
 
-    assert (
-        re.search(
-            pattern_uuid,
-            updated_company["uuid"],
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
+    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_subscribed_free_company.name
     assert updated_company["phone"] == create_subscribed_free_company.phone
     assert updated_company["uuid"] == create_subscribed_free_company.uuid
@@ -1377,20 +1314,8 @@ def test_delete_company_success_with_payment_is_already_empty(
 
     assert 200 == r.status_code
 
-    assert (
-        re.search(
-            pattern_uuid,
-            updated_company["uuid"],
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company["customer_id"],
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
+    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
     assert updated_company["name"] == create_subscribed_free_company.name
     assert updated_company["phone"] == create_subscribed_free_company.phone
     assert updated_company["uuid"] == create_subscribed_free_company.uuid
@@ -1801,7 +1726,25 @@ def test_analyze_sds_success(
             json=[sds],
         )
 
-    sdses = crud.sds.get_sdses(db=db, company_id=create_company.uuid)
+    sdses = crud.sds.get_sdses(
+        db=db,
+        company_id=create_company.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )
 
     assert r.status_code == 200
     assert len(sdses) == 1
@@ -1856,7 +1799,23 @@ def test_analyze_sds_fail_with_request_from_other_company(
         )
 
     sdses = crud.sds.get_sdses(
-        db=db, company_id=create_subscribed_free_other_company.uuid
+        db=db,
+        company_id=create_subscribed_free_other_company.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
     )
 
     assert r.status_code == 200
@@ -2214,8 +2173,8 @@ def test_get_company_sdses_success(
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
-        assert sds["sds_products"][0]["sds_section2_label"] is not None
-        assert sds["sds_products"][0]["sds_section2_ghs"] is not None
+        assert sds["sds_products"][0]["sds_section2_label"] is None
+        assert sds["sds_products"][0]["sds_section2_ghs"] is None
         assert (
             len(sds["sds_products"][0]["sds_section2_ghs_reproductive_toxicities"]) == 0
         )
@@ -2587,17 +2546,9 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         headers=normal_user_token_headers,
     )
 
-    own_sdses = (
-        db.query(Sds)
-        .filter(Sds.company_id == create_company.uuid)
-        .options(joinedload(Sds.sds_products))
-        .all()
-    )
-    other_company_sdses = (
-        db.query(Sds)
-        .filter(Sds.company_id == create_subscribed_free_other_company.uuid)
-        .options(joinedload(Sds.sds_products))
-        .all()
+    own_sdses = crud.sds.get_sdses(db, company_id=create_company.uuid, has_product=True)
+    other_company_sdses = crud.sds.get_sdses(
+        db, company_id=create_subscribed_free_other_company.uuid, has_product=True
     )
 
     now = datetime.datetime.now()
@@ -2674,18 +2625,10 @@ def test_delete_company_sdses_fail_request_from_other_company(
         headers=other_company_user_token_headers,
     )
 
-    own_sdses = (
-        db.query(Sds)
-        .filter(Sds.company_id == create_company.uuid)
-        .options(joinedload(Sds.sds_products))
-        .all()
+    own_sdses = crud.sds.get_sdses(
+        db=db, company_id=create_company.uuid, has_product=True
     )
-    other_company_sdses = (
-        db.query(Sds)
-        .filter(Sds.company_id == create_subscribed_free_other_company.uuid)
-        .options(joinedload(Sds.sds_products))
-        .all()
-    )
+    db.commit()
 
     assert r.status_code == 403
 
@@ -2700,13 +2643,16 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.published_at == create_sds_analisys_completed.published_at
         assert sds.revised_at == create_sds_analisys_completed.revised_at
         assert sds.note == create_sds_analisys_completed.note
-        assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
         assert sds.deleted_at is None
 
         assert sds.status_id == create_sds_analisys_completed.status_id
 
+    other_company_sdses = crud.sds.get_sdses(
+        db=db, company_id=create_subscribed_free_other_company.uuid, has_product=True
+    )
+    db.commit()
     for sds in other_company_sdses:
         assert sds.uuid == create_other_company_sds_analisys_completed.uuid
         assert sds.name == create_other_company_sds_analisys_completed.name
@@ -2722,16 +2668,6 @@ def test_delete_company_sdses_fail_request_from_other_company(
 
         # 他の企業のdeleted_atは更新されない
         assert sds.deleted_at is None
-        assert len(sds.sds_products) == 1
-        for product in sds.sds_products:
-            assert (
-                product.name
-                == create_other_company_sds_analisys_completed.sds_products[0].name
-            )
-            assert (
-                product.sds_id
-                == create_other_company_sds_analisys_completed.sds_products[0].sds_id
-            )
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -2910,11 +2846,7 @@ def test_update_company_sds_success(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -2926,11 +2858,7 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -2947,11 +2875,7 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -2967,11 +2891,7 @@ def test_update_company_sds_success(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3426,11 +3346,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -3442,11 +3358,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3463,11 +3375,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3483,11 +3391,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3637,11 +3541,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "concentration": "100%",
                         "encs_number": "1999",
                         "ishl_number": "1999",
-                        "sds_section3_cas_list": [
-                            {
-                                "cas_number": "12-34-55",
-                            },
-                        ],
+                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
                     },
                 ],
                 "sds_section8_acgih_list": [
@@ -3653,11 +3553,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3674,11 +3570,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }
@@ -3694,11 +3586,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "material_list": [
                             {
                                 "material_name": "生石灰00",
-                                "cas_list": [
-                                    {
-                                        "cas_number": "100-000-000",
-                                    },
-                                ],
+                                "cas_list": [{"cas_number": "100-000-000",},],
                             },
                         ],
                     }

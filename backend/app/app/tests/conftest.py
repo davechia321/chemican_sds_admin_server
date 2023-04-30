@@ -151,60 +151,42 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 
 
 @pytest.fixture(scope="function")
-def normal_user_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=customer_company_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def assistant_user_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def assistant_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def manager_user_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def manager_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=manager_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def supervisor_user_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def supervisor_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=supervisor_user_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def supervisor_user2_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def supervisor_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=supervisor_user2_email, db=db
     )
 
 
 @pytest.fixture(scope="function")
-def assistant_user2_token_headers(
-    client: TestClient,
-    db: Session,
-) -> Dict[str, str]:
+def assistant_user2_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=assistant_user2_email, db=db
     )
@@ -212,8 +194,7 @@ def assistant_user2_token_headers(
 
 @pytest.fixture(scope="function")
 def other_company_user_token_headers(
-    client: TestClient,
-    db: Session,
+    client: TestClient, db: Session,
 ) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=other_customer_company_user_email, db=db
@@ -222,8 +203,7 @@ def other_company_user_token_headers(
 
 @pytest.fixture(scope="function")
 def language_detect_api_token_headers(
-    client: TestClient,
-    db: Session,
+    client: TestClient, db: Session,
 ) -> Dict[str, str]:
     access_payload = {
         "token_type": "access_token",
@@ -242,8 +222,7 @@ def language_detect_api_token_headers(
 
 @pytest.fixture(scope="function")
 def language_detect_api_wrong_token_headers(
-    client: TestClient,
-    db: Session,
+    client: TestClient, db: Session,
 ) -> Dict[str, str]:
     access_token = "wrong_token"
 
@@ -477,12 +456,8 @@ def create_subscribed_standard_company():
         plan_id=PlanId.STARTER,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -500,12 +475,8 @@ def create_subscribed_special_company():
         plan_id=PlanId.BUSINESS,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -523,12 +494,8 @@ def create_subscribed_enterprise_company():
         plan_id=PlanId.ENTERPRISE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(
-            customer_company_subscribed_at,
-        ),
-        renewed_at=datetime.datetime.fromtimestamp(
-            customer_company_renewed_at,
-        ),
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
 
@@ -760,8 +727,7 @@ def create_sds_completed() -> Sds:
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -876,14 +842,11 @@ def create_sds_completed() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -980,8 +943,7 @@ def create_sds_processed() -> Sds:
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -1096,14 +1058,11 @@ def create_sds_processed() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -1114,6 +1073,26 @@ def create_sds_processed() -> Sds:
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -1200,8 +1179,7 @@ def create_sds_cross_check_done() -> Sds:
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -1316,14 +1294,11 @@ def create_sds_cross_check_done() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -1334,6 +1309,26 @@ def create_sds_cross_check_done() -> Sds:
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -1420,8 +1415,7 @@ def create_sds_cross_checking() -> Sds:
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -1536,14 +1530,11 @@ def create_sds_cross_checking() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -1603,8 +1594,7 @@ def create_sdses_analisys_completed():
                             ishl_number="9876",
                             sds_section3_cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444",
-                                    deleted_at=None,
+                                    cas_number="123-111-4444", deleted_at=None,
                                 ),
                             ],
                         )
@@ -1757,14 +1747,11 @@ def create_sdses_analisys_completed():
             ],
             sds_section8_list=[
                 schemas.sds_section8.SdsSection8Create(
-                    sds_id=customer_company_sds_uuid,
-                    skin_protection="あり",
+                    sds_id=customer_company_sds_uuid, skin_protection="あり",
                 )
             ],
             sds_section14=schemas.sds_section14.SdsSection14Create(
-                sds_id=str(i),
-                un_number="1294",
-                deleted_at=None,
+                sds_id=str(i), un_number="1294", deleted_at=None,
             ),
             sds_type=schemas.sds_type.SdsTypeCreate(
                 sds_id=str(i),
@@ -1777,7 +1764,25 @@ def create_sdses_analisys_completed():
         for i in range(50)
     ]
     sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa: F841
-    sdses = crud.sds.get_sdses(session, company_id=customer_company_uuid)  # noqa: F841
+    sdses = crud.sds.get_sdses(
+        session,
+        company_id=customer_company_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sdses
 
@@ -1824,8 +1829,7 @@ def create_sds_analisys_completed() -> Sds:
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -2008,14 +2012,11 @@ def create_sds_analisys_completed() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2026,7 +2027,28 @@ def create_sds_analisys_completed() -> Sds:
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise ValueError("sds is None")
     return sds
 
 
@@ -2071,8 +2093,7 @@ def create_sds_analisys_checking():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -2228,14 +2249,11 @@ def create_sds_analisys_checking():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2246,6 +2264,26 @@ def create_sds_analisys_checking():
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -2332,8 +2370,7 @@ def create_sds_analisys_assistant_done():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -2448,14 +2485,11 @@ def create_sds_analisys_assistant_done():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2466,6 +2500,26 @@ def create_sds_analisys_assistant_done():
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -2511,8 +2565,7 @@ def create_sds_analisys_cross_checking():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -2668,14 +2721,11 @@ def create_sds_analisys_cross_checking():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2686,7 +2736,26 @@ def create_sds_analisys_cross_checking():
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    sds.sds_products
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -2773,8 +2842,7 @@ def create_sds_analisys_cross_check_done():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -2889,14 +2957,11 @@ def create_sds_analisys_cross_check_done():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2907,6 +2972,26 @@ def create_sds_analisys_cross_check_done():
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -2993,8 +3078,7 @@ def create_sds_analisys_processed():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -3109,14 +3193,11 @@ def create_sds_analisys_processed():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3127,6 +3208,26 @@ def create_sds_analisys_processed():
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -3148,14 +3249,11 @@ def create_sds_analisys_not_completed():
         sds_products=[],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3166,6 +3264,26 @@ def create_sds_analisys_not_completed():
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -3211,8 +3329,7 @@ def create_other_company_sds_analisys_completed():
                         ishl_number="9876",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444",
-                                deleted_at=None,
+                                cas_number="123-111-4444", deleted_at=None,
                             ),
                         ],
                     )
@@ -3386,14 +3503,11 @@ def create_other_company_sds_analisys_completed():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=other_customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=other_customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3404,6 +3518,26 @@ def create_other_company_sds_analisys_completed():
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=other_customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
 
     return sds
 
@@ -4689,8 +4823,7 @@ def mock_stripe_subscription_delete_success(mocker):
 @pytest.fixture(scope="function")
 def mock_stripe_subscription_delete_fail(mocker):
     mocker.patch(
-        "stripe.Subscription.delete",
-        side_effect=Exception,
+        "stripe.Subscription.delete", side_effect=Exception,
     )
     yield
 
@@ -5116,10 +5249,7 @@ def mock_webhook_payment_intent_succeed(mocker):
                                 "discounts": [],
                                 "livemode": False,
                                 "metadata": {},
-                                "period": {
-                                    "end": 1665064032,
-                                    "start": 1662472032,
-                                },
+                                "period": {"end": 1665064032, "start": 1662472032,},
                                 "plan": {
                                     "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
                                     "object": "plan",
@@ -5500,8 +5630,7 @@ def mock_get_scan_data_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_get_signed_url_success(mocker):
     mocker.patch(
-        "app.crud.crud_storage.get_signed_url",
-        return_value=customer_company_sds_url,
+        "app.crud.crud_storage.get_signed_url", return_value=customer_company_sds_url,
     )
     yield
 
@@ -5515,8 +5644,7 @@ def mock_get_signed_url_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_put_signed_url_success(mocker):
     mocker.patch(
-        "app.crud.crud_storage.put_signed_url",
-        return_value=customer_company_sds_url,
+        "app.crud.crud_storage.put_signed_url", return_value=customer_company_sds_url,
     )
     yield
 
@@ -5536,8 +5664,7 @@ def mock_get_file_success(mocker):
 @pytest.fixture(scope="function")
 def mock_get_file_fail(mocker):
     mocker.patch(
-        "app.crud.crud_storage.get_file",
-        side_effect=Exception,
+        "app.crud.crud_storage.get_file", side_effect=Exception,
     )
     yield
 
@@ -5545,8 +5672,7 @@ def mock_get_file_fail(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_free_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_sdses",
-        return_value=9,
+        "app.crud.sds.count_sdses", return_value=9,
     )
     yield
 
@@ -5554,8 +5680,7 @@ def mock_count_company_sdses_free_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_free_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_sdses",
-        return_value=10,
+        "app.crud.sds.count_sdses", return_value=10,
     )
     yield
 
@@ -5563,8 +5688,7 @@ def mock_count_company_sdses_free_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_starter_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_sdses",
-        return_value=999,
+        "app.crud.sds.count_sdses", return_value=999,
     )
     yield
 
@@ -5572,8 +5696,7 @@ def mock_count_company_sdses_starter_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_starter_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_sdses",
-        return_value=1000,
+        "app.crud.sds.count_sdses", return_value=1000,
     )
     yield
 
@@ -5581,8 +5704,7 @@ def mock_count_company_sdses_starter_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_business_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_sdses",
-        return_value=3999,
+        "app.crud.sds.count_sdses", return_value=3999,
     )
     yield
 
@@ -5590,8 +5712,7 @@ def mock_count_company_sdses_business_can_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_business_cannot_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_sdses",
-        return_value=4000,
+        "app.crud.sds.count_sdses", return_value=4000,
     )
     yield
 
@@ -5599,8 +5720,7 @@ def mock_count_company_sdses_business_cannot_upload(mocker):
 @pytest.fixture(scope="function")
 def mock_count_company_sdses_enterprise_can_upload(mocker):
     mocker.patch(
-        "app.crud.sds.count_sdses",
-        return_value=10000000,
+        "app.crud.sds.count_sdses", return_value=10000000,
     )
     yield
 
@@ -5706,8 +5826,7 @@ def create_sds_before_upload_section8():
                         ishl_number="2222-11",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="50-00-0",
-                                deleted_at=None,
+                                cas_number="50-00-0", deleted_at=None,
                             ),
                         ],
                     ),
@@ -5718,8 +5837,7 @@ def create_sds_before_upload_section8():
                         ishl_number="2222-11",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="50-02-2",
-                                deleted_at=None,
+                                cas_number="50-02-2", deleted_at=None,
                             ),
                         ],
                     ),
@@ -5843,8 +5961,7 @@ def create_sds_before_upload_section8():
                         ishl_number="2222-11",
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="58-25-3",
-                                deleted_at=None,
+                                cas_number="58-25-3", deleted_at=None,
                             ),
                         ],
                     ),
@@ -5885,14 +6002,11 @@ def create_sds_before_upload_section8():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid,
-                skin_protection="あり",
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid,
-            un_number="1294",
-            deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
