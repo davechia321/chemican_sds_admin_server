@@ -133,7 +133,9 @@
                     <v-icon> mdi-plus-circle-outline </v-icon>
                   </v-list-item-action>
                   <v-list-item-content>
-                    <v-list-item-title> 製品を追加する </v-list-item-title>
+                    <v-list-item-title>
+                      製品を追加する(選択中の製品の第2,3,8,9,15章のデータもコピーされます)
+                    </v-list-item-title>
                   </v-list-item-content>
                 </v-list-item>
               </template>
@@ -149,7 +151,9 @@
                     <v-icon> mdi-plus-circle-outline </v-icon>
                   </v-list-item-action>
                   <v-list-item-content>
-                    <v-list-item-title> 製品を追加する </v-list-item-title>
+                    <v-list-item-title>
+                      製品を追加する(選択中の製品の第2,3,8,9,15章のデータもコピーされます)
+                    </v-list-item-title>
                   </v-list-item-content>
                 </v-list-item>
                 <v-divider class="mt-2"></v-divider>
@@ -198,7 +202,9 @@
                       >mdi-plus-circle</v-icon
                     >
                   </template>
-                  <span>クリックすると製品を追加します</span>
+                  <span
+                    >クリックすると製品を追加します(選択中の製品の第2,3,8,9,15章のデータもコピーされます)</span
+                  >
                 </v-tooltip>
               </template>
             </v-combobox>
@@ -211,6 +217,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, PropType, ref } from 'vue';
+import { cloneDeep } from 'lodash';
 
 import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
@@ -524,84 +531,93 @@ const updateProductIndex = (e: FormItem) => {
 
 const addProduct = (): void => {
   const updatedData = [...props.products];
-  updatedData.push({
-    id: 0,
-    name: '追加された製品',
-    sds_id: '',
-    sds_section2_label: {
+
+  // 今表示しているデータをコピーして追加する
+  // cloneDeep以外でコピーしてしまうと参照渡しになってしまう
+  if (props.products.length != 0) {
+    const copy = cloneDeep(props.products[props.productIndex]);
+    updatedData.push(copy);
+  } else {
+    updatedData.push({
       id: 0,
+      name: '追加された製品',
       sds_id: '',
-      sds_product_id: 0,
-      bomb: false,
-      fire: false,
-      fire_circle: false,
-      gas: false,
-      toxic: false,
-      corrosion: false,
-      exclamation: false,
-      health: false,
-      environment: false,
-      signal_words: 'なし',
-      created_at: '2022-10-03T06:40:48.580289',
-      updated_at: '2022-10-03T06:40:48.580289',
-      deleted_at: null,
-    },
-    sds_section2_ghs: {
-      id: 0,
-      sds_id: '',
-      sds_product_id: 0,
-      explosives: '-',
-      flammableGases: '-',
-      aerosols: '-',
-      oxidizingGases: '-',
-      gasesUnderPressure: '-',
-      flammableLiquids: '-',
-      flammableSolids: '-',
-      selfReactive: '-',
-      pyrophoricLiquids: '-',
-      pyrophoricSolids: '-',
-      selfHeating: '-',
-      substancesAndMixtures: '-',
-      oxidizingLiquids: '-',
-      oxidizingSolids: '-',
-      organicPeroxides: '-',
-      corrosiveToMetals: '-',
-      desensitizedExplosives: '-',
-      acuteToxicityOral: '-',
-      acuteToxicityDermal: '-',
-      acuteToxicityInhalationGases: '-',
-      acuteToxicityInhalationVapours: '-',
-      acuteToxicityInhalationDusts: '-',
-      acuteToxicityInhalationMists: '-',
-      skinCorrosionIrritation: '-',
-      seriousEyeDamageIrritation: '-',
-      respiratorySensitization: '-',
-      skinSensitization: '-',
-      germCellMutagenicity: '-',
-      carcinogenicity: '-',
-      aspirationHazard: '-',
-      hazardousToTheAquaticEnvironmentAcute: '-',
-      hazardousToTheAquaticEnvironmentLongTerm: '-',
-      hazardousToTheOzoneLayer: '-',
+      sds_section2_label: {
+        id: 0,
+        sds_id: '',
+        sds_product_id: 0,
+        bomb: false,
+        fire: false,
+        fire_circle: false,
+        gas: false,
+        toxic: false,
+        corrosion: false,
+        exclamation: false,
+        health: false,
+        environment: false,
+        signal_words: 'なし',
+        created_at: '2022-10-03T06:40:48.580289',
+        updated_at: '2022-10-03T06:40:48.580289',
+        deleted_at: null,
+      },
+      sds_section2_ghs: {
+        id: 0,
+        sds_id: '',
+        sds_product_id: 0,
+        explosives: '-',
+        flammableGases: '-',
+        aerosols: '-',
+        oxidizingGases: '-',
+        gasesUnderPressure: '-',
+        flammableLiquids: '-',
+        flammableSolids: '-',
+        selfReactive: '-',
+        pyrophoricLiquids: '-',
+        pyrophoricSolids: '-',
+        selfHeating: '-',
+        substancesAndMixtures: '-',
+        oxidizingLiquids: '-',
+        oxidizingSolids: '-',
+        organicPeroxides: '-',
+        corrosiveToMetals: '-',
+        desensitizedExplosives: '-',
+        acuteToxicityOral: '-',
+        acuteToxicityDermal: '-',
+        acuteToxicityInhalationGases: '-',
+        acuteToxicityInhalationVapours: '-',
+        acuteToxicityInhalationDusts: '-',
+        acuteToxicityInhalationMists: '-',
+        skinCorrosionIrritation: '-',
+        seriousEyeDamageIrritation: '-',
+        respiratorySensitization: '-',
+        skinSensitization: '-',
+        germCellMutagenicity: '-',
+        carcinogenicity: '-',
+        aspirationHazard: '-',
+        hazardousToTheAquaticEnvironmentAcute: '-',
+        hazardousToTheAquaticEnvironmentLongTerm: '-',
+        hazardousToTheOzoneLayer: '-',
+        created_at: '',
+        updated_at: '',
+        deleted_at: null,
+      },
+      sds_section2_ghs_reproductive_toxicities: [],
+      sds_section2_ghs_toxicity_single_exposures: [],
+      sds_section2_ghs_toxicity_repeated_exposures: [],
+      sds_section3_list: [],
+      sds_section1_manufacturers: [],
+      sds_section1_importers: [],
+      sds_section9_list: [],
+      sds_section8_dnel_dmel_list: [],
+      sds_section8_jsoh_list: [],
+      sds_section8_acgih_list: [],
+      sds_section15_list: [],
       created_at: '',
       updated_at: '',
       deleted_at: null,
-    },
-    sds_section2_ghs_reproductive_toxicities: [],
-    sds_section2_ghs_toxicity_single_exposures: [],
-    sds_section2_ghs_toxicity_repeated_exposures: [],
-    sds_section3_list: [],
-    sds_section1_manufacturers: [],
-    sds_section1_importers: [],
-    sds_section9_list: [],
-    sds_section8_dnel_dmel_list: [],
-    sds_section8_jsoh_list: [],
-    sds_section8_acgih_list: [],
-    sds_section15_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  });
+    });
+  }
+
   emits('update:products', updatedData);
 
   const formItems = updatedData.map((x, idx) => {
