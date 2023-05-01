@@ -975,6 +975,11 @@ export const section15List = [
         value:
           '事務所衛生基準規則 ; Ordinance on Health Standards in the Office',
       },
+      {
+        text: 'リスクアセスメント対象物質 ; Substances reqiring Risk Assesment',
+        value:
+          'リスクアセスメント対象物質 ; Substances reqiring Risk Assesment',
+      },
     ],
   },
   {
