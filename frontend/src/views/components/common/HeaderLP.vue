@@ -1,52 +1,32 @@
 <template>
-  <v-app-bar clipped-left app flat outlined color="white">
-    <router-link v-if="$vuetify.breakpoint.mdAndUp" to="/">
-      <v-img
-        src="/img/icons/logo_horizon_color.svg"
-        position="left"
-        height="70%"
-        contain
-      />
-    </router-link>
-    <router-link v-else to="/">
-      <img src="/img/icons/logo_icon_color.svg" />
-    </router-link>
-    <v-spacer />
-    <v-btn
-      text
-      :small="!$vuetify.breakpoint.mdAndUp"
-      color="cancel"
-      class="mx-1"
-      to="/#top_feature"
-      >特徴</v-btn
-    >
-    <v-btn
-      text
-      :small="!$vuetify.breakpoint.mdAndUp"
-      color="cancel"
-      class="mx-1"
-      to="/#top_price"
-      >料金</v-btn
-    >
-    <v-btn
-      outlined
-      :small="!$vuetify.breakpoint.mdAndUp"
-      color="primary"
-      class="mx-1"
-      @click="$router.push({ name: 'login' })"
-      >ログイン</v-btn
-    >
-    <v-btn
-      color="primary"
-      depressed
-      :small="!$vuetify.breakpoint.mdAndUp"
-      @click="$router.push({ name: 'signUp' })"
-      style="
-        background: linear-gradient(79.69deg, #047857 -0.64%, #5ad7fe 107.84%);
-      "
-      >ケミカンSDS-OCRを始める</v-btn
-    >
-  </v-app-bar>
+  <header class="header">
+    <div class="header--wrap">
+      <router-link to="/" class="header--logo"
+        ><img
+          src="/img/logo.min.svg"
+          alt="ケミカン - SDSを正確にデータ化"
+          width="190"
+          height="56"
+      /></router-link>
+      <ul class="header--navi">
+        <li>
+          <router-link :to="{ name: 'top', hash: '#s03' }">機能</router-link>
+        </li>
+        <li>
+          <router-link :to="{ name: 'top', hash: '#s05' }">価格</router-link>
+        </li>
+        <li>
+          <a href="https://goodmoneyger.com/" target="_blank">運営会社</a>
+        </li>
+        <li>
+          <router-link to="/login">ログイン</router-link>
+        </li>
+        <li>
+          <router-link to="signup" class="button">無料で試してみる</router-link>
+        </li>
+      </ul>
+    </div>
+  </header>
 </template>
 
 <script setup lang="ts"></script>

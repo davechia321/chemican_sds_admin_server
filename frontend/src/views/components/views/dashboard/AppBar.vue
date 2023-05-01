@@ -6,15 +6,20 @@
           v-if="$vuetify.breakpoint.mdAndUp"
           :to="{ name: 'sdsList' }"
         >
-          <v-img
-            src="/img/icons/logo_horizon_color.svg"
-            position="left"
-            height="70%"
-            contain
+          <img
+            src="/img/top/logo_white.min.svg"
+            alt="ケミカン - SDSを正確にデータ化"
+            width="177"
+            height="52"
           />
         </router-link>
         <router-link v-else :to="{ name: 'sdsList' }">
-          <img src="/img/icons/logo_icon_color.svg" />
+          <img
+            src="/img/top/logo_white.min.svg"
+            alt="ケミカン - SDSを正確にデータ化"
+            width="177"
+            height="52"
+          />
         </router-link>
       </div>
       <v-tabs class="top-menu-tabs" color="#057857">
