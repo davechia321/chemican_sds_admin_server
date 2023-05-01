@@ -975,6 +975,11 @@ export const section15List = [
         value:
           '事務所衛生基準規則 ; Ordinance on Health Standards in the Office',
       },
+      {
+        text: 'リスクアセスメント対象物質 ; Substances reqiring Risk Assesment',
+        value:
+          'リスクアセスメント対象物質 ; Substances reqiring Risk Assesment',
+      },
     ],
   },
   {
@@ -1217,9 +1222,13 @@ export const section15List = [
         value: '指定可燃物 ; Specified Combustibles',
       },
       {
-        text: '貯蔵等の届出を要する物質（法第9条の3） 圧縮アセチレンガス等の貯蔵・取扱いの届出 ; Article 9-3 Substances requiring notification of storage (compressed acetylene gas, liquefied petroleum gas, etc)',
+        text: '貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
         value:
-          '貯蔵等の届出を要する物質（法第9条の3） 圧縮アセチレンガス等の貯蔵・取扱いの届出 ; Article 9-3 Substances requiring notification of storage (compressed acetylene gas, liquefied petroleum gas, etc)',
+          '貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
+      },
+      {
+        text: '非危険物 ; Non-Hazardous Material',
+        value: '非危険物 ; Non-Hazardous Material',
       },
     ],
   },
