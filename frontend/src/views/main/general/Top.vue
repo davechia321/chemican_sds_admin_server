@@ -23,7 +23,8 @@
         <div class="first-visual--picture">
           <div class="first-visual--picture--wrap">
             <a
-              href="#"
+              href="/files/sample.xlsx"
+              target="_blank"
               class="first-visual--picture--pop first-visual--picture--pop_1"
             >
               <img
@@ -181,7 +182,9 @@
             <div>
               <h3>一括ダウンロード（Excel）</h3>
               <p>
-                基幹システムへのインポートも可能です<br /><a href="#"
+                基幹システムへのインポートも可能です<br /><a
+                  href="/files/sample.xlsx"
+                  target="_blank"
                   >サンプルファイルを見る</a
                 >
               </p>
