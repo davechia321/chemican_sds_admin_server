@@ -1183,6 +1183,16 @@ export const section15List = [
               '引火性液体_第4石油類 ; Flammable Liquids_Class IV Petroleums',
           },
           {
+            text: '引火性液体_第4石油類_非水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Insoluble',
+            value:
+              '引火性液体_第4石油類_非水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Insoluble',
+          },
+          {
+            text: '引火性液体_第4石油類_水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Soluble',
+            value:
+              '引火性液体_第4石油類_水溶性 ; Flammable Liquids_Class IV Petroleums_Water-Soluble',
+          },
+          {
             text: '引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
             value:
               '引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
