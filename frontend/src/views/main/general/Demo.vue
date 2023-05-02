@@ -1,11 +1,11 @@
 <template>
-  <v-content>
+  <v-content class="temporary-main">
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex cols="10" xs="10">
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="10">
-              <BaseFormCard header="Try Chemican SDS-OCR" class="my-10">
+              <BaseFormCard header="Try Chemican" class="my-10">
                 <template v-slot:content>
                   <v-card-text>
                     <DemoForm
@@ -80,8 +80,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import { store } from '@/store/index';
 import { DemoRequestBody } from '@/interfaces/api/general/sds';
+import { store } from '@/store/index';
 import { dispatchPostDemo } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';

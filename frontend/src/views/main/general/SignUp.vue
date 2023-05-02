@@ -37,7 +37,7 @@
                         プライバシーポリシー </router-link
                       >及び
                       <router-link to="/terms"> 利用規約 </router-link
-                      >に同意して、<br />「ケミカンSDS-OCRを無料で使う」をクリックして進んでください。
+                      >に同意して、<br />「ケミカンを無料で使う」をクリックして進んでください。
                     </div>
                   </v-card-text>
                 </template>

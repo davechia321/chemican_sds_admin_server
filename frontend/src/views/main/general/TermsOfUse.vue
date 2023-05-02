@@ -1,5 +1,5 @@
 <template>
-  <div class="d-flex justify-center">
+  <div class="d-flex justify-center temporary-main">
     <div class="d-flex flex-column pt-5 col-10">
       <div class="text-h6 text-center font-weight-bold mb-5">利用規約</div>
       <div class="text-body1 mb-5">
@@ -14,9 +14,8 @@
         いて、全て本規約の用語の意義と同一とします。
         <ul>
           <li>
-            本サービス：　株式会社ケミカン
-            が提供するすべてのサービス（「ケミカ
-            ン」、「ケミカンチェック」、「ケミカンSDS-OCR」を含みますがこれに限りませ
+            本サービス：　株式会社ケミカン が提供するすべてのサービス（「ケミカ
+            ン」、「ケミカンチェック」を含みますがこれに限りませ
             ん。）およびこれに付帯関連するサービスを総称するものをいいます。
           </li>
           <li>
