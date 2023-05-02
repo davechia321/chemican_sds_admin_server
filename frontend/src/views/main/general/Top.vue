@@ -315,7 +315,7 @@
             <p class="price--cose--detail">２週間</p>
 
             <p class="price--cose--button">
-              <router-link to="/signup" target="_blank" class="button"
+              <router-link to="/signup" class="button"
                 >無料で試してみる</router-link
               >
             </p>
