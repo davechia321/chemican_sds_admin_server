@@ -630,7 +630,9 @@ const addProduct = (): void => {
 };
 
 const deleteProduct = (index: number): void => {
-  if (props.productIndex >= index) {
+  if (props.productIndex == 0 && index == 0) {
+    emits('update:productIndex', 0);
+  } else if (props.productIndex >= index) {
     emits('update:productIndex', props.productIndex - 1);
   }
 
