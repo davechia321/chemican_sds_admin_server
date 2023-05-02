@@ -5,6 +5,12 @@
   margin-bottom: 145px;
 }
 
+/* VuetifyのNext Prevボタンを非表示 */
+.v-slide-group__prev,
+.v-slide-group__next {
+  display: none !important;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -179,59 +185,59 @@ ol li p {
   font-size: 100%;
 }
 
-table,
-.table {
+.top table,
+.top .table {
   border-collapse: separate;
   border-spacing: 0;
   border: none;
   empty-cells: show;
 }
 
-th,
-td,
-.th,
-.td {
+.top th,
+.top td,
+.top .th,
+.top .td {
   padding: 0;
   font-weight: normal;
   text-align: left;
   vertical-align: top;
 }
-th.align-r,
-td.align-r,
-.th.align-r,
-.td.align-r {
+.top th.align-r,
+.top td.align-r,
+.top .th.align-r,
+.top .td.align-r {
   text-align: right;
 }
-th.valign-m,
-td.valign-m,
-.th.valign-m,
-.td.valign-m {
+.top th.valign-m,
+.top td.valign-m,
+.top .th.valign-m,
+.top .td.valign-m {
   vertical-align: middle;
 }
 
-.table {
+.top .table {
   display: table;
 }
 
-.tr {
+.top .tr {
   display: table-row;
 }
 
-.th,
-.td {
+.top .th,
+.top .td {
   display: table-cell;
 }
 
-img {
+.top img {
   max-width: 100%;
   width: auto;
   height: auto;
   vertical-align: middle;
 }
-img .lazy {
+.top img .lazy {
   opacity: 0;
 }
-img .fade-in {
+.top img .fade-in {
   opacity: 1;
   -webkit-transition: 1s ease-in-out;
   transition: 1s ease-in-out;
@@ -278,24 +284,24 @@ html > img {
     display: block;
   }
 }
-p.notes,
-span.notes {
+.top p.notes,
+.top span.notes {
   text-indent: -1em !important;
   margin-left: 1em !important;
   overflow: visible;
 }
 
-span.notes {
+.top span.notes {
   display: block;
 }
 
-ul.line > li {
+.top ul.line > li {
   padding-left: 1em;
   letter-spacing: 0.2em;
   position: relative;
   overflow: visible;
 }
-ul.line > li:before {
+.top ul.line > li:before {
   content: '';
   background: #1a3c40;
   width: 4px;
@@ -305,11 +311,11 @@ ul.line > li:before {
   top: 0.925em;
   left: 0;
 }
-ul.line > li + li {
+.top ul.line > li + li {
   margin-top: 1em;
 }
 
-body {
+.top {
   background-color: #fff !important;
   font-size: 16px;
   font-family: 'Inter', 'Noto Sans JP', 'ヒラギノ角ゴ ProN',
@@ -321,7 +327,7 @@ body {
   font-feature-settings: 'palt';
   opacity: 1;
 }
-main,
+.top main,
 footer {
   max-width: 100%;
   width: 100%;
@@ -368,7 +374,7 @@ a.button_line {
   position: absolute;
 }
 
-.header {
+.general-header {
   padding: 35px 0;
   max-width: 100%;
   width: 100%;
@@ -379,11 +385,11 @@ a.button_line {
   overflow: hidden;
 }
 @media only screen and (max-width: 699px) {
-  .header {
+  .general-header {
     padding: 50px 0;
   }
 }
-.header--wrap {
+.general-header--wrap {
   margin: 0 auto;
   padding: 0 47px;
   display: -webkit-box;
@@ -398,31 +404,31 @@ a.button_line {
   position: relative;
 }
 @media only screen and (min-width: 700px) and (max-width: 960px) {
-  .header--wrap {
+  .general-header--wrap {
     padding-left: 30px;
     padding-right: 30px;
   }
 }
 @media only screen and (max-width: 699px) {
-  .header--wrap {
+  .general-header--wrap {
     padding-left: 30px;
     padding-right: 30px;
   }
 }
-.header--logo,
-.header--logo img {
+.general-header--logo,
+.general-header--logo img {
   width: 190px;
   height: 56px;
   display: block;
 }
 @media only screen and (max-width: 699px) {
-  .header--logo,
-  .header--logo img {
+  .general-header--logo,
+  .general-header--logo img {
     width: 151px;
     height: 44px;
   }
 }
-.header--navi {
+.general-header--navi {
   white-space: nowrap;
   display: -webkit-box;
   display: -ms-flexbox;
@@ -436,23 +442,23 @@ a.button_line {
   line-height: 143.75%;
 }
 @media only screen and (min-width: 700px) and (max-width: 960px) {
-  .header--navi {
+  .general-header--navi {
     gap: 0 15px;
   }
 }
 @media only screen and (max-width: 699px) {
-  .header--navi {
+  .general-header--navi {
     display: none;
   }
 }
-.header--navi .button,
-.header--navi a.button {
+.general-header--navi .button,
+.general-header--navi a.button {
   padding: 7px 20px 8px;
   height: 35px;
   font-size: 14px;
   line-height: 20px;
 }
-.header a {
+.general-header a {
   text-decoration: none;
 }
 

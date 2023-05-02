@@ -7,18 +7,18 @@
           :to="{ name: 'sdsList' }"
         >
           <img
-            src="/img/top/logo_white.min.svg"
+            src="/img/top/logo.min.svg"
             alt="ケミカン - SDSを正確にデータ化"
-            width="177"
-            height="52"
+            width="150"
+            height="44"
           />
         </router-link>
         <router-link v-else :to="{ name: 'sdsList' }">
           <img
-            src="/img/top/logo_white.min.svg"
+            src="/img/top/logo.min.svg"
             alt="ケミカン - SDSを正確にデータ化"
-            width="177"
-            height="52"
+            width="150"
+            height="44"
           />
         </router-link>
       </div>

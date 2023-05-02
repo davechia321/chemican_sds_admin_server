@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <main class="top">
     <section class="first-visual" id="s01">
       <div class="first-visual--wrap">
         <div class="first-visual--main">

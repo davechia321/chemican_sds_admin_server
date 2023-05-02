@@ -1,14 +1,14 @@
 <template>
-  <header class="header">
-    <div class="header--wrap">
-      <router-link to="/" class="header--logo"
+  <header class="general-header">
+    <div class="general-header--wrap">
+      <router-link to="/" class="general-header--logo"
         ><img
           src="/img/logo.min.svg"
           alt="ケミカン - SDSを正確にデータ化"
           width="190"
           height="56"
       /></router-link>
-      <ul class="header--navi">
+      <ul class="general-header--navi">
         <li>
           <router-link :to="{ name: 'top', hash: '#s03' }">機能</router-link>
         </li>
