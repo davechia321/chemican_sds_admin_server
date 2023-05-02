@@ -868,6 +868,7 @@ a.button_line {
   display: -ms-flexbox;
   display: flex;
   gap: 0 18px;
+  padding-left: 0px !important;
 }
 @media only screen and (max-width: 699px) {
   .first-visual--button {
