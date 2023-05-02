@@ -16,7 +16,9 @@
                 入力されたメールアドレスに、<br />
                 見積書をお送りいたします。
               </div>
-              <BaseFormCard header="利用検討ガイドダウンロード">
+              <BaseFormCard
+                header="「3分でわかるケミカン」の資料をダウンロード"
+              >
                 <template v-slot:content>
                   <v-card-text>
                     <QuotationForm

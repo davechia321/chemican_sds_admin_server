@@ -36,11 +36,11 @@ def send_document(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
             text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {user_name}\nEmail: {email}\n連絡先: {phone}",  # noqa
         )
-        file: bytes = open("app/asset/overview.pdf", "rb").read()
+        file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=[email],
             subject=f"[ケミカン][概要資料]の送付 - {user_name}様",
-            files=[{"data": file, "name": "overview.pdf"}],
+            files=[{"data": file, "name": "3minutes_chemican.pdf"}],
             content=f"""
 {user_name}様
 
@@ -55,8 +55,8 @@ def send_document(
 {settings.ORIGIN_URL}/#/signup
 
 -----
-ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。
-https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
+ケミカンの詳しい説明は、以下のURLの「3分でわかるケミカン」をご覧ください。
+https://www.canva.com/design/DAFQ4lNQiEU/y4aELIZU2Vj1F44DS_45jg/edit?utm_content=DA[…]m_campaign=designshare&utm_medium=link2&utm_source=sharebutton
 
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
@@ -90,7 +90,8 @@ https://meeting.eeasy.jp/t-shimizu/online
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -141,8 +142,8 @@ def post_quotation(
 {settings.ORIGIN_URL}/#/signup
 
 -----
-ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。
-https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
+ケミカンの詳しい説明は、以下のURLの「3分でわかるケミカン」をご覧ください。
+https://www.canva.com/design/DAFQ4lNQiEU/y4aELIZU2Vj1F44DS_45jg/edit?utm_content=DA[…]m_campaign=designshare&utm_medium=link2&utm_source=sharebutton
 
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
@@ -176,5 +177,6 @@ https://meeting.eeasy.jp/t-shimizu/online
     except Exception as e:
         print(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )

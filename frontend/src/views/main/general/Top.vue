@@ -14,7 +14,7 @@
               >
             </li>
             <li>
-              <router-link href="/inquiry" class="button button_line"
+              <router-link to="/inquiry" class="button button_line"
                 >資料ダウンロード</router-link
               >
             </li>

@@ -51,13 +51,6 @@
                 >お問い合わせ</a
               >
             </li>
-            <li>
-              <a
-                href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/view?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton"
-                target="_blank"
-                >使い方ガイド</a
-              >
-            </li>
           </ul>
         </div>
       </div>

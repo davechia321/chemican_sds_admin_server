@@ -7,20 +7,15 @@
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="5" align-self="center">
               <v-img src="/img/mock.png" aspect-ratio="1.4" contain />
-              <div class="text-body-1 text-center">
-                ケミカンに関する疑問を解決！
-              </div>
-              <div class="text-body-1 text-center">
-                ・ご利用方法<br />
-                ・料金<br />
-              </div>
             </v-col>
             <v-col cols="10" md="5">
               <div class="text-body-1 text-center">
                 入力されたメールアドレスに、<br />
                 資料をお送りいたします。
               </div>
-              <BaseFormCard header="利用検討ガイドダウンロード">
+              <BaseFormCard
+                header="「3分でわかるケミカン」の資料をダウンロード"
+              >
                 <template v-slot:content>
                   <v-card-text>
                     <InquryForm
