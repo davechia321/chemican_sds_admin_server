@@ -1,26 +1,20 @@
 <template>
-  <v-app-bar clipped-left app flat outlined color="white">
-    <router-link v-if="$vuetify.breakpoint.mdAndUp" to="/">
-      <v-img
-        src="/img/icons/logo_horizon_color.svg"
-        position="left"
-        height="70%"
-        contain
-      />
-    </router-link>
-    <router-link v-else to="/">
-      <img src="/img/icons/logo_icon_color.svg" />
-    </router-link>
-    <v-spacer />
-    <v-btn
-      outlined
-      :small="!$vuetify.breakpoint.mdAndUp"
-      color="primary"
-      class="mx-1"
-      @click="$router.push({ name: 'admin-login' })"
-      >ログイン</v-btn
-    >
-  </v-app-bar>
+  <header class="general-header">
+    <div class="general-header--wrap">
+      <router-link to="/" class="general-header--logo"
+        ><img
+          src="/img/logo.min.svg"
+          alt="ケミカン - SDSを正確にデータ化"
+          width="190"
+          height="56"
+      /></router-link>
+      <ul class="general-header--navi">
+        <li>
+          <router-link to="/admin/login">ログイン</router-link>
+        </li>
+      </ul>
+    </div>
+  </header>
 </template>
 
 <script setup lang="ts"></script>

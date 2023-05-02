@@ -157,7 +157,7 @@ export const actionsMain = {
         }); */
         await dispatchRouteLoggedIn(context);
         commitAddNotification(context, {
-          content: 'ログインに成功しました。引き続きSDS-OCRをご利用ください。',
+          content: 'ログインに成功しました。引き続きケミカンをご利用ください。',
           color: 'success',
         });
       } else {

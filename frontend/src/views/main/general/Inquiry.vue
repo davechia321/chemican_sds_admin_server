@@ -1,28 +1,21 @@
 <template>
-  <v-content>
+  <v-content class="temporary-main">
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex cols="10" xs="10">
-          <div class="text-h4 text-center my-2">
-            ケミカン SDS-OCR資料ダウンロード
-          </div>
+          <div class="text-h4 text-center my-2">ケミカン資料ダウンロード</div>
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="5" align-self="center">
               <v-img src="/img/mock.png" aspect-ratio="1.4" contain />
-              <div class="text-body-1 text-center">
-                ケミカン SDS-OCRに関する疑問を解決！
-              </div>
-              <div class="text-body-1 text-center">
-                ・ご利用方法<br />
-                ・料金<br />
-              </div>
             </v-col>
             <v-col cols="10" md="5">
               <div class="text-body-1 text-center">
                 入力されたメールアドレスに、<br />
                 資料をお送りいたします。
               </div>
-              <BaseFormCard header="利用検討ガイドダウンロード">
+              <BaseFormCard
+                header="「3分でわかるケミカン」の資料をダウンロード"
+              >
                 <template v-slot:content>
                   <v-card-text>
                     <InquryForm
@@ -62,8 +55,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { store } from '@/store/index';
+import { ref } from 'vue';
 
 import { InquiryRequestBody } from '@/interfaces/api/general/info';
 import { dispatchPostInquiry } from '@/store/main/actionsMain';

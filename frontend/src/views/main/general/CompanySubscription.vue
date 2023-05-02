@@ -76,7 +76,7 @@
       </div>
       <div class="text-caption text-left">
         当社は決済システム「Stripe」を利用しており、当社ではお客様のクレジットカード情報を保持いたしません。
-        ケミカンSDS-OCRのお客様は、ストライプジャパン株式会社の定める以下のプライバシーポリシーに基づき、お客様のクレジットカード情報、氏名、住所等の個人情報や、クッキー（Cookie）を使用して収集可能な、個人を特定できない情報が収集されることに同意したものとみなします。<br />
+        ケミカンのお客様は、ストライプジャパン株式会社の定める以下のプライバシーポリシーに基づき、お客様のクレジットカード情報、氏名、住所等の個人情報や、クッキー（Cookie）を使用して収集可能な、個人を特定できない情報が収集されることに同意したものとみなします。<br />
         グローバルプライバシーポリシー（ストライプジャパン株式会社）
         <a href="https://stripe.com/jp/privacy#5"
           >https://stripe.com/jp/privacy#5</a
@@ -88,21 +88,17 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { reactive, ref, onMounted } from 'vue';
+import { onMounted, reactive, ref } from 'vue';
 
-import {
-  dispatchCreateBillingPortalSession,
-  // dispatchGetCompany,
-  // dispatchGetPaymentMethods,
-} from '@/store/main/actionsMain';
+import { PlanId } from '@/lib/enum';
+import router from '@/router';
+import { store } from '@/store/index';
+import { dispatchCreateBillingPortalSession } from '@/store/main/actionsMain';
 import {
   readCompany,
   readPaymentMethods,
   readUserProfile,
 } from '@/store/main/getters';
-import { store } from '@/store/index';
-import router from '@/router';
-import { PlanId } from '@/lib/enum';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import CompanyPlanOrderTable from '@/views/components/views/company/CompanyPlanOrderTable.vue';

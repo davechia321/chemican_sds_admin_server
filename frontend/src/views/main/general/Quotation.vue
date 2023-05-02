@@ -1,16 +1,14 @@
 <template>
-  <v-content>
+  <v-content class="temporary-main">
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex cols="10" xs="10">
-          <div class="text-h4 text-center my-2">
-            ケミカン SDS-OCR見積書ダウンロード
-          </div>
+          <div class="text-h4 text-center my-2">ケミカン見積書ダウンロード</div>
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="5" align-self="center">
               <v-img src="/img/quotation.png" aspect-ratio="1.4" contain />
               <div class="text-body-1 text-center mt-3">
-                ケミカン SDS-OCRのお見積書をダウンロードすることができます。
+                ケミカンのお見積書をダウンロードすることができます。
               </div>
             </v-col>
             <v-col cols="10" md="5">
@@ -18,7 +16,9 @@
                 入力されたメールアドレスに、<br />
                 見積書をお送りいたします。
               </div>
-              <BaseFormCard header="利用検討ガイドダウンロード">
+              <BaseFormCard
+                header="「3分でわかるケミカン」の資料をダウンロード"
+              >
                 <template v-slot:content>
                   <v-card-text>
                     <QuotationForm
@@ -59,15 +59,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { store } from '@/store/index';
+import { ref } from 'vue';
 
 import { QuotationRequestBody } from '@/interfaces/api/general/info';
+import { PlanId } from '@/lib/enum';
 import { dispatchPostQuotation } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import QuotationForm from '@/views/components/views/quotation/QuotationForm.vue';
-import { PlanId } from '@/lib/enum';
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);

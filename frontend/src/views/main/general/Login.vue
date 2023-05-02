@@ -1,5 +1,5 @@
 <template>
-  <v-content>
+  <v-content class="temporary-main">
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
@@ -48,8 +48,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { store } from '@/store/index';
+import { ref } from 'vue';
 
 import { dispatchLogIn } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';

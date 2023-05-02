@@ -1,5 +1,5 @@
 <template>
-  <div class="d-flex justify-center">
+  <div class="d-flex justify-center temporary-main">
     <div class="d-flex flex-column pt-5 col-10">
       <div class="text-h6 text-center font-weight-bold mb-5">
         プライバシーポリシー
@@ -12,8 +12,7 @@
       </div>
       <div class="text-body1 font-weight-bold">第1条 本サービス</div>
       <div class="text-body1 mb-5">
-        本サービスは、当社が提供するすべてのサービス（「ケミカン」、「ケミカンチェック」、
-        「ケミカンSDS-OCR」を含みますがこれに限りません。）およびこれに付帯関連する
+        本サービスは、当社が提供するすべてのサービス（「ケミカン」、「ケミカンチェック」を含みますがこれに限りません。）およびこれに付帯関連する
         サービスを総称するものです。
       </div>
       <div class="text-body1 font-weight-bold">第2条 適用</div>

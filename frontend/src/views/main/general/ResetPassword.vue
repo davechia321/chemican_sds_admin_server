@@ -1,5 +1,5 @@
 <template>
-  <v-content>
+  <v-content class="temporary-main">
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex xs12 sm8 md4>
@@ -32,14 +32,14 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { store } from '@/store/index';
 import router from '@/router';
+import { store } from '@/store/index';
 import { dispatchResetPassword } from '@/store/main/actionsMain';
 import { commitAddNotification } from '@/store/main/mutations';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import ResetPasswordForm from '@/views/components/views/resetPassword/ResetPasswordForm.vue';
+import { onMounted, ref } from 'vue';
 
 const isValidForm = ref<boolean>(false);
 const isLoading = ref<boolean>(false);

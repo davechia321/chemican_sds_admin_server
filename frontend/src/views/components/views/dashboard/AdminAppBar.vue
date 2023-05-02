@@ -1,20 +1,25 @@
 <template>
   <v-app-bar app class="top-bar wrap-container">
     <div class="d-flex justify-start align-center">
-      <div class="pr-md-9">
+      <div class="pr-md-9 mr-9">
         <router-link
           v-if="$vuetify.breakpoint.mdAndUp"
           :to="{ name: 'adminSdsBeforeStart' }"
         >
-          <v-img
-            src="/img/icons/logo_horizon_color.svg"
-            position="left"
-            height="70%"
-            contain
+          <img
+            src="/img/top/logo.min.svg"
+            alt="ケミカン - SDSを正確にデータ化"
+            width="150"
+            height="44"
           />
         </router-link>
         <router-link v-else :to="{ name: 'adminSdsBeforeStart' }">
-          <img src="/img/icons/logo_icon_color.svg" />
+          <img
+            src="/img/top/logo.min.svg"
+            alt="ケミカン - SDSを正確にデータ化"
+            width="150"
+            height="44"
+          />
         </router-link>
       </div>
       <v-tabs class="top-menu-tabs" color="#057857">

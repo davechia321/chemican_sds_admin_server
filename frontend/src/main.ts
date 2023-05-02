@@ -11,6 +11,7 @@ import './registerServiceWorker';
 import router from './router';
 
 require('./styles/styles.scss');
+require('./styles/layout.css');
 
 Vue.config.productionTip = false;
 
