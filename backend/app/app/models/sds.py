@@ -56,18 +56,20 @@ class Sds(Base):
 
     company = relationship("Company", back_populates="sdses")
     user = relationship("User", back_populates="sdses", uselist=False)
-    assistant_logs = relationship("AssistantLog", back_populates="sds", uselist=True)
+    assistant_logs = relationship(
+        "AssistantLog", back_populates="sds", uselist=True, lazy="noload",
+    )
     assistant_log_cross_checks = relationship(
-        "AssistantLogCrossCheck", back_populates="sds", uselist=True
+        "AssistantLogCrossCheck", back_populates="sds", uselist=True, lazy="noload",
     )
     assistant_log_cannot_analysis = relationship(
-        "AssistantLogCannotAnalysis", back_populates="sds", uselist=True
+        "AssistantLogCannotAnalysis", back_populates="sds", uselist=True, lazy="noload",
     )
     assistant_log_section8_list = relationship(
-        "AssistantLogSection8", back_populates="sds", uselist=True
+        "AssistantLogSection8", back_populates="sds", uselist=True, lazy="noload",
     )
     sds_products = relationship(
-        "SdsProduct", back_populates="sds", uselist=True, lazy="joined"
+        "SdsProduct", back_populates="sds", uselist=True, lazy="noload"
     )
     sds_section1_manufacturers = relationship(
         "SdsSection1Manufacturer",
@@ -102,7 +104,7 @@ class Sds(Base):
         "SdsSection9", back_populates="sds", uselist=True, lazy="noload",
     )
     sds_section14 = relationship(
-        "SdsSection14", back_populates="sds", uselist=False, lazy="joined",
+        "SdsSection14", back_populates="sds", uselist=False, lazy="noload",
     )
     sds_section15_list = relationship(
         "SdsSection15", back_populates="sds", uselist=True, lazy="noload",

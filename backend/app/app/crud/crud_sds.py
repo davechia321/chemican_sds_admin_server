@@ -45,78 +45,145 @@ from sqlalchemy.sql.functions import coalesce
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
-    def get_sds(self, db: Session, *, uuid: str) -> Optional[Sds]:
-        sds: Optional[Sds] = (
-            db.query(Sds)
-            .filter(Sds.uuid == uuid)
-            .filter(Sds.deleted_at.is_(None))
-            .options(
-                subqueryload(Sds.sds_products)
-                .options(subqueryload(SdsProduct.sds_section2_label))
-                .options(subqueryload(SdsProduct.sds_section2_ghs))
+    def get_sds(
+        self,
+        db: Session,
+        *,
+        uuid: str,
+        has_product: bool = False,
+        has_section1: bool = False,
+        has_section2: bool = False,
+        has_section3: bool = False,
+        has_section8: bool = False,
+        has_section8_acgih: bool = False,
+        has_section8_jsoh: bool = False,
+        has_section8_dnel_dmel: bool = False,
+        has_section9: bool = False,
+        has_section14: bool = False,
+        has_section15: bool = False,
+        has_assistant_log: bool = False,
+        has_assistant_log_cross_check: bool = False,
+        has_assistant_cannot_assort: bool = False,
+        has_sds_type: bool = False,
+    ) -> Optional[Sds]:
+        query = db.query(Sds).filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None))
+
+        if has_assistant_log is True:
+            query = query.options(
+                subqueryload(Sds.assistant_logs).options(
+                    subqueryload(AssistantLog.user).load_only(
+                        User.uuid,
+                        User.email,
+                        User.last_name,
+                        User.first_name,
+                        User.middle_name,
+                    )
+                )
+            )
+
+        if has_assistant_log_cross_check is True:
+            query = query.options(
+                subqueryload(Sds.assistant_log_cross_checks).options(
+                    subqueryload(AssistantLogCrossCheck.user).load_only(
+                        User.uuid,
+                        User.email,
+                        User.last_name,
+                        User.first_name,
+                        User.middle_name,
+                    )
+                )
+            )
+        if has_assistant_cannot_assort is True:
+            query = query.options(subqueryload(Sds.assistant_log_cannot_analysis))
+        if has_product is True:
+            query = query.options(subqueryload(Sds.sds_products))
+        if has_section1 is True:
+            query = query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers)
+            ).options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers)
+            )
+        if has_section2 is True:
+            query = (
+                query.options(
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_ghs)
+                )
+                .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                    subqueryload(
+                        Sds.sds_products,
+                        SdsProduct.sds_section2_ghs_reproductive_toxicities,
+                    )
                 )
                 .options(
                     subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                        Sds.sds_products,
+                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures,
                     )
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
-                )
-                .options(
-                    subqueryload(SdsProduct.sds_section3_list).options(
-                        subqueryload(SdsSection3.sds_section3_cas_list)
+                    subqueryload(
+                        Sds.sds_products,
+                        SdsProduct.sds_section2_ghs_toxicity_single_exposures,
                     )
-                )
-                .options(subqueryload(SdsProduct.sds_section9_list))
-                .options(
-                    subqueryload(SdsProduct.sds_section8_acgih_list).options(
-                        subqueryload(SdsSection8ACGIH.material_list).options(
-                            subqueryload(SdsSection8ACGIHMaterial.cas_list)
-                        )
-                    )
-                )
-                .options(
-                    subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
-                        subqueryload(SdsSection8DNELDMEL.material_list).options(
-                            subqueryload(SdsSection8DNELDMELMaterial.cas_list)
-                        )
-                    )
-                )
-                .options(
-                    subqueryload(SdsProduct.sds_section8_jsoh_list).options(
-                        subqueryload(SdsSection8JSOH.material_list).options(
-                            subqueryload(SdsSection8JSOHMaterial.cas_list)
-                        )
-                    )
-                )
-                .options(
-                    subqueryload(SdsProduct.sds_section15_list).options(
-                        subqueryload(SdsSection15.material_list).options(
-                            subqueryload(SdsSection15Material.cas_list)
-                        )
-                    )
-                )
-                .options(subqueryload(SdsProduct.sds_section1_manufacturers))
-                .options(subqueryload(SdsProduct.sds_section1_importers))
-            )
-            .options(subqueryload(Sds.sds_section8_list))
-            .options(subqueryload(Sds.sds_section14))
-            .options(
-                subqueryload(Sds.assistant_logs).options(
-                    subqueryload(AssistantLog.user)
                 )
             )
-            .options(
-                subqueryload(Sds.assistant_log_cross_checks).options(
-                    subqueryload(AssistantLogCrossCheck.user)
+        if has_section3 is True:
+            query = query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section3_list).options(
+                    subqueryload(SdsSection3.sds_section3_cas_list)
                 )
             )
-            .first()
-        )
+        if has_section8 is True:
+            query = query.options(subqueryload(Sds.sds_section8_list))
+        if has_section8_acgih is True:
+            query = query.options(
+                subqueryload(
+                    Sds.sds_products, SdsProduct.sds_section8_acgih_list
+                ).options(
+                    subqueryload(SdsSection8ACGIH.material_list).options(
+                        subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                    )
+                )
+            )
+        if has_section8_jsoh is True:
+            query = query.options(
+                subqueryload(
+                    Sds.sds_products, SdsProduct.sds_section8_jsoh_list
+                ).options(
+                    subqueryload(SdsSection8JSOH.material_list).options(
+                        subqueryload(SdsSection8JSOHMaterial.cas_list)
+                    )
+                )
+            )
+        if has_section8_dnel_dmel is True:
+            query = query.options(
+                subqueryload(
+                    Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
+                ).options(
+                    subqueryload(SdsSection8DNELDMEL.material_list).options(
+                        subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                    )
+                )
+            )
+        if has_section9 is True:
+            query = query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
+            )
+        if has_section14 is True:
+            query = query.options(subqueryload(Sds.sds_section14))
+        if has_section15 is True:
+            query = query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(
+                    subqueryload(SdsSection15.material_list).options(
+                        subqueryload(SdsSection15Material.cas_list)
+                    )
+                )
+            )
+        if has_sds_type is True:
+            query = query.options(subqueryload(Sds.sds_type))
 
+        sds = query.first()
         return sds
 
     def get_sdses(
@@ -129,6 +196,21 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
         show_deleted_sds: bool = False,
+        has_product: bool = False,
+        has_section1: bool = False,
+        has_section2: bool = False,
+        has_section3: bool = False,
+        has_section8: bool = False,
+        has_section8_acgih: bool = False,
+        has_section8_jsoh: bool = False,
+        has_section8_dnel_dmel: bool = False,
+        has_section9: bool = False,
+        has_section14: bool = False,
+        has_section15: bool = False,
+        has_assistant_log: bool = False,
+        has_assistant_log_cross_check: bool = False,
+        has_assistant_cannot_assort: bool = False,
+        has_sds_type: bool = False,
     ) -> List[Sds]:
         subquery = (
             db.query(Sds)
@@ -166,20 +248,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
         subquery = subquery.order_by(
-            case(
-                [(Company.plan_id == 0, 1)],
-                else_=2,
-            ),
+            case([(Company.plan_id == 0, 1)], else_=2,),
             Sds.created_at.asc(),
             Sds.id.asc(),
         ).all()
         id_list = [x.uuid for x in subquery[skip : skip + limit]]
         db.commit()
-        return (
-            db.query(Sds)
-            .join(Sds.company)
-            .filter(Sds.uuid.in_(id_list))
-            .options(
+
+        query = db.query(Sds).join(Sds.company).filter(Sds.uuid.in_(id_list))
+
+        if has_assistant_log is True:
+            query = query.options(
                 subqueryload(Sds.assistant_logs).options(
                     subqueryload(AssistantLog.user).load_only(
                         User.uuid,
@@ -190,7 +269,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(
+
+        if has_assistant_log_cross_check is True:
+            query = query.options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user).load_only(
                         User.uuid,
@@ -201,78 +282,104 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-            .options(
-                subqueryload(Sds.sds_products)
-                .options(subqueryload(SdsProduct.sds_section2_label))
-                .options(subqueryload(SdsProduct.sds_section2_ghs))
+        if has_assistant_cannot_assort is True:
+            query = query.options(subqueryload(Sds.assistant_log_cannot_analysis))
+        if has_product is True:
+            query = query.options(subqueryload(Sds.sds_products))
+        if has_section1 is True:
+            query = query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers)
+            ).options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers)
+            )
+        if has_section2 is True:
+            query = (
+                query.options(
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_ghs)
+                )
+                .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                    subqueryload(
+                        Sds.sds_products,
+                        SdsProduct.sds_section2_ghs_reproductive_toxicities,
+                    )
                 )
                 .options(
                     subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                        Sds.sds_products,
+                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures,
                     )
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
-                )
-                .options(
-                    subqueryload(SdsProduct.sds_section3_list).options(
-                        subqueryload(SdsSection3.sds_section3_cas_list)
-                    )
-                )
-                .options(subqueryload(SdsProduct.sds_section9_list))
-                .options(subqueryload(SdsProduct.sds_section1_manufacturers))
-                .options(subqueryload(SdsProduct.sds_section1_importers))
-                .options(
-                    subqueryload(SdsProduct.sds_section8_acgih_list).options(
-                        subqueryload(SdsSection8ACGIH.material_list).options(
-                            subqueryload(SdsSection8ACGIHMaterial.cas_list)
-                        )
-                    )
-                )
-                .options(
-                    subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
-                        subqueryload(SdsSection8DNELDMEL.material_list).options(
-                            subqueryload(SdsSection8DNELDMELMaterial.cas_list)
-                        )
-                    )
-                )
-                .options(
-                    subqueryload(SdsProduct.sds_section8_jsoh_list).options(
-                        subqueryload(SdsSection8JSOH.material_list).options(
-                            subqueryload(SdsSection8JSOHMaterial.cas_list)
-                        )
-                    )
-                )
-                .options(
-                    subqueryload(SdsProduct.sds_section15_list).options(
-                        subqueryload(SdsSection15.material_list).options(
-                            subqueryload(SdsSection15Material.cas_list)
-                        )
+                    subqueryload(
+                        Sds.sds_products,
+                        SdsProduct.sds_section2_ghs_toxicity_single_exposures,
                     )
                 )
             )
-            .options(subqueryload(Sds.sds_section8_list))
-            .options(subqueryload(Sds.sds_section14))
-            .options(subqueryload(Sds.sds_type))
-            .options(subqueryload(Sds.assistant_log_cannot_analysis))
-            .order_by(
-                case(
-                    [(Company.plan_id == 0, 1)],
-                    else_=2,
-                ),
-                Sds.created_at.asc(),
-                Sds.id.asc(),
+        if has_section3 is True:
+            query = query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section3_list).options(
+                    subqueryload(SdsSection3.sds_section3_cas_list)
+                )
             )
-            .all()
-        )
+        if has_section8 is True:
+            query = query.options(subqueryload(Sds.sds_section8_list))
+        if has_section8_acgih is True:
+            query = query.options(
+                subqueryload(
+                    Sds.sds_products, SdsProduct.sds_section8_acgih_list
+                ).options(
+                    subqueryload(SdsSection8ACGIH.material_list).options(
+                        subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                    )
+                )
+            )
+        if has_section8_jsoh is True:
+            query = query.options(
+                subqueryload(
+                    Sds.sds_products, SdsProduct.sds_section8_jsoh_list
+                ).options(
+                    subqueryload(SdsSection8JSOH.material_list).options(
+                        subqueryload(SdsSection8JSOHMaterial.cas_list)
+                    )
+                )
+            )
+        if has_section8_dnel_dmel is True:
+            query = query.options(
+                subqueryload(
+                    Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
+                ).options(
+                    subqueryload(SdsSection8DNELDMEL.material_list).options(
+                        subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                    )
+                )
+            )
+        if has_section9 is True:
+            query = query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
+            )
+        if has_section14 is True:
+            query = query.options(subqueryload(Sds.sds_section14))
+        if has_section15 is True:
+            query = query.options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(
+                    subqueryload(SdsSection15.material_list).options(
+                        subqueryload(SdsSection15Material.cas_list)
+                    )
+                )
+            )
+        if has_sds_type is True:
+            query = query.options(subqueryload(Sds.sds_type))
+
+        return query.order_by(
+            case([(Company.plan_id == 0, 1)], else_=2,),
+            Sds.created_at.asc(),
+            Sds.id.asc(),
+        ).all()
 
     def get_sdses_by_uuid(
-        self,
-        db: Session,
-        *,
-        uuid_list: List[str] = [],
+        self, db: Session, *, uuid_list: List[str] = [],
     ) -> List[Sds]:
         return (
             db.query(Sds)
@@ -288,11 +395,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         )
 
     def get_sds_by_timestamp_and_name(
-        self,
-        db: Session,
-        *,
-        timestamp: int = 0,
-        name: str = "",
+        self, db: Session, *, timestamp: int = 0, name: str = "",
     ) -> Sds:
         return (
             db.query(Sds)
@@ -713,8 +816,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ],
             sds_section8_list=[
                 SdsSection8(
-                    sds_id=obj_in.uuid,
-                    skin_protection=section8.skin_protection,
+                    sds_id=obj_in.uuid, skin_protection=section8.skin_protection,
                 )
                 for section8 in obj_in.sds_section8_list
             ],
@@ -1000,8 +1102,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 ],
                 sds_section8_list=[
                     SdsSection8(
-                        sds_id=obj_in.uuid,
-                        skin_protection=section8.skin_protection,
+                        sds_id=obj_in.uuid, skin_protection=section8.skin_protection,
                     )
                     for section8 in obj_in.sds_section8_list
                 ],
@@ -1026,13 +1127,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.close()
         return list_db_obj
 
-    def update(
-        self,
-        db: Session,
-        *,
-        db_obj: Sds,
-        obj_in: SdsUpdate,
-    ) -> Sds:
+    def update(self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,) -> Sds:
         sds: Optional[Sds] = (
             db.query(Sds)
             .filter(Sds.uuid == db_obj.uuid)
@@ -1411,10 +1506,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
 
         sds.sds_section8_list = [
-            SdsSection8(
-                sds_id=obj_in.uuid,
-                skin_protection=section8.skin_protection,
-            )
+            SdsSection8(sds_id=obj_in.uuid, skin_protection=section8.skin_protection,)
             for section8 in obj_in.sds_section8_list
         ]
         sds.sds_section14.un_number = obj_in.sds_section14.un_number
@@ -1425,11 +1517,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds
 
     def update_sds_status_id(
-        self,
-        db: Session,
-        *,
-        db_obj: Sds,
-        obj_in: SdsUpdate,
+        self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,
     ) -> Sds:
         obj_data = jsonable_encoder(db_obj)
         if isinstance(obj_in, dict):

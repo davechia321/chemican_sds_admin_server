@@ -60,50 +60,53 @@ class SdsProduct(Base):
         back_populates="sds_product",
         uselist=True,
         cascade="all, delete-orphan",
+        lazy="noload",
     )
     sds_section1_importers = relationship(
         "SdsSection1Importer",
         back_populates="sds_product",
         uselist=True,
         cascade="all, delete-orphan",
+        lazy="noload",
     )
     sds_section2_label = relationship(
         "SdsSection2Label",
         back_populates="sds_product",
         uselist=False,
         cascade="all, delete-orphan",
-        lazy="subquery",
+        lazy="noload",
     )
     sds_section2_ghs = relationship(
         "SdsSection2Ghs",
         back_populates="sds_product",
         uselist=False,
         cascade="all, delete-orphan",
-        lazy="subquery",
+        lazy="noload",
     )
     sds_section2_ghs_reproductive_toxicities = relationship(
         "SdsSection2GhsReproductiveToxicity",
         back_populates="sds_product",
         uselist=True,
-        lazy="subquery",
+        lazy="noload",
     )
     sds_section2_ghs_toxicity_single_exposures = relationship(
         "SdsSection2GhsToxicitySingleExposure",
         back_populates="sds_product",
         uselist=True,
-        lazy="subquery",
+        lazy="noload",
     )
     sds_section2_ghs_toxicity_repeated_exposures = relationship(
         "SdsSection2GhsToxicityRepeatedExposure",
         back_populates="sds_product",
         uselist=True,
-        lazy="subquery",
+        lazy="noload",
     )
     sds_section3_list = relationship(
         "SdsSection3",
         back_populates="sds_product",
         uselist=True,
         cascade="all, delete-orphan",
+        lazy="noload",
     )
     sds_section8_jsoh_list = relationship(
         "SdsSection8JSOH",
@@ -128,6 +131,7 @@ class SdsProduct(Base):
         back_populates="sds_product",
         uselist=True,
         cascade="all, delete-orphan",
+        lazy="noload",
     )
     sds_section15_list = relationship(
         "SdsSection15",

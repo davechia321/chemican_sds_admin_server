@@ -1709,7 +1709,25 @@ async def update_sds(
         Cloud Functionsでスキャン処理をする
     """
     try:
-        prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
+        prev_sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=True,
+            has_section1=True,
+            has_section2=True,
+            has_section3=True,
+            has_section8=True,
+            has_section8_acgih=True,
+            has_section8_jsoh=True,
+            has_section8_dnel_dmel=True,
+            has_section9=True,
+            has_section14=True,
+            has_section15=True,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_cannot_assort=False,
+            has_sds_type=False,
+        )
         if prev_sds is None:
             raise HTTPException(
                 status_code=400, detail="Bad Request",
@@ -1722,9 +1740,6 @@ async def update_sds(
             raise HTTPException(
                 status_code=400, detail="Bad Request",
             )
-
-        # Admin用のデータは隠す
-        prev_sds.assistant_logs = []
 
         # DBに保存
         obj_in = SdsUpdate(
@@ -2035,15 +2050,22 @@ def get_company_sdses(
             limit=limit,
             skip=page * limit,
             query=query,
+            has_product=True,
+            has_section1=False,
+            has_section2=False,
+            has_section3=True,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_cannot_assort=False,
+            has_sds_type=False,
         )
-        for i in range(len(sdses)):
-            sdses[i].sds_section2_ghs_reproductive_toxicities = []
-            sdses[i].sds_section2_ghs_toxicity_repeated_exposures = []
-            sdses[i].sds_section2_ghs_toxicity_single_exposures = []
-            sdses[i].sds_section14 = None
-            sdses[i].assistant_logs = []
-            sdses[i].assistant_log_cross_checks = []
-            sdses[i].sds_type = None
 
         res = jsonable_encoder({"sdses": sdses,})
         return JSONResponse(content=res)
@@ -2139,7 +2161,25 @@ def get_company_sds(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        sds = crud.sds.get_sds(db, uuid=sds_id)
+        sds = crud.sds.get_sds(
+            db,
+            uuid=sds_id,
+            has_product=True,
+            has_section1=True,
+            has_section2=True,
+            has_section3=True,
+            has_section8=True,
+            has_section8_acgih=True,
+            has_section8_jsoh=True,
+            has_section8_dnel_dmel=True,
+            has_section9=True,
+            has_section14=True,
+            has_section15=True,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_cannot_assort=False,
+            has_sds_type=False,
+        )
         if sds is None:
             raise HTTPException(
                 status_code=400, detail="Bad Request",
