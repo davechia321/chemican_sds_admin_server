@@ -28,6 +28,7 @@ export SDS_SCAN_DB_CONNECTION_NAME=$(gcloud secrets versions access latest --sec
 export SDS_SCAN_DB_DRIVER_NAME=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_DRIVER_NAME")
 
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
+export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API")
 
 #export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/prod.json"
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="GOOGLE_STORAGE_BUCKET")
