@@ -59,6 +59,7 @@ jobs:
         gcloud config set project sds-ocr
 
         # Make the script executable
+        # TODO: .envファイルをgit管理すれば不要になる
         chmod +x scripts/load_frontend_env.sh
         chmod +x scripts/load_frontend_env_stg.sh
 
