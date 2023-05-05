@@ -145,6 +145,7 @@ class SdsSection2GhsInDB(SdsSection2GhsInDBBase):
 class SdsSection2GhsReproductiveToxicityBase(BaseModel):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 
@@ -152,6 +153,7 @@ class SdsSection2GhsReproductiveToxicityBase(BaseModel):
 class SdsSection2GhsReproductiveToxicityCreate(SdsSection2GhsReproductiveToxicityBase):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 
@@ -159,6 +161,7 @@ class SdsSection2GhsReproductiveToxicityCreate(SdsSection2GhsReproductiveToxicit
 class SdsSection2GhsReproductiveToxicityUpdate(SdsSection2GhsReproductiveToxicityBase):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 
@@ -185,6 +188,7 @@ class SdsSection2GhsReproductiveToxicityInDB(SdsSection2GhsReproductiveToxicityB
 class SdsSection2GhsToxicitySingleExposureBase(BaseModel):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 
@@ -194,6 +198,7 @@ class SdsSection2GhsToxicitySingleExposureCreate(
 ):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 
@@ -203,6 +208,7 @@ class SdsSection2GhsToxicitySingleExposureUpdate(
 ):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 
@@ -231,6 +237,7 @@ class SdsSection2GhsToxicitySingleExposureInDB(
 class SdsSection2GhsToxicityRepeatedExposureBase(BaseModel):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 
@@ -240,6 +247,7 @@ class SdsSection2GhsToxicityRepeatedExposureCreate(
 ):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 
@@ -249,6 +257,7 @@ class SdsSection2GhsToxicityRepeatedExposureUpdate(
 ):
     text: str
     sds_id: str
+    sds_product_id: Optional[int]
     deleted_at: Optional[datetime] = None
 
 

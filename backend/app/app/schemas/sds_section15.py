@@ -14,51 +14,87 @@ class SdsSection15CasBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection15CasCreate(SdsSection15CasBase):
-    pass
+    sds_id: Optional[str]
+    sds_section15_material_id: Optional[int]
+    cas_number: str
+    deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on update
 class SdsSection15CasUpdate(SdsSection15CasBase):
-    pass
+    sds_id: Optional[str]
+    sds_section15_material_id: Optional[int]
+    cas_number: str
+    deleted_at: Optional[datetime] = None
 
 
 # Shared properties
 class SdsSection15MaterialBase(BaseModel):
     sds_id: Optional[str]
-    sds_section15_material_id: Optional[int]
+    sds_section15_id: Optional[int]
     material_name: str
     cas_list: List[SdsSection15CasBase]
     deleted_at: Optional[datetime] = None
 
 
 class SdsSection15MaterialCreate(SdsSection15MaterialBase):
+    sds_id: Optional[str]
+    sds_section15_id: Optional[int]
+    material_name: str
+    cas_list: List[SdsSection15CasCreate]
+    deleted_at: Optional[datetime] = None
     pass
 
 
 class SdsSection15MaterialUpdate(SdsSection15MaterialBase):
+    sds_id: Optional[str]
+    sds_section15_id: Optional[int]
+    material_name: str
+    cas_list: List[SdsSection15CasUpdate]
+    deleted_at: Optional[datetime] = None
     pass
 
 
 # Shared properties
 class SdsSection15Base(BaseModel):
     sds_id: Optional[str]
-    sds_product_id: Optional[str]
-    law: Optional[str]
-    regulation1: Optional[str]
-    regulation2: Optional[str]
-    regulation3: Optional[str]
-    regulation4: Optional[str]
-    regulation5: Optional[str]
-    applicable: Optional[bool]
+    sds_product_id: Optional[int]
+    law: str
+    regulation1: str
+    regulation2: str
+    regulation3: str
+    regulation4: str
+    regulation5: str
+    applicable: bool
     material_list: List[SdsSection15MaterialBase]
     deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on creation
 class SdsSection15Create(SdsSection15Base):
-    pass
+    sds_id: Optional[str]
+    sds_product_id: Optional[int]
+    law: str
+    regulation1: str
+    regulation2: str
+    regulation3: str
+    regulation4: str
+    regulation5: str
+    applicable: bool
+    material_list: List[SdsSection15MaterialCreate]
+    deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on update
 class SdsSection15Update(SdsSection15Base):
-    pass
+    sds_id: Optional[str]
+    sds_product_id: Optional[int]
+    law: str
+    regulation1: str
+    regulation2: str
+    regulation3: str
+    regulation4: str
+    regulation5: str
+    applicable: bool
+    material_list: List[SdsSection15MaterialUpdate]
+    deleted_at: Optional[datetime] = None

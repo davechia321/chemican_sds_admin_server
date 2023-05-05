@@ -61,6 +61,8 @@ class SdsSection3Create(SdsSection3Base):
 
 # Properties to receive via API on update
 class SdsSection3Update(SdsSection3Base):
+    sds_id: str
+    sds_product_id: Optional[int]
     material_name: str
     concentration: str
     encs_number: str

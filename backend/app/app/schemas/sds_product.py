@@ -143,8 +143,8 @@ class SdsProductCreate(SdsProductBase):
 class SdsProductUpdate(SdsProductBase):
     name: str
     sds_id: str
-    sds_section2_label: SdsSection2LabelUpdate
-    sds_section2_ghs: SdsSection2GhsUpdate
+    sds_section2_label: Optional[SdsSection2LabelUpdate]
+    sds_section2_ghs: Optional[SdsSection2GhsUpdate]
     sds_section2_ghs_reproductive_toxicities: List[
         SdsSection2GhsReproductiveToxicityUpdate
     ]
@@ -161,7 +161,7 @@ class SdsProductUpdate(SdsProductBase):
     sds_section8_acgih_list: List[SdsSection8ACGIHUpdate] = []
     sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELUpdate] = []
     sds_section8_jsoh_list: List[SdsSection8JSOHUpdate] = []
-    sds_section15_list: List[SdsSection15Base] = []
+    sds_section15_list: List[SdsSection15Update] = []
     deleted_at: Optional[datetime] = None
 
 
