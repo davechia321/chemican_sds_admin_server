@@ -323,8 +323,8 @@ class SdsUpdateBodyProduct(BaseModel):
     sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
     sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
-    sds_section15_list: List[SdsUpdateBodySection15]
     sds_section9_list: List[SdsUpdateBodySection9]
+    sds_section15_list: List[SdsUpdateBodySection15]
     importers: List[SdsUpdateBodyImporter]
     manufacturers: List[SdsUpdateBodyManufacturer]
 
@@ -1813,24 +1813,26 @@ async def update_sds(
                     ),
                     sds_section2_ghs_reproductive_toxicities=[
                         SdsSection2GhsReproductiveToxicityUpdate(
-                            text=t.text, sds_id=sds_id
+                            text=t.text, sds_id=sds_id, sds_product_id=0
                         )
                         for t in p.sds_section2_ghs_reproductive_toxicities
                     ],
                     sds_section2_ghs_toxicity_single_exposures=[
                         SdsSection2GhsToxicitySingleExposureUpdate(
-                            text=t.text, sds_id=sds_id
+                            text=t.text, sds_id=sds_id, sds_product_id=0
                         )
                         for t in p.sds_section2_ghs_toxicity_single_exposures
                     ],
                     sds_section2_ghs_toxicity_repeated_exposures=[
                         SdsSection2GhsToxicityRepeatedExposureUpdate(
-                            text=t.text, sds_id=sds_id
+                            text=t.text, sds_id=sds_id, sds_product_id=0
                         )
                         for t in p.sds_section2_ghs_toxicity_repeated_exposures
                     ],
                     sds_section3_list=[
                         SdsSection3Update(
+                            sds_id=sds_id,
+                            sds_product_id=0,
                             material_name=sec3.material_name,
                             concentration=sec3.concentration,
                             encs_number=sec3.encs_number,
@@ -1867,6 +1869,8 @@ async def update_sds(
                     ],
                     sds_section8_jsoh_list=[
                         SdsSection8JSOHUpdate(
+                            sds_id=sds_id,
+                            sds_product_id=0,
                             category_concentration=section8.category_concentration,
                             category_dust=section8.category_dust,
                             category_dust_respirable=section8.category_dust_respirable,
@@ -1890,6 +1894,8 @@ async def update_sds(
                     ],
                     sds_section8_dnel_dmel_list=[
                         SdsSection8DNELDMELUpdate(
+                            sds_id=sds_id,
+                            sds_product_id=0,
                             category_user=section8.category_user,
                             category_term=section8.category_term,
                             category_dust_route=section8.category_dust_route,
@@ -1914,6 +1920,8 @@ async def update_sds(
                     ],
                     sds_section8_acgih_list=[
                         SdsSection8ACGIHUpdate(
+                            sds_id=sds_id,
+                            sds_product_id=0,
                             category=section8.category,
                             ppm=section8.ppm,
                             amount=section8.amount,
@@ -1935,6 +1943,8 @@ async def update_sds(
                     ],
                     sds_section15_list=[
                         SdsSection15Update(
+                            sds_id=sds_id,
+                            sds_product_id=0,
                             law=section15.law,
                             regulation1=section15.regulation1,
                             regulation2=section15.regulation2,
@@ -1944,9 +1954,13 @@ async def update_sds(
                             applicable=section15.applicable,
                             material_list=[
                                 SdsSection15MaterialUpdate(
+                                    sds_id=sds_id,
+                                    sds_section15_id=0,
                                     material_name=material.material_name,
                                     cas_list=[
                                         SdsSection15CasUpdate(
+                                            sds_id=sds_id,
+                                            sds_section15_material_id=0,
                                             cas_number=cas.cas_number,
                                         )
                                         for cas in material.cas_list
