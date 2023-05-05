@@ -53,7 +53,7 @@ class SdsSection2Label(Base):
     def __init__(
         self,
         sds_id: str,
-        sds_product_id: str,
+        sds_product_id: int,
         bomb: bool = False,
         fire: bool = False,
         fire_circle: bool = False,

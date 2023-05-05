@@ -137,7 +137,7 @@ class SdsSection2Ghs(Base):
     def __init__(
         self,
         sds_id: str,
-        sds_product_id: str,
+        sds_product_id: int,
         explosives: str,
         flammable_gases: str,
         aerosols: str,
@@ -248,7 +248,7 @@ class SdsSection2GhsReproductiveToxicity(Base):
     def __init__(
         self,
         sds_id: str,
-        sds_product_id: str,
+        sds_product_id: int,
         text: str,
         deleted_at: Optional[str] = None,
     ):
@@ -291,7 +291,7 @@ class SdsSection2GhsToxicitySingleExposure(Base):
     def __init__(
         self,
         sds_id: str,
-        sds_product_id: str,
+        sds_product_id: int,
         text: str,
         deleted_at: Optional[str] = None,
     ):
@@ -334,7 +334,7 @@ class SdsSection2GhsToxicityRepeatedExposure(Base):
     def __init__(
         self,
         sds_id: str,
-        sds_product_id: str,
+        sds_product_id: int,
         text: str,
         deleted_at: Optional[str] = None,
     ):
