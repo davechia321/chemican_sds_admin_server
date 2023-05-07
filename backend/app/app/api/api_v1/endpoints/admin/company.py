@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any, List, Optional
 
 from dateutil.relativedelta import relativedelta
-from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -73,8 +73,8 @@ def get_companies(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
         )
 
 
@@ -90,8 +90,8 @@ def get_admin_company_sds_data(
         # 指定したファイルがDBになければエラー
         sds = crud.sds.get_sds(db, uuid=uuid,)
         if sds is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
             )
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
@@ -105,8 +105,8 @@ def get_admin_company_sds_data(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
         )
 
 

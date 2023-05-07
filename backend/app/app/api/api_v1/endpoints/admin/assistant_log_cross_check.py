@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -143,8 +143,8 @@ def get_cross_checking_logs(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -163,17 +163,18 @@ def update_cross_checking_log_end(
         )
         if prev_assistant_log_cross_check is None:
             print("No Data")
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
             )
         if prev_sds.status_id >= StatusId.PROCESSED:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
@@ -201,6 +202,6 @@ def update_cross_checking_log_end(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )

@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -129,9 +129,7 @@ def admin_get_users(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("", response_model=AdminCreateUser)
@@ -163,10 +161,9 @@ def admin_create_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user is not None:
-            print(user)
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
         user_id = str(uuid.uuid4())
         user_in = UserCreate(
@@ -201,9 +198,7 @@ def admin_create_user(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{user_id}", response_model=AdminCreateUser)
@@ -236,10 +231,9 @@ def admin_update_user(
     try:
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
-            print(user)
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
         user_in = UserUpdate(
             uuid=user.uuid,
@@ -272,9 +266,7 @@ def admin_update_user(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.delete("/{user_id}", response_model=AdminDeleteUser)
@@ -293,9 +285,9 @@ def admin_delete_user(
     try:
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
 
         crud.user.delete(db, email=user.email)
@@ -317,6 +309,5 @@ def admin_delete_user(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
+

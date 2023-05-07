@@ -3,7 +3,7 @@ import traceback
 from datetime import datetime
 from typing import Any, List, Optional
 
-from fastapi import APIRouter, Body, Depends, Form, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, Form, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -1091,13 +1091,13 @@ def get_sdses(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/expired")
-def get_expired_sdses(*, db: Session = Depends(deps.get_db),) -> None:
+def get_expired_sdses(
+    *, db: Session = Depends(deps.get_db),
+):
     try:
         sdses = crud.sds.get_expired_sdses(db)
         for_range = (len(sdses) // LIMIT) + 1
@@ -1112,9 +1112,7 @@ def get_expired_sdses(*, db: Session = Depends(deps.get_db),) -> None:
     except Exception as e:
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{sds_uuid}", response_model=GetSds)
@@ -1145,8 +1143,8 @@ def get_sds(
             has_sds_type=True,
         )
         if sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         res = jsonable_encoder({"sds": sds,})
@@ -1154,8 +1152,8 @@ def get_sds(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1169,14 +1167,14 @@ def update_admin_sds_assistant_log(
     try:
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid, has_assistant_log=True)
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_logs) > 0:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
@@ -1199,8 +1197,8 @@ def update_admin_sds_assistant_log(
     except Exception as e:
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1218,15 +1216,11 @@ def update_admin_sds_assistant_log_crosscheck(
             db=db, uuid=sds_uuid, has_assistant_log_cross_check=True
         )
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_log_cross_checks) > 0:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
         obj_in = SdsUpdateStatusId(status_id=StatusId.CROSSCHECKING,)
@@ -1252,9 +1246,7 @@ def update_admin_sds_assistant_log_crosscheck(
     except Exception as e:
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_id}", response_model=UpdateSds)
@@ -1303,13 +1295,13 @@ async def update_sds(
             has_sds_type=False,
         )
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         # ユーザーが編集中または完了にした場合は編集できなくする
         if prev_sds.status_id >= StatusId.PROCESSED:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         # Admin以外はステータス変更をできなくする
@@ -1724,8 +1716,8 @@ async def update_sds_status_id(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
 
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         # DBに保存
@@ -1736,8 +1728,8 @@ async def update_sds_status_id(
     except Exception as e:
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 

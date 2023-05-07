@@ -64,8 +64,8 @@ def get_assistant_files(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -90,8 +90,8 @@ def get_assistant_files_count(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 

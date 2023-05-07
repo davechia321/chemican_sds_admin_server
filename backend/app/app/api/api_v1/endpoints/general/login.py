@@ -1,7 +1,7 @@
 from datetime import timedelta
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
@@ -30,9 +30,9 @@ def login_access_token(
         db, email=form_data.username, password=form_data.password
     )
     if not user:
-        raise HTTPException(status_code=400, detail="Incorrect email or password")
+        return JSONResponse(status_code=400, content="Incorrect email or password")
     elif not crud.user.is_active(user):
-        raise HTTPException(status_code=400, detail="Inactive user")
+        return JSONResponse(status_code=400, content="Inactive user")
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     return {
         "access_token": security.create_access_token(
@@ -58,9 +58,9 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
     try:
         user = crud.user.get_by_email(db, email=email)
         if not user:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=404,
-                detail="The user with this username does not exist in the system.",
+                content="The user with this username does not exist in the system.",
             )
         password_reset_token = generate_password_reset_token(email=email)
 
@@ -114,8 +114,8 @@ https://meeting.eeasy.jp/t-shimizu/online<br>
         return JSONResponse(content=res)
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -131,17 +131,17 @@ def reset_password(
     try:
         email = verify_password_reset_token(token)
         if not email:
-            raise HTTPException(status_code=400, detail="Invalid token")
+            return JSONResponse(status_code=400, content="Invalid token")
 
         user = crud.user.get_by_email(db, email=email)
         if not user:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=404,
-                detail="The user with this username does not exist in the system.",
+                content="The user with this username does not exist in the system.",
             )
 
         elif not crud.user.is_active(user):
-            raise HTTPException(status_code=400, detail="Inactive user")
+            return JSONResponse(status_code=400, content="Inactive user")
 
         hashed_password = get_password_hash(new_password)
         user.hashed_password = hashed_password
@@ -152,6 +152,6 @@ def reset_password(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )

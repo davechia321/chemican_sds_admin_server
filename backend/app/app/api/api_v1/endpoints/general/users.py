@@ -1,8 +1,9 @@
 import uuid
 from typing import Any, List
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -62,9 +63,9 @@ def create_user(
     )
     user = crud.user.get_by_email(db, email=user_in.email)
     if user:
-        raise HTTPException(
+        return JSONResponse(
             status_code=400,
-            detail="The user with this username already exists in the system.",
+            content="The user with this username already exists in the system.",
         )
     user = crud.user.create(db, obj_in=user_in)
     if settings.EMAILS_ENABLED and user_in.email:
@@ -138,19 +139,21 @@ def create_user_open(
     Create new user without the need to be logged in.
     """
     if not settings.USERS_OPEN_REGISTRATION:
-        raise HTTPException(
+        return JSONResponse(
             status_code=403,
-            detail="Open user registration is forbidden on this server",
+            content="Open user registration is forbidden on this server",
         )
     user = crud.user.get_by_email(db, email=email)
     if user:
-        raise HTTPException(
+        return JSONResponse(
             status_code=400,
-            detail="The user with this username already exists in the system",
+            content="The user with this username already exists in the system",
         )
     user_id = str(uuid.uuid4())
     user_in = schemas.UserCreate(
-        uuid=user_id, password=password, email=email,
+        uuid=user_id,
+        password=password,
+        email=email,
         first_name=first_name,
         last_name=last_name,
         middle_name=middle_name,
@@ -172,8 +175,8 @@ def read_user_by_id(
     if user == current_user:
         return user
     if not crud.user.is_superuser(current_user):
-        raise HTTPException(
-            status_code=400, detail="The user doesn't have enough privileges"
+        return JSONResponse(
+            status_code=400, content="The user doesn't have enough privileges"
         )
     return user
 
@@ -191,9 +194,9 @@ def update_user(
     """
     user = crud.user.get(db, uuid=user_id)
     if not user:
-        raise HTTPException(
+        return JSONResponse(
             status_code=404,
-            detail="The user with this username does not exist in the system",
+            content="The user with this username does not exist in the system",
         )
     user = crud.user.update(db, db_obj=user, obj_in=user_in)
     return user

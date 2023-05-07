@@ -1,6 +1,6 @@
 from typing import Any, List
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
@@ -23,24 +23,21 @@ def create_assistant_logs_assort(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        assistant_log_assort = crud.assistant_log_assort.create(
-            db=db,obj_in=assistant_log_assort_in
-        )
+        crud.assistant_log_assort.create(db=db, obj_in=assistant_log_assort_in)
         return JSONResponse(content={"data": "更新完了"}, status_code=200)
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
+
 
 @router.get("/{sds_id}", response_model=List[AssistantLogAssortInDB])
-def create_assistant_logs_assort(
+def get_assistant_logs_assort(
     *,
     sds_id: str,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_assistant_and_more),
-) -> List[AssistantLogAssortInDB]:
+):
     try:
         assistant_log_assorts = crud.assistant_log_assort.get_multi_by_sds_id(
             db=db, sds_id=sds_id
@@ -49,6 +46,4 @@ def create_assistant_logs_assort(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)

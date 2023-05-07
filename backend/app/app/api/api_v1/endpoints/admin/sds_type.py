@@ -1,7 +1,7 @@
 import os
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -116,9 +116,9 @@ def create_sds_type(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
+        return JSONResponse(
             status_code=400,
-            detail="Bad Request",
+            content="Bad Request",
         )
 
 
@@ -149,7 +149,7 @@ def update_sds_type(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
+        return JSONResponse(
             status_code=400,
-            detail="Bad Request",
+            content="Bad Request",
         )

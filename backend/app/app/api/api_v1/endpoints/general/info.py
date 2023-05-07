@@ -1,7 +1,7 @@
 from typing import Any
 
 import requests
-from fastapi import APIRouter, Body, HTTPException
+from fastapi import APIRouter, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
@@ -89,9 +89,9 @@ https://meeting.eeasy.jp/t-shimizu/online
 
     except Exception as e:
         print(e)
-        raise HTTPException(
+        return JSONResponse(
             status_code=400,
-            detail="Bad Request",
+            content="Bad Request",
         )
 
 
@@ -176,7 +176,7 @@ https://meeting.eeasy.jp/t-shimizu/online
 
     except Exception as e:
         print(e)
-        raise HTTPException(
+        return JSONResponse(
             status_code=400,
-            detail="Bad Request",
+            content="Bad Request",
         )

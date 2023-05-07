@@ -37,9 +37,9 @@ def create_company_with_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
 
         company_id = str(uuid.uuid4())
@@ -140,6 +140,6 @@ https://meeting.eeasy.jp/t-shimizu/online
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )

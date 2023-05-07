@@ -627,8 +627,8 @@ def get_company(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -645,8 +645,8 @@ def get_company_payment_methods(
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         customer = stripe_payment_method_index(customer_id=company.customer_id,)
 
@@ -654,8 +654,8 @@ def get_company_payment_methods(
         return JSONResponse(content=res)
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=500, detail="Server error",
+        return JSONResponse(
+            status_code=500, content="Server error",
         )
 
 
@@ -671,8 +671,8 @@ def get_company_customer_portal(
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         session = stripe_billing_portal_session_create(
@@ -684,8 +684,8 @@ def get_company_customer_portal(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -705,8 +705,8 @@ def get_company_users(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -728,8 +728,8 @@ def get_company_whitelist_ips(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -744,8 +744,8 @@ def get_company_subscription(
     try:
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         # サブスクリプションデータを取得
@@ -758,8 +758,8 @@ def get_company_subscription(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -780,8 +780,8 @@ def create_company_with_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         company_id = str(uuid.uuid4())
@@ -824,8 +824,8 @@ def create_company_with_user(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -862,9 +862,9 @@ def create_company_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
         user_id = str(uuid.uuid4())
         user_in = UserCreate(
@@ -944,8 +944,8 @@ https://meeting.eeasy.jp/t-shimizu/online
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -977,8 +977,8 @@ def update_company(
         prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         obj_in_company = CompanyUpdate(
@@ -1003,8 +1003,8 @@ def update_company(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1030,8 +1030,8 @@ def create_company_whitelist_ip(
             company_id=company_id, ip_address=ip_address.exploded, db=db
         )
         if whitelist_ip:
-            raise HTTPException(
-                status_code=400, detail="このIPアドレスは既に登録されています。",
+            return JSONResponse(
+                status_code=400, content="このIPアドレスは既に登録されています。",
             )
         elif (
             client_ip != ip_address.exploded
@@ -1040,8 +1040,8 @@ def create_company_whitelist_ip(
             )
             == 0
         ):
-            raise HTTPException(
-                status_code=400, detail="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
+            return JSONResponse(
+                status_code=400, content="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
             )
         whitelist_ip_in = WhitelistIpCreate(
             ip_address=ip_address.exploded, company_id=company_id, name=name,
@@ -1051,12 +1051,12 @@ def create_company_whitelist_ip(
         return whitelist_ip
 
     except HTTPException as e:
-        raise HTTPException(
-            status_code=400, detail=e.detail,
+        return JSONResponse(
+            status_code=400, content=e.detail,
         )
     except Exception:
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1079,8 +1079,8 @@ def delete_company_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         user = crud.user.delete(db, email=email)
@@ -1095,8 +1095,8 @@ def delete_company_user(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1120,8 +1120,8 @@ def delete_company_whitelist_ip(
     """
     try:
         if ip_address is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         whitelist_ip = crud.whitelist_ip.delete(
@@ -1131,8 +1131,8 @@ def delete_company_whitelist_ip(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1165,12 +1165,12 @@ def create_company_subscription_schedule(
         # DB上の企業データと照合する
         prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if prev_company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         if prev_company.plan_id != PlanId.FREE:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         prev_plan_id = prev_company.plan_id
 
@@ -1242,8 +1242,8 @@ def create_company_subscription_schedule(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1274,18 +1274,18 @@ def update_company_subscription_schedule(
         prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         # 購読してなければエラー
         if prev_company.subscription_id == "":
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         # 同じプランでリクエストをしようとするとエラーにする
         if prev_company.plan_id == plan_id:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         prev_plan_id = prev_company.plan_id
 
@@ -1388,8 +1388,8 @@ def update_company_subscription_schedule(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1417,13 +1417,13 @@ def delete_company(
         prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         # 有料アカウントならエラー
         if prev_company.plan_id >= PlanId.STARTER:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         if prev_company.subscription_id != "":
@@ -1468,8 +1468,8 @@ def delete_company(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1496,8 +1496,8 @@ async def post_sdses(
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         obj_in_list: list[SdsCreate] = []
         for sds in sds_list:
@@ -1541,8 +1541,8 @@ async def post_sdses(
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_SDS,
@@ -1553,8 +1553,8 @@ async def post_sdses(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1583,8 +1583,8 @@ async def post_sds_get_signed_url(
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         res = []
@@ -1605,8 +1605,8 @@ async def post_sds_get_signed_url(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -1700,16 +1700,16 @@ async def update_sds(
             has_sds_type=False,
         )
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         if prev_sds.status_id <= StatusId.CROSSCHECKING:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         if status_id <= StatusId.CROSSCHECKING:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         crud.sds_section.update_section0(
@@ -2103,8 +2103,8 @@ async def update_sds(
         db.rollback()
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -2121,8 +2121,8 @@ def get_company_sds_data(
         # 指定したファイルがDBになければエラー
         sds = crud.sds.get_sds(db, uuid=uuid,)
         if sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
@@ -2136,8 +2136,8 @@ def get_company_sds_data(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -2188,8 +2188,8 @@ def get_company_sdses(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -2219,8 +2219,8 @@ def get_company_sdses_count(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -2246,8 +2246,8 @@ async def get_sds_export(
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
         if current_user.company_id != company_id:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         background_tasks.add_task(
@@ -2256,13 +2256,13 @@ async def get_sds_export(
         )
 
         res = jsonable_encoder(GetSdsExport(sdses=[]))
-        return JSONResponse(content=res)
+        return JSONResponse(status_code=200, content=res)
 
     except Exception as e:
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
 
 
@@ -2297,13 +2297,13 @@ def get_company_sds(
             has_sds_type=False,
         )
         if sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
+            return JSONResponse(
+                status_code=400, content="Bad Request",
             )
 
         sds.assistant_log_cross_checks = []
@@ -2314,6 +2314,6 @@ def get_company_sds(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
+        return JSONResponse(
+            status_code=400, content="Bad Request",
         )
