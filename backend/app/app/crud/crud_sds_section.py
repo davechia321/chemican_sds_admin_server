@@ -1,12 +1,7 @@
-import datetime
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
-from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.models import (
-    AssistantLog,
-    AssistantLogCrossCheck,
-    Company,
     Sds,
     SdsProduct,
     SdsSection1Importer,
@@ -33,8 +28,6 @@ from app.models import (
     SdsSection15,
     SdsSection15Cas,
     SdsSection15Material,
-    SdsType,
-    User,
 )
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductUpdate
@@ -49,7 +42,7 @@ from app.schemas.sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposureUpdate,
 )
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
-from app.schemas.sds_section3 import SdsSection3Update, SdsSection3CasUpdate
+from app.schemas.sds_section3 import SdsSection3Update
 from app.schemas.sds_section8 import (
     SdsSection8Update,
     SdsSection8JSOHUpdate,
@@ -59,11 +52,7 @@ from app.schemas.sds_section8 import (
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
 from app.schemas.sds_section15 import SdsSection15Update
-from fastapi.encoders import jsonable_encoder
-from sqlalchemy import func
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-from sqlalchemy.sql.expression import case
-from sqlalchemy.sql.functions import coalesce
+from sqlalchemy.orm import Session, subqueryload
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -320,7 +309,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.deleted_at = obj_in.deleted_at
         sds.note = obj_in.note
 
-        db.commit()
+        db.flush()
 
         return sds
 
@@ -376,7 +365,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ).delete()
         db.query(SdsSection15).filter(SdsSection15.sds_id == sds_id).delete()
         db.query(SdsProduct).filter(SdsProduct.sds_id == sds_id).delete()
-        db.commit()
+        db.flush()
 
         sds_products = [
             SdsProduct(
@@ -400,7 +389,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
 
         db.add_all(sds_products)
-        db.commit()
+        db.flush()
 
         return sds_products
 
@@ -416,7 +405,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds = query.delete()
         if sds is None:
             raise Exception
-        db.commit()
+        db.flush()
 
         sds_section1_manufacturers = [
             SdsSection1Manufacturer(
@@ -431,7 +420,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
 
         db.add_all(sds_section1_manufacturers)
-        db.commit()
+        db.flush()
 
         return sds_section1_manufacturers
 
@@ -448,7 +437,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds = query.delete()
         if sds is None:
             raise Exception
-        db.commit()
+        db.flush()
 
         sds_section1_importers = [
             SdsSection1Importer(
@@ -463,7 +452,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
 
         db.add_all(sds_section1_importers)
-        db.commit()
+        db.flush()
 
         return sds_section1_importers
 
@@ -471,7 +460,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         self, db: Session, sds_id: str, obj_in: List[SdsSection2GhsUpdate],
     ) -> List[SdsSection2Ghs]:
         db.query(SdsSection2Ghs).filter(SdsSection2Ghs.sds_id == sds_id).delete()
-        db.commit()
+        db.flush()
 
         ghs_list = [
             SdsSection2Ghs(
@@ -519,7 +508,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(ghs_list)
 
-        db.commit()
+        db.flush()
 
         return ghs_list
 
@@ -546,7 +535,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for label in obj_in
         ]
         db.add_all(label_list)
-        db.commit()
+        db.flush()
 
         return label_list
 
@@ -569,7 +558,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(toxicity_list)
 
-        db.commit()
+        db.flush()
 
         return toxicity_list
 
@@ -592,7 +581,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(toxicity_list)
 
-        db.commit()
+        db.flush()
 
         return toxicity_list
 
@@ -615,7 +604,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(toxicity_list)
 
-        db.commit()
+        db.flush()
 
         return toxicity_list
 
@@ -643,7 +632,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(sds_section3_list)
 
-        db.commit()
+        db.flush()
 
         return sds_section3_list
 
@@ -657,7 +646,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(sds_section8_list)
 
-        db.commit()
+        db.flush()
 
         return sds_section8_list
 
@@ -700,7 +689,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(sds_section8_acgih_list)
 
-        db.commit()
+        db.flush()
 
         return sds_section8_acgih_list
 
@@ -745,7 +734,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(sds_section8_jsoh_list)
 
-        db.commit()
+        db.flush()
 
         return sds_section8_jsoh_list
 
@@ -793,7 +782,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(sds_section8_dnel_dmel_list)
 
-        db.commit()
+        db.flush()
 
         return sds_section8_dnel_dmel_list
 
@@ -815,7 +804,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(sds_section9_list)
 
-        db.commit()
+        db.flush()
 
         return sds_section9_list
 
@@ -828,7 +817,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         section14.un_number = obj_in.un_number
 
-        db.commit()
+        db.flush()
         return section14
 
     def update_section15(
@@ -872,7 +861,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         db.add_all(sds_section15_list)
 
-        db.commit()
+        db.flush()
 
         return sds_section15_list
 
