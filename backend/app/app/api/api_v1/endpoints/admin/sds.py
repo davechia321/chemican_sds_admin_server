@@ -1708,15 +1708,16 @@ async def update_sds(
                 for section15 in product.sds_section15_list
             ],
         )
+        db.commit()
+        db.close()
 
         return JSONResponse(content=jsonable_encoder({}))
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_id}/status_id", response_model=UpdateSds)
