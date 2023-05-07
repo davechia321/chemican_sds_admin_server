@@ -1370,7 +1370,6 @@ async def update_sds(
                 for product in products
             ],
         )
-
         crud.sds_section.update_section1_importers(
             db=db,
             sds_id=sds_id,

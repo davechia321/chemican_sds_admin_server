@@ -2093,10 +2093,13 @@ async def update_sds(
                 for section15 in product.sds_section15_list
             ],
         )
+        db.commit()
+        db.close()
 
         return JSONResponse(content=jsonable_encoder({}))
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
