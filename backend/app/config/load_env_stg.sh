@@ -30,7 +30,7 @@ export SDS_SCAN_DB_DRIVER_NAME=$(gcloud secrets versions access latest --secret=
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
 export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API")
 
-if [ -z "$GOOGLE_APPLICATION_CREDENTIALS"]; then
+if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
   export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/stg.json"
 fi
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="STG_GOOGLE_STORAGE_BUCKET")

@@ -126,10 +126,18 @@ jobs:
         gcloud builds submit --tag gcr.io/sds-scan/prod-sds-ocr
         gcloud run deploy prod-sds-ocr --image=gcr.io/sds-scan/prod-sds-ocr --region us-central1 --platform managed
     
+    # postgresqlの停止とポートの解放
+    - name: stop postgresql and free up the port
+      run: |
+        sudo service postgresql stop
+        pid=$(sudo lsof -t -i:5432)
+        if [ ! -z "$pid" ]; then
+          sudo kill $pid
+        fi
+
     # Cloud SQL Proxyのインストールと起動
     - name: Install and start Cloud SQL Proxy
       run: |
-        sudo service postgresql stop
         curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
         chmod +x cloud_sql_proxy
         mkdir /tmp/cloudsql
