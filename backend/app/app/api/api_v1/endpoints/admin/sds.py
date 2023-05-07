@@ -3,7 +3,13 @@ import traceback
 from datetime import datetime
 from typing import Any, List, Optional
 
-from app import crud
+from fastapi import APIRouter, Body, Depends, Form, HTTPException, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app import crud, schemas
 from app.api import deps
 from app.constant.constant import LIMIT
 from app.constant.enum import RoleId, StatusId
@@ -11,26 +17,10 @@ from app.core.config import settings
 from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.slack import sendSlackNotification
-from app.schemas.assistant_log import (
-    AssistantLogBase,
-    AssistantLogCreate,
-)
-from app import schemas
+from app.schemas.assistant_log import AssistantLogBase, AssistantLogCreate
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.sds import SdsBase, SdsUpdateStatusId
 from app.schemas.sds_type import SdsTypeBase
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    Form,
-    HTTPException,
-    Query,
-)
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
 
 router = APIRouter()
 

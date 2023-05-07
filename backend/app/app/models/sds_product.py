@@ -1,34 +1,27 @@
 from typing import List
 
-from sqlalchemy import (
-    Column,
-    DateTime,
-    ForeignKey,
-    Integer,
-    String,
-    Sequence,
-)
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
-from sqlalchemy.sql.functions import current_timestamp
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql.functions import current_timestamp
 
 from app.db.base_class import Base
-from app.models.sds_section2_label import SdsSection2Label
+from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
 from app.models.sds_section2_ghs import (
     SdsSection2Ghs,
     SdsSection2GhsReproductiveToxicity,
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure,
 )
+from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import SdsSection3
 from app.models.sds_section8 import (  # noqa
-    SdsSection8JSOH,
-    SdsSection8DNELDMEL,
     SdsSection8ACGIH,
+    SdsSection8DNELDMEL,
+    SdsSection8JSOH,
 )
-from app.models.sds_section15 import SdsSection15
 from app.models.sds_section9 import SdsSection9
-from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
+from app.models.sds_section15 import SdsSection15
 
 
 class SdsProduct(Base):

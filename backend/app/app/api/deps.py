@@ -1,6 +1,6 @@
-from typing import Generator
+from typing import Generator, Optional
 
-from fastapi import Depends, HTTPException, status, Request
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import jwt
 from pydantic import ValidationError
@@ -12,7 +12,6 @@ from app.constant.enum import RoleId
 from app.core import security
 from app.core.config import settings
 from app.db.session import SessionLocal
-from typing import List, Optional
 
 reusable_oauth2 = OAuth2PasswordBearer(
     tokenUrl=f"{settings.API_SERVER_PATH_PREFIX}/login/access-token"

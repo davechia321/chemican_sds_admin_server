@@ -1,16 +1,8 @@
 from datetime import datetime
 
-from sqlalchemy import (
-    Column,
-    DateTime,
-    ForeignKey,
-    Integer,
-    String,
-    Sequence,
-)
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
-from sqlalchemy.sql.functions import current_timestamp
+from sqlalchemy.orm import relationship
 
 from app.db.base_class import Base
 

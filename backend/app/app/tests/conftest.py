@@ -1,20 +1,22 @@
 import datetime
+import os
 from typing import Dict, Generator
 
-import os
-from jose import jwt
-
 import pytest
+from fastapi.testclient import TestClient
+from jose import jwt
+from sqlalchemy.orm import Session
+
 from app import crud, schemas
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
 from app.models.assistant_log import AssistantLog
-from app.models.assistant_log_cross_check import AssistantLogCrossCheck
-from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.assistant_log_assort import AssistantLogAssort
 from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
+from app.models.assistant_log_cross_check import AssistantLogCrossCheck
+from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.company import Company
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
@@ -41,42 +43,34 @@ from app.models.sds_section8 import (
 )
 from app.models.sds_section9 import SdsSection9
 from app.models.sds_section14 import SdsSection14
-from app.models.sds_section15 import (
-    SdsSection15,
-    SdsSection15Cas,
-    SdsSection15Material,
-)
+from app.models.sds_section15 import SdsSection15, SdsSection15Cas, SdsSection15Material
 from app.models.sds_type import SdsType
 from app.models.user import User
 from app.models.whitelist_ip import WhitelistIp
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (
+    assistant_user2_department,
     assistant_user2_email,
     assistant_user2_name,
-    assistant_user2_uuid,
     assistant_user2_phone,
     assistant_user2_position,
-    assistant_user2_department,
+    assistant_user2_uuid,
+    assistant_user_department,
     assistant_user_email,
     assistant_user_name,
-    assistant_user_uuid,
     assistant_user_phone,
     assistant_user_position,
-    assistant_user_department,
+    assistant_user_uuid,
     customer_company_customer_id,
+    customer_company_other_user_department,
     customer_company_other_user_email,
     customer_company_other_user_name,
-    customer_company_other_user_uuid,
-    customer_company_user_phone,
-    customer_company_user_position,
-    customer_company_user_department,
     customer_company_other_user_phone,
     customer_company_other_user_position,
-    customer_company_other_user_department,
+    customer_company_other_user_uuid,
     customer_company_payment_method_id,
     customer_company_phone,
     customer_company_renewed_at,
-    customer_company_sds_company_name,
     customer_company_sds_name,
     customer_company_sds_note,
     customer_company_sds_timestamp,
@@ -85,53 +79,53 @@ from app.tests.constant.seed import (
     customer_company_subscribed_at,
     customer_company_subscription_id,
     customer_company_subscription_schedule_id,
+    customer_company_user_department,
     customer_company_user_email,
+    customer_company_user_phone,
+    customer_company_user_position,
     customer_company_user_uuid,
     customer_company_uuid,
+    manager_user_department,
+    manager_user_email,
+    manager_user_name,
+    manager_user_phone,
+    manager_user_position,
+    manager_user_uuid,
     other_customer_company_customer_id,
     other_customer_company_phone,
-    other_customer_company_sds_company_name,
     other_customer_company_sds_name,
     other_customer_company_sds_note,
     other_customer_company_sds_timestamp,
     other_customer_company_sds_uuid,
     other_customer_company_subscription_id,
+    other_customer_company_user_department,
     other_customer_company_user_email,
-    other_customer_company_user_uuid,
     other_customer_company_user_phone,
     other_customer_company_user_position,
-    other_customer_company_user_department,
+    other_customer_company_user_uuid,
     other_customer_company_uuid,
-    manager_user_uuid,
-    manager_user_name,
-    manager_user_email,
-    manager_user_phone,
-    manager_user_position,
-    manager_user_department,
     super_company_name,
     super_company_phone,
-    super_user_uuid,
-    supervisor_user2_email,
-    supervisor_user2_name,
-    supervisor_user2_uuid,
-    supervisor_user2_phone,
-    supervisor_user2_position,
-    supervisor_user2_department,
-    supervisor_user_email,
-    supervisor_user_name,
-    supervisor_user_uuid,
-    supervisor_user_phone,
-    supervisor_user_position,
-    supervisor_user_department,
+    super_user_department,
     super_user_phone,
     super_user_position,
-    super_user_department,
+    super_user_uuid,
+    supervisor_user2_department,
+    supervisor_user2_email,
+    supervisor_user2_name,
+    supervisor_user2_phone,
+    supervisor_user2_position,
+    supervisor_user2_uuid,
+    supervisor_user_department,
+    supervisor_user_email,
+    supervisor_user_name,
+    supervisor_user_phone,
+    supervisor_user_position,
+    supervisor_user_uuid,
 )
 from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
 
 @pytest.fixture(scope="function")

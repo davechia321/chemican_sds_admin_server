@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import Optional
 
 from sqlalchemy.orm import Session
 
@@ -7,8 +7,8 @@ from app.models.sds_type import SdsType
 from app.schemas.sds_type import (
     SdsTypeBase,
     SdsTypeCreate,
-    SdsTypeUpdate,
     SdsTypeDelete,
+    SdsTypeUpdate,
 )
 
 

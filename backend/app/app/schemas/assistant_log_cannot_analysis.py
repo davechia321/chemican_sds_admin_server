@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel
@@ -18,4 +17,3 @@ class AssistantLogCannotAnalysisCreate(AssistantLogCannotAnalysisBase):
     user_id: str
     sds_id: str
     comment: str
-

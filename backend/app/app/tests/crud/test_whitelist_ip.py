@@ -1,7 +1,6 @@
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models.whitelist_ip import WhitelistIp
 from app.schemas.whitelist_ip import WhitelistIpCreate, WhitelistIpUpdate
 
 

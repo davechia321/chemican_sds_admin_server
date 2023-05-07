@@ -7,14 +7,13 @@ from app.core.security import verify_password
 from app.schemas.user import UserCreate, UserUpdate
 from app.tests.constant.seed import (
     customer_company_second_user_uuid,
+    customer_company_user_department,
     customer_company_user_first_name,
     customer_company_user_last_name,
     customer_company_user_middle_name,
     customer_company_user_phone,
     customer_company_user_position,
-    customer_company_user_department,
 )
-
 from app.tests.utils.utils import random_email, random_lower_string
 
 

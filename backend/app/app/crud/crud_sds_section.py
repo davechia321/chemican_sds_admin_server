@@ -1,5 +1,7 @@
 from typing import List, Optional
 
+from sqlalchemy.orm import Session, subqueryload
+
 from app.crud.base import CRUDBase
 from app.models import (
     Sds,
@@ -36,23 +38,22 @@ from app.schemas.sds_section1 import (
     SdsSection1ManufacturerUpdate,
 )
 from app.schemas.sds_section2_ghs import (
-    SdsSection2GhsUpdate,
     SdsSection2GhsReproductiveToxicityUpdate,
     SdsSection2GhsToxicityRepeatedExposureUpdate,
     SdsSection2GhsToxicitySingleExposureUpdate,
+    SdsSection2GhsUpdate,
 )
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3Update
 from app.schemas.sds_section8 import (
-    SdsSection8Update,
-    SdsSection8JSOHUpdate,
-    SdsSection8DNELDMELUpdate,
     SdsSection8ACGIHUpdate,
+    SdsSection8DNELDMELUpdate,
+    SdsSection8JSOHUpdate,
+    SdsSection8Update,
 )
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
 from app.schemas.sds_section15 import SdsSection15Update
-from sqlalchemy.orm import Session, subqueryload
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):

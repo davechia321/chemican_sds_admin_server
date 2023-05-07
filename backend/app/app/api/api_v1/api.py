@@ -1,16 +1,17 @@
 from fastapi import APIRouter
 
-from app.api.api_v1.endpoints.admin import (
-    assistant_log_cross_check as admin_assistant_log_cross_check,
-    assistant_log as admin_assistant_log,
-    assistant_log_assort as admin_assistant_log_assort,
-    assistant_log_cannot_analysis as admin_assistant_log_cannot_analysis,
-    login as admin_login,
-    company as admin_company,
-    sds as admin_sds,
-    sds_type as admin_sds_type,
-    users as admin_user,
-)
+from app.api.api_v1.endpoints.admin import assistant_log as admin_assistant_log
+from app.api.api_v1.endpoints.admin import \
+    assistant_log_assort as admin_assistant_log_assort
+from app.api.api_v1.endpoints.admin import \
+    assistant_log_cannot_analysis as admin_assistant_log_cannot_analysis
+from app.api.api_v1.endpoints.admin import \
+    assistant_log_cross_check as admin_assistant_log_cross_check
+from app.api.api_v1.endpoints.admin import company as admin_company
+from app.api.api_v1.endpoints.admin import login as admin_login
+from app.api.api_v1.endpoints.admin import sds as admin_sds
+from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
+from app.api.api_v1.endpoints.admin import users as admin_user
 from app.api.api_v1.endpoints.general import (
     company,
     info,
@@ -20,7 +21,6 @@ from app.api.api_v1.endpoints.general import (
     stripe,
     users,
     utils,
-    webhook,
 )
 from app.core.config import settings
 

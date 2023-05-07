@@ -1,46 +1,18 @@
-from typing import Any, List, Optional
 from datetime import datetime
+from typing import Any, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from sqlalchemy.orm import Session
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from app import crud
 from app.api import deps
 from app.constant.enum import StatusId
 from app.models.user import User
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckUpdate
-from app.schemas.sds import SdsUpdate, SdsUpdateStatusId
-from app.schemas.sds_section1 import (
-    SdsSection1ManufacturerUpdate,
-    SdsSection1ImporterUpdate,
-)
-from app.schemas.sds_product import SdsProductUpdate
-from app.schemas.sds_section2_ghs import (
-    SdsSection2GhsReproductiveToxicityUpdate,
-    SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
-)
-from app.schemas.sds_section2_label import SdsSection2LabelUpdate
-from app.schemas.sds_section3 import SdsSection3CasUpdate, SdsSection3Update
-from app.schemas.sds_section8 import (
-    SdsSection8Update,
-    SdsSection8ACGIHUpdate,
-    SdsSection8ACGIHMaterialUpdate,
-    SdsSection8ACGIHCasUpdate,
-    SdsSection8DNELDMELUpdate,
-    SdsSection8DNELDMELMaterialUpdate,
-    SdsSection8DNELDMELCasUpdate,
-    SdsSection8JSOHUpdate,
-    SdsSection8JSOHMaterialUpdate,
-    SdsSection8JSOHCasUpdate,
-)
-from app.schemas.sds_section9 import SdsSection9Update
-from app.schemas.sds_section14 import SdsSection14Update
-
+from app.schemas.sds import SdsUpdateStatusId
 
 router = APIRouter()
 
@@ -232,4 +204,3 @@ def update_cross_checking_log_end(
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )
-

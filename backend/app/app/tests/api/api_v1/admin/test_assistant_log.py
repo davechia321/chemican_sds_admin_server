@@ -2,9 +2,10 @@ import datetime
 from typing import Optional
 
 import pytest
-from app.core.config import settings
 from fastapi.testclient import TestClient
+
 from app import crud
+from app.core.config import settings
 from app.models.assistant_log import AssistantLog
 
 

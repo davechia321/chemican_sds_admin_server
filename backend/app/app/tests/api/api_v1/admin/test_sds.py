@@ -1,18 +1,14 @@
-from typing import Optional
 import datetime
+from typing import Optional
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session, noload, subqueryload
+from sqlalchemy.orm import Session
 
 from app import crud
 from app.constant.enum import StatusId
 from app.core.config import settings
-from app.models import (
-    Sds,
-    SdsProduct,
-    SdsSection3,
-)
+from app.models import Sds
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))

@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.api import deps
-from app.schemas.assistant_log import AssistantLogUpdate
 from app.constant.enum import RoleId
 from app.models.user import User
+from app.schemas.assistant_log import AssistantLogUpdate
 
 router = APIRouter()
 

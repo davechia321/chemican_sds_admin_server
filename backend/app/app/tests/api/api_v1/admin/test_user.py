@@ -8,12 +8,12 @@ from app import crud
 from app.constant.enum import RoleId
 from app.core.config import settings
 from app.tests.constant.seed import (
-    super_user_phone,
-    super_user_position,
-    super_user_department,
+    assistant_user_department,
     assistant_user_phone,
     assistant_user_position,
-    assistant_user_department,
+    super_user_department,
+    super_user_phone,
+    super_user_position,
 )
 
 
@@ -318,4 +318,3 @@ def test_admin_delete_user_success_with_admin_user(
 
     user = crud.user.get_by_uuid(db, uuid=create_assistant_user2.uuid)
     assert user is None
-

@@ -1,11 +1,11 @@
 import datetime
+
 import pytest
-
-from app.core.config import settings
-from app.constant.enum import StatusId
-from app import crud
-
 from fastapi.testclient import TestClient
+
+from app import crud
+from app.constant.enum import StatusId
+from app.core.config import settings
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -626,4 +626,3 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
         headers=normal_user_token_headers,
     )
     assert r.status_code == 403
-

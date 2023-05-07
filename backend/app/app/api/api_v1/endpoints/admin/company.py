@@ -4,6 +4,14 @@ import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
+from dateutil.relativedelta import relativedelta
+from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
+
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
@@ -13,13 +21,6 @@ from app.models.user import User
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
-from dateutil.relativedelta import relativedelta
-from fastapi import APIRouter, Body, Depends, HTTPException, status
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from pydantic.networks import EmailStr
-from sqlalchemy.orm import Session
 
 router = APIRouter()
 

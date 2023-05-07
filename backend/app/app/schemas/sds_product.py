@@ -1,54 +1,15 @@
 from datetime import datetime
 from typing import List, Optional
 
-from app.schemas.sds_section1 import (
-    SdsSection1ImporterBase,
-    SdsSection1ImporterCreate,
-    SdsSection1ImporterUpdate,
-    SdsSection1ManufacturerBase,
-    SdsSection1ManufacturerCreate,
-    SdsSection1ManufacturerUpdate,
-)
-from app.schemas.sds_section3 import (
-    SdsSection3Base,
-    SdsSection3Create,
-    SdsSection3Update,
-)
-from app.schemas.sds_section8 import (
-    SdsSection8ACGIHBase,
-    SdsSection8ACGIHCreate,
-    SdsSection8ACGIHUpdate,
-    SdsSection8DNELDMELBase,
-    SdsSection8DNELDMELCreate,
-    SdsSection8DNELDMELUpdate,
-    SdsSection8JSOHBase,
-    SdsSection8JSOHCreate,
-    SdsSection8JSOHUpdate,
-)
-from app.schemas.sds_section9 import (
-    SdsSection9Base,
-    SdsSection9Create,
-    SdsSection9Update,
-)
-from app.schemas.sds_section15 import (
-    SdsSection15Base,
-    SdsSection15Create,
-    SdsSection15Update,
-)
 from pydantic import BaseModel
 
 from app.schemas.sds_section1 import (
-    SdsSection1ManufacturerBase,
-    SdsSection1ManufacturerCreate,
-    SdsSection1ManufacturerUpdate,
     SdsSection1ImporterBase,
     SdsSection1ImporterCreate,
     SdsSection1ImporterUpdate,
-)
-from app.schemas.sds_section2_label import (
-    SdsSection2LabelBase,
-    SdsSection2LabelCreate,
-    SdsSection2LabelUpdate,
+    SdsSection1ManufacturerBase,
+    SdsSection1ManufacturerCreate,
+    SdsSection1ManufacturerUpdate,
 )
 from app.schemas.sds_section2_ghs import (
     SdsSection2GhsBase,
@@ -64,6 +25,11 @@ from app.schemas.sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposureUpdate,
     SdsSection2GhsUpdate,
 )
+from app.schemas.sds_section2_label import (
+    SdsSection2LabelBase,
+    SdsSection2LabelCreate,
+    SdsSection2LabelUpdate,
+)
 from app.schemas.sds_section3 import (
     SdsSection3Base,
     SdsSection3Create,
@@ -85,6 +51,7 @@ from app.schemas.sds_section9 import (
     SdsSection9Create,
     SdsSection9Update,
 )
+from app.schemas.sds_section15 import SdsSection15Base, SdsSection15Update
 
 
 # Shared properties

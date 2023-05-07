@@ -1,10 +1,10 @@
 import datetime
 from io import BytesIO
+from typing import Any
 
 from google.cloud import storage
 
 from app.core.config import settings
-from typing import Any
 
 
 def upload(

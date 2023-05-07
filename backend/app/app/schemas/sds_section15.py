@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional, List
+from typing import List, Optional
 
 from pydantic import BaseModel
 
@@ -43,7 +43,6 @@ class SdsSection15MaterialCreate(SdsSection15MaterialBase):
     material_name: str
     cas_list: List[SdsSection15CasCreate]
     deleted_at: Optional[datetime] = None
-    pass
 
 
 class SdsSection15MaterialUpdate(SdsSection15MaterialBase):
@@ -52,7 +51,6 @@ class SdsSection15MaterialUpdate(SdsSection15MaterialBase):
     material_name: str
     cas_list: List[SdsSection15CasUpdate]
     deleted_at: Optional[datetime] = None
-    pass
 
 
 # Shared properties

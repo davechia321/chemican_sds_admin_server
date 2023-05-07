@@ -1,14 +1,13 @@
-from typing import Optional, List
+from typing import List
 
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload
+from sqlalchemy.orm import Session
 
-from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
 from app.models.assistant_log_assort import AssistantLogAssort
 from app.schemas.assistant_log_assort import (
     AssistantLogAssortBase,
     AssistantLogAssortCreate,
-    AssistantLogAssortInDB
+    AssistantLogAssortInDB,
 )
 
 

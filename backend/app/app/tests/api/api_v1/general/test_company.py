@@ -11,31 +11,23 @@ from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.models import (
-    Sds,
-    SdsProduct,
-    SdsSection3,
-    SdsSection8ACGIH,
-    SdsSection8JSOH,
-    SdsSection8DNELDMEL,
-)
+from app.models import Sds, SdsProduct, SdsSection3
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
+    customer_company_other_user_department,
     customer_company_other_user_email,
     customer_company_other_user_name,
+    customer_company_other_user_phone,
+    customer_company_other_user_position,
     customer_company_renewed_at,
     customer_company_sds_note,
     customer_company_sds_uuid,
     customer_company_subscription_id,
+    customer_company_user_department,
     customer_company_user_phone,
     customer_company_user_position,
-    customer_company_user_department,
-    customer_company_other_user_phone,
-    customer_company_other_user_position,
-    customer_company_other_user_department,
 )
-
 from app.tests.utils.utils import random_email, random_lower_string
 
 

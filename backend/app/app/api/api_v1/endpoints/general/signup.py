@@ -1,6 +1,12 @@
 import uuid
 from typing import Any
 
+from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
+
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
@@ -10,11 +16,6 @@ from app.plugin.aws import send_email
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
-from fastapi import APIRouter, Body, Depends, HTTPException
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic.networks import EmailStr
-from sqlalchemy.orm import Session
 
 router = APIRouter()
 

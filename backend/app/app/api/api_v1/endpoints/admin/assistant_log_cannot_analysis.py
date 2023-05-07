@@ -1,13 +1,11 @@
-from typing import Any, List
+from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.encoders import jsonable_encoder
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app import crud
 from app.api import deps
-from app.constant.enum import RoleId
 from app.models.user import User
 from app.schemas.assistant_log_cannot_analysis import AssistantLogCannotAnalysisCreate
 

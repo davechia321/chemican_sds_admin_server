@@ -1,5 +1,5 @@
-from typing import List
 from enum import IntEnum
+from typing import List
 
 from app.core.config import settings
 

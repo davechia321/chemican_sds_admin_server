@@ -1,7 +1,7 @@
 import datetime
-from typing import Union
 import re
 import unicodedata
+from typing import Union
 
 import dateparser
 

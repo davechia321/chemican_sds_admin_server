@@ -5,16 +5,16 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.core.config import settings
 from app.constant.enum import RoleId
+from app.core.config import settings
 from app.models.user import User
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
 from app.tests.constant.seed import (
-    customer_company_user_uuid,
+    customer_company_user_department,
     customer_company_user_phone,
     customer_company_user_position,
-    customer_company_user_department,
+    customer_company_user_uuid,
 )
 from app.tests.utils.utils import random_email, random_lower_string
 

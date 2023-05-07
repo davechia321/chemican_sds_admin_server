@@ -1,26 +1,6 @@
 from datetime import date, datetime
 from typing import List, Optional
 
-from app.constant.enum import StatusId
-from app.db.base_class import Base
-from app.models.assistant_log_section8 import AssistantLogSection8
-from app.models.sds_product import SdsProduct
-from app.models.sds_section8 import (
-    SdsSection8,
-    SdsSection8JSOH,
-    SdsSection8DNELDMEL,
-    SdsSection8ACGIH,
-)
-from app.models.sds_section9 import SdsSection9
-from app.models.sds_section14 import SdsSection14
-from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
-from app.models.sds_section2_ghs import (
-    SdsSection2GhsReproductiveToxicity,
-    SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure,
-)
-from app.models.sds_section3 import SdsSection3
-from app.models.sds_type import SdsType
 from sqlalchemy import (
     Column,
     Date,
@@ -33,6 +13,27 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
+
+from app.constant.enum import StatusId
+from app.db.base_class import Base
+from app.models.assistant_log_section8 import AssistantLogSection8
+from app.models.sds_product import SdsProduct
+from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
+from app.models.sds_section2_ghs import (
+    SdsSection2GhsReproductiveToxicity,
+    SdsSection2GhsToxicityRepeatedExposure,
+    SdsSection2GhsToxicitySingleExposure,
+)
+from app.models.sds_section3 import SdsSection3
+from app.models.sds_section8 import (
+    SdsSection8,
+    SdsSection8ACGIH,
+    SdsSection8DNELDMEL,
+    SdsSection8JSOH,
+)
+from app.models.sds_section9 import SdsSection9
+from app.models.sds_section14 import SdsSection14
+from app.models.sds_type import SdsType
 
 
 class Sds(Base):

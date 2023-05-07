@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Any, Optional, List
+from typing import Any, List, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -10,10 +10,10 @@ from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import User
-from app.schemas import UserCreate, UserUpdate
 from app.api import deps
 from app.constant.enum import RoleId
+from app.models import User
+from app.schemas import UserCreate, UserUpdate
 
 router = APIRouter()
 
@@ -320,4 +320,3 @@ def admin_delete_user(
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )
-

@@ -4,12 +4,6 @@ from app import crud
 from app.constant.enum import PlanId
 from app.models.company import Company
 from app.schemas.company import CompanyCreate, CompanyUpdate
-from app.tests.constant.seed import (
-    customer_company_user_email,
-    customer_company_user_phone,
-    customer_company_user_position,
-    customer_company_user_department,
-)
 
 
 def test_create_company(

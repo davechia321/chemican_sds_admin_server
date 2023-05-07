@@ -1,11 +1,27 @@
 import base64
 import datetime
-import requests
 import re
 import time
 import traceback
 import uuid
 from typing import Any, List, Optional
+
+import requests
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Body,
+    Depends,
+    Form,
+    HTTPException,
+    Path,
+    Query,
+)
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from pydantic.networks import EmailStr, IPvAnyAddress
+from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
@@ -36,21 +52,6 @@ from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils import generate_password_reset_token
-from fastapi import (
-    APIRouter,
-    BackgroundTasks,
-    Body,
-    Depends,
-    Form,
-    HTTPException,
-    Path,
-    Query,
-)
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic.networks import EmailStr, IPvAnyAddress
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
 
 router = APIRouter()
 
@@ -2316,4 +2317,3 @@ def get_company_sds(
         raise HTTPException(
             status_code=400, detail="Bad Request",
         )
-
