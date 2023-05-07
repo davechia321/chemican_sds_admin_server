@@ -103,6 +103,7 @@ jobs:
         cd backend/app
         poetry install
 
+    # pytest実行
     - name: Run pytest
       run: |
         # GCP Service Accountの認証
@@ -124,3 +125,19 @@ jobs:
         cd backend/app
         gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
         gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+
+    # Cloud SQL Proxyのインストールと起動
+    - name: Install and start Cloud SQL Proxy
+      run: |
+        curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
+        chmod +x cloud_sql_proxy
+        mkdir /tmp/cloudsql
+        ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
+        sleep 10  # Allow time for the proxy to start
+      
+    # Cloud SQLのバックアップとマイグレーション
+    - name: Backup Cloud SQL and alemic upgrade
+      run: |
+        cd backend/app/scripts
+        chmod +x ./cloud_sql_migration.sh
+        ./cloud_sql_migration.sh stg upgrade
