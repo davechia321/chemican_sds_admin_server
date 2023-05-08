@@ -19,7 +19,7 @@ export FIRST_SUPERUSER_COMPANY_UUID=$(gcloud secrets versions access latest --se
 export SDS_SCAN_DB_DIALECT=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_DIALECT")
 export SDS_SCAN_DB_HOST=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_HOST")
 export SDS_SCAN_DB_PORT=$(($(gcloud secrets versions access latest --secret="SDS_SCAN_DB_PORT")))
-export SDS_SCAN_DB_DATABASE=$(($(gcloud secrets versions access latest --secret="SDS_SCAN_DB_DATABASE")))
+export SDS_SCAN_DB_DATABASE=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_DATABASE")
 export SDS_SCAN_DB_USER_NAME=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_USER_NAME")
 export SDS_SCAN_DB_CHRSET_TYPE=
 export SDS_SCAN_DB_PASSWORD=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_PASSWORD")
@@ -28,7 +28,7 @@ export SDS_SCAN_DB_CONNECTION_NAME=$(gcloud secrets versions access latest --sec
 export SDS_SCAN_DB_DRIVER_NAME=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_DRIVER_NAME")
 
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
-export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API")
+export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_PROD")
 
 if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
   export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/prod.json"

@@ -21,7 +21,7 @@ export FIRST_SUPERUSER_COMPANY_UUID=$(gcloud secrets versions access latest --se
 #export SDS_SCAN_DB_DATABASE="app_test"
 
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
-export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API")
+export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
 
 #export GOOGLE_APPLICATION_CREDENTIALS=$(gcloud secrets versions access latest --secret="TEST_GOOGLE_APPLICATION_CREDENTIALS")
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="TEST_GOOGLE_STORAGE_BUCKET")

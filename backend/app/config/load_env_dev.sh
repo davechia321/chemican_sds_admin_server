@@ -15,14 +15,13 @@ export FIRST_SUPERUSER=$(gcloud secrets versions access latest --secret="TEST_FI
 export FIRST_SUPERUSER_PASSWORD=$(gcloud secrets versions access latest --secret="TEST_FIRST_SUPERUSER_PASSWORD")
 export FIRST_SUPERUSER_COMPANY_UUID=$(gcloud secrets versions access latest --secret="TEST_FIRST_SUPERUSER_COMPANY_UUID")
 
-# このだけは各自のローカル環境に依存するので、コメントアウトしておく
 #export SDS_SCAN_DB_HOST="localhost:5432"
 #export SDS_SCAN_DB_USER_NAME="postgres"
 #export SDS_SCAN_DB_PASSWORD="postgres5432"
 #export SDS_SCAN_DB_DATABASE="app"
 
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
-export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API")
+export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
 
 #export GOOGLE_APPLICATION_CREDENTIALS=$(gcloud secrets versions access latest --secret="DEV_GOOGLE_APPLICATION_CREDENTIALS")
 export GOOGLE_STORAGE_BUCKET=$(gcloud secrets versions access latest --secret="TEST_GOOGLE_STORAGE_BUCKET")
