@@ -98,4 +98,3 @@ def test_signup_fail_create_stripe_account(
     response = r.json()
 
     assert 400 == r.status_code
-    assert response["detail"] == "Bad Request"

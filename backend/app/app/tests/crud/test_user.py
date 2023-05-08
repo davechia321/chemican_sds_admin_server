@@ -36,6 +36,7 @@ def test_create_user(
         department=customer_company_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)
+    db.commit()
     assert user.email == email
     assert hasattr(user, "hashed_password")
     assert user.first_name == customer_company_user_first_name
@@ -65,7 +66,9 @@ def test_authenticate_user(
         department=customer_company_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)
+    db.commit()
     authenticated_user = crud.user.authenticate(db, email=email, password=password,)
+    db.commit()
     assert authenticated_user
     assert user.email == authenticated_user.email
     assert user.first_name == authenticated_user.first_name
@@ -82,6 +85,7 @@ def test_not_authenticate_user(
     email = random_email()
     password = random_lower_string()
     user = crud.user.authenticate(db, email=email, password=password)
+    db.commit()
     assert user is None
 
 
@@ -140,6 +144,7 @@ def test_update_user(
     user_in_update = UserUpdate(password=new_password)
 
     crud.user.update(db, db_obj=prev_user, obj_in=user_in_update)
+    db.commit()
     next_user = crud.user.get(db, uuid=prev_user.uuid)
     assert next_user
     assert next_user.email == prev_user.email
@@ -187,6 +192,7 @@ def test_delete_user_success(
     db: Session, teardown_before_test, create_company, create_user, teardown,
 ) -> None:
     response = crud.user.delete(db, email=create_user.email)
+    db.commit()
 
     updated_user = crud.user.get_by_email(db, email=create_user.email)
 

@@ -63,6 +63,7 @@ def get_assistant_files(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         return JSONResponse(
             status_code=400, content="Bad Request",
@@ -89,6 +90,7 @@ def get_assistant_files_count(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         return JSONResponse(
             status_code=400, content="Bad Request",
@@ -123,6 +125,8 @@ def update_admin_sds_assistant_log_end(
         assistant_log_cross_check = crud.assistant_log.update(
             db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
         )
+        
+        db.commit()
 
         res = jsonable_encoder(
             {
@@ -138,6 +142,7 @@ def update_admin_sds_assistant_log_end(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
         raise HTTPException(
@@ -155,9 +160,12 @@ def delete_assistant_files(
     try:
         assistant_log = crud.assistant_log.remove(db=db, id=assinstant_log_id,)
 
+        db.commit()
+        
         return assistant_log
 
     except Exception as e:
+        db.rollback()
         print(e)
         raise HTTPException(
             status_code=400, detail="Bad Request",

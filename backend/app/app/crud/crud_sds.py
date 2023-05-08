@@ -1,3 +1,4 @@
+import copy
 import datetime
 from typing import List, Optional
 
@@ -372,17 +373,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
         if has_sds_type is True:
             query = query.options(subqueryload(Sds.sds_type))
-
-        return query.order_by(
+        sdses = query.order_by(
             case([(Company.plan_id == 0, 1)], else_=2,),
             Sds.created_at.asc(),
             Sds.id.asc(),
         ).all()
 
+        return sdses
+
     def get_sdses_by_uuid(
         self, db: Session, *, uuid_list: List[str] = [],
     ) -> List[Sds]:
-        return (
+        sdses = (
             db.query(Sds)
             .filter(Sds.deleted_at.is_(None))
             .filter(Sds.uuid.in_(uuid_list))
@@ -394,6 +396,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .order_by(Sds.created_at.desc(), Sds.id.asc())
             .all()
         )
+        res = copy.deepcopy(sdses)
+        db.commit()
+        return res
 
     def get_sds_by_timestamp_and_name(
         self, db: Session, *, timestamp: int = 0, name: str = "",
@@ -441,7 +446,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .all()
         )
 
-        db.commit()
+        db.flush()
         return sdses
 
     def count_sdses(
@@ -835,8 +840,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
         db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
+        db.flush()
 
         return db_obj
 
@@ -1124,8 +1128,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
 
         db.add_all(list_db_obj)
-        db.commit()
-        db.close()
+        db.flush()
         return list_db_obj
 
     def update(self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,) -> Sds:
@@ -1512,8 +1515,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         sds.sds_section14.un_number = obj_in.sds_section14.un_number
 
-        db.commit()
-        db.refresh(sds)
+        db.flush()
 
         return sds
 
@@ -1529,8 +1531,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             if field in update_data:
                 setattr(db_obj, field, update_data[field])
         db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
+        db.flush()
+
         return db_obj
 
     def updateDeletedAtBulk(
@@ -1649,7 +1651,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         for cas in material.cas_list:
                             cas.deleted_at = deleted_at
 
-        db.commit()
+        db.flush()
 
         return sdses
 

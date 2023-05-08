@@ -51,8 +51,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             deleted_at=obj_in.deleted_at,
         )
         db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
+        db.flush()
         return db_obj
 
     def create_with_user(
@@ -86,11 +85,10 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         )
         db_obj_company.users = [db_obj_user]
         db.add(db_obj_company)
-        db.commit()
-        db.refresh(db_obj_company)
 
         # なぜかエンティティを指定しないと、データが消失するので、usersを追加
         db_obj_company.users
+        db.flush()
 
         return db_obj_company
 
@@ -117,8 +115,7 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.renewed_at = obj_in.renewed_at
         company.deleted_at = obj_in.deleted_at
 
-        db.commit()
-        db.refresh(company)
+        db.flush()
 
         return company
 

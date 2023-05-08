@@ -39,8 +39,7 @@ class CRUDSdsType(CRUDBase[SdsType, SdsTypeBase, SdsTypeCreate]):
             deleted_at=None,
         )
         db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
+        db.flush()
         return db_obj
 
     def update(self, db: Session, *, sds_id: str, obj_in: SdsTypeUpdate,) -> SdsType:
@@ -58,8 +57,7 @@ class CRUDSdsType(CRUDBase[SdsType, SdsTypeBase, SdsTypeCreate]):
         sds_type.is_embedded = obj_in.is_embedded
         sds_type.fee = obj_in.fee
 
-        db.commit()
-        db.refresh(sds_type)
+        db.flush()
 
         return sds_type
 
@@ -75,8 +73,7 @@ class CRUDSdsType(CRUDBase[SdsType, SdsTypeBase, SdsTypeCreate]):
 
         sds_type.deleted_at = obj_in.deleted_at
 
-        db.commit()
-        db.refresh(sds_type)
+        db.flush()
 
         return sds_type
 

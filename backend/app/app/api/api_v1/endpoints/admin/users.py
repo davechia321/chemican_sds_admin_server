@@ -1,4 +1,5 @@
 import uuid
+import traceback
 from datetime import datetime
 from typing import Any, List, Optional
 
@@ -128,7 +129,9 @@ def admin_get_users(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
@@ -182,6 +185,8 @@ def admin_create_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
+        db.commit()
+
         res = jsonable_encoder(
             AdminCreateUser(
                 first_name=first_name,
@@ -197,7 +202,9 @@ def admin_create_user(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
@@ -249,6 +256,8 @@ def admin_update_user(
         )
         user = crud.user.update(db, db_obj=user, obj_in=user_in)
 
+        db.commit()
+
         res = jsonable_encoder(
             AdminUpdateUser(
                 first_name=first_name,
@@ -265,7 +274,9 @@ def admin_update_user(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
@@ -292,6 +303,8 @@ def admin_delete_user(
 
         crud.user.delete(db, email=user.email)
 
+        db.commit()
+
         res = jsonable_encoder(
             AdminDeleteUser(
                 first_name=user.first_name,
@@ -308,6 +321,8 @@ def admin_delete_user(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
 

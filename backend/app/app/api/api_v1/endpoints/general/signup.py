@@ -1,7 +1,8 @@
+import traceback
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
@@ -135,11 +136,14 @@ https://meeting.eeasy.jp/t-shimizu/online
 """,
         )
 
-        res = jsonable_encoder(company)
+        db.commit()
+        obj_in_company.users = [obj_in_user]
+
+        res = jsonable_encoder(obj_in_company)
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        return JSONResponse(
-            status_code=400, content="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)

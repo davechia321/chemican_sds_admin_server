@@ -1090,7 +1090,9 @@ def get_sdses(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
@@ -1110,6 +1112,7 @@ def get_expired_sdses(
             )
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
@@ -1143,18 +1146,16 @@ def get_sds(
             has_sds_type=True,
         )
         if sds is None:
-            return JSONResponse(
-                status_code=400, content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         res = jsonable_encoder({"sds": sds,})
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        return JSONResponse(
-            status_code=400, content="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_uuid}/assistant/log/start", response_model=UpdateAdminSdsStartWork)
@@ -1167,15 +1168,11 @@ def update_admin_sds_assistant_log(
     try:
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid, has_assistant_log=True)
         if prev_sds is None:
-            return JSONResponse(
-                status_code=400, content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_logs) > 0:
-            return JSONResponse(
-                status_code=400, content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
         obj_in = SdsUpdateStatusId(status_id=StatusId.ASSISTANT_CHECKING,)
@@ -1190,16 +1187,16 @@ def update_admin_sds_assistant_log(
             deleted_at=None,
         )
         assistant_log = crud.assistant_log.create(db=db, obj_in=obj_in_assistant_log)
+        db.commit()
 
         res = jsonable_encoder({"sds": next_sds, "assistant_log": assistant_log,})
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
-        return JSONResponse(
-            status_code=400, content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put(
@@ -1237,6 +1234,7 @@ def update_admin_sds_assistant_log_crosscheck(
         assistant_log_cross_check = crud.assistant_log_cross_check.create(
             db=db, obj_in=obj_in_assistant_log_cross_check
         )
+        db.commit()
 
         res = jsonable_encoder(
             {"sds": next_sds, "assistant_log_cross_check": assistant_log_cross_check,}
@@ -1244,6 +1242,7 @@ def update_admin_sds_assistant_log_crosscheck(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
@@ -1295,14 +1294,10 @@ async def update_sds(
             has_sds_type=False,
         )
         if prev_sds is None:
-            return JSONResponse(
-                status_code=400, content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         # ユーザーが編集中または完了にした場合は編集できなくする
         if prev_sds.status_id >= StatusId.PROCESSED:
-            return JSONResponse(
-                status_code=400, content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # Admin以外はステータス変更をできなくする
         if supervisor.role_id <= RoleId.SUPERVISOR:
@@ -1716,21 +1711,20 @@ async def update_sds_status_id(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
 
         if prev_sds is None:
-            return JSONResponse(
-                status_code=400, content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存
         crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
+        db.commit()
+
         return JSONResponse(content=jsonable_encoder({}))
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
-        return JSONResponse(
-            status_code=400, content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("/delete")
@@ -1757,14 +1751,15 @@ def delete_company_sdses(
                 StatusId.CROSSCHECKING,
             ]:
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
-
-        db.commit()
         sdses = crud.sds.updateDeletedAtBulk(
             db=db, uuid_list=sds_uuid_list, deleted_at=datetime.now(),
         )
+        db.commit()
         res = jsonable_encoder(sdses)
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)

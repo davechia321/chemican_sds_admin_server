@@ -24,9 +24,13 @@ def create_assistant_logs_assort(
 ) -> Any:
     try:
         crud.assistant_log_assort.create(db=db, obj_in=assistant_log_assort_in)
+
+        db.commit()
+
         return JSONResponse(content={"data": "更新完了"}, status_code=200)
 
     except Exception as e:
+        db.rollback()
         print(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -45,5 +49,6 @@ def get_assistant_logs_assort(
         return assistant_log_assorts
 
     except Exception as e:
+        db.rollback()
         print(e)
         return JSONResponse(status_code=400, content="Bad Request",)

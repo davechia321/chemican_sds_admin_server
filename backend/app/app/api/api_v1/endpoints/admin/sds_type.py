@@ -1,4 +1,5 @@
 import os
+import traceback
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends
@@ -112,10 +113,14 @@ def create_sds_type(
         )
         sds_type = crud.sds_type.update(db=db, sds_id=sds.uuid, obj_in=obj_in)
 
+        db.commit()
+
         return None
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -144,11 +149,15 @@ def update_sds_type(
         )
         sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
+        db.commit()
+
         res = jsonable_encoder({"sds_type": sds_type})
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(
             status_code=400,
             content="Bad Request",

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.constant.enum import StatusId
 from app.core.config import settings
+from app.db.session import SessionLocal
 from app.models import Sds
 
 

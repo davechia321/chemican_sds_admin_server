@@ -1,3 +1,4 @@
+import traceback
 from datetime import timedelta
 from typing import Any
 
@@ -26,21 +27,31 @@ def login_access_token(
     """
     OAuth2 compatible token login, get an access token for future requests
     """
-    user = crud.user.authenticate(
-        db, email=form_data.username, password=form_data.password
-    )
-    if not user:
-        return JSONResponse(status_code=400, content="Incorrect email or password")
-    elif not crud.user.is_active(user):
-        return JSONResponse(status_code=400, content="Inactive user")
-    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    return {
-        "access_token": security.create_access_token(
-            user.uuid, expires_delta=access_token_expires
-        ),
-        "token_type": "bearer",
-    }
+    try:
+        user = crud.user.authenticate(
+            db, email=form_data.username, password=form_data.password
+        )
+        if not user:
+            return JSONResponse(status_code=400, content="Incorrect email or password")
+        elif not crud.user.is_active(user):
+            return JSONResponse(status_code=400, content="Inactive user")
+        access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
+        db.commit()
+
+        return {
+            "access_token": security.create_access_token(
+                user.uuid, expires_delta=access_token_expires
+            ),
+            "token_type": "bearer",
+        }
+    except Exception as e:
+        db.rollback()
+        print(e)
+        print(traceback.format_exc())
+        return JSONResponse(
+            status_code=400, content="Bad Request",
+        )
 
 @router.post("/login/test-token", response_model=schemas.User)
 def test_token(current_user: models.User = Depends(deps.get_current_user),) -> Any:
@@ -151,7 +162,9 @@ def reset_password(
         return {"msg": "Password updated successfully"}
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(
             status_code=400, content="Bad Request",
         )

@@ -72,7 +72,9 @@ def get_companies(
         return JSONResponse(content=jsonable_encoder(companies))
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
         )
@@ -104,7 +106,9 @@ def get_admin_company_sds_data(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
         )
@@ -180,6 +184,8 @@ def create_company_with_user(
             text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {first_name + last_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}",  # noqa
         )
 
+        db.commit()
+
         res = jsonable_encoder(
             AdminCreateCompany(
                 company=AdminCreateCompanyCompany(
@@ -209,9 +215,11 @@ def create_company_with_user(
                 )
             )
         )
+
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)

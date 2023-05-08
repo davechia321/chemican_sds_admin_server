@@ -142,6 +142,7 @@ def get_cross_checking_logs(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         return JSONResponse(
             status_code=400, content="Bad Request",
@@ -195,12 +196,16 @@ def update_cross_checking_log_end(
             id=assistant_log_cross_check_id,
             obj_in=obj_in_assistant_log_cross_check,
         )
+
+        db.commit()
+
         res = jsonable_encoder(
             {"assistant_log_cross_check": assistant_log_cross_check,}
         )
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         return JSONResponse(
             status_code=400, content="Bad Request",

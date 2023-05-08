@@ -8,11 +8,10 @@ def test_create_whtelist_ip(
     db: Session, teardown_before_test, create_company, teardown
 ) -> None:
     whitelist_ip_in = WhitelistIpCreate(
-        company_id=create_company.uuid,
-        ip_address="127.0.0.1",
-        name="test",
+        company_id=create_company.uuid, ip_address="127.0.0.1", name="test",
     )
     whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
+    db.commit()
     assert whitelist_ip.company_id == whitelist_ip_in.company_id
     assert whitelist_ip.ip_address == whitelist_ip_in.ip_address
     assert whitelist_ip.name == whitelist_ip_in.name
@@ -30,6 +29,7 @@ def test_update_whitelist_ip(
         name="test after",
     )
     crud.whitelist_ip.update(db, db_obj=prev_whitelist_ip, obj_in=whitelist_ip_in)
+    db.commit()
 
     next_whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
         db=db, company_id=create_company.uuid, ip_address=whitelist_ip_in.ip_address
@@ -90,6 +90,7 @@ def test_delete_whitelist_ip(
     crud.whitelist_ip.delete(
         db, company_id=create_company.uuid, ip_address=whitelist_ip.ip_address
     )
+    db.commit()
     whitelist_ip = crud.whitelist_ip.get_by_company_id_and_ip_address(
         db=db, company_id=create_company.uuid, ip_address=create_whitelist_ip.ip_address
     )
@@ -105,6 +106,7 @@ def test_delete_company_whitelist_ips(
     assert len(whitelist_ips) == 1
 
     crud.whitelist_ip.delete_company_whitelist_ips(db, company_id=create_company.uuid)
+    db.commit()
     whitelist_ips = crud.whitelist_ip.get_multi_by_company_id(
         db=db, company_id=create_company.uuid
     )

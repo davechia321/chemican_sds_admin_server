@@ -1,9 +1,10 @@
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 from pydantic import BaseModel
 
 from app.constant.enum import PlanId
+from app.schemas.user import UserCreate, UserUpdate
 
 
 # Shared properties
@@ -31,6 +32,7 @@ class CompanyCreate(CompanyBase):
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime] = None
+    users: Optional[List[UserCreate]] = None
 
 
 # Properties to receive via API on update
@@ -45,6 +47,7 @@ class CompanyUpdate(CompanyBase):
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime]
+    users: Optional[List[UserCreate]] = None
 
 
 class CompanyInDBBase(CompanyBase):

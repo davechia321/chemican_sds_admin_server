@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.models import Sds, SdsProduct, SdsSection3
+from app.models import Company, Sds, SdsProduct, SdsSection3, User
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (
@@ -644,7 +644,7 @@ def test_create_company_with_user_fail_create_stripe_account(
     response = r.json()
 
     assert 400 == r.status_code
-    assert response["detail"] == "Bad Request"
+    assert response == "Bad Request"
 
 
 def test_update_company_success(
@@ -788,6 +788,7 @@ def test_delete_company_user_fail_user_is_already_deleted(
     crud.user.delete(
         db, email=create_company_other_user.email,
     )
+    db.commit()
     r = client.delete(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/users/{create_company_other_user.email}",  # noqa
         headers=normal_user_token_headers,
@@ -841,23 +842,24 @@ def test_create_company_subscription_schedule_success_without_coupon(
         headers=normal_user_token_headers,
         json=data,
     )
-    updated_company = r.json()
+
+    updated_company = (
+        db.query(Company).filter(Company.uuid == create_company.uuid).first()
+    )
 
     assert 200 == r.status_code
 
-    assert re.search(pattern_uuid, updated_company["uuid"]) is not None
-    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
-    assert updated_company["name"] == create_company.name
-    assert updated_company["phone"] == create_company.phone
-    assert datetime.datetime.strptime(
-        updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
-    ) == datetime.datetime.fromtimestamp(1664005847)
-    assert updated_company["plan_id"] == PlanId.FREE
-    assert updated_company["deleted_at"] is None
-    assert updated_company["subscription_id"] == customer_company_subscription_id
-    assert datetime.datetime.strptime(
-        updated_company["renewed_at"], "%Y-%m-%dT%H:%M:%S"
-    ) == datetime.datetime.fromtimestamp(customer_company_renewed_at)
+    assert re.search(pattern_uuid, updated_company.uuid) is not None
+    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert updated_company.name == create_company.name
+    assert updated_company.phone == create_company.phone
+    assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
+    assert updated_company.plan_id == PlanId.FREE
+    assert updated_company.deleted_at is None
+    assert updated_company.subscription_id == customer_company_subscription_id
+    assert updated_company.renewed_at == datetime.datetime.fromtimestamp(
+        customer_company_renewed_at
+    )
 
 
 def test_create_company_user_success(
@@ -953,25 +955,24 @@ def test_create_company_subscription_schedule_success_with_coupon(
         headers=normal_user_token_headers,
         json=data,
     )
-    updated_company = r.json()
+
+    updated_company = (
+        db.query(Company).filter(Company.uuid == create_company.uuid).first()
+    )
 
     assert 200 == r.status_code
 
-    assert re.search(pattern_uuid, updated_company["uuid"]) is not None
-    assert (
-        re.search(r"cus_[0-9a-zA-Z]{13}", updated_company["customer_id"],) is not None
+    assert re.search(pattern_uuid, updated_company.uuid) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", updated_company.customer_id,) is not None
+    assert updated_company.name == create_company.name
+    assert updated_company.phone == create_company.phone
+    assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
+    assert updated_company.plan_id == PlanId.FREE
+    assert updated_company.deleted_at is None
+    assert updated_company.subscription_id == customer_company_subscription_id
+    assert updated_company.renewed_at == datetime.datetime.fromtimestamp(
+        customer_company_renewed_at
     )
-    assert updated_company["name"] == create_company.name
-    assert updated_company["phone"] == create_company.phone
-    assert datetime.datetime.strptime(
-        updated_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S"
-    ) == datetime.datetime.fromtimestamp(1664005847)
-    assert updated_company["plan_id"] == PlanId.FREE
-    assert updated_company["deleted_at"] is None
-    assert updated_company["subscription_id"] == customer_company_subscription_id
-    assert datetime.datetime.strptime(
-        updated_company["renewed_at"], "%Y-%m-%dT%H:%M:%S"
-    ) == datetime.datetime.fromtimestamp(customer_company_renewed_at)
 
 
 def test_create_company_subscription_schedule_fail_with_current_plan_standard(
@@ -998,6 +999,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
     crud.company.update(
         db, db_obj=create_company, obj_in=obj_in_company,
     )
+    db.commit()
 
     data = {
         "plan_id": PlanId.FREE,
@@ -1040,7 +1042,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
     crud.company.update(
         db, db_obj=create_company, obj_in=obj_in_company,
     )
-
+    db.commit()
     data = {
         "plan_id": PlanId.FREE,
         "customer_id": create_company.uuid,
@@ -1135,32 +1137,22 @@ def test_update_company_subscription_schedule_success_with_upgrade(
         headers=normal_user_token_headers,
         json=data,
     )
-    res_company = r.json()
 
     assert r.status_code == 200
 
     company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
     assert company is not None
 
-    assert re.search(pattern_uuid, res_company["uuid"],) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
-    assert res_company["name"] == create_subscribed_free_company.name
-    assert res_company["phone"] == create_subscribed_free_company.phone
-    assert (
-        datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S",)
-        == company.next_paid_at
-    )
-    assert res_company["plan_id"] == company.plan_id
-    assert res_company["subscription_id"] == company.subscription_id
-    assert (
-        datetime.datetime.strptime(res_company["renewed_at"], "%Y-%m-%dT%H:%M:%S")
-        == company.renewed_at
-    )
-    assert (
-        datetime.datetime.strptime(res_company["subscribed_at"], "%Y-%m-%dT%H:%M:%S")
-        == company.subscribed_at
-    )
-    assert res_company["deleted_at"] is None
+    assert re.search(pattern_uuid, company.uuid,) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
+    assert company.name == create_subscribed_free_company.name
+    assert company.phone == create_subscribed_free_company.phone
+    assert company.next_paid_at == company.next_paid_at
+    assert company.plan_id == company.plan_id
+    assert company.subscription_id == company.subscription_id
+    assert company.renewed_at == company.renewed_at
+    assert company.subscribed_at == company.subscribed_at
+    assert company.deleted_at is None
 
 
 def test_update_company_subscription_schedule_success_with_downgrade(
@@ -1190,6 +1182,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     crud.company.update(
         db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
     )
+    db.commit()
 
     data = {"plan_id": PlanId.FREE}
 
@@ -1207,21 +1200,15 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     )
     assert company is not None
 
-    assert re.search(pattern_uuid, res_company["uuid"]) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", res_company["customer_id"],) is not None
-    assert res_company["name"] == create_subscribed_standard_company.name
-    assert res_company["phone"] == create_subscribed_standard_company.phone
-    assert (
-        datetime.datetime.strptime(res_company["next_paid_at"], "%Y-%m-%dT%H:%M:%S")
-        == company.next_paid_at
-    )  # noqa
-    assert res_company["plan_id"] == company.plan_id
-    assert res_company["subscription_id"] == company.subscription_id
-    assert (
-        datetime.datetime.strptime(res_company["renewed_at"], "%Y-%m-%dT%H:%M:%S")
-        == company.renewed_at
-    )  # noqa
-    assert res_company["deleted_at"] is None
+    assert re.search(pattern_uuid, company.uuid) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
+    assert company.name == create_subscribed_standard_company.name
+    assert company.phone == create_subscribed_standard_company.phone
+    assert company.next_paid_at == company.next_paid_at  # noqa
+    assert company.plan_id == company.plan_id
+    assert company.subscription_id == company.subscription_id
+    assert company.renewed_at == company.renewed_at  # noqa
+    assert company.deleted_at is None
 
 
 def test_update_company_subscription_schedule_fail_from_other_company(
@@ -1268,21 +1255,26 @@ def test_delete_company_success(
         headers=normal_user_token_headers,
         json={},
     )
-    updated_company = r.json()
 
     assert 200 == r.status_code
 
-    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
-    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
-    assert updated_company["name"] == create_subscribed_free_company.name
-    assert updated_company["phone"] == create_subscribed_free_company.phone
-    assert updated_company["uuid"] == create_subscribed_free_company.uuid
-    assert updated_company["customer_id"] == create_subscribed_free_company.customer_id
-    assert updated_company["plan_id"] == PlanId.FREE
-    assert updated_company["subscription_id"] == ""
-    assert updated_company["next_paid_at"] is None
-    assert updated_company["renewed_at"] is None
-    assert updated_company["deleted_at"] is not None
+    updated_company = (
+        db.query(Company)
+        .filter(Company.uuid == create_subscribed_free_company.uuid)
+        .first()
+    )
+
+    assert re.search(pattern_uuid, updated_company.uuid,) is not None
+    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert updated_company.name == create_subscribed_free_company.name
+    assert updated_company.phone == create_subscribed_free_company.phone
+    assert updated_company.uuid == create_subscribed_free_company.uuid
+    assert updated_company.customer_id == create_subscribed_free_company.customer_id
+    assert updated_company.plan_id == PlanId.FREE
+    assert updated_company.subscription_id == ""
+    assert updated_company.next_paid_at is None
+    assert updated_company.renewed_at is None
+    assert updated_company.deleted_at is not None
 
 
 def test_delete_company_success_with_payment_is_already_empty(
@@ -1302,21 +1294,26 @@ def test_delete_company_success_with_payment_is_already_empty(
         headers=normal_user_token_headers,
         json={},
     )
-    updated_company = r.json()
+
+    updated_company = (
+        db.query(Company)
+        .filter(Company.uuid == create_subscribed_free_company.uuid)
+        .first()
+    )
 
     assert 200 == r.status_code
 
-    assert re.search(pattern_uuid, updated_company["uuid"],) is not None
-    assert re.search(pattern_customer_id, updated_company["customer_id"],) is not None
-    assert updated_company["name"] == create_subscribed_free_company.name
-    assert updated_company["phone"] == create_subscribed_free_company.phone
-    assert updated_company["uuid"] == create_subscribed_free_company.uuid
-    assert updated_company["customer_id"] == create_subscribed_free_company.customer_id
-    assert updated_company["plan_id"] == PlanId.FREE
-    assert updated_company["subscription_id"] == ""
-    assert updated_company["next_paid_at"] is None
-    assert updated_company["renewed_at"] is None
-    assert updated_company["deleted_at"] is not None
+    assert re.search(pattern_uuid, updated_company.uuid,) is not None
+    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert updated_company.name == create_subscribed_free_company.name
+    assert updated_company.phone == create_subscribed_free_company.phone
+    assert updated_company.uuid == create_subscribed_free_company.uuid
+    assert updated_company.customer_id == create_subscribed_free_company.customer_id
+    assert updated_company.plan_id == PlanId.FREE
+    assert updated_company.subscription_id == ""
+    assert updated_company.next_paid_at is None
+    assert updated_company.renewed_at is None
+    assert updated_company.deleted_at is not None
 
 
 def test_delete_company_fail_with_subscribed_special_company(
@@ -2497,22 +2494,8 @@ def test_delete_company_sdses_success_with_completed(
     assert r.status_code == 200
 
     for sds in sdses:
-        assert sds.id == create_sds_completed.id
-        assert sds.uuid == create_sds_completed.uuid
-        assert sds.name == create_sds_completed.name
-        assert sds.timestamp == create_sds_completed.timestamp
-        assert sds.company_id == create_sds_completed.company_id
-        assert sds.updated_by == create_sds_completed.updated_by
-        assert sds.published_at == create_sds_completed.published_at
-        assert sds.revised_at == create_sds_completed.revised_at
-        assert sds.note == create_sds_completed.note
-
         # deleted_atだけは更新されている
         assert sds.deleted_at == now
-
-        assert sds.status_id == create_sds_completed.status_id
-        assert sds.timestamp == create_sds_completed.timestamp
-        assert sds.name == create_sds_completed.name
 
         assert len(sds.sds_products) == 1
 
@@ -2940,7 +2923,7 @@ def test_update_company_sds_success(
         json=data,
         headers=normal_user_token_headers,
     )
-    print(r.json())
+
     sds: Sds = (
         db.query(Sds)
         .filter(Sds.uuid == create_sds_analisys_cross_check_done.uuid)

@@ -1,3 +1,4 @@
+import copy
 import datetime
 import os
 from typing import Dict, Generator
@@ -257,10 +258,13 @@ def create_superuser():
         department=super_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    return {
-        "user": user,
-        "company": company,
+
+    res = {
+        "user": copy.deepcopy(user),
+        "company": copy.deepcopy(user),
     }
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -278,7 +282,9 @@ def create_admin_company():
         subscribed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
-    return company
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -298,7 +304,9 @@ def create_admin_user():
         department=super_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -318,7 +326,9 @@ def create_manager_user():
         role_id=RoleId.MANAGER,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -338,7 +348,9 @@ def create_supervisor_user():
         role_id=RoleId.SUPERVISOR,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -358,7 +370,9 @@ def create_supervisor_user2():
         role_id=RoleId.SUPERVISOR,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -378,7 +392,9 @@ def create_assistant_user():
         role_id=RoleId.ASSISTANT,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -398,7 +414,9 @@ def create_assistant_user2():
         role_id=RoleId.ASSISTANT,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -416,8 +434,9 @@ def create_company():
         subscribed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
-
-    return company
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -435,8 +454,9 @@ def create_subscribed_free_company():
         renewed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
-
-    return company
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -454,8 +474,9 @@ def create_subscribed_standard_company():
         renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
-
-    return company
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -473,8 +494,9 @@ def create_subscribed_special_company():
         renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
-
-    return company
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -492,8 +514,9 @@ def create_subscribed_enterprise_company():
         renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
-
-    return company
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -512,8 +535,9 @@ def create_deleted_company():
         subscribed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
-
-    return company
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -531,8 +555,9 @@ def create_subscribed_free_other_company():
         renewed_at=None,
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
-
-    return company
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -553,8 +578,9 @@ def create_user():
         department=customer_company_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -575,8 +601,9 @@ def create_company_other_user():
         department=customer_company_other_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -597,8 +624,9 @@ def create_other_company_user():
         department=other_customer_company_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -620,8 +648,9 @@ def create_deleted_user():
         department=customer_company_user_department,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
-
-    return user
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -635,8 +664,9 @@ def create_whitelist_ip():
     whitelist_ip = crud.whitelist_ip.create(
         session, obj_in=whitelist_ip_in
     )  # noqa: F841
-
-    return whitelist_ip
+    res = copy.deepcopy(whitelist_ip)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -851,8 +881,9 @@ def create_sds_completed() -> Sds:
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-
-    return sds
+    res = copy.deepcopy(sds)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -1087,8 +1118,9 @@ def create_sds_processed() -> Sds:
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -1323,8 +1355,9 @@ def create_sds_cross_check_done() -> Sds:
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -1539,8 +1572,10 @@ def create_sds_cross_checking() -> Sds:
         ),
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    res = copy.deepcopy(sds)
+    session.commit()
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -1758,6 +1793,7 @@ def create_sdses_analisys_completed():
         for i in range(50)
     ]
     sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa: F841
+    session.commit()
     sdses = crud.sds.get_sdses(
         session,
         company_id=customer_company_uuid,
@@ -1777,8 +1813,9 @@ def create_sdses_analisys_completed():
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sdses)
 
-    return sdses
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -2043,7 +2080,8 @@ def create_sds_analisys_completed() -> Sds:
     )
     if sds is None:
         raise ValueError("sds is None")
-    return sds
+    res = copy.deepcopy(sds)
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -2278,8 +2316,9 @@ def create_sds_analisys_checking():
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -2514,8 +2553,9 @@ def create_sds_analisys_assistant_done():
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -2750,8 +2790,9 @@ def create_sds_analisys_cross_checking():
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -2986,8 +3027,9 @@ def create_sds_analisys_cross_check_done():
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -3222,8 +3264,9 @@ def create_sds_analisys_processed():
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -3278,8 +3321,9 @@ def create_sds_analisys_not_completed():
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -3532,8 +3576,9 @@ def create_other_company_sds_analisys_completed():
         has_assistant_cannot_assort=True,
         has_sds_type=True,
     )  # noqa: F841
+    res = copy.deepcopy(sds)
 
-    return sds
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -3548,8 +3593,9 @@ def create_assistant_log() -> AssistantLog:
         deleted_at=None,
     )
     assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
-
-    return assistant_log
+    res = copy.deepcopy(assistant_log)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -3564,8 +3610,9 @@ def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
         deleted_at=None,
     )
     log = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
-
-    return log
+    res = copy.deepcopy(log)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -3580,8 +3627,9 @@ def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
         deleted_at=None,
     )
     log = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
-
-    return log
+    res = copy.deepcopy(log)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -3596,8 +3644,9 @@ def create_assistant_log_assort() -> AssistantLogAssort:
     assistant_log_assort = crud.assistant_log_assort.create(
         db=session, obj_in=assistant_log_assort_in
     )
-
-    return assistant_log_assort
+    res = copy.deepcopy(assistant_log_assort)
+    session.commit()
+    return res
 
 
 @pytest.fixture(scope="function")
@@ -6012,5 +6061,7 @@ def create_sds_before_upload_section8():
     )
     sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
     sds.sds_products
+    res = crud.sds.get(session, uuid=sds.uuid)
+    session.commit()
 
-    return sds
+    return res

@@ -36,7 +36,7 @@ def test_get_users_normal_user_me(
     client: TestClient,
     teardown_before_test,
     create_superuser,
-    normal_user_token_headers: Dict[str, str],
+    normal_user_token_headers,
     teardown,
 ) -> None:
     r = client.get(
