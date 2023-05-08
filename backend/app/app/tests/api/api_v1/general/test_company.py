@@ -2773,6 +2773,7 @@ def test_update_company_sds_success(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
+        "updated_by": create_user.uuid,
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -2990,7 +2991,7 @@ def test_update_company_sds_success(
     assert sds.name == create_sds_analisys_cross_check_done.name
     assert sds.timestamp == create_sds_analisys_cross_check_done.timestamp
     assert sds.company_id == create_sds_analisys_cross_check_done.company_id
-    assert sds.updated_by == create_sds_analisys_cross_check_done.updated_by
+    assert sds.updated_by == create_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
     )
@@ -3273,6 +3274,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
+        "updated_by": create_user.uuid,
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -3474,6 +3476,7 @@ def test_update_company_sds_fail_with_other_company_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
+        "updated_by": create_other_company_user.uuid,
         "sds_section8_list": ["あり"],
         "products": [
             {

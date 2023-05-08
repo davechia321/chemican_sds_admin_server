@@ -584,6 +584,7 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
       published_at: data.published_at,
       revised_at: data.revised_at,
       un_number: data.sds_section14.un_number,
+      updated_by: data.updated_by,
       sds_section8_list: sds.sds_section8_list.map((x) => {
         return x.skin_protection;
       }),

@@ -37,6 +37,7 @@ def test_admin_update_admin_sds_fail_with_completed(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
+        "updated_by": create_supervisor_user.uuid,
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -465,6 +466,7 @@ def test_admin_update_admin_sds_fail_with_processed(
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
         "sds_section8_list": ["あり"],
+        "updated_by": create_supervisor_user.uuid,
         "products": [
             {
                 "name": "乾燥剤0",
@@ -891,6 +893,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
+        "updated_by": create_admin_user.uuid,
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -1324,7 +1327,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
     assert sds.name == create_sds_analisys_completed.name
     assert sds.timestamp == create_sds_analisys_completed.timestamp
     assert sds.company_id == create_sds_analisys_completed.company_id
-    assert sds.updated_by == create_sds_analisys_completed.updated_by
+    assert sds.updated_by == create_admin_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
     )
@@ -1608,6 +1611,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
+        "updated_by": create_supervisor_user.uuid,
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -2040,7 +2044,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     assert sds.name == create_sds_analisys_completed.name
     assert sds.timestamp == create_sds_analisys_completed.timestamp
     assert sds.company_id == create_sds_analisys_completed.company_id
-    assert sds.updated_by == create_sds_analisys_completed.updated_by
+    assert sds.updated_by == create_supervisor_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
     )
@@ -2305,6 +2309,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294|1295",
+        "updated_by": create_assistant_user.uuid,
         "sds_section8_list": ["あり"],
         "products": [
             {
@@ -2737,7 +2742,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
     assert sds.name == create_sds_analisys_completed.name
     assert sds.timestamp == create_sds_analisys_completed.timestamp
     assert sds.company_id == create_sds_analisys_completed.company_id
-    assert sds.updated_by == create_sds_analisys_completed.updated_by
+    assert sds.updated_by == create_assistant_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
     )
@@ -3020,6 +3025,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "un_number": "1294",
+        "updated_by": create_assistant_user.uuid,
         "sds_section8_list": ["あり"],
         "products": [
             {
