@@ -31,7 +31,7 @@ class SdsBase(BaseModel):
     status_id: int
     sds_products: List[SdsProductBase]
     sds_section8_list: List[SdsSection8Base]
-    sds_section14: SdsSection14Base
+    sds_section14: Optional[SdsSection14Base]
     sds_type: Optional[SdsTypeBase] = None
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
@@ -48,7 +48,7 @@ class SdsCreate(SdsBase):
     status_id: int
     sds_products: List[SdsProductCreate]
     sds_section8_list: List[SdsSection8Create]
-    sds_section14: SdsSection14Create
+    sds_section14: Optional[SdsSection14Create]
     sds_type: Optional[SdsTypeCreate] = None
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
@@ -65,7 +65,7 @@ class SdsUpdate(SdsBase):
     status_id: int
     sds_products: List[SdsProductUpdate]
     sds_section8_list: List[SdsSection8Update]
-    sds_section14: SdsSection14Update
+    sds_section14: Optional[SdsSection14Update]
     sds_type: Optional[SdsTypeUpdate] = None
     published_at: Optional[date] = None
     revised_at: Optional[date] = None
