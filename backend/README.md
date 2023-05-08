@@ -22,7 +22,6 @@
     1. env.sh: 環境毎に共通の環境変数を配置
     2. env.dev.sh: development環境用の環境変数
     3. env.test.sh: test環境用の環境変数
-2. `/backend/app`に`app.stg.yaml`及び`app.yaml`を配置
 
 ### 環境構築(mac)
 1. `brew install postgresql`でPostgreSQLをインストールする
