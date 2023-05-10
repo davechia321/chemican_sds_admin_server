@@ -15,10 +15,10 @@ depends_on = None
 
 
 def upgrade():
-    op.drop_constraint("ix_user_email", "user")
+    op.drop_index("ix_user_email", "user")
     pass
 
 
 def downgrade():
-    op.create_unique_constraint("ix_user_email", "user", ["email"])
+    op.create_index(op.f("ix_user_email"), "user", ["email"], unique=True)
     pass
