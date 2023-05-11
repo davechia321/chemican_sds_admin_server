@@ -757,73 +757,6 @@ def get_company_subscription(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/", response_model=schemas.Company)
-def create_company_with_user(
-    *,
-    db: Session = Depends(deps.get_db),
-    first_name: str = Body(...),
-    last_name: str = Body(...),
-    middle_name: str = Body(...),
-    password: str = Body(...),
-    company_name: str = Body(...),
-    email: EmailStr = Body(...),
-    department: str = Body(...),
-    position: str = Body(...),
-    phone: str = Body(...),
-) -> Any:
-    try:
-        user = crud.user.get_by_email(db, email=email)
-        if user:
-            return JSONResponse(status_code=400, content="Bad Request",)
-
-        company_id = str(uuid.uuid4())
-        user_id = str(uuid.uuid4())
-        customer = stripe_customer_create(
-            company_id=company_id, company_name=company_name, email=email,
-        )
-
-        obj_in_company = CompanyCreate(
-            uuid=company_id,
-            name=company_name,
-            phone="",
-            customer_id=customer["id"],
-            subscription_id="",
-            next_paid_at=None,
-            plan_id=PlanId.FREE,
-            renewed_at=None,
-            subscribed_at=None,
-        )
-        obj_in_user = UserCreate(
-            uuid=user_id,
-            first_name=first_name,
-            last_name=last_name,
-            middle_name=middle_name,
-            email=email,
-            company_id=company_id,
-            password=password,
-            is_active=True,
-            role_id=RoleId.DEFAULT,
-            phone=phone,
-            position=position,
-            department=department,
-        )
-        company = crud.company.create_with_user(
-            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
-        )
-
-        db.commit()
-        company.users
-
-        res = jsonable_encoder(company)
-        return JSONResponse(content=res)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
 @router.post("/{company_id}/users", response_model=schemas.User)
 def create_company_user(
     *,
@@ -1466,7 +1399,7 @@ def delete_company(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/{company_id}/analisys", response_model=schemas.Company)
+@router.post("/{company_id}/sdses", response_model=schemas.Company)
 async def post_sdses(
     *,
     db: Session = Depends(deps.get_db),
@@ -2091,18 +2024,18 @@ async def update_sds(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.get("/{company_id}/sds/{uuid}", response_model=schemas.Company)
-def get_company_sds_data(
+@router.get("/{company_id}/sds/{sds_id}/pdf", response_model=schemas.Company)
+def get_company_sds_pdf(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    uuid: str = "",
+    sds_id: str = "",
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        sds = crud.sds.get_sds(db, uuid=uuid,)
+        sds = crud.sds.get_sds(db, uuid=sds_id,)
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 

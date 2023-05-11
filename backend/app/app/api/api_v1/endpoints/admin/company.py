@@ -55,7 +55,7 @@ class AdminCreateCompany(BaseModel):
     company: AdminCreateCompanyCompany
 
 
-@router.get("/", response_model=List[schemas.Company])
+@router.get("", response_model=List[schemas.Company])
 def get_companies(
     *,
     db: Session = Depends(deps.get_db),
@@ -80,8 +80,8 @@ def get_companies(
         )
 
 
-@router.get("/{company_id}/sdses/{uuid}", response_model=schemas.Company)
-def get_admin_company_sds_data(
+@router.get("/{company_id}/sdses/{uuid}/pdf", response_model=schemas.Company)
+def get_admin_company_sds_pdf(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
