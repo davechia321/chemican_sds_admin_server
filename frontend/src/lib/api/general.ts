@@ -30,9 +30,6 @@ import {
 } from '@/interfaces/api/general/sds';
 import { SignUpRequestBody } from '@/interfaces/api/general/signIn';
 import {
-  UserCreateRequestBody,
-  UserCreateResponse,
-  UserIndexResponseUnit,
   UserShowResponse,
   UserUpdateRequestBody,
   UserUpdateResponse,
@@ -96,30 +93,6 @@ export const generalApi = {
   async updateMe(token: string, data: UserUpdateRequestBody) {
     return axios.put<UserUpdateResponse>(
       `${apiUrl}/api/v1/users/me`,
-      data,
-      authHeaders(token)
-    );
-  },
-  async getUsers(token: string) {
-    return axios.get<UserIndexResponseUnit[]>(
-      `${apiUrl}/api/v1/users/`,
-      authHeaders(token)
-    );
-  },
-  async updateUser(
-    token: string,
-    userUuid: string,
-    data: UserUpdateRequestBody
-  ) {
-    return axios.put<UserUpdateResponse>(
-      `${apiUrl}/api/v1/users/${userUuid}`,
-      data,
-      authHeaders(token)
-    );
-  },
-  async createUser(token: string, data: UserCreateRequestBody) {
-    return axios.post<UserCreateResponse>(
-      `${apiUrl}/api/v1/users/`,
       data,
       authHeaders(token)
     );
@@ -261,12 +234,12 @@ export const generalApi = {
   },
   async getCompanySdsPdf(token: string, companyId: string, sdsUuid: string) {
     return axios.get<CompanySdsDataResponse>(
-      `${apiUrl}/api/v1/companies/${companyId}/sds/${sdsUuid}`,
+      `${apiUrl}/api/v1/companies/${companyId}/sds/${sdsUuid}/pdf`,
       authHeaders(token)
     );
   },
 
-  async getCompanySdsesAsExcel(
+  async getCompanySdsesExport(
     token: string,
     companyId: string,
     statusIdList: Array<number>
@@ -300,7 +273,7 @@ export const generalApi = {
     sdsList: Array<CreateCompanySdsRequestUnit>
   ) {
     return axios.post(
-      `${apiUrl}/api/v1/companies/${companyId}/analisys`,
+      `${apiUrl}/api/v1/companies/${companyId}/sdses`,
       sdsList,
       authHeaders(token)
     );
