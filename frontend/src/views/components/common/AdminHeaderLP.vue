@@ -17,6 +17,17 @@
   </header>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { checkRevision } from '@/revision_check';
+import { onMounted } from 'vue';
+
+onMounted(async () => {
+  try {
+    await checkRevision();
+  } catch (error) {
+    console.error('Error checking revision:', error);
+  }
+});
+</script>
 
 <style></style>
