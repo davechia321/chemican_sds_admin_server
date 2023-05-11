@@ -24,7 +24,7 @@ def test_get_companies(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
         headers=superuser_token_headers,
     )
     assert r.status_code == status.HTTP_200_OK
@@ -41,7 +41,7 @@ def test_get_companies_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
         headers=normal_user_token_headers,
     )
     assert r.status_code == status.HTTP_403_FORBIDDEN
@@ -57,7 +57,7 @@ def test_get_companies_as_assistant_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -82,7 +82,7 @@ def test_get_admin_company_sds_data_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}/pdf",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -106,7 +106,7 @@ def test_get_admin_company_sds_data_success_as_assistant(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}/pdf",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -128,7 +128,7 @@ def test_get_admin_company_sds_data_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}/pdf",  # noqa
         headers=normal_user_token_headers,
     )
 

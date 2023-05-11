@@ -563,90 +563,6 @@ def test_get_company_user_fail_request_from_other_company(
     assert r.status_code == 403
 
 
-def test_create_company_with_user_success(
-    db: Session,
-    client: TestClient,
-    teardown_before_test,
-    mock_stripe_customer_create_success,
-    teardown,
-) -> None:
-    email = random_email()
-    password = random_lower_string()
-    username = "爆轟克樹"
-    company_name = "株式会社Good Moneyger"
-    data = {
-        "first_name": username,
-        "last_name": username,
-        "middle_name": username,
-        "email": email,
-        "password": password,
-        "company_name": company_name,
-        "phone": customer_company_user_phone,
-        "position": customer_company_user_position,
-        "department": customer_company_user_department,
-    }
-    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/companies/", json=data)
-    created_company = r.json()
-
-    assert 200 == r.status_code
-
-    assert re.search(pattern_uuid, created_company["uuid"]) is not None
-    assert re.search(pattern_customer_id, created_company["customer_id"],) is not None
-    assert created_company["name"] == company_name
-    assert created_company["phone"] == ""
-    assert created_company["next_paid_at"] is None
-    assert created_company["renewed_at"] is None
-    assert created_company["subscribed_at"] is None
-    assert created_company["deleted_at"] is None
-    assert created_company["plan_id"] == PlanId.FREE
-    assert created_company["subscription_id"] == ""
-    assert len(created_company["users"]) == 1
-
-    for user in created_company["users"]:
-        assert re.search(pattern_uuid, user["company_id"]) is not None
-        assert user["email"] == email
-        assert user["first_name"] == username
-        assert user["last_name"] == username
-        assert user["middle_name"] == username
-        assert user["deleted_at"] is None
-        assert user["is_active"] is True
-        assert user["role_id"] == RoleId.DEFAULT
-        assert user["phone"] == customer_company_user_phone
-        assert user["position"] == customer_company_user_position
-        assert user["department"] == customer_company_user_department
-
-    user = crud.user.get_by_email(db, email=email)
-
-
-def test_create_company_with_user_fail_create_stripe_account(
-    db: Session,
-    client: TestClient,
-    teardown_before_test,
-    mock_stripe_customer_create_fail,
-    teardown,
-) -> None:
-    email = random_email()
-    password = random_lower_string()
-    username = "爆轟克樹"
-    company_name = "株式会社Good Moneyger"
-    data = {
-        "first_name": username,
-        "last_name": username,
-        "middle_name": username,
-        "email": email,
-        "password": password,
-        "company_name": company_name,
-        "phone": customer_company_user_phone,
-        "position": customer_company_user_position,
-        "department": customer_company_user_department,
-    }
-    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/companies/", json=data)
-    response = r.json()
-
-    assert 400 == r.status_code
-    assert response == "Bad Request"
-
-
 def test_update_company_success(
     client: TestClient,
     teardown_before_test,
@@ -1710,7 +1626,7 @@ def test_analyze_sds_success(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1782,7 +1698,7 @@ def test_analyze_sds_fail_with_request_from_other_company(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1836,7 +1752,7 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1869,7 +1785,7 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1902,7 +1818,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1935,7 +1851,7 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1968,7 +1884,7 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -2001,7 +1917,7 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -2034,7 +1950,7 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/analisys",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -2055,7 +1971,7 @@ def test_get_company_sds_data_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/{customer_company_sds_uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/{customer_company_sds_uuid}/pdf",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -2077,7 +1993,7 @@ def test_get_company_sds_data_fail_with_storage_error(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/wrong_uuid",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/{customer_company_sds_uuid}/pdf",  # noqa
         headers=normal_user_token_headers,
     )
 
@@ -2096,7 +2012,7 @@ def test_get_company_sds_data_fail_with_wrong_uuid(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/wrong_uuid",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/wrong_uuid/pdf",  # noqa
         headers=normal_user_token_headers,
     )
 
@@ -2118,7 +2034,7 @@ def test_get_company_sds_data_fail_with_request_from_other_company(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/{customer_company_sds_uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sds/{customer_company_sds_uuid}/pdf",  # noqa
         headers=other_company_user_token_headers,
     )
     r.json()
