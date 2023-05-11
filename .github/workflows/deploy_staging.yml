@@ -26,127 +26,131 @@ jobs:
           --health-retries 5
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v2
+      - name: Checkout code
+        uses: actions/checkout@v2
 
-    #frontend依存関係のインストール
-    - name: Set up Node.js 18.14.0
-      uses: actions/setup-node@v2
-      with:
-        node-version: 18.14.0
+      #frontend依存関係のインストール
+      - name: Set up Node.js 18.14.0
+        uses: actions/setup-node@v2
+        with:
+          node-version: 18.14.0
 
-    - name: Install dependencies
-      run: |
-        cd frontend
-        npm ci
+      - name: Install dependencies
+        run: |
+          cd frontend
+          npm ci
 
-    #frontend用のGCP Service Accountの認証
-    - name: 'GCP Service Account Authorization for Firebase'
-      id: auth_firebase
-      uses: 'google-github-actions/auth@v1'
-      with:
-        credentials_json: '${{ secrets.GCP_FIREBASE_PROD_SA_KEY }}'
+      #frontend用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization for Firebase'
+        id: auth_firebase
+        uses: 'google-github-actions/auth@v1'
+        with:
+          credentials_json: '${{ secrets.GCP_FIREBASE_PROD_SA_KEY }}'
 
-    - name: 'Set up Cloud SDK'
-      uses: 'google-github-actions/setup-gcloud@v1'
-      
-    #frontendをfirebaseにデプロイ
-    - name: Install Firebase CLI
-      run: npm install -g firebase-tools
+      - name: 'Set up Cloud SDK'
+        uses: 'google-github-actions/setup-gcloud@v1'
 
-    - name: Build and Deploy to Firebase
-      run: |
-        # GCP Service Accountの認証
-        gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
-        gcloud config set project sds-ocr
+      #frontendをfirebaseにデプロイ
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
 
-        # Make the script executable
-        # TODO: .envファイルをgit管理すれば不要になる
-        chmod +x scripts/load_frontend_env.sh
-        chmod +x scripts/load_frontend_env_stg.sh
+      - name: Build and Deploy to Firebase
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-ocr
 
-        # Load environment variables from GCP Secret Manager
-        source scripts/load_frontend_env.sh
-        source scripts/load_frontend_env_stg.sh
+          # Make the script executable
+          # TODO: .envファイルをgit管理すれば不要になる
+          chmod +x scripts/load_frontend_env.sh
+          chmod +x scripts/load_frontend_env_stg.sh
 
-        cd frontend
-        mkdir dist
-        chmod +x dist
-        export NODE_OPTIONS=--openssl-legacy-provider
-        npm run build:stg
+          # Load environment variables from GCP Secret Manager
+          source scripts/load_frontend_env.sh
+          source scripts/load_frontend_env_stg.sh
 
-        firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
+          cd frontend
+          mkdir dist
+          chmod +x dist
+          export NODE_OPTIONS=--openssl-legacy-provider
+          npm run build:stg
 
-    # backend用のGCP Service Accountの認証
-    - name: 'GCP Service Account Authorization for Backend'
-      id: auth_backend
-      uses: 'google-github-actions/auth@v1'
-      with:
-        credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
+          revision=`date +"%Y%m%d%I%M%S"`
+          sed -E -i "s/g_revision *= *'0'/g_revision='$revision'/g" ./functions/dist/index.html
+          echo "{\"revision\": \"$revision\"}" > ./functions/dist/revision.json
 
-    #pytest実行のためpythonとpoetryイントール
-    - name: Set up Python
-      uses: actions/setup-python@v2
-      with:
-        python-version: '3.9.x'
+          firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
 
-    - name: Install Poetry
-      run: |
-        curl -sSL https://install.python-poetry.org | python3 -
+      # backend用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization for Backend'
+        id: auth_backend
+        uses: 'google-github-actions/auth@v1'
+        with:
+          credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
 
-    - name: Configure Poetry
-      run: |
-        echo "$HOME/.local/bin" >> $GITHUB_PATH
+      #pytest実行のためpythonとpoetryイントール
+      - name: Set up Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.9.x'
 
-    - name: Install dependencies
-      run: |
-        cd backend/app
-        poetry install
+      - name: Install Poetry
+        run: |
+          curl -sSL https://install.python-poetry.org | python3 -
 
-    # pytest実行
-    - name: Run pytest
-      run: |
-        # GCP Service Accountの認証
-        gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
-        gcloud config set project sds-scan
-        # 環境変数の読み込みとテスト実行
-        cd backend/app/scripts
-        chmod +x ./set_env_vars_and_run_pytest.sh
-        ./set_env_vars_and_run_pytest.sh
-      env:
-        SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
-        SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
-        SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
-        SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
-    
-    # backendをCloud Runにデプロイ
-    - name: Deploy to Google Cloud Run
-      run: |
-        cd backend/app
-        gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
-        gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+      - name: Configure Poetry
+        run: |
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
 
-    # postgresqlの停止とポートの解放
-    - name: stop postgresql and free up the port
-      run: |
-        sudo service postgresql stop
-        pid=$(sudo lsof -t -i:5432)
-        if [ ! -z "$pid" ]; then
-          sudo kill $pid
-        fi
+      - name: Install dependencies
+        run: |
+          cd backend/app
+          poetry install
 
-    # Cloud SQL Proxyのインストールと起動
-    - name: Install and start Cloud SQL Proxy
-      run: |
-        curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
-        chmod +x cloud_sql_proxy
-        mkdir /tmp/cloudsql
-        ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
-        sleep 10  # Allow time for the proxy to start
-      
-    # Cloud SQLのバックアップとマイグレーション
-    - name: Backup Cloud SQL and alemic upgrade
-      run: |
-        cd backend/app/scripts
-        chmod +x ./cloud_sql_migration.sh
-        ./cloud_sql_migration.sh stg upgrade
+      # pytest実行
+      - name: Run pytest
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+          # 環境変数の読み込みとテスト実行
+          cd backend/app/scripts
+          chmod +x ./set_env_vars_and_run_pytest.sh
+          ./set_env_vars_and_run_pytest.sh
+        env:
+          SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
+          SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
+          SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
+          SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
+
+      # backendをCloud Runにデプロイ
+      - name: Deploy to Google Cloud Run
+        run: |
+          cd backend/app
+          gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
+          gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+
+      # postgresqlの停止とポートの解放
+      - name: stop postgresql and free up the port
+        run: |
+          sudo service postgresql stop
+          pid=$(sudo lsof -t -i:5432)
+          if [ ! -z "$pid" ]; then
+            sudo kill $pid
+          fi
+
+      # Cloud SQL Proxyのインストールと起動
+      - name: Install and start Cloud SQL Proxy
+        run: |
+          curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
+          chmod +x cloud_sql_proxy
+          mkdir /tmp/cloudsql
+          ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
+          sleep 10  # Allow time for the proxy to start
+
+      # Cloud SQLのバックアップとマイグレーション
+      - name: Backup Cloud SQL and alemic upgrade
+        run: |
+          cd backend/app/scripts
+          chmod +x ./cloud_sql_migration.sh
+          ./cloud_sql_migration.sh stg upgrade
