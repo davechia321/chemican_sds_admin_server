@@ -1197,6 +1197,16 @@ export const section15List = [
             value:
               '引火性液体_動植物油類 ; Flammable Liquids_Oil Extracted From Plants And Animals',
           },
+          {
+            text: '引火性液体_アルコール類_非水溶性 ; Flammable Liquids_Alcohols_Water-Insoluble',
+            value:
+              '引火性液体_アルコール類_非水溶性 ; Flammable Liquids_Alcohols_Water-Insoluble',
+          },
+          {
+            text: '引火性液体_アルコール類_水溶性 ; Flammable Liquids_Alcohols_Water-soluble',
+            value:
+              '引火性液体_アルコール類_水溶性 ; Flammable Liquids_Alcohols_Water-soluble',
+          },
         ],
       },
       {
