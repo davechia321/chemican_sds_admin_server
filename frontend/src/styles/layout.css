@@ -5,6 +5,20 @@
   margin-bottom: 145px;
 }
 
+/* 2023-05-12 デザイン崩れ修正のため追記 */
+.top,
+.footer {
+  max-width: 100%;
+  width: 100%;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.v-application .top p {
+  margin-bottom: initial;
+}
+
 /* VuetifyのNext Prevボタンを非表示 */
 .v-slide-group__prev,
 .v-slide-group__next {
