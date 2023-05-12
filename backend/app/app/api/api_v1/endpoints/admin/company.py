@@ -4,6 +4,14 @@ import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
+from dateutil.relativedelta import relativedelta
+from fastapi import APIRouter, Body, Depends, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
+
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
@@ -13,13 +21,6 @@ from app.models.user import User
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
-from dateutil.relativedelta import relativedelta
-from fastapi import APIRouter, Body, Depends, HTTPException, status
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from pydantic.networks import EmailStr
-from sqlalchemy.orm import Session
 
 router = APIRouter()
 
@@ -71,9 +72,11 @@ def get_companies(
         return JSONResponse(content=jsonable_encoder(companies))
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
+        print(traceback.format_exc())
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
         )
 
 
@@ -89,8 +92,8 @@ def get_admin_company_sds_data(
         # 指定したファイルがDBになければエラー
         sds = crud.sds.get_sds(db, uuid=uuid,)
         if sds is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
             )
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
@@ -103,9 +106,11 @@ def get_admin_company_sds_data(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Bad Request",
+        print(traceback.format_exc())
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
         )
 
 
@@ -179,6 +184,8 @@ def create_company_with_user(
             text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {first_name + last_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}",  # noqa
         )
 
+        db.commit()
+
         res = jsonable_encoder(
             AdminCreateCompany(
                 company=AdminCreateCompanyCompany(
@@ -208,9 +215,11 @@ def create_company_with_user(
                 )
             )
         )
+
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)

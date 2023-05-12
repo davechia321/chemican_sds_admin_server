@@ -36,9 +36,9 @@ async def post_sds_for_demonstration(
         filename = file.filename
         pdf_bytes = file.file.read()
         if len(pdf_bytes) > MAX_FILE_SIZE:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="Bad Request",
+                content="Bad Request",
             )
 
         # アップロードするデータを初期化
@@ -71,9 +71,9 @@ async def post_sds_for_demonstration(
         )
 
         if response.status_code != 200:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="Bad Request",
+                content="Bad Request",
             )
 
         return JSONResponse(
@@ -86,7 +86,7 @@ async def post_sds_for_demonstration(
 
     except Exception as e:
         print(e)
-        raise HTTPException(
+        return JSONResponse(
             status_code=400,
-            detail="Bad Request",
+            content="Bad Request",
         )

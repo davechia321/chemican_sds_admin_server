@@ -1,19 +1,21 @@
 import os
+import traceback
 from typing import Any, Optional
 
-from app import crud
-from app.api import deps
-from app.constant.enum import LanguageId, RoleId, StatusId
-from app.models.user import User
-from app.schemas.sds_type import SdsTypeCreate, SdsTypeUpdate
-from app.schemas.sds import SdsUpdateStatusId, SdsUpdateStatusId
-from fastapi import APIRouter, Body, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import jwt
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+
+from app import crud
+from app.api import deps
+from app.constant.enum import LanguageId, StatusId
+from app.models.user import User
+from app.schemas.sds import SdsUpdateStatusId
+from app.schemas.sds_type import SdsTypeUpdate
 
 router = APIRouter()
 
@@ -111,13 +113,17 @@ def create_sds_type(
         )
         sds_type = crud.sds_type.update(db=db, sds_id=sds.uuid, obj_in=obj_in)
 
+        db.commit()
+
         return None
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
+        print(traceback.format_exc())
+        return JSONResponse(
             status_code=400,
-            detail="Bad Request",
+            content="Bad Request",
         )
 
 
@@ -143,12 +149,16 @@ def update_sds_type(
         )
         sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
+        db.commit()
+
         res = jsonable_encoder({"sds_type": sds_type})
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
+        print(traceback.format_exc())
+        return JSONResponse(
             status_code=400,
-            detail="Bad Request",
+            content="Bad Request",
         )

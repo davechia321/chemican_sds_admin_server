@@ -1,11 +1,10 @@
+import os
+
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.api_v1.api import api_router
 from app.core.config import settings
-
-import os
 
 docs_url = f"{settings.API_SERVER_PATH_PREFIX}/docs"
 redoc_url = f"{settings.API_SERVER_PATH_PREFIX}/redoc"

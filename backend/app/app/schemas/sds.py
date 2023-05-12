@@ -1,6 +1,8 @@
 from datetime import date, datetime
 from typing import List, Optional
 
+from pydantic import BaseModel
+
 from app.schemas.sds_product import SdsProductBase, SdsProductCreate, SdsProductUpdate
 from app.schemas.sds_section8 import (
     SdsSection8Base,
@@ -12,12 +14,7 @@ from app.schemas.sds_section14 import (
     SdsSection14Create,
     SdsSection14Update,
 )
-from app.schemas.sds_type import (
-    SdsTypeBase,
-    SdsTypeCreate,
-    SdsTypeUpdate,
-)
-from pydantic import BaseModel
+from app.schemas.sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate
 
 
 # Shared properties

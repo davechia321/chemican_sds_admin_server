@@ -1,11 +1,11 @@
 from typing import Any
 
 from fastapi import APIRouter, Depends
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 
 from app import schemas
 from app.api import deps
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
 
 router = APIRouter()
 

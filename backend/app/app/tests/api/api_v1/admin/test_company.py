@@ -1,18 +1,18 @@
 import base64
 import re
 
-from app.core.config import settings
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.tests.utils.utils import random_email, random_lower_string
 from app.constant.enum import PlanId, RoleId
+from app.core.config import settings
 from app.tests.constant.seed import (
+    customer_company_other_user_department,
     customer_company_other_user_phone,
     customer_company_other_user_position,
-    customer_company_other_user_department,
 )
+from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_get_companies(

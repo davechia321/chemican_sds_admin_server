@@ -1,8 +1,10 @@
 import datetime
 
 import pytest
-from app.core.config import settings
 from fastapi.testclient import TestClient
+
+from app.core.config import settings
+
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_create_assistant_logs_assort_success_with_admin_user(
@@ -19,7 +21,7 @@ def test_create_assistant_logs_assort_success_with_admin_user(
     data = {
         "user_id": create_admin_user.uuid,
         "sds_id": create_sds_analisys_assistant_done.uuid,
-        "comment": "test"
+        "comment": "test",
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
@@ -45,7 +47,7 @@ def test_create_assistant_logs_assort_success_with_manager_user(
     data = {
         "user_id": create_manager_user.uuid,
         "sds_id": create_sds_analisys_assistant_done.uuid,
-        "comment": "test"
+        "comment": "test",
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
@@ -71,7 +73,7 @@ def test_create_assistant_logs_assort_success_with_superviser_user(
     data = {
         "user_id": create_supervisor_user.uuid,
         "sds_id": create_sds_analisys_assistant_done.uuid,
-        "comment": "test"
+        "comment": "test",
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
@@ -97,7 +99,7 @@ def test_create_assistant_logs_assort_success_with_assistant_user(
     data = {
         "user_id": create_assistant_user.uuid,
         "sds_id": create_sds_analisys_assistant_done.uuid,
-        "comment": "test"
+        "comment": "test",
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
@@ -122,7 +124,7 @@ def test_create_assistant_logs_assort_fail_with_normal_user(
     data = {
         "user_id": create_user.uuid,
         "sds_id": create_sds_analisys_assistant_done.uuid,
-        "comment": "test"
+        "comment": "test",
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts",  # noqa
@@ -175,6 +177,6 @@ def test_get_assistant_logs_assorts_fail_with_normal_user(
         headers=normal_user_token_headers,
     )
 
-    response = r.json()
+    r.json()
 
     assert r.status_code == 403

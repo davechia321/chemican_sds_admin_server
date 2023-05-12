@@ -3,7 +3,13 @@ import traceback
 from datetime import datetime
 from typing import Any, List, Optional
 
-from app import crud
+from fastapi import APIRouter, Body, Depends, Form, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app import crud, schemas
 from app.api import deps
 from app.constant.constant import LIMIT
 from app.constant.enum import RoleId, StatusId
@@ -11,26 +17,10 @@ from app.core.config import settings
 from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.slack import sendSlackNotification
-from app.schemas.assistant_log import (
-    AssistantLogBase,
-    AssistantLogCreate,
-)
-from app import schemas
+from app.schemas.assistant_log import AssistantLogBase, AssistantLogCreate
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.sds import SdsBase, SdsUpdateStatusId
 from app.schemas.sds_type import SdsTypeBase
-from fastapi import (
-    APIRouter,
-    Body,
-    Depends,
-    Form,
-    HTTPException,
-    Query,
-)
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
 
 router = APIRouter()
 
@@ -1100,14 +1090,16 @@ def get_sdses(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/expired")
-def get_expired_sdses(*, db: Session = Depends(deps.get_db),) -> None:
+def get_expired_sdses(
+    *, db: Session = Depends(deps.get_db),
+):
     try:
         sdses = crud.sds.get_expired_sdses(db)
         for_range = (len(sdses) // LIMIT) + 1
@@ -1120,11 +1112,10 @@ def get_expired_sdses(*, db: Session = Depends(deps.get_db),) -> None:
             )
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{sds_uuid}", response_model=GetSds)
@@ -1155,18 +1146,16 @@ def get_sds(
             has_sds_type=True,
         )
         if sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         res = jsonable_encoder({"sds": sds,})
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_uuid}/assistant/log/start", response_model=UpdateAdminSdsStartWork)
@@ -1179,15 +1168,11 @@ def update_admin_sds_assistant_log(
     try:
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid, has_assistant_log=True)
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_logs) > 0:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
         obj_in = SdsUpdateStatusId(status_id=StatusId.ASSISTANT_CHECKING,)
@@ -1202,16 +1187,16 @@ def update_admin_sds_assistant_log(
             deleted_at=None,
         )
         assistant_log = crud.assistant_log.create(db=db, obj_in=obj_in_assistant_log)
+        db.commit()
 
         res = jsonable_encoder({"sds": next_sds, "assistant_log": assistant_log,})
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put(
@@ -1228,15 +1213,11 @@ def update_admin_sds_assistant_log_crosscheck(
             db=db, uuid=sds_uuid, has_assistant_log_cross_check=True
         )
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_log_cross_checks) > 0:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
         obj_in = SdsUpdateStatusId(status_id=StatusId.CROSSCHECKING,)
@@ -1253,6 +1234,7 @@ def update_admin_sds_assistant_log_crosscheck(
         assistant_log_cross_check = crud.assistant_log_cross_check.create(
             db=db, obj_in=obj_in_assistant_log_cross_check
         )
+        db.commit()
 
         res = jsonable_encoder(
             {"sds": next_sds, "assistant_log_cross_check": assistant_log_cross_check,}
@@ -1260,11 +1242,10 @@ def update_admin_sds_assistant_log_crosscheck(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_id}", response_model=UpdateSds)
@@ -1314,14 +1295,10 @@ async def update_sds(
             has_sds_type=False,
         )
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         # ユーザーが編集中または完了にした場合は編集できなくする
         if prev_sds.status_id >= StatusId.PROCESSED:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # Admin以外はステータス変更をできなくする
         if supervisor.role_id <= RoleId.SUPERVISOR:
@@ -1735,21 +1712,20 @@ async def update_sds_status_id(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
 
         if prev_sds is None:
-            raise HTTPException(
-                status_code=400, detail="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存
         crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
+        db.commit()
+
         return JSONResponse(content=jsonable_encoder({}))
 
     except Exception as e:
+        db.rollback()
         print(e)
         print(traceback.format_exc())
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("/delete")
@@ -1776,14 +1752,15 @@ def delete_company_sdses(
                 StatusId.CROSSCHECKING,
             ]:
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
-
-        db.commit()
         sdses = crud.sds.updateDeletedAtBulk(
             db=db, uuid_list=sds_uuid_list, deleted_at=datetime.now(),
         )
+        db.commit()
         res = jsonable_encoder(sdses)
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
+        print(traceback.format_exc())
         return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)

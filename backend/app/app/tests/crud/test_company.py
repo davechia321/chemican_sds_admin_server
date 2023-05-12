@@ -4,12 +4,6 @@ from app import crud
 from app.constant.enum import PlanId
 from app.models.company import Company
 from app.schemas.company import CompanyCreate, CompanyUpdate
-from app.tests.constant.seed import (
-    customer_company_user_email,
-    customer_company_user_phone,
-    customer_company_user_position,
-    customer_company_user_department,
-)
 
 
 def test_create_company(
@@ -24,6 +18,7 @@ def test_create_company(
         subscription_id="",
     )
     company = crud.company.create(db, obj_in=company_in)
+    db.commit()
     assert company.uuid == company_in.uuid
     assert company.customer_id == company_in.customer_id
     assert company.subscription_id == company_in.subscription_id
@@ -52,6 +47,7 @@ def test_update_company(
         subscription_id="",
     )
     crud.company.update(db, db_obj=prev_company, obj_in=company_in)
+    db.commit()
 
     next_company = db.query(Company).filter(Company.uuid == create_company.uuid).first()
     if next_company is None:

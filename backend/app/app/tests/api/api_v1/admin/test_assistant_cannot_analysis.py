@@ -1,8 +1,9 @@
 import datetime
 
 import pytest
-from app.core.config import settings
 from fastapi.testclient import TestClient
+
+from app.core.config import settings
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))

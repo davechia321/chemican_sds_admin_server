@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import List, Optional
 
 from sqlalchemy.orm import Session, joinedload, noload
 
@@ -110,8 +110,7 @@ class CRUDAssistantLogCrossCheck(
             deleted_at=obj_in.deleted_at,
         )
         db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
+        db.flush()
         return db_obj
 
     def update(
@@ -132,8 +131,7 @@ class CRUDAssistantLogCrossCheck(
         assistant_log.ended_at = obj_in.ended_at
         assistant_log.deleted_at = obj_in.deleted_at
 
-        db.commit()
-        db.refresh(assistant_log)
+        db.flush()
 
         return assistant_log
 

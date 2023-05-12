@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import List, Optional
 
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 
@@ -111,8 +111,7 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             deleted_at=obj_in.deleted_at,
         )
         db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
+        db.flush()
         return db_obj
 
     def update(
@@ -133,15 +132,14 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         assistant_log.ended_at = obj_in.ended_at
         assistant_log.deleted_at = obj_in.deleted_at
 
-        db.commit()
-        db.refresh(assistant_log)
+        db.flush()
 
         return assistant_log
 
     def remove(self, db: Session, *, id: int) -> AssistantLog:
         obj = db.query(AssistantLog).get(id)
         db.delete(obj)
-        db.commit()
+        db.flush()
         return obj
 
 

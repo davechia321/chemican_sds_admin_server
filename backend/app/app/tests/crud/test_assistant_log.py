@@ -27,6 +27,7 @@ def test_create_assistant_log(
         deleted_at=None,
     )
     crud.assistant_log.create(db=db, obj_in=assistant_log_in)
+    db.commit()
 
     assistant_log_list = crud.assistant_log.get_by_user_id(
         db=db, user_id=create_assistant_user.uuid
@@ -64,6 +65,7 @@ def test_update_assistant_log(
     crud.assistant_log.update(
         db=db, id=create_assistant_log.id, obj_in=assistant_log_in
     )
+    db.commit()
 
     assistant_log_list = crud.assistant_log.get_by_user_id(
         db=db, user_id=create_assistant_user.uuid

@@ -1,10 +1,11 @@
 from typing import Optional
 
-from app.db.base_class import Base
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
+
+from app.db.base_class import Base
 
 
 class SdsSection14(Base):

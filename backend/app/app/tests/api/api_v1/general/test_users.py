@@ -4,13 +4,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.core.config import settings
 from app.constant.enum import RoleId
+from app.core.config import settings
 from app.tests.constant.seed import (
+    customer_company_user_department,
     customer_company_user_email,
     customer_company_user_phone,
     customer_company_user_position,
-    customer_company_user_department,
 )
 from app.tests.utils.utils import random_email, random_lower_string
 
@@ -36,7 +36,7 @@ def test_get_users_normal_user_me(
     client: TestClient,
     teardown_before_test,
     create_superuser,
-    normal_user_token_headers: Dict[str, str],
+    normal_user_token_headers,
     teardown,
 ) -> None:
     r = client.get(

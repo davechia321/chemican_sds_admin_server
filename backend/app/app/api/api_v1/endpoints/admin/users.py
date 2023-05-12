@@ -1,8 +1,9 @@
 import uuid
+import traceback
 from datetime import datetime
-from typing import Any, Optional, List
+from typing import Any, List, Optional
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -10,10 +11,10 @@ from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
 from app import crud
-from app.models import User
-from app.schemas import UserCreate, UserUpdate
 from app.api import deps
 from app.constant.enum import RoleId
+from app.models import User
+from app.schemas import UserCreate, UserUpdate
 
 router = APIRouter()
 
@@ -128,10 +129,10 @@ def admin_get_users(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("", response_model=AdminCreateUser)
@@ -163,10 +164,9 @@ def admin_create_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user is not None:
-            print(user)
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
         user_id = str(uuid.uuid4())
         user_in = UserCreate(
@@ -185,6 +185,8 @@ def admin_create_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
+        db.commit()
+
         res = jsonable_encoder(
             AdminCreateUser(
                 first_name=first_name,
@@ -200,10 +202,10 @@ def admin_create_user(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{user_id}", response_model=AdminCreateUser)
@@ -236,10 +238,9 @@ def admin_update_user(
     try:
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
-            print(user)
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
         user_in = UserUpdate(
             uuid=user.uuid,
@@ -254,6 +255,8 @@ def admin_update_user(
             phone=phone,
         )
         user = crud.user.update(db, db_obj=user, obj_in=user_in)
+
+        db.commit()
 
         res = jsonable_encoder(
             AdminUpdateUser(
@@ -271,10 +274,10 @@ def admin_update_user(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.delete("/{user_id}", response_model=AdminDeleteUser)
@@ -293,12 +296,14 @@ def admin_delete_user(
     try:
         user = crud.user.get_by_uuid(db, uuid=user_id)
         if user is None:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
 
         crud.user.delete(db, email=user.email)
+
+        db.commit()
 
         res = jsonable_encoder(
             AdminDeleteUser(
@@ -316,8 +321,8 @@ def admin_delete_user(
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)
 

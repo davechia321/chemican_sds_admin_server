@@ -1,4 +1,4 @@
-from typing import Optional, List
+from typing import List, Optional
 
 from sqlalchemy.orm import Session, joinedload
 
@@ -48,7 +48,7 @@ class CRUDWhitelistIp(CRUDBase[WhitelistIp, WhitelistIpCreate, WhitelistIpUpdate
         )
         db.delete(whitelist_ip)
 
-        db.commit()
+        db.flush()
 
         return whitelist_ip
 
@@ -59,7 +59,7 @@ class CRUDWhitelistIp(CRUDBase[WhitelistIp, WhitelistIpCreate, WhitelistIpUpdate
         for whitelist_ip in whitelist_ips:
             db.delete(whitelist_ip)
 
-        db.commit()
+        db.flush()
 
         return whitelist_ips
 

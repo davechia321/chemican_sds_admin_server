@@ -1,5 +1,12 @@
+import traceback
 import uuid
 from typing import Any
+
+from fastapi import APIRouter, Body, Depends
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
 
 from app import crud, schemas
 from app.api import deps
@@ -10,11 +17,6 @@ from app.plugin.aws import send_email
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
-from fastapi import APIRouter, Body, Depends, HTTPException
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic.networks import EmailStr
-from sqlalchemy.orm import Session
 
 router = APIRouter()
 
@@ -36,9 +38,9 @@ def create_company_with_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user:
-            raise HTTPException(
+            return JSONResponse(
                 status_code=400,
-                detail="The user with this username already exists in the system.",
+                content="The user with this username already exists in the system.",
             )
 
         company_id = str(uuid.uuid4())
@@ -134,11 +136,14 @@ https://meeting.eeasy.jp/t-shimizu/online
 """,
         )
 
-        res = jsonable_encoder(company)
+        db.commit()
+        obj_in_company.users = [obj_in_user]
+
+        res = jsonable_encoder(obj_in_company)
         return JSONResponse(content=res)
 
     except Exception as e:
+        db.rollback()
         print(e)
-        raise HTTPException(
-            status_code=400, detail="Bad Request",
-        )
+        print(traceback.format_exc())
+        return JSONResponse(status_code=400, content="Bad Request",)

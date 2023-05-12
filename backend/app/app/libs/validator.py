@@ -1,13 +1,14 @@
-import pandas as pd
-import pandera as pa
 import datetime
 import math
 import re
 
+import pandas as pd
+import pandera as pa
+
 from app.constant.constant import (
     COLUMN_SECTION8_ACGIH,
-    COLUMN_SECTION8_JSOH,
     COLUMN_SECTION8_DNEL_DMEL,
+    COLUMN_SECTION8_JSOH,
     COLUMN_SECTION8_SKIN_PROTECTION,
 )
 
@@ -1639,7 +1640,6 @@ def section8_validation(filepath):
     dnel_terms = ["Long-term", "Short-term", "-"]
     dnel_paths = ["経皮 ; Dermal", "吸入 ; Inhalation", "経口 ; Oral", "その他 ; Other", "-"]
     dnel_methods = ["Systemic", "Local", "-"]
-    skin_protection_labels = ["あり", "-"]
 
     # 第1章のデータ取得
     product_names = get_cells_from_section1_by_column_name(
@@ -1892,7 +1892,6 @@ def section8_dnel_dmel_validation(filepath):
 def section8_skin_protection_validation(filepath):
     sheet_name = "第8章 - Section 8 （保護具）"
     skiprows = 2
-    skin_protection_labels = ["あり", "-"]
 
     # バリデーション
     section8_schema = pa.DataFrameSchema(

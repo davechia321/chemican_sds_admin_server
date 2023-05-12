@@ -1,11 +1,11 @@
 import datetime
-from typing import Any, Dict, Optional, Union, List
+from typing import Any, Dict, List, Optional, Union
 
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.security import get_password_hash, verify_password
 from app.constant.enum import RoleId
+from app.core.security import get_password_hash, verify_password
 from app.crud.base import CRUDBase
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate
@@ -59,8 +59,8 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             is_active=True,
         )
         db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
+        db.flush()
+
         return db_obj
 
     def create_with_company(
@@ -69,16 +69,12 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         obj_in_data = jsonable_encoder(obj_in)
         db_obj = self.model(**obj_in_data, company_id=company_id)
         db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
+        db.flush()
+
         return db_obj
 
     def update(
-        self,
-        db: Session,
-        *,
-        db_obj: User,
-        obj_in: Union[UserUpdate, Dict[str, Any]],
+        self, db: Session, *, db_obj: User, obj_in: Union[UserUpdate, Dict[str, Any]],
     ) -> User:
         if isinstance(obj_in, dict):
             update_data = obj_in
@@ -94,8 +90,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         user = db.query(User).filter(User.email == email).one()
         user.deleted_at = datetime.datetime.now()
 
-        db.commit()
-        db.flush(user)
+        db.flush()
 
         return user
 
@@ -104,9 +99,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         for user in users:
             user.deleted_at = datetime.datetime.now()
 
-        db.commit()
-        for user in users:
-            db.flush(user)
+        db.flush()
 
         return users
 
