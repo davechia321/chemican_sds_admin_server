@@ -8,10 +8,5 @@ source ./config/load_env_test.sh
 set -e
 set -x
 
-# Let the DB start
-#poetry run python app/backend_pre_start.py
-
-# Run migrations
-poetry run alembic upgrade head
-
+# pytest実行
 poetry run pytest -s --cov=app --cov-report=term-missing app/tests "${@}"

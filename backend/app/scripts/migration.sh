@@ -1,23 +1,71 @@
 #! /usr/bin/env bash
 cd ..
 
-source ./config/env.sh
+echo "環境変数を読み込んでいます..."
+# 環境変数を読み込む
+TIMESTAMP=$(date +%Y%m%d%H%M%S)
+BACKUP_DIR="db-backup"
 
 # マイグレーションの適用先データベースをここで設定
-#  デフォルトはapp_test
-source ./config/env.test.sh
-# ローカルのappデータベースに適用する場合はこっちをコメントイン
-# source ./config/env.dev.sh
-# ステージングのapp_stgデータベースに適用する場合はこっちをコメントイン
-# source ./config/env.stg.sh
-# 本番環境のappデータベースに適用する場合はこっちをコメントイン
-# source ./config/env.prod.sh
+if [ "$1" = "dev" ]; then
+    set -a
+    source .dev.env
+    set +a
+elif [ "$1" = "test" ]; then
+    source ./config/load_env.sh
+    source ./config/load_env_test.sh
+else
+    echo "第一引数にはdevかtestを指定してください"
+    exit 1
+fi
 
-# alembicのスキーマを元にデータベースを最新の状態にする
-alembic upgrade head
+# 引数に "auto" が指定されている場合、ユーザー入力をスキップ
+if [ "$3" != "auto" ]; then
+    # 警告文の表示
+    echo "警告: $1 データベースのスキーマを変更します。"
+    echo "この操作は取り消せません。続行しますか？ (yes/no)"
 
-# データベースの状態を1つ前のスキーマに戻すときはこっちをコメントイン
-# alembic downgrade -1
+    # ユーザーの入力を取得
+    read user_input
+else
+    user_input="yes"
+fi
 
-# データベースを初期化した時にだけ使う(不要になったら削除予定)
-## python app/initial_data.py
+# ユーザーが 'yes' と入力した場合のみ、マイグレーションを実行
+if [ "$user_input" = "yes" ]; then
+    # バックアップを作成する
+    set -e
+    set -x
+    
+    echo "バックアップを作成しています..."
+    # バックアップディレクトリを作成
+    mkdir -p $BACKUP_DIR
+    # ホストとポートを分割
+    IFS=':' read -ra ADDR <<< "$SDS_SCAN_DB_HOST"
+    DB_HOST=${ADDR[0]}
+    DB_PORT=${ADDR[1]}
+    # バックアップを作成
+    PGPASSWORD=$SDS_SCAN_DB_PASSWORD pg_dump -U $SDS_SCAN_DB_USER_NAME -h $DB_HOST -p $DB_PORT -F t $SDS_SCAN_DB_DATABASE > $BACKUP_DIR/backup_$TIMESTAMP.tar
+
+    # バックアップの作成に成功したかどうかを確認
+    if [ $? -eq 0 ]; then
+        echo "バックアップが作成されました: $BACKUP_DIR/backup_$TIMESTAMP.tar"
+    else
+        echo "バックアップの作成に失敗しました。マイグレーションを続行しないでください。"
+        exit 1
+    fi
+    
+    # マイグレーションを実行する
+    if [ "$2" = "upgrade" ]; then
+        poetry run alembic upgrade head
+        echo "アップグレードが完了しました。"
+    elif [ "$2" = "downgrade" ]; then
+        poetry run alembic downgrade -1
+        echo "ダウングレードが完了しました。"
+    else
+        echo "第二引数にはupgradeかdowngradeを指定してください"
+        exit 1
+    fi
+else
+    echo "操作はキャンセルされました。"
+fi
