@@ -18,14 +18,14 @@
 
 ## 開発手順
 ### 環境変数ファイル
-1. `/backend/app/config`配下に`env.**<各環境ファイル>.sh`を配置
-    1. env.sh: 環境毎に共通の環境変数を配置
-    2. env.dev.sh: development環境用の環境変数
-    3. env.test.sh: test環境用の環境変数
+1. `/backend/app/`配下に`.dev.env`と`.test-db.env`を配置
+    1. .dev.env: 開発環境で使う環境変数
+    2. .test-db.env: ローカルでのpytest実行に使われるDB接続情報
+環境変数として設定するべき項目は`.dev.env.sample`と`.test-db.env.sample`を参照
 
 ### 環境構築(mac)
 1. `brew install postgresql`でPostgreSQLをインストールする
-2. `server/config/env.dev.sh`のCHEMICAN_DB_...を参考にPostgreSQLにrootユーザーを作成する
+2. PostgreSQLにrootユーザーを作成する
 3. Cloud SDKの[インストール](https://cloud.google.com/sdk/docs/install?hl=JA)。インストール後はgcloud、gsutil、bqがコマンドライン上で使用可能になる
 4. 自身のアカウントがプロジェクトのプリンシパルに追加されていることを確認し、ターミナルで`gcloud auth login`コマンドを実行し、ログインする。
 5. `gcloud config set project sds-scan`を実行し、production環境と接続できるようにする
@@ -83,7 +83,6 @@ npm run serve
 ```
 実行後にlocalhost:8080で表示確認する。
 
-
 ### スタイルチェック
 
 |  パッケージ名  |  備考  |
@@ -103,7 +102,7 @@ cd /backend/app/scripts
 
 1. テストのパッケージには[pytest](https://docs.pytest.org/en/latest/)を使用
 2. ローカルのpostgreSQLを起動。`brew services start postgresql`等
-3. `/server/config/env.sh`のDBの環境変数をローカルのPostgreSQLに接続できるように設定
+3. `.test-db.env`のDBの環境変数をローカルのPostgreSQLに接続できるように設定
 4. postgreSQLに`app_test`のデータベースを作成しておく
 5. `poetry shell`で仮想環境を起動
 6. テスト起動用のシェルスクリプトを実行すると、テストが自動的に実行される
@@ -152,22 +151,30 @@ cd /backend/app/scripts
 # 例: ./generateMigrationFile.sh "add_user_table"
 ```
 2. マイグレーションを実行し、最新のスキーマにDBを更新
-※この際、migration.shのファイル内で適用先のDBを指定する(デフォルトはapp_test)
+#### 開発環境へのマイグレーション実行方法
+migration.shの実行時の第一引数に実行先(devかtest), 第二引数にupgradeかdowngradeを指定
 
+devにupgradeを適用する例
 ```terminal:sh
 cd /backend/app/scripts
-./migration.sh
+./migration.sh dev upgrade
 ```
+警告文が表示されるので、適用する場合はyesと答える.
+upgrade時にはdb-backupフォルダに自動でバックアップファイルが作成される
+
+#### ステージング、本番環境へのマイグレーション実行方法
 ※stagingやproductionのDBに対してマイグレーションを実行する場合はCloud SQL Proxyを起動する必要がある。
 Cloud SQL Proxyの起動前にローカルのPostgresSQLを一旦停止してから、以下のコマンドを実行する。
 ```
 cloud_sql_proxy -instances=sds-scan:us-central1:sds-scan=tcp:5432
 ```
-ステージングのDB名、ユーザー名は環境変数を参照。
-### DBのダウングレード
-1. migration.shの`alembic upgrade head`をコメントアウト、`alembic downgrade -1`をコメントインする
-2. migration.shを実行
+そして、cloud_sql_migration.shを実行する。
+実行時の第一引数に実行先(stgかprod), 第二引数にupgradeかdowngradeを指定
+
+productionにdowngradeを適用する例
 ```terminal:sh
 cd /backend/app/scripts
-./migration.sh
+./cloud_sql_migration.sh prod downgrade
 ```
+
+Cloud SQLのバックアップも自動で作成される
