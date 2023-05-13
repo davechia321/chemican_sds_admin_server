@@ -60,7 +60,9 @@ jobs:
         gcloud config set project sds-scan
         # 環境変数の読み込みとテスト実行
         cd backend/app/scripts
-        chmod +x ./set_env_vars_and_run_pytest.sh
+        # alembicのmigrationを実行
+        ./migration.sh test upgrade auto
+        # pytest実行
         ./set_env_vars_and_run_pytest.sh
       env:
         SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
