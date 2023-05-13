@@ -63,7 +63,7 @@ jobs:
         # alembicのmigrationを実行
         ./migration.sh test upgrade auto
         # pytest実行
-        ./set_env_vars_and_run_pytest.sh
+        ./test.sh
       env:
         SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
         SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}

@@ -101,12 +101,6 @@ jobs:
       - name: Configure Poetry
         run: |
           echo "$HOME/.local/bin" >> $GITHUB_PATH
-
-      - name: Install dependencies
-        run: |
-          cd backend/app
-          poetry install
-
       # pytest実行
       - name: Run pytest
         run: |
@@ -115,20 +109,27 @@ jobs:
           gcloud config set project sds-scan
           # 環境変数の読み込みとテスト実行
           cd backend/app/scripts
-          chmod +x ./set_env_vars_and_run_pytest.sh
-          ./set_env_vars_and_run_pytest.sh
+          # alembicのmigrationを実行
+          ./migration.sh test upgrade auto
+          # pytest実行
+          ./test.sh
         env:
           SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
           SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
           SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
           SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
-
+      
       # backendをCloud Runにデプロイ
       - name: Deploy to Google Cloud Run
         run: |
           cd backend/app
           gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
           gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+
+      - name: Install dependencies
+        run: |
+          cd backend/app
+          poetry install
 
       # postgresqlの停止とポートの解放
       - name: stop postgresql and free up the port
@@ -147,10 +148,9 @@ jobs:
           mkdir /tmp/cloudsql
           ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
           sleep 10  # Allow time for the proxy to start
-
+        
       # Cloud SQLのバックアップとマイグレーション
       - name: Backup Cloud SQL and alemic upgrade
         run: |
           cd backend/app/scripts
-          chmod +x ./cloud_sql_migration.sh
           ./cloud_sql_migration.sh stg upgrade

@@ -5,9 +5,8 @@ cd ..
 source ./config/load_env.sh
 source ./config/load_env_test.sh
 
-cd ../app
-
 set -e
 set -x
 
-pytest -s --cov=app --cov-report=term-missing app/tests "${@}"
+# pytest実行
+poetry run pytest -s --cov=app --cov-report=term-missing app/tests "${@}"
