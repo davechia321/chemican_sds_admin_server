@@ -102,53 +102,6 @@ def read_user_me(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/open", response_model=schemas.User)
-def create_user_open(
-    *,
-    db: Session = Depends(deps.get_db),
-    password: str = Body(...),
-    email: EmailStr = Body(...),
-    first_name: str = Body(None),
-    last_name: str = Body(None),
-    middle_name: str = Body(None),
-) -> Any:
-    """
-    Create new user without the need to be logged in.
-    """
-    try:
-        if not settings.USERS_OPEN_REGISTRATION:
-            return JSONResponse(
-                status_code=403,
-                content="Open user registration is forbidden on this server",
-            )
-        user = crud.user.get_by_email(db, email=email)
-        if user:
-            return JSONResponse(
-                status_code=400,
-                content="The user with this username already exists in the system",
-            )
-        user_id = str(uuid.uuid4())
-        user_in = schemas.UserCreate(
-            uuid=user_id,
-            password=password,
-            email=email,
-            first_name=first_name,
-            last_name=last_name,
-            middle_name=middle_name,
-        )
-        user = crud.user.create(db, obj_in=user_in)
-
-        db.commit()
-
-        return user
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
 @router.get("/{user_id}", response_model=schemas.User)
 def read_user_by_id(
     user_id: str,
