@@ -853,7 +853,7 @@ export const actionsMain = {
     }
   ) {
     try {
-      const response = await generalApi.getCompanySdsesAsExcel(
+      const response = await generalApi.getCompanySdsesExport(
         context.state.token,
         payload.companyId,
         payload.statusIdList

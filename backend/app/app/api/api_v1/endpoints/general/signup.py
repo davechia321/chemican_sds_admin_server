@@ -21,7 +21,7 @@ from app.schemas.user import UserCreate
 router = APIRouter()
 
 
-@router.post("/", response_model=schemas.Company)
+@router.post("", response_model=schemas.Company)
 def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
