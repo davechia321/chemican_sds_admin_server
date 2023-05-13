@@ -5,6 +5,10 @@ rm -rf dist
 mkdir dist
 npm run build:stg
 
+revision=`date +"%Y%m%d%I%M%S"`
+sed -E -i '' "s/g_revision *= *'0'/g_revision='$revision'/g" ./functions/dist/index.html
+echo "{\"revision\": \"$revision\"}" > ./functions/dist/revision.json
+
 firebase login
 firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
 
