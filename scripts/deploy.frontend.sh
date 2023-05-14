@@ -32,22 +32,40 @@ chmod +x dist
 
 # ビルド&デプロイ
 export NODE_OPTIONS=--openssl-legacy-provider
+# 現在のOSを取得
+os=$(uname)
+# 本番環境へのデプロイ
 if [ "$1" = "prod" ]; then
   npm run build:prod
   
   echo "フロントエンドを本番環境へデプロイしています..."
   revision=`date +"%Y%m%d%I%M%S"`
-  sed -E -i '' "s/g_revision *= *'0'/g_revision='$revision'/g" ./dist/index.html
+  # OSによってsedコマンドを出し分け
+  if [ "$os" = "Darwin" ]; then
+    # macOS (Darwin) の場合
+    sed -E -i '' "s/g_revision *= *'0'/g_revision='$revision'/g" ./dist/index.html
+  else
+    # それ以外（主にLinux）の場合
+    sed -E -i "s/g_revision *= *'0'/g_revision='$revision'/g" ./dist/index.html
+  fi
   echo "{\"revision\": \"$revision\"}" > ./dist/revision.json
   
   firebase deploy --project=sds-ocr --only hosting:sds-ocr,functions
   echo "フロントエンドが本番環境へデプロイされました"
+# ステージング環境へのデプロイ
 elif [ "$1" = "stg" ]; then
   npm run build:stg
   
   echo "フロントエンドをステージング環境へデプロイしています..."
   revision=`date +"%Y%m%d%I%M%S"`
-  sed -E -i "s/g_revision *= *'0'/g_revision='$revision'/g" ./functions/dist/index.html
+  # OSによってsedコマンドを出し分け
+  if [ "$os" = "Darwin" ]; then
+    # macOS (Darwin) の場合
+    sed -E -i '' "s/g_revision *= *'0'/g_revision='$revision'/g" ./functions/dist/index.html
+  else
+    # それ以外（主にLinux）の場合
+    sed -E -i "s/g_revision *= *'0'/g_revision='$revision'/g" ./functions/dist/index.html
+  fi
   echo "{\"revision\": \"$revision\"}" > ./functions/dist/revision.json
   
   firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
