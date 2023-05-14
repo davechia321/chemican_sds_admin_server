@@ -101,6 +101,12 @@ jobs:
       - name: Configure Poetry
         run: |
           echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Install dependencies
+        run: |
+          cd backend/app
+          poetry install
+
       # pytest実行
       - name: Run pytest
         run: |
@@ -125,11 +131,6 @@ jobs:
           cd backend/app
           gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
           gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
-
-      - name: Install dependencies
-        run: |
-          cd backend/app
-          poetry install
 
       # postgresqlの停止とポートの解放
       - name: stop postgresql and free up the port
