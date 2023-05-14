@@ -7,8 +7,6 @@
 1. `/frontend`配下に`.env.**<各環境ファイル>`を配置(ファイル名の先頭の.(ドット)を忘れないこと)
    1. .env: 環境毎に共通の環境変数を配置
    2. .env.development: development 環境用の環境変数
-   3. .env.staging: staging 環境用の環境変数
-   4. .env.production: production 環境用の環境変数
 
 ### 環境構築(mac)
 

@@ -5,7 +5,11 @@ node_modules
 # local env files
 .env.local
 .env.*.local
-.env.*
+.env
+.env.development
+.env.staging
+.env.production
+.env.test
 
 # Log files
 npm-debug.log*
@@ -123,7 +127,7 @@ dist
 # vuepress build output
 .vuepress/dist
 
-# vuepress v2.x temp and cache directory
+# vuepress v2.x temp and cache direprodctory
 .temp
 .cache
 
