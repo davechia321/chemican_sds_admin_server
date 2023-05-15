@@ -59,6 +59,13 @@
 
 ### ステージング環境へデプロイ
 
+#### 自動デプロイの方法（推奨）
+stagingブランチに変更をマージすることで自動でデプロイが行われる。
+バックエンドのデプロイ前にはテストが実行され、テストに失敗するとデプロイは中断される。
+詳しくは[github workflow](https://github.com/GoodMoneyger/sds_scan/blob/master/.github/workflows/deploy_staging.yml)を参照
+
+#### 手動デプロイの方法
+リポジトリのルートで以下のコマンドを実行
 ```terminal:sh
 bash scripts/deploy.stg.sh
 ```
@@ -84,6 +91,13 @@ stgをprodに変更すれば、本番環境にバックエンドエンドのみ�
 
 
 ### 本番環境(production)へのデプロイ
+
+#### 自動デプロイの方法（推奨）
+masterブランチに変更を適用後、productionブランチにrebaseすることで自動でデプロイが行われる。
+バックエンドのデプロイ前にはテストが実行され、テストに失敗するとデプロイは中断される。
+詳しくは[github workflow](https://github.com/GoodMoneyger/sds_scan/blob/master/.github/workflows/deploy_production.yml)を参照
+
+#### 手動デプロイの方法（緊急対応時）
 
 以下のコマンドでデプロイし、その後の流れはステージング環境と同様
 ```terminal:sh
