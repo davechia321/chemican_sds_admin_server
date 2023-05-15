@@ -49,7 +49,8 @@ poetry shell
 
 ```shell:sh
 cd /backend/app/scripts
-./migration.sh
+./migration.sh dev upgrade
+./migration.sh test upgrade
 ```
 このとき、Pythonの実行パスが/backend/appになっていないとエラーが発生する。
 その場合は、以下のようにしてPYTHONPATHを設定する。
