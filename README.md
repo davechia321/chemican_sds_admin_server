@@ -62,16 +62,7 @@
 ```terminal:sh
 bash scripts/deploy.stg.sh
 ```
-Google Cloud SDKへのログインを促されるので承認。
-Service nameを求められるがここは空欄でOK
-```terminal:sh
-Service name (stg-sds-ocr):
-```
-regionの選択を求められるので、us-central1の番号を指定。
-※2023/04/01現在では29
-```terminal:sh
-Please enter numeric choice or text value (must exactly match list item):29
-```
+Google Cloud SDKへログインしていない場合は、ログインを促されるので承認。
 デプロイ完了したら、以下のアドレスでステージングにアクセスできる
 ※IPアドレスでアクセス制限がかかっているため、ケミカンのVPNを経由してアクセスすること。
 
