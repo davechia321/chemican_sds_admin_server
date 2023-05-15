@@ -31,6 +31,7 @@ export const mutations = {
     state.dashboardShowDrawer = payload;
   },
   addNotification(state: MainState, payload: AppNotification) {
+    state.notifications.splice(0);
     state.notifications.push(payload);
   },
   removeNotification(state: MainState, payload: AppNotification) {
