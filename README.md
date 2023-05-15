@@ -77,14 +77,20 @@ Please enter numeric choice or text value (must exactly match list item):29
 
 https://stg.sdsocr.com/
 
-なお、フロントエンドのみをデプロイしたい場合は以下を実行する。
+フロントエンドのみをデプロイしたい場合は以下を実行する。
 
 ```terminal:sh
-cd frontend
-
-firebase login
-firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
+bash scripts/deploy.frontend.sh stg
 ```
+stgをprodに変更すれば、本番環境にフロントエンドのみデプロイできる
+
+同様に、バックエンドのみをデプロイしたい場合は以下を実行する。
+
+```terminal:sh
+bash scripts/deploy.backend.sh stg
+```
+stgをprodに変更すれば、本番環境にバックエンドエンドのみデプロイできる
+
 
 ### 本番環境(production)へのデプロイ
 
