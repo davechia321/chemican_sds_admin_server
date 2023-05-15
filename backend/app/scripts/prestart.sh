@@ -1,8 +1,9 @@
 #! /usr/bin/env bash
 cd ..
 
-source ./config/env.sh
-source ./config/env.dev.sh
+set -a
+source .dev.env
+set +a
 
 # Let the DB start
 python app/backend_pre_start.py

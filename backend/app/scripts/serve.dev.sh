@@ -2,8 +2,9 @@
 cd ..
 
 # 環境変数を読み込む
-source ./config/env.sh
-source ./config/env.dev.sh
+set -a
+source .dev.env
+set +a
 
 set -e
 

@@ -58,28 +58,9 @@ jobs:
         run: |
           # GCP Service Accountの認証
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
-          gcloud config set project sds-ocr
 
-          # Make the script executable
-          # TODO: .envファイルをgit管理すれば不要になる
-          chmod +x scripts/load_frontend_env.sh
-          chmod +x scripts/load_frontend_env_stg.sh
-
-          # Load environment variables from GCP Secret Manager
-          source scripts/load_frontend_env.sh
-          source scripts/load_frontend_env_stg.sh
-
-          cd frontend
-          mkdir dist
-          chmod +x dist
-          export NODE_OPTIONS=--openssl-legacy-provider
-          npm run build:stg
-
-          revision=`date +"%Y%m%d%I%M%S"`
-          sed -E -i "s/g_revision *= *'0'/g_revision='$revision'/g" ./functions/dist/index.html
-          echo "{\"revision\": \"$revision\"}" > ./functions/dist/revision.json
-
-          firebase deploy --project=sds-ocr --only hosting:stg-sds-ocr,functions
+          # 環境変数の読み込みとデプロイ
+          ./scripts/deploy.frontend.sh stg
 
       # backend用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Backend'
@@ -112,23 +93,22 @@ jobs:
         run: |
           # GCP Service Accountの認証
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
-          gcloud config set project sds-scan
           # 環境変数の読み込みとテスト実行
           cd backend/app/scripts
-          chmod +x ./set_env_vars_and_run_pytest.sh
-          ./set_env_vars_and_run_pytest.sh
+          # alembicのmigrationを実行
+          ./migration.sh test upgrade auto
+          # pytest実行
+          ./test.sh
         env:
           SDS_SCAN_DB_HOST: ${{ secrets.TEST_DB_HOST }}
           SDS_SCAN_DB_DATABASE: ${{ secrets.TEST_DB_DATABASE }}
           SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
           SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
-
+      
       # backendをCloud Runにデプロイ
       - name: Deploy to Google Cloud Run
         run: |
-          cd backend/app
-          gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
-          gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
+          ./scripts/deploy.backend.sh stg
 
       # postgresqlの停止とポートの解放
       - name: stop postgresql and free up the port
@@ -147,10 +127,9 @@ jobs:
           mkdir /tmp/cloudsql
           ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
           sleep 10  # Allow time for the proxy to start
-
+        
       # Cloud SQLのバックアップとマイグレーション
       - name: Backup Cloud SQL and alemic upgrade
         run: |
           cd backend/app/scripts
-          chmod +x ./cloud_sql_migration.sh
           ./cloud_sql_migration.sh stg upgrade

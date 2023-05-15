@@ -5,7 +5,11 @@ node_modules
 # local env files
 .env.local
 .env.*.local
-.env.*
+.env
+.env.development
+.env.staging
+.env.production
+.env.test
 
 # Log files
 npm-debug.log*
