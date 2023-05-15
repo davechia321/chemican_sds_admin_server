@@ -44,7 +44,9 @@
           :to="{ name: 'adminSdsCrossCheckCompleted' }"
           >ダブルチェック完了SDS</v-tab
         >
-        <v-tab v-if="isAdmin" :to="{ name: 'adminSdsList' }">SDS一覧</v-tab>
+        <v-tab v-if="isManagerAndMore" :to="{ name: 'adminSdsList' }"
+          >SDS一覧</v-tab
+        >
         <v-tab v-if="isAdmin" :to="{ name: 'adminUsers' }">ユーザー管理 </v-tab>
       </v-tabs>
     </div>
@@ -79,5 +81,11 @@ const isSupervisorAndMore = computed((): boolean => {
   const roleId = readUserProfile(store)['role_id'];
 
   return roleId >= RoleId.SUPERVISOR.value;
+});
+
+const isManagerAndMore = computed((): boolean => {
+  const roleId = readUserProfile(store)['role_id'];
+
+  return roleId >= RoleId.MANAGER.value;
 });
 </script>
