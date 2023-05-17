@@ -34,10 +34,13 @@ import { checkRevision } from '@/revision_check';
 import { onMounted } from 'vue';
 
 onMounted(async () => {
-  try {
-    await checkRevision();
-  } catch (error) {
-    console.error('Error checking revision:', error);
+  const env = process.env.VUE_APP_ENV;
+  if (env === 'production' || env === 'staging') {
+    try {
+      await checkRevision();
+    } catch (error) {
+      console.error('Error checking revision:', error);
+    }
   }
 });
 </script>

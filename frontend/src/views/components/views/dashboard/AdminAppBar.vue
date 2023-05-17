@@ -65,6 +65,10 @@ import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
 import AdminDashboardMenu from '@/views/components/common/AdminDashboardMenu.vue';
 
+import { checkRevision } from '@/revision_check';
+import router from '@/router';
+import { onMounted } from 'vue';
+
 const isAdmin = computed((): boolean => {
   const roleId = readUserProfile(store)['role_id'];
 
@@ -87,5 +91,17 @@ const isManagerAndMore = computed((): boolean => {
   const roleId = readUserProfile(store)['role_id'];
 
   return roleId >= RoleId.MANAGER.value;
+});
+
+onMounted(async () => {
+  const env = process.env.VUE_APP_ENV;
+  if (env === 'production' || env === 'staging') {
+    try {
+      await checkRevision();
+    } catch (error) {
+      console.error('Error checking revision:', error);
+      router.push({ name: 'admin-login' });
+    }
+  }
 });
 </script>
