@@ -1,6 +1,8 @@
 #!/bin/bash
 export ENV="test"
-export ORIGIN_URL="http://localhost"
+export ORIGIN_URL=$(gcloud secrets versions access latest --secret="TEST_ORIGIN_URL")
+export API_SERVER_HOST=$(gcloud secrets versions access latest --secret="TEST_API_SERVER_HOST")
+export BACKEND_CORS_ORIGINS=$(gcloud secrets versions access latest --secret="TEST_BACKEND_CORS_ORIGINS")
 export DEFAULT_MODULE_NAME=app.main
 export MODULE_NAME=${MODULE_NAME:-$DEFAULT_MODULE_NAME}
 export VARIABLE_NAME=${VARIABLE_NAME:-app}
@@ -21,8 +23,11 @@ if [ -z "$SDS_SCAN_DB_HOST" ]; then
   set +a
 fi
 
+export SENTRY_DSN=""
+
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
 export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
+export BIND=$(gcloud secrets versions access latest --secret="BIND")
 
 if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
   export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/dev.json"
@@ -44,8 +49,6 @@ export SLACK_WEBHOOK_URL_INQUIRY=$(gcloud secrets versions access latest --secre
 export AWS_SES_REGION=$(gcloud secrets versions access latest --secret="AWS_SES_REGION")
 export AWS_SES_ACCESS_KEY=$(gcloud secrets versions access latest --secret="AWS_SES_ACCESS_KEY")
 export AWS_SES_SECRET_KEY=$(gcloud secrets versions access latest --secret="AWS_SES_SECRET_KEY")
-
-export BITLY_API_TOKEN=$(gcloud secrets versions access latest --secret="BITLY_API_TOKEN")
 
 # 毎日更新するプラン
 export STRIPE_PRICE_FREE=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_FREE")

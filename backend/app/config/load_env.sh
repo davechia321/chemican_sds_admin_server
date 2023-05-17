@@ -1,8 +1,6 @@
 #!/bin/bash
-export API_SERVER_HOST=$(gcloud secrets versions access latest --secret="API_SERVER_HOST")
 export API_SERVER_PATH_PREFIX=$(gcloud secrets versions access latest --secret="API_SERVER_PATH_PREFIX")
 
-export BACKEND_CORS_ORIGINS=$(gcloud secrets versions access latest --secret="BACKEND_CORS_ORIGINS")
 export PROJECT_NAME=$(gcloud secrets versions access latest --secret="PROJECT_NAME")
 
 export SMTP_TLS=true
@@ -14,8 +12,6 @@ export EMAILS_FROM_EMAIL=$(gcloud secrets versions access latest --secret="EMAIL
 export EMAILS_FROM_NAME=$(gcloud secrets versions access latest --secret="EMAILS_FROM_NAME")
 
 export USERS_OPEN_REGISTRATION=false
-
-export SENTRY_DSN=""
 
 export SMTP_HOST="$SMTP_HOST"
 
