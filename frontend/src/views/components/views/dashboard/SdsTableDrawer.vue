@@ -115,10 +115,10 @@
         <div class="row">
           <div
             v-bind:class="{
-              'col-12': selectedPdfDisplayDetailViewOption === 'none',
               'col-6': selectedPdfDisplayDetailViewOption === 'default',
               'col-8': selectedPdfDisplayDetailViewOption === 'min',
               'col-4': selectedPdfDisplayDetailViewOption === 'max',
+              'col-12': selectedPdfDisplayDetailViewOption === 'none',
             }"
           >
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -517,10 +517,10 @@
           </div>
           <div
             v-bind:class="{
-              'd-none': selectedPdfDisplayDetailViewOption === 'none',
               'col-6': selectedPdfDisplayDetailViewOption === 'default',
               'col-4': selectedPdfDisplayDetailViewOption === 'min',
               'col-8': selectedPdfDisplayDetailViewOption === 'max',
+              'd-none': selectedPdfDisplayDetailViewOption === 'none',
             }"
           >
             <PdfViewer
@@ -547,48 +547,48 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 import SdsTableSection15, {
-  SdsSection15,
+SdsSection15,
 } from '@/views/components/views/dashboard/SdsTableSection15.vue';
 import SdsTableSection1Importer, {
-  SdsSection1Importer,
+SdsSection1Importer,
 } from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection1Manufacturer, {
-  SdsSection1Manufacturer,
+SdsSection1Manufacturer,
 } from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
 import SdsTableSection2Ghs, {
-  ReproductiveToxicity,
-  SdsSection2Ghs,
-  ToxicityRepeatedExposure,
-  ToxicitySingleExposure,
+ReproductiveToxicity,
+SdsSection2Ghs,
+ToxicityRepeatedExposure,
+ToxicitySingleExposure,
 } from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection2Label, {
-  SdsSection2Label,
+SdsSection2Label,
 } from '@/views/components/views/dashboard/SdsTableSection2Label.vue';
 import SdsTableSection3, {
-  SdsSection3,
+SdsSection3,
 } from '@/views/components/views/dashboard/SdsTableSection3.vue';
 import SdsTableSection8, {
-  SdsSection8,
+SdsSection8,
 } from '@/views/components/views/dashboard/SdsTableSection8.vue';
 import SdsTableSection8ACGIH, {
-  SdsSection8ACGIH,
+SdsSection8ACGIH,
 } from '@/views/components/views/dashboard/SdsTableSection8ACGIH.vue';
 import SdsTableSection8DNELDMEL, {
-  SdsSection8DNELDMEL,
+SdsSection8DNELDMEL,
 } from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
 import SdsTableSection8JSOH, {
-  SdsSection8JSOH,
+SdsSection8JSOH,
 } from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
 import SdsTableSection9, {
-  SdsSection9,
+SdsSection9,
 } from '@/views/components/views/dashboard/SdsTableSection9.vue';
 import {
-  PropType,
-  computed,
-  onBeforeMount,
-  ref,
-  watch,
-  watchEffect,
+PropType,
+computed,
+onBeforeMount,
+ref,
+watch,
+watchEffect,
 } from 'vue';
 export interface SdsProduct {
   id: number;
@@ -988,7 +988,7 @@ const isValidSection8DNELDMEL = ref<Array<Array<boolean>>>([]);
 const isValidSection9 = ref<Array<Array<boolean>>>([]);
 const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
-const selectedPdfDisplayDetailViewOption = ref<string>('none');
+const selectedPdfDisplayDetailViewOption = ref<string>('default');
 const productIndex = ref<number>(0);
 
 const isValidForm = computed((): boolean => {
