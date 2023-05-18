@@ -25,14 +25,18 @@
           @input="updatesafetyDataSheets(index, $event)"
         />
       </template>
-      <template v-slot:item.detail="{ item, index }">
-        <v-icon
-          class="mr-3"
-          v-if="!item.deleted_at"
-          @click.stop="emits('showSdsDetail', item, index)"
-        >
-          mdi-file-document-outline
-        </v-icon>
+      <template v-slot:item.name="{ item, index }">
+        <div v-if="!item.deleted_at" class="sds-list-pdf-name">
+          <v-icon
+            class="mr-3"
+            @click.stop="emits('showSdsDetail', item, index)"
+          >
+            mdi-file-pdf-box
+          </v-icon>
+          <span @click.stop="emits('showSdsDetail', item, index)">
+            {{ omitString(item.name, 30) }}
+          </span>
+        </div>
         <v-tooltip top v-else>
           <template v-slot:activator="{ on, attrs }">
             <v-icon
@@ -47,14 +51,6 @@
           </template>
           <span>ユーザー側で削除済みのSDS</span>
         </v-tooltip>
-      </template>
-      <template v-slot:item.name="{ item }">
-        <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
-          <v-icon>mdi-file-pdf-box</v-icon>
-          <span>
-            {{ omitString(item.name, 20) }}
-          </span>
-        </div>
       </template>
       <template v-slot:item.uuid="{ item }">
         <v-chip
@@ -109,13 +105,13 @@
 </template>
 
 <script setup lang="ts">
+import { FormItem } from '@/interfaces/lib/model';
 import { DateTime } from 'luxon';
 import { PropType, computed } from 'vue';
-import { FormItem } from '@/interfaces/lib/model';
 
+import { Sds } from '@/interfaces/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { formatToDate, omitString } from '@/lib/formatter';
-import { Sds } from '@/interfaces/model/general/sds';
 
 export interface CompanySds extends Sds {
   check: boolean;
@@ -223,7 +219,6 @@ const fetchItems = () => {
 
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
-  { text: '詳細', value: 'detail', sortable: false, width: '30px' },
   { text: 'PDF名', value: 'name', sortable: false, width: '200px' },
   { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
   { text: 'ステータス', value: 'status_id', sortable: false, width: '120px' },
