@@ -27,7 +27,6 @@ export SENTRY_DSN=""
 
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
 export SDS_GOLANG_API=$(gcloud secrets versions access latest --secret="SDS_GOLANG_API_STG")
-export BIND=$(gcloud secrets versions access latest --secret="BIND")
 
 if [ -z "$GOOGLE_APPLICATION_CREDENTIALS" ]; then
   export GOOGLE_APPLICATION_CREDENTIALS="serviceAccount/dev.json"
