@@ -5,20 +5,17 @@ import { GetAdminAssistantLogsWithSds } from '@/interfaces/api/admin/assistantLo
 import { AdminSdsAssortLogResponse } from '@/interfaces/api/admin/assistantLogAssort';
 import { AdminGetAssistantLogCrossChecksWithSdsResponse } from '@/interfaces/api/admin/assistantLogCrossCheck';
 import {
-  SdsAdminShowResponse,
   AdminCreateCompanyRequestBody,
   AdminCreateCompanyResponse,
   AdminGetCompaniesResponseUnit,
-  UpdateAdminSdsRequestBody,
+  SdsAdminShowResponse
 } from '@/interfaces/api/admin/company';
-import { CompanySdsSingleResponse } from '@/interfaces/api/general/company';
 import {
   AdminUpdateSdsRequestBody,
   AdminUpdateSdsResponse,
-  IndexAdminSds,
-  UpdateAdminSdsAssistantLogResponse,
-  UpdateAdminSdsSection8RequestBody,
   DeleteSdsesRequestBody,
+  IndexAdminSds,
+  UpdateAdminSdsAssistantLogResponse
 } from '@/interfaces/api/admin/sds';
 import {
   AdminCreateUserRequestBody,
@@ -27,6 +24,7 @@ import {
   AdminUpdateUserRequestBody,
   AdminUpdateUserResponse,
 } from '@/interfaces/api/admin/user';
+import { CompanySdsSingleResponse } from '@/interfaces/api/general/company';
 import axios from 'axios';
 
 function authHeaders(token: string) {
@@ -47,7 +45,7 @@ export const adminApi = {
   },
   async adminGetCompanies(token: string) {
     return axios.get<Array<AdminGetCompaniesResponseUnit>>(
-      `${apiUrl}/api/v1/admin/companies/`,
+      `${apiUrl}/api/v1/admin/companies`,
       authHeaders(token)
     );
   },
