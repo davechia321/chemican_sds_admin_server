@@ -8,10 +8,9 @@ from hubspot import HubSpot
 
 HUBSPOT_TOKEN = os.getenv("HUBSPOT_TOKEN")
 api_client = HubSpot(access_token=HUBSPOT_TOKEN)
-service_name = "無料プラン"
 
 
-def search_contact_by_email(mail):
+def api_search_contact_by_email(mail):
     public_object_search_request = PublicObjectSearchRequest(
         properties=["email", "hs_lead_status"], query=mail
     )
@@ -20,7 +19,7 @@ def search_contact_by_email(mail):
     )
 
 
-def create_contact(properties):
+def api_create_contact(properties):
     simple_public_object_input = SimplePublicObjectInput(properties=properties)
     try:
         return api_client.crm.contacts.basic_api.create(
@@ -31,7 +30,20 @@ def create_contact(properties):
         return None
 
 
-def update_contact_status(contact_id, status):
+def create_new_contact(mail, company, tel, firstname, lastname, service_name):
+    new_contact_properties = {
+        "email": mail,
+        "company": company,
+        "phone": tel,
+        "firstname": firstname,
+        "lastname": lastname,
+        "contact_service": service_name,
+        "lifecyclestage": "lead",
+    }
+    return api_create_contact(new_contact_properties)
+
+
+def api_update_contact_status(contact_id, status):
     simple_public_object_input = SimplePublicObjectInput(
         properties={"hs_lead_status": status}
     )
@@ -46,33 +58,32 @@ def update_contact_status(contact_id, status):
 
 
 def update_hubspot_contact_status(
-    company, department, jobtitle, firstname, lastname, mail, tel, status
+    company, department, jobtitle, firstname, lastname, mail, tel, status, service_name
 ):
-    contact = search_contact_by_email(mail)
+    contact = api_search_contact_by_email(mail)
     contact_exists = contact.total > 0
 
     if contact_exists:
         contact_id = contact.results[0].id
         hs_lead_status = contact.results[0].properties["hs_lead_status"]
     else:
-        new_contact_properties = {
-            "email": mail,
-            "company": company,
-            "phone": tel,
-            "firstname": firstname,
-            "lastname": lastname,
-            "contact_service": service_name,
-            "lifecyclestage": "lead",
-        }
-        contact = create_contact(new_contact_properties)
+        contact = create_new_contact(
+            mail=mail,
+            company=company,
+            tel=tel,
+            firstname=firstname,
+            lastname=lastname,
+            service_name=service_name,
+        )
         if contact is None:
             return "Error：詳細を確認してください"
 
         contact_id = contact.id
         hs_lead_status = contact.properties.get("hs_lead_status")
 
-    if hs_lead_status is None or hs_lead_status == "NEW":
-        updated_contact = update_contact_status(contact_id, status)
+    # サインアップやSDSアップロード処理、かつリードステータスが未入力 or 無料サインアップの時のみステータス更新
+    if (hs_lead_status is None or hs_lead_status == "NEW") and service_name == "無料プラン":
+        updated_contact = api_update_contact_status(contact_id, status)
         if updated_contact is None:
             return "Error：詳細を確認してください"
 

@@ -92,6 +92,7 @@ def create_company_with_user(
             mail=email,
             tel=phone,
             status="NEW",
+            service_name="無料プラン",
         )
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
