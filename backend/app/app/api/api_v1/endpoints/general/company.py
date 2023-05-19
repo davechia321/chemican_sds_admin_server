@@ -1634,6 +1634,7 @@ async def post_sdses(
             mail=current_user.email,
             tel=current_user.phone,
             status="OPEN",
+            service_name="無料プラン",
         )
 
         sendSlackNotification(
