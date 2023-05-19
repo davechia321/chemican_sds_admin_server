@@ -1,4 +1,5 @@
 #!/bin/bash
+
 echo "Project IDを設定しています..."
 # 現在認証されているアカウントを取得
 account=$(gcloud auth list --format="value(account)" --filter=status:ACTIVE)
@@ -42,6 +43,7 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
+set -e
 # 現在のOSを取得
 os=$(uname)
 # 本番環境へのデプロイ

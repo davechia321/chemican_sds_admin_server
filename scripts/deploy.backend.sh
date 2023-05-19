@@ -1,4 +1,6 @@
 #!/bin/bash
+set -e
+
 echo "Project IDを設定しています..."
 # 現在認証されているアカウントを取得
 account=$(gcloud auth list --format="value(account)" --filter=status:ACTIVE)
