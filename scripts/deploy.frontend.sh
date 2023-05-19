@@ -32,6 +32,16 @@ chmod +x dist
 
 # ビルド&デプロイ
 export NODE_OPTIONS=--openssl-legacy-provider
+
+# NODE_OPTIONSの設定が受け入れられるかどうかをチェック
+node -e "" &> /dev/null
+if [ $? -ne 0 ]; then
+  echo "Error: Invalid NODE_OPTIONS"
+  echo "Node.jsのバージョンが間違っている可能性があります。"
+  echo "nvm use v18.14.0を実行してみてください。"
+  exit 1
+fi
+
 # 現在のOSを取得
 os=$(uname)
 # 本番環境へのデプロイ
