@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.plugin.aws import send_email
 from app.plugin.slack import sendSlackNotification
+from app.plugin.hubspot import update_hubspot_contact_status
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
 
@@ -46,7 +47,9 @@ def create_company_with_user(
         company_id = str(uuid.uuid4())
         user_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id, company_name=company_name, email=email,
+            company_id=company_id,
+            company_name=company_name,
+            email=email,
         )
 
         obj_in_company = CompanyCreate(
@@ -75,12 +78,24 @@ def create_company_with_user(
             phone=phone,
         )
         company = crud.company.create_with_user(
-            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
+            db,
+            obj_in_company=obj_in_company,
+            obj_in_user=obj_in_user,
         )
 
+        hubspot_url = update_hubspot_contact_status(
+            company=company_name,
+            department=department,
+            jobtitle=position,
+            firstname=first_name,
+            lastname=last_name,
+            mail=email,
+            tel=phone,
+            status="NEW",
+        )
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}",  # noqa
+            text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
         send_email(
             toList=[email],
@@ -146,4 +161,7 @@ https://meeting.eeasy.jp/t-shimizu/online
         db.rollback()
         print(e)
         print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
