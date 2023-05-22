@@ -43,12 +43,9 @@ jobs:
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
           gcloud config set project sds-scan
 
-      # Google Cloud Secret ManagerからWEBHOOK_URL取得
-      - id: secrets
-        uses: google-github-actions/get-secretmanager-secrets@v0.5.0
-        with:
-          secrets: |
-            SLACK_WEBHOOK_URL=projects/274807561779/secrets/SLACK_WEBHOOK_URL_ENG/versions/latest
+      # SLACK_WEBHOOK_URLを環境変数にセット
+      - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
+        run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
 
       # 最新のコミットメッセージを取得
       - id: get_commit
@@ -61,7 +58,7 @@ jobs:
           status: Starting
           text: 'masterブランチに変更が加えられたので、Stagingへデプロイを開始します。%0A最新のコミットメッセージは "${{ steps.get_commit.outputs.message }}". %0A[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
         env:
-          SLACK_WEBHOOK_URL: ${{ steps.secrets.outputs.SLACK_WEBHOOK_URL }}
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
 
       #frontend依存関係のインストール
       - name: Set up Node.js 18.14.0
@@ -175,4 +172,4 @@ jobs:
           status: ${{ job.status }}
           text: '@here Stagingへのデプロイが完了しました。 結果は ${{ job.status }}. %0A最新のコミットメッセージは"${{ steps.get_commit.outputs.message }}". %0A[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
         env:
-          SLACK_WEBHOOK_URL: ${{ steps.secrets.outputs.SLACK_WEBHOOK_URL }}
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
