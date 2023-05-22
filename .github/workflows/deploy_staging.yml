@@ -57,7 +57,13 @@ jobs:
         with:
           status: custom
           fields: workflow,job,commit
-          text: 'masterブランチに変更が加えられたので、Stagingへデプロイを開始します。\\n最新のコミットメッセージは "${{ steps.get_commit.outputs.message }}". \\n[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: `masterブランチに変更が加えられたので、Stagingへデプロイを開始します。\\n最新のコミットメッセージは "${{ steps.get_commit.outputs.message }}". \\n[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})`,
+              }]
+            }
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
 
