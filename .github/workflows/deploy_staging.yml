@@ -35,6 +35,13 @@ jobs:
         uses: 'google-github-actions/auth@v1'
         with:
           credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
+      
+      # GCP Service Accountの認証
+      - name: 'Activate Service Account'
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
 
       # Google Cloud Secret ManagerからWEBHOOK_URL取得
       - id: secrets
