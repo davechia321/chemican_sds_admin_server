@@ -1,9 +1,11 @@
 export interface InquiryRequestBody {
+  email: string;
   first_name: string;
   last_name: string;
   middle_name: string;
   company_name: string;
-  email: string;
+  department: string;
+  position: string;
   phone: string;
 }
 

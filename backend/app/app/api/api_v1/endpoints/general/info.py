@@ -1,25 +1,30 @@
 from typing import Any
 
 import requests
-from fastapi import APIRouter, Body
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-
 from app import schemas
 from app.constant.enum import PlanId
 from app.core.config import settings
 from app.plugin.aws import send_email
+from app.plugin.hubspot import api_search_contact_by_email, create_new_contact
 from app.plugin.slack import sendSlackNotification
+from fastapi import APIRouter, Body
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
 
 router = APIRouter()
 
 
 @router.post("/inquiry", response_model=schemas.Msg, status_code=201)
 def send_document(
-    user_name: str = Body(..., min_length=1),
-    company_name: str = Body(..., min_length=1),
-    email: str = Body(..., min_length=1),
-    phone: str = Body(..., min_length=1),
+    first_name: str = Body(...),
+    last_name: str = Body(...),
+    middle_name: str = Body(...),
+    department: str = Body(...),
+    position: str = Body(...),
+    phone: str = Body(...),
+    company_name: str = Body(...),
+    email: EmailStr = Body(...),
 ) -> Any:
     """
     Form:
@@ -32,17 +37,44 @@ def send_document(
     """
 
     try:
+        contact = api_search_contact_by_email(email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            hubspot_url = (
+                    f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+                )
+        else:
+            service_name="資料請求"
+            contact = create_new_contact(
+                mail=email,
+                company=company_name,
+                phone=phone,
+                firstname=first_name,
+                lastname=last_name,
+                service_name=service_name,
+            )
+
+            if contact is None:
+                hubspot_url = "Error：詳細を確認してください"
+            else:
+                contact_id = contact.id
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+                )
+
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,
-            text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {user_name}\nEmail: {email}\n連絡先: {phone}",  # noqa
+            text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=[email],
-            subject=f"[ケミカン][概要資料]の送付 - {user_name}様",
+            subject=f"[ケミカン][概要資料]の送付 - {last_name + first_name}様",
             files=[{"data": file, "name": "3minutes_chemican.pdf"}],
             content=f"""
-{user_name}様
+{last_name + first_name}様
 
 お世話になります。ケミカンです。
 ケミカンに興味を持っていただき、大変ありがとうございます。
