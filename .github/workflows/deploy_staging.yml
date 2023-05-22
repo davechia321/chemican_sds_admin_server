@@ -150,6 +150,6 @@ jobs:
         uses: 8398a7/action-slack@v3
         with:
           status: ${{ job.status }}
-          text: 'Deploy completed. The result was ${{ job.status }}. %0AThe last commit was "${{ steps.get_commit.outputs.message }}". %0A[View commit](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
+          text: '@here Staging deploy completed. The result was ${{ job.status }}. %0AThe last commit was "${{ steps.get_commit.outputs.message }}". %0A[View commit](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
         env:
           SLACK_WEBHOOK_URL: ${{ steps.secrets.outputs.SLACK_WEBHOOK_URL }}
