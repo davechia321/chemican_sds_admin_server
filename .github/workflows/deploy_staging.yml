@@ -61,7 +61,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `masterブランチに変更が加えられたので、Stagingへデプロイを開始します。\n[最新のコミットメッセージ]\n ${{ steps.get_commit.outputs.message }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}`,
+                text: `masterブランチに変更が加えられたので、Stagingへデプロイを開始します。`,
               }]
             }
         env:
@@ -182,7 +182,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `<!here> Stagingへのデプロイが完了しました。結果は ${{ job.status }}. \n[最新のコミットメッセージ]\n ${{ steps.get_commit.outputs.message }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}`,
+                text: `Stagingへのデプロイが完了しました。結果は ${{ job.status }}! \n\n[最新のコミットメッセージ]\n ${{ steps.get_commit.outputs.message }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}`,
               }]
             }
         env:
