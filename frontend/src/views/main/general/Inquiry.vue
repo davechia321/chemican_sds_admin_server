@@ -19,10 +19,15 @@
                 <template v-slot:content>
                   <v-card-text>
                     <InquryForm
+                      :isValidForm.sync="isValidForm"
                       :email.sync="email"
-                      :userName.sync="userName"
+                      :firstName.sync="firstName"
+                      :lastName.sync="lastName"
+                      :middleName.sync="middleName"
                       :companyName.sync="companyName"
                       :phone.sync="phone"
+                      :department.sync="department"
+                      :position.sync="position"
                       @update:isValidForm="isValidForm = $event"
                     />
                     <div class="text-body-1 text-center">
@@ -55,38 +60,25 @@
 </template>
 
 <script setup lang="ts">
-import { store } from '@/store/index';
-import { ref } from 'vue';
-
-import { InquiryRequestBody } from '@/interfaces/api/general/info';
-import { dispatchPostInquiry } from '@/store/main/actionsMain';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import InquryForm from '@/views/components/views/inqury/InquryForm.vue';
 
-const isValidForm = ref<boolean>(false);
-const isLoading = ref<boolean>(false);
-const userName = ref<string>('');
-const companyName = ref<string>('');
-const email = ref<string>('');
-const phone = ref<string>('');
+import { useInquiryComposable } from '@/views/composables/main/general/useInquiry';
 
-const submit = async (): Promise<void> => {
-  isLoading.value = true;
-  try {
-    const data: InquiryRequestBody = {
-      user_name: userName.value,
-      email: email.value,
-      phone: phone.value,
-      company_name: companyName.value,
-    };
-    await dispatchPostInquiry(store, { payload: data });
-  } catch (e) {
-    console.log(e);
-  } finally {
-    isLoading.value = false;
-  }
-};
+const {
+  isValidForm,
+  isLoading,
+  firstName,
+  lastName,
+  middleName,
+  phone,
+  department,
+  position,
+  companyName,
+  email,
+  submit,
+} = useInquiryComposable();
 </script>
 
 <style></style>
