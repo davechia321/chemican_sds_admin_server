@@ -55,7 +55,7 @@ jobs:
       - name: Notify Slack
         uses: 8398a7/action-slack@v3
         with:
-          status: Starting
+          status: custom
           text: 'masterブランチに変更が加えられたので、Stagingへデプロイを開始します。%0A最新のコミットメッセージは "${{ steps.get_commit.outputs.message }}". %0A[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
