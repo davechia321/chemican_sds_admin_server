@@ -2,8 +2,9 @@ name: Deploy to Production
 
 on:
   push:
-    branches:
-      - production
+    tags:
+      - '*'
+    
 
 jobs:
   deploy:
@@ -28,6 +29,43 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
+      
+      # Slack Webhook用のGCP Service Accountの認証
+      - name: 'GCP Service Account Authorization for Slack Webhook'
+        id: auth_slack_webhook
+        uses: 'google-github-actions/auth@v1'
+        with:
+          credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
+
+      # GCP Service Accountの認証
+      - name: 'Activate Service Account'
+        run: |
+          # GCP Service Accountの認証
+          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
+          gcloud config set project sds-scan
+      # SLACK_WEBHOOK_URLを環境変数にセット
+      - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
+        run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
+
+      # 最新のコミットメッセージを取得
+      - id: get_commit
+        run: echo "::set-output name=message::$(git log --format=%B -n 1)"
+
+      # Slackに通知
+      - name: Notify Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: `リリースタグが作成されたので、Productionへデプロイを開始します。\n[リリース名]\n ${{ github.event.release.name }} \n[リリース内容]\n https://github.com/${{ github.repository }}/releases/tag/${{ github.event.release.tag_name }}`,
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
 
       #frontend依存関係のインストール
       - name: Set up Node.js 18.14.0
@@ -133,3 +171,19 @@ jobs:
         run: |
           cd backend/app/scripts
           ./cloud_sql_migration.sh prod upgrade
+      
+      # Slackに通知
+      - name: Notify Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: custom
+          fields: workflow,job,commit
+          custom_payload: |
+            {
+              attachments: [{
+                color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
+                text: `<!here> Productionへのデプロイが完了しました。結果は ${{ job.status }}. \n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ github.event.release.name }} \n[リリース内容]\n https://github.com/${{ github.repository }}/releases/tag/${{ github.event.release.tag_name }}`,
+              }]
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
