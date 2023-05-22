@@ -52,7 +52,7 @@ export const generalApi = {
     return axios.post(`${apiUrl}/api/v1/info/quotation`, data);
   },
   async signUp(data: SignUpRequestBody) {
-    return axios.post(`${apiUrl}/api/v1/signup/`, data);
+    return axios.post(`${apiUrl}/api/v1/signup`, data);
   },
   async logInGetToken(username: string, password: string) {
     const params = new URLSearchParams();
