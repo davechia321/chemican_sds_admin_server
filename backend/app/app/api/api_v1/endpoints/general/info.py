@@ -1,17 +1,16 @@
 from typing import Any
 
 import requests
-from fastapi import APIRouter, Body
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic.networks import EmailStr
-
 from app import schemas
 from app.constant.enum import PlanId
 from app.core.config import settings
 from app.plugin.aws import send_email
+from app.plugin.hubspot import api_search_contact_by_email, create_new_contact
 from app.plugin.slack import sendSlackNotification
-from app.plugin.hubspot import update_hubspot_contact_status
+from fastapi import APIRouter, Body
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
 
 router = APIRouter()
 
@@ -38,17 +37,32 @@ def send_document(
     """
 
     try:
-        hubspot_url = update_hubspot_contact_status(
-            company=company_name,
-            department=department,
-            jobtitle=position,
-            firstname=first_name,
-            lastname=last_name,
-            mail=email,
-            tel=phone,
-            status="",
-            service_name="資料請求",
-        )
+        contact = api_search_contact_by_email(email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            hubspot_url = (
+                    f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+                )
+        else:
+            service_name="資料請求"
+            contact = create_new_contact(
+                mail=email,
+                company=company_name,
+                phone=phone,
+                firstname=first_name,
+                lastname=last_name,
+                service_name=service_name,
+            )
+
+            if contact is None:
+                hubspot_url = "Error：詳細を確認してください"
+            else:
+                contact_id = contact.id
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+                )
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_INQUIRY,

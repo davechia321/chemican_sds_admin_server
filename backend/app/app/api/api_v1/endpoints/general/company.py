@@ -52,7 +52,9 @@ from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils import generate_password_reset_token
-from app.plugin.hubspot import update_hubspot_contact_status
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_status,
+                                create_new_contact)
 
 
 router = APIRouter()
@@ -1625,17 +1627,39 @@ async def post_sdses(
                 content="Bad Request",
             )
 
-        hubspot_url = update_hubspot_contact_status(
-            company=company.name,
-            department=current_user.department,
-            jobtitle=current_user.position,
-            firstname=current_user.first_name,
-            lastname=current_user.last_name,
-            mail=current_user.email,
-            tel=current_user.phone,
-            status="OPEN",
+        contact = api_search_contact_by_email(current_user.email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            contact = api_update_contact_status(
+                contact_id=contact_id, status="OPEN"
+            )
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+            )
+        else:
             service_name="無料プラン",
-        )
+            contact = create_new_contact(
+                mail=current_user.email,
+                company=company.name,
+                phone=current_user.phone,
+                firstname=current_user.first_name,
+                lastname=current_user.last_name,
+                service_name=service_name,
+            )
+
+            if contact is None:
+                hubspot_url = "Error：詳細を確認してください"
+            else:
+                contact_id = contact.id
+                contact = api_update_contact_status(
+                    contact_id=contact_id, status="OPEN"
+                )
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+                )
+
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_SDS,

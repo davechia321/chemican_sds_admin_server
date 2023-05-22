@@ -2,22 +2,23 @@ import traceback
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Body, Depends
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic.networks import EmailStr
-from sqlalchemy.orm import Session
-
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.plugin.aws import send_email
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_status,
+                                create_new_contact)
 from app.plugin.slack import sendSlackNotification
-from app.plugin.hubspot import update_hubspot_contact_status
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
+from fastapi import APIRouter, Body, Depends
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 
@@ -83,17 +84,40 @@ def create_company_with_user(
             obj_in_user=obj_in_user,
         )
 
-        hubspot_url = update_hubspot_contact_status(
-            company=company_name,
-            department=department,
-            jobtitle=position,
-            firstname=first_name,
-            lastname=last_name,
-            mail=email,
-            tel=phone,
-            status="NEW",
-            service_name="無料プラン",
-        )
+        contact = api_search_contact_by_email(email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            hs_lead_status = contact.results[0].properties["hs_lead_status"]
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+            )
+        else:
+            service_name="無料プラン"
+            contact = create_new_contact(
+                mail=email,
+                company=company_name,
+                phone=phone,
+                firstname=first_name,
+                lastname=last_name,
+                service_name=service_name,
+            )
+
+            if contact is None:
+                hubspot_url = "Error：詳細を確認してください"
+            else:
+                contact_id = contact.id
+                hs_lead_status = contact.properties.get("hs_lead_status")
+                # hs_lead_statusがNoneの場合のみステータスをNEWに変更する
+                if hs_lead_status is None:
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="NEW"
+                    )
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+                )
+
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
             text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
