@@ -29,6 +29,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
+      # Google Cloud Secret ManagerからWEBHOOK_URL取得
+      - id: secrets
+        uses: google-github-actions/get-secretmanager-secrets@v0.5.0
+        with:
+          secrets: |
+            SLACK_WEBHOOK_URL=projects/your_project/secrets/SLACK_WEBHOOK_URL_ENG/versions/latest
+
+      # 最新のコミットメッセージを取得
+      - id: get_commit
+        run: echo "::set-output name=message::$(git log --format=%B -n 1)"
+      
+      # Slackに通知
+      - name: Notify Slack
+        uses: 8398a7/action-slack@v3
+        with:
+          status: Starting
+          text: 'Masterブランチに変更が加えられたので、Stagingへデプロイしています。%0A最新のコミットは "${{ steps.get_commit.outputs.message }}". %0A[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
+        env:
+          SLACK_WEBHOOK_URL: ${{ steps.secrets.outputs.SLACK_WEBHOOK_URL }}
+
       #frontend依存関係のインストール
       - name: Set up Node.js 18.14.0
         uses: actions/setup-node@v2
@@ -134,22 +154,11 @@ jobs:
           cd backend/app/scripts
           ./cloud_sql_migration.sh stg upgrade
       
-      # Google Cloud Secret ManagerからWEBHOOK_URL取得
-      - id: secrets
-        uses: google-github-actions/get-secretmanager-secrets@v0.5.0
-        with:
-          secrets: |
-            SLACK_WEBHOOK_URL=projects/your_project/secrets/SLACK_WEBHOOK_URL_ENG/versions/latest
-
-      # 最新のコミットメッセージを取得
-      - id: get_commit
-        run: echo "::set-output name=message::$(git log --format=%B -n 1)"
-      
       # Slackに通知
       - name: Notify Slack
         uses: 8398a7/action-slack@v3
         with:
           status: ${{ job.status }}
-          text: '@here Staging deploy completed. The result was ${{ job.status }}. %0AThe last commit was "${{ steps.get_commit.outputs.message }}". %0A[View commit](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
+          text: '@here Stagingへのデプロイが完了しました。 結果は ${{ job.status }}. %0A最新のコミットは"${{ steps.get_commit.outputs.message }}". %0A[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
         env:
           SLACK_WEBHOOK_URL: ${{ steps.secrets.outputs.SLACK_WEBHOOK_URL }}
