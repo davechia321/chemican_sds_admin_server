@@ -31,7 +31,7 @@ jobs:
 
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
-        id: auth_backend
+        id: auth_slack_webhook
         uses: 'google-github-actions/auth@v1'
         with:
           credentials_json: '${{ secrets.GCP_FASTAPI_PROD_SA_KEY }}'
