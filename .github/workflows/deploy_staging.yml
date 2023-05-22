@@ -55,8 +55,9 @@ jobs:
       - name: Notify Slack
         uses: 8398a7/action-slack@v3
         with:
-          status: always
-          text: 'masterブランチに変更が加えられたので、Stagingへデプロイを開始します。%0A最新のコミットメッセージは "${{ steps.get_commit.outputs.message }}". %0A[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
+          status: custom
+          fields: workflow,job,commit
+          text: 'masterブランチに変更が加えられたので、Stagingへデプロイを開始します。\\n最新のコミットメッセージは "${{ steps.get_commit.outputs.message }}". \\n[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
 
@@ -170,6 +171,6 @@ jobs:
         uses: 8398a7/action-slack@v3
         with:
           status: ${{ job.status }}
-          text: '@here Stagingへのデプロイが完了しました。 結果は ${{ job.status }}. %0A最新のコミットメッセージは"${{ steps.get_commit.outputs.message }}". %0A[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
+          text: '@here Stagingへのデプロイが完了しました。 結果は ${{ job.status }}. \\n最新のコミットメッセージは"${{ steps.get_commit.outputs.message }}". \\n[コミット内容](https://github.com/${{ github.repository }}/commit/${{ github.sha }})'
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
