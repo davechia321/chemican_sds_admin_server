@@ -171,6 +171,16 @@ jobs:
         run: |
           cd backend/app/scripts
           ./cloud_sql_migration.sh prod upgrade
+
+      # リリース名を取得するために、リリースAPIを呼び出す
+      - id: get_release_info
+        run: |
+          release_info=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                          "https://api.github.com/repos/${{ github.repository }}/releases/latest")
+          release_name=$(echo "$release_info" | jq -r '.name')
+          release_tag=$(echo "$release_info" | jq -r '.tag_name')
+          echo "::set-output name=release_name::$release_name"
+          echo "::set-output name=release_url::https://github.com/${{ github.repository }}/releases/tag/$release_tag"
       
       # Slackに通知
       - name: Notify Slack
@@ -182,7 +192,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `<!here> Productionへのデプロイが完了しました。結果は ${{ job.status }}! \n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ github.event.release.name }} \n[リリース内容]\n https://github.com/${{ github.repository }}/releases/tag/${{ github.event.release.tag_name }}`,
+                text: `<!here> Productionへのデプロイが完了しました。結果は ${{ job.status }}! \n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ steps.get_release_info.outputs.release_name }} \n[リリース内容]\n ${{ steps.get_release_info.outputs.release_url }}`,
               }]
             }
         env:
