@@ -121,6 +121,14 @@ export default new Router({
               /* webpackChunkName: "login" */ './views/main/general/PasswordRecovery.vue'
             ),
         },
+        {
+          path: 'unregister',
+          name: 'unregister',
+          component: () =>
+            import(
+              /* webpackChunkName: "user" */ './views/main/general/UnregisterServiceWorker.vue'
+            ),
+        },
       ],
     },
     {
