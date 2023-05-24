@@ -7,7 +7,6 @@ import App from './App.vue';
 import './component-hooks';
 import './plugins/vee-validate';
 import './plugins/vuetify';
-//import './registerServiceWorker';
 import router from './router';
 
 require('./styles/styles.scss');
