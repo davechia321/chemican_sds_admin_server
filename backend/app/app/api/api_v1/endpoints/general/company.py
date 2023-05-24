@@ -1639,7 +1639,7 @@ async def post_sdses(
                 f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
             )
         else:
-            service_name="無料プラン",
+            service_name="無料プラン"
             contact = create_new_contact(
                 mail=current_user.email,
                 company=company.name,
