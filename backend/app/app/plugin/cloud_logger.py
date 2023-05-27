@@ -10,10 +10,10 @@ class CloudLogger:
         if settings.ENV in ["production", "staging"]:
             self.client = google.cloud.logging.Client()
             self.handler = self.client.get_default_handler()
-            logging.getLogger().setLevel(logging.DEBUG)
+            logging.getLogger().setLevel(logging.INFO)
             logging.getLogger().addHandler(self.handler)
         else:
-            logging.basicConfig(stream=sys.stdout, level=logging.DEBUG)
+            logging.basicConfig(stream=sys.stdout, level=logging.INFO)
 
     # ログを出力する関数
     def log(self, level, *args, **kwargs):
