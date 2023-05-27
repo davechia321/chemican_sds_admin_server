@@ -11,8 +11,10 @@ from app.schemas.assistant_log_assort import (
     AssistantLogAssortCreate,
     AssistantLogAssortInDB,
 )
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post("")
@@ -31,8 +33,11 @@ def create_assistant_logs_assort(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.get("/{sds_id}", response_model=List[AssistantLogAssortInDB])
@@ -50,5 +55,8 @@ def get_assistant_logs_assort(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )

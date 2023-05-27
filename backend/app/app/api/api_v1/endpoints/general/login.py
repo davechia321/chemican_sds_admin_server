@@ -15,8 +15,10 @@ from app.core.config import settings
 from app.core.security import get_password_hash
 from app.plugin.aws import send_email
 from app.utils import generate_password_reset_token, verify_password_reset_token
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post("/login/access-token", response_model=schemas.Token)
@@ -47,14 +49,17 @@ def login_access_token(
         }
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400, content="Bad Request",
+            status_code=400,
+            content="Bad Request",
         )
 
+
 @router.post("/login/test-token", response_model=schemas.User)
-def test_token(current_user: models.User = Depends(deps.get_current_user),) -> Any:
+def test_token(
+    current_user: models.User = Depends(deps.get_current_user),
+) -> Any:
     """
     Test access token
     """
@@ -124,9 +129,10 @@ https://meeting.eeasy.jp/t-shimizu/online<br>
         res = jsonable_encoder({"msg": "success"})
         return JSONResponse(content=res)
     except Exception as e:
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400, content="Bad Request",
+            status_code=400,
+            content="Bad Request",
         )
 
 
@@ -163,8 +169,8 @@ def reset_password(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400, content="Bad Request",
+            status_code=400,
+            content="Bad Request",
         )

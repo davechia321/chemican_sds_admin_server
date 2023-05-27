@@ -12,8 +12,10 @@ from app.api import deps
 from app.constant.enum import RoleId
 from app.core import security
 from app.core.config import settings
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post("/login/access-token", response_model=schemas.Token)

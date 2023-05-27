@@ -16,8 +16,10 @@ from app.constant.enum import LanguageId, StatusId
 from app.models.user import User
 from app.schemas.sds import SdsUpdateStatusId
 from app.schemas.sds_type import SdsTypeUpdate
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class SdsTypeCreateByGcs(BaseModel):
@@ -119,8 +121,7 @@ def create_sds_type(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -156,8 +157,7 @@ def update_sds_type(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",

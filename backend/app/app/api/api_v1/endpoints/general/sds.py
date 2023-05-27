@@ -13,8 +13,10 @@ from app import crud, schemas
 from app.api import deps
 from app.constant.constant import MAX_FILE_SIZE
 from app.core.config import settings
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post("/demo", response_model=schemas.Company)
@@ -85,7 +87,7 @@ async def post_sds_for_demonstration(
         )
 
     except Exception as e:
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",

@@ -15,8 +15,10 @@ from app.api import deps
 from app.constant.enum import RoleId
 from app.models import User
 from app.schemas import UserCreate, UserUpdate
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class AdminGetUsersCompany(BaseModel):
@@ -119,7 +121,8 @@ def admin_get_users(
                         phone=user.phone,
                         role_id=user.role_id,
                         company=AdminGetUsersCompany(
-                            uuid=user.company.uuid, name=user.company.name,
+                            uuid=user.company.uuid,
+                            name=user.company.name,
                         ),
                     )
                     for user in users
@@ -130,9 +133,11 @@ def admin_get_users(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.post("", response_model=AdminCreateUser)
@@ -203,9 +208,11 @@ def admin_create_user(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.put("/{user_id}", response_model=AdminCreateUser)
@@ -275,9 +282,11 @@ def admin_update_user(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.delete("/{user_id}", response_model=AdminDeleteUser)
@@ -322,7 +331,8 @@ def admin_delete_user(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )

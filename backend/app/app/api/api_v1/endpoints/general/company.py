@@ -43,9 +43,11 @@ from app.crud.crud_stripe import (
 from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.aws import send_email
-from app.plugin.hubspot import (api_search_contact_by_email,
-                                api_update_contact_status,
-                                create_new_contact)
+from app.plugin.hubspot import (
+    api_search_contact_by_email,
+    api_update_contact_status,
+    create_new_contact,
+)
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate
@@ -55,12 +57,16 @@ from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils import generate_password_reset_token
-from app.plugin.hubspot import (api_search_contact_by_email,
-                                api_update_contact_status,
-                                create_new_contact)
+from app.plugin.hubspot import (
+    api_search_contact_by_email,
+    api_update_contact_status,
+    create_new_contact,
+)
+from app.plugin.cloud_logger import CloudLogger
 
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class GetPaymentMethodsDataUnitCardChecks(BaseModel):
@@ -637,8 +643,7 @@ def get_company(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -674,8 +679,7 @@ def get_company_payment_methods(
         return JSONResponse(content=res)
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=500,
             content="Server error",
@@ -711,8 +715,7 @@ def get_company_customer_portal(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -735,8 +738,7 @@ def get_company_users(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -757,12 +759,12 @@ def get_company_whitelist_ips(
         )
 
         res = jsonable_encoder(whitelist_ips)
+        raise HTTPException(status_code=200, detail=res)
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -798,8 +800,7 @@ def get_company_subscription(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -926,7 +927,7 @@ https://meeting.eeasy.jp/t-shimizu/online
                 f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
             )
         else:
-            service_name="無料プラン"
+            service_name = "無料プラン"
             contact = create_new_contact(
                 mail=email,
                 company=company.name,
@@ -961,8 +962,7 @@ https://meeting.eeasy.jp/t-shimizu/online
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1033,8 +1033,7 @@ def update_company(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1147,8 +1146,7 @@ def delete_company_user(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1190,8 +1188,7 @@ def delete_company_whitelist_ip(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1322,8 +1319,7 @@ def create_company_subscription_schedule(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1485,8 +1481,7 @@ def update_company_subscription_schedule(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1582,8 +1577,7 @@ def delete_company(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1669,14 +1663,12 @@ async def post_sdses(
 
         if contact_exists:
             contact_id = contact.results[0].id
-            contact = api_update_contact_status(
-                contact_id=contact_id, status="OPEN"
-            )
+            contact = api_update_contact_status(contact_id=contact_id, status="OPEN")
             hubspot_url = (
                 f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
             )
         else:
-            service_name="無料プラン"
+            service_name = "無料プラン"
             contact = create_new_contact(
                 mail=current_user.email,
                 company=company.name,
@@ -1697,7 +1689,6 @@ async def post_sdses(
                     f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
                 )
 
-
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_SDS,
             text=f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}",  # noqa
@@ -1709,8 +1700,7 @@ async def post_sdses(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1764,7 +1754,7 @@ async def post_sds_get_signed_url(
         return res
 
     except Exception as e:
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -1814,8 +1804,7 @@ def delete_company_sdses(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)
 
 
@@ -2278,8 +2267,7 @@ async def update_sds(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -2322,8 +2310,7 @@ def get_company_sds_pdf(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -2381,8 +2368,7 @@ def get_company_sdses(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -2419,8 +2405,7 @@ def get_company_sdses_count(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -2466,8 +2451,7 @@ async def get_sds_export(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -2528,8 +2512,7 @@ def get_company_sds(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",

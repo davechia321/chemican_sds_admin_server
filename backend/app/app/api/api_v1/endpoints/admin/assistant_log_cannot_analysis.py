@@ -8,8 +8,10 @@ from app import crud
 from app.api import deps
 from app.models.user import User
 from app.schemas.assistant_log_cannot_analysis import AssistantLogCannotAnalysisCreate
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post("")
@@ -21,7 +23,7 @@ def create_assistant_logs_cannot_analysis(
 ) -> Any:
     try:
         crud.assistant_log_cannot_analysis.create(
-            db=db,obj_in=assistant_log_cannot_analysis_in
+            db=db, obj_in=assistant_log_cannot_analysis_in
         )
 
         db.commit()
@@ -30,7 +32,8 @@ def create_assistant_logs_cannot_analysis(
 
     except Exception as e:
         db.rollback()
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400, content="Bad Request",
+            status_code=400,
+            content="Bad Request",
         )

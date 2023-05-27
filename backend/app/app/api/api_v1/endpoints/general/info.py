@@ -11,8 +11,10 @@ from fastapi import APIRouter, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post("/inquiry", response_model=schemas.Msg, status_code=201)
@@ -43,10 +45,10 @@ def send_document(
         if contact_exists:
             contact_id = contact.results[0].id
             hubspot_url = (
-                    f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
-                )
+                f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+            )
         else:
-            service_name="資料請求"
+            service_name = "資料請求"
             contact = create_new_contact(
                 mail=email,
                 company=company_name,
@@ -120,7 +122,7 @@ https://meeting.eeasy.jp/t-shimizu/online
         return JSONResponse(content=res)
 
     except Exception as e:
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",
@@ -207,7 +209,7 @@ https://meeting.eeasy.jp/t-shimizu/online
         return JSONResponse(content=res)
 
     except Exception as e:
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",

@@ -21,8 +21,10 @@ from app.models.user import User
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class AdminCreateCompanyCompanyUser(BaseModel):
@@ -62,7 +64,11 @@ def get_companies(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        companies = crud.company.get_multi(db=db, skip=0, limit=1000,)
+        companies = crud.company.get_multi(
+            db=db,
+            skip=0,
+            limit=1000,
+        )
 
         # ASSISTANTは企業名が見えないようにする
         if current_user.role_id == RoleId.ASSISTANT:
@@ -73,10 +79,10 @@ def get_companies(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
         )
 
 
@@ -90,10 +96,14 @@ def get_admin_company_sds_pdf(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        sds = crud.sds.get_sds(db, uuid=uuid,)
+        sds = crud.sds.get_sds(
+            db,
+            uuid=uuid,
+        )
         if sds is None:
             return JSONResponse(
-                status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content="Bad Request",
             )
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
@@ -102,15 +112,19 @@ def get_admin_company_sds_pdf(
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
 
-        res = jsonable_encoder({"data": base64.b64encode(content),})
+        res = jsonable_encoder(
+            {
+                "data": base64.b64encode(content),
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST, content="Bad Request",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
         )
 
 
@@ -141,7 +155,9 @@ def create_company_with_user(
         company_id = str(uuid.uuid4())
         user_id = str(uuid.uuid4())
         customer = stripe_customer_create(
-            company_id=company_id, company_name=company_name, email=email,
+            company_id=company_id,
+            company_name=company_name,
+            email=email,
         )
 
         subscribed_at = None
@@ -176,7 +192,9 @@ def create_company_with_user(
             phone=phone,
         )
         crud.company.create_with_user(
-            db, obj_in_company=obj_in_company, obj_in_user=obj_in_user,
+            db,
+            obj_in_company=obj_in_company,
+            obj_in_user=obj_in_user,
         )
 
         sendSlackNotification(
@@ -220,6 +238,5 @@ def create_company_with_user(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
