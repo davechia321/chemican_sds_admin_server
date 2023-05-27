@@ -759,7 +759,6 @@ def get_company_whitelist_ips(
         )
 
         res = jsonable_encoder(whitelist_ips)
-        raise HTTPException(status_code=200, detail=res)
         return JSONResponse(content=res)
 
     except Exception as e:
