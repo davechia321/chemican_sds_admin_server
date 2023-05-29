@@ -71,10 +71,10 @@ def send_document(
         file: bytes = open("app/asset/3minutes_chemican.pdf", "rb").read()
         send_email(
             toList=[email],
-            subject=f"[ケミカン][概要資料]の送付 - {last_name + first_name}様",
+            subject=f"[ケミカン][概要資料]の送付 - {last_name}様",
             files=[{"data": file, "name": "3minutes_chemican.pdf"}],
             content=f"""
-{last_name + first_name}様
+{last_name}様
 
 お世話になります。ケミカンです。
 ケミカンに興味を持っていただき、大変ありがとうございます。

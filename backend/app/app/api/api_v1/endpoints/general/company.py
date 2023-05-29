@@ -863,7 +863,7 @@ def create_company_user(
             toList=[email],
             subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
             content=f"""
-{current_user.last_name}様
+{last_name}様
 
 お世話になります。ケミカンです。
 ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
