@@ -43,7 +43,7 @@
         </div>
       </template>
       <template v-slot:item.assistant_name="{ item }">
-        {{ item.user.name }}
+        {{ `${item.user.last_name}${item.user.first_name}` }}
       </template>
       <template v-slot:item.created_at="{ item }">
         {{ formatToDate(item.sds.created_at) }}

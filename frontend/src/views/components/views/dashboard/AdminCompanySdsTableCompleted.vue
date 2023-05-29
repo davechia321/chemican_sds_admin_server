@@ -43,7 +43,7 @@
         </div>
       </template>
       <template v-slot:item.assistant_name="{ item }">
-        {{ item.user.name }}
+        {{ `${item.user.last_name}${item.user.first_name}` }}
       </template>
       <template v-slot:item.created_at="{ item }">
         {{ formatToDate(item.sds.created_at) }}
@@ -87,12 +87,12 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, computed } from 'vue';
 import { FormItem } from '@/interfaces/lib/model';
+import { PropType, computed } from 'vue';
 
+import { AssistantLog } from '@/interfaces/model/admin/assistant_log';
 import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
-import { AssistantLog } from '@/interfaces/model/admin/assistant_log';
 
 const props = defineProps({
   safetyDataSheets: {
