@@ -9,7 +9,9 @@ export interface AssistantLogCrossCheck {
   deleted_at: string | null;
   user: {
     uuid: string;
-    name: string;
+    last_name: string;
+    first_name: string;
+    middle_name: string;
     email: string;
   };
   sds: {

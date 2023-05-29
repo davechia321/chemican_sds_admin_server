@@ -64,7 +64,7 @@
               'col-5': selectedPdfDisplayOption === 'max',
             }"
           >
-            <CompanySdsTable
+            <AdminSdsTable
               class="mt-2"
               :itemsPerPage.sync="limit"
               :page.sync="page"
@@ -147,7 +147,7 @@ import {
   dispatchGetAdminSdses,
 } from '@/store/main/actionsAdmin';
 import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
-import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.vue';
+import AdminSdsTable from '@/views/components/views/dashboard/AdminSdsTable.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 

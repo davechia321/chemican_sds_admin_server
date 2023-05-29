@@ -32,8 +32,10 @@
           {{ item.name }}
         </div>
       </template>
-      <template v-slot:item.assistant_name="{ item }">
-        <v-chip small text-color="red" color="#F2D9D9">未定</v-chip>
+      <template v-slot:item.first_check="{ item }">
+        <div>
+          {{ showLogUsers(item.assistant_logs) }}
+        </div>
       </template>
       <template v-slot:item.created_at="{ item }">
         {{ formatToDate(item.created_at) }}
@@ -94,6 +96,7 @@ import {
   remainingDateWarning,
 } from '@/lib/formatter';
 import { Sds } from '@/interfaces/model/admin/sds';
+import { AssistantLog } from '@/interfaces/model/admin/assistant_log';
 
 const props = defineProps({
   safetyDataSheets: {
@@ -148,7 +151,7 @@ const fetchItems = () => {
 const headers = [
   { text: 'ID', value: 'id', sortable: false },
   { text: 'PDF名', value: 'name', sortable: false },
-  { text: '担当者名', value: 'assistant_name', sortable: false },
+  { text: '一次入力者', value: 'first_check', sortable: false, width: '120px' },
   { text: 'PDFアップロード日', value: 'created_at', sortable: false },
   { text: 'ステータス', value: 'status_id', sortable: false },
   { text: '作業締切（残日数）', value: 'remaining_date', sortable: false },
@@ -196,4 +199,13 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+const showLogUsers = (logs: Array<AssistantLog>): string => {
+  console.log(logs);
+  const users =
+    logs?.map((log) => {
+      return `${log.user.last_name}${log.user.first_name}`;
+    }) ?? [];
+  return users.join('/');
+};
 </script>

@@ -42,8 +42,10 @@
           {{ item.sds.name }}
         </div>
       </template>
-      <template v-slot:item.assistant_name="{ item }">
-        {{ item.user.name }}
+      <template v-slot:item.first_check="{ item }">
+        <div>
+          {{ showLogUsers(item.sds.assistant_logs) }}
+        </div>
       </template>
       <template v-slot:item.status_id="{ item }">
         <v-chip
@@ -103,6 +105,24 @@ import {
 } from '@/lib/formatter';
 import { AssistantLogCrossCheck } from '@/interfaces/model/admin/assistant_log_cross_check';
 
+export interface AssistantLog {
+  id: number;
+  sds_id: string;
+  user_id: string;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  user: {
+    uuid: string;
+    last_name: string;
+    first_name: string;
+    middle_name: string;
+    email: string;
+  };
+}
+
 const props = defineProps({
   safetyDataSheets: {
     type: Array as PropType<Array<AssistantLogCrossCheck>>,
@@ -148,7 +168,7 @@ const fetchItems = () => {
 const headers = [
   { text: 'ID', value: 'id', sortable: false },
   { text: 'PDF名', value: 'name', sortable: false },
-  { text: '担当者名', value: 'assistant_name', sortable: false },
+  { text: '一次入力者', value: 'first_check', sortable: false, width: '120px' },
   { text: 'ステータス', value: 'status_id', sortable: false },
   { text: 'PDFアップロード日', value: 'created_at', sortable: false },
   { text: '作業開始日', value: 'started_at', sortable: false },
@@ -198,4 +218,14 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+const showLogUsers = (
+  logs: Array<AssistantLog> | Array<AssistantLogCrossCheck>
+): string => {
+  const users =
+    logs?.map((log) => {
+      return `${log.user.last_name}${log.user.first_name}`;
+    }) ?? [];
+  return users.join('/');
+};
 </script>
