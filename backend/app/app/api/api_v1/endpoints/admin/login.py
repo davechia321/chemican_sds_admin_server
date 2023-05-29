@@ -12,8 +12,10 @@ from app.api import deps
 from app.constant.enum import RoleId
 from app.core import security
 from app.core.config import settings
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post("/login/access-token", response_model=schemas.Token)
@@ -48,6 +50,5 @@ def login(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)

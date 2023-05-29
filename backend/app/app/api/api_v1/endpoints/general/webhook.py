@@ -16,8 +16,10 @@ from app.crud.crud_stripe import (
     stripe_webhook_show,
 )
 from app.schemas.company import CompanyUpdate
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post(
@@ -130,7 +132,7 @@ async def update_company_subscription_phase(
         res = jsonable_encoder(next_company)
         return JSONResponse(content=res)
     except Exception as e:
-        print(e)
+        cloud_logger.log_exception(e)
         raise HTTPException(
             status_code=500,
             detail="Server error",

@@ -11,8 +11,10 @@ from sqlalchemy.orm import Session
 from app import crud, models, schemas
 from app.api import deps
 from app.core.config import settings
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.get("", response_model=List[schemas.User])
@@ -31,9 +33,11 @@ def read_users(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.put("/me", response_model=schemas.User)
@@ -80,9 +84,11 @@ def update_user_me(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.get("/me", response_model=schemas.User)
@@ -97,9 +103,11 @@ def read_user_me(
         return current_user
 
     except Exception as e:
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.get("/{user_id}", response_model=schemas.User)
@@ -126,6 +134,8 @@ def read_user_by_id(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )

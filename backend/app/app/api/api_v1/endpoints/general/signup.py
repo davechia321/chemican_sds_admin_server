@@ -8,9 +8,11 @@ from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.plugin.aws import send_email
-from app.plugin.hubspot import (api_search_contact_by_email,
-                                api_update_contact_status,
-                                create_new_contact)
+from app.plugin.hubspot import (
+    api_search_contact_by_email,
+    api_update_contact_status,
+    create_new_contact,
+)
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate
@@ -19,8 +21,10 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 @router.post("", response_model=schemas.Company)
@@ -94,7 +98,7 @@ def create_company_with_user(
                 f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
             )
         else:
-            service_name="無料プラン"
+            service_name = "無料プラン"
             contact = create_new_contact(
                 mail=email,
                 company=company_name,
@@ -184,8 +188,7 @@ https://meeting.eeasy.jp/t-shimizu/online
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
             content="Bad Request",

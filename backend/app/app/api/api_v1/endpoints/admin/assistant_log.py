@@ -13,8 +13,10 @@ from app.api import deps
 from app.constant.enum import RoleId
 from app.models.user import User
 from app.schemas.assistant_log import AssistantLogUpdate
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class UpdateAdminSdsAssistantLogEndResponse(BaseModel):
@@ -40,7 +42,8 @@ def get_assistant_files(
         # Assistantユーザーが他のユーザーの情報を閲覧しようとしたらエラーになる
         if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:
             return JSONResponse(
-                status_code=403, content={"message": "Not Authenticated"},
+                status_code=403,
+                content={"message": "Not Authenticated"},
             )
 
         assistant_log_list = crud.assistant_log.get_by_user_id(
@@ -59,14 +62,20 @@ def get_assistant_files(
             show_deleted_sds=show_deleted_sds,
         )
 
-        res = jsonable_encoder({"assistant_logs": assistant_log_list, "total": total,})
+        res = jsonable_encoder(
+            {
+                "assistant_logs": assistant_log_list,
+                "total": total,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400, content="Bad Request",
+            status_code=400,
+            content="Bad Request",
         )
 
 
@@ -81,24 +90,31 @@ def get_assistant_files_count(
         # Assistantユーザーが他のユーザーの情報を閲覧しようとしたらエラーになる
         if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:
             return JSONResponse(
-                status_code=403, content={"message": "Not Authenticated"},
+                status_code=403,
+                content={"message": "Not Authenticated"},
             )
 
         result = crud.assistant_log.count_by_user_id(db=db, user_id=user_id)
 
-        res = jsonable_encoder({"total": result,})
+        res = jsonable_encoder(
+            {
+                "total": result,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400, content="Bad Request",
+            status_code=400,
+            content="Bad Request",
         )
 
 
 @router.put(
-    "/{assistant_log_id}/end", response_model=UpdateAdminSdsAssistantLogEndResponse,
+    "/{assistant_log_id}/end",
+    response_model=UpdateAdminSdsAssistantLogEndResponse,
 )
 def update_admin_sds_assistant_log_end(
     *,
@@ -125,7 +141,7 @@ def update_admin_sds_assistant_log_end(
         assistant_log_cross_check = crud.assistant_log.update(
             db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
         )
-        
+
         db.commit()
 
         res = jsonable_encoder(
@@ -143,10 +159,10 @@ def update_admin_sds_assistant_log_end(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )
 
 
@@ -158,15 +174,19 @@ def delete_assistant_files(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        assistant_log = crud.assistant_log.remove(db=db, id=assinstant_log_id,)
+        assistant_log = crud.assistant_log.remove(
+            db=db,
+            id=assinstant_log_id,
+        )
 
         db.commit()
-        
+
         return assistant_log
 
     except Exception as e:
         db.rollback()
-        print(e)
+        cloud_logger.log_exception(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400,
+            detail="Bad Request",
         )

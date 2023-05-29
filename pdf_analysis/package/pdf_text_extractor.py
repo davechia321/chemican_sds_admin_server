@@ -16,20 +16,26 @@ import fitz
 import itertools
 import json
 import cld3
+from app.plugin.cloud_logger import CloudLogger
+
+cloud_logger = CloudLogger()
 
 
 class PdfTextExtractor:
-
-    def __init__(self, line_overlap, word_margin, char_margin, line_margin, detect_vertical):
-        self.laparams = LAParams(line_overlap=line_overlap,
-                            word_margin=word_margin,
-                            char_margin=char_margin,
-                            line_margin=line_margin,
-                            detect_vertical=detect_vertical)
+    def __init__(
+        self, line_overlap, word_margin, char_margin, line_margin, detect_vertical
+    ):
+        self.laparams = LAParams(
+            line_overlap=line_overlap,
+            word_margin=word_margin,
+            char_margin=char_margin,
+            line_margin=line_margin,
+            detect_vertical=detect_vertical,
+        )
         self.resource_manager = PDFResourceManager()
         self.device = PDFPageAggregator(self.resource_manager, laparams=self.laparams)
         self.interpreter = PDFPageInterpreter(self.resource_manager, self.device)
-    
+
     def find_textboxes(self, layout_obj):
         if isinstance(layout_obj, LTTextBox):
             return [layout_obj]
@@ -39,7 +45,7 @@ class PdfTextExtractor:
                 boxes.extend(self.find_textboxes(child))
             return boxes
         return []
-    
+
     def find_textlines(self, layout_obj):
         if isinstance(layout_obj, LTTextLine):
             return [layout_obj]
@@ -49,7 +55,7 @@ class PdfTextExtractor:
                 lines.extend(self.find_textlines(child))
             return lines
         return []
-    
+
     def find_characters(self, layout_obj):
         if isinstance(layout_obj, LTChar):
             return [layout_obj]
@@ -59,7 +65,7 @@ class PdfTextExtractor:
                 characters.extend(self.find_characters(child))
             return characters
         return []
-    
+
     def save_text_boxes_pdf(self, in_path, text_boxes, out_path):
         # 保存先PDFデータを作成
         cc = canvas.Canvas(out_path)
@@ -71,26 +77,36 @@ class PdfTextExtractor:
         for pageNo, page in enumerate(pdf.pages):
             # ページデータをXobjへの変換
             pp = pagexobj(page)
-            # ReportLabオブジェクトへの変換 
+            # ReportLabオブジェクトへの変換
             rl_obj = makerl(cc, pp)
             # 展開
             cc.doForm(rl_obj)
             for text_box in text_boxes[pageNo]:
                 # 長方形の描画
                 cc.setStrokeColorRGB(0, 1, 0)
-                cc.rect(text_box.bbox[0], text_box.bbox[1], text_box.bbox[2] - text_box.bbox[0], text_box.bbox[3] - text_box.bbox[1], fill=0)
+                cc.rect(
+                    text_box.bbox[0],
+                    text_box.bbox[1],
+                    text_box.bbox[2] - text_box.bbox[0],
+                    text_box.bbox[3] - text_box.bbox[1],
+                    fill=0,
+                )
                 # 日本語の描画
                 cc.setFillColorRGB(1, 0, 0)
                 font_name = "HeiseiKakuGo-W5"
                 pdfmetrics.registerFont(UnicodeCIDFont(font_name))
                 cc.setFont(font_name, 10)
-                cc.drawString(text_box.bbox[0], text_box.bbox[3], f'<{box_number}> {text_box.get_text()}')
+                cc.drawString(
+                    text_box.bbox[0],
+                    text_box.bbox[3],
+                    f"<{box_number}> {text_box.get_text()}",
+                )
                 box_number += 1
             # ページデータの確定
             cc.showPage()
         # PDFの保存
         cc.save()
-        
+
     def save_text_boxes_fitz_pdf(self, in_path, text_boxes, out_path):
         # 既存PDFの読み取り
         reader = fitz.open(in_path)
@@ -105,18 +121,33 @@ class PdfTextExtractor:
             page = writer.load_page(pageNo)
             for text_box in text_boxes[pageNo]:
                 # テキスト挿入
-                page.insert_text(fitz.Point(text_box.bbox[0], page.mediabox.height - text_box.bbox[3]),  # top-left of 1st char
-                                f'{box_number}. {text_box.get_text()}',  # the text (honors '\n')
-                                fontname="japan",  # the default font
-                                fontsize=8,  # the default font size
-                                rotate=0,  # also available: 90, 180, 270
-                                color=(1, 0, 0))
+                page.insert_text(
+                    fitz.Point(
+                        text_box.bbox[0], page.mediabox.height - text_box.bbox[3]
+                    ),  # top-left of 1st char
+                    f"{box_number}. {text_box.get_text()}",  # the text (honors '\n')
+                    fontname="japan",  # the default font
+                    fontsize=8,  # the default font size
+                    rotate=0,  # also available: 90, 180, 270
+                    color=(1, 0, 0),
+                )
                 box_number += 1
                 # 矩形挿入
-                page.draw_rect(fitz.Rect(fitz.Point(text_box.bbox[0], page.mediabox.height - text_box.bbox[3]), fitz.Point(text_box.bbox[2], page.mediabox.height - text_box.bbox[1])), color=(0.0, 1.0, 0.0), width=1)
+                page.draw_rect(
+                    fitz.Rect(
+                        fitz.Point(
+                            text_box.bbox[0], page.mediabox.height - text_box.bbox[3]
+                        ),
+                        fitz.Point(
+                            text_box.bbox[2], page.mediabox.height - text_box.bbox[1]
+                        ),
+                    ),
+                    color=(0.0, 1.0, 0.0),
+                    width=1,
+                )
         # 保存
         writer.save(out_path)
-    
+
     def save_ghs_detection_pdf(self, in_path, ghs_classification, out_path):
         # 既存PDFの読み取り
         reader = fitz.open(in_path)
@@ -128,53 +159,106 @@ class PdfTextExtractor:
             # 既存PDFを読み込む
             page = writer.load_page(pageNo)
             for ghs in ghs_classification[pageNo]:
-                fontsize = 8;
+                fontsize = 8
                 # 検出テキスト挿入
-                page.insert_text(fitz.Point(ghs["hazard_bbox"][0], page.mediabox.height - ghs["hazard_bbox"][3]),  # top-left of 1st char
-                                f'{ghs["hazard_text"]}',  # the text (honors '\n')
-                                fontname="japan",  # the default font
-                                fontsize=fontsize,  # the default font size
-                                rotate=0,  # also available: 90, 180, 270
-                                color=(1, 0, 0))
+                page.insert_text(
+                    fitz.Point(
+                        ghs["hazard_bbox"][0],
+                        page.mediabox.height - ghs["hazard_bbox"][3],
+                    ),  # top-left of 1st char
+                    f'{ghs["hazard_text"]}',  # the text (honors '\n')
+                    fontname="japan",  # the default font
+                    fontsize=fontsize,  # the default font size
+                    rotate=0,  # also available: 90, 180, 270
+                    color=(1, 0, 0),
+                )
                 # 危険有害性テキスト挿入
-                page.insert_text(fitz.Point(ghs["hazard_bbox"][0] + fontsize*len(ghs["hazard_text"]) + 1, page.mediabox.height - ghs["hazard_bbox"][3]),  # top-left of 1st char
-                                f'{ghs["hazard"]}',  # the text (honors '\n')
-                                fontname="japan",  # the default font
-                                fontsize=fontsize,  # the default font size
-                                rotate=0,  # also available: 90, 180, 270
-                                color=(0, 0, 1))
+                page.insert_text(
+                    fitz.Point(
+                        ghs["hazard_bbox"][0] + fontsize * len(ghs["hazard_text"]) + 1,
+                        page.mediabox.height - ghs["hazard_bbox"][3],
+                    ),  # top-left of 1st char
+                    f'{ghs["hazard"]}',  # the text (honors '\n')
+                    fontname="japan",  # the default font
+                    fontsize=fontsize,  # the default font size
+                    rotate=0,  # also available: 90, 180, 270
+                    color=(0, 0, 1),
+                )
                 # 矩形挿入
-                page.draw_rect(fitz.Rect(fitz.Point(ghs["hazard_bbox"][0], page.mediabox.height - ghs["hazard_bbox"][3]), fitz.Point(ghs["hazard_bbox"][2], page.mediabox.height - ghs["hazard_bbox"][1])), color=(0.0, 1.0, 0.0), width=1)
+                page.draw_rect(
+                    fitz.Rect(
+                        fitz.Point(
+                            ghs["hazard_bbox"][0],
+                            page.mediabox.height - ghs["hazard_bbox"][3],
+                        ),
+                        fitz.Point(
+                            ghs["hazard_bbox"][2],
+                            page.mediabox.height - ghs["hazard_bbox"][1],
+                        ),
+                    ),
+                    color=(0.0, 1.0, 0.0),
+                    width=1,
+                )
                 if "hazard_category" in ghs:
                     # 検出テキスト挿入
-                    page.insert_text(fitz.Point(ghs["hazard_category_bbox"][0], page.mediabox.height - ghs["hazard_category_bbox"][3]),  # top-left of 1st char
-                                    f'{ghs["hazard_category_text"]}',  # the text (honors '\n')
-                                    fontname="japan",  # the default font
-                                    fontsize=fontsize,  # the default font size
-                                    rotate=0,  # also available: 90, 180, 270
-                                    color=(1, 0, 0))
+                    page.insert_text(
+                        fitz.Point(
+                            ghs["hazard_category_bbox"][0],
+                            page.mediabox.height - ghs["hazard_category_bbox"][3],
+                        ),  # top-left of 1st char
+                        f'{ghs["hazard_category_text"]}',  # the text (honors '\n')
+                        fontname="japan",  # the default font
+                        fontsize=fontsize,  # the default font size
+                        rotate=0,  # also available: 90, 180, 270
+                        color=(1, 0, 0),
+                    )
                     # 危険有害性区分テキスト挿入
-                    page.insert_text(fitz.Point(ghs["hazard_category_bbox"][0] + fontsize*len(ghs["hazard_category_text"]) + 1, page.mediabox.height - ghs["hazard_category_bbox"][3]),  # top-left of 1st char
-                                    f'{ghs["hazard_category"]}',  # the text (honors '\n')
-                                    fontname="japan",  # the default font
-                                    fontsize=fontsize,  # the default font size
-                                    rotate=0,  # also available: 90, 180, 270
-                                    color=(0, 0, 1))
+                    page.insert_text(
+                        fitz.Point(
+                            ghs["hazard_category_bbox"][0]
+                            + fontsize * len(ghs["hazard_category_text"])
+                            + 1,
+                            page.mediabox.height - ghs["hazard_category_bbox"][3],
+                        ),  # top-left of 1st char
+                        f'{ghs["hazard_category"]}',  # the text (honors '\n')
+                        fontname="japan",  # the default font
+                        fontsize=fontsize,  # the default font size
+                        rotate=0,  # also available: 90, 180, 270
+                        color=(0, 0, 1),
+                    )
                     # 矩形挿入
-                    page.draw_rect(fitz.Rect(fitz.Point(ghs["hazard_category_bbox"][0], page.mediabox.height - ghs["hazard_category_bbox"][3]), fitz.Point(ghs["hazard_category_bbox"][2], page.mediabox.height - ghs["hazard_category_bbox"][1])), color=(0.0, 1.0, 0.0), width=1)
+                    page.draw_rect(
+                        fitz.Rect(
+                            fitz.Point(
+                                ghs["hazard_category_bbox"][0],
+                                page.mediabox.height - ghs["hazard_category_bbox"][3],
+                            ),
+                            fitz.Point(
+                                ghs["hazard_category_bbox"][2],
+                                page.mediabox.height - ghs["hazard_category_bbox"][1],
+                            ),
+                        ),
+                        color=(0.0, 1.0, 0.0),
+                        width=1,
+                    )
         # 保存
         writer.save(out_path)
-        
-    def sort_text_boxes(self, page, text_boxes, option='from_topleft_to_bottomright', y_margin = 10):
+
+    def sort_text_boxes(
+        self, page, text_boxes, option="from_topleft_to_bottomright", y_margin=10
+    ):
         sorted_text_boxes = []
         sort_by_x = lambda box: box.bbox[0]
-        if option == 'from_topleft_to_bottomright':
+        if option == "from_topleft_to_bottomright":
             for new_text_box in text_boxes:
                 new_line = True
                 for current_text_box_line in sorted_text_boxes:
                     for current_text_box in current_text_box_line:
                         # 同じ行か判断
-                        if abs(current_text_box.bbox[1] - new_text_box.bbox[1]) < y_margin:
+                        if (
+                            abs(current_text_box.bbox[1] - new_text_box.bbox[1])
+                            < y_margin
+                        ):
                             new_line = False
                             break
                     # 同じ行なら要素を追加してX座標でソート
@@ -185,38 +269,45 @@ class PdfTextExtractor:
                 # 違う行なら新たに挿入
                 if new_line:
                     sorted_text_boxes.append([new_text_box])
-        
+
         return sorted_text_boxes
-        
+
     def extract_text_boxes(self, filepath, text_boxes_pdf_filepath=None):
         text_boxes = []
         text_boxes_lines = []
-        with open(filepath, 'rb') as f:
+        with open(filepath, "rb") as f:
             for page in PDFPage.get_pages(f, check_extractable=False):
                 # ページを処理する。
                 self.interpreter.process_page(page)
                 # LTPageオブジェクトを取得。
                 layout = self.device.get_result()
                 # 左上から右下の順番に並べ替え
-                sorted_text_boxes = self.sort_text_boxes(page,self.find_textboxes(layout))
+                sorted_text_boxes = self.sort_text_boxes(
+                    page, self.find_textboxes(layout)
+                )
                 text_boxes_lines.append(sorted_text_boxes)
                 # 配列を平坦化
-                flattened_text_boxes = list(itertools.chain.from_iterable(sorted_text_boxes))
+                flattened_text_boxes = list(
+                    itertools.chain.from_iterable(sorted_text_boxes)
+                )
                 text_boxes.append(flattened_text_boxes)
         # text boxをpdfに描画して保存
         if (text_boxes_pdf_filepath is not None) & (text_boxes != []):
             try:
-                #self.save_text_boxes_pdf(filepath, text_boxes, text_boxes_pdf_filepath)
-                self.save_text_boxes_fitz_pdf(filepath, text_boxes, text_boxes_pdf_filepath)
+                # self.save_text_boxes_pdf(filepath, text_boxes, text_boxes_pdf_filepath)
+                self.save_text_boxes_fitz_pdf(
+                    filepath, text_boxes, text_boxes_pdf_filepath
+                )
             except Exception as e:
-                print(e)
+                cloud_logger.log_exception(e)
                 import traceback
+
                 traceback.print_exc()
         return text_boxes_lines
-    
+
     def detect_language(self, filepath):
-        all_text = ''
-        with open(filepath, 'rb') as f:
+        all_text = ""
+        with open(filepath, "rb") as f:
             for page in PDFPage.get_pages(f, check_extractable=False):
                 # ページを処理する。
                 self.interpreter.process_page(page)
@@ -225,8 +316,8 @@ class PdfTextExtractor:
                 # 左上から右下の順番に並べ替え
                 for box in self.find_textboxes(layout):
                     all_text += box.get_text().strip()
-        #検出されたテキストが1000字以下の場合は読み取り不可とみなす
-        if len(all_text) > 1000: 
+        # 検出されたテキストが1000字以下の場合は読み取り不可とみなす
+        if len(all_text) > 1000:
             return cld3.get_language(all_text)[0]
         else:
             return None

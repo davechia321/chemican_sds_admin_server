@@ -13,8 +13,10 @@ from app.constant.enum import StatusId
 from app.models.user import User
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckUpdate
 from app.schemas.sds import SdsUpdateStatusId
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class GetCrossCheckingLogsUnitSdsProductSection3Cas(BaseModel):
@@ -143,9 +145,10 @@ def get_cross_checking_logs(
 
     except Exception as e:
         db.rollback()
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400, content="Bad Request",
+            status_code=400,
+            content="Bad Request",
         )
 
 
@@ -160,12 +163,14 @@ def update_cross_checking_log_end(
 ) -> Any:
     try:
         prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(
-            db=db, id=assistant_log_cross_check_id,
+            db=db,
+            id=assistant_log_cross_check_id,
         )
         if prev_assistant_log_cross_check is None:
             print("No Data")
             return JSONResponse(
-                status_code=400, content="Bad Request",
+                status_code=400,
+                content="Bad Request",
             )
         prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)
         if prev_sds is None:
@@ -175,11 +180,14 @@ def update_cross_checking_log_end(
             )
         if prev_sds.status_id >= StatusId.PROCESSED:
             return JSONResponse(
-                status_code=400, content="Bad Request",
+                status_code=400,
+                content="Bad Request",
             )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdateStatusId(status_id=StatusId.CROSSCHECK_DONE,)
+        obj_in = SdsUpdateStatusId(
+            status_id=StatusId.CROSSCHECK_DONE,
+        )
         crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckUpdate(
@@ -200,13 +208,16 @@ def update_cross_checking_log_end(
         db.commit()
 
         res = jsonable_encoder(
-            {"assistant_log_cross_check": assistant_log_cross_check,}
+            {
+                "assistant_log_cross_check": assistant_log_cross_check,
+            }
         )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
+        cloud_logger.log_exception(e)
         return JSONResponse(
-            status_code=400, content="Bad Request",
+            status_code=400,
+            content="Bad Request",
         )

@@ -21,8 +21,10 @@ from app.schemas.assistant_log import AssistantLogBase, AssistantLogCreate
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.sds import SdsBase, SdsUpdateStatusId
 from app.schemas.sds_type import SdsTypeBase
+from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
+cloud_logger = CloudLogger()
 
 
 class GetSdsesSdsSdsProductSection3Cas(BaseModel):
@@ -1086,19 +1088,27 @@ def get_sdses(
             show_deleted_sds=show_deleted_sds,
         )
 
-        res = jsonable_encoder({"sdses": sdses, "total": total,})
+        res = jsonable_encoder(
+            {
+                "sdses": sdses,
+                "total": total,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.get("/expired")
 def get_expired_sdses(
-    *, db: Session = Depends(deps.get_db),
+    *,
+    db: Session = Depends(deps.get_db),
 ):
     try:
         sdses = crud.sds.get_expired_sdses(db)
@@ -1108,14 +1118,17 @@ def get_expired_sdses(
             for sds in sdses[i * LIMIT : i * LIMIT + LIMIT]:
                 text += f"【企業名】{sds.company.name}【PDF名】{sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}{'【一次入力者】'+sds.assistant_logs[0].user.first_name if len(sds.assistant_logs)> 0 else ''}{'【二次入力者】'+sds.assistant_log_cross_checks[0].user.first_name if len(sds.assistant_log_cross_checks)> 0 else ''}\n"  # noqa
             sendSlackNotification(
-                url=settings.SLACK_WEBHOOK_URL_LOG, text=text,  # noqa
+                url=settings.SLACK_WEBHOOK_URL_LOG,
+                text=text,  # noqa
             )
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.get("/{sds_uuid}", response_model=GetSds)
@@ -1146,16 +1159,25 @@ def get_sds(
             has_sds_type=True,
         )
         if sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
 
-        res = jsonable_encoder({"sds": sds,})
+        res = jsonable_encoder(
+            {
+                "sds": sds,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.put("/{sds_uuid}/assistant/log/start", response_model=UpdateAdminSdsStartWork)
@@ -1168,14 +1190,22 @@ def update_admin_sds_assistant_log(
     try:
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid, has_assistant_log=True)
         if prev_sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_logs) > 0:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdateStatusId(status_id=StatusId.ASSISTANT_CHECKING,)
+        obj_in = SdsUpdateStatusId(
+            status_id=StatusId.ASSISTANT_CHECKING,
+        )
         next_sds = crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         obj_in_assistant_log = AssistantLogCreate(
@@ -1189,14 +1219,21 @@ def update_admin_sds_assistant_log(
         assistant_log = crud.assistant_log.create(db=db, obj_in=obj_in_assistant_log)
         db.commit()
 
-        res = jsonable_encoder({"sds": next_sds, "assistant_log": assistant_log,})
+        res = jsonable_encoder(
+            {
+                "sds": next_sds,
+                "assistant_log": assistant_log,
+            }
+        )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.put(
@@ -1213,14 +1250,22 @@ def update_admin_sds_assistant_log_crosscheck(
             db=db, uuid=sds_uuid, has_assistant_log_cross_check=True
         )
         if prev_sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_log_cross_checks) > 0:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdateStatusId(status_id=StatusId.CROSSCHECKING,)
+        obj_in = SdsUpdateStatusId(
+            status_id=StatusId.CROSSCHECKING,
+        )
         next_sds = crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckCreate(
@@ -1237,15 +1282,20 @@ def update_admin_sds_assistant_log_crosscheck(
         db.commit()
 
         res = jsonable_encoder(
-            {"sds": next_sds, "assistant_log_cross_check": assistant_log_cross_check,}
+            {
+                "sds": next_sds,
+                "assistant_log_cross_check": assistant_log_cross_check,
+            }
         )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.put("/{sds_id}", response_model=UpdateSds)
@@ -1295,10 +1345,16 @@ async def update_sds(
             has_sds_type=False,
         )
         if prev_sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
         # ユーザーが編集中または完了にした場合は編集できなくする
         if prev_sds.status_id >= StatusId.PROCESSED:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
 
         # Admin以外はステータス変更をできなくする
         if supervisor.role_id <= RoleId.SUPERVISOR:
@@ -1508,7 +1564,8 @@ async def update_sds(
                     ishl_number=sec3.ishl_number,
                     sds_section3_cas_list=[
                         schemas.SdsSection3CasUpdate(
-                            cas_number=cas.cas_number, deleted_at=None,
+                            cas_number=cas.cas_number,
+                            deleted_at=None,
                         )
                         for cas in sec3.sds_section3_cas_list
                     ],
@@ -1523,7 +1580,9 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8Update(
-                    sds_id=sds_id, deleted_at=None, skin_protection=skin_protection,
+                    sds_id=sds_id,
+                    deleted_at=None,
+                    skin_protection=skin_protection,
                 )
                 for skin_protection in sds_section8_list
             ],
@@ -1646,7 +1705,9 @@ async def update_sds(
             db=db,
             sds_id=sds_id,
             obj_in=schemas.SdsSection14Update(
-                sds_id=sds_id, deleted_at=None, un_number=un_number,
+                sds_id=sds_id,
+                deleted_at=None,
+                un_number=un_number,
             ),
         )
 
@@ -1692,9 +1753,11 @@ async def update_sds(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.put("/{sds_id}/status_id", response_model=UpdateSds)
@@ -1712,7 +1775,10 @@ async def update_sds_status_id(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
 
         if prev_sds is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
 
         # DBに保存
         crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
@@ -1723,9 +1789,11 @@ async def update_sds_status_id(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
 
 
 @router.post("/delete")
@@ -1743,7 +1811,10 @@ def delete_company_sdses(
         None
     """
     try:
-        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
+        sdses = crud.sds.get_sdses_by_uuid(
+            db=db,
+            uuid_list=sds_uuid_list,
+        )
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
         for sds in sdses:
             if sds.status_id in [
@@ -1753,7 +1824,9 @@ def delete_company_sdses(
             ]:
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
         sdses = crud.sds.updateDeletedAtBulk(
-            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.now(),
+            db=db,
+            uuid_list=sds_uuid_list,
+            deleted_at=datetime.now(),
         )
         db.commit()
         res = jsonable_encoder(sdses)
@@ -1761,6 +1834,5 @@ def delete_company_sdses(
 
     except Exception as e:
         db.rollback()
-        print(e)
-        print(traceback.format_exc())
+        cloud_logger.log_exception(e)
         return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)
