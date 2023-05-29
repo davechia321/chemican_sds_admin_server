@@ -1,9 +1,10 @@
 from typing import List, Optional
 
-from sqlalchemy.orm import Session, joinedload, noload
+from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 
 from app.constant.enum import StatusId
 from app.crud.base import CRUDBase
+from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from app.models.sds import Sds
 from app.models.user import User
@@ -44,7 +45,6 @@ class CRUDAssistantLogCrossCheck(
             .join(Sds)
             .join(User)
             .options(joinedload(AssistantLogCrossCheck.sds))
-            .options(noload(AssistantLogCrossCheck.sds, Sds.assistant_logs))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section3_list))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section9_list))
@@ -52,6 +52,17 @@ class CRUDAssistantLogCrossCheck(
             .options(joinedload(AssistantLogCrossCheck.user))
             .filter(AssistantLogCrossCheck.user_id == user_id)
             .filter(AssistantLogCrossCheck.deleted_at.is_(None))  # noqa
+        )
+        subquery = subquery.options(
+            subqueryload(AssistantLogCrossCheck.sds, Sds.assistant_logs).options(
+                subqueryload(AssistantLog.user).load_only(
+                    User.uuid,
+                    User.email,
+                    User.last_name,
+                    User.first_name,
+                    User.middle_name,
+                )
+            )
         )
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))  # noqa

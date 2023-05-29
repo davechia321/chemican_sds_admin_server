@@ -63,6 +63,7 @@ class GetCrossCheckingLogsUnitSds(BaseModel):
     updated_at: datetime
     deleted_at: Optional[datetime]
     sds_products: List[GetCrossCheckingLogsUnitSdsProduct]
+    assistant_logs: List[GetCrossCheckingLogsUnitSdsProduct]
 
 
 class GetCrossCheckingLogsUnitUser(BaseModel):
