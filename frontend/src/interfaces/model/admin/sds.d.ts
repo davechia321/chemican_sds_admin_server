@@ -320,6 +320,9 @@ export interface Sds {
     user: {
       uuid: string;
       name: string;
+      last_name: string;
+      first_name: string;
+      middle_name: string;
       email: string;
     };
   }>;
@@ -335,6 +338,9 @@ export interface Sds {
     user: {
       uuid: string;
       name: string;
+      last_name: string;
+      first_name: string;
+      middle_name: string;
       email: string;
     };
   }>;
