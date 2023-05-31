@@ -256,28 +256,27 @@
 </template>
 
 <script setup lang="ts">
+import { PdfItem } from '@/interfaces/model/admin/pdf_type';
+import { SdsType } from '@/interfaces/model/admin/sds_type';
+import { NewSdsType } from '@/lib/constructor/model/admin/sds_type';
 import { LanguageId, StatusId } from '@/lib/enum';
-import { formatToDate } from '@/lib/formatter';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { formatToDate } from '@/lib/formatter';
 import { required, selectBool } from '@/lib/rule';
 import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
-  dispatchAdminCreateAssistantLogsCannotAnalysis,
-  dispatchAdminGetSdsAssortLogs,
-  dispatchAdminGetSdsPdf,
-  dispatchAdminUpdateSdsStatusId,
-  dispatchAdminUpdateSdsType,
-  dispatchGetAdminSdses,
-  dispatchUpdateAdminSdsWorkingStart,
+dispatchAdminCreateAssistantLogsCannotAnalysis,
+dispatchAdminGetSdsAssortLogs,
+dispatchAdminGetSdsPdf,
+dispatchAdminUpdateSdsStatusId,
+dispatchAdminUpdateSdsType,
+dispatchGetAdminSdses
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableAssort, {
-  Sds,
+Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableAssort.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import { SdsType } from '@/interfaces/model/admin/sds_type';
-import { NewSdsType } from '@/lib/constructor/model/admin/sds_type';
-import { PdfItem } from '@/interfaces/model/admin/pdf_type';
 import { computed, onMounted, ref, watch } from 'vue';
 
 const isValidCannotAnalysis = ref<boolean>(false);

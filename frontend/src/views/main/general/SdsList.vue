@@ -7,6 +7,7 @@
         <div class="d-flex flex-row align-start">
           <SdsSearchForm
             :keywordList.sync="keywordList"
+            :disabled="isLoadingSdses"
             @change="
               resetPagenation(),
                 fetchCompanySdses(),
@@ -17,6 +18,7 @@
           <v-btn
             class="ml-5 custom-form-item"
             outlined
+            :disabled="isLoadingSdses"
             @click="
               resetPagenation(),
                 fetchCompanySdses(),
@@ -28,6 +30,7 @@
           <v-btn
             class="ml-5 custom-form-item"
             outlined
+            :disabled="isLoadingSdses"
             @click="
               resetSearchForm(),
                 resetPagenation(),

@@ -25,6 +25,7 @@
         <v-btn
           class="ml-5 custom-form-item"
           outlined
+          :disabled="isLoadingSdses"
           @click="resetSearchForm(), resetPagenation(), fetchSdses()"
         >
           リセット
@@ -33,12 +34,14 @@
         <v-btn
           class="ml-5 custom-form-item"
           outlined
+          :disabled="isLoadingSdses"
           @click="resetPagenation(), fetchSdses()"
         >
           検索する
         </v-btn>
         <SdsSearchForm
           :keywordList.sync="keywordList"
+          :disabled="isLoadingSdses"
           @change="resetPagenation(), fetchSdses()"
         />
       </div>
