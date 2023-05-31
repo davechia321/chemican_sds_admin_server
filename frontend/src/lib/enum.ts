@@ -63,7 +63,7 @@ export class StatusId {
   static readonly ASSISTANT_DONE = new StatusId(
     40000,
     '分析中(削除不可)',
-    'エクセルアップロード完了'
+    '一次入力完了'
   );
   static readonly CROSSCHECKING = new StatusId(
     50000,
