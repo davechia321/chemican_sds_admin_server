@@ -45,6 +45,10 @@
                 <li>
                   アップロードできるファイル容量は、1ファイルあたり最大10MBです。超過するとアップロードできません。
                 </li>
+                <li>
+                  パスワードで保護されたPDFファイルは解析することができません。
+                  パスワード保護を解除した上でアップロードしてください。
+                </li>
                 <li>PDFは複数枚まとめて(上限50枚まで)アップロードできます。</li>
               </ul>
               <div class="text-h5 text-left my-5">
@@ -182,20 +186,20 @@
 <script setup lang="ts">
 import { CreateCompanySdsRequestUnit } from '@/interfaces/api/general/company';
 import { MAX_FILE_SIZE } from '@/lib/constant';
-import { SYMBOL_REGEX } from '@/lib/regex';
 import { pdfDisplayOptions } from '@/lib/formItem';
+import { SYMBOL_REGEX } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
   dispatchCreateCompanySdses,
-  dispatchGetGcsSignedUrl,
   dispatchGetCompanySdsesCount,
+  dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
-import {
-  commitSetCompany,
-  commitAddNotification,
-} from '@/store/main/mutations';
 import { readCompany } from '@/store/main/getters';
+import {
+  commitAddNotification,
+  commitSetCompany,
+} from '@/store/main/mutations';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
