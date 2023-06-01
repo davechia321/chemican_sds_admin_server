@@ -71,6 +71,8 @@
 </template>
 
 <script setup lang="ts">
+import { AssistantLog } from '@/interfaces/model/admin/assistant_log';
+import { PdfItem } from '@/interfaces/model/admin/pdf_type';
 import { StatusId } from '@/lib/enum';
 import { required } from '@/lib/rule';
 import { store } from '@/store/index';
@@ -82,9 +84,7 @@ import {
   dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableProcessing from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';
-import { AssistantLog } from '@/interfaces/model/admin/assistant_log';
 import { onMounted, ref } from 'vue';
-import { PdfItem } from '@/interfaces/model/admin/pdf_type';
 
 const isValidForm = ref<boolean>(false);
 const rules = { required: required };

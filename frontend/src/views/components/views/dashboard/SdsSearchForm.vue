@@ -12,6 +12,7 @@
     chips
     small-chips
     deletable-chips
+    :disabled="disabled"
     @change="updateKeywordList($event), change()"
   />
 </template>
@@ -23,6 +24,10 @@ defineProps({
   keywordList: {
     type: Array as PropType<Array<string>>,
     required: true,
+  },
+  disabled: {
+    type: Boolean,
+    default: false,
   },
 });
 

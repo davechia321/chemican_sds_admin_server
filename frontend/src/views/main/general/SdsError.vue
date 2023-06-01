@@ -18,6 +18,7 @@
             chips
             small-chips
             deletable-chips
+            :disabled="isLoadingSdses"
             @change="
               resetPagenation(),
                 fetchCompanySdses(),
@@ -28,6 +29,7 @@
           <v-btn
             class="ml-5 custom-form-item"
             outlined
+            :disabled="isLoadingSdses"
             @click="
               resetPagenation(),
                 fetchCompanySdses(),
@@ -39,6 +41,7 @@
           <v-btn
             class="ml-5 custom-form-item"
             outlined
+            :disabled="isLoadingSdses"
             @click="
               resetSearchForm(),
                 resetPagenation(),

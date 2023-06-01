@@ -18,12 +18,14 @@
             chips
             small-chips
             deletable-chips
+            :disabled="isLoadingSdses"
             @change="resetPagenation(), fetchSdses()"
           />
 
           <v-btn
             class="ml-5 custom-form-item"
             outlined
+            :disabled="isLoadingSdses"
             @click="resetPagenation(), fetchSdses()"
           >
             検索する
@@ -31,6 +33,7 @@
           <v-btn
             class="ml-5 custom-form-item"
             outlined
+            :disabled="isLoadingSdses"
             @click="resetSearchForm(), resetPagenation(), fetchSdses()"
           >
             リセット
@@ -146,8 +149,8 @@ import {
   dispatchAdminUpdateSds,
   dispatchGetAdminSdses,
 } from '@/store/main/actionsAdmin';
-import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import AdminSdsTable from '@/views/components/views/dashboard/AdminSdsTable.vue';
+import BottomSheet from '@/views/components/views/dashboard/BottomSheet.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 
