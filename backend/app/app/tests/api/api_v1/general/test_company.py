@@ -29,6 +29,7 @@ from app.tests.constant.seed import (
     customer_company_user_position,
 )
 from app.tests.utils.utils import random_email, random_lower_string
+from google.cloud import storage
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -582,7 +583,10 @@ def test_update_company_success(
         headers=normal_user_token_headers,
     )
 
-    updated_company = crud.company.get_by_uuid(db=db, uuid=create_company.uuid,)
+    updated_company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_company.uuid,
+    )
     if updated_company is None:
         raise Exception
 
@@ -702,7 +706,8 @@ def test_delete_company_user_fail_user_is_already_deleted(
     teardown,
 ) -> None:
     crud.user.delete(
-        db, email=create_company_other_user.email,
+        db,
+        email=create_company_other_user.email,
     )
     db.commit()
     r = client.delete(
@@ -766,7 +771,13 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company.customer_id,
+        )
+        is not None
+    )
     assert updated_company.name == create_company.name
     assert updated_company.phone == create_company.phone
     assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
@@ -879,7 +890,13 @@ def test_create_company_subscription_schedule_success_with_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", updated_company.customer_id,) is not None
+    assert (
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            updated_company.customer_id,
+        )
+        is not None
+    )
     assert updated_company.name == create_company.name
     assert updated_company.phone == create_company.phone
     assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
@@ -913,7 +930,9 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
         subscribed_at=None,
     )
     crud.company.update(
-        db, db_obj=create_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_company,
+        obj_in=obj_in_company,
     )
     db.commit()
 
@@ -956,7 +975,9 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
         subscribed_at=None,
     )
     crud.company.update(
-        db, db_obj=create_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_company,
+        obj_in=obj_in_company,
     )
     db.commit()
     data = {
@@ -1056,11 +1077,26 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_subscribed_free_company.uuid,
+    )
     assert company is not None
 
-    assert re.search(pattern_uuid, company.uuid,) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            company.uuid,
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            company.customer_id,
+        )
+        is not None
+    )
     assert company.name == create_subscribed_free_company.name
     assert company.phone == create_subscribed_free_company.phone
     assert company.next_paid_at == company.next_paid_at
@@ -1096,7 +1132,9 @@ def test_update_company_subscription_schedule_success_with_downgrade(
         subscribed_at=create_subscribed_standard_company.subscribed_at,
     )
     crud.company.update(
-        db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_subscribed_standard_company,
+        obj_in=obj_in_company,
     )
     db.commit()
 
@@ -1112,12 +1150,19 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert r.status_code == 200
 
     company = crud.company.get_by_uuid(
-        db=db, uuid=create_subscribed_standard_company.uuid,
+        db=db,
+        uuid=create_subscribed_standard_company.uuid,
     )
     assert company is not None
 
     assert re.search(pattern_uuid, company.uuid) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
+    assert (
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            company.customer_id,
+        )
+        is not None
+    )
     assert company.name == create_subscribed_standard_company.name
     assert company.phone == create_subscribed_standard_company.phone
     assert company.next_paid_at == company.next_paid_at  # noqa
@@ -1180,8 +1225,20 @@ def test_delete_company_success(
         .first()
     )
 
-    assert re.search(pattern_uuid, updated_company.uuid,) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            updated_company.uuid,
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company.customer_id,
+        )
+        is not None
+    )
     assert updated_company.name == create_subscribed_free_company.name
     assert updated_company.phone == create_subscribed_free_company.phone
     assert updated_company.uuid == create_subscribed_free_company.uuid
@@ -1219,8 +1276,20 @@ def test_delete_company_success_with_payment_is_already_empty(
 
     assert 200 == r.status_code
 
-    assert re.search(pattern_uuid, updated_company.uuid,) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            updated_company.uuid,
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company.customer_id,
+        )
+        is not None
+    )
     assert updated_company.name == create_subscribed_free_company.name
     assert updated_company.phone == create_subscribed_free_company.phone
     assert updated_company.uuid == create_subscribed_free_company.uuid
@@ -1857,6 +1926,76 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
         )
 
     assert r.status_code == 400
+
+
+def test_analyze_sds_fail_with_password_error(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_enterprise_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_enterprise_can_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test_with_password.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test_with_password.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/sdses",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+        resource_name = (
+            f"sds/{create_subscribed_enterprise_company.uuid}/{upload_filename}"
+        )
+
+        storage_client = storage.Client()
+        bucket_name = "sds-scan-dev"
+        bucket = storage_client.bucket(bucket_name)
+
+        file_path = "app/tests/files/test_with_password.pdf"
+        blob = bucket.blob(resource_name)
+        blob.upload_from_filename(file_path)
+
+        assert r.status_code == 200
+
+    time.sleep(5)
+
+    sdses = crud.sds.get_sdses(
+        db=db,
+        company_id=create_subscribed_enterprise_company.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )
+
+    assert r.status_code == 200
+    assert len(sdses) == 0
 
 
 def test_analyze_sds_success_with_business_and_pass_maximum(
@@ -2753,24 +2892,16 @@ def test_update_company_sds_success(
                 ],
                 "sds_section3_list": [
                     {
-                        "id": section3.id,
-                        "sds_product_id": product.id,
-                        "material_name": f"生石灰0{i}",
-                        "concentration": f"0{i}%",
-                        "encs_number": f"190{i}",
-                        "ishl_number": f"190{i}",
-                        "deleted_at": None,
+                        "material_name": "生石灰",
+                        "concentration": "100%",
+                        "encs_number": "1999",
+                        "ishl_number": "1999",
                         "sds_section3_cas_list": [
                             {
-                                "id": cas.id,
-                                "sds_section3_id": cas.sds_section3_id,
-                                "cas_number": f"12-00-0{j}",
-                                "deleted_at": None,
-                            }
-                            for j, cas in enumerate(section3.sds_section3_cas_list)
+                                "cas_number": "12-34-55",
+                            },
                         ],
-                    }
-                    for i, section3 in enumerate(product.sds_section3_list)
+                    },
                 ],
                 "sds_section8_acgih_list": [
                     {
@@ -2786,18 +2917,12 @@ def test_update_company_sds_success(
                                 "id": material.id,
                                 "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
-                                "deleted_at": None,
                                 "cas_list": [
                                     {
-                                        "id": cas.id,
-                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
+                                        "cas_number": "100-000-000",
+                                    },
                                 ],
-                            }
-                            for material in section8.material_list
+                            },
                         ],
                     }
                     for section8 in product.sds_section8_acgih_list
@@ -2819,18 +2944,12 @@ def test_update_company_sds_success(
                                 "id": material.id,
                                 "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
-                                "deleted_at": None,
                                 "cas_list": [
                                     {
-                                        "id": cas.id,
-                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
+                                        "cas_number": "100-000-000",
+                                    },
                                 ],
-                            }
-                            for material in section8.material_list
+                            },
                         ],
                     }
                     for section8 in product.sds_section8_dnel_dmel_list
@@ -2851,18 +2970,12 @@ def test_update_company_sds_success(
                                 "id": material.id,
                                 "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
-                                "deleted_at": None,
                                 "cas_list": [
                                     {
-                                        "id": cas.id,
-                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
+                                        "cas_number": "100-000-000",
+                                    },
                                 ],
-                            }
-                            for material in section8.material_list
+                            },
                         ],
                     }
                     for section8 in product.sds_section8_jsoh_list
@@ -3301,6 +3414,177 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                     "signal_words": "危険 ; Danger",
                     "deleted_at": None,
                 },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                    },
+                    {
+                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
+                    },  # noqa
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                    },
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"},
+                ],
+                "sds_section3_list": [
+                    {
+                        "material_name": "生石灰",
+                        "concentration": "100%",
+                        "encs_number": "1999",
+                        "ishl_number": "1999",
+                        "sds_section3_cas_list": [
+                            {
+                                "cas_number": "12-34-55",
+                            },
+                        ],
+                    },
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "category": "TLV-TWA",
+                        "ppm": "100ppm",
+                        "amount": "10mg<",
+                        "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
+                            },
+                        ],
+                    }
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "category_user": "作業者",
+                        "category_term": "Long-term",
+                        "category_dust_route": "経皮 / Dermal",
+                        "category_measurement": "Systemic",
+                        "ppm": "10ppm",
+                        "amount": "1mg <",
+                        "other": "その他",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
+                            },
+                        ],
+                    }
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "category_concentration": "許容濃度",
+                        "category_dust": "第1種粉塵",
+                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "ppm": "200ppm",
+                        "amount": "1ng <",
+                        "other": "メモ",
+                        "material_list": [
+                            {
+                                "material_name": "生石灰00",
+                                "cas_list": [
+                                    {
+                                        "cas_number": "100-000-000",
+                                    },
+                                ],
+                            },
+                        ],
+                    }
+                ],
+                "sds_section15_list": [
+                    {
+                        "law": "化審法",
+                        "regulation1": "regulation1",
+                        "regulation2": "regulation2",
+                        "regulation3": "regulation3",
+                        "regulation4": "regulation4",
+                        "regulation5": "regulation5",
+                        "applicable": True,
+                        "material_list": [
+                            {
+                                "cas_list": [
+                                    {"cas_number": "121-111-111"},
+                                    {"cas_number": "212-222-222"},
+                                    {"cas_number": "323-333-333"},
+                                ],
+                                "material_name": "生石灰01",
+                            }
+                        ],
+                    }
+                ],
+                "sds_section9_list": [
+                    {
+                        "condition": "粉末",
+                        "flash_point": "1200℃",
+                        "physical_condition": "粉末",
+                        "form": "粉末",
+                        "measurement_method": "COC",
+                    },
+                ],
+                "importers": [
+                    {
+                        "name": "山下多商事株式会社",
+                        "phone": "0122300001",
+                        "address": "東京都千代田区中央1-1-1",
+                    },
+                ],
+                "manufacturers": [
+                    {
+                        "name": "山下工業株式会社",
+                        "phone": "0120111222",
+                        "address": "千葉県千葉市西区1-22-2",
+                    },
+                ],
+            },
+        ],
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/invalid_uuid",  # noqa
+        json=data,
+        headers=normal_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_company_sds_fail_with_other_company_user(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    normal_user_token_headers,
+    create_subscribed_free_other_company,
+    create_other_company_user,
+    create_other_company_sds_analisys_completed,
+    other_company_user_token_headers,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "note": "test",
+        "status_id": StatusId.ASSISTANT_DONE,
+        "product_name": "商品名",
+        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "un_number": "1294",
+        "updated_by": create_other_company_user.uuid,
+        "sds_section8_list": ["あり"],
+        "products": [
+            {
+                "name": "乾燥剤",
                 "sds_section2_ghs": {
                     "id": product.sds_section2_ghs.id,
                     "sds_product_id": product.id,
@@ -3680,24 +3964,16 @@ def test_update_company_sds_fail_with_other_company_user(
                 ],
                 "sds_section3_list": [
                     {
-                        "id": section3.id,
-                        "sds_product_id": product.id,
-                        "material_name": f"生石灰0{i}",
-                        "concentration": f"0{i}%",
-                        "encs_number": f"190{i}",
-                        "ishl_number": f"190{i}",
-                        "deleted_at": None,
+                        "material_name": "生石灰",
+                        "concentration": "100%",
+                        "encs_number": "1999",
+                        "ishl_number": "1999",
                         "sds_section3_cas_list": [
                             {
-                                "id": cas.id,
-                                "sds_section3_id": cas.sds_section3_id,
-                                "cas_number": f"12-00-0{j}",
-                                "deleted_at": None,
-                            }
-                            for j, cas in enumerate(section3.sds_section3_cas_list)
+                                "cas_number": "12-34-55",
+                            },
                         ],
-                    }
-                    for i, section3 in enumerate(product.sds_section3_list)
+                    },
                 ],
                 "sds_section8_acgih_list": [
                     {
@@ -3713,18 +3989,12 @@ def test_update_company_sds_fail_with_other_company_user(
                                 "id": material.id,
                                 "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
-                                "deleted_at": None,
                                 "cas_list": [
                                     {
-                                        "id": cas.id,
-                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
+                                        "cas_number": "100-000-000",
+                                    },
                                 ],
-                            }
-                            for material in section8.material_list
+                            },
                         ],
                     }
                     for section8 in product.sds_section8_acgih_list
@@ -3746,18 +4016,12 @@ def test_update_company_sds_fail_with_other_company_user(
                                 "id": material.id,
                                 "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
-                                "deleted_at": None,
                                 "cas_list": [
                                     {
-                                        "id": cas.id,
-                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
+                                        "cas_number": "100-000-000",
+                                    },
                                 ],
-                            }
-                            for material in section8.material_list
+                            },
                         ],
                     }
                     for section8 in product.sds_section8_dnel_dmel_list
@@ -3778,18 +4042,12 @@ def test_update_company_sds_fail_with_other_company_user(
                                 "id": material.id,
                                 "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
-                                "deleted_at": None,
                                 "cas_list": [
                                     {
-                                        "id": cas.id,
-                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
-                                        "cas_number": "12-00-00",
-                                        "deleted_at": None,
-                                    }
-                                    for cas in material.cas_list
+                                        "cas_number": "100-000-000",
+                                    },
                                 ],
-                            }
-                            for material in section8.material_list
+                            },
                         ],
                     }
                     for section8 in product.sds_section8_jsoh_list
