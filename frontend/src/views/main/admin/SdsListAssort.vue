@@ -266,15 +266,15 @@ import { required, selectBool } from '@/lib/rule';
 import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
-dispatchAdminCreateAssistantLogsCannotAnalysis,
-dispatchAdminGetSdsAssortLogs,
-dispatchAdminGetSdsPdf,
-dispatchAdminUpdateSdsStatusId,
-dispatchAdminUpdateSdsType,
-dispatchGetAdminSdses
+  dispatchAdminCreateAssistantLogsCannotAnalysis,
+  dispatchAdminGetSdsAssortLogs,
+  dispatchAdminGetSdsPdf,
+  dispatchAdminUpdateSdsStatusId,
+  dispatchAdminUpdateSdsType,
+  dispatchGetAdminSdses,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableAssort, {
-Sds,
+  Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableAssort.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -378,19 +378,19 @@ watch(
     let fee = 0;
 
     if (languageId === LanguageId.JAPANESE.value && isEmbedded === true) {
-      fee = 300;
+      fee = 250;
     } else if (
       languageId === LanguageId.JAPANESE.value &&
       isEmbedded === false
     ) {
-      fee = 600;
+      fee = 250;
     } else if (languageId === LanguageId.ENGLISH.value && isEmbedded === true) {
-      fee = 300;
+      fee = 250;
     } else if (
       languageId === LanguageId.ENGLISH.value &&
       isEmbedded === false
     ) {
-      fee = 600;
+      fee = 250;
     } else {
       fee = 0;
     }

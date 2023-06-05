@@ -55,7 +55,7 @@ def test_admin_create_en_sds_type_success(
     assert sds_type.sds_id == create_sds_analisys_completed.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
-    assert sds_type.fee == 300
+    assert sds_type.fee == 250
     assert sds_type.is_embedded == data["is_embedded"]
 
     timestamp = create_sds_analisys_completed.timestamp
@@ -111,7 +111,7 @@ def test_admin_create_ja_sds_type_success(
     assert sds_type.sds_id == create_sds_analisys_completed.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
-    assert sds_type.fee == 600
+    assert sds_type.fee == 250
     assert sds_type.is_embedded == data["is_embedded"]
 
     timestamp = create_sds_analisys_completed.timestamp
@@ -133,7 +133,6 @@ def test_admin_create_cn_sds_type_success_dont_change_status(
     db,
     teardown,
 ) -> None:
-
     resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
 
     storage_client = storage.Client()
@@ -190,7 +189,6 @@ def test_admin_create_kr_sds_type_success_dont_change_status(
     db,
     teardown,
 ) -> None:
-
     resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
 
     storage_client = storage.Client()
@@ -247,7 +245,6 @@ def test_admin_create_es_sds_type_success_dont_change_status(
     db,
     teardown,
 ) -> None:
-
     resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
 
     storage_client = storage.Client()
@@ -304,7 +301,6 @@ def test_admin_create_de_sds_type_success_dont_change_status(
     db,
     teardown,
 ) -> None:
-
     resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
 
     storage_client = storage.Client()
