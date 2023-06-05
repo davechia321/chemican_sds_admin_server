@@ -480,19 +480,11 @@ const updateSdsToCannotAnalysis = async (
 
 const updateSdsToBeforeStart = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
-  const message = '仕分けしたSDSは作業前SDSで確認できます';
-  const payload = {
-    fileUuid: sdsId,
-    statusId: StatusId.ANALIZED.value,
-    message: message,
-  };
-  const resSdsType = await dispatchAdminUpdateSdsType(store, assortItem.value);
 
-  const resSdsStatusId = await dispatchAdminUpdateSdsStatusId(store, payload);
+  await dispatchAdminUpdateSdsType(store, assortItem.value);
+  await fetchSdses();
 
   isLoadingSdses.value = false;
-
-  await fetchSdses();
 };
 
 const showPdf = async (item): Promise<void> => {
