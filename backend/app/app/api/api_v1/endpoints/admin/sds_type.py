@@ -1,5 +1,4 @@
 import os
-import traceback
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends
@@ -104,7 +103,7 @@ def create_sds_type(
         # 日本語か英語の場合は、SDSのステータスをANALIZEDに変更する
         if language_id == LanguageId.JA or language_id == LanguageId.EN:
             crud.sds.update_sds_status_id(
-                db=db, db_obj=sds, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED)
+                db=db, sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED)
             )
 
         obj_in = SdsTypeUpdate(
@@ -122,10 +121,7 @@ def create_sds_type(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_id}", response_model=UpdateSdsTypeSdsType)
@@ -137,6 +133,12 @@ def update_sds_type(
     current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
+        sds = crud.sds.get_sds(db=db, uuid=sds_id)
+        if sds is None or sds.status_id is None:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        if sds.status_id >= StatusId.ANALIZED:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
 
         if sds_type is None:
@@ -150,6 +152,10 @@ def update_sds_type(
         )
         sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
+        crud.sds.update_sds_status_id(
+            db=db, sds_id=sds_id, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED)
+        )
+
         db.commit()
 
         res = jsonable_encoder({"sds_type": sds_type})
@@ -158,7 +164,4 @@ def update_sds_type(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
