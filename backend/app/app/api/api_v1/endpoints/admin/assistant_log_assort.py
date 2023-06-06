@@ -34,14 +34,14 @@ def create_assistant_logs_assort(
         )
         if sds is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
-
         if sds.status_id is None or sds.status_id >= StatusId.ASSISTANT_DONE:
             return JSONResponse(content={"data": "分析済みのSDSです"}, status_code=400)
+
         for log in sds.assistant_logs:
             crud.assistant_log.remove(db=db, id=log.id)
 
         crud.sds.update_sds_status_id(
-            db=db,  sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT)
+            db=db, sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT)
         )
 
         db.commit()
