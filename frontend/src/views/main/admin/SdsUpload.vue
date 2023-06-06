@@ -357,7 +357,7 @@ const fetchAdminSds = async (): Promise<void> => {
                     created_at: cas.created_at,
                     updated_at: cas.updated_at,
                     deleted_at: cas.deleted_at,
-                  }
+                  };
                 }),
               };
             }),
@@ -666,22 +666,13 @@ const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
 
 const updateStatusId = async (): Promise<void> => {
   isLoading.value = true;
-  const payload = {
-    fileUuid: props.fileUuid,
-    statusId: StatusId.ASSISTANT_DONE.value,
-    message: '',
-  };
 
-  const res = await dispatchAdminUpdateSdsStatusId(store, payload);
-  if (res.status === 200) {
-    await dispatchUpdateAdminSdsWorkingEnd(store, {
-      assistantLogId: sds.value.assistant_logs[0].id,
-    });
-  }
+  await dispatchUpdateAdminSdsWorkingEnd(store, {
+    assistantLogId: sds.value.assistant_logs[0].id,
+  });
+  await fetchAdminSds();
 
   isLoading.value = false;
-
-  await fetchAdminSds();
 };
 
 onMounted(async (): Promise<void> => {
