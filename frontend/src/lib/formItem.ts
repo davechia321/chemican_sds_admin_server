@@ -63,8 +63,9 @@ export const statusList: Array<FormItem> = [
     text: StatusId.CROSSCHECK_DONE.text,
     disabled: true,
   },
-  { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
-  { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
+  // 現状使われていないものなので、コメントアウト
+  // { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.text },
+  // { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.text },
   { value: StatusId.ERROR.value, text: StatusId.ERROR.text, disabled: true },
 ];
 
@@ -83,8 +84,9 @@ export const adminStatusList: Array<FormItem> = [
     value: StatusId.CROSSCHECK_DONE.value,
     text: StatusId.CROSSCHECK_DONE.adminText,
   },
-  { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.adminText },
-  { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.adminText },
+  // 現状使われていないものなので、コメントアウト
+  // { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.adminText },
+  // { value: StatusId.COMPLETED.value, text: StatusId.COMPLETED.adminText },
   { value: StatusId.ERROR.value, text: StatusId.ERROR.adminText },
 ];
 
