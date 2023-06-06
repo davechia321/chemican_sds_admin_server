@@ -41,7 +41,7 @@ def create_assistant_logs_assort(
             crud.assistant_log.remove(db=db, id=log.id)
 
         crud.sds.update_sds_status_id(
-            db=db, sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT)
+            db=db,  sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT)
         )
 
         db.commit()
