@@ -1728,9 +1728,9 @@ export const section15List = [
     ja: '飼料の安全性の確保及び品質の改善に関する法律 ; 飼料安全法',
   },
   {
-    text: '肥料取締法 ; - ; Fertilizer Control Act ; -',
-    value: '肥料取締法 ; - ; Fertilizer Control Act ; -',
-    ja: '肥料取締法 ; -',
+    text: '肥料の品質の確保等に関する法律 ; - ; Fertilizer Control Act ; -',
+    value: '肥料の品質の確保等に関する法律 ; - ; Fertilizer Control Act ; -',
+    ja: '肥料の品質の確保等に関する法律 ; -',
   },
   {
     text: '船員法 ; - ; Mariners Law ; -',
