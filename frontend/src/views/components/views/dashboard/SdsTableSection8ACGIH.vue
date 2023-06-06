@@ -22,7 +22,9 @@
                   :items="materialFormItems"
                   :value="material.material_name"
                   :rules="[required]"
-                  @change="updateMaterialName($event, i)"
+                  @change="
+                    updateMaterialName($event, i), updateMaterialList($event)
+                  "
                   name="material_name"
                   label="成分名"
                   type="text"
@@ -55,7 +57,7 @@
                   :items="casFormItems"
                   :value="convCasList(material.cas_list, i)"
                   :rules="[isNumberAndAlphabetsAndHyphenArray]"
-                  @change="updateCasNumber($event, i)"
+                  @change="updateCasNumber($event, i), updateCasList($event)"
                   name="casNumber"
                   label="CAS番号"
                   type="text"
@@ -180,11 +182,12 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref, onMounted, onUpdated } from 'vue';
+import { PropType, onMounted, onUpdated, ref } from 'vue';
+import { uniqBy } from 'lodash';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { section8ACGIHCateoryList, textFormList } from '@/lib/formItem';
-import { required, isNumberAndAlphabetsAndHyphenArray } from '@/lib/rule';
+import { isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
 
 export interface SdsSection8ACGIH {
   id: number;
@@ -230,16 +233,20 @@ const props = defineProps({
   materialFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
+    required: true,
   },
   casFormItems: {
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
+    required: true,
   },
 });
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:section8ACGIH', data: SdsSection8ACGIH): void;
+  (e: 'update:materialFormItems', data: Array<FormItem>): void;
+  (e: 'update:casFormItems', data: Array<FormItem>): void;
   (e: 'deleteData'): void;
 }>();
 
@@ -287,6 +294,23 @@ const updateMaterialName = (e: string | FormItem, i: number) => {
   emits('update:section8ACGIH', data);
 };
 
+const updateMaterialList = (e: null | string | FormItem) => {
+  const data = [...props.materialFormItems];
+  if (typeof e == 'string') {
+    data.push({
+      text: e,
+      value: e,
+    });
+  } else if (e?.text) {
+    data.push({
+      text: String(e.value),
+      value: e.value,
+    });
+  }
+
+  emits('update:materialFormItems', uniqBy(data, 'value'));
+};
+
 const updateCasNumber = (e: Array<string | FormItem>, i: number) => {
   const data = { ...props.section8ACGIH };
   data.material_list[i].cas_list = [];
@@ -326,6 +350,26 @@ const updateCasNumber = (e: Array<string | FormItem>, i: number) => {
   }
 
   emits('update:section8ACGIH', data);
+};
+
+const updateCasList = (e: Array<string | FormItem>) => {
+  const data = [...props.casFormItems];
+
+  for (const item of e) {
+    if (typeof item == 'string') {
+      data.push({
+        text: item,
+        value: item,
+      });
+    } else if (item.value) {
+      data.push({
+        text: String(item.value),
+        value: item.value,
+      });
+    }
+  }
+
+  emits('update:casFormItems', uniqBy(data, 'value'));
 };
 
 const addMaterial = (): void => {

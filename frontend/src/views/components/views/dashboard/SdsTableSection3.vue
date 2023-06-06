@@ -13,9 +13,9 @@
           <td>
             <v-combobox
               :readonly="!isEditing"
-              :items="textFormList"
+              :items="materialFormItems"
               :value="data.material_name"
-              @change="updateMaterialName"
+              @change="updateMaterialName($event), updateMaterialList($event)"
               :rules="[required]"
               name="materialName"
               label="化学物質名"
@@ -117,7 +117,8 @@
               :readonly="!isEditing"
               :value="bindCas(data.sds_section3_cas_list)"
               :rules="[isNumberAndAlphabetsAndHyphenArray]"
-              @input="updateCas($event)"
+              :items="casFormItems"
+              @input="updateCas($event), updateCasList($event)"
               name="cas"
               label="CAS番号"
               :clearable="isEditing"
@@ -159,6 +160,7 @@
 
 <script setup lang="ts">
 import { PropType, computed, onMounted, ref } from 'vue';
+import { uniqBy } from 'lodash';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
@@ -206,11 +208,23 @@ const props = defineProps({
     type: Number,
     default: 0,
   },
+  materialFormItems: {
+    type: Array as PropType<Array<FormItem>>,
+    value: () => [],
+    required: true,
+  },
+  casFormItems: {
+    type: Array as PropType<Array<FormItem>>,
+    value: () => [],
+    required: true,
+  },
 });
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:data', data: SdsSection3): void;
+  (e: 'update:materialFormItems', data: Array<FormItem>): void;
+  (e: 'update:casFormItems', data: Array<FormItem>): void;
   (e: 'deleteData'): void;
 }>();
 
@@ -240,6 +254,23 @@ const updateMaterialName = (e: null | string | FormItem) => {
   }
 
   emits('update:data', data);
+};
+
+const updateMaterialList = (e: null | string | FormItem) => {
+  const data = [...props.materialFormItems];
+  if (typeof e == 'string') {
+    data.push({
+      text: e,
+      value: e,
+    });
+  } else if (e?.text) {
+    data.push({
+      text: String(e.value),
+      value: e.value,
+    });
+  }
+
+  emits('update:materialFormItems', uniqBy(data, 'value'));
 };
 
 const updateConcentration = (e: null | string | FormItem) => {
@@ -297,12 +328,12 @@ const updateIshlNumber = (e: Array<string | FormItem>) => {
   emits('update:data', data);
 };
 
-const updateCas = (e: Array<string>) => {
+const updateCas = (e: Array<string | FormItem>) => {
   const data = { ...props.data };
-  const cas: Array<SdsSection3Cas> = e.map((text: string) => {
+  const cas: Array<SdsSection3Cas> = e.map((i: string | FormItem) => {
     return {
       id: 0,
-      cas_number: text,
+      cas_number: i?.value ?? i,
       sds_id: '',
       sds_section3_id: 0,
       created_at: '',
@@ -317,6 +348,27 @@ const updateCas = (e: Array<string>) => {
   data.sds_section3_cas_list = cas;
   emits('update:data', data);
 };
+
+const updateCasList = (e: Array<string | FormItem>) => {
+  const data = [...props.casFormItems];
+
+  for (const item of e) {
+    if (typeof item == 'string') {
+      data.push({
+        text: item,
+        value: item,
+      });
+    } else if (item.value) {
+      data.push({
+        text: String(item.value),
+        value: item.value,
+      });
+    }
+  }
+
+  emits('update:casFormItems', uniqBy(data, 'value'));
+};
+
 const deleteData = (): void => {
   emits('deleteData');
 };
