@@ -275,6 +275,10 @@
                 :data="section3"
                 :isEditing="isEditing"
                 :length="products[productIndex].sds_section3_list.length"
+                :materialFormItems="materialFormItems"
+                :casFormItems="casFormItems"
+                @update:materialFormItems="updateMaterialFormItems"
+                @update:casFormItems="updateCasFormItems"
                 @update:data="updateSection3($event, index)"
                 @deleteData="deleteSection3(index)"
               />
