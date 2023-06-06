@@ -80,7 +80,6 @@ import {
   dispatchAdminCreateAssistantLogsAssort,
   dispatchAdminDeleteAssistantLogs,
   dispatchAdminGetSdsPdf,
-  dispatchAdminUpdateSdsStatusId,
   dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableProcessing from '@/views/components/views/dashboard/AdminCompanySdsTableProcessing.vue';

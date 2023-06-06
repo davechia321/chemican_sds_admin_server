@@ -191,7 +191,6 @@ import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsAssort,
   dispatchAdminGetSdsPdf,
-  dispatchAdminUpdateSdsStatusId,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actionsAdmin';
