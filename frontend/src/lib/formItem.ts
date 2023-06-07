@@ -1488,6 +1488,11 @@ export const section15List = [
         text: '有害性物質 ; Toxic substances',
         value: '有害性物質 ; Toxic substances',
       },
+      {
+        text: '危険物船舶運送及び貯蔵規則（危規則）; Regulations for the Carriage and Storage of Dangerous Goods in Ship',
+        value:
+          '危険物船舶運送及び貯蔵規則（危規則）; Regulations for the Carriage and Storage of Dangerous Goods in Ship',
+      },
     ],
   },
   {
