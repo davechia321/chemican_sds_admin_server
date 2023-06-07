@@ -1206,7 +1206,7 @@ def update_admin_sds_assistant_log(
         obj_in = SdsUpdateStatusId(
             status_id=StatusId.ASSISTANT_CHECKING,
         )
-        next_sds = crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
+        next_sds = crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)
 
         obj_in_assistant_log = AssistantLogCreate(
             id=None,
@@ -1266,7 +1266,7 @@ def update_admin_sds_assistant_log_crosscheck(
         obj_in = SdsUpdateStatusId(
             status_id=StatusId.CROSSCHECKING,
         )
-        next_sds = crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
+        next_sds = crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckCreate(
             id=None,
@@ -1781,7 +1781,7 @@ async def update_sds_status_id(
             )
 
         # DBに保存
-        crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
+        crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)
 
         db.commit()
 

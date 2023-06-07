@@ -583,3 +583,30 @@ def test_admin_update_sds_type_fail_with_wrong_uuid(
         json=data,
     )
     assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_sds_type_fail_with_assistant_checking(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_checking,
+    create_superuser,
+    superuser_token_headers,
+    db,
+    teardown,
+) -> None:
+    data = {
+        "id": 1,
+        "sds_id": create_sds_analisys_checking.uuid,
+        "language_id": LanguageId.EN,
+        "is_embedded": True,
+        "fee": 10000,
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_checking.uuid}",  # noqa
+        headers=superuser_token_headers,
+        json=data,
+    )
+    assert r.status_code == 400

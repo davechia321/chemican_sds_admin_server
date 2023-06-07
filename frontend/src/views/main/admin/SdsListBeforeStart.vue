@@ -278,25 +278,13 @@ const PdfToWorkWith = ref<PdfItem>({
 
 const updateSdsToAssort = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = true;
-  const message = '再仕分けを依頼しました';
-  const payload = {
-    fileUuid: sdsId,
-    statusId: StatusId.ASSORT.value,
-    message: message,
-  };
-  const res = await dispatchAdminUpdateSdsStatusId(store, payload);
 
-  if (res.status === 200) {
-    const logsPayload = {
-      userId: store.state.main.userProfile.uuid,
-      sdsId: sdsId,
-      comment: PdfToWorkWith.value.comment,
-    };
-    const logsResponse = await dispatchAdminCreateAssistantLogsAssort(
-      store,
-      logsPayload
-    );
-  }
+  const logsPayload = {
+    userId: store.state.main.userProfile.uuid,
+    sdsId: sdsId,
+    comment: PdfToWorkWith.value.comment ?? '',
+  };
+  await dispatchAdminCreateAssistantLogsAssort(store, logsPayload);
 
   isLoadingSdses.value = false;
 

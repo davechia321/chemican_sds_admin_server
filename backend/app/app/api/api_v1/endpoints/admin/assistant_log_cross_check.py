@@ -189,7 +189,7 @@ def update_cross_checking_log_end(
         obj_in = SdsUpdateStatusId(
             status_id=StatusId.CROSSCHECK_DONE,
         )
-        crud.sds.update_sds_status_id(db=db, db_obj=prev_sds, obj_in=obj_in)
+        crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckUpdate(
             id=assistant_log_cross_check_id,

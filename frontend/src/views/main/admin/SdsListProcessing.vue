@@ -142,40 +142,12 @@ const updateSdsToAssort = async (
 ): Promise<void> => {
   isLoadingSdses.value = true;
 
-  // assistant logを削除
-  const deletePayload = {
-    assistantLogId: assistantLogId,
+  const logsPayload = {
+    userId: store.state.main.userProfile.uuid,
+    sdsId: sdsId,
+    comment: skipPdf.value.comment ?? '',
   };
-  const deleteResponse = await dispatchAdminDeleteAssistantLogs(
-    store,
-    deletePayload
-  );
-
-  if (deleteResponse.status === 200) {
-    const message =
-      'スキップを完了しました。スキップしたSDSは「再仕分けSDS」に移動しました。';
-    const updatePayload = {
-      fileUuid: sdsId,
-      statusId: StatusId.ASSORT.value,
-      message: message,
-    };
-    const updateResponse = await dispatchAdminUpdateSdsStatusId(
-      store,
-      updatePayload
-    );
-  }
-
-  if (deleteResponse.status === 200) {
-    const logsPayload = {
-      userId: store.state.main.userProfile.uuid,
-      sdsId: sdsId,
-      comment: skipPdf.value.comment,
-    };
-    const logsResponse = await dispatchAdminCreateAssistantLogsAssort(
-      store,
-      logsPayload
-    );
-  }
+  await dispatchAdminCreateAssistantLogsAssort(store, logsPayload);
 
   isLoadingSdses.value = false;
 

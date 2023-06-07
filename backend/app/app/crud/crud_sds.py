@@ -1520,20 +1520,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds
 
     def update_sds_status_id(
-        self, db: Session, *, db_obj: Sds, obj_in: SdsUpdate,
-    ) -> Sds:
-        obj_data = jsonable_encoder(db_obj)
-        if isinstance(obj_in, dict):
-            update_data = obj_in
-        else:
-            update_data = obj_in.dict(exclude_unset=True)
-        for field in obj_data:
-            if field in update_data:
-                setattr(db_obj, field, update_data[field])
-        db.add(db_obj)
+        self, db: Session, *, sds_id: str, obj_in: SdsUpdate,
+    ) -> Optional[Sds]:
+        sds: Optional[Sds] = (
+            db.query(Sds)
+            .filter(Sds.uuid == sds_id)
+            .filter(Sds.deleted_at.is_(None))
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section14))
+            .options(noload(Sds.assistant_logs))
+            .options(noload(Sds.assistant_log_cannot_analysis))
+            .options(noload(Sds.assistant_log_cross_checks))
+            .options(noload(Sds.assistant_log_section8_list))
+            .first()
+        )
+
+        sds.status_id = obj_in.status_id
+
         db.flush()
 
-        return db_obj
+        return sds
 
     def updateDeletedAtBulk(
         self, db: Session, *, uuid_list: list[str], deleted_at: datetime.datetime,
