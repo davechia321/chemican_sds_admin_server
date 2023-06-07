@@ -175,6 +175,19 @@
                   >
                     再仕分け結果を確定する
                   </v-btn>
+                  <v-btn
+                    color="green darken-1"
+                    text
+                    :disabled="!isValidAssort"
+                    @click="
+                      dialogShow = false;
+                      resetAssortLogs();
+                      updateSdsToBeforeStart(assortItem.sds_id);
+                      updateSds(assortItem.sds_id);
+                    "
+                  >
+                    入力作業を開始する
+                  </v-btn>
                 </v-card-actions>
                 <v-card-text
                   ><p class="font-weight-bold">過去のコメント</p>
@@ -266,15 +279,16 @@ import { required, selectBool } from '@/lib/rule';
 import { send } from '@/lib/slack';
 import { store } from '@/store/index';
 import {
-  dispatchAdminCreateAssistantLogsCannotAnalysis,
-  dispatchAdminGetSdsAssortLogs,
-  dispatchAdminGetSdsPdf,
-  dispatchAdminUpdateSdsStatusId,
-  dispatchAdminUpdateSdsType,
-  dispatchGetAdminSdses,
+dispatchAdminCreateAssistantLogsCannotAnalysis,
+dispatchAdminGetSdsAssortLogs,
+dispatchAdminGetSdsPdf,
+dispatchAdminUpdateSdsStatusId,
+dispatchAdminUpdateSdsType,
+dispatchGetAdminSdses,
+dispatchUpdateAdminSdsWorkingStart,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableAssort, {
-  Sds,
+Sds,
 } from '@/views/components/views/dashboard/AdminCompanySdsTableAssort.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -485,6 +499,18 @@ const updateSdsToBeforeStart = async (sdsId: string): Promise<void> => {
   await fetchSdses();
 
   isLoadingSdses.value = false;
+};
+
+const updateSds = async (sdsId: string): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  await dispatchUpdateAdminSdsWorkingStart(store, {
+    sdsId: sdsId,
+  });
+
+  isLoadingSdses.value = false;
+
+  await fetchSdses();
 };
 
 const showPdf = async (item): Promise<void> => {
