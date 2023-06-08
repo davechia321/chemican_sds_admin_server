@@ -1,14 +1,14 @@
 import datetime
 from typing import Any, Dict, List, Optional, Union
 
-from fastapi.encoders import jsonable_encoder
-from sqlalchemy.orm import Session, joinedload
-
 from app.constant.enum import RoleId
 from app.core.security import get_password_hash, verify_password
 from app.crud.base import CRUDBase
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate
+from fastapi.encoders import jsonable_encoder
+from sqlalchemy import and_
+from sqlalchemy.orm import Session, joinedload
 
 
 class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
@@ -87,8 +87,13 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return super().update(db, db_obj=db_obj, obj_in=update_data)
 
     def delete(self, db: Session, *, email: str) -> User:
-        user = db.query(User).filter(User.email == email).one()
+        user = (
+            db.query(User)
+            .filter(and_(User.email == email, User.deleted_at.is_(None),))
+            .one()
+        )
         user.deleted_at = datetime.datetime.now()
+        user.is_active = False
 
         db.flush()
 
@@ -98,6 +103,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         users = db.query(User).filter(User.company_id == company_id).all()
         for user in users:
             user.deleted_at = datetime.datetime.now()
+            user.is_active = False
 
         db.flush()
 
