@@ -121,7 +121,7 @@ https://meeting.eeasy.jp/t-shimizu/online<br>
 <br>
 会社ウェブサイト： https://goodmoneyger.com/<br>
 ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： support@sdsocr.com<br>
+お問い合わせ： sds-support@chemican.net<br>
 ===================================<br>
             """,
         )
