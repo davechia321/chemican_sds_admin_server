@@ -331,6 +331,30 @@ def test_update_assistant_logs_end_success(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_assistant_logs_end_fail_with_cross_checking(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_admin_company,
+    create_sds_cross_checking,
+    create_assistant_user,
+    create_supervisor_user,
+    create_assistant_log,
+    create_assistant_log_cross_check,
+    assistant_user_token_headers,
+    teardown,
+    db,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log.id}/end",  # noqa
+        headers=assistant_user_token_headers,
+    )
+
+    assert r.status_code == 400
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_update_assistant_logs_end_fail_with_wrong_id(
     client: TestClient,
     teardown_before_test,
