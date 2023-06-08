@@ -98,6 +98,7 @@
               @input="updateStatusId"
               :items="statusList"
               label="ステータス"
+              :disabled="!readHasAdminAccess(store)"
             />
           </td>
         </tr>
@@ -219,8 +220,10 @@
 import { computed, onMounted, PropType, ref } from 'vue';
 import { cloneDeep } from 'lodash';
 
+import { readHasAdminAccess } from '@/store/main/getters';
 import { StatusId } from '@/lib/enum';
 import { formatToDate } from '@/lib/formatter';
+import store from '@/store';
 
 export interface SdsProduct {
   id: number;
