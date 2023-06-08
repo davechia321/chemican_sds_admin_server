@@ -1,5 +1,5 @@
 <template>
-  <v-content class="temporary-main">
+  <v-main class="temporary-main">
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex cols="10" xs="10">
@@ -74,7 +74,7 @@
         </v-flex>
       </v-layout>
     </v-container>
-  </v-content>
+  </v-main>
 </template>
 
 <script setup lang="ts">

@@ -1,7 +1,7 @@
 <template>
   <div id="app">
     <v-app>
-      <v-content v-if="loggedIn === null">
+      <v-main v-if="loggedIn === null">
         <v-container fill-height>
           <v-layout align-center justify-center>
             <v-flex>
@@ -16,7 +16,7 @@
             </v-flex>
           </v-layout>
         </v-container>
-      </v-content>
+      </v-main>
       <router-view
         @exportToExcel="exportToExcel"
         @logout="logout"
@@ -32,15 +32,15 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import BaseNotificationsManager from '@/views/components/base/BaseNotificationsManager.vue';
+import { StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
 import {
   dispatchGetCompanySdsesAsExcel,
   dispatchUserLogOut,
 } from '@/store/main/actionsMain';
-import { StatusId } from '@/lib/enum';
 import { readIsLoggedIn } from '@/store/main/getters';
 import { commitAddNotification } from '@/store/main/mutations';
+import BaseNotificationsManager from '@/views/components/base/BaseNotificationsManager.vue';
 
 const loggedIn = () => {
   return readIsLoggedIn(store);
