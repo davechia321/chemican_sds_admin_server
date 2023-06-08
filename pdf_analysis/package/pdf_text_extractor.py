@@ -16,9 +16,6 @@ import fitz
 import itertools
 import json
 import cld3
-from app.plugin.cloud_logger import CloudLogger
-
-cloud_logger = CloudLogger()
 
 
 class PdfTextExtractor:

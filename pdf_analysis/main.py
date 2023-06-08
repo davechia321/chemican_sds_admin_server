@@ -2,10 +2,12 @@ import json
 import os
 import sys
 from pathlib import Path
+from fastapi.responses import JSONResponse
 
 current_dir = os.path.join(Path().resolve())
 sys.path.append(str(current_dir) + "/package")
 
+from cloud_logger import CloudLogger
 from fastapi import FastAPI, File, Request, UploadFile, HTTPException
 from utils import detect_language_and_is_text_extractable_judge, make_bucket_obj
 
@@ -17,6 +19,7 @@ import requests
 
 
 app = FastAPI()
+cloud_logger = CloudLogger()
 
 
 @app.post("/")
@@ -51,11 +54,11 @@ async def detect_language_and_is_text_extractable(request: Request):
         }
 
         response = requests.post(os.environ["API_URL"], headers=headers, json=detected)
-
         return detected
 
     except Exception as e:
-        raise HTTPException(
-            status_code=400,
-            detail="Bad Request",
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=200,
+            content=f"Error occurred: {str(e)}",
         )
