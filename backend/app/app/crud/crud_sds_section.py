@@ -2038,7 +2038,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(material_list) > 0:
             db.execute(update_stmt_material, material_list)
             db.flush()
-        print(cas_list)
         if len(cas_list) > 0:
             db.execute(update_stmt_cas, cas_list)
             db.flush()
