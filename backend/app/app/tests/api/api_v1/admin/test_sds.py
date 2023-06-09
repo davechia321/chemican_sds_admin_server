@@ -8,9 +8,7 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.constant.enum import StatusId
 from app.core.config import settings
-from app.models import (
-    Sds,
-)
+from app.models import Sds
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -34,13 +32,45 @@ def test_admin_update_admin_sds_fail_with_completed(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "un_number": "1294|1295",
+        "sds_section14": {
+            "id": create_sds_completed.sds_section14.id,
+            "un_number": "1294|1295",
+        },
         "updated_by": create_supervisor_user.uuid,
-        "sds_section8_list": ["あり"],
+        "sds_section8_list": [
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None}
+            for section8 in create_sds_completed.sds_section8_list
+        ],
         "products": [
             {
+                "id": product.id,
                 "name": "乾燥剤0",
+                "deleted_at": None,
+                "importers": [
+                    {
+                        "id": importer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下多商事株式会社0{i}",
+                        "phone": f"01223000010{i}",
+                        "address": f"東京都千代田区中央1-1-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, importer in enumerate(product.sds_section1_importers)
+                ],
+                "manufacturers": [
+                    {
+                        "id": manufacturer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下工業株式会社0{i}",
+                        "phone": f"01201112220{i}",
+                        "address": f"千葉県千葉市西区1-22-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, manufacturer in enumerate(product.sds_section1_manufacturers)
+                ],
                 "sds_section2_label": {
+                    "id": product.sds_section2_label.id,
+                    "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
                     "fire_circle": True,
@@ -51,8 +81,11 @@ def test_admin_update_admin_sds_fail_with_completed(
                     "health": False,
                     "environment": True,
                     "signal_words": "危険 ; Danger",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs": {
+                    "id": product.sds_section2_ghs.id,
+                    "sds_product_id": product.id,
                     "explosives": "不安定爆発物 / Unstable Explosive",
                     "flammable_gases": "区分1 / Category1",
                     "aerosols": "区分1 / Category1",
@@ -86,61 +119,90 @@ def test_admin_update_admin_sds_fail_with_completed(
                     "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs_reproductive_toxicities": [
                     {
-                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
-                    },  # noqa
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_reproductive_toxicities
                 ],
                 "sds_section2_ghs_toxicity_single_exposures": [
                     {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)",
+                        "deleted_at": None,
                     }
+                    for toxicity in product.sds_section2_ghs_toxicity_single_exposures
                 ],
                 "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                    {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
                 "sds_section3_list": [
                     {
-                        "material_name": "生石灰00",
-                        "concentration": "00%",
-                        "encs_number": "1900",
-                        "ishl_number": "1900",
+                        "id": section3.id,
+                        "sds_product_id": product.id,
+                        "material_name": f"生石灰0{i}",
+                        "concentration": f"0{i}%",
+                        "encs_number": f"190{i}",
+                        "ishl_number": f"190{i}",
+                        "deleted_at": None,
                         "sds_section3_cas_list": [
-                            {"cas_number": "12-00-00",},
-                            {"cas_number": "12-00-01",},
+                            {
+                                "id": cas.id,
+                                "sds_section3_id": cas.sds_section3_id,
+                                "cas_number": f"12-00-0{j}",
+                                "deleted_at": None,
+                            }
+                            for j, cas in enumerate(section3.sds_section3_cas_list)
                         ],
-                    },
-                    {
-                        "material_name": "生石灰01",
-                        "concentration": "01%",
-                        "encs_number": "1901",
-                        "ishl_number": "1901",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-01-10",},
-                            {"cas_number": "12-01-11",},
-                        ],
-                    },
+                    }
+                    for i, section3 in enumerate(product.sds_section3_list)
                 ],
                 "sds_section8_acgih_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category": "TLV-TWA",
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_acgih_list
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_user": "作業者",
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
@@ -148,32 +210,77 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_dnel_dmel_list
                 ],
                 "sds_section8_jsoh_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_jsoh_list
+                ],
+                "sds_section9_list": [
+                    {
+                        "id": section9.id,
+                        "sds_product_id": product.id,
+                        "condition": f"粉末0{i}",
+                        "flash_point": f"1200{i}℃",
+                        "physical_condition": f"粉末0{i}",
+                        "form": f"粉末0{i}",
+                        "measurement_method": f"COC0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, section9 in enumerate(product.sds_section9_list)
                 ],
                 "sds_section15_list": [
                     {
+                        "id": section15.id,
+                        "sds_product_id": product.id,
                         "law": "化審法",
                         "regulation1": "regulation1",
                         "regulation2": "regulation2",
@@ -181,255 +288,30 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "regulation4": "regulation4",
                         "regulation5": "regulation5",
                         "applicable": True,
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section15_id": material.sds_section15_id,
+                                "material_name": f"生石灰0{i}",
+                                "deleted_at": None,
                                 "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
+                                    {
+                                        "id": cas.id,
+                                        "sds_section15_material_id": cas.sds_section15_material_id,
+                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "deleted_at": None,
+                                    }
+                                    for j, cas in enumerate(material.cas_list)
                                 ],
-                                "material_name": "高密度ポリエチレン",
                             }
+                            for i, material in enumerate(section15.material_list)
                         ],
                     }
+                    for section15 in product.sds_section15_list
                 ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末00",
-                        "flash_point": "1200℃",
-                        "physical_condition": "粉末00",
-                        "form": "粉末00",
-                        "measurement_method": "COC00",
-                    },
-                    {
-                        "condition": "粉末01",
-                        "flash_point": "1201℃",
-                        "physical_condition": "粉末01",
-                        "form": "粉末01",
-                        "measurement_method": "COC01",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社00",
-                        "phone": "012230000100",
-                        "address": "東京都千代田区中央1-1-00",
-                    },
-                    {
-                        "name": "山下多商事株式会社01",
-                        "phone": "012230000101",
-                        "address": "東京都千代田区中央1-1-01",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社00",
-                        "phone": "012011122200",
-                        "address": "千葉県千葉市西区1-22-00",
-                    },
-                    {
-                        "name": "山下工業株式会社01",
-                        "phone": "012011122201",
-                        "address": "千葉県千葉市西区1-22-01",
-                    },
-                ],
-            },
-            {
-                "name": "乾燥剤1",
-                "sds_section2_label": {
-                    "bomb": True,
-                    "fire": False,
-                    "fire_circle": True,
-                    "gas": False,
-                    "corrosion": True,
-                    "toxic": False,
-                    "exclamation": True,
-                    "health": False,
-                    "environment": True,
-                    "signal_words": "危険 ; Danger",
-                },
-                "sds_section2_ghs": {
-                    "explosives": "不安定爆発物 / Unstable Explosive",
-                    "flammable_gases": "区分1 / Category1",
-                    "aerosols": "区分1 / Category1",
-                    "oxidizing_gases": "区分1 / Category1",
-                    "gases_under_pressure": "圧縮ガス / Compressed gas",
-                    "flammable_liquids": "区分1 / Category1",
-                    "flammable_solids": "区分1 / Category1",
-                    "self_reactive": "タイプ A / TypeA",
-                    "pyrophoric_liquids": "区分1 / Category1",
-                    "pyrophoric_solids": "区分1 / Category1",
-                    "self_heating": "区分1 / Category1",
-                    "substances_and_mixtures": "区分1 / Category1",
-                    "oxidizing_liquids": "区分1 / Category1",
-                    "oxidizing_solids": "区分1 / Category1",
-                    "organic_peroxides": "タイプ A / TypeA",
-                    "corrosive_to_metals": "区分1 / Category1",
-                    "desensitized_explosives": "区分1 / Category1",
-                    "acute_toxicity_oral": "区分1 / Category1",
-                    "acute_toxicity_dermal": "区分1 / Category1",
-                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
-                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
-                    "skin_corrosion_irritation": "区分1A / Category1A",
-                    "serious_eye_damage_irritation": "区分1 / Category1",
-                    "respiratory_sensitization": "区分1 / Category1",
-                    "skin_sensitization": "区分1 / Category1",
-                    "germ_cell_mutagenicity": "区分1A / Category1A",
-                    "carcinogenicity": "区分1A / Category1A",
-                    "aspiration_hazard": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
-                },
-                "sds_section2_ghs_reproductive_toxicities": [
-                    {
-                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
-                    },  # noqa
-                ],
-                "sds_section2_ghs_toxicity_single_exposures": [
-                    {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-                    }
-                ],
-                "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
-                ],
-                "sds_section3_list": [
-                    {
-                        "material_name": "生石灰10",
-                        "concentration": "10%",
-                        "encs_number": "1910",
-                        "ishl_number": "1910",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-10-00",},
-                            {"cas_number": "12-10-01",},
-                        ],
-                    },
-                    {
-                        "material_name": "生石灰11",
-                        "concentration": "11%",
-                        "encs_number": "1911",
-                        "ishl_number": "1911",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-11-10",},
-                            {"cas_number": "12-11-11",},
-                        ],
-                    },
-                ],
-                "sds_section8_acgih_list": [
-                    {
-                        "category": "TLV-TWA",
-                        "ppm": "100ppm",
-                        "amount": "10mg<",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_dnel_dmel_list": [
-                    {
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
-                        "ppm": "10ppm",
-                        "amount": "1mg <",
-                        "other": "その他",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_jsoh_list": [
-                    {
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
-                        "ppm": "200ppm",
-                        "amount": "1ng <",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section15_list": [
-                    {
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
-                        "applicable": True,
-                        "material_list": [
-                            {
-                                "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
-                                ],
-                                "material_name": "高密度ポリエチレン",
-                            }
-                        ],
-                    }
-                ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末10",
-                        "flash_point": "1210℃",
-                        "physical_condition": "粉末10",
-                        "form": "粉末10",
-                        "measurement_method": "COC10",
-                    },
-                    {
-                        "condition": "粉末11",
-                        "flash_point": "1211℃",
-                        "physical_condition": "粉末11",
-                        "form": "粉末11",
-                        "measurement_method": "COC11",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社10",
-                        "phone": "012230000110",
-                        "address": "東京都千代田区中央1-1-10",
-                    },
-                    {
-                        "name": "山下多商事株式会社11",
-                        "phone": "012230000111",
-                        "address": "東京都千代田区中央1-1-11",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社10",
-                        "phone": "012011122210",
-                        "address": "千葉県千葉市西区1-22-10",
-                    },
-                    {
-                        "name": "山下工業株式会社11",
-                        "phone": "012011122211",
-                        "address": "千葉県千葉市西区1-22-11",
-                    },
-                ],
-            },
+            }
+            for product in create_sds_completed.sds_products
         ],
     }
     r = client.put(
@@ -462,209 +344,44 @@ def test_admin_update_admin_sds_fail_with_processed(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "un_number": "1294|1295",
-        "sds_section8_list": ["あり"],
+        "sds_section14": {
+            "id": create_sds_processed.sds_section14.id,
+            "un_number": "1294|1295",
+        },
         "updated_by": create_supervisor_user.uuid,
+        "sds_section8_list": [
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            for section8 in create_sds_processed.sds_section8_list
+        ],
         "products": [
             {
+                "id": product.id,
                 "name": "乾燥剤0",
-                "sds_section2_label": {
-                    "bomb": True,
-                    "fire": False,
-                    "fire_circle": True,
-                    "gas": False,
-                    "corrosion": True,
-                    "toxic": False,
-                    "exclamation": True,
-                    "health": False,
-                    "environment": True,
-                    "signal_words": "警告 ; Warning",
-                },
-                "sds_section2_ghs": {
-                    "explosives": "不安定爆発物 / Unstable Explosive",
-                    "flammable_gases": "区分1 / Category1",
-                    "aerosols": "区分1 / Category1",
-                    "oxidizing_gases": "区分1 / Category1",
-                    "gases_under_pressure": "圧縮ガス / Compressed gas",
-                    "flammable_liquids": "区分1 / Category1",
-                    "flammable_solids": "区分1 / Category1",
-                    "self_reactive": "タイプ A / TypeA",
-                    "pyrophoric_liquids": "区分1 / Category1",
-                    "pyrophoric_solids": "区分1 / Category1",
-                    "self_heating": "区分1 / Category1",
-                    "substances_and_mixtures": "区分1 / Category1",
-                    "oxidizing_liquids": "区分1 / Category1",
-                    "oxidizing_solids": "区分1 / Category1",
-                    "organic_peroxides": "タイプ A / TypeA",
-                    "corrosive_to_metals": "区分1 / Category1",
-                    "desensitized_explosives": "区分1 / Category1",
-                    "acute_toxicity_oral": "区分1 / Category1",
-                    "acute_toxicity_dermal": "区分1 / Category1",
-                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
-                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
-                    "skin_corrosion_irritation": "区分1A / Category1A",
-                    "serious_eye_damage_irritation": "区分1 / Category1",
-                    "respiratory_sensitization": "区分1 / Category1",
-                    "skin_sensitization": "区分1 / Category1",
-                    "germ_cell_mutagenicity": "区分1A / Category1A",
-                    "carcinogenicity": "区分1A / Category1A",
-                    "aspiration_hazard": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
-                },
-                "sds_section2_ghs_reproductive_toxicities": [
-                    {
-                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
-                    },  # noqa
-                ],
-                "sds_section2_ghs_toxicity_single_exposures": [
-                    {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-                    },
-                ],
-                "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",},
-                ],
-                "sds_section3_list": [
-                    {
-                        "material_name": "生石灰00",
-                        "concentration": "00%",
-                        "encs_number": "1900",
-                        "ishl_number": "1900",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-00-00",},
-                            {"cas_number": "12-00-01",},
-                        ],
-                    },
-                    {
-                        "material_name": "生石灰01",
-                        "concentration": "01%",
-                        "encs_number": "1901",
-                        "ishl_number": "1901",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-01-10",},
-                            {"cas_number": "12-01-11",},
-                        ],
-                    },
-                ],
-                "sds_section8_acgih_list": [
-                    {
-                        "category": "TLV-TWA",
-                        "ppm": "100ppm",
-                        "amount": "10mg<",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_dnel_dmel_list": [
-                    {
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
-                        "ppm": "10ppm",
-                        "amount": "1mg <",
-                        "other": "その他",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_jsoh_list": [
-                    {
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
-                        "ppm": "200ppm",
-                        "amount": "1ng <",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section15_list": [
-                    {
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
-                        "applicable": True,
-                        "material_list": [
-                            {
-                                "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
-                                ],
-                                "material_name": "生石灰00",
-                            }
-                        ],
-                    }
-                ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末00",
-                        "flash_point": "1200℃",
-                        "physical_condition": "粉末00",
-                        "form": "粉末00",
-                        "measurement_method": "COC00",
-                    },
-                    {
-                        "condition": "粉末01",
-                        "flash_point": "1201℃",
-                        "physical_condition": "粉末01",
-                        "form": "粉末01",
-                        "measurement_method": "COC01",
-                    },
-                ],
+                "deleted_at": None,
                 "importers": [
                     {
-                        "name": "山下多商事株式会社00",
-                        "phone": "012230000100",
-                        "address": "東京都千代田区中央1-1-00",
-                    },
-                    {
-                        "name": "山下多商事株式会社01",
-                        "phone": "012230000101",
-                        "address": "東京都千代田区中央1-1-01",
-                    },
+                        "id": importer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下多商事株式会社0{i}",
+                        "phone": f"01223000010{i}",
+                        "address": f"東京都千代田区中央1-1-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, importer in enumerate(product.sds_section1_importers)
                 ],
                 "manufacturers": [
                     {
-                        "name": "山下工業株式会社00",
-                        "phone": "012011122200",
-                        "address": "千葉県千葉市西区1-22-00",
-                    },
-                    {
-                        "name": "山下工業株式会社01",
-                        "phone": "012011122201",
-                        "address": "千葉県千葉市西区1-22-01",
-                    },
+                        "id": manufacturer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下工業株式会社0{i}",
+                        "phone": f"01201112220{i}",
+                        "address": f"千葉県千葉市西区1-22-0{i}",
+                    }
+                    for i, manufacturer in enumerate(product.sds_section1_manufacturers)
                 ],
-            },
-            {
-                "name": "乾燥剤1",
                 "sds_section2_label": {
+                    "id": product.sds_section2_label.id,
+                    "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
                     "fire_circle": True,
@@ -674,9 +391,12 @@ def test_admin_update_admin_sds_fail_with_processed(
                     "exclamation": True,
                     "health": False,
                     "environment": True,
-                    "signal_words": "警告 ; Warning",
+                    "signal_words": "危険 ; Danger",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs": {
+                    "id": product.sds_section2_ghs.id,
+                    "sds_product_id": product.id,
                     "explosives": "不安定爆発物 / Unstable Explosive",
                     "flammable_gases": "区分1 / Category1",
                     "aerosols": "区分1 / Category1",
@@ -710,61 +430,90 @@ def test_admin_update_admin_sds_fail_with_processed(
                     "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs_reproductive_toxicities": [
                     {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
                         "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
-                    },  # noqa
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_reproductive_toxicities
                 ],
                 "sds_section2_ghs_toxicity_single_exposures": [
                     {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
                         "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)",
-                    },
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_toxicity_single_exposures
                 ],
                 "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",},
+                    {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
                 "sds_section3_list": [
                     {
-                        "material_name": "生石灰10",
-                        "concentration": "10%",
-                        "encs_number": "1910",
-                        "ishl_number": "1910",
+                        "id": section3.id,
+                        "sds_product_id": product.id,
+                        "material_name": f"生石灰0{i}",
+                        "concentration": f"0{i}%",
+                        "encs_number": f"190{i}",
+                        "ishl_number": f"190{i}",
+                        "deleted_at": None,
                         "sds_section3_cas_list": [
-                            {"cas_number": "12-10-00",},
-                            {"cas_number": "12-10-01",},
+                            {
+                                "id": cas.id,
+                                "sds_section3_id": cas.sds_section3_id,
+                                "cas_number": f"12-00-0{j}",
+                                "deleted_at": None,
+                            }
+                            for j, cas in enumerate(section3.sds_section3_cas_list)
                         ],
-                    },
-                    {
-                        "material_name": "生石灰11",
-                        "concentration": "11%",
-                        "encs_number": "1911",
-                        "ishl_number": "1911",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-11-10",},
-                            {"cas_number": "12-11-11",},
-                        ],
-                    },
+                    }
+                    for i, section3 in enumerate(product.sds_section3_list)
                 ],
                 "sds_section8_acgih_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category": "TLV-TWA",
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_acgih_list
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_user": "作業者",
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
@@ -772,32 +521,77 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_dnel_dmel_list
                 ],
                 "sds_section8_jsoh_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_jsoh_list
+                ],
+                "sds_section9_list": [
+                    {
+                        "id": section9.id,
+                        "sds_product_id": product.id,
+                        "condition": f"粉末0{i}",
+                        "flash_point": f"1200{i}℃",
+                        "physical_condition": f"粉末0{i}",
+                        "form": f"粉末0{i}",
+                        "measurement_method": f"COC0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, section9 in enumerate(product.sds_section9_list)
                 ],
                 "sds_section15_list": [
                     {
+                        "id": section15.id,
+                        "sds_product_id": product.id,
                         "law": "化審法",
                         "regulation1": "regulation1",
                         "regulation2": "regulation2",
@@ -805,59 +599,30 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "regulation4": "regulation4",
                         "regulation5": "regulation5",
                         "applicable": True,
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section15_id": material.sds_section15_id,
+                                "material_name": f"生石灰0{i}",
+                                "deleted_at": None,
                                 "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
+                                    {
+                                        "id": cas.id,
+                                        "sds_section15_material_id": cas.sds_section15_material_id,
+                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "deleted_at": None,
+                                    }
+                                    for j, cas in enumerate(material.cas_list)
                                 ],
-                                "material_name": "高密度ポリエチレン",
                             }
+                            for i, material in enumerate(section15.material_list)
                         ],
                     }
+                    for section15 in product.sds_section15_list
                 ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末10",
-                        "flash_point": "1210℃",
-                        "physical_condition": "粉末10",
-                        "form": "粉末10",
-                        "measurement_method": "COC10",
-                    },
-                    {
-                        "condition": "粉末11",
-                        "flash_point": "1211℃",
-                        "physical_condition": "粉末11",
-                        "form": "粉末11",
-                        "measurement_method": "COC11",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社10",
-                        "phone": "012230000110",
-                        "address": "東京都千代田区中央1-1-10",
-                    },
-                    {
-                        "name": "山下多商事株式会社11",
-                        "phone": "012230000111",
-                        "address": "東京都千代田区中央1-1-11",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社10",
-                        "phone": "012011122210",
-                        "address": "千葉県千葉市西区1-22-10",
-                    },
-                    {
-                        "name": "山下工業株式会社11",
-                        "phone": "012011122211",
-                        "address": "千葉県千葉市西区1-22-11",
-                    },
-                ],
-            },
+            }
+            for product in create_sds_processed.sds_products
         ],
     }
     r = client.put(
@@ -890,209 +655,45 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "un_number": "1294|1295",
+        "sds_section14": {
+            "id": create_sds_analisys_completed.sds_section14.id,
+            "un_number": "1294|1295",
+        },
         "updated_by": create_admin_user.uuid,
-        "sds_section8_list": ["あり"],
+        "sds_section8_list": [
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            for section8 in create_sds_analisys_completed.sds_section8_list
+        ],
         "products": [
             {
+                "id": product.id,
                 "name": "乾燥剤0",
-                "sds_section2_label": {
-                    "bomb": True,
-                    "fire": False,
-                    "fire_circle": True,
-                    "gas": False,
-                    "corrosion": True,
-                    "toxic": False,
-                    "exclamation": True,
-                    "health": False,
-                    "environment": True,
-                    "signal_words": "警告 ; Warning",
-                },
-                "sds_section2_ghs": {
-                    "explosives": "不安定爆発物 / Unstable Explosive",
-                    "flammable_gases": "区分1 / Category1",
-                    "aerosols": "区分1 / Category1",
-                    "oxidizing_gases": "区分1 / Category1",
-                    "gases_under_pressure": "圧縮ガス / Compressed gas",
-                    "flammable_liquids": "区分1 / Category1",
-                    "flammable_solids": "区分1 / Category1",
-                    "self_reactive": "タイプ A / TypeA",
-                    "pyrophoric_liquids": "区分1 / Category1",
-                    "pyrophoric_solids": "区分1 / Category1",
-                    "self_heating": "区分1 / Category1",
-                    "substances_and_mixtures": "区分1 / Category1",
-                    "oxidizing_liquids": "区分1 / Category1",
-                    "oxidizing_solids": "区分1 / Category1",
-                    "organic_peroxides": "タイプ A / TypeA",
-                    "corrosive_to_metals": "区分1 / Category1",
-                    "desensitized_explosives": "区分1 / Category1",
-                    "acute_toxicity_oral": "区分1 / Category1",
-                    "acute_toxicity_dermal": "区分1 / Category1",
-                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
-                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
-                    "skin_corrosion_irritation": "区分1A / Category1A",
-                    "serious_eye_damage_irritation": "区分1 / Category1",
-                    "respiratory_sensitization": "区分1 / Category1",
-                    "skin_sensitization": "区分1 / Category1",
-                    "germ_cell_mutagenicity": "区分1A / Category1A",
-                    "carcinogenicity": "区分1A / Category1A",
-                    "aspiration_hazard": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
-                },
-                "sds_section2_ghs_reproductive_toxicities": [
-                    {
-                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
-                    },  # noqa
-                ],
-                "sds_section2_ghs_toxicity_single_exposures": [
-                    {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-                    }
-                ],
-                "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
-                ],
-                "sds_section3_list": [
-                    {
-                        "material_name": "生石灰00",
-                        "concentration": "00%",
-                        "encs_number": "1900",
-                        "ishl_number": "1900",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-00-00",},
-                            {"cas_number": "12-00-01",},
-                        ],
-                    },
-                    {
-                        "material_name": "生石灰01",
-                        "concentration": "01%",
-                        "encs_number": "1901",
-                        "ishl_number": "1901",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-01-10",},
-                            {"cas_number": "12-01-11",},
-                        ],
-                    },
-                ],
-                "sds_section8_acgih_list": [
-                    {
-                        "category": "TLV-TWA",
-                        "ppm": "100ppm",
-                        "amount": "10mg<",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_dnel_dmel_list": [
-                    {
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
-                        "ppm": "10ppm",
-                        "amount": "1mg <",
-                        "other": "その他",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_jsoh_list": [
-                    {
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
-                        "ppm": "200ppm",
-                        "amount": "1ng <",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section15_list": [
-                    {
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
-                        "applicable": True,
-                        "material_list": [
-                            {
-                                "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
-                                ],
-                                "material_name": "生石灰00",
-                            }
-                        ],
-                    }
-                ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末00",
-                        "flash_point": "1200℃",
-                        "physical_condition": "粉末00",
-                        "form": "粉末00",
-                        "measurement_method": "COC00",
-                    },
-                    {
-                        "condition": "粉末01",
-                        "flash_point": "1201℃",
-                        "physical_condition": "粉末01",
-                        "form": "粉末01",
-                        "measurement_method": "COC01",
-                    },
-                ],
+                "deleted_at": None,
                 "importers": [
                     {
-                        "name": "山下多商事株式会社00",
-                        "phone": "012230000100",
-                        "address": "東京都千代田区中央1-1-00",
-                    },
-                    {
-                        "name": "山下多商事株式会社01",
-                        "phone": "012230000101",
-                        "address": "東京都千代田区中央1-1-01",
-                    },
+                        "id": importer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下多商事株式会社0{i}",
+                        "phone": f"01223000010{i}",
+                        "address": f"東京都千代田区中央1-1-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, importer in enumerate(product.sds_section1_importers)
                 ],
                 "manufacturers": [
                     {
-                        "name": "山下工業株式会社00",
-                        "phone": "012011122200",
-                        "address": "千葉県千葉市西区1-22-00",
-                    },
-                    {
-                        "name": "山下工業株式会社01",
-                        "phone": "012011122201",
-                        "address": "千葉県千葉市西区1-22-01",
-                    },
+                        "id": manufacturer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下工業株式会社0{i}",
+                        "phone": f"01201112220{i}",
+                        "address": f"千葉県千葉市西区1-22-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, manufacturer in enumerate(product.sds_section1_manufacturers)
                 ],
-            },
-            {
-                "name": "乾燥剤1",
                 "sds_section2_label": {
+                    "id": product.sds_section2_label.id,
+                    "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
                     "fire_circle": True,
@@ -1102,9 +703,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     "exclamation": True,
                     "health": False,
                     "environment": True,
-                    "signal_words": "警告 ; Warning",
+                    "signal_words": "危険 ; Danger",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs": {
+                    "id": product.sds_section2_ghs.id,
+                    "sds_product_id": product.id,
                     "explosives": "不安定爆発物 / Unstable Explosive",
                     "flammable_gases": "区分1 / Category1",
                     "aerosols": "区分1 / Category1",
@@ -1138,61 +742,90 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs_reproductive_toxicities": [
                     {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
                         "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
-                    },  # noqa
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_reproductive_toxicities
                 ],
                 "sds_section2_ghs_toxicity_single_exposures": [
                     {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)",
+                        "deleted_at": None,
                     }
+                    for toxicity in product.sds_section2_ghs_toxicity_single_exposures
                 ],
                 "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                    {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
                 "sds_section3_list": [
                     {
-                        "material_name": "生石灰10",
-                        "concentration": "10%",
-                        "encs_number": "1910",
-                        "ishl_number": "1910",
+                        "id": section3.id,
+                        "sds_product_id": product.id,
+                        "material_name": f"生石灰0{i}",
+                        "concentration": f"0{i}%",
+                        "encs_number": f"190{i}",
+                        "ishl_number": f"190{i}",
+                        "deleted_at": None,
                         "sds_section3_cas_list": [
-                            {"cas_number": "12-10-00",},
-                            {"cas_number": "12-10-01",},
+                            {
+                                "id": cas.id,
+                                "sds_section3_id": cas.sds_section3_id,
+                                "cas_number": f"12-00-0{j}",
+                                "deleted_at": None,
+                            }
+                            for j, cas in enumerate(section3.sds_section3_cas_list)
                         ],
-                    },
-                    {
-                        "material_name": "生石灰11",
-                        "concentration": "11%",
-                        "encs_number": "1911",
-                        "ishl_number": "1911",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-11-10",},
-                            {"cas_number": "12-11-11",},
-                        ],
-                    },
+                    }
+                    for i, section3 in enumerate(product.sds_section3_list)
                 ],
                 "sds_section8_acgih_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category": "TLV-TWA",
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_acgih_list
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_user": "作業者",
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
@@ -1200,32 +833,77 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_dnel_dmel_list
                 ],
                 "sds_section8_jsoh_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_jsoh_list
+                ],
+                "sds_section9_list": [
+                    {
+                        "id": section9.id,
+                        "sds_product_id": product.id,
+                        "condition": f"粉末0{i}",
+                        "flash_point": f"120{i}℃",
+                        "physical_condition": f"粉末0{i}",
+                        "form": f"粉末0{i}",
+                        "measurement_method": f"COC0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, section9 in enumerate(product.sds_section9_list)
                 ],
                 "sds_section15_list": [
                     {
+                        "id": section15.id,
+                        "sds_product_id": product.id,
                         "law": "化審法",
                         "regulation1": "regulation1",
                         "regulation2": "regulation2",
@@ -1233,59 +911,30 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "regulation4": "regulation4",
                         "regulation5": "regulation5",
                         "applicable": True,
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section15_id": material.sds_section15_id,
+                                "material_name": f"生石灰0{i}",
+                                "deleted_at": None,
                                 "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
+                                    {
+                                        "id": cas.id,
+                                        "sds_section15_material_id": cas.sds_section15_material_id,
+                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "deleted_at": None,
+                                    }
+                                    for j, cas in enumerate(material.cas_list)
                                 ],
-                                "material_name": "生石灰01",
                             }
+                            for i, material in enumerate(section15.material_list)
                         ],
                     }
+                    for section15 in product.sds_section15_list
                 ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末10",
-                        "flash_point": "1210℃",
-                        "physical_condition": "粉末10",
-                        "form": "粉末10",
-                        "measurement_method": "COC10",
-                    },
-                    {
-                        "condition": "粉末11",
-                        "flash_point": "1211℃",
-                        "physical_condition": "粉末11",
-                        "form": "粉末11",
-                        "measurement_method": "COC11",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社10",
-                        "phone": "012230000110",
-                        "address": "東京都千代田区中央1-1-10",
-                    },
-                    {
-                        "name": "山下多商事株式会社11",
-                        "phone": "012230000111",
-                        "address": "東京都千代田区中央1-1-11",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社10",
-                        "phone": "012011122210",
-                        "address": "千葉県千葉市西区1-22-10",
-                    },
-                    {
-                        "name": "山下工業株式会社11",
-                        "phone": "012011122211",
-                        "address": "千葉県千葉市西区1-22-11",
-                    },
-                ],
-            },
+            }
+            for product in create_sds_analisys_completed.sds_products
         ],
     }
     r = client.put(
@@ -1341,11 +990,15 @@ def test_admin_update_admin_sds_success_with_admin_user(
     for section8 in sds.sds_section8_list:
         assert section8.skin_protection == "あり"
 
-    assert len(sds.sds_products) == 2
+    assert len(sds.sds_products) == 1
     sds.sds_products.sort(key=lambda x: x.name)
     for i, product in enumerate(sds.sds_products):
+        assert product.id == data["products"][i]["id"]
         assert product.name == f"乾燥剤{i}"
 
+        assert (
+            product.sds_section2_ghs.id == data["products"][i]["sds_section2_ghs"]["id"]
+        )
         assert product.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
         assert product.sds_section2_ghs.flammable_gases == "区分1 / Category1"
         assert product.sds_section2_ghs.aerosols == "区分1 / Category1"
@@ -1401,20 +1054,26 @@ def test_admin_update_admin_sds_success_with_admin_user(
         assert (
             product.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
         )
-        assert len(product.sds_section1_importers) == 2
+        assert len(product.sds_section1_importers) == 1
         product.sds_section1_importers.sort(key=lambda x: x.name)
         for j, importer in enumerate(product.sds_section1_importers):
+            assert importer.id == data["products"][i]["importers"][j]["id"]
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
             assert importer.phone == f"0122300001{i}{j}"
 
-        assert len(product.sds_section1_manufacturers) == 2
+        assert len(product.sds_section1_manufacturers) == 1
         product.sds_section1_manufacturers.sort(key=lambda x: x.name)
         for j, manufacturer in enumerate(product.sds_section1_manufacturers):
+            assert manufacturer.id == data["products"][i]["manufacturers"][j]["id"]
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
 
+        assert (
+            product.sds_section2_label.id
+            == data["products"][i]["sds_section2_label"]["id"]
+        )
         assert (
             product.sds_section2_label.bomb
             == data["products"][i]["sds_section2_label"]["bomb"]
@@ -1457,14 +1116,10 @@ def test_admin_update_admin_sds_success_with_admin_user(
         )
 
         product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-        assert len(product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert (
             product.sds_section2_ghs_reproductive_toxicities[0].text
             == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-        )
-        assert (
-            product.sds_section2_ghs_reproductive_toxicities[1].text
-            == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
         )
 
         assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
@@ -1479,33 +1134,47 @@ def test_admin_update_admin_sds_success_with_admin_user(
             == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         )
 
-        assert len(product.sds_section3_list) == 2
+        assert len(product.sds_section3_list) == 1
         product.sds_section3_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3_list):
+            assert section3.id == data["products"][i]["sds_section3_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
             assert section3.ishl_number == f"19{i}{j}"
 
-            assert len(section3.sds_section3_cas_list) == 2
+            assert len(section3.sds_section3_cas_list) == 1
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
             for k, cas in enumerate(section3.sds_section3_cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
         assert len(product.sds_section8_acgih_list) == 1
-        for section8 in product.sds_section8_acgih_list:
+        for j, section8 in enumerate(product.sds_section8_acgih_list):
+            assert (
+                section8.id == data["products"][i]["sds_section8_acgih_list"][j]["id"]
+            )
             assert section8.category == "TLV-TWA"
             assert section8.ppm == "100ppm"
             assert section8.amount == "10mg<"
             assert section8.other == "メモ"
             section8.material_list.sort(key=lambda x: x.material_name)
-            for material in section8.material_list:
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_acgih_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
         assert len(product.sds_section8_dnel_dmel_list) == 1
-        for section8 in product.sds_section8_dnel_dmel_list:
+        for j, section8 in enumerate(product.sds_section8_dnel_dmel_list):
+            assert (
+                section8.id
+                == data["products"][i]["sds_section8_dnel_dmel_list"][j]["id"]
+            )
             assert section8.category_user == "作業者"
             assert section8.category_term == "Long-term"
             assert section8.category_dust_route == "経皮 / Dermal"
@@ -1514,13 +1183,20 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section8.amount == "1mg <"
             assert section8.other == "その他"
             section8.material_list.sort(key=lambda x: x.material_name)
-            for material in section8.material_list:
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
         assert len(product.sds_section8_jsoh_list) == 1
-        for section8 in product.sds_section8_jsoh_list:
+        for j, section8 in enumerate(product.sds_section8_jsoh_list):
+            assert section8.id == data["products"][i]["sds_section8_jsoh_list"][j]["id"]
             assert section8.category_concentration == "許容濃度"
             assert section8.category_dust == "第1種粉塵"
             assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
@@ -1528,13 +1204,30 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section8.amount == "1ng <"
             assert section8.other == "メモ"
             section8.material_list.sort(key=lambda x: x.material_name)
-            for material in section8.material_list:
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
+        assert len(product.sds_section9_list) == 2
+        product.sds_section9_list.sort(key=lambda x: x.condition)
+        for j, section9 in enumerate(product.sds_section9_list):
+            assert section9.id == data["products"][i]["sds_section9_list"][j]["id"]
+            assert section9.condition == f"粉末{i}{j}"
+            assert section9.flash_point == f"12{i}{j}℃"
+            assert section9.physical_condition == f"粉末{i}{j}"
+            assert section9.form == f"粉末{i}{j}"
+            assert section9.measurement_method == f"COC{i}{j}"
+
         assert len(product.sds_section15_list) == 1
-        for section15 in product.sds_section15_list:
+        for j, section15 in enumerate(product.sds_section15_list):
+            assert section15.id == data["products"][i]["sds_section15_list"][j]["id"]
             assert section15.law == "化審法"
             assert section15.regulation1 == "regulation1"
             assert section15.regulation2 == "regulation2"
@@ -1542,25 +1235,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section15.regulation4 == "regulation4"
             assert section15.regulation5 == "regulation5"
             assert section15.applicable == True
-            for material in section15.material_list:
+            for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
-                for cas in material.cas_list:
-                    assert cas.cas_number in [
-                        "121-111-111",
-                        "212-222-222",
-                        "323-333-333",
-                    ]
-
-        assert len(product.sds_section9_list) == 2
-        product.sds_section9_list.sort(key=lambda x: x.condition)
-        for j, section9 in enumerate(product.sds_section9_list):
-            assert section9.condition == f"粉末{i}{j}"
-            assert section9.flash_point == f"12{i}{j}℃"
-            assert section9.physical_condition == f"粉末{i}{j}"
-            assert section9.form == f"粉末{i}{j}"
-            assert section9.measurement_method == f"COC{i}{j}"
-
+                for l, cas in enumerate(material.cas_list):
+                    assert cas.cas_number == "000-000-000"
     assert sds.sds_section14.un_number == "1294|1295"
+    assert sds.sds_section14.id == data["sds_section14"]["id"]
 
     assert len(sds.assistant_log_cross_checks) == 1
     assert (
@@ -1608,13 +1288,45 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "un_number": "1294|1295",
+        "sds_section14": {
+            "id": create_sds_analisys_completed.sds_section14.id,
+            "un_number": "1294|1295",
+        },
         "updated_by": create_supervisor_user.uuid,
-        "sds_section8_list": ["あり"],
+        "sds_section8_list": [
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            for section8 in create_sds_analisys_completed.sds_section8_list
+        ],
         "products": [
             {
+                "id": product.id,
                 "name": "乾燥剤0",
+                "deleted_at": None,
+                "importers": [
+                    {
+                        "id": importer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下多商事株式会社0{i}",
+                        "phone": f"01223000010{i}",
+                        "address": f"東京都千代田区中央1-1-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, importer in enumerate(product.sds_section1_importers)
+                ],
+                "manufacturers": [
+                    {
+                        "id": manufacturer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下工業株式会社0{i}",
+                        "phone": f"01201112220{i}",
+                        "address": f"千葉県千葉市西区1-22-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, manufacturer in enumerate(product.sds_section1_manufacturers)
+                ],
                 "sds_section2_label": {
+                    "id": product.sds_section2_label.id,
+                    "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
                     "fire_circle": True,
@@ -1625,8 +1337,11 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     "health": False,
                     "environment": True,
                     "signal_words": "危険 ; Danger",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs": {
+                    "id": product.sds_section2_ghs.id,
+                    "sds_product_id": product.id,
                     "explosives": "不安定爆発物 / Unstable Explosive",
                     "flammable_gases": "区分1 / Category1",
                     "aerosols": "区分1 / Category1",
@@ -1660,61 +1375,90 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs_reproductive_toxicities": [
                     {
-                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
-                    },  # noqa
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_reproductive_toxicities
                 ],
                 "sds_section2_ghs_toxicity_single_exposures": [
                     {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)",
+                        "deleted_at": None,
                     }
+                    for toxicity in product.sds_section2_ghs_toxicity_single_exposures
                 ],
                 "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                    {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
                 "sds_section3_list": [
                     {
-                        "material_name": "生石灰00",
-                        "concentration": "00%",
-                        "encs_number": "1900",
-                        "ishl_number": "1900",
+                        "id": section3.id,
+                        "sds_product_id": product.id,
+                        "material_name": f"生石灰0{i}",
+                        "concentration": f"0{i}%",
+                        "encs_number": f"190{i}",
+                        "ishl_number": f"190{i}",
+                        "deleted_at": None,
                         "sds_section3_cas_list": [
-                            {"cas_number": "12-00-00",},
-                            {"cas_number": "12-00-01",},
+                            {
+                                "id": cas.id,
+                                "sds_section3_id": cas.sds_section3_id,
+                                "cas_number": f"12-00-0{j}",
+                                "deleted_at": None,
+                            }
+                            for j, cas in enumerate(section3.sds_section3_cas_list)
                         ],
-                    },
-                    {
-                        "material_name": "生石灰01",
-                        "concentration": "01%",
-                        "encs_number": "1901",
-                        "ishl_number": "1901",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-01-10",},
-                            {"cas_number": "12-01-11",},
-                        ],
-                    },
+                    }
+                    for i, section3 in enumerate(product.sds_section3_list)
                 ],
                 "sds_section8_acgih_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category": "TLV-TWA",
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_acgih_list
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_user": "作業者",
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
@@ -1722,32 +1466,77 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_dnel_dmel_list
                 ],
                 "sds_section8_jsoh_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_jsoh_list
+                ],
+                "sds_section9_list": [
+                    {
+                        "id": section9.id,
+                        "sds_product_id": product.id,
+                        "condition": f"粉末0{i}",
+                        "flash_point": f"120{i}℃",
+                        "physical_condition": f"粉末0{i}",
+                        "form": f"粉末0{i}",
+                        "measurement_method": f"COC0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, section9 in enumerate(product.sds_section9_list)
                 ],
                 "sds_section15_list": [
                     {
+                        "id": section15.id,
+                        "sds_product_id": product.id,
                         "law": "化審法",
                         "regulation1": "regulation1",
                         "regulation2": "regulation2",
@@ -1755,255 +1544,30 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "regulation4": "regulation4",
                         "regulation5": "regulation5",
                         "applicable": True,
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section15_id": material.sds_section15_id,
+                                "material_name": f"生石灰0{i}",
+                                "deleted_at": None,
                                 "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
+                                    {
+                                        "id": cas.id,
+                                        "sds_section15_material_id": cas.sds_section15_material_id,
+                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "deleted_at": None,
+                                    }
+                                    for j, cas in enumerate(material.cas_list)
                                 ],
-                                "material_name": "高密度ポリエチレン",
                             }
+                            for i, material in enumerate(section15.material_list)
                         ],
                     }
+                    for section15 in product.sds_section15_list
                 ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末00",
-                        "flash_point": "1200℃",
-                        "physical_condition": "粉末00",
-                        "form": "粉末00",
-                        "measurement_method": "COC00",
-                    },
-                    {
-                        "condition": "粉末01",
-                        "flash_point": "1201℃",
-                        "physical_condition": "粉末01",
-                        "form": "粉末01",
-                        "measurement_method": "COC01",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社00",
-                        "phone": "012230000100",
-                        "address": "東京都千代田区中央1-1-00",
-                    },
-                    {
-                        "name": "山下多商事株式会社01",
-                        "phone": "012230000101",
-                        "address": "東京都千代田区中央1-1-01",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社00",
-                        "phone": "012011122200",
-                        "address": "千葉県千葉市西区1-22-00",
-                    },
-                    {
-                        "name": "山下工業株式会社01",
-                        "phone": "012011122201",
-                        "address": "千葉県千葉市西区1-22-01",
-                    },
-                ],
-            },
-            {
-                "name": "乾燥剤1",
-                "sds_section2_label": {
-                    "bomb": True,
-                    "fire": False,
-                    "fire_circle": True,
-                    "gas": False,
-                    "corrosion": True,
-                    "toxic": False,
-                    "exclamation": True,
-                    "health": False,
-                    "environment": True,
-                    "signal_words": "危険 ; Danger",
-                },
-                "sds_section2_ghs": {
-                    "explosives": "不安定爆発物 / Unstable Explosive",
-                    "flammable_gases": "区分1 / Category1",
-                    "aerosols": "区分1 / Category1",
-                    "oxidizing_gases": "区分1 / Category1",
-                    "gases_under_pressure": "圧縮ガス / Compressed gas",
-                    "flammable_liquids": "区分1 / Category1",
-                    "flammable_solids": "区分1 / Category1",
-                    "self_reactive": "タイプ A / TypeA",
-                    "pyrophoric_liquids": "区分1 / Category1",
-                    "pyrophoric_solids": "区分1 / Category1",
-                    "self_heating": "区分1 / Category1",
-                    "substances_and_mixtures": "区分1 / Category1",
-                    "oxidizing_liquids": "区分1 / Category1",
-                    "oxidizing_solids": "区分1 / Category1",
-                    "organic_peroxides": "タイプ A / TypeA",
-                    "corrosive_to_metals": "区分1 / Category1",
-                    "desensitized_explosives": "区分1 / Category1",
-                    "acute_toxicity_oral": "区分1 / Category1",
-                    "acute_toxicity_dermal": "区分1 / Category1",
-                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
-                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
-                    "skin_corrosion_irritation": "区分1A / Category1A",
-                    "serious_eye_damage_irritation": "区分1 / Category1",
-                    "respiratory_sensitization": "区分1 / Category1",
-                    "skin_sensitization": "区分1 / Category1",
-                    "germ_cell_mutagenicity": "区分1A / Category1A",
-                    "carcinogenicity": "区分1A / Category1A",
-                    "aspiration_hazard": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
-                },
-                "sds_section2_ghs_reproductive_toxicities": [
-                    {
-                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
-                    },  # noqa
-                ],
-                "sds_section2_ghs_toxicity_single_exposures": [
-                    {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-                    }
-                ],
-                "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
-                ],
-                "sds_section3_list": [
-                    {
-                        "material_name": "生石灰10",
-                        "concentration": "10%",
-                        "encs_number": "1910",
-                        "ishl_number": "1910",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-10-00",},
-                            {"cas_number": "12-10-01",},
-                        ],
-                    },
-                    {
-                        "material_name": "生石灰11",
-                        "concentration": "11%",
-                        "encs_number": "1911",
-                        "ishl_number": "1911",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-11-10",},
-                            {"cas_number": "12-11-11",},
-                        ],
-                    },
-                ],
-                "sds_section8_acgih_list": [
-                    {
-                        "category": "TLV-TWA",
-                        "ppm": "100ppm",
-                        "amount": "10mg<",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_dnel_dmel_list": [
-                    {
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
-                        "ppm": "10ppm",
-                        "amount": "1mg <",
-                        "other": "その他",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_jsoh_list": [
-                    {
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
-                        "ppm": "200ppm",
-                        "amount": "1ng <",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section15_list": [
-                    {
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
-                        "applicable": True,
-                        "material_list": [
-                            {
-                                "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
-                                ],
-                                "material_name": "生石灰01",
-                            }
-                        ],
-                    }
-                ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末10",
-                        "flash_point": "1210℃",
-                        "physical_condition": "粉末10",
-                        "form": "粉末10",
-                        "measurement_method": "COC10",
-                    },
-                    {
-                        "condition": "粉末11",
-                        "flash_point": "1211℃",
-                        "physical_condition": "粉末11",
-                        "form": "粉末11",
-                        "measurement_method": "COC11",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社10",
-                        "phone": "012230000110",
-                        "address": "東京都千代田区中央1-1-10",
-                    },
-                    {
-                        "name": "山下多商事株式会社11",
-                        "phone": "012230000111",
-                        "address": "東京都千代田区中央1-1-11",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社10",
-                        "phone": "012011122210",
-                        "address": "千葉県千葉市西区1-22-10",
-                    },
-                    {
-                        "name": "山下工業株式会社11",
-                        "phone": "012011122211",
-                        "address": "千葉県千葉市西区1-22-11",
-                    },
-                ],
-            },
+            }
+            for product in create_sds_analisys_completed.sds_products
         ],
     }
     r = client.put(
@@ -2052,69 +1616,21 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     assert sds.note == data["note"]
     assert sds.deleted_at is None
 
-    # Admin以下はstatus_idを変えられないようにする
     assert sds.status_id == create_sds_analisys_completed.status_id
 
-    assert len(sds.sds_products) == 2
+    assert len(sds.sds_section8_list) == 1
+    for section8 in sds.sds_section8_list:
+        assert section8.skin_protection == "あり"
+
+    assert len(sds.sds_products) == 1
     sds.sds_products.sort(key=lambda x: x.name)
     for i, product in enumerate(sds.sds_products):
+        assert product.id == data["products"][i]["id"]
         assert product.name == f"乾燥剤{i}"
 
-        assert len(product.sds_section1_importers) == 2
-        product.sds_section1_importers.sort(key=lambda x: x.name)
-        for j, importer in enumerate(product.sds_section1_importers):
-            assert importer.name == f"山下多商事株式会社{i}{j}"
-            assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
-            assert importer.phone == f"0122300001{i}{j}"
-
-        assert len(product.sds_section1_manufacturers) == 2
-        product.sds_section1_manufacturers.sort(key=lambda x: x.name)
-        for j, manufacturer in enumerate(product.sds_section1_manufacturers):
-            assert manufacturer.name == f"山下工業株式会社{i}{j}"
-            assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
-            assert manufacturer.phone == f"0120111222{i}{j}"
-
         assert (
-            product.sds_section2_label.bomb
-            == data["products"][i]["sds_section2_label"]["bomb"]
+            product.sds_section2_ghs.id == data["products"][i]["sds_section2_ghs"]["id"]
         )
-        assert (
-            product.sds_section2_label.fire
-            == data["products"][i]["sds_section2_label"]["fire"]
-        )
-        assert (
-            product.sds_section2_label.fire_circle
-            == data["products"][i]["sds_section2_label"]["fire_circle"]
-        )
-        assert (
-            product.sds_section2_label.gas
-            == data["products"][i]["sds_section2_label"]["gas"]
-        )
-        assert (
-            product.sds_section2_label.corrosion
-            == data["products"][i]["sds_section2_label"]["corrosion"]
-        )
-        assert (
-            product.sds_section2_label.toxic
-            == data["products"][i]["sds_section2_label"]["toxic"]
-        )
-        assert (
-            product.sds_section2_label.exclamation
-            == data["products"][i]["sds_section2_label"]["exclamation"]
-        )
-        assert (
-            product.sds_section2_label.health
-            == data["products"][i]["sds_section2_label"]["health"]
-        )
-        assert (
-            product.sds_section2_label.environment
-            == data["products"][i]["sds_section2_label"]["environment"]
-        )
-        assert (
-            product.sds_section2_label.signal_words
-            == data["products"][i]["sds_section2_label"]["signal_words"]
-        )
-
         assert product.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
         assert product.sds_section2_ghs.flammable_gases == "区分1 / Category1"
         assert product.sds_section2_ghs.aerosols == "区分1 / Category1"
@@ -2170,16 +1686,72 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         assert (
             product.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
         )
+        assert len(product.sds_section1_importers) == 1
+        product.sds_section1_importers.sort(key=lambda x: x.name)
+        for j, importer in enumerate(product.sds_section1_importers):
+            assert importer.id == data["products"][i]["importers"][j]["id"]
+            assert importer.name == f"山下多商事株式会社{i}{j}"
+            assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
+            assert importer.phone == f"0122300001{i}{j}"
+
+        assert len(product.sds_section1_manufacturers) == 1
+        product.sds_section1_manufacturers.sort(key=lambda x: x.name)
+        for j, manufacturer in enumerate(product.sds_section1_manufacturers):
+            assert manufacturer.id == data["products"][i]["manufacturers"][j]["id"]
+            assert manufacturer.name == f"山下工業株式会社{i}{j}"
+            assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
+            assert manufacturer.phone == f"0120111222{i}{j}"
+
+        assert (
+            product.sds_section2_label.id
+            == data["products"][i]["sds_section2_label"]["id"]
+        )
+        assert (
+            product.sds_section2_label.bomb
+            == data["products"][i]["sds_section2_label"]["bomb"]
+        )
+        assert (
+            product.sds_section2_label.fire
+            == data["products"][i]["sds_section2_label"]["fire"]
+        )
+        assert (
+            product.sds_section2_label.fire_circle
+            == data["products"][i]["sds_section2_label"]["fire_circle"]
+        )
+        assert (
+            product.sds_section2_label.gas
+            == data["products"][i]["sds_section2_label"]["gas"]
+        )
+        assert (
+            product.sds_section2_label.corrosion
+            == data["products"][i]["sds_section2_label"]["corrosion"]
+        )
+        assert (
+            product.sds_section2_label.toxic
+            == data["products"][i]["sds_section2_label"]["toxic"]
+        )
+        assert (
+            product.sds_section2_label.exclamation
+            == data["products"][i]["sds_section2_label"]["exclamation"]
+        )
+        assert (
+            product.sds_section2_label.health
+            == data["products"][i]["sds_section2_label"]["health"]
+        )
+        assert (
+            product.sds_section2_label.environment
+            == data["products"][i]["sds_section2_label"]["environment"]
+        )
+        assert (
+            product.sds_section2_label.signal_words
+            == data["products"][i]["sds_section2_label"]["signal_words"]
+        )
 
         product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-        assert len(product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert (
             product.sds_section2_ghs_reproductive_toxicities[0].text
             == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-        )
-        assert (
-            product.sds_section2_ghs_reproductive_toxicities[1].text
-            == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
         )
 
         assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
@@ -2194,36 +1766,47 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         )
 
-        assert len(sds.sds_section8_list) == 1
-        for section8 in sds.sds_section8_list:
-            assert section8.skin_protection == "あり"
-
-        assert len(product.sds_section3_list) == 2
+        assert len(product.sds_section3_list) == 1
         product.sds_section3_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3_list):
+            assert section3.id == data["products"][i]["sds_section3_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
             assert section3.ishl_number == f"19{i}{j}"
 
-            assert len(section3.sds_section3_cas_list) == 2
+            assert len(section3.sds_section3_cas_list) == 1
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
             for k, cas in enumerate(section3.sds_section3_cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
         assert len(product.sds_section8_acgih_list) == 1
-        for section8 in product.sds_section8_acgih_list:
+        for j, section8 in enumerate(product.sds_section8_acgih_list):
+            assert (
+                section8.id == data["products"][i]["sds_section8_acgih_list"][j]["id"]
+            )
             assert section8.category == "TLV-TWA"
             assert section8.ppm == "100ppm"
             assert section8.amount == "10mg<"
             assert section8.other == "メモ"
-            for material in section8.material_list:
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_acgih_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
         assert len(product.sds_section8_dnel_dmel_list) == 1
-        for section8 in product.sds_section8_dnel_dmel_list:
+        for j, section8 in enumerate(product.sds_section8_dnel_dmel_list):
+            assert (
+                section8.id
+                == data["products"][i]["sds_section8_dnel_dmel_list"][j]["id"]
+            )
             assert section8.category_user == "作業者"
             assert section8.category_term == "Long-term"
             assert section8.category_dust_route == "経皮 / Dermal"
@@ -2231,34 +1814,65 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert section8.ppm == "10ppm"
             assert section8.amount == "1mg <"
             assert section8.other == "その他"
-            for material in section8.material_list:
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
         assert len(product.sds_section8_jsoh_list) == 1
-        for section8 in product.sds_section8_jsoh_list:
+        for j, section8 in enumerate(product.sds_section8_jsoh_list):
+            assert section8.id == data["products"][i]["sds_section8_jsoh_list"][j]["id"]
             assert section8.category_concentration == "許容濃度"
             assert section8.category_dust == "第1種粉塵"
             assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
             assert section8.ppm == "200ppm"
             assert section8.amount == "1ng <"
             assert section8.other == "メモ"
-            for material in section8.material_list:
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
         assert len(product.sds_section9_list) == 2
         product.sds_section9_list.sort(key=lambda x: x.condition)
         for j, section9 in enumerate(product.sds_section9_list):
+            assert section9.id == data["products"][i]["sds_section9_list"][j]["id"]
             assert section9.condition == f"粉末{i}{j}"
             assert section9.flash_point == f"12{i}{j}℃"
             assert section9.physical_condition == f"粉末{i}{j}"
             assert section9.form == f"粉末{i}{j}"
             assert section9.measurement_method == f"COC{i}{j}"
 
+        assert len(product.sds_section15_list) == 1
+        for j, section15 in enumerate(product.sds_section15_list):
+            assert section15.id == data["products"][i]["sds_section15_list"][j]["id"]
+            assert section15.law == "化審法"
+            assert section15.regulation1 == "regulation1"
+            assert section15.regulation2 == "regulation2"
+            assert section15.regulation3 == "regulation3"
+            assert section15.regulation4 == "regulation4"
+            assert section15.regulation5 == "regulation5"
+            assert section15.applicable == True
+            for k, material in enumerate(section15.material_list):
+                assert material.material_name in ["生石灰00", "生石灰01"]
+                for l, cas in enumerate(material.cas_list):
+                    assert cas.cas_number == "000-000-000"
     assert sds.sds_section14.un_number == "1294|1295"
+    assert sds.sds_section14.id == data["sds_section14"]["id"]
 
     assert len(sds.assistant_log_cross_checks) == 1
     assert (
@@ -2306,13 +1920,45 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "un_number": "1294|1295",
+        "sds_section14": {
+            "id": create_sds_analisys_completed.sds_section14.id,
+            "un_number": "1294|1295",
+        },
         "updated_by": create_assistant_user.uuid,
-        "sds_section8_list": ["あり"],
+        "sds_section8_list": [
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            for section8 in create_sds_analisys_completed.sds_section8_list
+        ],
         "products": [
             {
+                "id": product.id,
                 "name": "乾燥剤0",
+                "deleted_at": None,
+                "importers": [
+                    {
+                        "id": importer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下多商事株式会社0{i}",
+                        "phone": f"01223000010{i}",
+                        "address": f"東京都千代田区中央1-1-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, importer in enumerate(product.sds_section1_importers)
+                ],
+                "manufacturers": [
+                    {
+                        "id": manufacturer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下工業株式会社0{i}",
+                        "phone": f"01201112220{i}",
+                        "address": f"千葉県千葉市西区1-22-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, manufacturer in enumerate(product.sds_section1_manufacturers)
+                ],
                 "sds_section2_label": {
+                    "id": product.sds_section2_label.id,
+                    "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
                     "fire_circle": True,
@@ -2323,8 +1969,11 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                     "health": False,
                     "environment": True,
                     "signal_words": "危険 ; Danger",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs": {
+                    "id": product.sds_section2_ghs.id,
+                    "sds_product_id": product.id,
                     "explosives": "不安定爆発物 / Unstable Explosive",
                     "flammable_gases": "区分1 / Category1",
                     "aerosols": "区分1 / Category1",
@@ -2358,61 +2007,90 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                     "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs_reproductive_toxicities": [
                     {
-                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
-                    },  # noqa
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_reproductive_toxicities
                 ],
                 "sds_section2_ghs_toxicity_single_exposures": [
                     {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)",
+                        "deleted_at": None,
                     }
+                    for toxicity in product.sds_section2_ghs_toxicity_single_exposures
                 ],
                 "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                    {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
                 "sds_section3_list": [
                     {
-                        "material_name": "生石灰00",
-                        "concentration": "00%",
-                        "encs_number": "1900",
-                        "ishl_number": "1900",
+                        "id": section3.id,
+                        "sds_product_id": product.id,
+                        "material_name": f"生石灰0{i}",
+                        "concentration": f"0{i}%",
+                        "encs_number": f"190{i}",
+                        "ishl_number": f"190{i}",
+                        "deleted_at": None,
                         "sds_section3_cas_list": [
-                            {"cas_number": "12-00-00",},
-                            {"cas_number": "12-00-01",},
+                            {
+                                "id": cas.id,
+                                "sds_section3_id": cas.sds_section3_id,
+                                "cas_number": f"12-00-0{j}",
+                                "deleted_at": None,
+                            }
+                            for j, cas in enumerate(section3.sds_section3_cas_list)
                         ],
-                    },
-                    {
-                        "material_name": "生石灰01",
-                        "concentration": "01%",
-                        "encs_number": "1901",
-                        "ishl_number": "1901",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-01-10",},
-                            {"cas_number": "12-01-11",},
-                        ],
-                    },
+                    }
+                    for i, section3 in enumerate(product.sds_section3_list)
                 ],
                 "sds_section8_acgih_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category": "TLV-TWA",
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_acgih_list
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_user": "作業者",
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
@@ -2420,32 +2098,77 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_dnel_dmel_list
                 ],
                 "sds_section8_jsoh_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_jsoh_list
+                ],
+                "sds_section9_list": [
+                    {
+                        "id": section9.id,
+                        "sds_product_id": product.id,
+                        "condition": f"粉末0{i}",
+                        "flash_point": f"120{i}℃",
+                        "physical_condition": f"粉末0{i}",
+                        "form": f"粉末0{i}",
+                        "measurement_method": f"COC0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, section9 in enumerate(product.sds_section9_list)
                 ],
                 "sds_section15_list": [
                     {
+                        "id": section15.id,
+                        "sds_product_id": product.id,
                         "law": "化審法",
                         "regulation1": "regulation1",
                         "regulation2": "regulation2",
@@ -2453,255 +2176,30 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "regulation4": "regulation4",
                         "regulation5": "regulation5",
                         "applicable": True,
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section15_id": material.sds_section15_id,
+                                "material_name": f"生石灰0{i}",
+                                "deleted_at": None,
                                 "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
+                                    {
+                                        "id": cas.id,
+                                        "sds_section15_material_id": cas.sds_section15_material_id,
+                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "deleted_at": None,
+                                    }
+                                    for j, cas in enumerate(material.cas_list)
                                 ],
-                                "material_name": "生石灰01",
                             }
+                            for i, material in enumerate(section15.material_list)
                         ],
                     }
+                    for section15 in product.sds_section15_list
                 ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末00",
-                        "flash_point": "1200℃",
-                        "physical_condition": "粉末00",
-                        "form": "粉末00",
-                        "measurement_method": "COC00",
-                    },
-                    {
-                        "condition": "粉末01",
-                        "flash_point": "1201℃",
-                        "physical_condition": "粉末01",
-                        "form": "粉末01",
-                        "measurement_method": "COC01",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社00",
-                        "phone": "012230000100",
-                        "address": "東京都千代田区中央1-1-00",
-                    },
-                    {
-                        "name": "山下多商事株式会社01",
-                        "phone": "012230000101",
-                        "address": "東京都千代田区中央1-1-01",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社00",
-                        "phone": "012011122200",
-                        "address": "千葉県千葉市西区1-22-00",
-                    },
-                    {
-                        "name": "山下工業株式会社01",
-                        "phone": "012011122201",
-                        "address": "千葉県千葉市西区1-22-01",
-                    },
-                ],
-            },
-            {
-                "name": "乾燥剤1",
-                "sds_section2_label": {
-                    "bomb": True,
-                    "fire": False,
-                    "fire_circle": True,
-                    "gas": False,
-                    "corrosion": True,
-                    "toxic": False,
-                    "exclamation": True,
-                    "health": False,
-                    "environment": True,
-                    "signal_words": "危険 ; Danger",
-                },
-                "sds_section2_ghs": {
-                    "explosives": "不安定爆発物 / Unstable Explosive",
-                    "flammable_gases": "区分1 / Category1",
-                    "aerosols": "区分1 / Category1",
-                    "oxidizing_gases": "区分1 / Category1",
-                    "gases_under_pressure": "圧縮ガス / Compressed gas",
-                    "flammable_liquids": "区分1 / Category1",
-                    "flammable_solids": "区分1 / Category1",
-                    "self_reactive": "タイプ A / TypeA",
-                    "pyrophoric_liquids": "区分1 / Category1",
-                    "pyrophoric_solids": "区分1 / Category1",
-                    "self_heating": "区分1 / Category1",
-                    "substances_and_mixtures": "区分1 / Category1",
-                    "oxidizing_liquids": "区分1 / Category1",
-                    "oxidizing_solids": "区分1 / Category1",
-                    "organic_peroxides": "タイプ A / TypeA",
-                    "corrosive_to_metals": "区分1 / Category1",
-                    "desensitized_explosives": "区分1 / Category1",
-                    "acute_toxicity_oral": "区分1 / Category1",
-                    "acute_toxicity_dermal": "区分1 / Category1",
-                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
-                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
-                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
-                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
-                    "skin_corrosion_irritation": "区分1A / Category1A",
-                    "serious_eye_damage_irritation": "区分1 / Category1",
-                    "respiratory_sensitization": "区分1 / Category1",
-                    "skin_sensitization": "区分1 / Category1",
-                    "germ_cell_mutagenicity": "区分1A / Category1A",
-                    "carcinogenicity": "区分1A / Category1A",
-                    "aspiration_hazard": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
-                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
-                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
-                },
-                "sds_section2_ghs_reproductive_toxicities": [
-                    {
-                        "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"
-                    },  # noqa
-                ],
-                "sds_section2_ghs_toxicity_single_exposures": [
-                    {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
-                    }
-                ],
-                "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
-                ],
-                "sds_section3_list": [
-                    {
-                        "material_name": "生石灰10",
-                        "concentration": "10%",
-                        "encs_number": "1910",
-                        "ishl_number": "1910",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-10-00",},
-                            {"cas_number": "12-10-01",},
-                        ],
-                    },
-                    {
-                        "material_name": "生石灰11",
-                        "concentration": "11%",
-                        "encs_number": "1911",
-                        "ishl_number": "1911",
-                        "sds_section3_cas_list": [
-                            {"cas_number": "12-11-10",},
-                            {"cas_number": "12-11-11",},
-                        ],
-                    },
-                ],
-                "sds_section8_acgih_list": [
-                    {
-                        "category": "TLV-TWA",
-                        "ppm": "100ppm",
-                        "amount": "10mg<",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_dnel_dmel_list": [
-                    {
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
-                        "ppm": "10ppm",
-                        "amount": "1mg <",
-                        "other": "その他",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section8_jsoh_list": [
-                    {
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
-                        "ppm": "200ppm",
-                        "amount": "1ng <",
-                        "other": "メモ",
-                        "material_list": [
-                            {
-                                "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
-                        ],
-                    }
-                ],
-                "sds_section15_list": [
-                    {
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
-                        "applicable": True,
-                        "material_list": [
-                            {
-                                "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
-                                ],
-                                "material_name": "生石灰01",
-                            }
-                        ],
-                    }
-                ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末10",
-                        "flash_point": "1210℃",
-                        "physical_condition": "粉末10",
-                        "form": "粉末10",
-                        "measurement_method": "COC10",
-                    },
-                    {
-                        "condition": "粉末11",
-                        "flash_point": "1211℃",
-                        "physical_condition": "粉末11",
-                        "form": "粉末11",
-                        "measurement_method": "COC11",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社10",
-                        "phone": "012230000110",
-                        "address": "東京都千代田区中央1-1-10",
-                    },
-                    {
-                        "name": "山下多商事株式会社11",
-                        "phone": "012230000111",
-                        "address": "東京都千代田区中央1-1-11",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社10",
-                        "phone": "012011122210",
-                        "address": "千葉県千葉市西区1-22-10",
-                    },
-                    {
-                        "name": "山下工業株式会社11",
-                        "phone": "012011122211",
-                        "address": "千葉県千葉市西区1-22-11",
-                    },
-                ],
-            },
+            }
+            for product in create_sds_analisys_completed.sds_products
         ],
     }
     r = client.put(
@@ -2750,69 +2248,21 @@ def test_admin_update_admin_sds_success_with_assistant_user(
     assert sds.note == data["note"]
     assert sds.deleted_at is None
 
-    # Admin以下はstatus_idを変えられないようにする
     assert sds.status_id == create_sds_analisys_completed.status_id
 
-    assert len(sds.sds_products) == 2
+    assert len(sds.sds_section8_list) == 1
+    for section8 in sds.sds_section8_list:
+        assert section8.skin_protection == "あり"
+
+    assert len(sds.sds_products) == 1
     sds.sds_products.sort(key=lambda x: x.name)
     for i, product in enumerate(sds.sds_products):
+        assert product.id == data["products"][i]["id"]
         assert product.name == f"乾燥剤{i}"
 
-        assert len(product.sds_section1_importers) == 2
-        product.sds_section1_importers.sort(key=lambda x: x.name)
-        for j, importer in enumerate(product.sds_section1_importers):
-            assert importer.name == f"山下多商事株式会社{i}{j}"
-            assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
-            assert importer.phone == f"0122300001{i}{j}"
-
-        assert len(product.sds_section1_manufacturers) == 2
-        product.sds_section1_manufacturers.sort(key=lambda x: x.name)
-        for j, manufacturer in enumerate(product.sds_section1_manufacturers):
-            assert manufacturer.name == f"山下工業株式会社{i}{j}"
-            assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
-            assert manufacturer.phone == f"0120111222{i}{j}"
-
         assert (
-            product.sds_section2_label.bomb
-            == data["products"][i]["sds_section2_label"]["bomb"]
+            product.sds_section2_ghs.id == data["products"][i]["sds_section2_ghs"]["id"]
         )
-        assert (
-            product.sds_section2_label.fire
-            == data["products"][i]["sds_section2_label"]["fire"]
-        )
-        assert (
-            product.sds_section2_label.fire_circle
-            == data["products"][i]["sds_section2_label"]["fire_circle"]
-        )
-        assert (
-            product.sds_section2_label.gas
-            == data["products"][i]["sds_section2_label"]["gas"]
-        )
-        assert (
-            product.sds_section2_label.corrosion
-            == data["products"][i]["sds_section2_label"]["corrosion"]
-        )
-        assert (
-            product.sds_section2_label.toxic
-            == data["products"][i]["sds_section2_label"]["toxic"]
-        )
-        assert (
-            product.sds_section2_label.exclamation
-            == data["products"][i]["sds_section2_label"]["exclamation"]
-        )
-        assert (
-            product.sds_section2_label.health
-            == data["products"][i]["sds_section2_label"]["health"]
-        )
-        assert (
-            product.sds_section2_label.environment
-            == data["products"][i]["sds_section2_label"]["environment"]
-        )
-        assert (
-            product.sds_section2_label.signal_words
-            == data["products"][i]["sds_section2_label"]["signal_words"]
-        )
-
         assert product.sds_section2_ghs.explosives == "不安定爆発物 / Unstable Explosive"
         assert product.sds_section2_ghs.flammable_gases == "区分1 / Category1"
         assert product.sds_section2_ghs.aerosols == "区分1 / Category1"
@@ -2868,16 +2318,72 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         assert (
             product.sds_section2_ghs.hazardous_to_the_ozone_layer == "区分1 / Category1"
         )
+        assert len(product.sds_section1_importers) == 1
+        product.sds_section1_importers.sort(key=lambda x: x.name)
+        for j, importer in enumerate(product.sds_section1_importers):
+            assert importer.id == data["products"][i]["importers"][j]["id"]
+            assert importer.name == f"山下多商事株式会社{i}{j}"
+            assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
+            assert importer.phone == f"0122300001{i}{j}"
+
+        assert len(product.sds_section1_manufacturers) == 1
+        product.sds_section1_manufacturers.sort(key=lambda x: x.name)
+        for j, manufacturer in enumerate(product.sds_section1_manufacturers):
+            assert manufacturer.id == data["products"][i]["manufacturers"][j]["id"]
+            assert manufacturer.name == f"山下工業株式会社{i}{j}"
+            assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
+            assert manufacturer.phone == f"0120111222{i}{j}"
+
+        assert (
+            product.sds_section2_label.id
+            == data["products"][i]["sds_section2_label"]["id"]
+        )
+        assert (
+            product.sds_section2_label.bomb
+            == data["products"][i]["sds_section2_label"]["bomb"]
+        )
+        assert (
+            product.sds_section2_label.fire
+            == data["products"][i]["sds_section2_label"]["fire"]
+        )
+        assert (
+            product.sds_section2_label.fire_circle
+            == data["products"][i]["sds_section2_label"]["fire_circle"]
+        )
+        assert (
+            product.sds_section2_label.gas
+            == data["products"][i]["sds_section2_label"]["gas"]
+        )
+        assert (
+            product.sds_section2_label.corrosion
+            == data["products"][i]["sds_section2_label"]["corrosion"]
+        )
+        assert (
+            product.sds_section2_label.toxic
+            == data["products"][i]["sds_section2_label"]["toxic"]
+        )
+        assert (
+            product.sds_section2_label.exclamation
+            == data["products"][i]["sds_section2_label"]["exclamation"]
+        )
+        assert (
+            product.sds_section2_label.health
+            == data["products"][i]["sds_section2_label"]["health"]
+        )
+        assert (
+            product.sds_section2_label.environment
+            == data["products"][i]["sds_section2_label"]["environment"]
+        )
+        assert (
+            product.sds_section2_label.signal_words
+            == data["products"][i]["sds_section2_label"]["signal_words"]
+        )
 
         product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
-        assert len(product.sds_section2_ghs_reproductive_toxicities) == 2
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert (
             product.sds_section2_ghs_reproductive_toxicities[0].text
             == "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)"
-        )
-        assert (
-            product.sds_section2_ghs_reproductive_toxicities[1].text
-            == "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)"  # noqa
         )
 
         assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
@@ -2892,36 +2398,47 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         )
 
-        assert len(sds.sds_section8_list) == 1
-        for section8 in sds.sds_section8_list:
-            assert section8.skin_protection == "あり"
-
-        assert len(product.sds_section3_list) == 2
+        assert len(product.sds_section3_list) == 1
         product.sds_section3_list.sort(key=lambda x: x.material_name)
         for j, section3 in enumerate(product.sds_section3_list):
+            assert section3.id == data["products"][i]["sds_section3_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
             assert section3.ishl_number == f"19{i}{j}"
 
-            assert len(section3.sds_section3_cas_list) == 2
+            assert len(section3.sds_section3_cas_list) == 1
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
             for k, cas in enumerate(section3.sds_section3_cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
         assert len(product.sds_section8_acgih_list) == 1
-        for section8 in product.sds_section8_acgih_list:
+        for j, section8 in enumerate(product.sds_section8_acgih_list):
+            assert (
+                section8.id == data["products"][i]["sds_section8_acgih_list"][j]["id"]
+            )
             assert section8.category == "TLV-TWA"
             assert section8.ppm == "100ppm"
             assert section8.amount == "10mg<"
             assert section8.other == "メモ"
-            for material in section8.material_list:
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_acgih_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
         assert len(product.sds_section8_dnel_dmel_list) == 1
-        for section8 in product.sds_section8_dnel_dmel_list:
+        for j, section8 in enumerate(product.sds_section8_dnel_dmel_list):
+            assert (
+                section8.id
+                == data["products"][i]["sds_section8_dnel_dmel_list"][j]["id"]
+            )
             assert section8.category_user == "作業者"
             assert section8.category_term == "Long-term"
             assert section8.category_dust_route == "経皮 / Dermal"
@@ -2929,26 +2446,52 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert section8.ppm == "10ppm"
             assert section8.amount == "1mg <"
             assert section8.other == "その他"
-            for material in section8.material_list:
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
         assert len(product.sds_section8_jsoh_list) == 1
-        for section8 in product.sds_section8_jsoh_list:
+        for j, section8 in enumerate(product.sds_section8_jsoh_list):
+            assert section8.id == data["products"][i]["sds_section8_jsoh_list"][j]["id"]
             assert section8.category_concentration == "許容濃度"
             assert section8.category_dust == "第1種粉塵"
             assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
             assert section8.ppm == "200ppm"
             assert section8.amount == "1ng <"
             assert section8.other == "メモ"
-            for material in section8.material_list:
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert (
+                    material.id
+                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                        "material_list"
+                    ][k]["id"]
+                )
                 assert material.material_name == "生石灰00"
-                for cas in material.cas_list:
+                for l, cas in enumerate(material.cas_list):
                     assert cas.cas_number == "12-00-00"
 
+        assert len(product.sds_section9_list) == 2
+        product.sds_section9_list.sort(key=lambda x: x.condition)
+        for j, section9 in enumerate(product.sds_section9_list):
+            assert section9.id == data["products"][i]["sds_section9_list"][j]["id"]
+            assert section9.condition == f"粉末{i}{j}"
+            assert section9.flash_point == f"12{i}{j}℃"
+            assert section9.physical_condition == f"粉末{i}{j}"
+            assert section9.form == f"粉末{i}{j}"
+            assert section9.measurement_method == f"COC{i}{j}"
+
         assert len(product.sds_section15_list) == 1
-        for section15 in product.sds_section15_list:
+        for j, section15 in enumerate(product.sds_section15_list):
+            assert section15.id == data["products"][i]["sds_section15_list"][j]["id"]
             assert section15.law == "化審法"
             assert section15.regulation1 == "regulation1"
             assert section15.regulation2 == "regulation2"
@@ -2956,25 +2499,12 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert section15.regulation4 == "regulation4"
             assert section15.regulation5 == "regulation5"
             assert section15.applicable == True
-            for material in section15.material_list:
-                assert material.material_name == "生石灰01"
-                for cas in material.cas_list:
-                    assert cas.cas_number in [
-                        "121-111-111",
-                        "212-222-222",
-                        "323-333-333",
-                    ]
-
-        assert len(product.sds_section9_list) == 2
-        product.sds_section9_list.sort(key=lambda x: x.condition)
-        for j, section9 in enumerate(product.sds_section9_list):
-            assert section9.condition == f"粉末{i}{j}"
-            assert section9.flash_point == f"12{i}{j}℃"
-            assert section9.physical_condition == f"粉末{i}{j}"
-            assert section9.form == f"粉末{i}{j}"
-            assert section9.measurement_method == f"COC{i}{j}"
-
+            for k, material in enumerate(section15.material_list):
+                assert material.material_name in ["生石灰00", "生石灰01"]
+                for l, cas in enumerate(material.cas_list):
+                    assert cas.cas_number == "000-000-000"
     assert sds.sds_section14.un_number == "1294|1295"
+    assert sds.sds_section14.id == data["sds_section14"]["id"]
 
     assert len(sds.assistant_log_cross_checks) == 1
     assert (
@@ -3022,13 +2552,45 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
-        "un_number": "1294",
-        "updated_by": create_assistant_user.uuid,
-        "sds_section8_list": ["あり"],
+        "sds_section14": {
+            "id": create_sds_analisys_completed.sds_section14.id,
+            "un_number": "1294|1295",
+        },
+        "updated_by": create_user.uuid,
+        "sds_section8_list": [
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            for section8 in create_sds_analisys_completed.sds_section8_list
+        ],
         "products": [
             {
-                "name": "乾燥剤",
+                "id": product.id,
+                "name": "乾燥剤0",
+                "deleted_at": None,
+                "importers": [
+                    {
+                        "id": importer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下多商事株式会社0{i}",
+                        "phone": f"01223000010{i}",
+                        "address": f"東京都千代田区中央1-1-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, importer in enumerate(product.sds_section1_importers)
+                ],
+                "manufacturers": [
+                    {
+                        "id": manufacturer.id,
+                        "sds_product_id": product.id,
+                        "name": f"山下工業株式会社0{i}",
+                        "phone": f"01201112220{i}",
+                        "address": f"千葉県千葉市西区1-22-0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, manufacturer in enumerate(product.sds_section1_manufacturers)
+                ],
                 "sds_section2_label": {
+                    "id": product.sds_section2_label.id,
+                    "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
                     "fire_circle": True,
@@ -3039,8 +2601,11 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     "health": False,
                     "environment": True,
                     "signal_words": "危険 ; Danger",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs": {
+                    "id": product.sds_section2_ghs.id,
+                    "sds_product_id": product.id,
                     "explosives": "不安定爆発物 / Unstable Explosive",
                     "flammable_gases": "区分1 / Category1",
                     "aerosols": "区分1 / Category1",
@@ -3074,48 +2639,90 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
                     "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
                     "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                    "deleted_at": None,
                 },
                 "sds_section2_ghs_reproductive_toxicities": [
                     {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
                         "text": "区分1B / Category1B(発生への影響 / Developmental Effects|骨化遅延 / Ossification Delay|体重減少 / Weight Loss)",
-                    },
-                    {
-                        "text": "区分1A / Category1A(授乳に対するまたは授乳を介した影響 / Effects on or Through Lactation|授乳影響 / Lactation Effects|水頭症 / Hydrocephalus)",
-                    },  # noqa
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_reproductive_toxicities
                 ],
                 "sds_section2_ghs_toxicity_single_exposures": [
                     {
-                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)"
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分2 / Category2(呼吸器系 / Respiratory System|全身毒性 / Systemic Toxicity)",
+                        "deleted_at": None,
                     }
+                    for toxicity in product.sds_section2_ghs_toxicity_single_exposures
                 ],
                 "sds_section2_ghs_toxicity_repeated_exposures": [
-                    {"text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"}
+                    {
+                        "id": toxicity.id,
+                        "sds_product_id": product.id,
+                        "text": "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)",
+                        "deleted_at": None,
+                    }
+                    for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
                 "sds_section3_list": [
                     {
-                        "material_name": "生石灰",
-                        "concentration": "100%",
-                        "encs_number": "1999",
-                        "ishl_number": "1999",
-                        "sds_section3_cas_list": [{"cas_number": "12-34-55",},],
-                    },
+                        "id": section3.id,
+                        "sds_product_id": product.id,
+                        "material_name": f"生石灰0{i}",
+                        "concentration": f"0{i}%",
+                        "encs_number": f"190{i}",
+                        "ishl_number": f"190{i}",
+                        "deleted_at": None,
+                        "sds_section3_cas_list": [
+                            {
+                                "id": cas.id,
+                                "sds_section3_id": cas.sds_section3_id,
+                                "cas_number": f"12-00-0{j}",
+                                "deleted_at": None,
+                            }
+                            for j, cas in enumerate(section3.sds_section3_cas_list)
+                        ],
+                    }
+                    for i, section3 in enumerate(product.sds_section3_list)
                 ],
                 "sds_section8_acgih_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category": "TLV-TWA",
                         "ppm": "100ppm",
                         "amount": "10mg<",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_acgih_list
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_user": "作業者",
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
@@ -3123,32 +2730,77 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "ppm": "10ppm",
                         "amount": "1mg <",
                         "other": "その他",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_dnel_dmel_list
                 ],
                 "sds_section8_jsoh_list": [
                     {
+                        "id": section8.id,
+                        "sds_product_id": product.id,
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
                         "ppm": "200ppm",
                         "amount": "1ng <",
                         "other": "メモ",
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
-                                "cas_list": [{"cas_number": "12-00-00",},],
-                            },
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": cas.id,
+                                        "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
+                                        "cas_number": "12-00-00",
+                                        "deleted_at": None,
+                                    }
+                                    for cas in material.cas_list
+                                ],
+                            }
+                            for material in section8.material_list
                         ],
                     }
+                    for section8 in product.sds_section8_jsoh_list
+                ],
+                "sds_section9_list": [
+                    {
+                        "id": section9.id,
+                        "sds_product_id": product.id,
+                        "condition": f"粉末0{i}",
+                        "flash_point": f"120{i}℃",
+                        "physical_condition": f"粉末0{i}",
+                        "form": f"粉末0{i}",
+                        "measurement_method": f"COC0{i}",
+                        "deleted_at": None,
+                    }
+                    for i, section9 in enumerate(product.sds_section9_list)
                 ],
                 "sds_section15_list": [
                     {
+                        "id": section15.id,
+                        "sds_product_id": product.id,
                         "law": "化審法",
                         "regulation1": "regulation1",
                         "regulation2": "regulation2",
@@ -3156,42 +2808,30 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "regulation4": "regulation4",
                         "regulation5": "regulation5",
                         "applicable": True,
+                        "deleted_at": None,
                         "material_list": [
                             {
+                                "id": material.id,
+                                "sds_section15_id": material.sds_section15_id,
+                                "material_name": f"生石灰0{i}",
+                                "deleted_at": None,
                                 "cas_list": [
-                                    {"cas_number": "121-111-111"},
-                                    {"cas_number": "212-222-222"},
-                                    {"cas_number": "323-333-333"},
+                                    {
+                                        "id": cas.id,
+                                        "sds_section15_material_id": cas.sds_section15_material_id,
+                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "deleted_at": None,
+                                    }
+                                    for j, cas in enumerate(material.cas_list)
                                 ],
-                                "material_name": "高密度ポリエチレン",
                             }
+                            for i, material in enumerate(section15.material_list)
                         ],
                     }
+                    for section15 in product.sds_section15_list
                 ],
-                "sds_section9_list": [
-                    {
-                        "condition": "粉末",
-                        "flash_point": "1200℃",
-                        "physical_condition": "粉末",
-                        "form": "粉末",
-                        "measurement_method": "COC",
-                    },
-                ],
-                "importers": [
-                    {
-                        "name": "山下多商事株式会社",
-                        "phone": "0122300001",
-                        "address": "東京都千代田区中央1-1-1",
-                    },
-                ],
-                "manufacturers": [
-                    {
-                        "name": "山下工業株式会社",
-                        "phone": "0120111222",
-                        "address": "千葉県千葉市西区1-22-2",
-                    },
-                ],
-            },
+            }
+            for product in create_sds_analisys_completed.sds_products
         ],
     }
     r = client.put(
