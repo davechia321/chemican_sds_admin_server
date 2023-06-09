@@ -995,49 +995,12 @@ export const section15List = [
         value: '毒物 ; Poisonous Substances',
       },
       {
-        text: '毒物（法令） ; Poisonous Substances',
-        value: '毒物（法令） ; Poisonous Substances',
-      },
-      {
-        text: '毒物（政令） ; Poisonous Substances',
-        value: '毒物（政令） ; Poisonous Substances',
-      },
-      {
         text: '劇物 ; Deleterious Substances',
         value: '劇物 ; Deleterious Substances',
       },
       {
-        text: '劇物（法令） ; Deleterious Substances',
-        value: '劇物（法令） ; Deleterious Substances',
-      },
-      {
-        text: '劇物（政令） ; Deleterious Substances',
-        value: '劇物（政令） ; Deleterious Substances',
-      },
-      {
         text: '特定毒物 ; Specified Poisonous Substances',
         value: '特定毒物 ; Specified Poisonous Substances',
-      },
-      {
-        text: '特定毒物（法令） ; Specified Poisonous Substances',
-        value: '特定毒物（法令） ; Specified Poisonous Substances',
-      },
-      {
-        text: '特定毒物（政令） ; Specified Poisonous Substances',
-        value: '特定毒物（政令） ; Specified Poisonous Substances',
-      },
-      {
-        text: '法律・毒物／政令・毒物 ; Poisonous Substances',
-        value: '法律・毒物／政令・毒物 ; Poisonous Substances',
-      },
-      {
-        text: '法律・劇物／政令・劇物 ; Deleterious Substances',
-        value: '法律・劇物／政令・劇物 ; Deleterious Substances',
-      },
-      {
-        text: '法律・特定毒物／政令・特定毒物 ; Specified Poisonous Substances',
-        value:
-          '法律・特定毒物／政令・特定毒物 ; Specified Poisonous Substances',
       },
       {
         text: '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
