@@ -13,6 +13,7 @@ class SdsSection8Base(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8Create(SdsSection8Base):
+    id: Optional[int] = None
     sds_id: Optional[str]
     skin_protection: str
     deleted_at: Optional[datetime] = None
@@ -20,7 +21,16 @@ class SdsSection8Create(SdsSection8Base):
 
 # Properties to receive via API on update
 class SdsSection8Update(SdsSection8Base):
+    id: Optional[int]
     sds_id: Optional[str] = None
+    skin_protection: str
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8Delete(SdsSection8Base):
+    id: Optional[int] = None
+    sds_id: Optional[str]
     skin_protection: str
     deleted_at: Optional[datetime] = None
 
@@ -35,7 +45,8 @@ class SdsSection8ACGIHCasBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8ACGIHCasCreate(SdsSection8ACGIHCasBase):
-    sds_id: Optional[str]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
     sds_section8_acgih_material_id: Optional[int]
     cas_number: str
     deleted_at: Optional[datetime] = None
@@ -43,8 +54,18 @@ class SdsSection8ACGIHCasCreate(SdsSection8ACGIHCasBase):
 
 # Properties to receive via API on update
 class SdsSection8ACGIHCasUpdate(SdsSection8ACGIHCasBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_section8_acgih_material_id: Optional[int] = None
+    cas_number: str
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8ACGIHCasDelete(SdsSection8ACGIHCasBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_section8_acgih_material_id: Optional[int]
     cas_number: str
     deleted_at: Optional[datetime] = None
 
@@ -60,7 +81,8 @@ class SdsSection8ACGIHMaterialBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8ACGIHMaterialCreate(SdsSection8ACGIHMaterialBase):
-    sds_id: Optional[str]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
     sds_section8_acgih_id: Optional[int]
     material_name: str
     cas_list: List[SdsSection8ACGIHCasCreate]
@@ -69,10 +91,21 @@ class SdsSection8ACGIHMaterialCreate(SdsSection8ACGIHMaterialBase):
 
 # Properties to receive via API on update
 class SdsSection8ACGIHMaterialUpdate(SdsSection8ACGIHMaterialBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_section8_acgih_id: Optional[int] = None
     material_name: str
     cas_list: List[SdsSection8ACGIHCasUpdate]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8ACGIHMaterialDelete(SdsSection8ACGIHMaterialBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_section8_acgih_id: Optional[int]
+    material_name: str
+    cas_list: List[SdsSection8ACGIHCasDelete]
     deleted_at: Optional[datetime] = None
 
 
@@ -90,8 +123,9 @@ class SdsSection8ACGIHBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8ACGIHCreate(SdsSection8ACGIHBase):
-    sds_id: Optional[str]
-    sds_product_id: Optional[int]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_product_id: Optional[int] = None
     category: str
     ppm: str
     amount: str
@@ -102,6 +136,7 @@ class SdsSection8ACGIHCreate(SdsSection8ACGIHBase):
 
 # Properties to receive via API on update
 class SdsSection8ACGIHUpdate(SdsSection8ACGIHBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
     category: str
@@ -109,6 +144,19 @@ class SdsSection8ACGIHUpdate(SdsSection8ACGIHBase):
     amount: str
     other: str
     material_list: List[SdsSection8ACGIHMaterialUpdate]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8ACGIHDelete(SdsSection8ACGIHBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_product_id: Optional[int] = None
+    category: str
+    ppm: str
+    amount: str
+    other: str
+    material_list: List[SdsSection8ACGIHMaterialDelete]
     deleted_at: Optional[datetime] = None
 
 
@@ -122,7 +170,8 @@ class SdsSection8JSOHCasBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8JSOHCasCreate(SdsSection8JSOHCasBase):
-    sds_id: Optional[str]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
     sds_section8_jsoh_material_id: Optional[int]
     cas_number: str
     deleted_at: Optional[datetime] = None
@@ -130,8 +179,18 @@ class SdsSection8JSOHCasCreate(SdsSection8JSOHCasBase):
 
 # Properties to receive via API on update
 class SdsSection8JSOHCasUpdate(SdsSection8JSOHCasBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_section8_jsoh_material_id: Optional[int] = None
+    cas_number: str
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8JSOHCasDelete(SdsSection8JSOHCasBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_section8_jsoh_material_id: Optional[int]
     cas_number: str
     deleted_at: Optional[datetime] = None
 
@@ -147,7 +206,8 @@ class SdsSection8JSOHMaterialBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8JSOHMaterialCreate(SdsSection8JSOHMaterialBase):
-    sds_id: Optional[str]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
     sds_section8_jsoh_id: Optional[int]
     material_name: str
     cas_list: List[SdsSection8JSOHCasCreate]
@@ -156,10 +216,21 @@ class SdsSection8JSOHMaterialCreate(SdsSection8JSOHMaterialBase):
 
 # Properties to receive via API on update
 class SdsSection8JSOHMaterialUpdate(SdsSection8JSOHMaterialBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_section8_jsoh_id: Optional[int] = None
     material_name: str
     cas_list: List[SdsSection8JSOHCasUpdate]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8JSOHMaterialDelete(SdsSection8JSOHMaterialBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_section8_jsoh_id: Optional[int]
+    material_name: str
+    cas_list: List[SdsSection8JSOHCasDelete]
     deleted_at: Optional[datetime] = None
 
 
@@ -179,8 +250,9 @@ class SdsSection8JSOHBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8JSOHCreate(SdsSection8JSOHBase):
-    sds_id: Optional[str]
-    sds_product_id: Optional[int]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_product_id: Optional[int] = None
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
@@ -193,6 +265,7 @@ class SdsSection8JSOHCreate(SdsSection8JSOHBase):
 
 # Properties to receive via API on update
 class SdsSection8JSOHUpdate(SdsSection8JSOHBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
     category_concentration: str
@@ -202,6 +275,21 @@ class SdsSection8JSOHUpdate(SdsSection8JSOHBase):
     amount: str
     other: str
     material_list: List[SdsSection8JSOHMaterialUpdate]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8JSOHDelete(SdsSection8JSOHBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_product_id: Optional[int] = None
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
+    ppm: str
+    amount: str
+    other: str
+    material_list: List[SdsSection8JSOHMaterialDelete]
     deleted_at: Optional[datetime] = None
 
 
@@ -215,7 +303,8 @@ class SdsSection8DNELDMELCasBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8DNELDMELCasCreate(SdsSection8DNELDMELCasBase):
-    sds_id: Optional[str]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
     sds_section8_dnel_dmel_material_id: Optional[int]
     cas_number: str
     deleted_at: Optional[datetime] = None
@@ -223,8 +312,18 @@ class SdsSection8DNELDMELCasCreate(SdsSection8DNELDMELCasBase):
 
 # Properties to receive via API on update
 class SdsSection8DNELDMELCasUpdate(SdsSection8DNELDMELCasBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_section8_dnel_dmel_material_id: Optional[int] = None
+    cas_number: str
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8DNELDMELCasDelete(SdsSection8DNELDMELCasBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_section8_dnel_dmel_material_id: Optional[int]
     cas_number: str
     deleted_at: Optional[datetime] = None
 
@@ -240,7 +339,8 @@ class SdsSection8DNELDMELMaterialBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8DNELDMELMaterialCreate(SdsSection8DNELDMELMaterialBase):
-    sds_id: Optional[str]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
     sds_section8_dnel_dmel_id: Optional[int]
     material_name: str
     cas_list: List[SdsSection8DNELDMELCasCreate]
@@ -249,10 +349,21 @@ class SdsSection8DNELDMELMaterialCreate(SdsSection8DNELDMELMaterialBase):
 
 # Properties to receive via API on update
 class SdsSection8DNELDMELMaterialUpdate(SdsSection8DNELDMELMaterialBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_section8_dnel_dmel_id: Optional[int] = None
     material_name: str
     cas_list: List[SdsSection8DNELDMELCasUpdate]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8DNELDMELMaterialDelete(SdsSection8DNELDMELMaterialBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_section8_dnel_dmel_id: Optional[int]
+    material_name: str
+    cas_list: List[SdsSection8DNELDMELCasDelete]
     deleted_at: Optional[datetime] = None
 
 
@@ -273,8 +384,9 @@ class SdsSection8DNELDMELBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection8DNELDMELCreate(SdsSection8DNELDMELBase):
-    sds_id: Optional[str]
-    sds_product_id: Optional[int]
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_product_id: Optional[int] = None
     category_user: str
     category_term: str
     category_dust_route: str
@@ -288,6 +400,7 @@ class SdsSection8DNELDMELCreate(SdsSection8DNELDMELBase):
 
 # Properties to receive via API on update
 class SdsSection8DNELDMELUpdate(SdsSection8DNELDMELBase):
+    id: Optional[int]
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
     category_user: str
@@ -298,4 +411,20 @@ class SdsSection8DNELDMELUpdate(SdsSection8DNELDMELBase):
     amount: str
     other: str
     material_list: List[SdsSection8DNELDMELMaterialUpdate]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection8DNELDMELDelete(SdsSection8DNELDMELBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_product_id: Optional[int] = None
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
+    ppm: str
+    amount: str
+    other: str
+    material_list: List[SdsSection8DNELDMELMaterialDelete]
     deleted_at: Optional[datetime] = None

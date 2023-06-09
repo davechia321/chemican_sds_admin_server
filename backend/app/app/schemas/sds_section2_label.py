@@ -23,6 +23,7 @@ class SdsSection2LabelBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection2LabelCreate(SdsSection2LabelBase):
+    id: Optional[int] = None
     bomb: bool
     fire: bool
     fire_circle: bool
@@ -40,6 +41,25 @@ class SdsSection2LabelCreate(SdsSection2LabelBase):
 
 # Properties to receive via API on update
 class SdsSection2LabelUpdate(SdsSection2LabelBase):
+    id: Optional[int]
+    bomb: bool
+    fire: bool
+    fire_circle: bool
+    gas: bool
+    toxic: bool
+    corrosion: bool
+    exclamation: bool
+    health: bool
+    environment: bool
+    signal_words: str
+    sds_id: str
+    sds_product_id: int
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection2LabelDelete(SdsSection2LabelBase):
+    id: Optional[int] = None
     bomb: bool
     fire: bool
     fire_circle: bool

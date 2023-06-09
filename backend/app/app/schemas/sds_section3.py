@@ -12,12 +12,27 @@ class SdsSection3CasBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection3CasCreate(SdsSection3CasBase):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_section3_id: Optional[int] = None
     cas_number: str
     deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on update
 class SdsSection3CasUpdate(SdsSection3CasBase):
+    id: Optional[int]
+    sds_id: Optional[str] = None
+    sds_section3_id: Optional[int]
+    cas_number: str
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection3CasDelete(SdsSection3CasBase):
+    id: Optional[int] = None
+    sds_id: Optional[int] = None
+    sds_section3_id: Optional[int] = None
     cas_number: str
     deleted_at: Optional[datetime] = None
 
@@ -51,6 +66,9 @@ class SdsSection3Base(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection3Create(SdsSection3Base):
+    id: Optional[int] = None
+    sds_id: Optional[str] = None
+    sds_product_id: Optional[int] = None
     material_name: str
     concentration: str
     encs_number: str
@@ -61,6 +79,7 @@ class SdsSection3Create(SdsSection3Base):
 
 # Properties to receive via API on update
 class SdsSection3Update(SdsSection3Base):
+    id: Optional[int]
     sds_id: str
     sds_product_id: Optional[int]
     material_name: str
@@ -68,6 +87,19 @@ class SdsSection3Update(SdsSection3Base):
     encs_number: str
     ishl_number: str
     sds_section3_cas_list: List[SdsSection3CasUpdate]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection3Delete(SdsSection3Base):
+    id: Optional[int] = None
+    sds_id: Optional[int] = None
+    sds_product_id: Optional[int] = None
+    material_name: str
+    concentration: str
+    encs_number: str
+    ishl_number: str
+    sds_section3_cas_list: List[SdsSection3CasCreate]
     deleted_at: Optional[datetime] = None
 
 
