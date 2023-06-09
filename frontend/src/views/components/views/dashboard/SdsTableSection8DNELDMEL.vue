@@ -1,18 +1,34 @@
 <template>
   <v-form v-model="isValid" @input="updateIsValid" ref="form">
-    <v-simple-table class="pl-5 pr-5 pb-5">
+    <v-simple-table class="pl-5 pr-5 pb-5" style="position: relative">
+      <v-overlay absolute :value="!!section8DNELDMEL.deleted_at" opacity="0.2"
+        >削除するアイテム</v-overlay
+      >
       <tbody>
         <tr>
           <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">関連する成分及びCAS番号</td>
           <td>
-            <v-row v-for="(material, i) in section8DNELDMEL.material_list">
+            <v-row
+              v-for="(material, i) in section8DNELDMEL.material_list"
+              style="position: relative"
+            >
+              <v-overlay absolute :value="!!material.deleted_at" opacity="0.2"
+                >削除するアイテム</v-overlay
+              >
               <v-col
                 cols="1"
                 class="d-flex justify-center align-center"
                 v-if="isEditing"
               >
-                <v-btn fab color="error" x-small @click="deleteMaterial(i)">
+                <v-btn
+                  fab
+                  color="error"
+                  x-small
+                  @click="
+                    updateSelectedMaterialIndex(i), openDeleteMaterialModal()
+                  "
+                >
                   <v-icon> mdi-minus </v-icon>
                 </v-btn>
               </v-col>
@@ -157,9 +173,64 @@
         </tr>
         <tr>
           <td class="col-1" v-if="isEditing">
-            <v-btn fab color="error" x-small @click="deleteData">
-              <v-icon> mdi-minus </v-icon>
-            </v-btn>
+            <v-dialog v-model="deleteSection8Modal" width="500">
+              <template v-slot:activator="dialogActivator">
+                <v-btn
+                  fab
+                  color="error"
+                  x-small
+                  @click="openDeleteSection8Modal"
+                  v-on="dialogActivator.on"
+                  v-bind="dialogActivator.attrs"
+                >
+                  <v-icon> mdi-minus </v-icon>
+                </v-btn>
+              </template>
+
+              <v-card>
+                <v-card-title class="text-h5 lighten-2">
+                  第8章の成分情報のデータを削除しますか
+                </v-card-title>
+
+                <v-divider></v-divider>
+
+                <v-card-text>
+                  「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+                  <p>削除するデータ</p>
+                  成分名及びCAS:
+                  {{
+                    section8DNELDMEL.material_list
+                      .map(
+                        (x) =>
+                          `${x.material_name}(${x.cas_list
+                            .map((y) => y.cas_number)
+                            .join(',')})`
+                      )
+                      .join(', ')
+                  }}<br />
+                  対象者: {{ section8DNELDMEL.category_user }}<br />
+                  期間: {{ section8DNELDMEL.category_term }}<br />
+                  経路: {{ section8DNELDMEL.category_dust_route }}<br />
+                  計測方法: {{ section8DNELDMEL.category_measurement }}<br />
+                  ppm: {{ section8DNELDMEL.ppm }}<br />
+                  含有量: {{ section8DNELDMEL.amount }}<br />
+                </v-card-text>
+
+                <v-card-actions>
+                  <v-btn
+                    color="error"
+                    text
+                    @click="deleteData(), closeDeleteSection8Modal()"
+                  >
+                    削除する
+                  </v-btn>
+                  <v-spacer></v-spacer>
+                  <v-btn color="gray" text @click="closeDeleteSection8Modal">
+                    キャンセル
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
           </td>
           <td class="content-item-title col-4">計測方法</td>
           <td>
@@ -233,12 +304,69 @@
         </tr>
       </tbody>
     </v-simple-table>
+    <v-dialog
+      v-if="isEditing && deleteMaterialModal"
+      v-model="deleteMaterialModal"
+      width="500"
+    >
+      <template v-slot:activator="dialogActivator">
+        <v-btn
+          fab
+          color="error"
+          x-small
+          @click="openDeleteMaterialModal"
+          v-on="dialogActivator.on"
+          v-bind="dialogActivator.attrs"
+        >
+          <v-icon> mdi-minus </v-icon>
+        </v-btn>
+      </template>
+
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          第8章の成分情報のデータを削除しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          <p>削除するデータ</p>
+          成分名:
+          {{
+            `${
+              section8DNELDMEL.material_list[selectedMaterialIndex]
+                .material_name
+            }(${section8DNELDMEL.material_list[selectedMaterialIndex].cas_list
+              .map((x) => x.cas_number)
+              .join(',')})`
+          }}<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn
+            color="error"
+            text
+            @click="
+              deleteMaterial(selectedMaterialIndex), closeDeleteMaterialModal()
+            "
+          >
+            削除する
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn color="gray" text @click="closeDeleteMaterialModal()">
+            キャンセル
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-form>
 </template>
 
 <script setup lang="ts">
 import { PropType, ref, onMounted, onUpdated } from 'vue';
 import { uniqBy } from 'lodash';
+import { DateTime } from 'luxon';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
@@ -246,9 +374,9 @@ import {
   section8DNELDMELCateoryMeasurementList,
   section8DNELDMELCateoryTermList,
   section8DNELDMELCateoryUserList,
+  textFormList,
 } from '@/lib/formItem';
-import { textFormList } from '@/lib/formItem';
-import { required, isNumberAndAlphabetsAndHyphenArray } from '@/lib/rule';
+import { isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
 
 export interface SdsSection8DNELDMEL {
   id: number;
@@ -308,6 +436,30 @@ const props = defineProps({
 
 const form = ref<any | null>(null);
 const isValid = ref<boolean>(false);
+const deleteMaterialModal = ref<boolean>(false);
+const deleteSection8Modal = ref<boolean>(false);
+const selectedMaterialIndex = ref<number>(0);
+
+const updateSelectedMaterialIndex = (index: number): void => {
+  selectedMaterialIndex.value = index;
+};
+
+const openDeleteMaterialModal = (): void => {
+  deleteMaterialModal.value = true;
+};
+
+const openDeleteSection8Modal = (): void => {
+  deleteSection8Modal.value = true;
+};
+
+const closeDeleteMaterialModal = (): void => {
+  deleteMaterialModal.value = false;
+};
+
+const closeDeleteSection8Modal = (): void => {
+  deleteSection8Modal.value = false;
+};
+
 const convCasList = (casList: any, i: number): Array<FormItem | string> => {
   const list: Array<string> = casList.map((x) => {
     return x.cas_number;
@@ -367,7 +519,7 @@ const updateCasNumber = (e: Array<string | FormItem>, i: number) => {
       data.material_list[i].cas_list.push({
         id: 0,
         sds_id: '',
-        sds_section8_dnel_dmel_material_id: '',
+        sds_section8_dnel_dmel_material_id: data.material_list[i].id,
         cas_number: cas,
         created_at: '',
         updated_at: '',
@@ -377,7 +529,7 @@ const updateCasNumber = (e: Array<string | FormItem>, i: number) => {
       data.material_list[i].cas_list.push({
         id: 0,
         sds_id: '',
-        sds_section8_dnel_dmel_material_id: '',
+        sds_section8_dnel_dmel_material_id: data.material_list[i].id,
         cas_number: cas.text,
         created_at: '',
         updated_at: '',
@@ -387,7 +539,7 @@ const updateCasNumber = (e: Array<string | FormItem>, i: number) => {
       data.material_list[i].cas_list.push({
         id: 0,
         sds_id: '',
-        sds_section8_dnel_dmel_material_id: '',
+        sds_section8_dnel_dmel_material_id: data.material_list[i].id,
         cas_number: cas.text,
         created_at: '',
         updated_at: '',
@@ -425,7 +577,7 @@ const addMaterial = (): void => {
   data.material_list.push({
     id: 0,
     sds_id: '',
-    sds_section8_dnel_dmel_id: '',
+    sds_section8_dnel_dmel_id: data.id,
     material_name: '',
     cas_list: [],
     created_at: '',
@@ -439,11 +591,14 @@ const addMaterial = (): void => {
 const deleteMaterial = (i: number): void => {
   const data = { ...props.section8DNELDMEL };
 
-  data.material_list.splice(i, 1);
+  const deleted_at = DateTime.local().toString();
+  data.material_list[i].deleted_at = deleted_at;
+  for (let j = 0; j < data.material_list[i].cas_list.length; j++) {
+    data.material_list[i].cas_list[j].deleted_at = deleted_at;
+  }
 
   emits('update:section8DNELDMEL', data);
 };
-
 const updateCategoryUser = (e: string | FormItem) => {
   const data = { ...props.section8DNELDMEL };
 
@@ -554,7 +709,18 @@ const updateOther = (e: null | string | FormItem) => {
 };
 
 const deleteData = (): void => {
-  emits('deleteData');
+  const data = { ...props.section8DNELDMEL };
+
+  const deleted_at = DateTime.local().toString();
+  data.deleted_at = deleted_at;
+  for (let i = 0; i < data.material_list.length; i++) {
+    data.material_list[i].deleted_at = deleted_at;
+    for (let j = 0; j < data.material_list[i].cas_list.length; j++) {
+      data.material_list[i].cas_list[j].deleted_at = deleted_at;
+    }
+  }
+
+  emits('update:section8DNELDMEL', data);
 };
 
 onMounted((): void => {

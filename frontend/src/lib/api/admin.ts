@@ -8,14 +8,14 @@ import {
   AdminCreateCompanyRequestBody,
   AdminCreateCompanyResponse,
   AdminGetCompaniesResponseUnit,
-  SdsAdminShowResponse
+  SdsAdminShowResponse,
 } from '@/interfaces/api/admin/company';
 import {
   AdminUpdateSdsRequestBody,
   AdminUpdateSdsResponse,
   DeleteSdsesRequestBody,
   IndexAdminSds,
-  UpdateAdminSdsAssistantLogResponse
+  UpdateAdminSdsAssistantLogResponse,
 } from '@/interfaces/api/admin/sds';
 import {
   AdminCreateUserRequestBody,
@@ -25,6 +25,30 @@ import {
   AdminUpdateUserResponse,
 } from '@/interfaces/api/admin/user';
 import { CompanySdsSingleResponse } from '@/interfaces/api/general/company';
+import {
+  CreateAdminSdsGhsRepeatedExposureResponse,
+  CreateAdminSdsGhsReproductiveToxicityResponse,
+  CreateAdminSdsGhsSingleExposureResponse,
+  CreateAdminSdsProductResponse,
+  CreateAdminSdsSection15CasResponse,
+  CreateAdminSdsSection15MaterialResponse,
+  CreateAdminSdsSection15Response,
+  CreateAdminSdsSection1ImporterResponse,
+  CreateAdminSdsSection1ManufacturerResponse,
+  CreateAdminSdsSection3CasResponse,
+  CreateAdminSdsSection3Response,
+  CreateAdminSdsSection8ACGIHCasResponse,
+  CreateAdminSdsSection8ACGIHMaterialResponse,
+  CreateAdminSdsSection8ACGIHResponse,
+  CreateAdminSdsSection8DNELDMELCasResponse,
+  CreateAdminSdsSection8DNELDMELMaterialResponse,
+  CreateAdminSdsSection8DNELDMELResponse,
+  CreateAdminSdsSection8JSOHCasResponse,
+  CreateAdminSdsSection8JSOHMaterialResponse,
+  CreateAdminSdsSection8JSOHResponse,
+  CreateAdminSdsSection8Response,
+  CreateAdminSdsSection9Response,
+} from '@/interfaces/api/admin/sds_section';
 import axios from 'axios';
 
 function authHeaders(token: string) {
@@ -326,6 +350,474 @@ export const adminApi = {
     return axios.post(
       `${apiUrl}/api/v1/admin/sdses/delete`,
       form,
+      authHeaders(token)
+    );
+  },
+
+  async adminCreateAdminSdsProduct(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    form.append('sds_product_id', String(sdsProductId));
+
+    return axios.post<CreateAdminSdsProductResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection1Manufacturer(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection1ManufacturerResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section1/manufacturer`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection1Importer(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection1ImporterResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section1/importer`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection2ReproductiveToxicity(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsGhsReproductiveToxicityResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section2/ghs/reproductive/toxicity`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection2SingleExposure(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsGhsSingleExposureResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section2/ghs/single/exposure`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection2RepeatedExposure(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsGhsRepeatedExposureResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section2/ghs/repeated/exposure`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection3(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection3Response>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section3`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection3Cas(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection3Id: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection3CasResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section3/${sdsSection3Id}/cas`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8(token: string, sdsId: string) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8Response>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/section8`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8ACGIH(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8ACGIHResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/acgih`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8ACGIHMaterial(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8ACGIHId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8ACGIHMaterialResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/acgih/${sdsSection8ACGIHId}/material`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8ACGIHCas(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8ACGIHId: number,
+    materialId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8ACGIHCasResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/acgih/${sdsSection8ACGIHId}/material/${materialId}/cas`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8JSOH(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8JSOHResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/jsoh`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8JSOHMaterial(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8JSOHId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8JSOHMaterialResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/jsoh/${sdsSection8JSOHId}/material`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8JSOHCas(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8JSOHId: number,
+    materialId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8JSOHCasResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/jsoh/${sdsSection8JSOHId}/material/${materialId}/cas`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8DNELDMEL(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8DNELDMELResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/dnel_dmel`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8DNELDMELMaterial(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8DNELDMELId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8DNELDMELMaterialResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/dnel_dmel/${sdsSection8DNELDMELId}/material`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection8DNELDMELCas(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8DNELDMELId: number,
+    materialId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection8DNELDMELCasResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/dnel_dmel/${sdsSection8DNELDMELId}/material/${materialId}/cas`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection9(
+    token: string,
+    sdsId: string,
+    sdsProductId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection9Response>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section9`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection15(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    applicable: number
+  ) {
+    const form = new FormData();
+    form.append('applicable', String(applicable));
+    return axios.post<CreateAdminSdsSection15Response>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section15`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection15Material(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection15Id: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection15MaterialResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section15/${sdsSection15Id}/material`,
+      form,
+      authHeaders(token)
+    );
+  },
+  async adminCreateAdminSdsSection15Cas(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection15Id: number,
+    materialId: number
+  ) {
+    const form = new FormData();
+    return axios.post<CreateAdminSdsSection15CasResponse>(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section15/${sdsSection15Id}/material/${materialId}/cas`,
+      form,
+      authHeaders(token)
+    );
+  },
+
+  async adminDeleteAdminSdsProduct(
+    token: string,
+    sdsId: string,
+    productId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${productId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection1Manufacturer(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    manufacturerId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section1/manufacturer/${manufacturerId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection1Importer(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    importerId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section1/importer/${importerId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection2ReproductiveToxicity(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    toxicityId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section2/ghs/reproductive/toxicity/${toxicityId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection2SingleExposure(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    exposureId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section2/ghs/single/exposure/${exposureId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection2RepeatedExposure(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    exposureId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section2/ghs/repeated/exposure/${exposureId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection3(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    section3Id: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section3/${section3Id}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection8(
+    token: string,
+    sdsId: string,
+    section8Id: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/section8/${section8Id}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection8ACGIH(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    section8Id: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/acgih/${section8Id}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection8ACGIHMaterial(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8ACGIHId: number,
+    materialId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/acgih/${sdsSection8ACGIHId}/material/${materialId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection8JSOH(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    section8Id: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/jsoh/${section8Id}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection8JSOHMaterial(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8JSOHId: number,
+    materialId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/jsoh/${sdsSection8JSOHId}/material/${materialId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection8DNELDMEL(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    section8Id: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/dnel_dmel/${section8Id}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection8DNELDMELMaterial(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection8DNELDMELId: number,
+    materialId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section8/dnel_dmel/${sdsSection8DNELDMELId}/material/${materialId}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection9(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    section9Id: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section9/${section9Id}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection15(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    section15Id: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section15/${section15Id}`,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteAdminSdsSection15Material(
+    token: string,
+    sdsId: string,
+    sdsProductId: number,
+    sdsSection15Id: number,
+    materialId: number
+  ) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/sdses/${sdsId}/product/${sdsProductId}/section15/${sdsSection15Id}/material/${materialId}`,
       authHeaders(token)
     );
   },
