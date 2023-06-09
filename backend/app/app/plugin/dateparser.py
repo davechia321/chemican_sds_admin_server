@@ -1,7 +1,7 @@
 import datetime
 import re
 import unicodedata
-from typing import Union
+from typing import Union, Optional
 
 import dateparser
 
@@ -39,3 +39,12 @@ def convertDate(text) -> Union[datetime.date, None]:
 
     # date型に変換して返す
     return datetime.date(year, int(date.group("month")), int(date.group("day")))
+
+
+def parse_datetime_string(
+    datetime_string: Optional[str],
+) -> Optional[datetime.datetime]:
+    if datetime_string is None:
+        return None
+
+    return datetime.datetime.strptime(datetime_string, "%Y-%m-%dT%H:%M:%S.%f%z")
