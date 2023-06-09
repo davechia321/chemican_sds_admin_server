@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app import crud
+from app import crud, schemas
 
 
 def test_create_product(
@@ -12,7 +12,79 @@ def test_create_product(
     teardown,
 ) -> None:
     crud.sds_section.create_product(
-        db=db, sds_id=create_sds_analisys_cross_check_done.uuid,
+        db=db,
+        sds_id=create_sds_analisys_cross_check_done.uuid,
+        obj_in=schemas.SdsProductCreate(
+            sds_id=create_sds_analisys_cross_check_done.uuid,
+            name="test",
+            sds_section2_label=schemas.SdsSection2LabelCreate(
+                sds_id=create_sds_analisys_cross_check_done.uuid,
+                sds_product_id=0,
+                id=0,
+                bomb=True,
+                fire=True,
+                fire_circle=True,
+                gas=True,
+                toxic=True,
+                corrosion=True,
+                exclamation=True,
+                health=True,
+                environment=True,
+                signal_words="",
+                deleted_at=None,
+            ),
+            sds_section2_ghs=schemas.SdsSection2GhsCreate(
+                id=0,
+                sds_id=create_sds_analisys_cross_check_done.uuid,
+                sds_product_id=0,
+                deleted_at=None,
+                explosives="-",
+                flammable_gases="-",
+                aerosols="-",
+                oxidizing_gases="-",
+                gases_under_pressure="-",
+                flammable_liquids="-",
+                flammable_solids="-",
+                self_reactive="-",
+                pyrophoric_liquids="-",
+                pyrophoric_solids="-",
+                self_heating="-",
+                substances_and_mixtures="-",
+                oxidizing_liquids="-",
+                oxidizing_solids="-",
+                organic_peroxides="-",
+                corrosive_to_metals="-",
+                desensitized_explosives="-",
+                acute_toxicity_oral="-",
+                acute_toxicity_dermal="-",
+                acute_toxicity_inhalation_gases="-",
+                acute_toxicity_inhalation_vapours="-",
+                acute_toxicity_inhalation_dusts="-",
+                acute_toxicity_inhalation_mists="-",
+                skin_corrosion_irritation="-",
+                serious_eye_damage_irritation="-",
+                respiratory_sensitization="-",
+                skin_sensitization="-",
+                germ_cell_mutagenicity="-",
+                carcinogenicity="-",
+                aspiration_hazard="-",
+                hazardous_to_the_aquatic_environment_acute="-",
+                hazardous_to_the_aquatic_environment_long_term="-",
+                hazardous_to_the_ozone_layer="-",
+            ),
+            sds_section2_ghs_reproductive_toxicities=[],
+            sds_section2_ghs_toxicity_repeated_exposures=[],
+            sds_section2_ghs_toxicity_single_exposures=[],
+            sds_section3_list=[],
+            sds_section9_list=[],
+            sds_section1_manufacturers=[],
+            sds_section1_importers=[],
+            sds_section8_acgih_list=[],
+            sds_section8_dnel_dmel_list=[],
+            sds_section8_jsoh_list=[],
+            sds_section15_list=[],
+            deleted_at=None,
+        ),
     )
     db.commit()
 
