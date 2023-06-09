@@ -192,7 +192,7 @@ import { isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
 export interface SdsSection8ACGIH {
   id: number;
   sds_id: string;
-  sds_product_id: string;
+  sds_product_id: number;
   category: string;
   ppm: string;
   amount: string;
@@ -203,12 +203,12 @@ export interface SdsSection8ACGIH {
   material_list: Array<{
     id: number;
     sds_id: string;
-    sds_section8_acgih_id: string;
+    sds_section8_acgih_id: number;
     material_name: string;
     cas_list: Array<{
       id: number;
       sds_id: string;
-      sds_section8_acgih_material_id: string;
+      sds_section8_acgih_material_id: number;
       cas_number: string;
       created_at: string;
       updated_at: string;

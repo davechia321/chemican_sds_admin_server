@@ -224,11 +224,40 @@ export interface UpdateCompanySdsRequestBody {
   status_id: number;
   published_at: string | null;
   revised_at: string | null;
-  un_number: string;
-  sds_section8_list: Array<string>;
+  updated_by: string;
+  deleted_at: string | null;
+  sds_section8_list: Array<{
+    id: number;
+    skin_protection: string;
+    deleted_at: string | null;
+  }>;
+  sds_section14: {
+    id: number;
+    un_number: string;
+  };
   products: Array<{
+    id: number;
     name: string;
+    deleted_at: string | null;
+    importers: Array<{
+      id: number;
+      sds_product_id: number;
+      name: string;
+      phone: string;
+      address: string;
+      deleted_at: string | null;
+    }>;
+    manufacturers: Array<{
+      id: number;
+      sds_product_id: number;
+      name: string;
+      phone: string;
+      address: string;
+      deleted_at: string | null;
+    }>;
     sds_section2_label: {
+      id: number;
+      sds_product_id: number;
       bomb: boolean;
       fire: boolean;
       fire_circle: boolean;
@@ -239,8 +268,11 @@ export interface UpdateCompanySdsRequestBody {
       health: boolean;
       environment: boolean;
       signal_words: string;
+      deleted_at: string | null;
     };
     sds_section2_ghs: {
+      id: number;
+      sds_product_id: number;
       explosives: string;
       flammable_gases: string;
       aerosols: string;
@@ -274,44 +306,88 @@ export interface UpdateCompanySdsRequestBody {
       hazardous_to_the_aquatic_environment_acute: string;
       hazardous_to_the_aquatic_environment_long_term: string;
       hazardous_to_the_ozone_layer: string;
+      deleted_at: string | null;
     };
     sds_section2_ghs_reproductive_toxicities: Array<{
+      id: number;
+      sds_product_id: number;
       text: string;
+      deleted_at: string | null;
     }>;
-    sds_section2_ghs_toxicity_single_exposure: Array<{
+    sds_section2_ghs_toxicity_single_exposures: Array<{
+      id: number;
+      sds_product_id: number;
       text: string;
+      deleted_at: string | null;
     }>;
-    sds_section2_ghs_toxicity_repeated_exposure: Array<{
+    sds_section2_ghs_toxicity_repeated_exposures: Array<{
+      id: number;
+      sds_product_id: number;
       text: string;
+      deleted_at: string | null;
     }>;
     sds_section3_list: Array<{
+      id: number;
+      sds_product_id: number;
       material_name: string;
       concentration: string;
       encs_number: string;
       ishl_number: string;
+      deleted_at: string | null;
       sds_section3_cas_list: Array<{
+        id: number;
+        sds_section3_id: number;
         cas_number: string;
+        deleted_at: string | null;
       }>;
     }>;
     sds_section8_acgih_list: Array<{
+      id: number;
+      sds_product_id: number;
       category: string;
       ppm: string;
       amount: string;
       other: string;
-      material_name: string;
-      cas_number: string;
+      deleted_at: string | null;
+      material_list: Array<{
+        id: number;
+        sds_section8_acgih_id: number;
+        material_name: string;
+        deleted_at: string | null;
+        cas_list: Array<{
+          id: number;
+          sds_section8_acgih_material_id: number;
+          cas_number: string;
+          deleted_at: string | null;
+        }>;
+      }>;
     }>;
     sds_section8_jsoh_list: Array<{
+      id: number;
+      sds_product_id: number;
       category_concentration: string;
       category_dust: string;
       category_dust_respirable: string;
       ppm: string;
       amount: string;
       other: string;
-      material_name: string;
-      cas_number: string;
+      deleted_at: string | null;
+      material_list: Array<{
+        id: number;
+        sds_section8_jsoh_id: number;
+        material_name: string;
+        deleted_at: string | null;
+        cas_list: Array<{
+          id: number;
+          sds_section8_jsoh_material_id: number;
+          cas_number: string;
+          deleted_at: string | null;
+        }>;
+      }>;
     }>;
     sds_section8_dnel_dmel_list: Array<{
+      id: number;
+      sds_product_id: number;
       category_user: string;
       category_term: string;
       category_dust_route: string;
@@ -319,10 +395,34 @@ export interface UpdateCompanySdsRequestBody {
       ppm: string;
       amount: string;
       other: string;
-      material_name: string;
-      cas_number: string;
+      deleted_at: string | null;
+      material_list: Array<{
+        id: number;
+        sds_section8_dnel_dmel_id: number;
+        material_name: string;
+        deleted_at: string | null;
+        cas_list: Array<{
+          id: number;
+          sds_section8_dnel_dmel_material_id: number;
+          cas_number: string;
+          deleted_at: string | null;
+        }>;
+      }>;
+    }>;
+    sds_section9_list: Array<{
+      id: number;
+      sds_product_id: number;
+      condition: string;
+      flash_point: string;
+      physical_condition: string;
+      form: string;
+      measurement_method: string;
+      deleted_at: string | null;
     }>;
     sds_section15_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_product_id: number;
       law: string;
       regulation1: string;
       regulation2: string;
@@ -330,25 +430,19 @@ export interface UpdateCompanySdsRequestBody {
       regulation4: string;
       regulation5: string;
       applicable: boolean;
-      material_name: string;
-      cas_number: string;
-    }>;
-    sds_section9_list: Array<{
-      condition: string;
-      flash_point: string;
-      physical_condition: string;
-      form: string;
-      measurement_method: string;
-    }>;
-    importers: Array<{
-      name: string;
-      phone: string;
-      address: string;
-    }>;
-    manufacturers: Array<{
-      name: string;
-      phone: string;
-      address: string;
+      deleted_at: string | null;
+      material_list: Array<{
+        id: number;
+        sds_section15_id: number;
+        material_name: string;
+        deleted_at: string | null;
+        cas_list: Array<{
+          id: number;
+          sds_section15_material_id: number;
+          cas_number: string;
+          deleted_at: string | null;
+        }>;
+      }>;
     }>;
   }>;
 }
@@ -475,12 +569,12 @@ export interface CompanySdsShowResponse {
         encs_number: string;
         ishl_number: string;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         sds_section3_cas_list: Array<{
           id: number;
           cas_number: string;
           sds_id: string;
-          sds_section3_id: string;
+          sds_section3_id: number;
           created_at: string;
           updated_at: string;
           deleted_at: string | null;
@@ -492,7 +586,7 @@ export interface CompanySdsShowResponse {
       sds_section8_acgih_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         category: string;
         ppm: string;
         amount: string;
@@ -506,7 +600,7 @@ export interface CompanySdsShowResponse {
       sds_section8_jsoh_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         category_concentration: string;
         category_dust: string;
         category_dust_respirable: string;
@@ -522,7 +616,7 @@ export interface CompanySdsShowResponse {
       sds_section8_dnel_dmel_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         category_user: string;
         category_term: string;
         category_dust_route: string;
@@ -539,7 +633,7 @@ export interface CompanySdsShowResponse {
       sds_section15_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         law: string;
         regulation1: string;
         regulation2: string;
@@ -554,7 +648,7 @@ export interface CompanySdsShowResponse {
       sds_section9_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         condition: string;
         flash_point: string;
         physical_condition: string;
@@ -570,7 +664,7 @@ export interface CompanySdsShowResponse {
         address: string;
         phone: string;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -581,7 +675,7 @@ export interface CompanySdsShowResponse {
         address: string;
         phone: string;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;

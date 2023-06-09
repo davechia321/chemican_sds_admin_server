@@ -97,7 +97,7 @@ export interface SdsAdminShowResponseSds {
   sds_section8_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     skin_protection: string;
     created_at: string;
     updated_at: string;
@@ -212,6 +212,7 @@ export interface SdsAdminShowResponseSdsProduct {
   sds_section2_ghs: {
     id: number;
     sds_id: string;
+    sds_product_id: number;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -260,13 +261,29 @@ export interface SdsAdminShowResponseSdsProduct {
   sds_section8_acgih_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category: string;
     ppm: string;
     amount: string;
     other: string;
-    material_name: string;
-    cas_number: string;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_acgih_id: number;
+      material_name: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_acgih_material_id: number;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+    }>;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -274,15 +291,31 @@ export interface SdsAdminShowResponseSdsProduct {
   sds_section8_jsoh_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category_concentration: string;
     category_dust: string;
     category_dust_respirable: string;
     ppm: string;
     amount: string;
     other: string;
-    material_name: string;
-    cas_number: string;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_jsoh_id: number;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_jsoh_material_id: number;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -290,7 +323,7 @@ export interface SdsAdminShowResponseSdsProduct {
   sds_section8_dnel_dmel_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category_user: string;
     category_term: string;
     category_dust_route: string;
@@ -298,8 +331,24 @@ export interface SdsAdminShowResponseSdsProduct {
     ppm: string;
     amount: string;
     other: string;
-    material_name: string;
-    cas_number: string;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_dnel_dmel_id: number;
+      material_name: string;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_dnel_dmel_material_id: number;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -307,7 +356,7 @@ export interface SdsAdminShowResponseSdsProduct {
   sds_section15_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     law: string;
     regulation1: string;
     regulation2: string;
@@ -321,12 +370,12 @@ export interface SdsAdminShowResponseSdsProduct {
     material_list: Array<{
       id: number;
       sds_id: string;
-      sds_section15_id: string;
+      sds_section15_id: number;
       material_name: string;
       cas_list: Array<{
         id: number;
         sds_id: string;
-        sds_section15_material_id: string;
+        sds_section15_material_id: number;
         cas_number: string;
         created_at: string;
         updated_at: string;
@@ -348,7 +397,7 @@ export interface SdsAdminShowResponseSdsSection1Manufacturer {
   address: string;
   phone: string;
   sds_id: string;
-  sds_product_id: string;
+  sds_product_id: number;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -360,7 +409,7 @@ export interface SdsAdminShowResponseSdsSection1Importer {
   address: string;
   phone: string;
   sds_id: string;
-  sds_product_id: string;
+  sds_product_id: number;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -373,7 +422,7 @@ export interface SdsAdminShowResponseSdsSection3 {
   encs_number: string;
   ishl_number: string;
   sds_id: string;
-  sds_product_id: string;
+  sds_product_id: number;
   sds_section3_cas_list: Array<SdsAdminShowResponseSdsSection3Cas>;
   created_at: string;
   updated_at: string;
@@ -384,7 +433,7 @@ export interface SdsAdminShowResponseSdsSection3Cas {
   id: number;
   cas_number: string;
   sds_id: string;
-  sds_section3_id: string;
+  sds_section3_id: number;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -393,7 +442,7 @@ export interface SdsAdminShowResponseSdsSection3Cas {
 export interface SdsAdminShowResponseSdsSection9 {
   id: number;
   sds_id: string;
-  sds_product_id: string;
+  sds_product_id: number;
   condition: string;
   flash_point: string;
   physical_condition: string;

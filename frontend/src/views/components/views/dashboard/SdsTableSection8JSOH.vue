@@ -234,7 +234,7 @@ import {
 export interface SdsSection8JSOH {
   id: number;
   sds_id: string;
-  sds_product_id: string;
+  sds_product_id: number;
   category_concentration: string;
   category_dust: string;
   category_dust_respirable: string;
@@ -247,12 +247,12 @@ export interface SdsSection8JSOH {
   material_list: Array<{
     id: number;
     sds_id: string;
-    sds_section8_jsoh_id: string;
+    sds_section8_jsoh_id: number;
     material_name: string;
     cas_list: Array<{
       id: number;
       sds_id: string;
-      sds_section8_jsoh_material_id: string;
+      sds_section8_jsoh_material_id: number;
       cas_number: string;
       created_at: string;
       updated_at: string;

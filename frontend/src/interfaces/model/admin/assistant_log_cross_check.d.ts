@@ -141,12 +141,12 @@ export interface AssistantLogCrossCheck {
         encs_number: string;
         ishl_number: string;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         sds_section3_cas_list: Array<{
           id: number;
           cas_number: string;
           sds_id: string;
-          sds_section3_id: string;
+          sds_section3_id: number;
           created_at: string;
           updated_at: string;
           deleted_at: string | null;
@@ -180,7 +180,7 @@ export interface AssistantLogCrossCheck {
       sds_section8_acgih_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         sds_section3_cas_id: string;
         category: string;
         ppm: string;
@@ -211,7 +211,7 @@ export interface AssistantLogCrossCheck {
       sds_section8_jsoh_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         sds_section3_cas_id: string;
         category_concentration: string;
         category_dust: string;
@@ -244,7 +244,7 @@ export interface AssistantLogCrossCheck {
       sds_section8_dnel_dmel_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         sds_section3_cas_id: string;
         category_user: string;
         category_term: string;
@@ -278,7 +278,7 @@ export interface AssistantLogCrossCheck {
       sds_section15_list: Array<{
         id: number;
         sds_id: string;
-        sds_product_id: string;
+        sds_product_id: number;
         law: string;
         regulation1: string;
         regulation2: string;

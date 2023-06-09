@@ -253,7 +253,7 @@ import { required, isNumberAndAlphabetsAndHyphenArray } from '@/lib/rule';
 export interface SdsSection8DNELDMEL {
   id: number;
   sds_id: string;
-  sds_product_id: string;
+  sds_product_id: number;
   category_user: string;
   category_term: string;
   category_dust_route: string;
@@ -267,12 +267,12 @@ export interface SdsSection8DNELDMEL {
   material_list: Array<{
     id: number;
     sds_id: string;
-    sds_section8_dnel_dmel_id: string;
+    sds_section8_dnel_dmel_id: number;
     material_name: string;
     cas_list: Array<{
       id: number;
       sds_id: string;
-      sds_section8_dnel_dmel_material_id: string;
+      sds_section8_dnel_dmel_material_id: number;
       cas_number: string;
       created_at: string;
       updated_at: string;
