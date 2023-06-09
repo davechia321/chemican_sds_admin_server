@@ -1019,6 +1019,7 @@ const updateCompanySds = async (
     },
   });
   if (res) {
+    await fetchCompanySds(data.uuid);
     await fetchCompanySdses();
     await fetchCompanySdsesCount();
     await fetchCompanySdsesCountWithCondition();
