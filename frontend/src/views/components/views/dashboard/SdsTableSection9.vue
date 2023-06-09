@@ -1,9 +1,12 @@
 <template>
   <v-form v-model="isValid" @input="updateIsValid" ref="form">
-    <v-simple-table class="pl-5 pr-5 pb-5">
+    <v-simple-table class="pl-5 pr-5 pb-5" style="position: relative">
+      <v-overlay absolute :value="!!data.deleted_at" opacity="0.2"
+        >削除するアイテム</v-overlay
+      >
       <tbody>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">外観</td>
           <td>
             <v-combobox
@@ -21,7 +24,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">物理的状態</td>
           <td>
             <v-combobox
@@ -39,10 +42,54 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2">
-            <v-btn fab color="error" x-small @click="deleteData">
-              <v-icon> mdi-minus </v-icon>
-            </v-btn>
+          <td class="col-1" v-if="isEditing">
+            <v-dialog v-model="deleteSection9Modal" width="500">
+              <template v-slot:activator="dialogActivator">
+                <v-btn
+                  fab
+                  color="error"
+                  x-small
+                  @click="openDeleteSection9Modal"
+                  v-on="dialogActivator.on"
+                  v-bind="dialogActivator.attrs"
+                >
+                  <v-icon> mdi-minus </v-icon>
+                </v-btn>
+              </template>
+
+              <v-card>
+                <v-card-title class="text-h5 lighten-2">
+                  第9章のデータを削除しますか
+                </v-card-title>
+
+                <v-divider></v-divider>
+
+                <v-card-text>
+                  「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+                  <p>削除するデータ</p>
+                  外観: {{ data.condition }}<br />
+                  物理的状態: {{ data.physical_condition }}<br />
+                  形状・性状: {{ data.form }}<br />
+                  引火点及び計測方法・測定方法・方法: {{ data.flash_point
+                  }}<br />
+                  計測方法・測定方法・方法: {{ data.measurement_method }}<br />
+                </v-card-text>
+
+                <v-card-actions>
+                  <v-btn
+                    color="error"
+                    text
+                    @click="deleteData(), closeDeleteSection9Modal()"
+                  >
+                    削除する
+                  </v-btn>
+                  <v-spacer></v-spacer>
+                  <v-btn color="gray" text @click="closeDeleteSection9Modal">
+                    キャンセル
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
           </td>
           <td class="content-item-title col-4">形状・性状</td>
           <td>
@@ -61,7 +108,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">
             引火点及び計測方法・測定方法・方法
           </td>
@@ -72,7 +119,12 @@
                 class="d-flex justify-center align-center"
                 v-if="isEditing"
               >
-                <v-btn fab color="error" x-small @click="deleteFlashPoint(i)">
+                <v-btn
+                  fab
+                  color="error"
+                  x-small
+                  @click="openDeleteFlashPointAndMeasurementModal"
+                >
                   <v-icon> mdi-minus </v-icon>
                 </v-btn>
               </v-col>
@@ -156,10 +208,68 @@
         </tr>
       </tbody>
     </v-simple-table>
+    <v-dialog
+      v-if="isEditing && deleteFlashPointAndMeasurementModal"
+      v-model="deleteFlashPointAndMeasurementModal"
+      width="500"
+    >
+      <template v-slot:activator="dialogActivator">
+        <v-btn
+          fab
+          color="error"
+          x-small
+          @click="openDeleteFlashPointAndMeasurementModal"
+          v-on="dialogActivator.on"
+          v-bind="dialogActivator.attrs"
+        >
+          <v-icon> mdi-minus </v-icon>
+        </v-btn>
+      </template>
+
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          第9章の引火点及び計測方法・測定方法・方法のデータを削除しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          <p>削除するデータ</p>
+          引火点: {{ flashPointValue[selectedFlashPointAndMeasurementIndex]
+          }}<br />
+          測定方法:
+          {{ measurementMethodValue[selectedFlashPointAndMeasurementIndex]
+          }}<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn
+            color="error"
+            text
+            @click="
+              deleteFlashPoint(selectedFlashPointAndMeasurementIndex),
+                closeDeleteFlashPointAndMeasurementModal()
+            "
+          >
+            削除する
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="gray"
+            text
+            @click="closeDeleteFlashPointAndMeasurementModal()"
+          >
+            キャンセル
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-form>
 </template>
 
 <script setup lang="ts">
+import { DateTime } from 'luxon';
 import { PropType, ref, computed, onMounted, onUpdated } from 'vue';
 
 import { requiredSelection, required } from '@/lib/rule';
@@ -186,10 +296,6 @@ const props = defineProps({
     required: true,
     default: () => {},
   },
-  length: {
-    type: Number,
-    default: 0,
-  },
   isEditing: {
     type: Boolean,
     default: false,
@@ -197,13 +303,31 @@ const props = defineProps({
 });
 
 const form = ref<any | null>(null);
+const selectedFlashPointAndMeasurementIndex = ref<number>(0);
 const isValid = ref<boolean>(false);
+const deleteSection9Modal = ref<boolean>(false);
+const deleteFlashPointAndMeasurementModal = ref<boolean>(false);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:data', data: SdsSection9): void;
-  (e: 'deleteData'): void;
 }>();
+
+const openDeleteFlashPointAndMeasurementModal = (): void => {
+  deleteFlashPointAndMeasurementModal.value = true;
+};
+
+const closeDeleteFlashPointAndMeasurementModal = (): void => {
+  deleteFlashPointAndMeasurementModal.value = false;
+};
+
+const openDeleteSection9Modal = (): void => {
+  deleteSection9Modal.value = true;
+};
+
+const closeDeleteSection9Modal = (): void => {
+  deleteSection9Modal.value = false;
+};
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
@@ -322,7 +446,11 @@ const deleteFlashPoint = (i: number) => {
 };
 
 const deleteData = (): void => {
-  emits('deleteData');
+  const data = { ...props.data };
+
+  data.deleted_at = DateTime.local().toString();
+
+  emits('update:data', data);
 };
 
 onMounted((): void => {

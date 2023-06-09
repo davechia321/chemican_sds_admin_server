@@ -37,7 +37,9 @@ class SdsSection9(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship("Sds", back_populates="sds_section9_list", lazy="noload")
-    sds_product = relationship("SdsProduct", back_populates="sds_section9_list", lazy="noload")
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section9_list", lazy="noload"
+    )
 
     def __init__(
         self,
@@ -49,7 +51,9 @@ class SdsSection9(Base):
         form: str,
         measurement_method: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.condition = condition

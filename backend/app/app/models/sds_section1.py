@@ -49,7 +49,9 @@ class SdsSection1Manufacturer(Base):
         address: str,
         phone: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.name = name
@@ -97,7 +99,9 @@ class SdsSection1Importer(Base):
         address: str,
         phone: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.name = name

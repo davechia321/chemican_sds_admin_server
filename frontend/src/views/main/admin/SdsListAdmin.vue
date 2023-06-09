@@ -111,6 +111,7 @@
       :statusList="statusList"
       :showSdsDetailView.sync="showSdsDetailView"
       :pdf="pdfBlob"
+      :uuid="sds.uuid"
       :statusId.sync="sds.status_id"
       :publishedAt.sync="sds.published_at"
       :revisedAt.sync="sds.revised_at"
@@ -273,8 +274,8 @@ const fetchSds = async (sdsId: string): Promise<void> => {
     fileUuid: fileUuid,
   });
   if (res) {
-    sds.uuid = res.data.sds.uuid;
     sds.id = res.data.sds.id;
+    sds.uuid = res.data.sds.uuid;
     sds.name = res.data.sds.name;
     sds.note = res.data.sds.note;
     sds.company_id = res.data.sds.company_id;
@@ -291,11 +292,16 @@ const fetchSds = async (sdsId: string): Promise<void> => {
     sds.sds_section14 = res.data.sds.sds_section14;
     sds.sds_products = res.data.sds.sds_products.map((x) => {
       return {
+        id: x.id,
+        sds_id: x.sds_id,
         name: x.name,
         created_at: x.created_at,
         updated_at: x.updated_at,
         deleted_at: x.deleted_at,
         sds_section2_ghs: {
+          id: x.sds_section2_ghs.id,
+          sds_id: x.sds_section2_ghs.sds_id,
+          sds_product_id: x.sds_section2_ghs.sds_product_id,
           explosives: x.sds_section2_ghs.explosives,
           flammableGases: x.sds_section2_ghs.flammable_gases,
           aerosols: x.sds_section2_ghs.aerosols,
@@ -343,6 +349,9 @@ const fetchSds = async (sdsId: string): Promise<void> => {
           deleted_at: x.sds_section2_ghs.deleted_at,
         },
         sds_section2_label: {
+          id: x.sds_section2_label.id,
+          sds_id: x.sds_section2_label.sds_id,
+          sds_product_id: x.sds_section2_label.sds_product_id,
           bomb: x.sds_section2_label.bomb,
           fire: x.sds_section2_label.fire,
           fire_circle: x.sds_section2_label.fire_circle,
@@ -395,6 +404,9 @@ const fetchSds = async (sdsId: string): Promise<void> => {
           }),
         sds_section3_list: x.sds_section3_list.map((s3) => {
           return {
+            id: s3.id,
+            sds_id: s3.sds_id,
+            sds_product_id: s3.sds_product_id,
             material_name: s3.material_name,
             concentration: s3.concentration,
             encs_number: s3.encs_number,
@@ -404,6 +416,9 @@ const fetchSds = async (sdsId: string): Promise<void> => {
             deleted_at: s3.deleted_at,
             sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
               return {
+                id: cas.id,
+                sds_id: cas.sds_id,
+                sds_section3_id: cas.sds_section3_id,
                 cas_number: cas.cas_number,
                 created_at: cas.created_at,
                 updated_at: cas.updated_at,
@@ -414,6 +429,9 @@ const fetchSds = async (sdsId: string): Promise<void> => {
         }),
         sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
           return {
+            id: section8.id,
+            sds_id: section8.sds_id,
+            sds_product_id: section8.sds_product_id,
             category: section8.category,
             ppm: section8.ppm,
             amount: section8.amount,
@@ -423,16 +441,23 @@ const fetchSds = async (sdsId: string): Promise<void> => {
             deleted_at: section8.deleted_at,
             material_list: section8.material_list.map((material) => {
               return {
+                id: material.id,
+                sds_id: material.sds_id,
+                sds_section8_acgih_id: material.sds_section8_acgih_id,
                 material_name: material.material_name,
                 created_at: material.created_at,
                 updated_at: material.updated_at,
                 deleted_at: material.deleted_at,
                 cas_list: material.cas_list.map((cas) => {
                   return {
+                    id: cas.id,
+                    sds_id: cas.sds_id,
+                    sds_section8_acgih_material_id:
+                      cas.sds_section8_acgih_material_id,
                     cas_number: cas.cas_number,
                     created_at: cas.created_at,
-                    deleted_at: cas.deleted_at,
                     updated_at: cas.updated_at,
+                    deleted_at: cas.deleted_at,
                   };
                 }),
               };
@@ -441,6 +466,9 @@ const fetchSds = async (sdsId: string): Promise<void> => {
         }),
         sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
           return {
+            id: section8.id,
+            sds_id: section8.sds_id,
+            sds_product_id: section8.sds_product_id,
             category_concentration: section8.category_concentration,
             category_dust: section8.category_dust,
             category_dust_respirable: section8.category_dust_respirable,
@@ -452,16 +480,23 @@ const fetchSds = async (sdsId: string): Promise<void> => {
             deleted_at: section8.deleted_at,
             material_list: section8.material_list.map((material) => {
               return {
+                id: material.id,
+                sds_id: material.sds_id,
+                sds_section8_jsoh_id: material.sds_section8_jsoh_id,
                 material_name: material.material_name,
                 created_at: material.created_at,
                 updated_at: material.updated_at,
                 deleted_at: material.deleted_at,
                 cas_list: material.cas_list.map((cas) => {
                   return {
+                    id: cas.id,
+                    sds_id: cas.sds_id,
+                    sds_section8_jsoh_material_id:
+                      cas.sds_section8_jsoh_material_id,
                     cas_number: cas.cas_number,
                     created_at: cas.created_at,
-                    deleted_at: cas.deleted_at,
                     updated_at: cas.updated_at,
+                    deleted_at: cas.deleted_at,
                   };
                 }),
               };
@@ -471,6 +506,9 @@ const fetchSds = async (sdsId: string): Promise<void> => {
         sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
           (section8) => {
             return {
+              id: section8.id,
+              sds_id: section8.sds_id,
+              sds_product_id: section8.sds_product_id,
               category_user: section8.category_user,
               category_term: section8.category_term,
               category_dust_route: section8.category_dust_route,
@@ -483,16 +521,23 @@ const fetchSds = async (sdsId: string): Promise<void> => {
               deleted_at: section8.deleted_at,
               material_list: section8.material_list.map((material) => {
                 return {
+                  id: material.id,
+                  sds_id: material.sds_id,
+                  sds_section8_dnel_dmel_id: material.sds_section8_dnel_dmel_id,
                   material_name: material.material_name,
                   created_at: material.created_at,
                   updated_at: material.updated_at,
                   deleted_at: material.deleted_at,
                   cas_list: material.cas_list.map((cas) => {
                     return {
+                      id: cas.id,
+                      sds_id: cas.sds_id,
+                      sds_section8_dnel_dmel_material_id:
+                        cas.sds_section8_dnel_dmel_material_id,
                       cas_number: cas.cas_number,
                       created_at: cas.created_at,
-                      deleted_at: cas.deleted_at,
                       updated_at: cas.updated_at,
+                      deleted_at: cas.deleted_at,
                     };
                   }),
                 };
@@ -502,32 +547,35 @@ const fetchSds = async (sdsId: string): Promise<void> => {
         ),
         sds_section9_list: x.sds_section9_list.map((s9) => {
           return {
+            id: s9.id,
+            sds_id: s9.sds_id,
+            sds_product_id: s9.sds_product_id,
             condition: s9.condition,
             flash_point: s9.flash_point,
             physical_condition: s9.physical_condition,
             form: s9.form,
             measurement_method: s9.measurement_method,
             created_at: s9.created_at,
-            deleted_at: s9.deleted_at,
             updated_at: s9.updated_at,
+            deleted_at: s9.deleted_at,
           };
         }),
-        sds_section15_list: x.sds_section15_list.map((s15) => {
+        sds_section15_list: x.sds_section15_list.map((section15) => {
           return {
-            id: s15.id,
-            sds_id: s15.sds_id,
-            sds_product_id: s15.sds_product_id,
-            law: s15.law,
-            regulation1: s15.regulation1,
-            regulation2: s15.regulation2,
-            regulation3: s15.regulation3,
-            regulation4: s15.regulation4,
-            regulation5: s15.regulation5,
-            applicable: s15.applicable,
-            created_at: s15.created_at,
-            updated_at: s15.updated_at,
-            deleted_at: s15.deleted_at,
-            material_list: s15.material_list.map((material) => {
+            id: section15.id,
+            sds_id: section15.sds_id,
+            sds_product_id: section15.sds_product_id,
+            law: section15.law,
+            regulation1: section15.regulation1,
+            regulation2: section15.regulation2,
+            regulation3: section15.regulation3,
+            regulation4: section15.regulation4,
+            regulation5: section15.regulation5,
+            applicable: section15.applicable,
+            created_at: section15.created_at,
+            updated_at: section15.updated_at,
+            deleted_at: section15.deleted_at,
+            material_list: section15.material_list.map((material) => {
               return {
                 id: material.id,
                 sds_id: material.sds_id,
@@ -553,6 +601,9 @@ const fetchSds = async (sdsId: string): Promise<void> => {
         }),
         sds_section1_importers: x.sds_section1_importers.map((im) => {
           return {
+            id: im.id,
+            sds_id: im.sds_id,
+            sds_product_id: im.sds_product_id,
             name: im.name,
             phone: im.phone,
             address: im.address,
@@ -563,6 +614,9 @@ const fetchSds = async (sdsId: string): Promise<void> => {
         }),
         sds_section1_manufacturers: x.sds_section1_manufacturers.map((im) => {
           return {
+            id: im.id,
+            sds_id: im.sds_id,
+            sds_product_id: im.sds_product_id,
             name: im.name,
             phone: im.phone,
             address: im.address,
@@ -646,15 +700,46 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
       status_id: data.status_id,
       published_at: data.published_at,
       revised_at: data.revised_at,
-      un_number: data.sds_section14.un_number,
-      updated_by: data.updated_by,
-      sds_section8_list: sds.sds_section8_list.map((x) => {
-        return x.skin_protection;
+      sds_section14: {
+        id: data.sds_section14.id,
+        un_number: data.sds_section14.un_number,
+      },
+      updated_by: store.state.main.userProfile.uuid,
+      sds_section8_list: data.sds_section8_list.map((section8) => {
+        return {
+          id: section8.id,
+          skin_protection: section8.skin_protection,
+          deleted_at: section8.deleted_at,
+        };
       }),
       products: data.sds_products.map((x) => {
         return {
+          id: x.id,
           name: x.name,
+          deleted_at: x.deleted_at,
+          importers: x.sds_section1_importers.map((im) => {
+            return {
+              id: im.id,
+              sds_product_id: im.sds_product_id,
+              name: im.name,
+              phone: im.phone,
+              address: im.address,
+              deleted_at: im.deleted_at,
+            };
+          }),
+          manufacturers: x.sds_section1_manufacturers.map((im) => {
+            return {
+              id: im.id,
+              sds_product_id: im.sds_product_id,
+              name: im.name,
+              phone: im.phone,
+              address: im.address,
+              deleted_at: im.deleted_at,
+            };
+          }),
           sds_section2_ghs: {
+            id: x.sds_section2_ghs.id,
+            sds_product_id: x.sds_section2_ghs.sds_product_id,
             explosives: x.sds_section2_ghs.explosives,
             flammable_gases: x.sds_section2_ghs.flammableGases,
             aerosols: x.sds_section2_ghs.aerosols,
@@ -698,8 +783,11 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
               x.sds_section2_ghs.hazardousToTheAquaticEnvironmentLongTerm,
             hazardous_to_the_ozone_layer:
               x.sds_section2_ghs.hazardousToTheOzoneLayer,
+            deleted_at: x.sds_section2_ghs.deleted_at,
           },
           sds_section2_label: {
+            id: x.sds_section2_label.id,
+            sds_product_id: x.sds_section2_label.sds_product_id,
             bomb: x.sds_section2_label.bomb,
             fire: x.sds_section2_label.fire,
             fire_circle: x.sds_section2_label.fire_circle,
@@ -710,50 +798,76 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
             health: x.sds_section2_label.health,
             environment: x.sds_section2_label.environment,
             signal_words: x.sds_section2_label.signal_words,
+            deleted_at: x.sds_section2_label.deleted_at,
           },
           sds_section2_ghs_reproductive_toxicities:
             x.sds_section2_ghs_reproductive_toxicities.map((r) => {
               return {
                 text: r.text,
+                id: r.id,
+                sds_product_id: r.sds_product_id,
+                deleted_at: r.deleted_at,
               };
             }),
           sds_section2_ghs_toxicity_single_exposures:
             x.sds_section2_ghs_toxicity_single_exposures.map((r) => {
               return {
                 text: r.text,
+                id: r.id,
+                sds_product_id: r.sds_product_id,
+                deleted_at: r.deleted_at,
               };
             }),
           sds_section2_ghs_toxicity_repeated_exposures:
             x.sds_section2_ghs_toxicity_repeated_exposures.map((r) => {
               return {
                 text: r.text,
+                id: r.id,
+                sds_product_id: r.sds_product_id,
+                deleted_at: r.deleted_at,
               };
             }),
           sds_section3_list: x.sds_section3_list.map((s3) => {
             return {
+              id: s3.id,
+              sds_product_id: s3.sds_product_id,
               material_name: s3.material_name,
               concentration: s3.concentration,
               encs_number: s3.encs_number,
               ishl_number: s3.ishl_number,
+              deleted_at: s3.deleted_at,
               sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
                 return {
+                  sds_section3_id: cas.sds_section3_id,
                   cas_number: cas.cas_number,
+                  deleted_at: cas.deleted_at,
                 };
               }),
             };
           }),
           sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
             return {
+              id: section8.id,
+              sds_id: section8.sds_id,
+              sds_product_id: section8.sds_product_id,
               category: section8.category,
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
+              deleted_at: section8.deleted_at,
               material_list: section8.material_list.map((material) => {
                 return {
+                  id: material.id,
+                  sds_id: material.sds_id,
+                  sds_section8_acgih_id: material.sds_section8_acgih_id,
                   material_name: material.material_name,
+                  deleted_at: material.deleted_at,
                   cas_list: material.cas_list.map((cas) => {
                     return {
+                      sds_section8_acgih_material_id:
+                        cas.sds_section8_acgih_material_id,
                       cas_number: cas.cas_number,
+                      deleted_at: cas.deleted_at,
                     };
                   }),
                 };
@@ -762,18 +876,27 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
           }),
           sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
             return {
+              id: section8.id,
+              sds_product_id: section8.sds_product_id,
               category_concentration: section8.category_concentration,
               category_dust: section8.category_dust,
               category_dust_respirable: section8.category_dust_respirable,
               ppm: section8.ppm,
               amount: section8.amount,
               other: section8.other,
+              deleted_at: section8.deleted_at,
               material_list: section8.material_list.map((material) => {
                 return {
+                  id: material.id,
+                  sds_section8_jsoh_id: material.sds_section8_jsoh_id,
                   material_name: material.material_name,
+                  deleted_at: material.deleted_at,
                   cas_list: material.cas_list.map((cas) => {
                     return {
+                      sds_section8_jsoh_material_id:
+                        cas.sds_section8_jsoh_material_id,
                       cas_number: cas.cas_number,
+                      deleted_at: cas.deleted_at,
                     };
                   }),
                 };
@@ -783,6 +906,8 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
           sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
             (section8) => {
               return {
+                id: section8.id,
+                sds_product_id: section8.sds_product_id,
                 category_user: section8.category_user,
                 category_term: section8.category_term,
                 category_dust_route: section8.category_dust_route,
@@ -790,12 +915,20 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
                 ppm: section8.ppm,
                 amount: section8.amount,
                 other: section8.other,
+                deleted_at: section8.deleted_at,
                 material_list: section8.material_list.map((material) => {
                   return {
+                    id: material.id,
+                    sds_section8_dnel_dmel_id:
+                      material.sds_section8_dnel_dmel_id,
                     material_name: material.material_name,
+                    deleted_at: material.deleted_at,
                     cas_list: material.cas_list.map((cas) => {
                       return {
+                        sds_section8_dnel_dmel_material_id:
+                          cas.sds_section8_dnel_dmel_material_id,
                         cas_number: cas.cas_number,
+                        deleted_at: cas.deleted_at,
                       };
                     }),
                   };
@@ -803,8 +936,22 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
               };
             }
           ),
+          sds_section9_list: x.sds_section9_list.map((s9) => {
+            return {
+              id: s9.id,
+              sds_product_id: s9.sds_product_id,
+              condition: s9.condition,
+              flash_point: s9.flash_point,
+              physical_condition: s9.physical_condition,
+              form: s9.form,
+              measurement_method: s9.measurement_method,
+              deleted_at: s9.deleted_at,
+            };
+          }),
           sds_section15_list: x.sds_section15_list.map((section15) => {
             return {
+              id: section15.id,
+              sds_product_id: section15.sds_product_id,
               law: section15.law,
               regulation1: section15.regulation1,
               regulation2: section15.regulation2,
@@ -812,39 +959,23 @@ const updateSds = async (sdsId: string, data: AdminSds): Promise<void> => {
               regulation4: section15.regulation4,
               regulation5: section15.regulation5,
               applicable: section15.applicable,
+              deleted_at: section15.deleted_at,
               material_list: section15.material_list.map((material) => {
                 return {
+                  id: material.id,
+                  sds_section15_id: material.sds_section15_id,
                   material_name: material.material_name,
+                  deleted_at: material.deleted_at,
                   cas_list: material.cas_list.map((cas) => {
                     return {
+                      id: cas.id,
+                      sds_section15_material_id: cas.sds_section15_material_id,
                       cas_number: cas.cas_number,
+                      deleted_at: cas.deleted_at,
                     };
                   }),
                 };
               }),
-            };
-          }),
-          sds_section9_list: x.sds_section9_list.map((s9) => {
-            return {
-              condition: s9.condition,
-              flash_point: s9.flash_point,
-              physical_condition: s9.physical_condition,
-              form: s9.form,
-              measurement_method: s9.measurement_method,
-            };
-          }),
-          importers: x.sds_section1_importers.map((im) => {
-            return {
-              name: im.name,
-              phone: im.phone,
-              address: im.address,
-            };
-          }),
-          manufacturers: x.sds_section1_manufacturers.map((im) => {
-            return {
-              name: im.name,
-              phone: im.phone,
-              address: im.address,
             };
           }),
         };

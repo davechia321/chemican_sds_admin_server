@@ -123,40 +123,102 @@
               label="製品名の変更(製品名を入力してください)"
             >
               <template v-slot:no-data>
-                <v-list-item
+                <v-dialog
                   v-if="isEditing && !productFormItems.length"
-                  ripple
-                  style="cursor: pointer"
-                  @mousedown.prevent
-                  @click="addProduct"
+                  v-model="modalAddProduct"
+                  width="500"
                 >
-                  <v-list-item-action>
-                    <v-icon> mdi-plus-circle-outline </v-icon>
-                  </v-list-item-action>
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      製品を追加する(選択中の製品の第2,3,8,9,15章のデータもコピーされます)
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
+                  <template v-slot:activator="dialogActivator">
+                    <v-list-item
+                      ripple
+                      @mousedown.prevent
+                      v-on="dialogActivator.on"
+                      v-bind="dialogActivator.attr"
+                      style="cursor: pointer"
+                      @click="openAddProductModal"
+                    >
+                      <v-list-item-action>
+                        <v-icon> mdi-plus-circle-outline </v-icon>
+                      </v-list-item-action>
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          製品を追加する(選択中の製品の第2,3,8,9,15章のデータもコピーされます)
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </template>
+
+                  <v-card>
+                    <v-card-title class="text-h5 lighten-2">
+                      製品を追加しますか
+                    </v-card-title>
+
+                    <v-divider></v-divider>
+
+                    <v-card-actions>
+                      <v-btn color="gray" text @click="closeAddProductModal">
+                        キャンセル
+                      </v-btn>
+                      <v-spacer></v-spacer>
+                      <v-btn
+                        color="primary"
+                        text
+                        @click="addProduct(), closeAddProductModal()"
+                      >
+                        追加する
+                      </v-btn>
+                    </v-card-actions>
+                  </v-card>
+                </v-dialog>
               </template>
               <template v-slot:prepend-item>
-                <v-list-item
+                <v-dialog
                   v-if="isEditing && productFormItems.length"
-                  ripple
-                  @mousedown.prevent
-                  @click="addProduct"
-                  style="cursor: pointer"
+                  v-model="modalAddProduct"
+                  width="500"
                 >
-                  <v-list-item-action>
-                    <v-icon> mdi-plus-circle-outline </v-icon>
-                  </v-list-item-action>
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      製品を追加する(選択中の製品の第2,3,8,9,15章のデータもコピーされます)
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </v-list-item>
+                  <template v-slot:activator="dialogActivator">
+                    <v-list-item
+                      ripple
+                      @mousedown.prevent
+                      @click="modalAddProduct = true"
+                      v-on="dialogActivator.on"
+                      v-bind="dialogActivator.attr"
+                      style="cursor: pointer"
+                    >
+                      <v-list-item-action>
+                        <v-icon> mdi-plus-circle-outline </v-icon>
+                      </v-list-item-action>
+                      <v-list-item-content>
+                        <v-list-item-title>
+                          製品を追加する(選択中の製品の第2,3,8,9,15章のデータもコピーされます)
+                        </v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </template>
+
+                  <v-card>
+                    <v-card-title class="text-h5 lighten-2">
+                      製品を追加しますか
+                    </v-card-title>
+
+                    <v-divider></v-divider>
+
+                    <v-card-actions>
+                      <v-btn color="gray" text @click="closeAddProductModal">
+                        キャンセル
+                      </v-btn>
+                      <v-spacer></v-spacer>
+                      <v-btn
+                        color="primary"
+                        text
+                        @click="addProduct(), closeAddProductModal()"
+                      >
+                        追加する
+                      </v-btn>
+                    </v-card-actions>
+                  </v-card>
+                </v-dialog>
                 <v-divider class="mt-2"></v-divider>
               </template>
 
@@ -165,6 +227,7 @@
                   v-on="vSelectActivator.on"
                   v-bind="vSelectActivator.attrs"
                   #default="{ active }"
+                  :disabled="vSelectActivator.item.disabled"
                 >
                   <v-list-item-content>
                     <v-list-item-title>
@@ -174,12 +237,15 @@
                         <v-tooltip top v-if="isEditing">
                           <template v-slot:activator="tooltipActivator">
                             <v-icon
-                              color="red"
                               @click.stop.prevent="
-                                deleteProduct(vSelectActivator.item.value)
+                                openDeleteProductModal(),
+                                  (selectedProductIndex =
+                                    vSelectActivator.item.value)
                               "
                               v-on="tooltipActivator.on"
-                              v-bind="tooltipActivator.attr"
+                              v-bind="tooltipActivator.attrs"
+                              color="red"
+                              style="cursor: pointer"
                             >
                               mdi-close-circle-outline
                             </v-icon>
@@ -192,31 +258,98 @@
                 </v-list-item>
               </template>
               <template v-slot:append-outer>
-                <v-tooltip bottom v-if="isEditing">
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-icon
-                      v-on="on"
-                      v-bind="attrs"
-                      @click="addProduct"
-                      style="cursor: pointer"
-                      color="success"
-                      >mdi-plus-circle</v-icon
-                    >
+                <v-dialog
+                  v-if="isEditing"
+                  v-model="modalAddProduct"
+                  width="500"
+                >
+                  <template v-slot:activator="dialogActivator">
+                    <v-tooltip bottom v-if="isEditing">
+                      <template v-slot:activator="tooltipActivator">
+                        <v-icon
+                          v-on="(tooltipActivator.on, dialogActivator.on)"
+                          v-bind="
+                            (tooltipActivator.attrs, dialogActivator.attrs)
+                          "
+                          @click="openAddProductModal"
+                          style="cursor: pointer"
+                          color="success"
+                          >mdi-plus-circle</v-icon
+                        >
+                      </template>
+                      <span
+                        >クリックすると製品を追加します(選択中の製品の第2,3,8,9,15章のデータもコピーされます)</span
+                      >
+                    </v-tooltip>
                   </template>
-                  <span
-                    >クリックすると製品を追加します(選択中の製品の第2,3,8,9,15章のデータもコピーされます)</span
-                  >
-                </v-tooltip>
+
+                  <v-card>
+                    <v-card-title class="text-h5 lighten-2">
+                      製品を追加しますか
+                    </v-card-title>
+
+                    <v-divider></v-divider>
+
+                    <v-card-actions>
+                      <v-btn color="gray" text @click="closeAddProductModal">
+                        キャンセル
+                      </v-btn>
+                      <v-spacer></v-spacer>
+                      <v-btn
+                        color="primary"
+                        text
+                        @click="addProduct(), closeAddProductModal()"
+                      >
+                        追加する
+                      </v-btn>
+                    </v-card-actions>
+                  </v-card>
+                </v-dialog>
               </template>
             </v-combobox>
           </td>
         </tr>
       </tbody>
     </v-simple-table>
+    <v-dialog
+      v-if="isEditing && modalDeleteProduct"
+      v-model="modalDeleteProduct"
+      width="500"
+    >
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          製品を削除しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          <p>削除するデータ</p>
+          製品名:
+          {{ products[selectedProductIndex].name }}<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn color="gray" text @click="closeDeleteProductModal">
+            キャンセル
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="primary"
+            text
+            @click="deleteProduct(), closeDeleteProductModal()"
+          >
+            削除する
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-form>
 </template>
 
 <script setup lang="ts">
+import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref } from 'vue';
 import { cloneDeep } from 'lodash';
 
@@ -361,11 +494,29 @@ export interface SdsProduct {
   sds_section8_acgih_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category: string;
     ppm: string;
     amount: string;
     other: string;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_acgih_id: number;
+      material_name: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_acgih_material_id: number;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+    }>;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -373,13 +524,31 @@ export interface SdsProduct {
   sds_section8_jsoh_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category_concentration: string;
     category_dust: string;
     category_dust_respirable: string;
     ppm: string;
     amount: string;
     other: string;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_jsoh_id: number;
+      material_name: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_jsoh_material_id: number;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+    }>;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -387,7 +556,7 @@ export interface SdsProduct {
   sds_section8_dnel_dmel_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category_user: string;
     category_term: string;
     category_dust_route: string;
@@ -395,6 +564,24 @@ export interface SdsProduct {
     ppm: string;
     amount: string;
     other: string;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section8_dnel_dmel_id: number;
+      material_name: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section8_dnel_dmel_material_id: number;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+    }>;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -402,7 +589,7 @@ export interface SdsProduct {
   sds_section15_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     law: string;
     regulation1: string;
     regulation2: string;
@@ -410,6 +597,24 @@ export interface SdsProduct {
     regulation4: string;
     regulation5: string;
     applicable: boolean;
+    material_list: Array<{
+      id: number;
+      sds_id: string;
+      sds_section15_id: number;
+      material_name: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+      cas_list: Array<{
+        id: number;
+        sds_id: string;
+        sds_section15_material_id: number;
+        cas_number: string;
+        created_at: string;
+        updated_at: string;
+        deleted_at: string | null;
+      }>;
+    }>;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -481,6 +686,7 @@ const props = defineProps({
   },
 });
 
+const selectedProductIndex = ref<number>(0);
 const selectedItem = computed((): FormItem => {
   if (props.productFormItems.length == 0) {
     return { text: '', value: 0 };
@@ -491,10 +697,28 @@ const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
 const modalPublishedAt = ref<boolean>(false);
 const modalRevisedAt = ref<boolean>(false);
+const modalAddProduct = ref<boolean>(false);
+const modalDeleteProduct = ref<boolean>(false);
 
 const closeDatePicker = (): void => {
   modalPublishedAt.value = false;
   modalRevisedAt.value = false;
+};
+
+const openAddProductModal = (): void => {
+  modalAddProduct.value = true;
+};
+
+const closeAddProductModal = (): void => {
+  modalAddProduct.value = false;
+};
+
+const openDeleteProductModal = (): void => {
+  modalDeleteProduct.value = true;
+};
+
+const closeDeleteProductModal = (): void => {
+  modalDeleteProduct.value = false;
 };
 
 const emits = defineEmits<{
@@ -539,6 +763,113 @@ const addProduct = (): void => {
   // cloneDeep以外でコピーしてしまうと参照渡しになってしまう
   if (props.products.length != 0) {
     const copy = cloneDeep(props.products[props.productIndex]);
+    copy.id = 0;
+    copy.name = '追加された製品';
+    copy.sds_section2_ghs.id = 0;
+    copy.sds_section2_ghs.sds_product_id = 0;
+    copy.sds_section2_label.id = 0;
+    copy.sds_section2_label.sds_product_id = 0;
+    for (const x of copy.sds_section1_manufacturers) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+    }
+    for (const x of copy.sds_section1_importers) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+    }
+    for (const x of copy.sds_section2_ghs_reproductive_toxicities) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+    }
+    for (const x of copy.sds_section2_ghs_toxicity_single_exposures) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+    }
+    for (const x of copy.sds_section2_ghs_toxicity_repeated_exposures) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+    }
+    for (const x of copy.sds_section3_list) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+      for (const y of x.sds_section3_cas_list) {
+        y.id = 0;
+        y.sds_section3_id = 0;
+        y.deleted_at = null;
+      }
+    }
+    for (const x of copy.sds_section8_acgih_list) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+      for (const y of x.material_list) {
+        y.id = 0;
+        y.sds_section8_acgih_id = 0;
+        y.deleted_at = null;
+        for (const z of y.cas_list) {
+          z.id = 0;
+          z.sds_section8_acgih_material_id = 0;
+          z.deleted_at = null;
+        }
+      }
+    }
+    for (const x of copy.sds_section8_jsoh_list) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+      for (const y of x.material_list) {
+        y.id = 0;
+        y.sds_section8_jsoh_id = 0;
+        y.deleted_at = null;
+        for (const z of y.cas_list) {
+          z.id = 0;
+          z.sds_section8_jsoh_material_id = 0;
+          z.deleted_at = null;
+        }
+      }
+    }
+    for (const x of copy.sds_section8_dnel_dmel_list) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+      for (const y of x.material_list) {
+        y.id = 0;
+        y.sds_section8_dnel_dmel_id = 0;
+        y.deleted_at = null;
+        for (const z of y.cas_list) {
+          z.id = 0;
+          z.sds_section8_dnel_dmel_material_id = 0;
+          z.deleted_at = null;
+        }
+      }
+    }
+    for (const x of copy.sds_section9_list) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+    }
+    for (const x of copy.sds_section15_list) {
+      x.id = 0;
+      x.sds_product_id = 0;
+      x.deleted_at = null;
+      for (const y of x.material_list) {
+        y.id = 0;
+        y.sds_section15_id = 0;
+        y.deleted_at = null;
+        for (const z of y.cas_list) {
+          z.id = 0;
+          z.sds_section15_material_id = 0;
+          z.deleted_at = null;
+        }
+      }
+    }
+
     updatedData.push(copy);
   } else {
     updatedData.push({
@@ -627,28 +958,108 @@ const addProduct = (): void => {
     return {
       text: x.name,
       value: idx,
+      disabled: !!x.deleted_at,
     };
   });
   emits('update:productFormItems', formItems);
 };
 
-const deleteProduct = (index: number): void => {
-  if (props.productIndex == 0 && index == 0) {
-    emits('update:productIndex', 0);
-  } else if (props.productIndex >= index) {
+const deleteProduct = (): void => {
+  if (props.productIndex == 0 && selectedProductIndex.value == 0) {
+    if (props.products.length == 1) {
+      emits('update:productIndex', 0);
+    } else {
+      emits('update:productIndex', props.productIndex + 1);
+    }
+  } else if (props.productIndex >= selectedProductIndex.value) {
     emits('update:productIndex', props.productIndex - 1);
   }
 
   const updatedData = [...props.products];
-  updatedData.splice(index, 1);
+  updatedData[selectedProductIndex.value].deleted_at =
+    DateTime.local().toString();
+  updatedData[selectedProductIndex.value].sds_section2_ghs.deleted_at =
+    DateTime.local().toString();
+  updatedData[selectedProductIndex.value].sds_section2_label.deleted_at =
+    DateTime.local().toString();
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section1_manufacturers) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section1_importers) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section2_ghs_reproductive_toxicities) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section2_ghs_toxicity_single_exposures) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section2_ghs_toxicity_repeated_exposures) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value].sds_section3_list) {
+    x.deleted_at = DateTime.local().toString();
+    for (const y of x.sds_section3_cas_list) {
+      y.deleted_at = DateTime.local().toString();
+    }
+  }
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section8_acgih_list) {
+    x.deleted_at = DateTime.local().toString();
+    for (const y of x.material_list) {
+      y.deleted_at = DateTime.local().toString();
+      for (const z of y.cas_list) {
+        z.deleted_at = DateTime.local().toString();
+      }
+    }
+  }
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section8_jsoh_list) {
+    x.deleted_at = DateTime.local().toString();
+    for (const y of x.material_list) {
+      y.deleted_at = DateTime.local().toString();
+      for (const z of y.cas_list) {
+        z.deleted_at = DateTime.local().toString();
+      }
+    }
+  }
+  for (const x of updatedData[selectedProductIndex.value]
+    .sds_section8_dnel_dmel_list) {
+    x.deleted_at = DateTime.local().toString();
+    for (const y of x.material_list) {
+      y.deleted_at = DateTime.local().toString();
+      for (const z of y.cas_list) {
+        z.deleted_at = DateTime.local().toString();
+      }
+    }
+  }
+  for (const x of updatedData[selectedProductIndex.value].sds_section9_list) {
+    x.deleted_at = DateTime.local().toString();
+  }
+  for (const x of updatedData[selectedProductIndex.value].sds_section15_list) {
+    x.deleted_at = DateTime.local().toString();
+    for (const y of x.material_list) {
+      y.deleted_at = DateTime.local().toString();
+      for (const z of y.cas_list) {
+        z.deleted_at = DateTime.local().toString();
+      }
+    }
+  }
   emits('update:products', updatedData);
 
   const formItems = updatedData.map((x, idx) => {
     return {
       text: x.name,
       value: idx,
+      disabled: !!x.deleted_at,
     };
   });
+
   emits('update:productFormItems', formItems);
 };
 
@@ -664,6 +1075,7 @@ const updateProductName = (e: string, index: number) => {
     return {
       text: x.name,
       value: idx,
+      disabled: !!x.deleted_at,
     };
   });
   emits('update:productFormItems', formItems);

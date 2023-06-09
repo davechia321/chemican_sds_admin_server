@@ -147,32 +147,32 @@ export interface Sds {
       deleted_at: string | null;
     };
     sds_section2_ghs_reproductive_toxicities: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section2_ghs_toxicity_single_exposures: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section2_ghs_toxicity_repeated_exposures: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
+      id: number;
+      sds_id: string;
+      sds_product_id: number;
+      text: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
+    sds_section2_ghs_toxicity_single_exposures: Array<{
+      id: number;
+      sds_id: string;
+      sds_product_id: number;
+      text: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
+    sds_section2_ghs_toxicity_repeated_exposures: Array<{
+      id: number;
+      sds_id: string;
+      sds_product_id: number;
+      text: string;
+      created_at: string;
+      updated_at: string;
+      deleted_at: string | null;
+    }>;
     sds_section3_list: Array<{
       id: number;
       material_name: string;
@@ -180,12 +180,12 @@ export interface Sds {
       encs_number: string;
       ishl_number: string;
       sds_id: string;
-      sds_product_id: string;
+      sds_product_id: number;
       sds_section3_cas_list: Array<{
         id: number;
         cas_number: string;
         sds_id: string;
-        sds_section3_id: string;
+        sds_section3_id: number;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -219,7 +219,7 @@ export interface Sds {
     sds_section8_acgih_list: Array<{
       id: number;
       sds_id: string;
-      sds_product_id: string;
+      sds_product_id: number;
       category: string;
       ppm: string;
       amount: string;
@@ -249,7 +249,7 @@ export interface Sds {
     sds_section8_jsoh_list: Array<{
       id: number;
       sds_id: string;
-      sds_product_id: string;
+      sds_product_id: number;
       category_concentration: string;
       category_dust: string;
       category_dust_respirable: string;
@@ -281,7 +281,7 @@ export interface Sds {
     sds_section8_dnel_dmel_list: Array<{
       id: number;
       sds_id: string;
-      sds_product_id: string;
+      sds_product_id: number;
       category_user: string;
       category_term: string;
       category_dust_route: string;
@@ -314,7 +314,7 @@ export interface Sds {
     sds_section15_list: Array<{
       id: number;
       sds_id: string;
-      sds_product_id: string;
+      sds_product_id: number;
       law: string;
       regulation1: string;
       regulation2: string;

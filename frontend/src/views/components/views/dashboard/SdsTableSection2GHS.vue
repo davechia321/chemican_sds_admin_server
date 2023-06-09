@@ -534,17 +534,26 @@
         <tr>
           <td class="content-item-title col-4">生殖毒性</td>
           <td>
-            <v-row v-for="(toxicity, i) in reproductiveToxicities">
+            <v-row
+              v-for="(toxicity, i) in reproductiveToxicities"
+              style="position: relative"
+            >
               <v-col
                 cols="1"
                 class="d-flex justify-center align-center"
                 v-if="isEditing"
               >
+                <v-overlay absolute :value="!!toxicity.deleted_at" opacity="0.2"
+                  >削除するアイテム</v-overlay
+                >
                 <v-btn
                   fab
                   color="error"
                   x-small
-                  @click="deleteReproductiveToxicities(i)"
+                  @click="
+                    openDeleteSection2ReproductiveToxicityModal(),
+                      (selectedReproductiveToxicityIndex = i)
+                  "
                 >
                   <v-icon> mdi-minus </v-icon>
                 </v-btn>
@@ -669,7 +678,11 @@
               v-for="(
                 exposure, i
               ) in specificTargetOrganToxicitySingleExposures"
+              style="position: relative"
             >
+              <v-overlay absolute :value="!!exposure.deleted_at" opacity="0.2"
+                >削除するアイテム</v-overlay
+              >
               <v-col
                 cols="1"
                 class="d-flex justify-center align-center"
@@ -679,7 +692,10 @@
                   fab
                   color="error"
                   x-small
-                  @click="deleteSpecificTargetOrganToxicitySingleExposures(i)"
+                  @click="
+                    openDeleteSection2SingleExposureModal(),
+                      (selectedSingleExposureIndex = i)
+                  "
                 >
                   <v-icon> mdi-minus </v-icon>
                 </v-btn>
@@ -820,7 +836,11 @@
               v-for="(
                 exposure, i
               ) in specificTargetOrganToxicityRepeatedExposures"
+              style="position: relative"
             >
+              <v-overlay absolute :value="!!exposure.deleted_at" opacity="0.2"
+                >削除するアイテム</v-overlay
+              >
               <v-col
                 cols="1"
                 class="d-flex justify-center align-center"
@@ -830,7 +850,10 @@
                   fab
                   color="error"
                   x-small
-                  @click="deleteSpecificTargetOrganToxicityRepeatedExposures(i)"
+                  @click="
+                    openDeleteSection2RepeatedExposureModal(),
+                      (selectedRepeatedExposureIndex = i)
+                  "
                 >
                   <v-icon> mdi-minus </v-icon>
                 </v-btn>
@@ -954,6 +977,7 @@
                   fab
                   color="primary"
                   x-small
+                  v-if="isEditing"
                   @click="addSpecificTargetOrganToxicityRepeatedExposureHazard"
                 >
                   <v-icon> mdi-plus </v-icon>
@@ -1036,10 +1060,186 @@
         </tr>
       </tbody>
     </v-simple-table>
+    <v-dialog
+      v-if="isEditing && deleteSection2ReproductiveToxicityModal"
+      v-model="deleteSection2ReproductiveToxicityModal"
+      width="500"
+    >
+      <template v-slot:activator="dialogActivator">
+        <v-btn
+          fab
+          color="error"
+          x-small
+          v-on="dialogActivator.on"
+          v-bind="dialogActivator.attr"
+          @click="openDeleteSection2ReproductiveToxicityModal()"
+        >
+          <v-icon> mdi-minus </v-icon>
+        </v-btn>
+      </template>
+
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          特定標的臓器・全身毒性（反復ばく露）を削除しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          <p>削除するデータ</p>
+          データ:
+          {{ reproductiveToxicities[selectedReproductiveToxicityIndex].text
+          }}<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn
+            color="error"
+            text
+            @click="
+              deleteReproductiveToxicities(selectedReproductiveToxicityIndex),
+                closeDeleteSection2ReproductiveToxicityModal()
+            "
+          >
+            削除する
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="gray"
+            text
+            @click="closeDeleteSection2ReproductiveToxicityModal()"
+          >
+            キャンセル
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="isEditing && deleteSection2SingleExposureModal"
+      v-model="deleteSection2SingleExposureModal"
+      width="500"
+    >
+      <template v-slot:activator="dialogActivator">
+        <v-btn
+          fab
+          color="error"
+          x-small
+          v-on="dialogActivator.on"
+          v-bind="dialogActivator.attr"
+          @click="openDeleteSection2SingleExposureModal()"
+        >
+          <v-icon> mdi-minus </v-icon>
+        </v-btn>
+      </template>
+
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          特定標的臓器・全身毒性（反復ばく露）を削除しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          <p>削除するデータ</p>
+          データ:
+          {{
+            specificTargetOrganToxicitySingleExposures[
+              selectedSingleExposureIndex
+            ].text
+          }}<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn
+            color="error"
+            text
+            @click="
+              deleteSpecificTargetOrganToxicitySingleExposures(
+                selectedSingleExposureIndex
+              ),
+                closeDeleteSection2SingleExposureModal()
+            "
+          >
+            削除する
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="gray"
+            text
+            @click="closeDeleteSection2SingleExposureModal()"
+          >
+            キャンセル
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog
+      v-if="isEditing && deleteSection2RepeatedExposureModal"
+      v-model="deleteSection2RepeatedExposureModal"
+      width="500"
+    >
+      <template v-slot:activator="dialogActivator">
+        <v-btn
+          fab
+          color="error"
+          x-small
+          v-on="dialogActivator.on"
+          v-bind="dialogActivator.attr"
+          @click="openDeleteSection2RepeatedExposureModal()"
+        >
+          <v-icon> mdi-minus </v-icon>
+        </v-btn>
+      </template>
+
+      <v-card>
+        <v-card-title class="text-h5 lighten-2">
+          特定標的臓器・全身毒性（反復ばく露）を削除しますか
+        </v-card-title>
+
+        <v-divider></v-divider>
+
+        <v-card-text>
+          「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+          <p>削除するデータ</p>
+          データ:
+          {{
+            specificTargetOrganToxicityRepeatedExposures[
+              selectedRepeatedExposureIndex
+            ].text
+          }}<br />
+        </v-card-text>
+
+        <v-card-actions>
+          <v-btn
+            color="error"
+            text
+            @click="
+              deleteSpecificTargetOrganToxicityRepeatedExposures(
+                selectedRepeatedExposureIndex
+              ),
+                closeDeleteSection2RepeatedExposureModal()
+            "
+          >
+            削除する
+          </v-btn>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="gray"
+            text
+            @click="closeDeleteSection2RepeatedExposureModal()"
+          >
+            キャンセル
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-form>
 </template>
 
 <script setup lang="ts">
+import { DateTime } from 'luxon';
 import { computed, onMounted, PropType, ref, watch, onUpdated } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
@@ -1201,7 +1401,31 @@ const emits = defineEmits<{
 }>();
 
 const form = ref<any | null>(null);
+const selectedReproductiveToxicityIndex = ref<number>(0);
+const selectedSingleExposureIndex = ref<number>(0);
+const selectedRepeatedExposureIndex = ref<number>(0);
 
+const deleteSection2ReproductiveToxicityModal = ref<boolean>(false);
+const deleteSection2SingleExposureModal = ref<boolean>(false);
+const deleteSection2RepeatedExposureModal = ref<boolean>(false);
+const openDeleteSection2ReproductiveToxicityModal = (): void => {
+  deleteSection2ReproductiveToxicityModal.value = true;
+};
+const openDeleteSection2SingleExposureModal = (): void => {
+  deleteSection2SingleExposureModal.value = true;
+};
+const openDeleteSection2RepeatedExposureModal = (): void => {
+  deleteSection2RepeatedExposureModal.value = true;
+};
+const closeDeleteSection2ReproductiveToxicityModal = (): void => {
+  deleteSection2ReproductiveToxicityModal.value = false;
+};
+const closeDeleteSection2SingleExposureModal = (): void => {
+  deleteSection2SingleExposureModal.value = false;
+};
+const closeDeleteSection2RepeatedExposureModal = (): void => {
+  deleteSection2RepeatedExposureModal.value = false;
+};
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
 };
@@ -1742,8 +1966,7 @@ const updateReproductiveToxicities = (
 
 const deleteReproductiveToxicities = (i: number) => {
   let data = [...props.reproductiveToxicities];
-
-  data.splice(i, 1);
+  data[i].deleted_at = DateTime.local().toString();
 
   emits('update:reproductiveToxicities', data);
 };
@@ -1804,8 +2027,7 @@ const updateSpecificTargetOrganToxicitySingleExposures = (
 
 const deleteSpecificTargetOrganToxicitySingleExposures = (i: number) => {
   let data = [...props.specificTargetOrganToxicitySingleExposures];
-
-  data.splice(i, 1);
+  data[i].deleted_at = DateTime.local().toString();
 
   emits('update:specificTargetOrganToxicitySingleExposures', data);
 };
@@ -1866,8 +2088,7 @@ const updateSpecificTargetOrganToxicityRepeatedExposures = (
 
 const deleteSpecificTargetOrganToxicityRepeatedExposures = (i: number) => {
   let data = [...props.specificTargetOrganToxicityRepeatedExposures];
-
-  data.splice(i, 1);
+  data[i].deleted_at = DateTime.local().toString();
 
   emits('update:specificTargetOrganToxicityRepeatedExposures', data);
 };
@@ -1893,9 +2114,9 @@ const addReproductiveToxicities = (): void => {
   let data = [...props.reproductiveToxicities];
   data.push({
     id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    text: '',
+    sds_id: props.sdsSection2Ghs.sds_id,
+    sds_product_id: props.sdsSection2Ghs.sds_product_id,
+    text: '-',
     created_at: '',
     updated_at: '',
     deleted_at: null,
@@ -1903,13 +2124,14 @@ const addReproductiveToxicities = (): void => {
 
   emits('update:reproductiveToxicities', data);
 };
+
 const addSpecificTargetOrganToxicitySingleExposures = (): void => {
   let data = [...props.specificTargetOrganToxicitySingleExposures];
   data.push({
     id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    text: '',
+    sds_id: props.sdsSection2Ghs.sds_id,
+    sds_product_id: props.sdsSection2Ghs.sds_product_id,
+    text: '-',
     created_at: '',
     updated_at: '',
     deleted_at: null,
@@ -1917,13 +2139,14 @@ const addSpecificTargetOrganToxicitySingleExposures = (): void => {
 
   emits('update:specificTargetOrganToxicitySingleExposures', data);
 };
+
 const addSpecificTargetOrganToxicityRepeatedExposureHazard = (): void => {
   let data = [...props.specificTargetOrganToxicityRepeatedExposures];
   data.push({
     id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    text: '',
+    sds_id: props.sdsSection2Ghs.sds_id,
+    sds_product_id: props.sdsSection2Ghs.sds_product_id,
+    text: '-',
     created_at: '',
     updated_at: '',
     deleted_at: null,

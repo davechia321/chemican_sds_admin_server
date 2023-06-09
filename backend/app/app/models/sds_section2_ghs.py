@@ -173,7 +173,9 @@ class SdsSection2Ghs(Base):
         hazardous_to_the_aquatic_environment_long_term: str,
         hazardous_to_the_ozone_layer: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.explosives = explosives
@@ -252,7 +254,9 @@ class SdsSection2GhsReproductiveToxicity(Base):
         sds_product_id: int,
         text: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.text = text
@@ -295,7 +299,9 @@ class SdsSection2GhsToxicitySingleExposure(Base):
         sds_product_id: int,
         text: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.text = text
@@ -338,7 +344,9 @@ class SdsSection2GhsToxicityRepeatedExposure(Base):
         sds_product_id: int,
         text: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.text = text

@@ -1,3 +1,5 @@
+from typing import Optional
+
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
@@ -56,7 +58,10 @@ class SdsSection2Label(Base):
         health: bool = False,
         environment: bool = False,
         signal_words: str = "",
+        id: Optional[int] = None,
+        deleted_at: Optional[str] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.bomb = bomb
@@ -69,3 +74,4 @@ class SdsSection2Label(Base):
         self.health = health
         self.environment = environment
         self.signal_words = signal_words
+        self.deleted_at = deleted_at

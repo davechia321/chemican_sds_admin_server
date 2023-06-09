@@ -20,6 +20,7 @@ class SdsSection14Create(SdsSection14Base):
 
 # Properties to receive via API on update
 class SdsSection14Update(SdsSection14Base):
+    id: Optional[int]
     sds_id: str
     un_number: str
     deleted_at: Optional[datetime] = None

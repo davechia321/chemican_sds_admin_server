@@ -1921,9 +1921,21 @@ def create_sds_analisys_completed() -> Sds:
                     hazardous_to_the_aquatic_environment_long_term="",
                     hazardous_to_the_ozone_layer="",
                 ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_ghs_reproductive_toxicities=[
+                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section2_ghs_toxicity_repeated_exposures=[
+                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section2_ghs_toxicity_single_exposures=[
+                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -2037,7 +2049,16 @@ def create_sds_analisys_completed() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                    )
+                    ),
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    ),
                 ],
             ),
         ],
@@ -2392,9 +2413,21 @@ def create_sds_analisys_assistant_done():
                     hazardous_to_the_aquatic_environment_long_term="",
                     hazardous_to_the_ozone_layer="",
                 ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_ghs_reproductive_toxicities=[
+                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section2_ghs_toxicity_repeated_exposures=[
+                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section2_ghs_toxicity_single_exposures=[
+                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
                 sds_section3_list=[
                     schemas.sds_section3.SdsSection3Create(
                         material_name="エタノール",
@@ -2866,9 +2899,21 @@ def create_sds_analisys_cross_check_done():
                     hazardous_to_the_aquatic_environment_long_term="",
                     hazardous_to_the_ozone_layer="",
                 ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_ghs_reproductive_toxicities=[
+                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section2_ghs_toxicity_repeated_exposures=[
+                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section2_ghs_toxicity_single_exposures=[
+                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
                 sds_section3_list=[
                     schemas.sds_section3.SdsSection3Create(
                         material_name="エタノール",
@@ -2986,6 +3031,42 @@ def create_sds_analisys_cross_check_done():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                    ),
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                    ),
+                ],
+                sds_section15_list=[
+                    schemas.sds_section15.SdsSection15Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        law="law",
+                        regulation1="regulation1",
+                        regulation2="regulation2",
+                        regulation3="regulation3",
+                        regulation4="regulation4",
+                        regulation5="regulation5",
+                        applicable=True,
+                        material_list=[
+                            schemas.sds_section15.SdsSection15MaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section15.SdsSection15CasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
                     )
                 ],
             ),

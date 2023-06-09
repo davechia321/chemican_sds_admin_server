@@ -16,6 +16,7 @@ class SdsSection1ManufacturerBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection1ManufacturerCreate(SdsSection1ManufacturerBase):
+    id: Optional[int] = None
     sds_id: str
     sds_product_id: int
     name: str
@@ -26,12 +27,24 @@ class SdsSection1ManufacturerCreate(SdsSection1ManufacturerBase):
 
 # Properties to receive via API on update
 class SdsSection1ManufacturerUpdate(SdsSection1ManufacturerBase):
+    id: Optional[int]
     sds_id: str
     sds_product_id: int
     name: str
     address: str
     phone: str
     deleted_at: Optional[datetime] = None
+
+# Properties to receive via API on creation
+class SdsSection1ManufacturerDelete(SdsSection1ManufacturerBase):
+    id: Optional[int] = None
+    sds_id: str
+    sds_product_id: int
+    name: str
+    address: str
+    phone: str
+    deleted_at: Optional[datetime] = None
+
 
 
 class SdsSection1ManufacturerInDBBase(SdsSection1ManufacturerBase):
@@ -63,6 +76,7 @@ class SdsSection1ImporterBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection1ImporterCreate(SdsSection1ImporterBase):
+    id: Optional[int] = None
     sds_id: str
     sds_product_id: int
     name: str
@@ -73,12 +87,24 @@ class SdsSection1ImporterCreate(SdsSection1ImporterBase):
 
 # Properties to receive via API on update
 class SdsSection1ImporterUpdate(SdsSection1ImporterBase):
+    id: Optional[int]
     sds_id: str
     sds_product_id: int
     name: str
     address: str
     phone: str
     deleted_at: Optional[datetime] = None
+
+# Properties to receive via API on creation
+class SdsSection1ImporterDelete(SdsSection1ImporterBase):
+    id: Optional[int] = None
+    sds_id: str
+    sds_product_id: int
+    name: str
+    address: str
+    phone: str
+    deleted_at: Optional[datetime] = None
+
 
 
 class SdsSection1ImporterInDBBase(SdsSection1ImporterBase):

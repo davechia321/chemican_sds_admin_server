@@ -46,6 +46,7 @@ class SdsSection2GhsBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection2GhsCreate(SdsSection2GhsBase):
+    id: Optional[int] = None
     explosives: str
     flammable_gases: str
     aerosols: str
@@ -86,6 +87,48 @@ class SdsSection2GhsCreate(SdsSection2GhsBase):
 
 # Properties to receive via API on update
 class SdsSection2GhsUpdate(SdsSection2GhsBase):
+    id: Optional[int]
+    explosives: str
+    flammable_gases: str
+    aerosols: str
+    oxidizing_gases: str
+    gases_under_pressure: str
+    flammable_liquids: str
+    flammable_solids: str
+    self_reactive: str
+    pyrophoric_liquids: str
+    pyrophoric_solids: str
+    self_heating: str
+    substances_and_mixtures: str
+    oxidizing_liquids: str
+    oxidizing_solids: str
+    organic_peroxides: str
+    corrosive_to_metals: str
+    desensitized_explosives: str
+    acute_toxicity_oral: str
+    acute_toxicity_dermal: str
+    acute_toxicity_inhalation_gases: str
+    acute_toxicity_inhalation_vapours: str
+    acute_toxicity_inhalation_dusts: str
+    acute_toxicity_inhalation_mists: str
+    skin_corrosion_irritation: str
+    serious_eye_damage_irritation: str
+    respiratory_sensitization: str
+    skin_sensitization: str
+    germ_cell_mutagenicity: str
+    carcinogenicity: str
+    aspiration_hazard: str
+    hazardous_to_the_aquatic_environment_acute: str
+    hazardous_to_the_aquatic_environment_long_term: str
+    hazardous_to_the_ozone_layer: str
+    sds_id: str
+    sds_product_id: int
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection2GhsDelete(SdsSection2GhsBase):
+    id: Optional[int] = None
     explosives: str
     flammable_gases: str
     aerosols: str
@@ -151,6 +194,7 @@ class SdsSection2GhsReproductiveToxicityBase(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection2GhsReproductiveToxicityCreate(SdsSection2GhsReproductiveToxicityBase):
+    id: Optional[int]
     text: str
     sds_id: str
     sds_product_id: Optional[int]
@@ -159,6 +203,16 @@ class SdsSection2GhsReproductiveToxicityCreate(SdsSection2GhsReproductiveToxicit
 
 # Properties to receive via API on update
 class SdsSection2GhsReproductiveToxicityUpdate(SdsSection2GhsReproductiveToxicityBase):
+    id: Optional[int]
+    text: str
+    sds_id: str
+    sds_product_id: Optional[int]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection2GhsReproductiveToxicityDelete(SdsSection2GhsReproductiveToxicityBase):
+    id: Optional[int]
     text: str
     sds_id: str
     sds_product_id: Optional[int]
@@ -196,6 +250,7 @@ class SdsSection2GhsToxicitySingleExposureBase(BaseModel):
 class SdsSection2GhsToxicitySingleExposureCreate(
     SdsSection2GhsToxicitySingleExposureBase
 ):
+    id: Optional[int]
     text: str
     sds_id: str
     sds_product_id: Optional[int]
@@ -206,6 +261,18 @@ class SdsSection2GhsToxicitySingleExposureCreate(
 class SdsSection2GhsToxicitySingleExposureUpdate(
     SdsSection2GhsToxicitySingleExposureBase
 ):
+    id: Optional[int]
+    text: str
+    sds_id: str
+    sds_product_id: Optional[int]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection2GhsToxicitySingleExposureDelete(
+    SdsSection2GhsToxicitySingleExposureBase
+):
+    id: Optional[int]
     text: str
     sds_id: str
     sds_product_id: Optional[int]
@@ -245,6 +312,7 @@ class SdsSection2GhsToxicityRepeatedExposureBase(BaseModel):
 class SdsSection2GhsToxicityRepeatedExposureCreate(
     SdsSection2GhsToxicityRepeatedExposureBase
 ):
+    id: Optional[int]
     text: str
     sds_id: str
     sds_product_id: Optional[int]
@@ -255,6 +323,18 @@ class SdsSection2GhsToxicityRepeatedExposureCreate(
 class SdsSection2GhsToxicityRepeatedExposureUpdate(
     SdsSection2GhsToxicityRepeatedExposureBase
 ):
+    id: Optional[int]
+    text: str
+    sds_id: str
+    sds_product_id: Optional[int]
+    deleted_at: Optional[datetime] = None
+
+
+# Properties to receive via API on creation
+class SdsSection2GhsToxicityRepeatedExposureDelete(
+    SdsSection2GhsToxicityRepeatedExposureBase
+):
+    id: Optional[int]
     text: str
     sds_id: str
     sds_product_id: Optional[int]

@@ -160,11 +160,7 @@
                 @update:manufacturer="
                   updateSection1Manufacturers($event, index)
                 "
-                @deleteData="deleteSection1Manufacturer(index)"
                 :isEditing="isEditing"
-                :length="
-                  products[productIndex].sds_section1_manufacturers.length
-                "
                 :isValid.sync="
                   isValidSection1Manufacturers[productIndex][index]
                 "
@@ -173,8 +169,8 @@
                 <v-btn
                   fab
                   color="primary"
-                  v-if="isEditing && products.length"
                   x-small
+                  v-if="isEditing && products.length"
                   @click="addSection1Manufacturer"
                 >
                   <v-icon> mdi-plus </v-icon>
@@ -195,17 +191,15 @@
                   ?.sds_section1_importers ?? []"
                 :importer="importer"
                 @update:importer="updateSection1Importers($event, index)"
-                @deleteData="deleteSection1Importer(index)"
                 :isEditing="isEditing"
-                :length="products[productIndex].sds_section1_importers.length"
                 :isValid.sync="isValidSection1Importers[productIndex][index]"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
                   fab
                   color="primary"
-                  v-if="isEditing && products.length"
                   x-small
+                  v-if="isEditing && products.length"
                   @click="addSection1Importer"
                 >
                   <v-icon> mdi-plus </v-icon>
@@ -280,7 +274,6 @@
                 @update:materialFormItems="updateMaterialFormItems"
                 @update:casFormItems="updateCasFormItems"
                 @update:data="updateSection3($event, index)"
-                @deleteData="deleteSection3(index)"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -306,15 +299,14 @@
                   v-for="(section8, index) in sdsSection8List"
                   :section8="section8"
                   :isEditing="isEditing"
-                  @deleteData="deleteSection8(index)"
                   @update:section8="updateSection8($event, index)"
                 />
                 <div class="d-flex justify-center">
                   <v-btn
                     fab
                     color="primary"
-                    v-if="isEditing"
                     x-small
+                    v-if="isEditing"
                     @click="addSection8"
                   >
                     <v-icon> mdi-plus </v-icon>
@@ -336,7 +328,6 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
-                  @deleteData="deleteSection8ACGIH(index)"
                   @update:section8ACGIH="updateSection8ACGIH($event, index)"
                   @update:materialFormItems="updateMaterialFormItems"
                   @update:casFormItems="updateCasFormItems"
@@ -368,7 +359,6 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
-                  @deleteData="deleteSection8JSOH(index)"
                   @update:section8JSOH="updateSection8JSOH($event, index)"
                   @update:materialFormItems="updateMaterialFormItems"
                   @update:casFormItems="updateCasFormItems"
@@ -398,7 +388,6 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
-                  @deleteData="deleteSection8DNELDMEL(index)"
                   @update:section8DNELDMEL="
                     updateSection8DNELDMEL($event, index)
                   "
@@ -434,7 +423,6 @@
                 :isEditing="isEditing"
                 :length="products[productIndex].sds_section9_list.length"
                 @update:data="updateSection9($event, index)"
-                @deleteData="deleteSection9(index)"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -480,7 +468,6 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
-                  @deleteData="deleteSection15(index, true)"
                   @update:section15="updateSection15($event, index)"
                   @update:materialFormItems="updateMaterialFormItems"
                   @update:casFormItems="updateCasFormItems"
@@ -489,7 +476,7 @@
                   <v-btn
                     color="primary"
                     v-if="isEditing && products.length"
-                    @click="addSection15(true)"
+                    @click="addSection15(1)"
                   >
                     <v-icon> mdi-plus </v-icon>該当を追加
                   </v-btn>
@@ -502,7 +489,6 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
-                  @deleteData="deleteSection15(index, false)"
                   @update:section15="updateSection15($event, index)"
                   @update:materialFormItems="updateMaterialFormItems"
                   @update:casFormItems="updateCasFormItems"
@@ -511,9 +497,9 @@
                   <v-btn
                     color="primary"
                     v-if="isEditing && products.length"
-                    @click="addSection15(false)"
+                    @click="addSection15(0)"
                   >
-                    <v-icon> mdi-plus </v-icon> 非該当を追加
+                    <v-icon> mdi-plus </v-icon>非該当を追加
                   </v-btn>
                 </div>
               </div>
@@ -602,6 +588,7 @@ export interface SdsProduct {
   sds_section2_ghs: {
     id: number;
     sds_id: string;
+    sds_product_id: number;
     explosives: string;
     flammableGases: string;
     aerosols: string;
@@ -730,7 +717,7 @@ export interface SdsProduct {
   sds_section8_acgih_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category: string;
     ppm: string;
     amount: string;
@@ -741,12 +728,12 @@ export interface SdsProduct {
     material_list: Array<{
       id: number;
       sds_id: string;
-      sds_section8_acgih_id: string;
+      sds_section8_acgih_id: number;
       material_name: string;
       cas_list: Array<{
         id: number;
         sds_id: string;
-        sds_section8_acgih_material_id: string;
+        sds_section8_acgih_material_id: number;
         cas_number: string;
         created_at: string;
         updated_at: string;
@@ -760,7 +747,7 @@ export interface SdsProduct {
   sds_section8_jsoh_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category_concentration: string;
     category_dust: string;
     category_dust_respirable: string;
@@ -773,12 +760,12 @@ export interface SdsProduct {
     material_list: Array<{
       id: number;
       sds_id: string;
-      sds_section8_jsoh_id: string;
+      sds_section8_jsoh_id: number;
       material_name: string;
       cas_list: Array<{
         id: number;
         sds_id: string;
-        sds_section8_jsoh_material_id: string;
+        sds_section8_jsoh_material_id: number;
         cas_number: string;
         created_at: string;
         updated_at: string;
@@ -792,7 +779,7 @@ export interface SdsProduct {
   sds_section8_dnel_dmel_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     category_user: string;
     category_term: string;
     category_dust_route: string;
@@ -806,12 +793,12 @@ export interface SdsProduct {
     material_list: Array<{
       id: number;
       sds_id: string;
-      sds_section8_dnel_dmel_id: string;
+      sds_section8_dnel_dmel_id: number;
       material_name: string;
       cas_list: Array<{
         id: number;
         sds_id: string;
-        sds_section8_dnel_dmel_material_id: string;
+        sds_section8_dnel_dmel_material_id: number;
         cas_number: string;
         created_at: string;
         updated_at: string;
@@ -825,7 +812,7 @@ export interface SdsProduct {
   sds_section15_list: Array<{
     id: number;
     sds_id: string;
-    sds_product_id: string;
+    sds_product_id: number;
     law: string;
     regulation1: string;
     regulation2: string;
@@ -839,12 +826,12 @@ export interface SdsProduct {
     material_list: Array<{
       id: number;
       sds_id: string;
-      sds_section15_id: string;
+      sds_section15_id: number;
       material_name: string;
       cas_list: Array<{
         id: number;
         sds_id: string;
-        sds_section15_material_id: string;
+        sds_section15_material_id: number;
         cas_number: string;
         created_at: string;
         updated_at: string;
@@ -901,6 +888,11 @@ const props = defineProps({
   pdf: {
     type: String,
     default: '',
+  },
+  uuid: {
+    type: String,
+    default: '',
+    required: true,
   },
   fileName: {
     type: String,
@@ -996,23 +988,6 @@ const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<string>('default');
 const productIndex = ref<number>(0);
 
-const isValidForm = computed((): boolean => {
-  return (
-    isValidSection1Manufacturers.value.flat().every((value) => value == true) &&
-    isValidSection1Importers.value.flat().every((value) => value == true) &&
-    isValidSection2Ghs.value.flat().every((value) => value == true) &&
-    isValidSection2Label.value.flat().every((value) => value == true) &&
-    isValidSection3.value.flat().every((value) => value == true) &&
-    isValidSection8.value.every((value) => value == true) &&
-    isValidSection8ACGIH.value.flat().every((value) => value == true) &&
-    isValidSection8JSOH.value.flat().every((value) => value == true) &&
-    isValidSection8DNELDMEL.value.flat().every((value) => value == true) &&
-    isValidSection9.value.flat().every((value) => value == true) &&
-    isValidSection14.value &&
-    isValidSection15.value.flat().every((value) => value == true)
-  );
-});
-
 const getFilteredSection15List = (isApplicable) => {
   return (
     props.products[productIndex.value]?.sds_section15_list?.filter(
@@ -1040,6 +1015,19 @@ const cancelEdit = () => {
 const endEdit = () => {
   selectedPdfDisplayDetailViewOption.value = 'none';
   isEditing.value = false;
+};
+
+const findIndexOfApplicable = (data, index, applicable) => {
+  let count = 0;
+  for (let i = 0; i < data.length; i++) {
+    if (data[i].applicable === applicable) {
+      if (count === index) {
+        return i;
+      }
+      count++;
+    }
+  }
+  return -1;
 };
 
 const showPrevSds = () => {
@@ -1075,14 +1063,14 @@ const addSection1Manufacturer = (): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section1_manufacturers.push({
     id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    name: '-',
-    address: '-',
-    phone: '-',
+    sds_id: props.uuid,
+    sds_product_id: updatedData[productIndex.value].id,
+    name: '',
+    address: '',
+    phone: '',
     created_at: '',
     updated_at: '',
-    deleted_at: '',
+    deleted_at: null,
   });
   isValidSection1Manufacturers.value[productIndex.value].push(false);
 
@@ -1093,32 +1081,159 @@ const addSection1Importer = (): void => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section1_importers.push({
     id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    name: '-',
-    address: '-',
-    phone: '-',
+    sds_id: props.uuid,
+    sds_product_id: updatedData[productIndex.value].id,
+    name: '',
+    address: '',
+    phone: '',
     created_at: '',
     updated_at: '',
-    deleted_at: '',
+    deleted_at: null,
   });
   isValidSection1Importers.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
 
-const deleteSection1Manufacturer = (index: number): void => {
+const addSection3 = (): void => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section1_manufacturers.splice(index, 1);
-  isValidSection1Manufacturers.value[productIndex.value].splice(index, 1);
+  updatedData[productIndex.value].sds_section3_list.push({
+    id: 0,
+    sds_id: props.uuid,
+    sds_product_id: updatedData[productIndex.value].id,
+    material_name: '',
+    concentration: '',
+    encs_number: '',
+    ishl_number: '',
+    sds_section3_cas_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  isValidSection3.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
 
-const deleteSection1Importer = (index: number): void => {
+const addSection8 = (): void => {
+  const updatedData = [...props.sdsSection8List];
+  updatedData.push({
+    id: 0,
+    sds_id: props.uuid,
+    skin_protection: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  isValidSection8.value.push(false);
+
+  emits('update:sdsSection8List', updatedData);
+};
+
+const addSection8ACGIH = (): void => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section1_importers.splice(index, 1);
-  isValidSection1Importers.value[productIndex.value].splice(index, 1);
+  updatedData[productIndex.value].sds_section8_acgih_list.push({
+    id: 0,
+    sds_id: props.uuid,
+    sds_product_id: updatedData[productIndex.value].id,
+    category: '',
+    ppm: '',
+    amount: '',
+    other: '',
+    material_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  isValidSection8ACGIH.value[productIndex.value].push(false);
+
+  emits('update:products', updatedData);
+};
+
+const addSection8DNELDMEL = (): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_dnel_dmel_list.push({
+    id: 0,
+    sds_id: props.uuid,
+    sds_product_id: updatedData[productIndex.value].id,
+    category_user: '',
+    category_term: '',
+    category_dust_route: '',
+    category_measurement: '',
+    ppm: '',
+    amount: '',
+    other: '',
+    material_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  isValidSection8DNELDMEL.value[productIndex.value].push(false);
+
+  emits('update:products', updatedData);
+};
+
+const addSection8JSOH = (): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section8_jsoh_list.push({
+    id: 0,
+    sds_id: props.uuid,
+    sds_product_id: updatedData[productIndex.value].id,
+    category_concentration: '',
+    category_dust: '',
+    category_dust_respirable: '',
+    ppm: '',
+    amount: '',
+    other: '',
+    material_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  isValidSection8JSOH.value[productIndex.value].push(false);
+
+  emits('update:products', updatedData);
+};
+
+const addSection9 = (): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section9_list.push({
+    id: 0,
+    sds_id: props.uuid,
+    sds_product_id: updatedData[productIndex.value].id,
+    condition: '',
+    flash_point: '',
+    physical_condition: '',
+    form: '',
+    measurement_method: '',
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  isValidSection9.value[productIndex.value].push(false);
+
+  emits('update:products', updatedData);
+};
+
+const addSection15 = (applicable: number): void => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section15_list.push({
+    id: 0,
+    sds_id: props.uuid,
+    sds_product_id: updatedData[productIndex.value].id,
+    law: '',
+    regulation1: '',
+    regulation2: '',
+    regulation3: '',
+    regulation4: '',
+    regulation5: '',
+    applicable: !!applicable,
+    material_list: [],
+    created_at: '',
+    updated_at: '',
+    deleted_at: null,
+  });
+  isValidSection15.value[productIndex.value].push(false);
 
   emits('update:products', updatedData);
 };
@@ -1154,214 +1269,36 @@ const updateSection2Label = (e: SdsSection2Label) => {
   emits('update:products', updatedData);
 };
 
+const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_ghs_reproductive_toxicities = e;
+
+  emits('update:products', updatedData);
+};
+
+const updateSpecificTargetOrganToxicitySingleExposures = (
+  e: Array<ToxicitySingleExposure>
+) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_ghs_toxicity_single_exposures =
+    e;
+
+  emits('update:products', updatedData);
+};
+
+const updateSpecificTargetOrganToxicityRepeatedExposures = (
+  e: Array<ToxicityRepeatedExposure>
+) => {
+  const updatedData = [...props.products];
+  updatedData[productIndex.value].sds_section2_ghs_toxicity_repeated_exposures =
+    e;
+
+  emits('update:products', updatedData);
+};
+
 const updateSection3 = (e: SdsSection3, index: number) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section3_list[index] = e;
-
-  emits('update:products', updatedData);
-};
-
-const deleteSection3 = (index: number): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section3_list.splice(index, 1);
-  isValidSection3.value[productIndex.value].splice(index, 1);
-
-  emits('update:data', updatedData);
-};
-
-const addSection3 = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section3_list.push({
-    id: 0,
-    material_name: '-',
-    concentration: '-',
-    encs_number: '-',
-    ishl_number: '-',
-    sds_id: '',
-    sds_product_id: 0,
-    sds_section3_cas_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: '',
-  });
-  isValidSection3.value[productIndex.value].push(false);
-
-  emits('update:data', updatedData);
-};
-
-const addSection8 = (): void => {
-  const updatedData = [...props.sdsSection8List];
-  updatedData.push({
-    id: 0,
-    sds_id: '',
-    skin_protection: '-',
-    created_at: '',
-    updated_at: '',
-    deleted_at: '',
-  });
-  isValidSection8.value.push(false);
-
-  emits('update:sdsSection8List', updatedData);
-};
-
-const addSection8ACGIH = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_acgih_list.push({
-    id: 0,
-    sds_id: '',
-    sds_product_id: '',
-    category: '-',
-    ppm: '-',
-    amount: '-',
-    other: '-',
-    material_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: '',
-  });
-  isValidSection8ACGIH.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const addSection8DNELDMEL = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_dnel_dmel_list.push({
-    id: 0,
-    sds_id: '',
-    sds_product_id: '',
-    category_user: '-',
-    category_term: '-',
-    category_dust_route: '-',
-    category_measurement: '-',
-    ppm: '-',
-    amount: '-',
-    other: '-',
-    material_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: '',
-  });
-  isValidSection8DNELDMEL.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const addSection8JSOH = (): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_jsoh_list.push({
-    id: 0,
-    sds_id: '',
-    sds_product_id: '',
-    category_concentration: '-',
-    category_dust: '-',
-    category_dust_respirable: '-',
-    ppm: '-',
-    amount: '-',
-    other: '-',
-    material_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: '',
-  });
-  isValidSection8JSOH.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const deleteSection8 = (index: number): void => {
-  const updatedData = [...props.sdsSection8List];
-  updatedData.splice(index, 1);
-  isValidSection8.value.splice(index, 1);
-
-  emits('update:sdsSection8List', updatedData);
-};
-
-const deleteSection8ACGIH = (index: number): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_acgih_list.splice(index, 1);
-  isValidSection8ACGIH.value[productIndex.value].splice(index, 1);
-
-  emits('update:products', updatedData);
-};
-
-const deleteSection8DNELDMEL = (index: number): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_dnel_dmel_list.splice(index, 1);
-  isValidSection8DNELDMEL.value[productIndex.value].splice(index, 1);
-
-  emits('update:products', updatedData);
-};
-
-const deleteSection8JSOH = (index: number): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section8_jsoh_list.splice(index, 1);
-  isValidSection8JSOH.value[productIndex.value].splice(index, 1);
-
-  emits('update:products', updatedData);
-};
-
-const findIndexOfApplicable = (data, index, applicable) => {
-  let count = 0;
-  for (let i = 0; i < data.length; i++) {
-    if (data[i].applicable === applicable) {
-      if (count === index) {
-        return i;
-      }
-      count++;
-    }
-  }
-  return -1;
-};
-
-const addSection15 = (applicable): void => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section15_list.push({
-    id: 0,
-    sds_id: '',
-    sds_product_id: '',
-    law: '',
-    regulation1: '',
-    regulation2: '',
-    regulation3: '',
-    regulation4: '',
-    regulation5: '',
-    applicable: applicable,
-    material_list: [],
-    created_at: '',
-    updated_at: '',
-    deleted_at: '',
-  });
-
-  isValidSection15.value[productIndex.value] =
-    isValidSection15.value[productIndex.value] || [];
-  isValidSection15.value[productIndex.value].push(false);
-
-  emits('update:products', updatedData);
-};
-
-const deleteSection15 = (index: number, applicable: boolean): void => {
-  const updatedData = [...props.products];
-  const data = updatedData[productIndex.value].sds_section15_list;
-  const indexOfApplicable = findIndexOfApplicable(data, index, applicable);
-
-  data.splice(indexOfApplicable, 1);
-  isValidSection15.value[productIndex.value].splice(index, 1);
-
-  emits('update:products', updatedData);
-};
-
-const updateSection15 = (e: SdsSection15, section15Index: number) => {
-  const updatedData = [...props.products];
-  const data = updatedData[productIndex.value].sds_section15_list;
-  const indexOfApplicable = findIndexOfApplicable(
-    data,
-    section15Index,
-    e.applicable
-  );
-
-  data.splice(indexOfApplicable, 1, e);
-  isValidSection15.value[productIndex.value].splice(section15Index, 1);
 
   emits('update:products', updatedData);
 };
@@ -1398,14 +1335,6 @@ const updateSection8JSOH = (e: SdsSection8JSOH, section8Index: number) => {
   emits('update:products', updatedData);
 };
 
-const deleteSection9 = (index: number) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section9_list.splice(index, 1);
-  isValidSection9.value[productIndex.value].splice(index, 1);
-
-  emits('update:products', updatedData);
-};
-
 const updateSection9 = (e: SdsSection9, index: number) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section9_list[index] = e;
@@ -1413,22 +1342,21 @@ const updateSection9 = (e: SdsSection9, index: number) => {
   emits('update:products', updatedData);
 };
 
-const addSection9 = (): void => {
+const updateUnNumber = (e: string) => {
+  emits('update:unNumber', e);
+};
+
+const updateSection15 = (e: SdsSection15, section15Index: number) => {
   const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section9_list.push({
-    id: 0,
-    sds_id: '',
-    sds_product_id: 0,
-    condition: '-',
-    flash_point: '-',
-    physical_condition: '-',
-    form: '-',
-    measurement_method: '-',
-    created_at: '',
-    updated_at: '',
-    deleted_at: '',
-  });
-  isValidSection9.value[productIndex.value].push(false);
+  const data = updatedData[productIndex.value].sds_section15_list;
+  const indexOfApplicable = findIndexOfApplicable(
+    data,
+    section15Index,
+    e.applicable
+  );
+
+  data.splice(indexOfApplicable, 1, e);
+  isValidSection15.value[productIndex.value].splice(section15Index, 1);
 
   emits('update:products', updatedData);
 };
@@ -1459,37 +1387,6 @@ const updateNote = (e: Object) => {
 
 const updatePdf = (e: Object) => {
   emits('update:pdf', e);
-};
-
-const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_ghs_reproductive_toxicities = e;
-
-  emits('update:products', updatedData);
-};
-
-const updateSpecificTargetOrganToxicitySingleExposures = (
-  e: Array<ToxicitySingleExposure>
-) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_ghs_toxicity_single_exposures =
-    e;
-
-  emits('update:products', updatedData);
-};
-
-const updateSpecificTargetOrganToxicityRepeatedExposures = (
-  e: Array<ToxicityRepeatedExposure>
-) => {
-  const updatedData = [...props.products];
-  updatedData[productIndex.value].sds_section2_ghs_toxicity_repeated_exposures =
-    e;
-
-  emits('update:products', updatedData);
-};
-
-const updateUnNumber = (e: string) => {
-  emits('update:unNumber', e);
 };
 
 const pdpageScalefApp = computed((): string => {

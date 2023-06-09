@@ -5,10 +5,13 @@
     @input="updateIsValid"
     ref="form"
   >
-    <v-simple-table class="pl-5 pr-5 pb-5">
+    <v-simple-table class="pl-5 pr-5 pb-5" style="position: relative">
+      <v-overlay absolute :value="!!manufacturer.deleted_at" opacity="0.2"
+        >削除するアイテム</v-overlay
+      >
       <tbody>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">製造者または輸入者の名称</td>
           <td v-if="!isEditing">
             <div>{{ manufacturer.name }}</div>
@@ -24,10 +27,49 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2">
-            <v-btn fab color="error" x-small @click="deleteData">
-              <v-icon> mdi-minus </v-icon>
-            </v-btn>
+          <td class="col-1" v-if="isEditing">
+            <v-dialog v-model="deleteSection1Modal" width="500">
+              <template v-slot:activator="dialogActivator">
+                <v-btn
+                  fab
+                  color="error"
+                  x-small
+                  @click="openDeleteSection1Modal"
+                  v-on="dialogActivator.on"
+                  v-bind="dialogActivator.attrs"
+                >
+                  <v-icon> mdi-minus </v-icon>
+                </v-btn>
+              </template>
+
+              <v-card>
+                <v-card-title class="text-h5 lighten-2">
+                  第1章の輸入社情報のデータを削除しますか
+                </v-card-title>
+
+                <v-divider></v-divider>
+                <v-card-text>
+                  「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+                  <p>削除するデータ</p>
+                  名前: {{ manufacturer.name }}<br />
+                  電話番号: {{ manufacturer.phone }}<br />
+                  住所: {{ manufacturer.address }}<br />
+                </v-card-text>
+                <v-card-actions>
+                  <v-btn
+                    color="error"
+                    text
+                    @click="deleteData(), closeDeleteSection1Modal()"
+                  >
+                    削除する
+                  </v-btn>
+                  <v-spacer></v-spacer>
+                  <v-btn color="gray" text @click="closeDeleteSection1Modal">
+                    キャンセル
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
           </td>
           <td class="content-item-title col-4">製造者または輸入者の住所</td>
           <td v-if="!isEditing">
@@ -44,7 +86,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">製造者または輸入者の電話番号</td>
           <td>
             <v-combobox
@@ -68,6 +110,7 @@
 </template>
 
 <script setup lang="ts">
+import { DateTime } from 'luxon';
 import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
 import { isNumberAndHyphenArray, requiredSelection } from '@/lib/rule';
@@ -90,10 +133,6 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  length: {
-    type: Number,
-    default: 0,
-  },
   manufacturer: {
     type: Object as PropType<SdsSection1Manufacturer>,
     required: true,
@@ -103,12 +142,19 @@ const props = defineProps({
 
 const isValid = ref<boolean>(false);
 const form = ref<any | null>(null);
+const deleteSection1Modal = ref<boolean>(false);
 
 const emits = defineEmits<{
   (e: 'update:isValid', data: boolean): void;
   (e: 'update:manufacturer', data: SdsSection1Manufacturer): void;
-  (e: 'deleteData'): void;
 }>();
+
+const openDeleteSection1Modal = (): void => {
+  deleteSection1Modal.value = true;
+};
+const closeDeleteSection1Modal = (): void => {
+  deleteSection1Modal.value = false;
+};
 
 const updateIsValid = (e: boolean) => {
   emits('update:isValid', e);
@@ -151,7 +197,10 @@ const updatePhone = (e: Array<null | FormItem | string>) => {
   emits('update:manufacturer', data);
 };
 const deleteData = (): void => {
-  emits('deleteData');
+  const data = { ...props.manufacturer };
+  data.deleted_at = DateTime.local().toString();
+
+  emits('update:manufacturer', data);
 };
 
 onMounted((): void => {

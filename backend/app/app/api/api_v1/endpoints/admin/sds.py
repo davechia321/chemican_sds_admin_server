@@ -17,6 +17,7 @@ from app.core.config import settings
 from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.slack import sendSlackNotification
+from app.plugin.dateparser import parse_datetime_string
 from app.schemas.assistant_log import AssistantLogBase, AssistantLogCreate
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.sds import SdsBase, SdsUpdateStatusId
@@ -238,36 +239,52 @@ class UpdateAdminSdsStartWork(BaseModel):
 
 
 class SdsUpdateBodySection8(BaseModel):
+    id: int
     skin_protection: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8ACGIHCas(BaseModel):
+    sds_section8_acgih_material_id: int
     cas_number: str
 
 
 class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
+    id: int
+    sds_section8_acgih_id: int
     material_name: str
     cas_list: List[SdsUpdateBodySection8ACGIHCas]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8ACGIH(BaseModel):
+    id: int
+    sds_product_id: int
     category: str
     ppm: str
     amount: str
     other: str
     material_list: List[SdsUpdateBodySection8ACGIHMaterial]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8DNELDMELCas(BaseModel):
+    sds_section8_dnel_dmel_material_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
+    id: int
+    sds_section8_dnel_dmel_id: int
     material_name: str
     cas_list: List[SdsUpdateBodySection8DNELDMELCas]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8DNELDMEL(BaseModel):
+    id: int
+    sds_product_id: int
     category_user: str
     category_term: str
     category_dust_route: str
@@ -276,18 +293,26 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
     amount: str
     other: str
     material_list: List[SdsUpdateBodySection8DNELDMELMaterial]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8JSOHCas(BaseModel):
+    sds_section8_jsoh_material_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8JSOHMaterial(BaseModel):
+    id: int
+    sds_section8_jsoh_id: int
     material_name: str
     cas_list: List[SdsUpdateBodySection8JSOHCas]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8JSOH(BaseModel):
+    id: int
+    sds_product_id: int
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
@@ -295,18 +320,26 @@ class SdsUpdateBodySection8JSOH(BaseModel):
     amount: str
     other: str
     material_list: List[SdsUpdateBodySection8JSOHMaterial]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection15Cas(BaseModel):
+    sds_section15_material_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection15Material(BaseModel):
+    id: int
+    sds_section15_id: int
     material_name: str
     cas_list: List[SdsUpdateBodySection15Cas]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection15(BaseModel):
+    id: int
+    sds_product_id: int
     law: str
     regulation1: str
     regulation2: str
@@ -315,6 +348,7 @@ class SdsUpdateBodySection15(BaseModel):
     regulation5: str
     applicable: bool
     material_list: List[SdsUpdateBodySection15Material]
+    deleted_at: Optional[str]
 
 
 class SdsSection15Update(SdsUpdateBodySection15):
@@ -334,38 +368,54 @@ class GetSdsSection15(SdsUpdateBodySection15):
 
 
 class SdsUpdateBodySection3Cas(BaseModel):
+    sds_section3_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection3(BaseModel):
+    id: int
+    sds_product_id: int
     material_name: str
     concentration: str
     encs_number: str
     ishl_number: str
     sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection9(BaseModel):
+    id: int
+    sds_product_id: int
     condition: str
     flash_point: str
     physical_condition: str
     form: str
     measurement_method: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyImporter(BaseModel):
+    id: int
+    sds_product_id: int
     name: str
     address: str
     phone: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyManufacturer(BaseModel):
+    id: int
+    sds_product_id: int
     name: str
     address: str
     phone: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection2Label(BaseModel):
+    id: int
+    sds_product_id: int
     bomb: bool
     fire: bool
     fire_circle: bool
@@ -376,9 +426,12 @@ class SdsUpdateBodySection2Label(BaseModel):
     health: bool
     environment: bool
     signal_words: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection2Ghs(BaseModel):
+    id: int
+    sds_product_id: int
     oxidizing_gases: str
     substances_and_mixtures: str
     acute_toxicity_dermal: str
@@ -412,21 +465,32 @@ class SdsUpdateBodySection2Ghs(BaseModel):
     hazardous_to_the_ozone_layer: str
     self_heating: str
     serious_eye_damage_irritation: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection2ReproductiveToxicity(BaseModel):
+    id: int
+    sds_product_id: int
     text: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection2ToxicitySingleExposure(BaseModel):
+    id: int
+    sds_product_id: int
     text: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection2ToxicityRepeatedExposure(BaseModel):
+    id: int
+    sds_product_id: int
     text: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyProduct(BaseModel):
+    id: int
     name: str
     sds_section2_label: SdsUpdateBodySection2Label
     sds_section2_ghs: SdsUpdateBodySection2Ghs
@@ -447,6 +511,12 @@ class SdsUpdateBodyProduct(BaseModel):
     sds_section15_list: List[SdsUpdateBodySection15]
     importers: List[SdsUpdateBodyImporter]
     manufacturers: List[SdsUpdateBodyManufacturer]
+    deleted_at: Optional[str]
+
+
+class SdsUpdateBodySection14(BaseModel):
+    id: int
+    un_number: str
 
 
 class UpdateSdsSdsProductSection3Cas(BaseModel):
@@ -546,24 +616,7 @@ class UpdateSdsSdsProductSection1Manufacturer(BaseModel):
 
 class UpdateSdsSdsSection2Label(BaseModel):
     id: int
-    name: str
-    sds_id: str
-    sds_section3_list: List[UpdateSdsSdsProductSection3]
-    sds_section9_list: List[UpdateSdsSdsProductSection9]
-    sds_section8_acgih_list: List[UpdateSdsSection8ACGIH]
-    sds_section8_dnel_dmel_list: List[UpdateSdsSection8DNELDMEL]
-    sds_section8_jsoh_list: List[UpdateSdsSection8JSOH]
-    sds_section15_list: List[SdsSection15Update]
-    sds_section1_importers: List[UpdateSdsSdsProductSection1Importer]
-    sds_section1_manufacturer: List[UpdateSdsSdsProductSection1Manufacturer]
-    created_at: datetime
-    updated_at: datetime
-    deleted_at: Optional[datetime]
-
-
-class UpdateSdsSdsSection14(BaseModel):
-    id: int
-    sds_id: str
+    sds_product_id: int
     bomb: bool
     fire: bool
     fire_circle: bool
@@ -574,9 +627,7 @@ class UpdateSdsSdsSection14(BaseModel):
     health: bool
     environment: bool
     signal_words: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime]
+    deleted_at: Optional[str]
 
 
 class UpdateSdsSdsSection2Ghs(BaseModel):
@@ -1088,27 +1139,18 @@ def get_sdses(
             show_deleted_sds=show_deleted_sds,
         )
 
-        res = jsonable_encoder(
-            {
-                "sdses": sdses,
-                "total": total,
-            }
-        )
+        res = jsonable_encoder({"sdses": sdses, "total": total,})
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/expired")
 def get_expired_sdses(
-    *,
-    db: Session = Depends(deps.get_db),
+    *, db: Session = Depends(deps.get_db),
 ):
     try:
         sdses = crud.sds.get_expired_sdses(db)
@@ -1118,17 +1160,13 @@ def get_expired_sdses(
             for sds in sdses[i * LIMIT : i * LIMIT + LIMIT]:
                 text += f"【企業名】{sds.company.name}【PDF名】{sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}{'【一次入力者】'+sds.assistant_logs[0].user.first_name if len(sds.assistant_logs)> 0 else ''}{'【二次入力者】'+sds.assistant_log_cross_checks[0].user.first_name if len(sds.assistant_log_cross_checks)> 0 else ''}\n"  # noqa
             sendSlackNotification(
-                url=settings.SLACK_WEBHOOK_URL_LOG,
-                text=text,  # noqa
+                url=settings.SLACK_WEBHOOK_URL_LOG, text=text,  # noqa
             )
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{sds_uuid}", response_model=GetSds)
@@ -1159,25 +1197,15 @@ def get_sds(
             has_sds_type=True,
         )
         if sds is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
-        res = jsonable_encoder(
-            {
-                "sds": sds,
-            }
-        )
+        res = jsonable_encoder({"sds": sds,})
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_uuid}/assistant/log/start", response_model=UpdateAdminSdsStartWork)
@@ -1190,23 +1218,17 @@ def update_admin_sds_assistant_log(
     try:
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_uuid, has_assistant_log=True)
         if prev_sds is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_logs) > 0:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdateStatusId(
-            status_id=StatusId.ASSISTANT_CHECKING,
+        obj_in = SdsUpdateStatusId(status_id=StatusId.ASSISTANT_CHECKING,)
+        next_sds = crud.sds.update_sds_status_id(
+            db=db, sds_id=prev_sds.uuid, obj_in=obj_in
         )
-        next_sds = crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)
 
         obj_in_assistant_log = AssistantLogCreate(
             id=None,
@@ -1219,21 +1241,13 @@ def update_admin_sds_assistant_log(
         assistant_log = crud.assistant_log.create(db=db, obj_in=obj_in_assistant_log)
         db.commit()
 
-        res = jsonable_encoder(
-            {
-                "sds": next_sds,
-                "assistant_log": assistant_log,
-            }
-        )
+        res = jsonable_encoder({"sds": next_sds, "assistant_log": assistant_log,})
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put(
@@ -1250,23 +1264,17 @@ def update_admin_sds_assistant_log_crosscheck(
             db=db, uuid=sds_uuid, has_assistant_log_cross_check=True
         )
         if prev_sds is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # 複数人へのアサインはできないようにする
         if len(prev_sds.assistant_log_cross_checks) > 0:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdateStatusId(
-            status_id=StatusId.CROSSCHECKING,
+        obj_in = SdsUpdateStatusId(status_id=StatusId.CROSSCHECKING,)
+        next_sds = crud.sds.update_sds_status_id(
+            db=db, sds_id=prev_sds.uuid, obj_in=obj_in
         )
-        next_sds = crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckCreate(
             id=None,
@@ -1282,20 +1290,14 @@ def update_admin_sds_assistant_log_crosscheck(
         db.commit()
 
         res = jsonable_encoder(
-            {
-                "sds": next_sds,
-                "assistant_log_cross_check": assistant_log_cross_check,
-            }
+            {"sds": next_sds, "assistant_log_cross_check": assistant_log_cross_check,}
         )
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_id}", response_model=UpdateSds)
@@ -1307,9 +1309,9 @@ async def update_sds(
     status_id: str = Body(default=""),
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
-    un_number: str = Body(default=""),
+    sds_section14: SdsUpdateBodySection14 = Body(default=""),
     updated_by: str = Body(default=""),
-    sds_section8_list: List[str] = Body(default=[]),
+    sds_section8_list: List[SdsUpdateBodySection8] = Body(default=[]),
     products: List[SdsUpdateBodyProduct] = Body(default=[]),
     supervisor: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
@@ -1345,16 +1347,10 @@ async def update_sds(
             has_sds_type=False,
         )
         if prev_sds is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         # ユーザーが編集中または完了にした場合は編集できなくする
         if prev_sds.status_id >= StatusId.PROCESSED:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # Admin以外はステータス変更をできなくする
         if supervisor.role_id <= RoleId.SUPERVISOR:
@@ -1364,6 +1360,7 @@ async def update_sds(
             db=db,
             sds_id=sds_id,
             obj_in=schemas.SdsUpdate(
+                id=prev_sds.id,
                 uuid=sds_id,
                 company_id=prev_sds.company_id,
                 deleted_at=None,
@@ -1385,6 +1382,7 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsProductUpdate(
+                    id=product.id,
                     name=product.name,
                     sds_id=sds_id,
                     sds_section15_list=[],
@@ -1400,6 +1398,7 @@ async def update_sds(
                     sds_section8_dnel_dmel_list=[],
                     sds_section8_acgih_list=[],
                     sds_section9_list=[],
+                    deleted_at=parse_datetime_string(product.deleted_at),
                 )
                 for product in products
             ],
@@ -1409,11 +1408,13 @@ async def update_sds(
             sds_id=sds_id,
             obj_in_importers=[
                 schemas.SdsSection1ImporterUpdate(
+                    id=importer.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     name=importer.name,
                     address=importer.address,
                     phone=importer.phone,
+                    deleted_at=parse_datetime_string(importer.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for importer in product.importers
@@ -1425,14 +1426,16 @@ async def update_sds(
             sds_id=sds_id,
             obj_in_manufacturer=[
                 schemas.SdsSection1ManufacturerUpdate(
+                    id=manufacturer.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    name=importer.name,
-                    address=importer.address,
-                    phone=importer.phone,
+                    name=manufacturer.name,
+                    address=manufacturer.address,
+                    phone=manufacturer.phone,
+                    deleted_at=parse_datetime_string(manufacturer.deleted_at),
                 )
                 for i, product in enumerate(products)
-                for importer in product.manufacturers
+                for manufacturer in product.manufacturers
             ],
         )
 
@@ -1441,9 +1444,9 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2GhsUpdate(
+                    id=product.sds_section2_ghs.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     explosives=product.sds_section2_ghs.explosives,
                     flammable_gases=product.sds_section2_ghs.flammable_gases,
                     aerosols=product.sds_section2_ghs.aerosols,
@@ -1477,6 +1480,9 @@ async def update_sds(
                     hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
                     hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
                     hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
+                    deleted_at=parse_datetime_string(
+                        product.sds_section2_ghs.deleted_at
+                    ),
                 )
                 for i, product in enumerate(products)
             ],
@@ -1487,9 +1493,9 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2LabelUpdate(
+                    id=product.sds_section2_label.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     bomb=product.sds_section2_label.bomb,
                     fire=product.sds_section2_label.fire,
                     fire_circle=product.sds_section2_label.fire_circle,
@@ -1500,6 +1506,9 @@ async def update_sds(
                     health=product.sds_section2_label.health,
                     environment=product.sds_section2_label.environment,
                     signal_words=product.sds_section2_label.signal_words,
+                    deleted_at=parse_datetime_string(
+                        product.sds_section2_label.deleted_at
+                    ),
                 )
                 for i, product in enumerate(products)
             ],
@@ -1510,10 +1519,11 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2GhsReproductiveToxicityUpdate(
+                    id=toxicity.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     text=toxicity.text,
+                    deleted_at=parse_datetime_string(toxicity.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_reproductive_toxicities
@@ -1525,10 +1535,11 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2GhsToxicitySingleExposureUpdate(
+                    id=toxicity.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     text=toxicity.text,
+                    deleted_at=parse_datetime_string(toxicity.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_toxicity_single_exposures
@@ -1540,10 +1551,11 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2GhsToxicityRepeatedExposureUpdate(
+                    id=toxicity.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     text=toxicity.text,
+                    deleted_at=parse_datetime_string(toxicity.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
@@ -1555,17 +1567,21 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection3Update(
+                    id=sec3.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     material_name=sec3.material_name,
                     concentration=sec3.concentration,
                     encs_number=sec3.encs_number,
                     ishl_number=sec3.ishl_number,
+                    deleted_at=parse_datetime_string(sec3.deleted_at),
                     sds_section3_cas_list=[
                         schemas.SdsSection3CasUpdate(
+                            id=None,
+                            sds_id=sds_id,
+                            sds_section3_id=cas.sds_section3_id,
                             cas_number=cas.cas_number,
-                            deleted_at=None,
+                            deleted_at=parse_datetime_string(cas.deleted_at),
                         )
                         for cas in sec3.sds_section3_cas_list
                     ],
@@ -1580,11 +1596,12 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8Update(
+                    id=section8.id,
                     sds_id=sds_id,
-                    deleted_at=None,
-                    skin_protection=skin_protection,
+                    skin_protection=section8.skin_protection,
+                    deleted_at=parse_datetime_string(section8.deleted_at),
                 )
-                for skin_protection in sds_section8_list
+                for section8 in sds_section8_list
             ],
         )
 
@@ -1593,18 +1610,26 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8ACGIHUpdate(
+                    id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     category=section8.category,
                     ppm=section8.ppm,
                     amount=section8.amount,
                     other=section8.other,
+                    deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
                         schemas.SdsSection8ACGIHMaterialUpdate(
+                            id=material.id,
+                            sds_id=sds_id,
                             material_name=material.material_name,
+                            sds_section8_acgih_id=material.sds_section8_acgih_id,
+                            deleted_at=parse_datetime_string(material.deleted_at),
                             cas_list=[
                                 schemas.SdsSection8ACGIHCasUpdate(
+                                    id=None,
+                                    sds_id=sds_id,
+                                    sds_section8_acgih_material_id=cas.sds_section8_acgih_material_id,
                                     cas_number=cas.cas_number,
                                 )
                                 for cas in material.cas_list
@@ -1623,20 +1648,28 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8JSOHUpdate(
+                    id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     category_concentration=section8.category_concentration,
                     category_dust=section8.category_dust,
                     category_dust_respirable=section8.category_dust_respirable,
                     ppm=section8.ppm,
                     amount=section8.amount,
                     other=section8.other,
+                    deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
                         schemas.SdsSection8JSOHMaterialUpdate(
+                            id=material.id,
+                            sds_id=sds_id,
                             material_name=material.material_name,
+                            sds_section8_jsoh_id=material.sds_section8_jsoh_id,
+                            deleted_at=parse_datetime_string(material.deleted_at),
                             cas_list=[
                                 schemas.SdsSection8JSOHCasUpdate(
+                                    id=None,
+                                    sds_id=sds_id,
+                                    sds_section8_jsoh_material_id=cas.sds_section8_jsoh_material_id,
                                     cas_number=cas.cas_number,
                                 )
                                 for cas in material.cas_list
@@ -1655,9 +1688,9 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8DNELDMELUpdate(
+                    id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     category_user=section8.category_user,
                     category_term=section8.category_term,
                     category_dust_route=section8.category_dust_route,
@@ -1665,11 +1698,19 @@ async def update_sds(
                     ppm=section8.ppm,
                     amount=section8.amount,
                     other=section8.other,
+                    deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
                         schemas.SdsSection8DNELDMELMaterialUpdate(
+                            id=material.id,
+                            sds_id=sds_id,
+                            sds_section8_dnel_dmel_id=material.sds_section8_dnel_dmel_id,
                             material_name=material.material_name,
+                            deleted_at=parse_datetime_string(material.deleted_at),
                             cas_list=[
                                 schemas.SdsSection8DNELDMELCasUpdate(
+                                    id=None,
+                                    sds_id=sds_id,
+                                    sds_section8_dnel_dmel_material_id=cas.sds_section8_dnel_dmel_material_id,
                                     cas_number=cas.cas_number,
                                 )
                                 for cas in material.cas_list
@@ -1688,6 +1729,7 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection9Update(
+                    id=section9.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     condition=section9.condition,
@@ -1695,6 +1737,7 @@ async def update_sds(
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
+                    deleted_at=parse_datetime_string(section9.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for section9 in product.sds_section9_list
@@ -1705,9 +1748,10 @@ async def update_sds(
             db=db,
             sds_id=sds_id,
             obj_in=schemas.SdsSection14Update(
+                id=sds_section14.id,
                 sds_id=sds_id,
                 deleted_at=None,
-                un_number=un_number,
+                un_number=sds_section14.un_number,
             ),
         )
 
@@ -1716,6 +1760,7 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection15Update(
+                    id=section15.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     law=section15.law,
@@ -1725,15 +1770,19 @@ async def update_sds(
                     regulation4=section15.regulation4,
                     regulation5=section15.regulation5,
                     applicable=section15.applicable,
+                    deleted_at=parse_datetime_string(section15.deleted_at),
                     material_list=[
                         schemas.SdsSection15MaterialUpdate(
+                            id=material.id,
                             sds_id=sds_id,
-                            sds_section15_id=None,
+                            sds_section15_id=material.sds_section15_id,
                             material_name=material.material_name,
+                            deleted_at=parse_datetime_string(material.deleted_at),
                             cas_list=[
                                 schemas.SdsSection15CasUpdate(
+                                    id=None,
                                     sds_id=sds_id,
-                                    sds_section15_material_id=None,
+                                    sds_section15_material_id=cas.sds_section15_material_id,
                                     cas_number=cas.cas_number,
                                 )
                                 for cas in material.cas_list
@@ -1754,10 +1803,7 @@ async def update_sds(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{sds_id}/status_id", response_model=UpdateSds)
@@ -1775,13 +1821,10 @@ async def update_sds_status_id(
         prev_sds = crud.sds.get_sds(db=db, uuid=sds_id)
 
         if prev_sds is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存
-        crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)
+        crud.sds.update_sds_status_id(db=db, sds_id=prev_sds.uuid, obj_in=obj_in)
 
         db.commit()
 
@@ -1790,10 +1833,7 @@ async def update_sds_status_id(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("/delete")
@@ -1811,10 +1851,7 @@ def delete_company_sdses(
         None
     """
     try:
-        sdses = crud.sds.get_sdses_by_uuid(
-            db=db,
-            uuid_list=sds_uuid_list,
-        )
+        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
         for sds in sdses:
             if sds.status_id in [
@@ -1824,9 +1861,7 @@ def delete_company_sdses(
             ]:
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
         sdses = crud.sds.updateDeletedAtBulk(
-            db=db,
-            uuid_list=sds_uuid_list,
-            deleted_at=datetime.now(),
+            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.now(),
         )
         db.commit()
         res = jsonable_encoder(sdses)

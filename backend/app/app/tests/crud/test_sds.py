@@ -318,11 +318,11 @@ def test_get_sds(
         assert len(product.sds_section8_acgih_list) == 1
         assert len(product.sds_section8_jsoh_list) == 1
         assert len(product.sds_section8_dnel_dmel_list) == 1
-        assert len(product.sds_section9_list) == 1
+        assert len(product.sds_section9_list) == 2
 
-        assert len(product.sds_section2_ghs_reproductive_toxicities) == 0
-        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 0
-        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 0
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 1
 
     assert (
         sds.sds_section14.un_number

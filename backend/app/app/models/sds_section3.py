@@ -42,7 +42,9 @@ class SdsSection3Cas(Base):
         sds_section3_id: int,
         cas_number: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section3_id = sds_section3_id
         self.cas_number = cas_number
@@ -83,7 +85,8 @@ class SdsSection3(Base):
         "SdsProduct", back_populates="sds_section3_list", lazy="noload"
     )
     sds_section3_cas_list = relationship(
-        "SdsSection3Cas", back_populates="sds_section3", uselist=True, lazy="joined"
+        "SdsSection3Cas", back_populates="sds_section3", uselist=True, lazy="joined",
+        primaryjoin="and_(SdsSection3.id==SdsSection3Cas.sds_section3_id, SdsSection3Cas.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -96,7 +99,9 @@ class SdsSection3(Base):
         ishl_number: str,
         sds_section3_cas_list: List[SdsSection3Cas],
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.material_name = material_name

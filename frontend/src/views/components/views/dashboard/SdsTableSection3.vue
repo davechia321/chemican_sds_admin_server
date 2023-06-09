@@ -5,10 +5,13 @@
     @input="updateIsValid"
     ref="form"
   >
-    <v-simple-table class="pl-5 pr-5 pb-5">
+    <v-simple-table class="pl-5 pr-5 pb-5" style="position: relative">
+      <v-overlay absolute :value="!!data.deleted_at" opacity="0.2"
+        >削除するアイテム</v-overlay
+      >
       <tbody>
         <tr>
-          <td class="col-1 edit-button" v-if="isEditing && length >= 2"></td>
+          <td class="col-1 edit-button" v-if="isEditing"></td>
           <td class="content-item-title col-4">化学物質名</td>
           <td>
             <v-combobox
@@ -44,7 +47,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1 edit-button" v-if="isEditing && length >= 2"></td>
+          <td class="col-1 edit-button" v-if="isEditing"></td>
           <td class="content-item-title col-4">含有割合・含有量・濃度</td>
           <td>
             <v-combobox
@@ -62,10 +65,60 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1 edit-button" v-if="isEditing && length >= 2">
-            <v-btn fab color="error" x-small @click="deleteData">
-              <v-icon> mdi-minus </v-icon>
-            </v-btn>
+          <td class="col-1 edit-button" v-if="isEditing">
+            <v-dialog v-model="deleteSection3Modal" width="500">
+              <template v-slot:activator="dialogActivator">
+                <v-btn
+                  fab
+                  color="error"
+                  x-small
+                  @click="openDeleteSection3Modal"
+                  v-on="dialogActivator.on"
+                  v-bind="dialogActivator.attrs"
+                >
+                  <v-icon> mdi-minus </v-icon>
+                </v-btn>
+              </template>
+
+              <v-card>
+                <v-card-title class="text-h5 lighten-2">
+                  第1章の輸入社情報のデータを削除しますか
+                </v-card-title>
+
+                <v-divider></v-divider>
+
+                <v-card-text>
+                  「削除する」をクリックすると、データがDBから削除されます。この操作は戻すことができません。<br />
+                  <p>削除するデータ</p>
+                  化学物質名: {{ data.material_name }}<br />
+                  含有割合・含有量・濃度: {{ data.concentration }}<br />
+                  官報公示番号・官報公示番号（化審法）・化審法番号:
+                  {{ data.encs_number }}<br />
+                  官報公示番号（安衛法番号）・安衛法番号: {{ data.ishl_number
+                  }}<br />
+                  CAS番号:
+                  {{
+                    data.sds_section3_cas_list
+                      .map((x) => x.cas_number)
+                      .join(', ')
+                  }}<br />
+                </v-card-text>
+
+                <v-card-actions>
+                  <v-btn
+                    color="error"
+                    text
+                    @click="deleteData(), closeDeleteSection3Modal()"
+                  >
+                    削除する
+                  </v-btn>
+                  <v-spacer></v-spacer>
+                  <v-btn color="gray" text @click="closeDeleteSection3Modal">
+                    キャンセル
+                  </v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-dialog>
           </td>
           <td class="content-item-title col-4">
             官報公示番号・官報公示番号（化審法）・化審法番号
@@ -88,7 +141,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1 edit-button" v-if="isEditing && length >= 2"></td>
+          <td class="col-1 edit-button" v-if="isEditing"></td>
           <td class="content-item-title col-4">
             官報公示番号（安衛法番号）・安衛法番号
           </td>
@@ -110,7 +163,7 @@
           </td>
         </tr>
         <tr>
-          <td class="col-1" v-if="isEditing && length >= 2"></td>
+          <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">CAS番号</td>
           <td>
             <v-combobox
@@ -159,6 +212,7 @@
 </template>
 
 <script setup lang="ts">
+import { DateTime } from 'luxon';
 import { PropType, computed, onMounted, ref } from 'vue';
 import { uniqBy } from 'lodash';
 
@@ -230,6 +284,15 @@ const emits = defineEmits<{
 
 const form = ref<any | null>(null);
 const isValid = ref<boolean>(false);
+const deleteSection3Modal = ref<boolean>(false);
+
+const openDeleteSection3Modal = (): void => {
+  deleteSection3Modal.value = true;
+};
+
+const closeDeleteSection3Modal = (): void => {
+  deleteSection3Modal.value = false;
+};
 
 const bindCas = (casList: Array<SdsSection3Cas>): Array<string> => {
   return casList.map((x: SdsSection3Cas) => {
@@ -334,15 +397,11 @@ const updateCas = (e: Array<string | FormItem>) => {
     return {
       id: 0,
       cas_number: i?.value ?? i,
-      sds_id: '',
-      sds_section3_id: 0,
+      sds_id: data.sds_id,
+      sds_section3_id: data.id,
       created_at: '',
       updated_at: '',
-      deleted_at: '',
-      sds_section8_acgih_list: [],
-      sds_section8_jsoh_list: [],
-      sds_section8_dnel_dmel_list: [],
-      sds_section15_list: [],
+      deleted_at: null,
     };
   });
   data.sds_section3_cas_list = cas;
@@ -370,7 +429,15 @@ const updateCasList = (e: Array<string | FormItem>) => {
 };
 
 const deleteData = (): void => {
-  emits('deleteData');
+  const data = { ...props.data };
+
+  const deleted_at = DateTime.local().toString();
+  data.deleted_at = deleted_at;
+  for (const cas of data.sds_section3_cas_list) {
+    cas.deleted_at = deleted_at;
+  }
+
+  emits('update:data', data);
 };
 
 onMounted((): void => {

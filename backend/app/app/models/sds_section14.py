@@ -38,7 +38,9 @@ class SdsSection14(Base):
         sds_id: str,
         un_number: str,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.un_number = un_number
         self.deleted_at = deleted_at
