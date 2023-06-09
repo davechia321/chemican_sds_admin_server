@@ -5,7 +5,7 @@ from typing import List, Optional
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-from sqlalchemy.sql.expression import case
+from sqlalchemy.sql.expression import case, and_
 from sqlalchemy.sql.functions import coalesce
 
 from app.constant.enum import LanguageId, StatusId
@@ -101,9 +101,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.options(subqueryload(Sds.sds_products))
         if has_section1 is True:
             query = query.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers)
+                subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers,)
             ).options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers)
+                subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers,)
             )
         if has_section2 is True:
             query = (
