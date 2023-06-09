@@ -35,8 +35,13 @@ class SdsSection8(Base):
     sds = relationship("Sds", back_populates="sds_section8_list", lazy="noload")
 
     def __init__(
-        self, sds_id: str, skin_protection: str, deleted_at: Optional[datetime] = None,
+        self,
+        sds_id: str,
+        skin_protection: str,
+        deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.skin_protection = skin_protection
         self.deleted_at = deleted_at
@@ -78,7 +83,9 @@ class SdsSection8ACGIHCas(Base):
         sds_section8_acgih_material_id: Optional[int],
         cas_number: str,
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section8_acgih_material_id = sds_section8_acgih_material_id
         self.cas_number = cas_number
@@ -115,7 +122,10 @@ class SdsSection8ACGIHMaterial(Base):
         "SdsSection8ACGIH", back_populates="material_list", lazy="noload"
     )
     cas_list = relationship(
-        "SdsSection8ACGIHCas", back_populates="material", lazy="noload"
+        "SdsSection8ACGIHCas",
+        back_populates="material",
+        lazy="noload",
+        primaryjoin="and_(SdsSection8ACGIHMaterial.id==SdsSection8ACGIHCas.sds_section8_acgih_material_id, SdsSection8ACGIHCas.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -125,7 +135,9 @@ class SdsSection8ACGIHMaterial(Base):
         material_name: str,
         cas_list: List[SdsSection8ACGIHCas],
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section8_acgih_id = sds_section8_acgih_id
         self.material_name = material_name
@@ -165,7 +177,10 @@ class SdsSection8ACGIH(Base):
         "SdsProduct", back_populates="sds_section8_acgih_list", lazy="noload"
     )
     material_list = relationship(
-        "SdsSection8ACGIHMaterial", back_populates="sds_section8_acgih", lazy="noload"
+        "SdsSection8ACGIHMaterial",
+        back_populates="sds_section8_acgih",
+        lazy="noload",
+        primaryjoin="and_(SdsSection8ACGIH.id==SdsSection8ACGIHMaterial.sds_section8_acgih_id, SdsSection8ACGIHMaterial.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -178,7 +193,9 @@ class SdsSection8ACGIH(Base):
         other: str,
         material_list: List[SdsSection8ACGIHMaterial],
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.category = category
@@ -225,7 +242,9 @@ class SdsSection8JSOHCas(Base):
         sds_section8_jsoh_material_id: Optional[int],
         cas_number: str,
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section8_jsoh_material_id = sds_section8_jsoh_material_id
         self.cas_number = cas_number
@@ -262,7 +281,10 @@ class SdsSection8JSOHMaterial(Base):
         "SdsSection8JSOH", back_populates="material_list", lazy="noload"
     )
     cas_list = relationship(
-        "SdsSection8JSOHCas", back_populates="material", lazy="noload"
+        "SdsSection8JSOHCas",
+        back_populates="material",
+        lazy="noload",
+        primaryjoin="and_(SdsSection8JSOHMaterial.id==SdsSection8JSOHCas.sds_section8_jsoh_material_id, SdsSection8JSOHCas.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -272,7 +294,9 @@ class SdsSection8JSOHMaterial(Base):
         material_name: str,
         cas_list: List[SdsSection8JSOHCas],
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section8_jsoh_id = sds_section8_jsoh_id
         self.material_name = material_name
@@ -314,7 +338,10 @@ class SdsSection8JSOH(Base):
         "SdsProduct", back_populates="sds_section8_jsoh_list", lazy="noload"
     )
     material_list = relationship(
-        "SdsSection8JSOHMaterial", back_populates="sds_section8_jsoh", lazy="noload"
+        "SdsSection8JSOHMaterial",
+        back_populates="sds_section8_jsoh",
+        lazy="noload",
+        primaryjoin="and_(SdsSection8JSOH.id==SdsSection8JSOHMaterial.sds_section8_jsoh_id, SdsSection8JSOHMaterial.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -329,7 +356,9 @@ class SdsSection8JSOH(Base):
         other: str,
         material_list: List[SdsSection8JSOHMaterial],
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.category_concentration = category_concentration
@@ -378,7 +407,9 @@ class SdsSection8DNELDMELCas(Base):
         sds_section8_dnel_dmel_material_id: Optional[int],
         cas_number: str,
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section8_dnel_dmel_material_id = sds_section8_dnel_dmel_material_id
         self.cas_number = cas_number
@@ -415,7 +446,10 @@ class SdsSection8DNELDMELMaterial(Base):
         "SdsSection8DNELDMEL", back_populates="material_list", lazy="noload"
     )
     cas_list = relationship(
-        "SdsSection8DNELDMELCas", back_populates="material", lazy="noload"
+        "SdsSection8DNELDMELCas",
+        back_populates="material",
+        lazy="noload",
+        primaryjoin="and_(SdsSection8DNELDMELMaterial.id==SdsSection8DNELDMELCas.sds_section8_dnel_dmel_material_id, SdsSection8DNELDMELCas.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -425,7 +459,9 @@ class SdsSection8DNELDMELMaterial(Base):
         material_name: str,
         cas_list: List[SdsSection8DNELDMELCas],
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section8_dnel_dmel_id = sds_section8_dnel_dmel_id
         self.material_name = material_name
@@ -473,6 +509,7 @@ class SdsSection8DNELDMEL(Base):
         "SdsSection8DNELDMELMaterial",
         back_populates="sds_section8_dnel_dmel",
         lazy="noload",
+        primaryjoin="and_(SdsSection8DNELDMEL.id==SdsSection8DNELDMELMaterial.sds_section8_dnel_dmel_id, SdsSection8DNELDMELMaterial.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -488,7 +525,9 @@ class SdsSection8DNELDMEL(Base):
         other: str,
         material_list: List[SdsSection8DNELDMELMaterial],
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.category_user = category_user

@@ -45,7 +45,9 @@ class SdsSection15Cas(Base):
         sds_section15_material_id: Optional[int],
         cas_number: str,
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section15_material_id = sds_section15_material_id
         self.cas_number = cas_number
@@ -79,7 +81,12 @@ class SdsSection15Material(Base):
     sds_section15 = relationship(
         "SdsSection15", back_populates="material_list", lazy="noload"
     )
-    cas_list = relationship("SdsSection15Cas", back_populates="material", lazy="noload")
+    cas_list = relationship(
+        "SdsSection15Cas",
+        back_populates="material",
+        lazy="noload",
+        primaryjoin="and_(SdsSection15Material.id==SdsSection15Cas.sds_section15_material_id, SdsSection15Cas.deleted_at.is_(None))",
+    )
 
     def __init__(
         self,
@@ -88,7 +95,9 @@ class SdsSection15Material(Base):
         material_name: str,
         cas_list: List[SdsSection15Cas],
         deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_section15_id = sds_section15_id
         self.material_name = material_name
@@ -131,7 +140,10 @@ class SdsSection15(Base):
         "SdsProduct", back_populates="sds_section15_list", lazy="noload"
     )
     material_list = relationship(
-        "SdsSection15Material", back_populates="sds_section15", lazy="noload"
+        "SdsSection15Material",
+        back_populates="sds_section15",
+        lazy="noload",
+        primaryjoin="and_(SdsSection15.id==SdsSection15Material.sds_section15_id, SdsSection15Material.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -147,7 +159,9 @@ class SdsSection15(Base):
         applicable: bool,
         material_list: List[SdsSection15Material] = None,
         deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.sds_id = sds_id
         self.sds_product_id = sds_product_id
         self.law = law

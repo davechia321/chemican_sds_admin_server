@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
@@ -54,6 +54,7 @@ class SdsProduct(Base):
         uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection1Manufacturer.sds_product_id, SdsSection1Manufacturer.deleted_at.is_(None))",
     )
     sds_section1_importers = relationship(
         "SdsSection1Importer",
@@ -61,6 +62,7 @@ class SdsProduct(Base):
         uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection1Importer.sds_product_id, SdsSection1Importer.deleted_at.is_(None))",
     )
     sds_section2_label = relationship(
         "SdsSection2Label",
@@ -68,6 +70,7 @@ class SdsProduct(Base):
         uselist=False,
         cascade="all, delete-orphan",
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection2Label.sds_product_id, SdsSection2Label.deleted_at.is_(None))",
     )
     sds_section2_ghs = relationship(
         "SdsSection2Ghs",
@@ -75,24 +78,28 @@ class SdsProduct(Base):
         uselist=False,
         cascade="all, delete-orphan",
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection2Ghs.sds_product_id, SdsSection2Ghs.deleted_at.is_(None))",
     )
     sds_section2_ghs_reproductive_toxicities = relationship(
         "SdsSection2GhsReproductiveToxicity",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection2GhsReproductiveToxicity.sds_product_id, SdsSection2GhsReproductiveToxicity.deleted_at.is_(None))",
     )
     sds_section2_ghs_toxicity_single_exposures = relationship(
         "SdsSection2GhsToxicitySingleExposure",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection2GhsToxicitySingleExposure.sds_product_id, SdsSection2GhsToxicitySingleExposure.deleted_at.is_(None))",
     )
     sds_section2_ghs_toxicity_repeated_exposures = relationship(
         "SdsSection2GhsToxicityRepeatedExposure",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection2GhsToxicityRepeatedExposure.sds_product_id, SdsSection2GhsToxicityRepeatedExposure.deleted_at.is_(None))",
     )
     sds_section3_list = relationship(
         "SdsSection3",
@@ -100,24 +107,28 @@ class SdsProduct(Base):
         uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection3.sds_product_id, SdsSection3.deleted_at.is_(None))",
     )
     sds_section8_jsoh_list = relationship(
         "SdsSection8JSOH",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection8JSOH.sds_product_id, SdsSection8JSOH.deleted_at.is_(None))",
     )
     sds_section8_dnel_dmel_list = relationship(
         "SdsSection8DNELDMEL",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection8DNELDMEL.sds_product_id, SdsSection8DNELDMEL.deleted_at.is_(None))",
     )
     sds_section8_acgih_list = relationship(
         "SdsSection8ACGIH",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection8ACGIH.sds_product_id, SdsSection8ACGIH.deleted_at.is_(None))",
     )
     sds_section9_list = relationship(
         "SdsSection9",
@@ -125,12 +136,14 @@ class SdsProduct(Base):
         uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection9.sds_product_id, SdsSection9.deleted_at.is_(None))",
     )
     sds_section15_list = relationship(
         "SdsSection15",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection15.sds_product_id, SdsSection15.deleted_at.is_(None))",
     )
 
     def __init__(
@@ -156,7 +169,9 @@ class SdsProduct(Base):
         sds_section8_acgih_list: List[SdsSection8ACGIH] = [],
         sds_section9_list: List[SdsSection9] = [],
         sds_section15_list: List[SdsSection15] = [],
+        id: Optional[int] = None,
     ):
+        self.id = id
         self.name = name
         self.sds_id = sds_id
         self.sds_section3_list = sds_section3_list

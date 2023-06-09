@@ -70,7 +70,11 @@ class Sds(Base):
         "AssistantLogSection8", back_populates="sds", uselist=True, lazy="noload",
     )
     sds_products = relationship(
-        "SdsProduct", back_populates="sds", uselist=True, lazy="noload"
+        "SdsProduct",
+        back_populates="sds",
+        uselist=True,
+        lazy="noload",
+        primaryjoin="and_(Sds.uuid==SdsProduct.sds_id, SdsProduct.deleted_at.is_(None))",
     )
     sds_section1_manufacturers = relationship(
         "SdsSection1Manufacturer",
@@ -90,7 +94,11 @@ class Sds(Base):
         "SdsSection3", back_populates="sds", uselist=True, lazy="noload",
     )
     sds_section8_list = relationship(
-        "SdsSection8", back_populates="sds", uselist=True, lazy="noload",
+        "SdsSection8",
+        back_populates="sds",
+        uselist=True,
+        lazy="noload",
+        primaryjoin="and_(Sds.uuid==SdsSection8.sds_id, SdsSection8.deleted_at.is_(None))",
     )
     sds_section8_jsoh_list = relationship(
         "SdsSection8JSOH", back_populates="sds", uselist=True, lazy="noload",
