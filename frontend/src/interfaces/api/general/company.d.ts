@@ -591,8 +591,24 @@ export interface CompanySdsShowResponse {
         ppm: string;
         amount: string;
         other: string;
-        material_name: string;
-        cas_number: string;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_acgih_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_acgih_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -607,8 +623,24 @@ export interface CompanySdsShowResponse {
         ppm: string;
         amount: string;
         other: string;
-        material_name: string;
-        cas_number: string;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_jsoh_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_jsoh_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -624,8 +656,24 @@ export interface CompanySdsShowResponse {
         ppm: string;
         amount: string;
         other: string;
-        material_name: string;
-        cas_number: string;
+        material_list: Array<{
+          id: number;
+          sds_id: string;
+          sds_section8_dnel_dmel_id: string;
+          material_name: string;
+          cas_list: Array<{
+            id: number;
+            sds_id: string;
+            sds_section8_dnel_dmel_material_id: string;
+            cas_number: string;
+            created_at: string;
+            updated_at: string;
+            deleted_at: string | null;
+          }>;
+          created_at: string;
+          updated_at: string;
+          deleted_at: string | null;
+        }>;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
