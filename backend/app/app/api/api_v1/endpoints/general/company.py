@@ -49,6 +49,7 @@ from app.plugin.hubspot import (
     create_new_contact,
 )
 from app.plugin.slack import sendSlackNotification
+from app.plugin.dateparser import parse_datetime_string
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate
 from app.schemas.sds_section14 import SdsSection14Create
@@ -134,37 +135,61 @@ class GetPaymentMethods(BaseModel):
     url: str
 
 
+class SdsUpdateBodySection14(BaseModel):
+    id: int
+    un_number: str
+
+
 class SdsUpdateBodySection8(BaseModel):
+    id: int
     skin_protection: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8ACGIHCas(BaseModel):
+    id: int
+    sds_section8_acgih_material_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
+    id: int
     material_name: str
+    sds_section8_acgih_id: int
+    deleted_at: Optional[str]
     cas_list: List[SdsUpdateBodySection8ACGIHCas]
 
 
 class SdsUpdateBodySection8ACGIH(BaseModel):
+    id: int
+    sds_product_id: int
     category: str
     ppm: str
     amount: str
     other: str
+    deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8ACGIHMaterial]
 
 
 class SdsUpdateBodySection8DNELDMELCas(BaseModel):
+    id: int
+    sds_section8_dnel_dmel_material_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
+    id: int
+    sds_section8_dnel_dmel_id: int
     material_name: str
+    deleted_at: Optional[str]
     cas_list: List[SdsUpdateBodySection8DNELDMELCas]
 
 
 class SdsUpdateBodySection8DNELDMEL(BaseModel):
+    id: int
+    sds_product_id: int
     category_user: str
     category_term: str
     category_dust_route: str
@@ -172,65 +197,121 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
     ppm: str
     amount: str
     other: str
+    deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8DNELDMELMaterial]
 
 
 class SdsUpdateBodySection8JSOHCas(BaseModel):
+    id: int
+    sds_section8_jsoh_material_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8JSOHMaterial(BaseModel):
+    id: int
+    sds_section8_jsoh_id: int
     material_name: str
+    deleted_at: Optional[str]
     cas_list: List[SdsUpdateBodySection8JSOHCas]
 
 
 class SdsUpdateBodySection8JSOH(BaseModel):
+    id: int
+    sds_product_id: int
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
     ppm: str
     amount: str
     other: str
+    deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8JSOHMaterial]
 
 
-class SdsUpdateBodySection15(SdsSection15Update):
-    pass
+# Properties to receive via API on update
+class SdsSection15CasUpdate(BaseModel):
+    id: Optional[int]
+    sds_id: Optional[str]
+    sds_section15_material_id: Optional[int]
+    cas_number: str
+    deleted_at: Optional[str] = None
+
+
+class SdsSection15MaterialUpdate(BaseModel):
+    id: Optional[int]
+    sds_id: Optional[str]
+    sds_section15_id: Optional[int]
+    material_name: str
+    cas_list: List[SdsSection15CasUpdate]
+    deleted_at: Optional[str] = None
+
+
+class SdsUpdateBodySection15(BaseModel):
+    id: Optional[int]
+    sds_id: Optional[str]
+    sds_product_id: Optional[int]
+    law: str
+    regulation1: str
+    regulation2: str
+    regulation3: str
+    regulation4: str
+    regulation5: str
+    applicable: bool
+    material_list: List[SdsSection15MaterialUpdate]
+    deleted_at: Optional[str] = None
 
 
 class SdsUpdateBodySection3Cas(BaseModel):
+    id: int
+    sds_section3_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection3(BaseModel):
+    id: int
+    sds_product_id: int
     material_name: str
     concentration: str
     encs_number: str
     ishl_number: str
+    deleted_at: Optional[str]
     sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
 
 
 class SdsUpdateBodySection9(BaseModel):
+    id: int
+    sds_product_id: int
     condition: str
     flash_point: str
     physical_condition: str
     form: str
     measurement_method: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyImporter(BaseModel):
+    id: int
+    sds_product_id: int
     name: str
     address: str
     phone: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyManufacturer(BaseModel):
+    id: int
+    sds_product_id: int
     name: str
     address: str
     phone: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection2Label(BaseModel):
+    id: int
+    sds_product_id: int
     bomb: bool
     fire: bool
     fire_circle: bool
@@ -241,10 +322,12 @@ class SdsUpdateBodySection2Label(BaseModel):
     health: bool
     environment: bool
     signal_words: str
-    deleted_at: Optional[datetime.datetime]
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection2Ghs(BaseModel):
+    id: int
+    sds_product_id: int
     oxidizing_gases: str
     substances_and_mixtures: str
     acute_toxicity_dermal: str
@@ -278,22 +361,34 @@ class SdsUpdateBodySection2Ghs(BaseModel):
     hazardous_to_the_ozone_layer: str
     self_heating: str
     serious_eye_damage_irritation: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyReproductiveToxicity(BaseModel):
+    id: int
+    sds_product_id: int
     text: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyToxicitySingleExposure(BaseModel):
+    id: int
+    sds_product_id: int
     text: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyToxicityRepeatedExposure(BaseModel):
+    id: int
+    sds_product_id: int
     text: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodyProduct(BaseModel):
+    id: int
     name: str
+    deleted_at: Optional[str]
     sds_section2_label: SdsUpdateBodySection2Label
     sds_section2_ghs: SdsUpdateBodySection2Ghs
     sds_section2_ghs_reproductive_toxicities: List[SdsUpdateBodyReproductiveToxicity]
@@ -633,10 +728,7 @@ def get_company(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         res = jsonable_encoder(company)
         return JSONResponse(content=res)
@@ -644,15 +736,11 @@ def get_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get(
-    "/{company_id}/payment/methods",
-    response_model=GetPaymentMethods,
+    "/{company_id}/payment/methods", response_model=GetPaymentMethods,
 )
 def get_company_payment_methods(
     *,
@@ -662,28 +750,17 @@ def get_company_payment_methods(
     client_ip=Depends(deps.is_whitelist_ip),
 ):
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
-        customer = stripe_payment_method_index(
-            customer_id=company.customer_id,
-        )
+            return JSONResponse(status_code=400, content="Bad Request",)
+        customer = stripe_payment_method_index(customer_id=company.customer_id,)
 
         res = jsonable_encoder(customer)
         return JSONResponse(content=res)
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=500,
-            content="Server error",
-        )
+        return JSONResponse(status_code=500, content="Server error",)
 
 
 @router.post("/{company_id}/portal", response_model=schemas.Company)
@@ -696,15 +773,9 @@ def get_company_customer_portal(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         session = stripe_billing_portal_session_create(
             customer_id=company.customer_id, return_url=url
@@ -716,10 +787,7 @@ def get_company_customer_portal(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{company_id}/users", response_model=schemas.User)
@@ -739,10 +807,7 @@ def get_company_users(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
@@ -764,10 +829,7 @@ def get_company_whitelist_ips(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{company_id}/subscription", response_model=schemas.Company)
@@ -779,15 +841,9 @@ def get_company_subscription(
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         # サブスクリプションデータを取得
         subscription = stripe_subscription_show(
@@ -800,10 +856,7 @@ def get_company_subscription(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("/{company_id}/users", response_model=schemas.User)
@@ -911,10 +964,7 @@ https://meeting.eeasy.jp/t-shimizu/online
             """,
         )
 
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         contact = api_search_contact_by_email(email)
         contact_exists = contact.total > 0
@@ -962,15 +1012,11 @@ https://meeting.eeasy.jp/t-shimizu/online
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put(
-    "/{company_id}",
-    response_model=schemas.Company,
+    "/{company_id}", response_model=schemas.Company,
 )
 def update_company(
     *,
@@ -994,16 +1040,10 @@ def update_company(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         obj_in_company = CompanyUpdate(
             name=name,
@@ -1020,9 +1060,7 @@ def update_company(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         db.commit()
@@ -1033,10 +1071,7 @@ def update_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("/{company_id}/whitelist_ips", response_model=schemas.WhitelistIp)
@@ -1061,10 +1096,7 @@ def create_company_whitelist_ip(
             company_id=company_id, ip_address=ip_address.exploded, db=db
         )
         if whitelist_ip:
-            return JSONResponse(
-                status_code=400,
-                content="このIPアドレスは既に登録されています。",
-            )
+            return JSONResponse(status_code=400, content="このIPアドレスは既に登録されています。",)
         elif (
             client_ip != ip_address.exploded
             and len(
@@ -1073,13 +1105,10 @@ def create_company_whitelist_ip(
             == 0
         ):
             return JSONResponse(
-                status_code=400,
-                content="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
+                status_code=400, content="最初に登録するIPアドレスは、現在のIPアドレスと同じにしてください。",
             )
         whitelist_ip_in = WhitelistIpCreate(
-            ip_address=ip_address.exploded,
-            company_id=company_id,
-            name=name,
+            ip_address=ip_address.exploded, company_id=company_id, name=name,
         )
         whitelist_ip = crud.whitelist_ip.create(db, obj_in=whitelist_ip_in)
 
@@ -1090,17 +1119,11 @@ def create_company_whitelist_ip(
     except HTTPException as e:
         db.rollback()
         print(traceback.format_exc())
-        return JSONResponse(
-            status_code=400,
-            content=e.detail,
-        )
+        return JSONResponse(status_code=400, content=e.detail,)
     except Exception:
         db.rollback()
         print(traceback.format_exc())
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.delete("/{company_id}/users/{email}", response_model=schemas.User)
@@ -1122,17 +1145,11 @@ def delete_company_user(
     try:
         user = crud.user.get_by_email(db, email=email)
         if user is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         user = crud.user.delete(db, email=email)
 
-        company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
@@ -1146,10 +1163,7 @@ def delete_company_user(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.delete(
@@ -1172,10 +1186,7 @@ def delete_company_whitelist_ip(
     """
     try:
         if ip_address is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         whitelist_ip = crud.whitelist_ip.delete(
             db, company_id=company_id, ip_address=ip_address
@@ -1188,10 +1199,7 @@ def delete_company_whitelist_ip(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("/{company_id}/subscription/schedule", response_model=schemas.Company)
@@ -1221,20 +1229,11 @@ def create_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if prev_company is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         if prev_company.plan_id != PlanId.FREE:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         prev_plan_id = prev_company.plan_id
 
         obj_in_subscription_schedule = dict(
@@ -1244,20 +1243,13 @@ def create_company_subscription_schedule(
             phases=[
                 {
                     "items": [
-                        {
-                            "price": PlanId(plan_id).to_price_id(),
-                            "quantity": 1,
-                        },
+                        {"price": PlanId(plan_id).to_price_id(), "quantity": 1,},
                     ],
                     "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
                 },
             ],
-            metadata={
-                "company_id": company_id,
-            },
-            default_settings={
-                "description": description,
-            },
+            metadata={"company_id": company_id,},
+            default_settings={"description": description,},
         )
 
         # クーポンのID(promo_xxxxxx)を取得
@@ -1271,9 +1263,7 @@ def create_company_subscription_schedule(
                 ]  # type: ignore
 
         # サブスクリプションのスケジュールを作成
-        schedule = stripe_subscription_schedule_create(
-            obj_in_subscription_schedule,
-        )
+        schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule,)
 
         # 作成したサブスクリプションのデータを取得し、current_period_end(次の支払日)を取得する
         subscription = stripe_subscription_show(
@@ -1301,9 +1291,7 @@ def create_company_subscription_schedule(
 
         # DBのアップデート
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         sendSlackNotification(
@@ -1319,15 +1307,11 @@ def create_company_subscription_schedule(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put(
-    "/{company_id}/subscription/schedule",
-    response_model=schemas.Company,
+    "/{company_id}/subscription/schedule", response_model=schemas.Company,
 )
 def update_company_subscription_schedule(
     *,
@@ -1350,28 +1334,16 @@ def update_company_subscription_schedule(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         # 購読してなければエラー
         if prev_company.subscription_id == "":
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         # 同じプランでリクエストをしようとするとエラーにする
         if prev_company.plan_id == plan_id:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         prev_plan_id = prev_company.plan_id
 
         # 更新前のサブスクリプションデータを取得
@@ -1428,9 +1400,7 @@ def update_company_subscription_schedule(
 
             # DBのアップデート
             next_company = crud.company.update(
-                db,
-                db_obj=prev_company,
-                obj_in=obj_in_company,
+                db, db_obj=prev_company, obj_in=obj_in_company,
             )
 
             sendSlackNotification(
@@ -1463,10 +1433,7 @@ def update_company_subscription_schedule(
                 ),
             )
             # DBはアップデートしないが、返却する値を一定にするために、fetchする
-            next_company = crud.company.get_by_uuid(
-                db=db,
-                uuid=company_id,
-            )
+            next_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
 
             sendSlackNotification(
                 url=settings.SLACK_WEBHOOK_URL_PLAN,
@@ -1481,15 +1448,11 @@ def update_company_subscription_schedule(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.delete(
-    "/{company_id}",
-    response_model=schemas.Stripe,
+    "/{company_id}", response_model=schemas.Stripe,
 )
 def delete_company(
     *,
@@ -1509,27 +1472,16 @@ def delete_company(
     """
     try:
         # DB上の企業データと照合する
-        prev_company = crud.company.get_by_uuid(
-            db=db,
-            uuid=company_id,
-        )
+        prev_company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         # DBに存在しなければエラー
         if prev_company is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         # 有料アカウントならエラー
         if prev_company.plan_id >= PlanId.STARTER:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         if prev_company.subscription_id != "":
-            stripe_subscription_delete(
-                subscription_id=prev_company.subscription_id,
-            )
+            stripe_subscription_delete(subscription_id=prev_company.subscription_id,)
 
         payments = stripe_payment_method_index(customer_id=prev_company.customer_id)
 
@@ -1554,19 +1506,15 @@ def delete_company(
 
         # DBのアップデート: 企業に属するuserにdeleted_atのフラグをつけてから, companyのdelted_atを更新する
         crud.user.delete_company_users(
-            db,
-            company_id=prev_company.uuid,
+            db, company_id=prev_company.uuid,
         )
         # comanyに登録されたホワイトリストIPアドレスを削除する
         crud.whitelist_ip.delete_company_whitelist_ips(
-            db,
-            company_id=prev_company.uuid,
+            db, company_id=prev_company.uuid,
         )
 
         next_company = crud.company.update(
-            db,
-            db_obj=prev_company,
-            obj_in=obj_in_company,
+            db, db_obj=prev_company, obj_in=obj_in_company,
         )
 
         db.commit()
@@ -1577,10 +1525,7 @@ def delete_company(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post("/{company_id}/sdses", response_model=schemas.Company)
@@ -1606,10 +1551,7 @@ async def post_sdses(
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         obj_in_list: list[SdsCreate] = []
         for sds in sds_list:
             # アップロードするデータを初期化
@@ -1652,10 +1594,7 @@ async def post_sdses(
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         contact = api_search_contact_by_email(current_user.email)
         contact_exists = contact.total > 0
@@ -1700,10 +1639,7 @@ async def post_sdses(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.post(
@@ -1731,10 +1667,7 @@ async def post_sds_get_signed_url(
         count_sdses = crud.sds.count_sdses(db=db, company_id=company_id)
         # プランごとに設定されたファイル数を超えていたらエラー
         if count_sdses + len(sds_list) > PlanId(company.plan_id).to_max_upload():
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         res = []
         for sds in sds_list:
@@ -1754,10 +1687,7 @@ async def post_sds_get_signed_url(
 
     except Exception as e:
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.put("/{company_id}/sdses/delete", response_model=schemas.Sds)
@@ -1777,10 +1707,7 @@ def delete_company_sdses(
         None
     """
     try:
-        sdses = crud.sds.get_sdses_by_uuid(
-            db=db,
-            uuid_list=sds_uuid_list,
-        )
+        sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
         for sds in sdses:
             if sds.status_id in [
@@ -1791,9 +1718,7 @@ def delete_company_sdses(
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
 
         sdses = crud.sds.updateDeletedAtBulk(
-            db=db,
-            uuid_list=sds_uuid_list,
-            deleted_at=datetime.datetime.now(),
+            db=db, uuid_list=sds_uuid_list, deleted_at=datetime.datetime.now(),
         )
 
         db.commit()
@@ -1817,9 +1742,9 @@ async def update_sds(
     status_id: int = Body(default=0),
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
-    un_number: str = Body(default=""),
+    sds_section14: SdsUpdateBodySection14 = Body(default=""),
     updated_by: str = Body(default=""),
-    sds_section8_list: List[str] = Body(default=[]),
+    sds_section8_list: List[SdsUpdateBodySection8] = Body(default=[]),
     products: List[SdsUpdateBodyProduct] = Body(default=[]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
@@ -1857,25 +1782,17 @@ async def update_sds(
             has_sds_type=False,
         )
         if prev_sds is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         if prev_sds.status_id <= StatusId.CROSSCHECKING:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         if status_id <= StatusId.CROSSCHECKING:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         crud.sds_section.update_section0(
             db=db,
             sds_id=sds_id,
             obj_in=schemas.SdsUpdate(
+                id=prev_sds.id,
                 uuid=sds_id,
                 company_id=prev_sds.company_id,
                 deleted_at=None,
@@ -1897,6 +1814,7 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsProductUpdate(
+                    id=product.id,
                     name=product.name,
                     sds_id=sds_id,
                     sds_section15_list=[],
@@ -1912,21 +1830,23 @@ async def update_sds(
                     sds_section8_dnel_dmel_list=[],
                     sds_section8_acgih_list=[],
                     sds_section9_list=[],
+                    deleted_at=parse_datetime_string(product.deleted_at),
                 )
                 for product in products
             ],
         )
-
         crud.sds_section.update_section1_importers(
             db=db,
             sds_id=sds_id,
             obj_in_importers=[
                 schemas.SdsSection1ImporterUpdate(
+                    id=importer.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     name=importer.name,
                     address=importer.address,
                     phone=importer.phone,
+                    deleted_at=parse_datetime_string(importer.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for importer in product.importers
@@ -1938,14 +1858,16 @@ async def update_sds(
             sds_id=sds_id,
             obj_in_manufacturer=[
                 schemas.SdsSection1ManufacturerUpdate(
+                    id=manufacturer.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    name=importer.name,
-                    address=importer.address,
-                    phone=importer.phone,
+                    name=manufacturer.name,
+                    address=manufacturer.address,
+                    phone=manufacturer.phone,
+                    deleted_at=parse_datetime_string(manufacturer.deleted_at),
                 )
                 for i, product in enumerate(products)
-                for importer in product.manufacturers
+                for manufacturer in product.manufacturers
             ],
         )
 
@@ -1954,9 +1876,12 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2GhsUpdate(
+                    id=product.sds_section2_ghs.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
+                    deleted_at=parse_datetime_string(
+                        product.sds_section2_ghs.deleted_at
+                    ),
                     explosives=product.sds_section2_ghs.explosives,
                     flammable_gases=product.sds_section2_ghs.flammable_gases,
                     aerosols=product.sds_section2_ghs.aerosols,
@@ -2000,9 +1925,12 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2LabelUpdate(
+                    id=product.sds_section2_label.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
+                    deleted_at=parse_datetime_string(
+                        product.sds_section2_label.deleted_at
+                    ),
                     bomb=product.sds_section2_label.bomb,
                     fire=product.sds_section2_label.fire,
                     fire_circle=product.sds_section2_label.fire_circle,
@@ -2023,10 +1951,11 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2GhsReproductiveToxicityUpdate(
+                    id=toxicity.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     text=toxicity.text,
+                    deleted_at=parse_datetime_string(toxicity.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_reproductive_toxicities
@@ -2038,10 +1967,11 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2GhsToxicitySingleExposureUpdate(
+                    id=toxicity.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     text=toxicity.text,
+                    deleted_at=parse_datetime_string(toxicity.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_toxicity_single_exposures
@@ -2053,10 +1983,11 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection2GhsToxicityRepeatedExposureUpdate(
+                    id=toxicity.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     text=toxicity.text,
+                    deleted_at=parse_datetime_string(toxicity.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
@@ -2068,17 +1999,20 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection3Update(
+                    id=sec3.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     material_name=sec3.material_name,
                     concentration=sec3.concentration,
                     encs_number=sec3.encs_number,
                     ishl_number=sec3.ishl_number,
+                    deleted_at=parse_datetime_string(sec3.deleted_at),
                     sds_section3_cas_list=[
                         schemas.SdsSection3CasUpdate(
+                            id=cas.id,
+                            sds_section3_id=cas.sds_section3_id,
                             cas_number=cas.cas_number,
-                            deleted_at=None,
+                            deleted_at=parse_datetime_string(cas.deleted_at),
                         )
                         for cas in sec3.sds_section3_cas_list
                     ],
@@ -2093,11 +2027,12 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8Update(
+                    id=section8.id,
                     sds_id=sds_id,
-                    deleted_at=None,
-                    skin_protection=skin_protection,
+                    skin_protection=section8.skin_protection,
+                    deleted_at=parse_datetime_string(section8.deleted_at),
                 )
-                for skin_protection in sds_section8_list
+                for section8 in sds_section8_list
             ],
         )
 
@@ -2106,19 +2041,28 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8ACGIHUpdate(
+                    id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     category=section8.category,
                     ppm=section8.ppm,
                     amount=section8.amount,
                     other=section8.other,
+                    deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
                         schemas.SdsSection8ACGIHMaterialUpdate(
+                            id=material.id,
+                            sds_id=sds_id,
                             material_name=material.material_name,
+                            sds_section8_acgih_id=material.sds_section8_acgih_id,
+                            deleted_at=parse_datetime_string(material.deleted_at),
                             cas_list=[
                                 schemas.SdsSection8ACGIHCasUpdate(
+                                    id=cas.id,
+                                    sds_id=sds_id,
+                                    sds_section8_acgih_material_id=cas.sds_section8_acgih_material_id,
                                     cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
                                 for cas in material.cas_list
                             ],
@@ -2136,21 +2080,30 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8JSOHUpdate(
+                    id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     category_concentration=section8.category_concentration,
                     category_dust=section8.category_dust,
                     category_dust_respirable=section8.category_dust_respirable,
                     ppm=section8.ppm,
                     amount=section8.amount,
                     other=section8.other,
+                    deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
                         schemas.SdsSection8JSOHMaterialUpdate(
+                            id=material.id,
+                            sds_id=sds_id,
                             material_name=material.material_name,
+                            sds_section8_jsoh_id=material.sds_section8_jsoh_id,
+                            deleted_at=parse_datetime_string(material.deleted_at),
                             cas_list=[
                                 schemas.SdsSection8JSOHCasUpdate(
+                                    id=cas.id,
+                                    sds_id=sds_id,
+                                    sds_section8_jsoh_material_id=cas.sds_section8_jsoh_material_id,
                                     cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
                                 for cas in material.cas_list
                             ],
@@ -2168,9 +2121,9 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection8DNELDMELUpdate(
+                    id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=None,
                     category_user=section8.category_user,
                     category_term=section8.category_term,
                     category_dust_route=section8.category_dust_route,
@@ -2178,12 +2131,21 @@ async def update_sds(
                     ppm=section8.ppm,
                     amount=section8.amount,
                     other=section8.other,
+                    deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
                         schemas.SdsSection8DNELDMELMaterialUpdate(
+                            id=material.id,
+                            sds_id=sds_id,
+                            sds_section8_dnel_dmel_id=material.sds_section8_dnel_dmel_id,
                             material_name=material.material_name,
+                            deleted_at=parse_datetime_string(material.deleted_at),
                             cas_list=[
                                 schemas.SdsSection8DNELDMELCasUpdate(
+                                    id=cas.id,
+                                    sds_id=sds_id,
+                                    sds_section8_dnel_dmel_material_id=cas.sds_section8_dnel_dmel_material_id,
                                     cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
                                 for cas in material.cas_list
                             ],
@@ -2201,6 +2163,7 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection9Update(
+                    id=section9.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     condition=section9.condition,
@@ -2208,6 +2171,7 @@ async def update_sds(
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
+                    deleted_at=parse_datetime_string(section9.deleted_at),
                 )
                 for i, product in enumerate(products)
                 for section9 in product.sds_section9_list
@@ -2218,9 +2182,10 @@ async def update_sds(
             db=db,
             sds_id=sds_id,
             obj_in=schemas.SdsSection14Update(
+                id=sds_section14.id,
                 sds_id=sds_id,
                 deleted_at=None,
-                un_number=un_number,
+                un_number=sds_section14.un_number,
             ),
         )
 
@@ -2229,6 +2194,7 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection15Update(
+                    id=section15.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     law=section15.law,
@@ -2238,16 +2204,21 @@ async def update_sds(
                     regulation4=section15.regulation4,
                     regulation5=section15.regulation5,
                     applicable=section15.applicable,
+                    deleted_at=parse_datetime_string(section15.deleted_at),
                     material_list=[
                         schemas.SdsSection15MaterialUpdate(
+                            id=material.id,
                             sds_id=sds_id,
-                            sds_section15_id=None,
+                            sds_section15_id=material.sds_section15_id,
                             material_name=material.material_name,
+                            deleted_at=parse_datetime_string(material.deleted_at),
                             cas_list=[
                                 schemas.SdsSection15CasUpdate(
+                                    id=cas.id,
                                     sds_id=sds_id,
-                                    sds_section15_material_id=None,
+                                    sds_section15_material_id=cas.sds_section15_material_id,
                                     cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
                                 for cas in material.cas_list
                             ],
@@ -2259,6 +2230,7 @@ async def update_sds(
                 for section15 in product.sds_section15_list
             ],
         )
+
         db.commit()
         db.close()
 
@@ -2267,10 +2239,7 @@ async def update_sds(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{company_id}/sds/{sds_id}/pdf", response_model=schemas.Company)
@@ -2284,15 +2253,9 @@ def get_company_sds_pdf(
 ) -> Any:
     try:
         # 指定したファイルがDBになければエラー
-        sds = crud.sds.get_sds(
-            db,
-            uuid=sds_id,
-        )
+        sds = crud.sds.get_sds(db, uuid=sds_id,)
         if sds is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
         filename = f"{sds.timestamp}.{sds.name}"
@@ -2300,20 +2263,13 @@ def get_company_sds_pdf(
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
 
-        res = jsonable_encoder(
-            {
-                "data": base64.b64encode(content),
-            }
-        )
+        res = jsonable_encoder({"data": base64.b64encode(content),})
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{company_id}/sdses", response_model=schemas.Company)
@@ -2358,20 +2314,13 @@ def get_company_sdses(
             has_sds_type=False,
         )
 
-        res = jsonable_encoder(
-            {
-                "sdses": sdses,
-            }
-        )
+        res = jsonable_encoder({"sdses": sdses,})
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{company_id}/sdses/count", response_model=schemas.Company)
@@ -2395,25 +2344,16 @@ def get_company_sdses_count(
             db, company_id=company_id, status_id_list=status_id_list, query=query
         )
 
-        res = jsonable_encoder(
-            {
-                "total": count,
-            }
-        )
+        res = jsonable_encoder({"total": count,})
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
-def request_export(
-    url: str,
-):
+def request_export(url: str,):
     res = requests.get(url)
 
     return res
@@ -2435,10 +2375,7 @@ async def get_sds_export(
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
         if current_user.company_id != company_id:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         background_tasks.add_task(
             request_export,
@@ -2451,10 +2388,7 @@ async def get_sds_export(
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
 
 
 @router.get("/{company_id}/sdses/{sds_id}", response_model=GetSdsSds)
@@ -2488,31 +2422,19 @@ def get_company_sds(
             has_sds_type=False,
         )
         if sds is None:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+            return JSONResponse(status_code=400, content="Bad Request",)
 
         sds.assistant_log_cross_checks = []
         sds.assistant_logs = []
 
-        res = jsonable_encoder(
-            {
-                "sds": sds,
-            }
-        )
+        res = jsonable_encoder({"sds": sds,})
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
+
