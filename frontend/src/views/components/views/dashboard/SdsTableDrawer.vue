@@ -32,7 +32,7 @@
         <v-icon>mdi-chevron-right</v-icon>
       </v-btn>
       <v-spacer></v-spacer>
-      <div>最終更新日時: {{ formatToDateTime(updatedAt) }}</div>
+      <div>最終更新日時: {{ lastUpdatedAt }}</div>
       <div v-if="isEditing">
         <v-btn elevation="0" color="error" class="ml-3" @click="cancelEdit"
           >キャンセル</v-btn
@@ -594,6 +594,7 @@ import {
   watch,
   watchEffect,
 } from 'vue';
+import { DateTime } from 'luxon';
 export interface SdsProduct {
   id: number;
   name: string;
@@ -1512,6 +1513,67 @@ watchEffect((): void => {
     isValidSection14.value &&
     isValidSection15.value.flat().every((value) => value == true);
   emits('update:isValid', isValid);
+});
+
+const lastUpdatedAt = computed((): string => {
+  const updatedAtList: Array<string> = [];
+  updatedAtList.push(props.updatedAt);
+  for (const product of props.products) {
+    updatedAtList.push(product.updated_at);
+    updatedAtList.push(product.sds_section2_ghs.updated_at);
+    updatedAtList.push(product.sds_section2_label.updated_at);
+    updatedAtList.push(...product.sds_section1_importers.map(x => x.updated_at));
+    updatedAtList.push(...product.sds_section1_manufacturers.map(x => x.updated_at));
+    updatedAtList.push(...product.sds_section2_ghs_reproductive_toxicities.map(x => x.updated_at));
+    updatedAtList.push(...product.sds_section2_ghs_toxicity_repeated_exposures.map(x => x.updated_at));
+    updatedAtList.push(...product.sds_section2_ghs_toxicity_single_exposures.map(x => x.updated_at));
+    updatedAtList.push(...product.sds_section9_list.map(x => x.updated_at));
+
+    for (const section3 of product.sds_section3_list) {
+      updatedAtList.push(...section3.sds_section3_cas_list.map(x => x.updated_at));
+      updatedAtList.push(section3.updated_at);
+    }
+
+    for (const section8 of product.sds_section8_acgih_list) {
+      updatedAtList.push(...section8.material_list.map(x => x.updated_at));
+      updatedAtList.push(section8.updated_at);
+      for (const material of section8.material_list) {
+        updatedAtList.push(material.updated_at);  
+        updatedAtList.push(...material.cas_list.map(x => x.updated_at));  
+      }
+    }
+
+    for (const section8 of product.sds_section8_jsoh_list) {
+      updatedAtList.push(...section8.material_list.map(x => x.updated_at));
+      updatedAtList.push(section8.updated_at);
+      for (const material of section8.material_list) {
+        updatedAtList.push(material.updated_at);  
+        updatedAtList.push(...material.cas_list.map(x => x.updated_at));  
+      }
+    }
+
+    for (const section8 of product.sds_section8_dnel_dmel_list) {
+      updatedAtList.push(...section8.material_list.map(x => x.updated_at));
+      updatedAtList.push(section8.updated_at);
+      for (const material of section8.material_list) {
+        updatedAtList.push(material.updated_at);  
+        updatedAtList.push(...material.cas_list.map(x => x.updated_at));  
+      }
+    }
+    
+    for (const section15 of product.sds_section15_list) {
+      updatedAtList.push(...section15.material_list.map(x => x.updated_at));
+      updatedAtList.push(section15.updated_at);
+      for (const material of section15.material_list) {
+        updatedAtList.push(material.updated_at);  
+        updatedAtList.push(...material.cas_list.map(x => x.updated_at));  
+      }
+    }
+  }
+  updatedAtList.push(...props.sdsSection8List.map(x => x.updated_at));
+  const maxUpdatedAt = DateTime.max(...updatedAtList.map(x => DateTime.fromISO(x)));
+
+  return maxUpdatedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm');
 });
 
 onBeforeMount(() => {
