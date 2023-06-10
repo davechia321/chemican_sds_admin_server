@@ -15,10 +15,8 @@
       >
         <v-list-item-title>{{ page.title }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link>
-        <v-list-item-title @click="$emit('logout')"
-          >ログアウト</v-list-item-title
-        >
+      <v-list-item link @click="$emit('logout')">
+        <v-list-item-title>ログアウト</v-list-item-title>
       </v-list-item>
     </v-list>
   </v-menu>
