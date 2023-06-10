@@ -704,6 +704,7 @@ const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
               deleted_at: s3.deleted_at,
               sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
                 return {
+                  id: cas.id,
                   sds_section3_id: cas.sds_section3_id,
                   cas_number: cas.cas_number,
                   deleted_at: cas.deleted_at,
@@ -730,6 +731,7 @@ const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
                   deleted_at: material.deleted_at,
                   cas_list: material.cas_list.map((cas) => {
                     return {
+                      id: cas.id,
                       sds_section8_acgih_material_id:
                         cas.sds_section8_acgih_material_id,
                       cas_number: cas.cas_number,
@@ -759,6 +761,7 @@ const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
                   deleted_at: material.deleted_at,
                   cas_list: material.cas_list.map((cas) => {
                     return {
+                      id: cas.id,
                       sds_section8_jsoh_material_id:
                         cas.sds_section8_jsoh_material_id,
                       cas_number: cas.cas_number,
@@ -791,6 +794,7 @@ const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
                     deleted_at: material.deleted_at,
                     cas_list: material.cas_list.map((cas) => {
                       return {
+                        id: cas.id,
                         sds_section8_dnel_dmel_material_id:
                           cas.sds_section8_dnel_dmel_material_id,
                         cas_number: cas.cas_number,

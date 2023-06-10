@@ -245,8 +245,10 @@ class SdsUpdateBodySection8(BaseModel):
 
 
 class SdsUpdateBodySection8ACGIHCas(BaseModel):
+    id: int
     sds_section8_acgih_material_id: int
     cas_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
@@ -1631,6 +1633,7 @@ async def update_sds(
                                     sds_id=sds_id,
                                     sds_section8_acgih_material_id=cas.sds_section8_acgih_material_id,
                                     cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
                                 for cas in material.cas_list
                             ],
@@ -1671,6 +1674,7 @@ async def update_sds(
                                     sds_id=sds_id,
                                     sds_section8_jsoh_material_id=cas.sds_section8_jsoh_material_id,
                                     cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
                                 for cas in material.cas_list
                             ],
@@ -1712,6 +1716,7 @@ async def update_sds(
                                     sds_id=sds_id,
                                     sds_section8_dnel_dmel_material_id=cas.sds_section8_dnel_dmel_material_id,
                                     cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
                                 for cas in material.cas_list
                             ],
@@ -1784,6 +1789,7 @@ async def update_sds(
                                     sds_id=sds_id,
                                     sds_section15_material_id=cas.sds_section15_material_id,
                                     cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
                                 for cas in material.cas_list
                             ],
