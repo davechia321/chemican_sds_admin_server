@@ -142,6 +142,7 @@ def test_create_company_success(
     create_admin_company,
     create_admin_user,
     superuser_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -203,6 +204,7 @@ def test_create_company_fail_with_supervisor(
     create_admin_company,
     create_supervisor_user,
     supervisor_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -238,6 +240,7 @@ def test_create_company_fail_with_assistant(
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
