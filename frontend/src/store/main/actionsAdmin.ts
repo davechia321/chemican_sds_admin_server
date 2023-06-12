@@ -225,6 +225,41 @@ export const actionsAdmin = {
       return error.response;
     }
   },
+  async actionAdminUpdateSdsTypeAndAssistantLogStart(
+    context: MainContext,
+    payload: {
+      id: number;
+      sds_id: string;
+      language_id: number;
+      fee: number;
+      is_embedded: boolean;
+    }
+  ) {
+    try {
+      const response = await adminApi.updateAdminSdsTypeAndAssistantLogStart(
+        context.state.token,
+        payload.id,
+        payload.sds_id,
+        payload.language_id,
+        payload.fee,
+        payload.is_embedded
+      );
+      commitAddNotification(context, {
+        content: '再仕分け結果を確定しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content: '再仕分け結果の変更に失敗しました。',
+        color: 'error',
+      });
+      return error.response;
+    }
+  },
 
   async actionAdminDeleteAssistantLogs(
     context: MainContext,
@@ -1553,6 +1588,9 @@ export const dispatchAdminUpdateSdsStatusId = dispatch(
 );
 export const dispatchAdminUpdateSdsType = dispatch(
   actionsAdmin.actionAdminUpdateSdsType
+);
+export const dispatchAdminUpdateSdsTypeAndAssistantLogStart = dispatch(
+  actionsAdmin.actionAdminUpdateSdsTypeAndAssistantLogStart
 );
 export const dispatchUpdateAdminSdsWorkingStart = dispatch(
   actionsAdmin.actionUpdateAdminSdsWorkingStart
