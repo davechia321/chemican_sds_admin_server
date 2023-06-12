@@ -142,7 +142,7 @@ async def get_client_ip(request: Request) -> str:
             # プロキシ経由の場合は、X-Forwarded-ForヘッダーからIPアドレスを取得する
             if request.headers.get("X-Forwarded-For"):
                 client_ip = (
-                    request.headers.get("X-Forwarded-For").split(",")[-1].strip()
+                    request.headers.get("X-Forwarded-For").split(",")[0].strip()
                 )
             # プロキシ経由でない場合は、リクエストからIPアドレスを取得する
             else:
