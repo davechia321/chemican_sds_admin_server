@@ -256,6 +256,29 @@ export const adminApi = {
     );
   },
 
+  async updateAdminSdsTypeAndAssistantLogStart(
+    token: string,
+    id: number,
+    sds_id: string,
+    language_id: number,
+    fee: number,
+    is_embedded: boolean
+  ) {
+    const payload = {
+      id: id,
+      sds_id: sds_id,
+      language_id: language_id,
+      fee: fee,
+      is_embedded: is_embedded,
+    };
+
+    return axios.put(
+      `${apiUrl}/api/v1/admin/sds_types/${sds_id}/assistant/log/start`,
+      payload,
+      authHeaders(token)
+    );
+  },
+
   async updateAdminSdsWorkingStart(token: string, sdsId: string) {
     const formData = new FormData();
 

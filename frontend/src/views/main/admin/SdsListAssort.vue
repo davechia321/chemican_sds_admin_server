@@ -182,8 +182,7 @@
                     @click="
                       dialogShow = false;
                       resetAssortLogs();
-                      updateSdsToBeforeStart(assortItem.sds_id);
-                      updateSds(assortItem.sds_id);
+                      updateSdsAndStartChecking();
                     "
                   >
                     入力作業を開始する
@@ -285,7 +284,7 @@ dispatchAdminGetSdsPdf,
 dispatchAdminUpdateSdsStatusId,
 dispatchAdminUpdateSdsType,
 dispatchGetAdminSdses,
-dispatchUpdateAdminSdsWorkingStart,
+dispatchAdminUpdateSdsTypeAndAssistantLogStart,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableAssort, {
 Sds,
@@ -501,16 +500,13 @@ const updateSdsToBeforeStart = async (sdsId: string): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
-const updateSds = async (sdsId: string): Promise<void> => {
+const updateSdsAndStartChecking = async (): Promise<void> => {
   isLoadingSdses.value = true;
 
-  await dispatchUpdateAdminSdsWorkingStart(store, {
-    sdsId: sdsId,
-  });
+  await dispatchAdminUpdateSdsTypeAndAssistantLogStart(store, assortItem.value);
+  await fetchSdses();
 
   isLoadingSdses.value = false;
-
-  await fetchSdses();
 };
 
 const showPdf = async (item): Promise<void> => {
