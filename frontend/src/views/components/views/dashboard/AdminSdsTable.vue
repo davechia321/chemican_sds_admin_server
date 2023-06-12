@@ -231,6 +231,7 @@ const fetchItems = () => {
 
 const headers = [
   { text: '', value: 'check', sortable: false, width: '30px' },
+  { text: 'ID', value: 'id', sortable: false, width: '30px' },
   { text: 'PDF名', value: 'name', sortable: false, width: '200px' },
   { text: '製品名', value: 'uuid', sortable: false, width: '280px' },
   { text: 'ステータス', value: 'status_id', sortable: false, width: '120px' },
