@@ -519,6 +519,7 @@ def test_get_company_user_success(
     create_company,
     create_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -552,6 +553,7 @@ def test_get_company_user_fail_request_from_other_company(
     create_subscribed_free_other_company,
     create_other_company_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -672,6 +674,7 @@ def test_delete_company_user_success(
     create_company,
     create_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -698,6 +701,7 @@ def test_delete_company_user_fail_user_is_already_deleted(
     create_user,
     create_company_other_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -722,6 +726,7 @@ def test_delete_company_user_fail_request_from_other_company_user(
     create_subscribed_free_other_company,
     create_other_company_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -743,6 +748,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     mock_stripe_promotion_index_empty,
     mock_stripe_subscription_schedule_create_success_without_coupon,
     mock_stripe_subscription_show_success,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -784,6 +790,8 @@ def test_create_company_user_success(
     create_company,
     create_user,
     normal_user_token_headers,
+    mock_slack_notification,
+    mock_send_email,
     db: Session,
     teardown,
 ) -> None:
@@ -827,6 +835,8 @@ def test_create_company_user_fail_when_other_company_user_try(
     create_subscribed_free_other_company,
     create_other_company_user,
     other_company_user_token_headers,
+    mock_slack_notification,
+    mock_send_email,
     db: Session,
     teardown,
 ) -> None:
@@ -856,6 +866,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
     mock_stripe_promotion_index_success,
     mock_stripe_subscription_schedule_create_success_with_coupon,
     mock_stripe_subscription_show_success,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -897,6 +908,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
     create_company,
     create_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -940,6 +952,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
     create_company,
     create_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -984,6 +997,7 @@ def test_create_company_subscription_schedule_fail_while_create_schedule(
     normal_user_token_headers,
     mock_stripe_promotion_index_success,
     mock_stripe_subscription_schedule_create_fail,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1014,6 +1028,7 @@ def test_create_company_subscription_schedule_fail_request_from_other_company(
     mock_stripe_promotion_index_empty,
     mock_stripe_subscription_schedule_create_success_without_coupon,
     mock_stripe_subscription_show_success,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1043,6 +1058,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1080,6 +1096,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1139,6 +1156,7 @@ def test_update_company_subscription_schedule_fail_from_other_company(
     mock_stripe_subscription_show_success,
     mock_stripe_subscription_schedule_show_success,
     mock_stripe_subscription_schedule_update_success,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1608,6 +1626,7 @@ def test_analyze_sds_success(
     create_company,
     create_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1680,6 +1699,7 @@ def test_analyze_sds_fail_with_request_from_other_company(
     create_subscribed_free_other_company,
     create_other_company_user,
     other_company_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1734,6 +1754,7 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_free_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1767,6 +1788,7 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_free_cannot_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1800,6 +1822,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1833,6 +1856,7 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_cannot_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1866,6 +1890,7 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1899,6 +1924,7 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_cannot_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1932,6 +1958,7 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_enterprise_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:

@@ -1,12 +1,15 @@
 import copy
 import datetime
 import os
+import requests
 from typing import Dict, Generator
 
 import pytest
 from fastapi.testclient import TestClient
 from jose import jwt
 from sqlalchemy.orm import Session
+import boto3
+from botocore import stub
 
 from app import crud, schemas
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
@@ -6146,3 +6149,32 @@ def create_sds_before_upload_section8():
     session.commit()
 
     return res
+
+
+@pytest.fixture(scope="function")
+def mock_slack_notification(mocker):
+    mocker.patch(
+        "requests.post", return_value=requests.models.Response(),
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_send_email(mocker):
+    client = boto3.client(
+        "ses",
+        aws_access_key_id=settings.AWS_SES_ACCESS_KEY,
+        aws_secret_access_key=settings.AWS_SES_SECRET_KEY,
+        region_name=settings.AWS_SES_REGION,
+    )
+
+    response = {"MessageId": "test"}
+    stubber = stub.Stubber(client)
+    stubber.add_response(
+        "send_raw_email", response,
+    )
+    stubber.activate()
+    mocker.patch(
+        "boto3.client", return_value=client,
+    )
+    yield

@@ -19,6 +19,8 @@ def test_signup_success(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
     db: Session,
     teardown,
 ) -> None:
@@ -76,6 +78,8 @@ def test_signup_fail_create_stripe_account(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_fail,
+    mock_slack_notification,
+    mock_send_email,
     db: Session,
     teardown,
 ) -> None:
