@@ -29,6 +29,7 @@ from app.tests.constant.seed import (
     customer_company_user_position,
 )
 from app.tests.utils.utils import random_email, random_lower_string
+from google.cloud import storage
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -582,7 +583,10 @@ def test_update_company_success(
         headers=normal_user_token_headers,
     )
 
-    updated_company = crud.company.get_by_uuid(db=db, uuid=create_company.uuid,)
+    updated_company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_company.uuid,
+    )
     if updated_company is None:
         raise Exception
 
@@ -702,7 +706,8 @@ def test_delete_company_user_fail_user_is_already_deleted(
     teardown,
 ) -> None:
     crud.user.delete(
-        db, email=create_company_other_user.email,
+        db,
+        email=create_company_other_user.email,
     )
     db.commit()
     r = client.delete(
@@ -766,7 +771,13 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company.customer_id,
+        )
+        is not None
+    )
     assert updated_company.name == create_company.name
     assert updated_company.phone == create_company.phone
     assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
@@ -879,7 +890,13 @@ def test_create_company_subscription_schedule_success_with_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", updated_company.customer_id,) is not None
+    assert (
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            updated_company.customer_id,
+        )
+        is not None
+    )
     assert updated_company.name == create_company.name
     assert updated_company.phone == create_company.phone
     assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
@@ -913,7 +930,9 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
         subscribed_at=None,
     )
     crud.company.update(
-        db, db_obj=create_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_company,
+        obj_in=obj_in_company,
     )
     db.commit()
 
@@ -956,7 +975,9 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
         subscribed_at=None,
     )
     crud.company.update(
-        db, db_obj=create_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_company,
+        obj_in=obj_in_company,
     )
     db.commit()
     data = {
@@ -1056,11 +1077,26 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
+    company = crud.company.get_by_uuid(
+        db=db,
+        uuid=create_subscribed_free_company.uuid,
+    )
     assert company is not None
 
-    assert re.search(pattern_uuid, company.uuid,) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            company.uuid,
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            company.customer_id,
+        )
+        is not None
+    )
     assert company.name == create_subscribed_free_company.name
     assert company.phone == create_subscribed_free_company.phone
     assert company.next_paid_at == company.next_paid_at
@@ -1096,7 +1132,9 @@ def test_update_company_subscription_schedule_success_with_downgrade(
         subscribed_at=create_subscribed_standard_company.subscribed_at,
     )
     crud.company.update(
-        db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
+        db,
+        db_obj=create_subscribed_standard_company,
+        obj_in=obj_in_company,
     )
     db.commit()
 
@@ -1112,12 +1150,19 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert r.status_code == 200
 
     company = crud.company.get_by_uuid(
-        db=db, uuid=create_subscribed_standard_company.uuid,
+        db=db,
+        uuid=create_subscribed_standard_company.uuid,
     )
     assert company is not None
 
     assert re.search(pattern_uuid, company.uuid) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
+    assert (
+        re.search(
+            r"cus_[0-9a-zA-Z]{13}",
+            company.customer_id,
+        )
+        is not None
+    )
     assert company.name == create_subscribed_standard_company.name
     assert company.phone == create_subscribed_standard_company.phone
     assert company.next_paid_at == company.next_paid_at  # noqa
@@ -1180,8 +1225,20 @@ def test_delete_company_success(
         .first()
     )
 
-    assert re.search(pattern_uuid, updated_company.uuid,) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            updated_company.uuid,
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company.customer_id,
+        )
+        is not None
+    )
     assert updated_company.name == create_subscribed_free_company.name
     assert updated_company.phone == create_subscribed_free_company.phone
     assert updated_company.uuid == create_subscribed_free_company.uuid
@@ -1219,8 +1276,20 @@ def test_delete_company_success_with_payment_is_already_empty(
 
     assert 200 == r.status_code
 
-    assert re.search(pattern_uuid, updated_company.uuid,) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert (
+        re.search(
+            pattern_uuid,
+            updated_company.uuid,
+        )
+        is not None
+    )
+    assert (
+        re.search(
+            pattern_customer_id,
+            updated_company.customer_id,
+        )
+        is not None
+    )
     assert updated_company.name == create_subscribed_free_company.name
     assert updated_company.phone == create_subscribed_free_company.phone
     assert updated_company.uuid == create_subscribed_free_company.uuid
@@ -1611,11 +1680,21 @@ def test_analyze_sds_success(
     db: Session,
     teardown,
 ) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
+    with open("app/tests/files/sample_ja.pdf", "rb") as f:
         sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
+        filename = "sample_ja.pdf"
         timestamp = int(time.time())
         upload_filename = f"{timestamp}.{filename}"
+
+        resource_name = f"sds/{create_company.uuid}/{upload_filename}"
+
+        storage_client = storage.Client()
+        bucket_name = "sds-scan-dev"
+        bucket = storage_client.bucket(bucket_name)
+
+        file_path = "app/tests/files/sample_ja.pdf"
+        blob = bucket.blob(resource_name)
+        blob.upload_from_filename(file_path)
 
         sds = {
             "sds_uuid": sds_uuid,
@@ -1630,6 +1709,10 @@ def test_analyze_sds_success(
             headers=normal_user_token_headers,
             json=[sds],
         )
+
+        assert r.status_code == 200
+
+    time.sleep(5)
 
     sdses = crud.sds.get_sdses(
         db=db,
@@ -1859,6 +1942,76 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
     assert r.status_code == 400
 
 
+def test_analyze_sds_fail_with_password_error(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_enterprise_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_enterprise_can_upload,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test_with_password.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test_with_password.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_enterprise_company.uuid}/sdses",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+        resource_name = (
+            f"sds/{create_subscribed_enterprise_company.uuid}/{upload_filename}"
+        )
+
+        storage_client = storage.Client()
+        bucket_name = "sds-scan-dev"
+        bucket = storage_client.bucket(bucket_name)
+
+        file_path = "app/tests/files/test_with_password.pdf"
+        blob = bucket.blob(resource_name)
+        blob.upload_from_filename(file_path)
+
+        assert r.status_code == 200
+
+    time.sleep(5)
+
+    sdses = crud.sds.get_sdses(
+        db=db,
+        company_id=create_subscribed_enterprise_company.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )
+
+    assert r.status_code == 200
+    assert len(sdses) == 0
+
+
 def test_analyze_sds_success_with_business_and_pass_maximum(
     client: TestClient,
     teardown_before_test,
@@ -1889,7 +2042,19 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
             json=[sds],
         )
 
-    assert r.status_code == 200
+        resource_name = (
+            f"sds/{create_subscribed_special_company.uuid}/{upload_filename}"
+        )
+
+        storage_client = storage.Client()
+        bucket_name = "sds-scan-dev"
+        bucket = storage_client.bucket(bucket_name)
+
+        file_path = "app/tests/files/test.pdf"
+        blob = bucket.blob(resource_name)
+        blob.upload_from_filename(file_path)
+
+        assert r.status_code == 200
 
 
 def test_analyze_sds_fail_with_business_and_over_maximum(
@@ -2641,7 +2806,11 @@ def test_update_company_sds_success(
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            {
+                "id": section8.id,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_analisys_cross_check_done.sds_section8_list
         ],
         "products": [
@@ -3256,7 +3425,11 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            {
+                "id": section8.id,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_analisys_completed.sds_section8_list
         ],
         "products": [
@@ -3568,7 +3741,11 @@ def test_update_company_sds_fail_with_other_company_user(
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            {
+                "id": section8.id,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_analisys_completed.sds_section8_list
         ],
         "products": [

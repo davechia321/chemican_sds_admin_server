@@ -64,6 +64,7 @@ from app.plugin.hubspot import (
     create_new_contact,
 )
 from app.plugin.cloud_logger import CloudLogger
+from app.plugin.storage_check import check_sds_exists_and_password_protected
 
 
 router = APIRouter()
@@ -1531,6 +1532,7 @@ def delete_company(
 @router.post("/{company_id}/sdses", response_model=schemas.Company)
 async def post_sdses(
     *,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     sds_list: list[schemas.SdsFile],
@@ -1590,7 +1592,7 @@ async def post_sdses(
                 ),
             )
             obj_in_list.append(sds)
-        crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
+        sdses = crud.sds.create_bulk(db=db, list_obj_in=obj_in_list)
 
         company = crud.company.get_by_uuid(db=db, uuid=company_id)
         if company is None:
@@ -1633,6 +1635,11 @@ async def post_sdses(
         )
 
         db.commit()
+
+        # PDFアップロード及びパスワードロックについてチェック
+        background_tasks.add_task(
+            check_sds_exists_and_password_protected, sdses, company, current_user
+        )
 
         return JSONResponse(content=jsonable_encoder({}))
 
