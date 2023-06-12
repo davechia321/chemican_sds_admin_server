@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends
@@ -13,6 +14,7 @@ from app import crud
 from app.api import deps
 from app.constant.enum import LanguageId, StatusId
 from app.models.user import User
+from app.schemas.assistant_log import AssistantLogCreate
 from app.schemas.sds import SdsUpdateStatusId
 from app.schemas.sds_type import SdsTypeUpdate
 from app.plugin.cloud_logger import CloudLogger
@@ -103,7 +105,9 @@ def create_sds_type(
         # 日本語か英語の場合は、SDSのステータスをANALIZEDに変更する
         if language_id == LanguageId.JA or language_id == LanguageId.EN:
             crud.sds.update_sds_status_id(
-                db=db, sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED)
+                db=db,
+                sds_id=sds.uuid,
+                obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED),
             )
 
         obj_in = SdsTypeUpdate(
@@ -154,6 +158,63 @@ def update_sds_type(
 
         crud.sds.update_sds_status_id(
             db=db, sds_id=sds_id, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED)
+        )
+
+        db.commit()
+
+        res = jsonable_encoder({"sds_type": sds_type})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.put("/{sds_id}/assistant/log/start", response_model=UpdateSdsTypeSdsType)
+def update_sds_type_and_assistant_log_start(
+    *,
+    sds_id: str,
+    sds_type_obj: UpdateSdsTypeSdsType,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_manager_and_more),
+) -> Any:
+    try:
+        sds = crud.sds.get_sds(db=db, uuid=sds_id)
+        if sds is None or sds.status_id is None:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+        if sds.status_id >= StatusId.ANALIZED:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+        sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
+
+        if sds_type is None:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+        obj_in = SdsTypeUpdate(
+            sds_id=sds_type_obj.sds_id,
+            language_id=sds_type_obj.language_id,
+            is_embedded=sds_type_obj.is_embedded,
+            fee=sds_type_obj.fee,
+        )
+        sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
+
+        crud.assistant_log.create(
+            db=db,
+            obj_in=AssistantLogCreate(
+                id=None,
+                sds_id=sds_id,
+                user_id=current_user.uuid,
+                started_at=datetime.now(),
+                ended_at=None,
+                deleted_at=None,
+            ),
+        )
+
+        crud.sds.update_sds_status_id(
+            db=db,
+            sds_id=sds_id,
+            obj_in=SdsUpdateStatusId(status_id=StatusId.ASSISTANT_CHECKING),
         )
 
         db.commit()
