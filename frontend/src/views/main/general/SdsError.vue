@@ -715,7 +715,16 @@ export default defineComponent({
       }
     };
 
+    const confirmSave = (event): void => {
+      if (isEditing.value) {
+        event.preventDefault();
+        event.returnValue = "編集中のものは保存されませんが、よろしいですか？";
+      }
+    };
+
     onMounted(async (): Promise<void> => {
+      window.onbeforeunload = confirmSave;
+
       await fetchCompanySdses();
       await fetchCompanySdsesCount();
       await fetchCompanySdsesCountWithCondition();

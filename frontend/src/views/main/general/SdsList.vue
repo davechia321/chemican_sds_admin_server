@@ -1136,8 +1136,10 @@ export default defineComponent({
     };
 
     const confirmSave = (event): void => {
-      event.preventDefault();
-      event.returnValue = "編集中のものは保存されませんが、よろしいですか？";
+      if (isEditing.value) {
+        event.preventDefault();
+        event.returnValue = "編集中のものは保存されませんが、よろしいですか？";
+      }
     };
 
     onMounted(async (): Promise<void> => {
