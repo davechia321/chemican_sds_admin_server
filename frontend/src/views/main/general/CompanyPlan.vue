@@ -87,10 +87,10 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
 
-import { readCompany } from '@/store/main/getters';
 import { PlanId } from '@/lib/enum';
-import { store } from '@/store/index';
 import router from '@/router';
+import { store } from '@/store/index';
+import { readCompany } from '@/store/main/getters';
 import CompanyPlanTable from '@/views/components/views/company/CompanyPlanTable.vue';
 import PlanCard from '@/views/components/views/company/PlanCard.vue';
 

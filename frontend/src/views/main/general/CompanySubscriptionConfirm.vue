@@ -77,16 +77,16 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { computed, ref, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
+import { PlanId } from '@/lib/enum';
+import router from '@/router';
+import { store } from '@/store/index';
 import {
-  dispatchCreateSubscriptionSchedule,
-  dispatchUpdateSubscriptionSchedule,
+dispatchCreateSubscriptionSchedule,
+dispatchUpdateSubscriptionSchedule,
 } from '@/store/main/actionsMain';
 import { readCompany, readPaymentMethods } from '@/store/main/getters';
-import { store } from '@/store/index';
-import router from '@/router';
-import { PlanId } from '@/lib/enum';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import CompanyPlanConfirmationTable from '@/views/components/views/company/CompanyPlanConfirmationTable.vue';

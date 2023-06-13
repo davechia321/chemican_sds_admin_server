@@ -95,9 +95,9 @@ import router from '@/router';
 import { store } from '@/store/index';
 import { dispatchCreateBillingPortalSession } from '@/store/main/actionsMain';
 import {
-  readCompany,
-  readPaymentMethods,
-  readUserProfile,
+readCompany,
+readPaymentMethods,
+readUserProfile,
 } from '@/store/main/getters';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
