@@ -199,20 +199,20 @@ import { SYMBOL_REGEX } from '@/lib/regex';
 import router from '@/router';
 import { store } from '@/store/index';
 import {
-  dispatchCreateCompanySdses,
-  dispatchGetCompanySdsesCount,
-  dispatchGetGcsSignedUrl,
+dispatchCreateCompanySdses,
+dispatchGetCompanySdsesCount,
+dispatchGetGcsSignedUrl,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import {
-  commitAddNotification,
-  commitSetCompany,
+commitAddNotification,
+commitSetCompany,
 } from '@/store/main/mutations';
 import BaseButtonOutlined from '@/views/components/base/BaseButtonOutlined.vue';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import UploadFileTable, {
-  UploadFile,
+UploadFile,
 } from '@/views/components/views/dashboard/UploadFileTable.vue';
 import UUID from 'uuidjs';
 import { computed, onMounted, reactive, ref } from 'vue';
@@ -321,6 +321,7 @@ const selectFile = async (e): Promise<void> => {
 
   // PDFが暗号化されているかどうかを確認する
   alertVisible.value = false;
+  alertMessages.value = [];
   for (const file of res) {
     try {
       const isEncrypted = await isPDFEncrypted(file);
