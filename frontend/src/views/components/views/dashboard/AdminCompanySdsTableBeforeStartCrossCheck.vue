@@ -201,7 +201,6 @@ const pageSelectItems = computed((): Array<FormItem> => {
 });
 
 const showLogUsers = (logs: Array<AssistantLog>): string => {
-  console.log(logs);
   const users =
     logs?.map((log) => {
       return `${log.user.last_name}${log.user.first_name}`;

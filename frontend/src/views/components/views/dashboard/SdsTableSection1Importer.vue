@@ -195,7 +195,6 @@ const updatePhone = (e: Array<null | FormItem | string>) => {
 const deleteData = (): void => {
   const data = { ...props.importer };
   data.deleted_at = DateTime.local().toString();
-  console.log(data);
 
   emits('update:importer', data);
 };

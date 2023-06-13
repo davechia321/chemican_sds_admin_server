@@ -78,7 +78,6 @@ import { required } from '@/lib/rule';
 import { store } from '@/store/index';
 import {
   dispatchAdminCreateAssistantLogsAssort,
-  dispatchAdminDeleteAssistantLogs,
   dispatchAdminGetSdsPdf,
   dispatchGetAdminAssistantLogsWithSds,
 } from '@/store/main/actionsAdmin';
