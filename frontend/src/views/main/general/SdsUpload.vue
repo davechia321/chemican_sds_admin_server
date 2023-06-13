@@ -1,5 +1,13 @@
 <template>
   <v-main class="d-flex flex-row fill-height">
+    <v-alert
+      v-for="message in alertMessages"
+      :key="message"
+      type="error"
+      dismissible
+    >
+      {{ message }}
+    </v-alert>
     <div
       class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
     >
@@ -226,6 +234,8 @@ const pdfFile = reactive<UploadFile>({
   webkitRelativePath: '',
 });
 const uploadDialog = ref<boolean>(false);
+const alertMessages = ref<Array<string>>([]);
+const alertVisible = ref<boolean>(false);
 
 const showPdf = async (file): Promise<void> => {
   pdfFile.name = file.name;
@@ -259,7 +269,30 @@ const renameFile = (file): File => {
   return renamedFile;
 };
 
-const selectFile = (e): void => {
+const isPDFEncrypted = (file: File): Promise<boolean> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = function () {
+      const files = new Blob([reader.result], { type: 'application/pdf' });
+      const fileReader = new FileReader();
+      fileReader.onload = function () {
+        const fileContent = fileReader.result as string;
+        const isEncrypted = fileContent.includes('Encrypt');
+        resolve(isEncrypted);
+      };
+      fileReader.onerror = function (error) {
+        reject(error);
+      };
+      fileReader.readAsText(files);
+    };
+    reader.onerror = function (error) {
+      reject(error);
+    };
+    reader.readAsArrayBuffer(file);
+  });
+};
+
+const selectFile = async (e): Promise<void> => {
   let targetFiles: Array<any> = [];
   if (!e?.dataTransfer?.files?.length && !e?.target?.files?.length) {
     return;
@@ -285,6 +318,26 @@ const selectFile = (e): void => {
   res = res.filter((file: File) => {
     return file.name.split('.').pop()?.toLocaleLowerCase() == 'pdf';
   });
+
+  // PDFが暗号化されているかどうかを確認する
+  alertVisible.value = false;
+  for (const file of res) {
+    try {
+      const isEncrypted = await isPDFEncrypted(file);
+      if (isEncrypted) {
+        alertMessages.value.push(
+          `${file.name} はパスワードで保護されています。`
+        );
+      }
+    } catch (error) {
+      console.error(`Failed to check ${file.name}`, error);
+    }
+  }
+
+  if (alertMessages.value.length > 0) {
+    alertVisible.value = true;
+    return;
+  }
 
   // ファイル名に使用できない文字をアンダーバーに置き換える
   res = res.map((file: File) => {
