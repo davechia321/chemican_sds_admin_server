@@ -182,7 +182,7 @@ export default defineComponent({
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
-      const isAllowed: boolean = window.confirm('編集中のものは保存されませんが、よろしいですか？');
+      const isAllowed: boolean = window.confirm('編集中の作業は保存されませんが、よろしいですか？');
       if (isAllowed) {
         next();
       }
@@ -1138,7 +1138,7 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = "編集中のものは保存されませんが、よろしいですか？";
+        event.returnValue = "編集中の作業は保存されませんが、よろしいですか？";
       }
     };
 
