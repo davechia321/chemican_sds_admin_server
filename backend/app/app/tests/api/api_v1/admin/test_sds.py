@@ -12,6 +12,491 @@ from app.models import Sds
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_admin_sds_success_with_assistant_user_nodata(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_checking_nodata,
+    create_admin_company,
+    create_supervisor_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    create_assistant_log,
+    assistant_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    data = {
+        "note": "test",
+        "status_id": create_sds_analisys_checking_nodata.status_id,
+        "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
+        "sds_section14": {
+            "id": create_sds_analisys_checking_nodata.sds_section14.id,
+            "un_number": "1294|1295",
+        },
+        "updated_by": create_assistant_user.uuid,
+        "sds_section8_list": [
+            {
+                "id": 0,
+                "sds_id": create_sds_analisys_checking_nodata.uuid,
+                "skin_protection": "0",
+                "deleted_at": None,
+            },
+            {
+                "id": 0,
+                "sds_id": create_sds_analisys_checking_nodata.uuid,
+                "skin_protection": "1",
+                "deleted_at": None,
+            },
+        ],
+        "products": [
+            {
+                "id": 0,
+                "name": f"{i}",
+                "deleted_at": None,
+                "importers": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "name": f"{i}{j}",
+                        "phone": f"{i}{j}",
+                        "address": f"{i}{j}",
+                        "deleted_at": None,
+                    }
+                    for j in range(3)
+                ],
+                "manufacturers": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "name": f"{i}{j}",
+                        "phone": f"{i}{j}",
+                        "address": f"{i}{j}",
+                        "deleted_at": None,
+                    }
+                    for j in range(3)
+                ],
+                "sds_section2_label": {
+                    "id": 0,
+                    "sds_product_id": 0,
+                    "bomb": True,
+                    "fire": False,
+                    "fire_circle": True,
+                    "gas": False,
+                    "corrosion": True,
+                    "toxic": False,
+                    "exclamation": True,
+                    "health": False,
+                    "environment": True,
+                    "signal_words": "危険 ; Danger",
+                    "deleted_at": None,
+                },
+                "sds_section2_ghs": {
+                    "id": 0,
+                    "sds_product_id": 0,
+                    "explosives": "不安定爆発物 / Unstable Explosive",
+                    "flammable_gases": "区分1 / Category1",
+                    "aerosols": "区分1 / Category1",
+                    "oxidizing_gases": "区分1 / Category1",
+                    "gases_under_pressure": "圧縮ガス / Compressed gas",
+                    "flammable_liquids": "区分1 / Category1",
+                    "flammable_solids": "区分1 / Category1",
+                    "self_reactive": "タイプ A / TypeA",
+                    "pyrophoric_liquids": "区分1 / Category1",
+                    "pyrophoric_solids": "区分1 / Category1",
+                    "self_heating": "区分1 / Category1",
+                    "substances_and_mixtures": "区分1 / Category1",
+                    "oxidizing_liquids": "区分1 / Category1",
+                    "oxidizing_solids": "区分1 / Category1",
+                    "organic_peroxides": "タイプ A / TypeA",
+                    "corrosive_to_metals": "区分1 / Category1",
+                    "desensitized_explosives": "区分1 / Category1",
+                    "acute_toxicity_oral": "区分1 / Category1",
+                    "acute_toxicity_dermal": "区分1 / Category1",
+                    "acute_toxicity_inhalation_gases": "区分1 / Category1",
+                    "acute_toxicity_inhalation_vapours": "区分1 / Category1",
+                    "acute_toxicity_inhalation_dusts": "区分1 / Category1",
+                    "acute_toxicity_inhalation_mists": "区分1 / Category1",
+                    "skin_corrosion_irritation": "区分1A / Category1A",
+                    "serious_eye_damage_irritation": "区分1 / Category1",
+                    "respiratory_sensitization": "区分1 / Category1",
+                    "skin_sensitization": "区分1 / Category1",
+                    "germ_cell_mutagenicity": "区分1A / Category1A",
+                    "carcinogenicity": "区分1A / Category1A",
+                    "aspiration_hazard": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_acute": "区分1 / Category1",
+                    "hazardous_to_the_aquatic_environment_long_term": "区分1 / Category1",
+                    "hazardous_to_the_ozone_layer": "区分1 / Category1",
+                    "deleted_at": None,
+                },
+                "sds_section2_ghs_reproductive_toxicities": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "text": f"{i}{j}",
+                        "deleted_at": None,
+                    }
+                    for j in range(3)
+                ],
+                "sds_section2_ghs_toxicity_single_exposures": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "text": f"{i}{j}",
+                        "deleted_at": None,
+                    }
+                    for j in range(3)
+                ],
+                "sds_section2_ghs_toxicity_repeated_exposures": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "text": f"{i}{j}",
+                        "deleted_at": None,
+                    }
+                    for j in range(3)
+                ],
+                "sds_section3_list": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "material_name": f"{i}{j}",
+                        "concentration": f"{i}{j}",
+                        "encs_number": f"{i}{j}",
+                        "ishl_number": f"{i}{j}",
+                        "deleted_at": None,
+                        "sds_section3_cas_list": [
+                            {
+                                "id": 0,
+                                "sds_section3_id": 0,
+                                "cas_number": f"{i}{j}{k}",
+                                "deleted_at": None,
+                            }
+                            for k in range(3)
+                        ],
+                    }
+                    for j in range(3)
+                ],
+                "sds_section8_acgih_list": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "category": f"{i}{j}",
+                        "ppm": f"{i}{j}",
+                        "amount": f"{i}{j}",
+                        "other": f"{i}{j}",
+                        "deleted_at": None,
+                        "material_list": [
+                            {
+                                "id": 0,
+                                "sds_section8_acgih_id": 0,
+                                "material_name": f"{i}{j}{k}",
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": 0,
+                                        "sds_section8_acgih_material_id": 0,
+                                        "cas_number": f"{i}{j}{k}{m}",
+                                        "deleted_at": None,
+                                    }
+                                    for m in range(3)
+                                ],
+                            }
+                            for k in range(3)
+                        ],
+                    }
+                    for j in range(3)
+                ],
+                "sds_section8_dnel_dmel_list": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "category_user": f"{i}{j}",
+                        "category_term": f"{i}{j}",
+                        "category_dust_route": f"{i}{j}",
+                        "category_measurement": f"{i}{j}",
+                        "ppm": f"{i}{j}",
+                        "amount": f"{i}{j}",
+                        "other": f"{i}{j}",
+                        "deleted_at": None,
+                        "material_list": [
+                            {
+                                "id": 0,
+                                "sds_section8_dnel_dmel_id": 0,
+                                "material_name": f"{i}{j}{k}",
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": 0,
+                                        "sds_section8_dnel_dmel_material_id": 0,
+                                        "cas_number": f"{i}{j}{k}{m}",
+                                        "deleted_at": None,
+                                    }
+                                    for m in range(3)
+                                ],
+                            }
+                            for k in range(3)
+                        ],
+                    }
+                    for j in range(3)
+                ],
+                "sds_section8_jsoh_list": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "category_concentration": f"{i}{j}",
+                        "category_dust": f"{i}{j}",
+                        "category_dust_respirable": f"{i}{j}",
+                        "ppm": f"{i}{j}",
+                        "amount": f"{i}{j}",
+                        "other": f"{i}{j}",
+                        "deleted_at": None,
+                        "material_list": [
+                            {
+                                "id": 0,
+                                "sds_section8_jsoh_id": 0,
+                                "material_name": f"{i}{j}{k}",
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": 0,
+                                        "sds_section8_jsoh_material_id": 0,
+                                        "cas_number": f"{i}{j}{k}{m}",
+                                        "deleted_at": None,
+                                    }
+                                    for m in range(3)
+                                ],
+                            }
+                            for k in range(3)
+                        ],
+                    }
+                    for j in range(3)
+                ],
+                "sds_section9_list": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "condition": f"{i}{j}",
+                        "flash_point": f"{i}{j}",
+                        "physical_condition": f"{i}{j}",
+                        "form": f"{i}{j}",
+                        "measurement_method": f"{i}{j}",
+                        "deleted_at": None,
+                    }
+                    for j in range(3)
+                ],
+                "sds_section15_list": [
+                    {
+                        "id": 0,
+                        "sds_product_id": 0,
+                        "law": f"{i}{j}",
+                        "regulation1": f"{i}{j}",
+                        "regulation2": f"{i}{j}",
+                        "regulation3": f"{i}{j}",
+                        "regulation4": f"{i}{j}",
+                        "regulation5": f"{i}{j}",
+                        "applicable": True,
+                        "deleted_at": None,
+                        "material_list": [
+                            {
+                                "id": 0,
+                                "sds_section15_id": 0,
+                                "material_name": f"{i}{j}{k}",
+                                "deleted_at": None,
+                                "cas_list": [
+                                    {
+                                        "id": 0,
+                                        "sds_section15_material_id": 0,
+                                        "cas_number": f"{i}{j}{k}{m}",
+                                        "deleted_at": None,
+                                    }
+                                    for m in range(3)
+                                ],
+                            }
+                            for k in range(3)
+                        ],
+                    }
+                    for j in range(3)
+                ],
+            }
+            for i in range(3)
+        ],
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_checking_nodata.uuid}",  # noqa
+        headers=assistant_user_token_headers,
+        json=data,
+    )
+    assert r.status_code == 200
+
+    sds: Optional[Sds] = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_analisys_checking_nodata.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise ValueError("sds is None")
+
+    assert r.status_code == 200
+
+    assert sds.id == create_sds_analisys_checking_nodata.id
+    assert sds.uuid == create_sds_analisys_checking_nodata.uuid
+    assert sds.name == create_sds_analisys_checking_nodata.name
+    assert sds.timestamp == create_sds_analisys_checking_nodata.timestamp
+    assert sds.company_id == create_sds_analisys_checking_nodata.company_id
+    assert sds.updated_by == create_assistant_user.uuid
+    assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
+        "%Y-%m-%d"
+    )
+    assert sds.revised_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
+        "%Y-%m-%d"
+    )
+    assert sds.note == data["note"]
+    assert sds.deleted_at is None
+
+    assert sds.status_id == create_sds_analisys_checking_nodata.status_id
+
+    assert len(sds.sds_section8_list) == 2
+    sds.sds_section8_list.sort(key=lambda x: x.id)
+    for i, section8 in enumerate(sds.sds_section8_list):
+        assert section8.skin_protection == f"{i}"
+
+    assert len(sds.sds_products) == 3
+    sds.sds_products.sort(key=lambda x: x.name)
+    for i, product in enumerate(sds.sds_products):
+        assert product.name == f"{i}"
+
+        assert len(product.sds_section1_importers) == 3
+        product.sds_section1_importers.sort(key=lambda x: x.name)
+        for j, importer in enumerate(product.sds_section1_importers):
+            assert importer.name == f"{i}{j}"
+            assert importer.address == f"{i}{j}"
+            assert importer.phone == f"{i}{j}"
+
+        assert len(product.sds_section1_manufacturers) == 3
+        product.sds_section1_manufacturers.sort(key=lambda x: x.name)
+        for j, manufacturer in enumerate(product.sds_section1_manufacturers):
+            assert manufacturer.name == f"{i}{j}"
+            assert manufacturer.address == f"{i}{j}"
+            assert manufacturer.phone == f"{i}{j}"
+
+        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
+        assert len(product.sds_section2_ghs_reproductive_toxicities) == 3
+        for j, toxicity in enumerate(product.sds_section2_ghs_reproductive_toxicities):
+            assert toxicity.text == f"{i}{j}"
+
+        product.sds_section2_ghs_toxicity_single_exposures.sort(key=lambda x: x.text)
+        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 3
+        for j, toxicity in enumerate(
+            product.sds_section2_ghs_toxicity_single_exposures
+        ):
+            assert toxicity.text == f"{i}{j}"
+
+        product.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
+        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 3
+        for j, toxicity in enumerate(
+            product.sds_section2_ghs_toxicity_repeated_exposures
+        ):
+            assert toxicity.text == f"{i}{j}"
+
+        assert len(product.sds_section3_list) == 3
+        product.sds_section3_list.sort(key=lambda x: x.material_name)
+        for j, section3 in enumerate(product.sds_section3_list):
+            assert section3.material_name == f"{i}{j}"
+            assert section3.concentration == f"{i}{j}"
+            assert section3.encs_number == f"{i}{j}"
+            assert section3.ishl_number == f"{i}{j}"
+
+            assert len(section3.sds_section3_cas_list) == 3
+            section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(section3.sds_section3_cas_list):
+                assert cas.cas_number == f"{i}{j}{k}"
+
+        assert len(product.sds_section8_acgih_list) == 3
+        for j, section8 in enumerate(product.sds_section8_acgih_list):
+            assert section8.category == f"{i}{j}"
+            assert section8.ppm == f"{i}{j}"
+            assert section8.amount == f"{i}{j}"
+            assert section8.other == f"{i}{j}"
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert material.material_name == f"{i}{j}{k}"
+                for m, cas in enumerate(material.cas_list):
+                    print(cas.id)
+                    print(cas.sds_section8_acgih_material_id)
+                    print(cas.cas_number)
+                    assert cas.cas_number == f"{i}{j}{k}{m}"
+
+        assert len(product.sds_section8_dnel_dmel_list) == 3
+        for j, section8 in enumerate(product.sds_section8_dnel_dmel_list):
+            assert section8.category_user == f"{i}{j}"
+            assert section8.category_term == f"{i}{j}"
+            assert section8.category_dust_route == f"{i}{j}"
+            assert section8.category_measurement == f"{i}{j}"
+            assert section8.ppm == f"{i}{j}"
+            assert section8.amount == f"{i}{j}"
+            assert section8.other == f"{i}{j}"
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert material.material_name == f"{i}{j}{k}"
+                for m, cas in enumerate(material.cas_list):
+                    assert cas.cas_number == f"{i}{j}{k}{m}"
+
+        assert len(product.sds_section8_jsoh_list) == 3
+        for j, section8 in enumerate(product.sds_section8_jsoh_list):
+            assert section8.category_concentration == f"{i}{j}"
+            assert section8.category_dust == f"{i}{j}"
+            assert section8.category_dust_respirable == f"{i}{j}"
+            assert section8.ppm == f"{i}{j}"
+            assert section8.amount == f"{i}{j}"
+            assert section8.other == f"{i}{j}"
+            section8.material_list.sort(key=lambda x: x.material_name)
+            for k, material in enumerate(section8.material_list):
+                assert material.material_name == f"{i}{j}{k}"
+                for m, cas in enumerate(material.cas_list):
+                    assert cas.cas_number == f"{i}{j}{k}{m}"
+
+        assert len(product.sds_section9_list) == 3
+        product.sds_section9_list.sort(key=lambda x: x.condition)
+        for j, section9 in enumerate(product.sds_section9_list):
+            assert section9.condition == f"{i}{j}"
+            assert section9.flash_point == f"{i}{j}"
+            assert section9.physical_condition == f"{i}{j}"
+            assert section9.form == f"{i}{j}"
+            assert section9.measurement_method == f"{i}{j}"
+
+        assert len(product.sds_section15_list) == 3
+        for j, section15 in enumerate(product.sds_section15_list):
+            assert section15.law == f"{i}{j}"
+            assert section15.regulation1 == f"{i}{j}"
+            assert section15.regulation2 == f"{i}{j}"
+            assert section15.regulation3 == f"{i}{j}"
+            assert section15.regulation4 == f"{i}{j}"
+            assert section15.regulation5 == f"{i}{j}"
+            assert section15.applicable is True
+            for k, material in enumerate(section15.material_list):
+                assert material.material_name == f"{i}{j}{k}"
+                for m, cas in enumerate(material.cas_list):
+                    assert cas.cas_number == f"{i}{j}{k}{m}"
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_admin_sds_fail_with_completed(
     client: TestClient,
     teardown_before_test,
