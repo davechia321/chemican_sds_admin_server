@@ -336,8 +336,8 @@ const fetchAdminSds = async (): Promise<void> => {
             deleted_at: section8.deleted_at,
             material_list: section8.material_list.map((material) => {
               return {
-                id: section8.id,
-                sds_id: section8.sds_id,
+                id: material.id,
+                sds_id: material.sds_id,
                 sds_section8_acgih_id: material.sds_section8_acgih_id,
                 material_name: material.material_name,
                 created_at: material.created_at,
@@ -345,8 +345,8 @@ const fetchAdminSds = async (): Promise<void> => {
                 deleted_at: material.deleted_at,
                 cas_list: material.cas_list.map((cas) => {
                   return {
-                    id: section8.id,
-                    sds_id: section8.sds_id,
+                    id: cas.id,
+                    sds_id: cas.sds_id,
                     sds_section8_acgih_material_id:
                       cas.sds_section8_acgih_material_id,
                     cas_number: cas.cas_number,
@@ -375,8 +375,8 @@ const fetchAdminSds = async (): Promise<void> => {
             deleted_at: section8.deleted_at,
             material_list: section8.material_list.map((material) => {
               return {
-                id: section8.id,
-                sds_id: section8.sds_id,
+                id: material.id,
+                sds_id: material.sds_id,
                 sds_section8_jsoh_id: material.sds_section8_jsoh_id,
                 material_name: material.material_name,
                 created_at: material.created_at,
@@ -384,8 +384,8 @@ const fetchAdminSds = async (): Promise<void> => {
                 deleted_at: material.deleted_at,
                 cas_list: material.cas_list.map((cas) => {
                   return {
-                    id: section8.id,
-                    sds_id: section8.sds_id,
+                    id: cas.id,
+                    sds_id: cas.sds_id,
                     sds_section8_jsoh_material_id:
                       cas.sds_section8_jsoh_material_id,
                     cas_number: cas.cas_number,
@@ -416,8 +416,8 @@ const fetchAdminSds = async (): Promise<void> => {
               deleted_at: section8.deleted_at,
               material_list: section8.material_list.map((material) => {
                 return {
-                  id: section8.id,
-                  sds_id: section8.sds_id,
+                  id: material.id,
+                  sds_id: material.sds_id,
                   sds_section8_dnel_dmel_id: material.sds_section8_dnel_dmel_id,
                   material_name: material.material_name,
                   created_at: material.created_at,
@@ -425,8 +425,8 @@ const fetchAdminSds = async (): Promise<void> => {
                   deleted_at: material.deleted_at,
                   cas_list: material.cas_list.map((cas) => {
                     return {
-                      id: section8.id,
-                      sds_id: section8.sds_id,
+                      id: cas.id,
+                      sds_id: cas.sds_id,
                       sds_section8_dnel_dmel_material_id:
                         cas.sds_section8_dnel_dmel_material_id,
                       cas_number: cas.cas_number,
