@@ -438,9 +438,6 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             for k, material in enumerate(section8.material_list):
                 assert material.material_name == f"{i}{j}{k}"
                 for m, cas in enumerate(material.cas_list):
-                    print(cas.id)
-                    print(cas.sds_section8_acgih_material_id)
-                    print(cas.cas_number)
                     assert cas.cas_number == f"{i}{j}{k}{m}"
 
         assert len(product.sds_section8_dnel_dmel_list) == 3
