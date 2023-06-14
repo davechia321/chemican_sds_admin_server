@@ -1,7 +1,5 @@
-import { UpdateAdminSdsRequestBody } from '@/interfaces/api/admin/company';
 import {
-  AdminUpdateSdsRequestBody,
-  UpdateAdminSdsSection8RequestBody,
+  AdminUpdateSdsRequestBody
 } from '@/interfaces/api/admin/sds';
 import {
   AdminCreateUserRequestBody,

@@ -877,6 +877,10 @@ const props = defineProps({
     type: Array as PropType<Array<FormItem>>,
     default: () => [],
   },
+  isEditing: {
+    type: Boolean,
+    defalt: false,
+  },
   isLoadingSds: {
     type: Boolean,
     defalt: false,
@@ -951,6 +955,7 @@ const props = defineProps({
 
 const emits = defineEmits<{
   (e: 'update:isValid', bool: boolean): void;
+  (e: 'update:isEditing', bool: boolean): void;
   (e: 'showPrevSds'): void;
   (e: 'showNextSds'): void;
   (e: 'update:showSdsDetailView', bool: boolean): void;
@@ -972,7 +977,6 @@ const emits = defineEmits<{
 }>();
 
 const dialog = ref<boolean>(false);
-const isEditing = ref<boolean>(false);
 const isValidSection1Manufacturers = ref<Array<Array<boolean>>>([]);
 const isValidSection1Importers = ref<Array<Array<boolean>>>([]);
 const isValidSection2Ghs = ref<Array<boolean>>([]);
@@ -1002,19 +1006,22 @@ const closeModal = (): void => {
 
 const startEdit = () => {
   selectedPdfDisplayDetailViewOption.value = 'none';
-  isEditing.value = true;
+
+  updateIsEditing(true);
 };
 
 // 保存完了時とキャンセル時で挙動を変える。キャンセルをクリックしたら入力前に戻るようにする
 const cancelEdit = () => {
   selectedPdfDisplayDetailViewOption.value = 'none';
-  isEditing.value = false;
+
   emits('cancelEdit');
+  updateIsEditing(false);
 };
 
 const endEdit = () => {
   selectedPdfDisplayDetailViewOption.value = 'none';
-  isEditing.value = false;
+
+  updateIsEditing(false);
 };
 
 const findIndexOfApplicable = (data, index, applicable) => {
@@ -1040,7 +1047,8 @@ const showNextSds = () => {
 
 const closeSdsDetail = () => {
   emits('update:showSdsDetailView', false);
-  isEditing.value = false;
+
+  updateIsEditing(false);
 };
 
 const updateProductFormItems = (data: Array<FormItem>): void => {
@@ -1359,6 +1367,10 @@ const updateSection15 = (e: SdsSection15, section15Index: number) => {
   isValidSection15.value[productIndex.value].splice(section15Index, 1);
 
   emits('update:products', updatedData);
+};
+
+const updateIsEditing = (e: boolean) => {
+  emits('update:isEditing', e);
 };
 
 const updateCompanySds = () => {
