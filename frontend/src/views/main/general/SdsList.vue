@@ -143,7 +143,7 @@
 </template>
 
 <script lang="ts">
-import { computed, onMounted, reactive, ref, watch, defineComponent } from 'vue';
+import { computed, defineComponent, onMounted, reactive, ref, watch } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';

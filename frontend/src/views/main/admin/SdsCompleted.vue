@@ -61,7 +61,7 @@
 </template>
 
 <script lang="ts">
-import { onMounted, ref, defineComponent } from 'vue';
+import { defineComponent, onMounted, ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';

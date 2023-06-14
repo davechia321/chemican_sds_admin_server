@@ -95,10 +95,12 @@
 </template>
 
 <script lang="ts">
-import { onMounted, ref, defineComponent } from 'vue';
+import { defineComponent, onMounted, ref } from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
+import { Sds } from '@/interfaces/model/admin/sds';
+import { NewSds } from '@/lib/constructor/model/admin/sds';
 import { adminStatusList } from '@/lib/formItem';
 import { store } from '@/store/index';
 import {
@@ -109,8 +111,6 @@ import {
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
-import { Sds } from '@/interfaces/model/admin/sds';
-import { NewSds } from '@/lib/constructor/model/admin/sds';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 
 export default defineComponent({
