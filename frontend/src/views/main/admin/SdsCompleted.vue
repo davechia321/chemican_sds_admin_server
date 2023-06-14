@@ -263,9 +263,6 @@ export default defineComponent({
                 updated_at: s3.updated_at,
                 deleted_at: s3.deleted_at,
                 ishl_number: s3.ishl_number,
-                created_at: s3.created_at,
-                updated_at: s3.updated_at,
-                deleted_at: s3.deleted_at,
                 sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
                   return {
                     id: cas.id,
