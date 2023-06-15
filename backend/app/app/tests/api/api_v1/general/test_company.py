@@ -2983,8 +2983,12 @@ def test_update_company_sds_success(
                         "id": section8.id,
                         "sds_product_id": product.id,
                         "category": "TLV-TWA",
-                        "ppm": "100ppm",
-                        "amount": "10mg<",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "メモ",
                         "deleted_at": None,
                         "material_list": [
@@ -3006,7 +3010,7 @@ def test_update_company_sds_success(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_acgih_list
+                    for j, section8 in enumerate(product.sds_section8_acgih_list)
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
@@ -3016,8 +3020,12 @@ def test_update_company_sds_success(
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
                         "category_measurement": "Systemic",
-                        "ppm": "10ppm",
-                        "amount": "1mg <",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "その他",
                         "deleted_at": None,
                         "material_list": [
@@ -3039,7 +3047,7 @@ def test_update_company_sds_success(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_dnel_dmel_list
+                    for j, section8 in enumerate(product.sds_section8_dnel_dmel_list)
                 ],
                 "sds_section8_jsoh_list": [
                     {
@@ -3048,8 +3056,12 @@ def test_update_company_sds_success(
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
-                        "ppm": "200ppm",
-                        "amount": "1ng <",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "メモ",
                         "deleted_at": None,
                         "material_list": [
@@ -3071,7 +3083,7 @@ def test_update_company_sds_success(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_jsoh_list
+                    for j, section8 in enumerate(product.sds_section8_jsoh_list)
                 ],
                 "sds_section9_list": [
                     {
@@ -3357,8 +3369,12 @@ def test_update_company_sds_success(
                 section8.id == data["products"][i]["sds_section8_acgih_list"][j]["id"]
             )
             assert section8.category == "TLV-TWA"
-            assert section8.ppm == "100ppm"
-            assert section8.amount == "10mg<"
+            assert section8.concentration == j
+            assert section8.concentration_note == f"{j}"
+            assert section8.concentration_unit == f"{j}"
+            assert section8.amount == j
+            assert section8.amount_note == f"{j}"
+            assert section8.amount_unit == f"{j}"
             assert section8.other == "メモ"
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
@@ -3382,8 +3398,12 @@ def test_update_company_sds_success(
             assert section8.category_term == "Long-term"
             assert section8.category_dust_route == "経皮 / Dermal"
             assert section8.category_measurement == "Systemic"
-            assert section8.ppm == "10ppm"
-            assert section8.amount == "1mg <"
+            assert section8.concentration == j
+            assert section8.concentration_note == f"{j}"
+            assert section8.concentration_unit == f"{j}"
+            assert section8.amount == j
+            assert section8.amount_note == f"{j}"
+            assert section8.amount_unit == f"{j}"
             assert section8.other == "その他"
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
@@ -3403,8 +3423,12 @@ def test_update_company_sds_success(
             assert section8.category_concentration == "許容濃度"
             assert section8.category_dust == "第1種粉塵"
             assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
-            assert section8.ppm == "200ppm"
-            assert section8.amount == "1ng <"
+            assert section8.concentration == j
+            assert section8.concentration_note == f"{j}"
+            assert section8.concentration_unit == f"{j}"
+            assert section8.amount == j
+            assert section8.amount_note == f"{j}"
+            assert section8.amount_unit == f"{j}"
             assert section8.other == "メモ"
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
@@ -3612,8 +3636,12 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "id": section8.id,
                         "sds_product_id": product.id,
                         "category": "TLV-TWA",
-                        "ppm": "100ppm",
-                        "amount": "10mg<",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "メモ",
                         "deleted_at": None,
                         "material_list": [
@@ -3635,7 +3663,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_acgih_list
+                    for j, section8 in enumerate(product.sds_section8_acgih_list)
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
@@ -3645,8 +3673,12 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
                         "category_measurement": "Systemic",
-                        "ppm": "10ppm",
-                        "amount": "1mg <",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "その他",
                         "deleted_at": None,
                         "material_list": [
@@ -3668,7 +3700,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_dnel_dmel_list
+                    for j, section8 in enumerate(product.sds_section8_dnel_dmel_list)
                 ],
                 "sds_section8_jsoh_list": [
                     {
@@ -3677,8 +3709,12 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
-                        "ppm": "200ppm",
-                        "amount": "1ng <",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "メモ",
                         "deleted_at": None,
                         "material_list": [
@@ -3700,7 +3736,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_jsoh_list
+                    for j, section8 in enumerate(product.sds_section8_jsoh_list)
                 ],
                 "sds_section9_list": [
                     {
@@ -3931,8 +3967,12 @@ def test_update_company_sds_fail_with_other_company_user(
                         "id": section8.id,
                         "sds_product_id": product.id,
                         "category": "TLV-TWA",
-                        "ppm": "100ppm",
-                        "amount": "10mg<",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "メモ",
                         "deleted_at": None,
                         "material_list": [
@@ -3954,7 +3994,7 @@ def test_update_company_sds_fail_with_other_company_user(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_acgih_list
+                    for j, section8 in enumerate(product.sds_section8_acgih_list)
                 ],
                 "sds_section8_dnel_dmel_list": [
                     {
@@ -3964,8 +4004,12 @@ def test_update_company_sds_fail_with_other_company_user(
                         "category_term": "Long-term",
                         "category_dust_route": "経皮 / Dermal",
                         "category_measurement": "Systemic",
-                        "ppm": "10ppm",
-                        "amount": "1mg <",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "その他",
                         "deleted_at": None,
                         "material_list": [
@@ -3987,7 +4031,7 @@ def test_update_company_sds_fail_with_other_company_user(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_dnel_dmel_list
+                    for j, section8 in enumerate(product.sds_section8_dnel_dmel_list)
                 ],
                 "sds_section8_jsoh_list": [
                     {
@@ -3996,8 +4040,12 @@ def test_update_company_sds_fail_with_other_company_user(
                         "category_concentration": "許容濃度",
                         "category_dust": "第1種粉塵",
                         "category_dust_respirable": "吸入性粉塵・粉塵",
-                        "ppm": "200ppm",
-                        "amount": "1ng <",
+                        "concentration": j,
+                        "concentration_note": f"{j}",
+                        "concentration_unit": f"{j}",
+                        "amount": j,
+                        "amount_note": f"{j}",
+                        "amount_unit": f"{j}",
                         "other": "メモ",
                         "deleted_at": None,
                         "material_list": [
@@ -4019,7 +4067,7 @@ def test_update_company_sds_fail_with_other_company_user(
                             for material in section8.material_list
                         ],
                     }
-                    for section8 in product.sds_section8_jsoh_list
+                    for j, section8 in enumerate(product.sds_section8_jsoh_list)
                 ],
                 "sds_section9_list": [
                     {
@@ -4186,27 +4234,39 @@ def test_get_company_sds_success(
             assert section3["concentration_min"] == 2.5
             assert section3["concentration_max"] == 90.5
 
-        for section8 in product["sds_section8_jsoh_list"]:
+        for j, section8 in enumerate(product["sds_section8_jsoh_list"]):
             assert section8["category_concentration"] == "許容濃度の記載あり"
             assert section8["category_dust"] == "第1種粉塵"
             assert section8["category_dust_respirable"] == "吸引性粉塵・粉塵"
-            assert section8["ppm"] == "100ppm"
-            assert section8["amount"] == "10g<"
+            assert section8["concentration"] == 200
+            assert section8["concentration_note"] == "許容濃度の記載あり"
+            assert section8["concentration_unit"] == "ppm"
+            assert section8["amount"] == 20
+            assert section8["amount_note"] == "許容濃度の記載あり"
+            assert section8["amount_unit"] == "mg/m3"
             assert section8["other"] == "コメント"
         assert len(product["sds_section8_dnel_dmel_list"]) == 1
-        for section8 in product["sds_section8_dnel_dmel_list"]:
+        for j, section8 in enumerate(product["sds_section8_dnel_dmel_list"]):
             assert section8["category_user"] == "作業者"
             assert section8["category_term"] == "Long-term"
             assert section8["category_dust_route"] == "経皮 / Dermal"
             assert section8["category_measurement"] == "Systemic"
-            assert section8["ppm"] == "250ppm"
-            assert section8["amount"] == "10mg<"
+            assert section8["concentration"] == 200
+            assert section8["concentration_note"] == "許容濃度の記載あり"
+            assert section8["concentration_unit"] == "ppm"
+            assert section8["amount"] == 20
+            assert section8["amount_note"] == "許容濃度の記載あり"
+            assert section8["amount_unit"] == "mg/m3"
             assert section8["other"] == "その他"
         assert len(product["sds_section8_acgih_list"]) == 1
-        for section8 in product["sds_section8_acgih_list"]:
+        for j, section8 in enumerate(product["sds_section8_acgih_list"]):
             assert section8["category"] == "TLV-TWA"
-            assert section8["ppm"] == "300ppm<"
-            assert section8["amount"] == "10mg以下"
+            assert section8["concentration"] == 200
+            assert section8["concentration_note"] == "許容濃度の記載あり"
+            assert section8["concentration_unit"] == "ppm"
+            assert section8["amount"] == 20
+            assert section8["amount_note"] == "許容濃度の記載あり"
+            assert section8["amount_unit"] == "mg/m3"
             assert section8["other"] == "コメント"
         for section15 in product["sds_section15_list"]:
             assert section15["law"] == "law"
