@@ -479,6 +479,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert section9.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section15_list) == 3
+        product.sds_section15_list.sort(key=lambda x: x.id)
         for j, section15 in enumerate(product.sds_section15_list):
             assert section15.law == f"{i}{j}"
             assert section15.regulation1 == f"{i}{j}"
@@ -487,8 +488,10 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert section15.regulation4 == f"{i}{j}"
             assert section15.regulation5 == f"{i}{j}"
             assert section15.applicable is True
+            section15.material_list.sort(key=lambda x: x.id)
             for k, material in enumerate(section15.material_list):
                 assert material.material_name == f"{i}{j}{k}"
+                material.cas_list.sort(key=lambda x: x.id)
                 for m, cas in enumerate(material.cas_list):
                     assert cas.cas_number == f"{i}{j}{k}{m}"
 
