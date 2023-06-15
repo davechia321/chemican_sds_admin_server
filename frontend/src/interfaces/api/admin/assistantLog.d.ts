@@ -163,8 +163,10 @@ export interface GetAdminAssistantLogsWithSds {
           sds_id: string;
           sds_product_id: number;
           category: string;
-          ppm: string;
-          amount: string;
+          ppm: number;
+          amount: number;
+          concentration_unit: string;
+          amount_unit: string;
           other: string;
           material_list: Array<{
             id: number;
@@ -195,9 +197,11 @@ export interface GetAdminAssistantLogsWithSds {
           category_concentration: string;
           category_dust: string;
           category_dust_respirable: string;
-          ppm: string;
-          amount: string;
+          ppm: number;
+          amount: number;
           other: string;
+          concentration_unit: string;
+          amount_unit: string;
           material_list: Array<{
             id: number;
             sds_id: string;
@@ -228,8 +232,10 @@ export interface GetAdminAssistantLogsWithSds {
           category_term: string;
           category_dust_route: string;
           category_measurement: string;
-          ppm: string;
-          amount: string;
+          ppm: number;
+          amount: number;
+          concentration_unit: string;
+          amount_unit: string;
           other: string;
           material_list: Array<{
             id: number;

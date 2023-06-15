@@ -367,9 +367,11 @@ export interface SdsSection8JSOH {
   category_concentration: string;
   category_dust: string;
   category_dust_respirable: string;
-  ppm: string;
-  amount: string;
+  ppm: number;
+  amount: number;
   other: string;
+  concentration_unit: string;
+  amount_unit: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

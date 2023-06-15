@@ -322,9 +322,11 @@ export interface SdsSection8ACGIH {
   sds_id: string;
   sds_product_id: number;
   category: string;
-  ppm: string;
-  amount: string;
+  ppm: number;
+  amount: number;
   other: string;
+  concentration_unit: string;
+  amount_unit: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

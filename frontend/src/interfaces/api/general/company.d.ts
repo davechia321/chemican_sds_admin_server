@@ -350,8 +350,10 @@ export interface UpdateCompanySdsRequestBody {
       id: number;
       sds_product_id: number;
       category: string;
-      ppm: string;
-      amount: string;
+      ppm: number;
+      amount: number;
+      amount_unit: string;
+      concentration_unit: string;
       other: string;
       deleted_at: string | null;
       material_list: Array<{
@@ -373,8 +375,10 @@ export interface UpdateCompanySdsRequestBody {
       category_concentration: string;
       category_dust: string;
       category_dust_respirable: string;
-      ppm: string;
-      amount: string;
+      ppm: number;
+      amount: number;
+      concentration_unit: string;
+      amount_unit: string;
       other: string;
       deleted_at: string | null;
       material_list: Array<{
@@ -397,9 +401,11 @@ export interface UpdateCompanySdsRequestBody {
       category_term: string;
       category_dust_route: string;
       category_measurement: string;
-      ppm: string;
-      amount: string;
+      ppm: number;
+      amount: number;
       other: string;
+      concentration_unit: string;
+      amount_unit: string;
       deleted_at: string | null;
       material_list: Array<{
         id: number;
@@ -598,9 +604,11 @@ export interface CompanySdsShowResponse {
         sds_id: string;
         sds_product_id: number;
         category: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         material_list: Array<{
           id: number;
           sds_id: string;
@@ -630,9 +638,11 @@ export interface CompanySdsShowResponse {
         category_concentration: string;
         category_dust: string;
         category_dust_respirable: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         material_list: Array<{
           id: number;
           sds_id: string;
@@ -663,9 +673,11 @@ export interface CompanySdsShowResponse {
         category_term: string;
         category_dust_route: string;
         category_measurement: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         material_list: Array<{
           id: number;
           sds_id: string;

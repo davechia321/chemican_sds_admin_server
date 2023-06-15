@@ -389,9 +389,11 @@ export interface SdsSection8DNELDMEL {
   category_term: string;
   category_dust_route: string;
   category_measurement: string;
-  ppm: string;
-  amount: string;
+  ppm: number;
+  amount: number;
   other: string;
+  concentration_unit: string;
+  amount_unit: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
