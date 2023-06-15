@@ -590,6 +590,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             concentration=ss3.concentration,
                             encs_number=ss3.encs_number,
                             ishl_number=ss3.ishl_number,
+                            concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
+                            concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
+                            concentration_unit=ss3.concentration_unit,
+                            concentration_min=ss3.concentration_min,
+                            concentration_max=ss3.concentration_max,
                             sds_section3_cas_list=[
                                 SdsSection3Cas(
                                     sds_id=obj_in.uuid,
@@ -877,6 +882,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 concentration=ss3.concentration,
                                 encs_number=ss3.encs_number,
                                 ishl_number=ss3.ishl_number,
+                                concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
+                                concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
+                                concentration_unit=ss3.concentration_unit,
+                                concentration_min=ss3.concentration_min,
+                                concentration_max=ss3.concentration_max,
                                 sds_section3_cas_list=[
                                     SdsSection3Cas(
                                         sds_id=obj_in.uuid,
@@ -1282,6 +1292,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=ss3.concentration,
                         encs_number=ss3.encs_number,
                         ishl_number=ss3.ishl_number,
+                        concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
+                        concentration_unit=ss3.concentration_unit,
+                        concentration_min=ss3.concentration_min,
+                        concentration_max=ss3.concentration_max,
                         sds_section3_cas_list=[
                             SdsSection3Cas(
                                 sds_id=obj_in.uuid,
