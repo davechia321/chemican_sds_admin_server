@@ -638,8 +638,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             category_concentration=section8.category_concentration,
                             category_dust=section8.category_dust,
                             category_dust_respirable=section8.category_dust_respirable,
-                            ppm=section8.ppm,
+                            concentration=section8.concentration,
+                            concentration_note=section8.concentration_note,
+                            concentration_unit=section8.concentration_unit,
                             amount=section8.amount,
+                            amount_note=section8.amount_note,
+                            amount_unit=section8.amount_unit,
                             other=section8.other,
                             material_list=[
                                 SdsSection8JSOHMaterial(
@@ -668,8 +672,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             category_term=section8.category_term,
                             category_dust_route=section8.category_dust_route,
                             category_measurement=section8.category_measurement,
-                            ppm=section8.ppm,
+                            concentration=section8.concentration,
+                            concentration_note=section8.concentration_note,
+                            concentration_unit=section8.concentration_unit,
                             amount=section8.amount,
+                            amount_note=section8.amount_note,
+                            amount_unit=section8.amount_unit,
                             other=section8.other,
                             material_list=[
                                 SdsSection8DNELDMELMaterial(
@@ -695,8 +703,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             sds_id=obj_in.uuid,
                             sds_product_id=None,
                             category=section8.category,
-                            ppm=section8.ppm,
+                            concentration=section8.concentration,
+                            concentration_note=section8.concentration_note,
+                            concentration_unit=section8.concentration_unit,
                             amount=section8.amount,
+                            amount_note=section8.amount_note,
+                            amount_unit=section8.amount_unit,
                             other=section8.other,
                             material_list=[
                                 SdsSection8ACGIHMaterial(
@@ -960,8 +972,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 category_concentration=section8.category_concentration,
                                 category_dust=section8.category_dust,
                                 category_dust_respirable=section8.category_dust_respirable,
-                                ppm=section8.ppm,
+                                concentration=section8.concentration,
+                                concentration_note=section8.concentration_note,
+                                concentration_unit=section8.concentration_unit,
                                 amount=section8.amount,
+                                amount_note=section8.amount_note,
+                                amount_unit=section8.amount_unit,
                                 other=section8.other,
                                 material_list=[
                                     SdsSection8JSOHMaterial(
@@ -990,8 +1006,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 category_term=section8.category_term,
                                 category_dust_route=section8.category_dust_route,
                                 category_measurement=section8.category_measurement,
-                                ppm=section8.ppm,
+                                concentration=section8.concentration,
+                                concentration_note=section8.concentration_note,
+                                concentration_unit=section8.concentration_unit,
                                 amount=section8.amount,
+                                amount_note=section8.amount_note,
+                                amount_unit=section8.amount_unit,
                                 other=section8.other,
                                 material_list=[
                                     SdsSection8DNELDMELMaterial(
@@ -1017,8 +1037,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 sds_id=obj_in.uuid,
                                 sds_product_id=None,
                                 category=section8.category,
-                                ppm=section8.ppm,
+                                concentration=section8.concentration,
+                                concentration_note=section8.concentration_note,
+                                concentration_unit=section8.concentration_unit,
                                 amount=section8.amount,
+                                amount_note=section8.amount_note,
+                                amount_unit=section8.amount_unit,
                                 other=section8.other,
                                 material_list=[
                                     SdsSection8ACGIHMaterial(
@@ -1340,8 +1364,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         category_concentration=section8.category_concentration,
                         category_dust=section8.category_dust,
                         category_dust_respirable=section8.category_dust_respirable,
-                        ppm=section8.ppm,
+                        concentration=section8.concentration,
+                        concentration_note=section8.concentration_note,
+                        concentration_unit=section8.concentration_unit,
                         amount=section8.amount,
+                        amount_note=section8.amount_note,
+                        amount_unit=section8.amount_unit,
                         other=section8.other,
                         material_list=[
                             SdsSection8JSOHMaterial(
@@ -1370,8 +1398,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         category_term=section8.category_term,
                         category_dust_route=section8.category_dust_route,
                         category_measurement=section8.category_measurement,
-                        ppm=section8.ppm,
+                        concentration=section8.concentration,
+                        concentration_note=section8.concentration_note,
+                        concentration_unit=section8.concentration_unit,
                         amount=section8.amount,
+                        amount_note=section8.amount_note,
+                        amount_unit=section8.amount_unit,
                         other=section8.other,
                         material_list=[
                             SdsSection8DNELDMELMaterial(
@@ -1397,8 +1429,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         sds_id=obj_in.uuid,
                         sds_product_id=None,
                         category=section8.category,
-                        ppm=section8.ppm,
+                        concentration=section8.concentration,
+                        concentration_note=section8.concentration_note,
+                        concentration_unit=section8.concentration_unit,
                         amount=section8.amount,
+                        amount_note=section8.amount_note,
+                        amount_unit=section8.amount_unit,
                         other=section8.other,
                         material_list=[
                             SdsSection8ACGIHMaterial(
