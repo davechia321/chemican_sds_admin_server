@@ -692,7 +692,6 @@ export default defineComponent({
           StatusId.ASSISTANT_CHECKING.value,
           StatusId.ASSISTANT_DONE.value,
           StatusId.CROSSCHECKING.value,
-          StatusId.CROSSCHECK_DONE.value,
         ],
       });
       if (res) {
@@ -717,7 +716,6 @@ export default defineComponent({
           StatusId.ASSISTANT_CHECKING.value,
           StatusId.ASSISTANT_DONE.value,
           StatusId.CROSSCHECKING.value,
-          StatusId.CROSSCHECK_DONE.value,
         ],
       });
       if (res) {
