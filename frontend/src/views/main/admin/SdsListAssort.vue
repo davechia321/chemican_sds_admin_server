@@ -55,6 +55,7 @@
             'col-7': selectedPdfDisplayOption === 'max',
           }"
         >
+          <h6 class="text-h6">{{ pdfName }}</h6>
           <PdfViewer
             class="sds-pdf-container"
             v-if="selectedPdfDisplayOption != 'none'"
@@ -283,8 +284,8 @@ dispatchAdminGetSdsAssortLogs,
 dispatchAdminGetSdsPdf,
 dispatchAdminUpdateSdsStatusId,
 dispatchAdminUpdateSdsType,
-dispatchGetAdminSdses,
 dispatchAdminUpdateSdsTypeAndAssistantLogStart,
+dispatchGetAdminSdses,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableAssort, {
 Sds,
