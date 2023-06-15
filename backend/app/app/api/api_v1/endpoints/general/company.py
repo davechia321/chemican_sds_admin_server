@@ -258,6 +258,11 @@ class SdsUpdateBodySection3(BaseModel):
     concentration: str
     encs_number: str
     ishl_number: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: float
+    concentration_max: float
     deleted_at: Optional[str]
     sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
 
