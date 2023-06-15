@@ -60,6 +60,11 @@ class SdsSection3Base(BaseModel):
     concentration: str
     encs_number: str
     ishl_number: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: float
+    concentration_max: float
     sds_section3_cas_list: List[SdsSection3CasBase]
     deleted_at: Optional[datetime] = None
 
@@ -73,6 +78,11 @@ class SdsSection3Create(SdsSection3Base):
     concentration: str
     encs_number: str
     ishl_number: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: float
+    concentration_max: float
     sds_section3_cas_list: List[SdsSection3CasCreate]
     deleted_at: Optional[datetime] = None
 
@@ -86,6 +96,11 @@ class SdsSection3Update(SdsSection3Base):
     concentration: str
     encs_number: str
     ishl_number: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: float
+    concentration_max: float
     sds_section3_cas_list: List[SdsSection3CasUpdate]
     deleted_at: Optional[datetime] = None
 
