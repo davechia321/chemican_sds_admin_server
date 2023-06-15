@@ -44,6 +44,7 @@
             @assort="assort"
             @showPdf="showPdf"
             @fetchSdsAssortLogs="fetchSdsAssortLogs"
+            :pdfName="pdfName"
           />
         </div>
         <v-card
@@ -55,7 +56,7 @@
             'col-7': selectedPdfDisplayOption === 'max',
           }"
         >
-          <h6 class="text-h6">PDF名: {{ omitString(pdfName, 60) }}</h6>
+          <h6 class="text-h6 primary--text">{{ omitString(pdfName, 40) }} を表示中</h6>
           <PdfViewer
             class="sds-pdf-container"
             v-if="selectedPdfDisplayOption != 'none'"

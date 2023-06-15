@@ -11,11 +11,12 @@
       @update:page="updatePage($event), fetchItems()"
       @update:items-per-page="updateItemsPerPage($event), fetchItems()"
       :footer-props="footerProps"
+      :pdfName="pdfName"
     >
       <template v-slot:item.name="{ item }">
         <div @click="emits('showPdf', item)" class="sds-list-pdf-name">
-          <v-icon>mdi-file-pdf-box</v-icon>
-          <span>
+          <v-icon :class="pdfNameTextColor(item.name)">mdi-file-pdf-box</v-icon>
+          <span :class="pdfNameTextColor(item.name)">
             {{ omitString(item.name, 20) }}
           </span>
         </div>
@@ -95,10 +96,10 @@ import { computed, onMounted, PropType, ref } from 'vue';
 
 import { LanguageId, RoleId, StatusId } from '@/lib/enum';
 import {
-  formatToDate,
-  omitString,
-  remainingDate,
-  remainingDateWarning,
+formatToDate,
+omitString,
+remainingDate,
+remainingDateWarning,
 } from '@/lib/formatter';
 import { store } from '@/store/index';
 import { readUserProfile } from '@/store/main/getters';
@@ -157,6 +158,10 @@ const props = defineProps({
   isLoading: {
     type: Boolean,
     default: false,
+  },
+  pdfName: {
+    type: String,
+    default: '',
   },
 });
 
@@ -282,6 +287,10 @@ const pageSelectItems = computed((): Array<FormItem> => {
     }
   );
 });
+
+const pdfNameTextColor = (name: String): string => {
+  return name == props.pdfName ? 'primary--text' : 'none';
+};
 
 onMounted(() => {
   if (!isManagerAndMore.value) headers.value.pop();
