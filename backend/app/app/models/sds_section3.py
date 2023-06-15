@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String, Float
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
@@ -69,6 +69,11 @@ class SdsSection3(Base):
     concentration = Column(String, server_default="", nullable=False)
     encs_number = Column(String, server_default="", nullable=False)
     ishl_number = Column(String, server_default="", nullable=False)
+    concentration_inequarity_sign_min = Column(String, server_default="", nullable=False)
+    concentration_inequarity_sign_max = Column(String, server_default="", nullable=False)
+    concentration_unit = Column(String, server_default="", nullable=False)
+    concentration_min = Column(Float, server_default="0", nullable=False)
+    concentration_max = Column(Float, server_default="0", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -97,6 +102,11 @@ class SdsSection3(Base):
         concentration: str,
         encs_number: str,
         ishl_number: str,
+        concentration_inequarity_sign_min: str,
+        concentration_inequarity_sign_max: str,
+        concentration_unit: str,
+        concentration_min: float,
+        concentration_max: float,
         sds_section3_cas_list: List[SdsSection3Cas],
         deleted_at: Optional[str] = None,
         id: Optional[int] = None,
@@ -108,5 +118,10 @@ class SdsSection3(Base):
         self.concentration = concentration
         self.encs_number = encs_number
         self.ishl_number = ishl_number
+        self.concentration_inequarity_sign_min = concentration_inequarity_sign_min
+        self.concentration_inequarity_sign_max = concentration_inequarity_sign_max
+        self.concentration_unit = concentration_unit
+        self.concentration_min = concentration_min
+        self.concentration_max = concentration_max
         self.sds_section3_cas_list = sds_section3_cas_list
         self.deleted_at = deleted_at
