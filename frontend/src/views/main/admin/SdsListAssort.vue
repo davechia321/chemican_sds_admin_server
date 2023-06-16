@@ -44,6 +44,7 @@
             @assort="assort"
             @showPdf="showPdf"
             @fetchSdsAssortLogs="fetchSdsAssortLogs"
+            :pdfName="pdfName"
           />
         </div>
         <v-card
@@ -55,6 +56,7 @@
             'col-7': selectedPdfDisplayOption === 'max',
           }"
         >
+          <h6 class="text-h6 primary--text">{{ omitString(pdfName, 40) }} を表示中</h6>
           <PdfViewer
             class="sds-pdf-container"
             v-if="selectedPdfDisplayOption != 'none'"
@@ -273,7 +275,7 @@ import { SdsType } from '@/interfaces/model/admin/sds_type';
 import { NewSdsType } from '@/lib/constructor/model/admin/sds_type';
 import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
-import { formatToDate } from '@/lib/formatter';
+import { formatToDate, omitString } from '@/lib/formatter';
 import { required, selectBool } from '@/lib/rule';
 import { send } from '@/lib/slack';
 import { store } from '@/store/index';
@@ -283,8 +285,8 @@ dispatchAdminGetSdsAssortLogs,
 dispatchAdminGetSdsPdf,
 dispatchAdminUpdateSdsStatusId,
 dispatchAdminUpdateSdsType,
-dispatchGetAdminSdses,
 dispatchAdminUpdateSdsTypeAndAssistantLogStart,
+dispatchGetAdminSdses,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableAssort, {
 Sds,
