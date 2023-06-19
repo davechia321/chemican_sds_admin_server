@@ -622,6 +622,33 @@ export const actionsAdmin = {
       });
     }
   },
+  async actionAdminUpdateAssistantLogCrossCheckToBeforeStart(
+    context: MainContext,
+    payload: {
+      assistantLogCrossCheckId: number;
+    }
+  ) {
+    try {
+      const response = await adminApi.adminUpdateAssistantLogCrossCheckToBeforeStart(
+        context.state.token,
+        payload.assistantLogCrossCheckId
+      );
+      commitAddNotification(context, {
+        content: '作業前SDSにステータス変更しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+    }
+  },
   async actionAdminCreateCompany(
     context: MainContext,
     payload: {
@@ -1601,6 +1628,9 @@ export const dispatchUpdateAdminSdsCrossCheckingStart = dispatch(
 );
 export const dispatchUpdateAdminSdsCrossCheckingEnd = dispatch(
   actionsAdmin.actionAdminUpdateAssistantLogCrossCheckEnd
+);
+export const dispatchUpdateAdminSdsCrossCheckingToBeforeStart = dispatch(
+  actionsAdmin.actionAdminUpdateAssistantLogCrossCheckToBeforeStart
 );
 export const dispatchAdminGetUsers = dispatch(actionsAdmin.actionAdminGetUsers);
 export const dispatchAdminCreateUser = dispatch(

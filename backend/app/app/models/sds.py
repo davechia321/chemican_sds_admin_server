@@ -61,7 +61,7 @@ class Sds(Base):
         "AssistantLog", back_populates="sds", uselist=True, lazy="noload",
     )
     assistant_log_cross_checks = relationship(
-        "AssistantLogCrossCheck", back_populates="sds", uselist=True, lazy="noload",
+        "AssistantLogCrossCheck", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==AssistantLogCrossCheck.sds_id, AssistantLogCrossCheck.deleted_at.is_(None))",
     )
     assistant_log_cannot_analysis = relationship(
         "AssistantLogCannotAnalysis", back_populates="sds", uselist=True, lazy="noload",

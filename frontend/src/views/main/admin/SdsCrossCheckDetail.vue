@@ -34,8 +34,11 @@
 
           <v-card>
             <v-card-title class="text-h5 lighten-2">
-              ダブルチェックを完了しますか？
+              ダブルチェックの結果を入力してください
             </v-card-title>
+            <v-card-text>
+              「再入力を依頼する」をクリックすると、ステータスが「作業中SDS」に戻ります。
+            </v-card-text>
             <v-card-text>
               「完了する」をクリックすると、ダブルチェックの完了日時がログに記録されます。
             </v-card-text>
@@ -50,9 +53,16 @@
               <v-btn
                 color="primary"
                 text
+                @click="updateSdsToBeforeStart(), closeDialog()"
+              >
+                再入力を依頼する
+              </v-btn>
+              <v-btn
+                color="primary"
+                text
                 @click="updateCrossCheckLog(), closeDialog()"
               >
-                作成する
+                完了する
               </v-btn>
             </v-card-actions>
           </v-card>
@@ -102,6 +112,7 @@ import {
   dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsCrossCheckingEnd,
+  dispatchUpdateAdminSdsCrossCheckingToBeforeStart,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminCrossCheckDetailInfo from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
@@ -882,6 +893,16 @@ export default defineComponent({
       isLoading.value = false;
     };
 
+    const updateSdsToBeforeStart = async (): Promise<void> => {
+      isLoading.value = true;
+
+      await dispatchUpdateAdminSdsCrossCheckingToBeforeStart(store, {
+        assistantLogCrossCheckId: sds.value.assistant_log_cross_checks[0].id,
+      });
+
+      isLoading.value = false;
+    };
+
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
@@ -912,6 +933,7 @@ export default defineComponent({
       fetchAdminSds,
       downloadSds,
       updateSds,
+      updateSdsToBeforeStart,
       updateCrossCheckLog,
     };
   },

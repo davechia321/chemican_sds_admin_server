@@ -18,14 +18,6 @@ import {
   UpdateAdminSdsAssistantLogResponse,
 } from '@/interfaces/api/admin/sds';
 import {
-  AdminCreateUserRequestBody,
-  AdminCreateUserResponse,
-  AdminGetUsers,
-  AdminUpdateUserRequestBody,
-  AdminUpdateUserResponse,
-} from '@/interfaces/api/admin/user';
-import { CompanySdsSingleResponse } from '@/interfaces/api/general/company';
-import {
   CreateAdminSdsGhsRepeatedExposureResponse,
   CreateAdminSdsGhsReproductiveToxicityResponse,
   CreateAdminSdsGhsSingleExposureResponse,
@@ -49,6 +41,14 @@ import {
   CreateAdminSdsSection8Response,
   CreateAdminSdsSection9Response,
 } from '@/interfaces/api/admin/sds_section';
+import {
+  AdminCreateUserRequestBody,
+  AdminCreateUserResponse,
+  AdminGetUsers,
+  AdminUpdateUserRequestBody,
+  AdminUpdateUserResponse,
+} from '@/interfaces/api/admin/user';
+import { CompanySdsSingleResponse } from '@/interfaces/api/general/company';
 import axios from 'axios';
 
 function authHeaders(token: string) {
@@ -353,6 +353,18 @@ export const adminApi = {
 
     return axios.put(
       `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/end`,
+      formData,
+      authHeaders(token)
+    );
+  },
+  async adminUpdateAssistantLogCrossCheckToBeforeStart(
+    token: string,
+    assistantLogCrossCheckId: number
+  ) {
+    const formData = new FormData();
+
+    return axios.put(
+      `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/to_before_start`,
       formData,
       authHeaders(token)
     );
