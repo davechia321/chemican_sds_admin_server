@@ -926,19 +926,34 @@ export const section15List = [
           '有機溶剤等（有機則）_第三種有機溶剤 ; Ordinance on Prevention of Organic Solvent Poisoning_Class III',
       },
       {
-        text: '強い変異原性が認められた化学物質（変異原性） ; Strong Mutagenic Chemical Substances',
+        text: '強い変異原性が認められた化学物質（変異原性:57条の4） ; Strong Mutagenic Chemical Substances',
         value:
-          '強い変異原性が認められた化学物質（変異原性） ; Strong Mutagenic Chemical Substances',
+          '強い変異原性が認められた化学物質（変異原性:57条の4） ; Strong Mutagenic Chemical Substances',
       },
       {
-        text: '強い変異原性が認められた化学物質（変異原性）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
+        text: '強い変異原性が認められた化学物質（変異原性:57条の4）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
         value:
-          '強い変異原性が認められた化学物質（変異原性）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
+          '強い変異原性が認められた化学物質（変異原性:57条の4）_既存化学物質 ; Strong Mutagenic Chemical Substances_Existing Chemical Substances',
       },
       {
-        text: '強い変異原性が認められた化学物質（変異原性）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
+        text: '強い変異原性が認められた化学物質（変異原性:57条の4）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
         value:
-          '強い変異原性が認められた化学物質（変異原性）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
+          '強い変異原性が認められた化学物質（変異原性:57条の4）_新規届出化学物質 ; Strong Mutagenic Chemical Substances_Newly Announced Chemical Substances',
+      },
+      {
+        text: '変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
+        value:
+          '変異原性が認められた化学物質（変異原性:57条の5） ; Mutagenic Chemical Substances',
+      },
+      {
+        text: '変異原性が認められた化学物質（変異原性:57条の5）既存化学物質 ; Mutagenic Chemical Substances',
+        value:
+          '変異原性が認められた化学物質（変異原性:57条の5）既存化学物質 ; Mutagenic Chemical Substances',
+      },
+      {
+        text: '変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質 ; Mutagenic Chemical Substances',
+        value:
+          '変異原性が認められた化学物質（変異原性:57条の5）新規届出化学物質 ; Mutagenic Chemical Substances',
       },
       {
         text: '鉛等（鉛中毒予防規則） ; Ordinance on Prevention of Lead Poisoning',
