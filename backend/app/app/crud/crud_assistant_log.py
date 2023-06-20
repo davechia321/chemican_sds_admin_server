@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
@@ -136,10 +137,11 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
 
         return assistant_log
 
-    def remove(self, db: Session, *, id: int) -> AssistantLog:
-        obj = db.query(AssistantLog).get(id)
-        db.delete(obj)
+    def delete(self, db: Session, *, id: int) -> AssistantLog:
+        obj = db.query(AssistantLog).filter(AssistantLog.id == id).first()
+        obj.deleted_at = datetime.now()
         db.flush()
+
         return obj
 
 
