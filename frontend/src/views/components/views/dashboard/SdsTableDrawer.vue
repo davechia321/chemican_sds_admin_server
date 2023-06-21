@@ -78,7 +78,13 @@
             </template>
           </BaseFormCard>
         </v-dialog>
-        <v-btn elevation="0" color="primary" class="ml-3" @click="startEdit">
+        <v-btn
+          v-if="readIsAssistantAndMore(store)"
+          elevation="0"
+          color="primary"
+          class="ml-3"
+          @click="startEdit"
+        >
           編集
         </v-btn>
       </div>
@@ -529,8 +535,11 @@
 
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
+import { RoleId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { formatToDateTime } from '@/lib/formatter';
+import { store } from '@/store/index';
+import { readUserProfile, readIsAssistantAndMore } from '@/store/main/getters';
 import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
 import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
