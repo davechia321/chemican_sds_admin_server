@@ -7,7 +7,10 @@
       <tbody>
         <tr>
           <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">関連する成分及びCAS番号</td>
+          <td class="content-item-title col-4">
+            関連する成分及びCAS番号
+            <v-avatar size="20" color="primary" style="color: white;">{{ index + 1 }}</v-avatar>
+          </td>
           <td>
             <v-row
               v-for="(material, i) in section8JSOH.material_list"
@@ -409,6 +412,11 @@ const props = defineProps({
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
     required: true,
+  },
+  index: {
+    type: Number,
+    required: true,
+    default: 0,
   },
 });
 

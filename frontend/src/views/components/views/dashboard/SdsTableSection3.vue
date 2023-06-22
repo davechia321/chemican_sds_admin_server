@@ -12,7 +12,10 @@
       <tbody>
         <tr>
           <td class="col-1 edit-button" v-if="isEditing"></td>
-          <td class="content-item-title col-4">化学物質名</td>
+          <td class="content-item-title col-4">
+            化学物質名
+            <v-avatar size="20" color="primary" style="color: white;">{{ index + 1 }}</v-avatar>
+          </td>
           <td>
             <v-combobox
               :readonly="!isEditing"
@@ -271,6 +274,11 @@ const props = defineProps({
     type: Array as PropType<Array<FormItem>>,
     value: () => [],
     required: true,
+  },
+  index: {
+    type: Number,
+    required: true,
+    default: 0,
   },
 });
 

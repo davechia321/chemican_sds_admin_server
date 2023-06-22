@@ -12,7 +12,10 @@
       <tbody>
         <tr>
           <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">製造者または輸入者の名称</td>
+          <td class="content-item-title col-4">
+            製造者または輸入者の名称
+            <v-avatar size="20" color="primary" style="color: white;">{{ index + 1 }}</v-avatar>
+          </td>
           <td v-if="!isEditing">
             <div>{{ manufacturer.name }}</div>
           </td>
@@ -137,6 +140,11 @@ const props = defineProps({
     type: Object as PropType<SdsSection1Manufacturer>,
     required: true,
     default: () => {},
+  },
+  index: {
+    type: Number,
+    required: true,
+    default: 0,
   },
 });
 

@@ -7,7 +7,10 @@
       <tbody>
         <tr>
           <td class="col-1" v-if="isEditing"></td>
-          <td class="content-item-title col-4">外観</td>
+          <td class="content-item-title col-4">
+            外観
+            <v-avatar size="20" color="primary" style="color: white;">{{ index + 1 }}</v-avatar>
+          </td>
           <td>
             <v-combobox
               :rules="[required, requiredSelection]"
@@ -299,6 +302,11 @@ const props = defineProps({
   isEditing: {
     type: Boolean,
     default: false,
+  },
+  index: {
+    type: Number,
+    required: true,
+    default: 0,
   },
 });
 
