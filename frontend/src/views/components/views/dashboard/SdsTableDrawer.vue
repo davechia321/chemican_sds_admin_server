@@ -170,6 +170,7 @@
                 :isValid.sync="
                   isValidSection1Manufacturers[productIndex][index]
                 "
+                :index="index"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -199,6 +200,7 @@
                 @update:importer="updateSection1Importers($event, index)"
                 :isEditing="isEditing"
                 :isValid.sync="isValidSection1Importers[productIndex][index]"
+                :index="index"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -277,6 +279,7 @@
                 :length="products[productIndex].sds_section3_list.length"
                 :materialFormItems="materialFormItems"
                 :casFormItems="casFormItems"
+                :index="index"
                 @update:materialFormItems="updateMaterialFormItems"
                 @update:casFormItems="updateCasFormItems"
                 @update:data="updateSection3($event, index)"
@@ -334,6 +337,7 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
+                  :index="index"
                   @update:section8ACGIH="updateSection8ACGIH($event, index)"
                   @update:materialFormItems="updateMaterialFormItems"
                   @update:casFormItems="updateCasFormItems"
@@ -365,6 +369,7 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
+                  :index="index"
                   @update:section8JSOH="updateSection8JSOH($event, index)"
                   @update:materialFormItems="updateMaterialFormItems"
                   @update:casFormItems="updateCasFormItems"
@@ -394,6 +399,7 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
+                  :index="index"
                   @update:section8DNELDMEL="
                     updateSection8DNELDMEL($event, index)
                   "
@@ -428,6 +434,7 @@
                 :data="section9"
                 :isEditing="isEditing"
                 :length="products[productIndex].sds_section9_list.length"
+                :index="index"
                 @update:data="updateSection9($event, index)"
               />
               <v-card-actions class="d-flex justify-center">
@@ -474,6 +481,7 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
+                  :index="index"
                   @update:section15="updateSection15($event, index)"
                   @update:materialFormItems="updateMaterialFormItems"
                   @update:casFormItems="updateCasFormItems"
@@ -495,6 +503,7 @@
                   :isEditing="isEditing"
                   :materialFormItems="materialFormItems"
                   :casFormItems="casFormItems"
+                  :index="index"
                   @update:section15="updateSection15($event, index)"
                   @update:materialFormItems="updateMaterialFormItems"
                   @update:casFormItems="updateCasFormItems"
