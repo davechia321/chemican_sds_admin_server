@@ -121,7 +121,7 @@ def update_admin_sds_assistant_log_end(
             ended_at=datetime.now(),
             deleted_at=None,
         )
-        assistant_log_cross_check = crud.assistant_log.update(
+        assistant_log = crud.assistant_log.update(
             db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
         )
 
@@ -144,11 +144,11 @@ def update_admin_sds_assistant_log_end(
         res = jsonable_encoder(
             {
                 "assistant_log": UpdateAdminSdsAssistantLogEndResponse(
-                    id=assistant_log_cross_check.id,
-                    sds_id=assistant_log_cross_check.sds_id,
-                    user_id=assistant_log_cross_check.user_id,
-                    started_at=assistant_log_cross_check.started_at,
-                    ended_at=assistant_log_cross_check.ended_at,
+                    id=assistant_log.id,
+                    sds_id=assistant_log.sds_id,
+                    user_id=assistant_log.user_id,
+                    started_at=assistant_log.started_at,
+                    ended_at=assistant_log.ended_at,
                 ),
             }
         )
