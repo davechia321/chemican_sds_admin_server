@@ -622,19 +622,19 @@ export const actionsAdmin = {
       });
     }
   },
-  async actionAdminUpdateAssistantLogCrossCheckToBeforeStart(
+  async actionAdminUpdateAssistantLogCrossCheckToAssistantChecking(
     context: MainContext,
     payload: {
       assistantLogCrossCheckId: number;
     }
   ) {
     try {
-      const response = await adminApi.adminUpdateAssistantLogCrossCheckToBeforeStart(
+      const response = await adminApi.adminUpdateAssistantLogCrossCheckToAssistantChecking(
         context.state.token,
         payload.assistantLogCrossCheckId
       );
       commitAddNotification(context, {
-        content: '作業前SDSにステータス変更しました',
+        content: '作業中SDSにステータス変更しました',
         color: 'success',
       });
 
@@ -1629,8 +1629,8 @@ export const dispatchUpdateAdminSdsCrossCheckingStart = dispatch(
 export const dispatchUpdateAdminSdsCrossCheckingEnd = dispatch(
   actionsAdmin.actionAdminUpdateAssistantLogCrossCheckEnd
 );
-export const dispatchUpdateAdminSdsCrossCheckingToBeforeStart = dispatch(
-  actionsAdmin.actionAdminUpdateAssistantLogCrossCheckToBeforeStart
+export const dispatchUpdateAdminSdsCrossCheckingToAssistantChecking = dispatch(
+  actionsAdmin.actionAdminUpdateAssistantLogCrossCheckToAssistantChecking
 );
 export const dispatchAdminGetUsers = dispatch(actionsAdmin.actionAdminGetUsers);
 export const dispatchAdminCreateUser = dispatch(

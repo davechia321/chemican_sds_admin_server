@@ -53,7 +53,7 @@
               <v-btn
                 color="primary"
                 text
-                @click="updateSdsToBeforeStart(), closeDialog()"
+                @click="updateSdsToAssistantChecking(), closeDialog()"
               >
                 再入力を依頼する
               </v-btn>
@@ -112,7 +112,7 @@ import {
   dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsCrossCheckingEnd,
-  dispatchUpdateAdminSdsCrossCheckingToBeforeStart,
+  dispatchUpdateAdminSdsCrossCheckingToAssistantChecking,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminCrossCheckDetailInfo from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
@@ -893,10 +893,10 @@ export default defineComponent({
       isLoading.value = false;
     };
 
-    const updateSdsToBeforeStart = async (): Promise<void> => {
+    const updateSdsToAssistantChecking = async (): Promise<void> => {
       isLoading.value = true;
 
-      await dispatchUpdateAdminSdsCrossCheckingToBeforeStart(store, {
+      await dispatchUpdateAdminSdsCrossCheckingToAssistantChecking(store, {
         assistantLogCrossCheckId: sds.value.assistant_log_cross_checks[0].id,
       });
 
@@ -933,7 +933,7 @@ export default defineComponent({
       fetchAdminSds,
       downloadSds,
       updateSds,
-      updateSdsToBeforeStart,
+      updateSdsToAssistantChecking,
       updateCrossCheckLog,
     };
   },

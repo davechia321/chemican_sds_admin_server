@@ -357,14 +357,14 @@ export const adminApi = {
       authHeaders(token)
     );
   },
-  async adminUpdateAssistantLogCrossCheckToBeforeStart(
+  async adminUpdateAssistantLogCrossCheckToAssistantChecking(
     token: string,
     assistantLogCrossCheckId: number
   ) {
     const formData = new FormData();
 
     return axios.put(
-      `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/to_before_start`,
+      `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/to_assistant_checking`,
       formData,
       authHeaders(token)
     );

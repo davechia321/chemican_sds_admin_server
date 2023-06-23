@@ -629,7 +629,7 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_admin_update_cross_checking_log_to_before_start(
+def test_admin_update_cross_checking_log_to_assistant_checking(
     client: TestClient,
     teardown_before_test,
     create_company,
@@ -645,7 +645,7 @@ def test_admin_update_cross_checking_log_to_before_start(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/to_before_start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/to_assistant_checking",  # noqa
         headers=supervisor_user_token_headers,
     )
     assert r.status_code == 200

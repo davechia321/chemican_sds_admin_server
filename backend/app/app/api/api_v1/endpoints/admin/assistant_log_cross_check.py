@@ -226,9 +226,9 @@ def update_cross_checking_log_end(
 
 
 @router.put(
-    "/{assistant_log_cross_check_id}/to_before_start", response_model=UpdateCrossCheckingLog
+    "/{assistant_log_cross_check_id}/to_assistant_checking", response_model=UpdateCrossCheckingLog
 )
-def update_cross_checking_log_to_before_start(
+def update_cross_checking_log_to_assistant_checking(
     *,
     db: Session = Depends(deps.get_db),
     assistant_log_cross_check_id: int = 0,
