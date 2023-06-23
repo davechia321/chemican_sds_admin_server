@@ -21,12 +21,48 @@
         >
           データを表示する(管理者以外ステータスの更新はできません)
         </v-btn>
-        <v-dialog v-model="dialog" width="500" :retain-focus="false">
+        <v-dialog v-model="toAssistantCheckingDialog" width="500" :retain-focus="false">
+          <template v-slot:activator="dialogActivator">
+            <BaseButtonSubmit
+              class="px-2 mb-2 error"
+              text="再入力を依頼する"
+              @click="openToAssistantCheckingDialog"
+              :isLoading="isLoading"
+              :disabled="!isValid"
+            />
+          </template>
+
+          <v-card>
+            <v-card-title class="text-h5 lighten-2">
+              再入力を依頼しますか？
+            </v-card-title>
+            <v-card-text>
+              「再入力を依頼する」をクリックすると、ステータスが「作業中SDS」に戻ります。
+            </v-card-text>
+
+            <v-divider></v-divider>
+
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn color="cancel" text @click="closeToAssistantCheckingDialog">
+                キャンセル
+              </v-btn>
+              <v-btn
+                color="error"
+                text
+                @click="updateSdsToAssistantChecking(), closeToAssistantCheckingDialog()"
+              >
+                再入力を依頼する
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
+        <v-dialog v-model="finishCrossCheckingDialog" width="500" :retain-focus="false">
           <template v-slot:activator="dialogActivator">
             <BaseButtonSubmit
               class="px-2 mb-2"
               text="ダブルチェックを完了する"
-              @click="openDialog"
+              @click="openFinishCrossCheckingDialog"
               :isLoading="isLoading"
               :disabled="!isValid"
             />
@@ -37,9 +73,6 @@
               ダブルチェックの結果を入力してください
             </v-card-title>
             <v-card-text>
-              「再入力を依頼する」をクリックすると、ステータスが「作業中SDS」に戻ります。
-            </v-card-text>
-            <v-card-text>
               「完了する」をクリックすると、ダブルチェックの完了日時がログに記録されます。
             </v-card-text>
 
@@ -47,20 +80,13 @@
 
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn color="cancel" text @click="closeDialog">
+              <v-btn color="cancel" text @click="closeFinishCrossCheckingDialog">
                 キャンセル
               </v-btn>
               <v-btn
                 color="primary"
                 text
-                @click="updateSdsToAssistantChecking(), closeDialog()"
-              >
-                再入力を依頼する
-              </v-btn>
-              <v-btn
-                color="primary"
-                text
-                @click="updateCrossCheckLog(), closeDialog()"
+                @click="updateCrossCheckLog(), closeFinishCrossCheckingDialog()"
               >
                 完了する
               </v-btn>
@@ -155,14 +181,23 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const showData = ref<boolean>(false);
     const pdfBlob = ref<string>('');
-    const dialog = ref<boolean>(false);
+    const toAssistantCheckingDialog = ref<boolean>(false);
+    const finishCrossCheckingDialog = ref<boolean>(false);
 
-    const openDialog = (): void => {
-      dialog.value = true;
+    const openToAssistantCheckingDialog = (): void => {
+      toAssistantCheckingDialog.value = true;
     };
 
-    const closeDialog = (): void => {
-      dialog.value = false;
+    const openFinishCrossCheckingDialog = (): void => {
+      finishCrossCheckingDialog.value = true;
+    };
+
+    const closeToAssistantCheckingDialog = (): void => {
+      toAssistantCheckingDialog.value = false;
+    };
+
+    const closeFinishCrossCheckingDialog = (): void => {
+      finishCrossCheckingDialog.value = false;
     };
 
     const fetchAdminSds = async (): Promise<void> => {
@@ -922,14 +957,17 @@ export default defineComponent({
       isValid,
       isEditing,
       showData,
-      dialog,
+      toAssistantCheckingDialog,
+      finishCrossCheckingDialog,
       pdfBlob,
       sds,
       productFormItems,
       materialFormItems,
       casFormItems,
-      openDialog,
-      closeDialog,
+      openFinishCrossCheckingDialog,
+      openToAssistantCheckingDialog,
+      closeFinishCrossCheckingDialog,
+      closeToAssistantCheckingDialog,
       fetchAdminSds,
       downloadSds,
       updateSds,
