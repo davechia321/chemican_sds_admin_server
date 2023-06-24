@@ -39,6 +39,7 @@
             @fetchItems="fetchSdses"
             @downloadSds="downloadSds"
             @startOfWork="startOfWork"
+            @fetchSdsAssortLogs="fetchSdsAssortLogs"
           />
         </div>
       </div>
@@ -48,7 +49,7 @@
             <v-dialog v-model="dialogShow" persistent max-width="560">
               <v-card>
                 <v-card-title class="text-h5"
-                  >作業を開始してもよろしいですか？</v-card-title
+                  >ダブルチェックを開始してもよろしいですか？</v-card-title
                 >
                 <v-card-text>
                   <v-simple-table>
@@ -75,7 +76,9 @@
                   <v-btn
                     color="green darken-1"
                     text
-                    @click="dialogShow = false"
+                    @click="
+                      dialogShow = false;
+                      resetAssortLogs();"
                   >
                     キャンセル
                   </v-btn>
@@ -85,11 +88,31 @@
                     @click="
                       dialogShow = false;
                       updateSds(PdfToWorkWith.uuid);
+                      resetAssortLogs();
                     "
                   >
-                    OK
+                    ダブルチェックを開始する
                   </v-btn>
                 </v-card-actions>
+                <v-card-text
+                  ><p class="font-weight-bold">過去のコメント</p>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th class="text-left" style="width: 150px">日時</th>
+                        <th class="text-left" style="width: 150px">名前</th>
+                        <th class="text-left" style="width: 500px">コメント</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="assortLog in assortLogs" :key="assortLog.id">
+                        <td>{{ formatToDate(assortLog.created_at) }}</td>
+                        <td>{{ assortLog.user.name }}</td>
+                        <td>{{ assortLog.comment }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </v-card-text>
               </v-card>
             </v-dialog>
           </v-row>
@@ -108,10 +131,12 @@ import {
   dispatchAdminGetSdsPdf,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsCrossCheckingStart,
+  dispatchAdminGetSdsAssortLogs,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableBeforeStartCrossCheck from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { onMounted, ref } from 'vue';
+import { formatToDate, omitString } from '@/lib/formatter';
 
 const sdses = ref<Sds[]>([]);
 const total = ref<number>(0);
@@ -128,6 +153,7 @@ const PdfToWorkWith = ref<PdfItem>({
   // @ts-ignore
   data: {},
 });
+const assortLogs = ref<any[]>([]);
 
 const resetPagenation = (): void => {
   page.value = 1;
@@ -175,6 +201,24 @@ const fetchSdses = async (): Promise<void> => {
 
   isLoadingSdses.value = false;
 };
+
+const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
+  isLoadingSdses.value = true;
+
+  assortLogs.value = [];
+  const res = await dispatchAdminGetSdsAssortLogs(store, {
+    sdsUuid: sdsUuid,
+  });
+  if (res) {
+    assortLogs.value = res.data;
+  }
+  isLoadingSdses.value = false;
+};
+
+const resetAssortLogs = (): void => {
+  assortLogs.value = [];
+};
+
 const downloadSds = async (
   sdsId: string,
   companyId: string,

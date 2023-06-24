@@ -73,7 +73,7 @@
             params: { sdsId: item.sds.uuid },
           }"
           ><v-btn color="primary" class="mx-3 white--text"
-            >作業を再開する</v-btn
+            >ダブルチェックを再開する</v-btn
           ></router-link
         >
       </template>
