@@ -359,13 +359,16 @@ export const adminApi = {
   },
   async adminUpdateAssistantLogCrossCheckToAssistantChecking(
     token: string,
-    assistantLogCrossCheckId: number
+    assistantLogCrossCheckId: number,
+    userId: string,
+    sdsId: string,
+    comment: string
   ) {
-    const formData = new FormData();
+    const payload = { user_id: userId, sds_id: sdsId, comment: comment };
 
     return axios.put(
       `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/to_assistant_checking`,
-      formData,
+      payload,
       authHeaders(token)
     );
   },

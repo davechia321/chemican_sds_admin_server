@@ -39,8 +39,21 @@
             <v-card-text>
               「再入力を依頼する」をクリックすると、ステータスが「作業中SDS」に戻ります。
             </v-card-text>
-
-            <v-divider></v-divider>
+            <v-card-text>
+            <v-form v-model="isValidForm" ref="form">
+              <v-textarea
+                v-model="comment"
+                label="コメント"
+                placeholder="コメントを入力してください"
+                rows="2"
+                variant="outlined"
+                :rules="[rules.required]"
+              ></v-textarea>
+            </v-form>
+               <p class="mt-5">
+               ※再入力を依頼をする場合は、必ずコメントを入力してください。
+               </p>
+            </v-card-text>
 
             <v-card-actions>
               <v-spacer></v-spacer>
@@ -50,6 +63,7 @@
               <v-btn
                 color="error"
                 text
+                :disabled="!isValidForm"
                 @click="updateSdsToAssistantChecking(), closeToAssistantCheckingDialog()"
               >
                 再入力を依頼する
@@ -143,6 +157,7 @@ import {
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminCrossCheckDetailInfo from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { required } from '@/lib/rule';
 
 export interface AdminSds extends Sds {
   check: boolean;
@@ -183,6 +198,9 @@ export default defineComponent({
     const pdfBlob = ref<string>('');
     const toAssistantCheckingDialog = ref<boolean>(false);
     const finishCrossCheckingDialog = ref<boolean>(false);
+    const isValidForm = ref<boolean>(false);
+    const rules = { required: required };
+    const comment = ref<string>('');
 
     const openToAssistantCheckingDialog = (): void => {
       toAssistantCheckingDialog.value = true;
@@ -933,6 +951,9 @@ export default defineComponent({
 
       await dispatchUpdateAdminSdsCrossCheckingToAssistantChecking(store, {
         assistantLogCrossCheckId: sds.value.assistant_log_cross_checks[0].id,
+        userId: store.state.main.userProfile.uuid,
+        sdsId: sds.value.uuid,
+        comment: comment.value,
       });
 
       isLoading.value = false;
@@ -959,6 +980,9 @@ export default defineComponent({
       showData,
       toAssistantCheckingDialog,
       finishCrossCheckingDialog,
+      isValidForm,
+      rules,
+      comment,
       pdfBlob,
       sds,
       productFormItems,

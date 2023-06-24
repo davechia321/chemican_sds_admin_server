@@ -13,6 +13,10 @@ from app.constant.enum import StatusId
 from app.models.user import User
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckUpdate
 from app.schemas.assistant_log import AssistantLogUpdate
+from app.schemas.assistant_log_assort import (
+    AssistantLogAssortCreate,
+    AssistantLogAssortInDB,
+)
 from app.schemas.sds import SdsUpdateStatusId
 from app.plugin.cloud_logger import CloudLogger
 
@@ -232,6 +236,7 @@ def update_cross_checking_log_to_assistant_checking(
     *,
     db: Session = Depends(deps.get_db),
     assistant_log_cross_check_id: int = 0,
+    assistant_log_assort_in: AssistantLogAssortCreate,
     current_user: User = Depends(deps.is_supervisor_and_more),
 ) -> Any:
     try:
@@ -286,6 +291,9 @@ def update_cross_checking_log_to_assistant_checking(
                 id=assistant_log.id,
                 obj_in=obj_in_assistant_log,
             )
+
+        # assistant_log_assortを作成
+        crud.assistant_log_assort.create(db=db, obj_in=assistant_log_assort_in)
 
         db.commit()
 

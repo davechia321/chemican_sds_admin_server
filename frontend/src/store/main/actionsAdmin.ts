@@ -626,12 +626,18 @@ export const actionsAdmin = {
     context: MainContext,
     payload: {
       assistantLogCrossCheckId: number;
+      userId: string;
+      sdsId: string;
+      comment: string;
     }
   ) {
     try {
       const response = await adminApi.adminUpdateAssistantLogCrossCheckToAssistantChecking(
         context.state.token,
-        payload.assistantLogCrossCheckId
+        payload.assistantLogCrossCheckId,
+        payload.userId,
+        payload.sdsId,
+        payload.comment
       );
       commitAddNotification(context, {
         content: '作業中SDSにステータス変更しました',
