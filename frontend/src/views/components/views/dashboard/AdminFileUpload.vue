@@ -46,6 +46,25 @@
           </div>
         </div>
       </v-card-text>
+      <v-card-text
+        ><p class="font-weight-bold">過去のコメント</p>
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left" style="width: 150px">日時</th>
+              <th class="text-left" style="width: 150px">名前</th>
+              <th class="text-left" style="width: 500px">コメント</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="assortLog in assortLogs" :key="assortLog.id">
+              <td>{{ formatToDate(assortLog.created_at) }}</td>
+              <td>{{ assortLog.user.name }}</td>
+              <td>{{ assortLog.comment }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </v-card-text>
     </v-card>
   </div>
 </template>
@@ -81,6 +100,10 @@ defineProps({
       updated_at: '',
       deleted_at: '',
     }),
+  },
+  assortLogs: {
+    type: Array as () => Array<AssortLog>,
+    default: () => ([] as Array<AssortLog>),
   },
 });
 const templateUrl = process.env.VUE_APP_UPLOAD_EXCEL_TEMPLATE;

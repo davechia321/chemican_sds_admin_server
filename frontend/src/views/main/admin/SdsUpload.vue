@@ -7,6 +7,7 @@
         <div class="d-flex flex-row fill-height">
           <AdminFileUpload
             :companyFile="sds"
+            :assortLogs="assortLogs"
             @downloadSds="downloadSds(sds.uuid, sds.company_id, sds.name)"
           />
         </div>
@@ -108,6 +109,7 @@ import {
   dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsWorkingEnd,
+  dispatchAdminGetSdsAssortLogs,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
@@ -147,6 +149,7 @@ export default defineComponent({
     const dialog = ref<boolean>(false);
     const isValid = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
+    const assortLogs = ref<any[]>([]);
 
     const fetchAdminSds = async (): Promise<void> => {
       isLoading.value = true;
@@ -541,6 +544,21 @@ export default defineComponent({
       isLoading.value = false;
     };
 
+    const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
+      console.log(sdsUuid + 'fetchSdsAssortLogs');
+      assortLogs.value = [];
+      const res = await dispatchAdminGetSdsAssortLogs(store, {
+        sdsUuid: sdsUuid,
+      });
+      if (res) {
+        assortLogs.value = res.data;
+      }
+    };
+
+    const resetAssortLogs = (): void => {
+      assortLogs.value = [];
+    };
+
     const openDialog = (): void => {
       dialog.value = true;
     };
@@ -895,6 +913,7 @@ export default defineComponent({
 
     onMounted(async (): Promise<void> => {
       await fetchAdminSds();
+      await fetchSdsAssortLogs(sds.value.uuid);
       window.onbeforeunload = confirmSave;
     });
 
@@ -907,6 +926,7 @@ export default defineComponent({
       pdfBlob,
       dialog,
       sds,
+      assortLogs,
       productFormItems,
       materialFormItems,
       casFormItems,
