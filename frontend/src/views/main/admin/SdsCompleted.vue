@@ -8,6 +8,7 @@
           <AdminFileUpload
             :fileUuid="fileUuid"
             :companyFile="sds"
+            :assortLogs="assortLogs"
             uploadAreaShow
             @downloadSds="downloadSds(sds.uuid, sds.company_id, sds.name)"
           />
@@ -73,6 +74,7 @@ import {
   dispatchAdminGetSds,
   dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
+  dispatchAdminGetSdsAssortLogs,
 } from '@/store/main/actionsAdmin';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
@@ -113,6 +115,7 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const showData = ref<boolean>(false);
     const pdfBlob = ref<string>('');
+    const assortLogs = ref<any[]>([]);
 
     const fetchAdminSds = async (): Promise<void> => {
       isLoading.value = true;
@@ -507,6 +510,21 @@ export default defineComponent({
       isLoading.value = false;
     };
 
+    const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
+      console.log(sdsUuid + 'fetchSdsAssortLogs');
+      assortLogs.value = [];
+      const res = await dispatchAdminGetSdsAssortLogs(store, {
+        sdsUuid: sdsUuid,
+      });
+      if (res) {
+        assortLogs.value = res.data;
+      }
+    };
+
+    const resetAssortLogs = (): void => {
+      assortLogs.value = [];
+    };
+
     const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
       isLoading.value = true;
 
@@ -843,6 +861,7 @@ export default defineComponent({
 
     onMounted(async (): Promise<void> => {
       await fetchAdminSds();
+      await fetchSdsAssortLogs(sds.value.uuid);
       window.onbeforeunload = confirmSave;
     });
 
@@ -853,6 +872,7 @@ export default defineComponent({
       isEditing,
       showData,
       sds,
+      assortLogs,
       pdfBlob,
       productFormItems,
       materialFormItems,
