@@ -58,10 +58,18 @@ class Sds(Base):
     company = relationship("Company", back_populates="sdses")
     user = relationship("User", back_populates="sdses", uselist=False)
     assistant_logs = relationship(
-        "AssistantLog", back_populates="sds", uselist=True, lazy="noload",
+        "AssistantLog",
+        back_populates="sds",
+        uselist=True,
+        lazy="noload",
+        primaryjoin="and_(Sds.uuid==AssistantLog.sds_id, AssistantLog.deleted_at.is_(None))",
     )
     assistant_log_cross_checks = relationship(
-        "AssistantLogCrossCheck", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==AssistantLogCrossCheck.sds_id, AssistantLogCrossCheck.deleted_at.is_(None))",
+        "AssistantLogCrossCheck",
+        back_populates="sds",
+        uselist=True,
+        lazy="noload",
+        primaryjoin="and_(Sds.uuid==AssistantLogCrossCheck.sds_id, AssistantLogCrossCheck.deleted_at.is_(None))",
     )
     assistant_log_cannot_analysis = relationship(
         "AssistantLogCannotAnalysis", back_populates="sds", uselist=True, lazy="noload",

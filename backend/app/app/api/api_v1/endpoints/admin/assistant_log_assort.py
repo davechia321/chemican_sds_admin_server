@@ -38,7 +38,7 @@ def create_assistant_logs_assort(
             return JSONResponse(content={"data": "分析済みのSDSです"}, status_code=400)
 
         for log in sds.assistant_logs:
-            crud.assistant_log.remove(db=db, id=log.id)
+            crud.assistant_log.delete(db=db, id=log.id)
 
         crud.sds.update_sds_status_id(
             db=db, sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT)

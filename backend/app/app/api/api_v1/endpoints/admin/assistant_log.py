@@ -121,7 +121,7 @@ def update_admin_sds_assistant_log_end(
             ended_at=datetime.now(),
             deleted_at=None,
         )
-        assistant_log_cross_check = crud.assistant_log.update(
+        assistant_log = crud.assistant_log.update(
             db=db, id=prev_assitant_log.id, obj_in=obj_in_assistant_log
         )
 
@@ -129,7 +129,9 @@ def update_admin_sds_assistant_log_end(
         if sds is None or sds.status_id is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
         if sds.status_id >= StatusId.CROSSCHECKING:
-            return JSONResponse(content={"data": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400)
+            return JSONResponse(
+                content={"data": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400
+            )
 
         crud.sds.update_sds_status_id(
             db=db,
@@ -142,11 +144,11 @@ def update_admin_sds_assistant_log_end(
         res = jsonable_encoder(
             {
                 "assistant_log": UpdateAdminSdsAssistantLogEndResponse(
-                    id=assistant_log_cross_check.id,
-                    sds_id=assistant_log_cross_check.sds_id,
-                    user_id=assistant_log_cross_check.user_id,
-                    started_at=assistant_log_cross_check.started_at,
-                    ended_at=assistant_log_cross_check.ended_at,
+                    id=assistant_log.id,
+                    sds_id=assistant_log.sds_id,
+                    user_id=assistant_log.user_id,
+                    started_at=assistant_log.started_at,
+                    ended_at=assistant_log.ended_at,
                 ),
             }
         )
@@ -168,7 +170,7 @@ def delete_assistant_files(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        assistant_log = crud.assistant_log.remove(db=db, id=assinstant_log_id,)
+        assistant_log = crud.assistant_log.delete(db=db, id=assinstant_log_id,)
 
         db.commit()
 

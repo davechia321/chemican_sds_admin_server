@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
@@ -162,6 +163,17 @@ class CRUDAssistantLogCrossCheck(
         db.flush()
 
         return assistant_log
+
+    def delete(self, db: Session, *, id: int) -> AssistantLog:
+        obj = (
+            db.query(AssistantLogCrossCheck)
+            .filter(AssistantLogCrossCheck.id == id)
+            .first()
+        )
+        obj.deleted_at = datetime.now()
+        db.flush()
+
+        return obj
 
 
 assistant_log_cross_check = CRUDAssistantLogCrossCheck(AssistantLogCrossCheck)

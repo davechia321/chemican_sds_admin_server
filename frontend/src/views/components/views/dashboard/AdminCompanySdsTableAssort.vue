@@ -206,11 +206,6 @@ const headers = ref([
   { text: '', value: 'assort', sortable: false },
 ]);
 
-const isAdmin = (): boolean => {
-  const roleId = readUserProfile(store)['role_id'];
-  return roleId == RoleId.ADMIN.value;
-};
-
 const footerProps = {
   'items-per-page-options': [15],
 };

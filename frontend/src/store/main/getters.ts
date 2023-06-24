@@ -20,7 +20,11 @@ export const getters = {
   token: (state: MainState) => state.token,
   isLoggedIn: (state: MainState) => state.isLoggedIn,
   firstNotification: (state: MainState) =>
-    state.notifications.length > 0 && state.notifications[0],
+  state.notifications.length > 0 && state.notifications[0],
+  isAdmin: (state: MainState): boolean => state.userProfile?.role_id == RoleId.ADMIN.value,
+  isManagerAndMore: (state: MainState): boolean => state.userProfile?.role_id >= RoleId.MANAGER.value,
+  isSupervisorAndMore: (state: MainState): boolean => state.userProfile?.role_id >= RoleId.SUPERVISOR.value,
+  isAssistantAndMore: (state: MainState): boolean => state.userProfile?.role_id >= RoleId.ASSISTANT.value,
 };
 
 const { read } = getStoreAccessors<MainState, State>('');
@@ -35,3 +39,7 @@ export const readCompany = read(getters.company);
 export const readPaymentMethods = read(getters.paymentMethods);
 export const readUserProfile = read(getters.userProfile);
 export const readFirstNotification = read(getters.firstNotification);
+export const readIsAdmin = read(getters.isAdmin);
+export const readIsManagerAndMore = read(getters.isManagerAndMore);
+export const readIsSupervisorAndMore = read(getters.isSupervisorAndMore);
+export const readIsAssistantAndMore = read(getters.isAssistantAndMore);

@@ -1,10 +1,14 @@
 import Vue from 'vue';
 import Router, { Route } from 'vue-router';
 
-import { RoleId } from '@/lib/enum';
 import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
-import { readIsLoggedIn, readUserProfile } from '@/store/main/getters';
+import {
+  readIsLoggedIn,
+  readIsAdmin,
+  readIsManagerAndMore,
+  readIsAssistantAndMore,
+} from '@/store/main/getters';
 
 Vue.use(Router);
 
@@ -12,24 +16,6 @@ const isLogin = async (): Promise<boolean> => {
   await dispatchCheckLoggedIn(store);
 
   return !!readIsLoggedIn(store);
-};
-
-const isAdmin = (): boolean => {
-  const roleId = readUserProfile(store)['role_id'];
-
-  return roleId == RoleId.ADMIN.value;
-};
-
-const isManagerOrMore = (): boolean => {
-  const roleId = readUserProfile(store)['role_id'];
-
-  return roleId >= RoleId.MANAGER.value;
-};
-
-const isAdminOrAssistant = (): boolean => {
-  const roleId = readUserProfile(store)['role_id'];
-
-  return roleId >= RoleId.ASSISTANT.value;
 };
 
 export default new Router({
@@ -257,7 +243,7 @@ export default new Router({
       component: () => import('./views/main/admin/Dashboard.vue'),
       beforeEnter: async (to: Route, from: Route, next) => {
         const isLoggedIn = await isLogin();
-        const hasAdminOrAssistantRole = await isAdminOrAssistant();
+        const hasAdminOrAssistantRole = await readIsAssistantAndMore(store);
 
         if (isLoggedIn && hasAdminOrAssistantRole) {
           next();
@@ -270,7 +256,7 @@ export default new Router({
           path: 'users',
           name: 'adminUsers',
           beforeEnter: async (to: Route, from: Route, next) => {
-            const hasAdminRole = await isAdmin();
+            const hasAdminRole = await readIsAdmin(store);
 
             if (hasAdminRole) {
               next();
@@ -287,7 +273,7 @@ export default new Router({
           path: 'sds/index/assort',
           name: 'adminSdsAssort',
           beforeEnter: async (to: Route, from: Route, next) => {
-            const hasRole = await isAdminOrAssistant();
+            const hasRole = await readIsAssistantAndMore(store);
 
             if (hasRole) {
               next();
@@ -384,7 +370,7 @@ export default new Router({
               /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAdmin.vue'
             ),
           beforeEnter: async (to: Route, from: Route, next) => {
-            const hasAdminRole = await isManagerOrMore();
+            const hasAdminRole = await readIsManagerAndMore(store);
 
             if (hasAdminRole) {
               next();

@@ -1642,6 +1642,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section8.ppm == "100ppm"
             assert section8.amount == "10mg<"
             assert section8.other == "メモ"
+            assert len(section8.material_list) == 1
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
                 assert (
@@ -1667,6 +1668,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section8.ppm == "10ppm"
             assert section8.amount == "1mg <"
             assert section8.other == "その他"
+            assert len(section8.material_list) == 1
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
                 assert (
@@ -1689,10 +1691,11 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section8.amount == "1ng <"
             assert section8.other == "メモ"
             section8.material_list.sort(key=lambda x: x.material_name)
+            assert len(section8.material_list) == 1
             for k, material in enumerate(section8.material_list):
                 assert (
                     material.id
-                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                    == data["products"][i]["sds_section8_jsoh_list"][j][
                         "material_list"
                     ][k]["id"]
                 )
@@ -2324,7 +2327,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             for k, material in enumerate(section8.material_list):
                 assert (
                     material.id
-                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                    == data["products"][i]["sds_section8_jsoh_list"][j][
                         "material_list"
                     ][k]["id"]
                 )
@@ -2906,6 +2909,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert section8.ppm == "100ppm"
             assert section8.amount == "10mg<"
             assert section8.other == "メモ"
+            assert len(section8.material_list) == 1
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
                 assert (
@@ -2931,6 +2935,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert section8.ppm == "10ppm"
             assert section8.amount == "1mg <"
             assert section8.other == "その他"
+            assert len(section8.material_list) == 1
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
                 assert (
@@ -2952,11 +2957,12 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert section8.ppm == "200ppm"
             assert section8.amount == "1ng <"
             assert section8.other == "メモ"
+            assert len(section8.material_list) == 1
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
                 assert (
                     material.id
-                    == data["products"][i]["sds_section8_dnel_dmel_list"][j][
+                    == data["products"][i]["sds_section8_jsoh_list"][j][
                         "material_list"
                     ][k]["id"]
                 )
