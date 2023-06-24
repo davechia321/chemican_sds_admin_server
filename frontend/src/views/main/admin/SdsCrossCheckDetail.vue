@@ -8,6 +8,7 @@
           <AdminCrossCheckDetailInfo
             :sds="sds"
             :isUpdating="isUpdating"
+            :assortLogs="assortLogs"
             @downloadSds="downloadSds"
           />
         </div>
@@ -153,6 +154,7 @@ import {
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsCrossCheckingEnd,
   dispatchUpdateAdminSdsCrossCheckingToAssistantChecking,
+  dispatchAdminGetSdsAssortLogs,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminCrossCheckDetailInfo from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
@@ -201,6 +203,7 @@ export default defineComponent({
     const isValidForm = ref<boolean>(false);
     const rules = { required: required };
     const comment = ref<string>('');
+    const assortLogs = ref<any[]>([]);
 
     const openToAssistantCheckingDialog = (): void => {
       toAssistantCheckingDialog.value = true;
@@ -613,6 +616,21 @@ export default defineComponent({
       isLoading.value = false;
     };
 
+    const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
+      console.log(sdsUuid + 'fetchSdsAssortLogs');
+      assortLogs.value = [];
+      const res = await dispatchAdminGetSdsAssortLogs(store, {
+        sdsUuid: sdsUuid,
+      });
+      if (res) {
+        assortLogs.value = res.data;
+      }
+    };
+
+    const resetAssortLogs = (): void => {
+      assortLogs.value = [];
+    };
+
     const downloadSds = async (
       sdsId: string,
       companyId: string,
@@ -968,6 +986,7 @@ export default defineComponent({
 
     onMounted(async (): Promise<void> => {
       await fetchAdminSds();
+      await fetchSdsAssortLogs(sds.value.uuid);
       window.onbeforeunload = confirmSave;
     });
 
@@ -985,6 +1004,7 @@ export default defineComponent({
       comment,
       pdfBlob,
       sds,
+      assortLogs,
       productFormItems,
       materialFormItems,
       casFormItems,
