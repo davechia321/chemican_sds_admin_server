@@ -622,6 +622,33 @@ export const actionsAdmin = {
       });
     }
   },
+  async actionAdminUpdateAssistantLogCrossCheckToAssistantDone(
+    context: MainContext,
+    payload: {
+      assistantLogCrossCheckId: number;
+    }
+  ) {
+    try {
+      const response = await adminApi.adminUpdateAssistantLogCrossCheckToAssistantDone(
+        context.state.token,
+        payload.assistantLogCrossCheckId,
+      );
+      commitAddNotification(context, {
+        content: 'ダブルチェック前SDSにステータス変更しました',
+        color: 'success',
+      });
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+      commitAddNotification(context, {
+        content:
+          '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
+        color: 'error',
+      });
+    }
+  },
   async actionAdminUpdateAssistantLogCrossCheckToAssistantChecking(
     context: MainContext,
     payload: {
@@ -1634,6 +1661,9 @@ export const dispatchUpdateAdminSdsCrossCheckingStart = dispatch(
 );
 export const dispatchUpdateAdminSdsCrossCheckingEnd = dispatch(
   actionsAdmin.actionAdminUpdateAssistantLogCrossCheckEnd
+);
+export const dispatchUpdateAdminSdsCrossCheckingToAssistantDone = dispatch(
+  actionsAdmin.actionAdminUpdateAssistantLogCrossCheckToAssistantDone
 );
 export const dispatchUpdateAdminSdsCrossCheckingToAssistantChecking = dispatch(
   actionsAdmin.actionAdminUpdateAssistantLogCrossCheckToAssistantChecking

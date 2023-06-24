@@ -22,6 +22,42 @@
         >
           データを表示する(管理者以外ステータスの更新はできません)
         </v-btn>
+        <v-dialog v-model="toAssistantDoneDialog" width="500" :retain-focus="false">
+          <template v-slot:activator="dialogActivator">
+            <v-btn
+              class="my-2"
+              outlined
+              @click="openToAssistantDoneDialog"
+              :isLoading="isLoading"
+              color="error"
+            >
+              ダブルチェック前に戻す
+            </v-btn>
+          </template>
+
+          <v-card>
+            <v-card-title class="text-h5 lighten-2">
+              ダブルチェック前に戻しますか？
+            </v-card-title>
+            <v-card-text>
+              「ダブルチェック前に戻す」をクリックすると、ステータスが「ダブルチェック前SDS」に戻ります。
+            </v-card-text>
+
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn color="cancel" text @click="closeToAssistantDoneDialog">
+                キャンセル
+              </v-btn>
+              <v-btn
+                color="error"
+                text
+                @click="updateSdsToAssistantDone(), closeToAssistantDoneDialog()"
+              >
+                ダブルチェック前に戻す
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
         <v-dialog v-model="toAssistantCheckingDialog" width="500" :retain-focus="false">
           <template v-slot:activator="dialogActivator">
             <BaseButtonSubmit
@@ -153,6 +189,7 @@ import {
   dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsCrossCheckingEnd,
+  dispatchUpdateAdminSdsCrossCheckingToAssistantDone,
   dispatchUpdateAdminSdsCrossCheckingToAssistantChecking,
   dispatchAdminGetSdsAssortLogs,
 } from '@/store/main/actionsAdmin';
@@ -198,6 +235,7 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const showData = ref<boolean>(false);
     const pdfBlob = ref<string>('');
+    const toAssistantDoneDialog = ref<boolean>(false);
     const toAssistantCheckingDialog = ref<boolean>(false);
     const finishCrossCheckingDialog = ref<boolean>(false);
     const isValidForm = ref<boolean>(false);
@@ -205,12 +243,20 @@ export default defineComponent({
     const comment = ref<string>('');
     const assortLogs = ref<any[]>([]);
 
+    const openToAssistantDoneDialog = (): void => {
+      toAssistantDoneDialog.value = true;
+    };
+
     const openToAssistantCheckingDialog = (): void => {
       toAssistantCheckingDialog.value = true;
     };
 
     const openFinishCrossCheckingDialog = (): void => {
       finishCrossCheckingDialog.value = true;
+    };
+
+    const closeToAssistantDoneDialog = (): void => {
+      toAssistantDoneDialog.value = false;
     };
 
     const closeToAssistantCheckingDialog = (): void => {
@@ -964,6 +1010,19 @@ export default defineComponent({
       isLoading.value = false;
     };
 
+    const updateSdsToAssistantDone = async (): Promise<void> => {
+      isLoading.value = true;
+
+      await dispatchUpdateAdminSdsCrossCheckingToAssistantDone(store, {
+        assistantLogCrossCheckId: sds.value.assistant_log_cross_checks[0].id,
+        userId: store.state.main.userProfile.uuid,
+        sdsId: sds.value.uuid,
+        comment: comment.value,
+      });
+
+      isLoading.value = false;
+    };
+
     const updateSdsToAssistantChecking = async (): Promise<void> => {
       isLoading.value = true;
 
@@ -997,6 +1056,7 @@ export default defineComponent({
       isValid,
       isEditing,
       showData,
+      toAssistantDoneDialog,
       toAssistantCheckingDialog,
       finishCrossCheckingDialog,
       isValidForm,
@@ -1010,11 +1070,14 @@ export default defineComponent({
       casFormItems,
       openFinishCrossCheckingDialog,
       openToAssistantCheckingDialog,
+      openToAssistantDoneDialog,
       closeFinishCrossCheckingDialog,
       closeToAssistantCheckingDialog,
+      closeToAssistantDoneDialog,
       fetchAdminSds,
       downloadSds,
       updateSds,
+      updateSdsToAssistantDone,
       updateSdsToAssistantChecking,
       updateCrossCheckLog,
     };

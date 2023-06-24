@@ -629,6 +629,57 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_admin_update_cross_checking_log_to_assistant_done(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_analisys_completed,
+    create_admin_company,
+    create_supervisor_user,
+    create_assistant_user,
+    create_assistant_log,
+    create_assistant_log_cross_check,
+    supervisor_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/to_assistant_done",  # noqa
+        headers=supervisor_user_token_headers,
+    )
+    assert r.status_code == 200
+
+    assistant_log_cross_checks = crud.assistant_log_cross_check.get_by_sds_id(
+        db=db, sds_id=create_sds_analisys_completed.uuid
+    )
+    assert len(assistant_log_cross_checks) == 0
+    
+    sds = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_analisys_completed.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise Exception
+    assert sds.status_id == StatusId.ASSISTANT_DONE
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_update_cross_checking_log_to_assistant_checking(
     client: TestClient,
     teardown_before_test,

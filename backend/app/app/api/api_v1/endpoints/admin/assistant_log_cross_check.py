@@ -230,6 +230,68 @@ def update_cross_checking_log_end(
 
 
 @router.put(
+    "/{assistant_log_cross_check_id}/to_assistant_done", response_model=UpdateCrossCheckingLog
+)
+def update_cross_checking_log_to_assistant_done(
+    *,
+    db: Session = Depends(deps.get_db),
+    assistant_log_cross_check_id: int = 0,
+    current_user: User = Depends(deps.is_supervisor_and_more),
+) -> Any:
+    try:
+        prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(
+            db=db,
+            id=assistant_log_cross_check_id,
+        )
+        if prev_assistant_log_cross_check is None:
+            print("No Data")
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
+        prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)
+        if prev_sds is None:
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
+        if prev_sds.status_id >= StatusId.PROCESSED:
+            return JSONResponse(
+                status_code=400,
+                content="Bad Request",
+            )
+
+        # DBに保存(status_idだけ更新して、あとは元の値のまま)
+        obj_in = SdsUpdateStatusId(
+            status_id=StatusId.ASSISTANT_DONE,
+        )
+        crud.sds.update_sds_status_id(db=db, sds_id=prev_sds.uuid, obj_in=obj_in)
+
+        # assistant_log_cross_checkを削除
+        assistant_log_cross_check = crud.assistant_log_cross_check.delete(
+            db=db,
+            id=assistant_log_cross_check_id,
+        )
+        
+        db.commit()
+
+        res = jsonable_encoder(
+            {
+                "assistant_log_cross_check": assistant_log_cross_check,
+            }
+        )
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
+@router.put(
     "/{assistant_log_cross_check_id}/to_assistant_checking", response_model=UpdateCrossCheckingLog
 )
 def update_cross_checking_log_to_assistant_checking(

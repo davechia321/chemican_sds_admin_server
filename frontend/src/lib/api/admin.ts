@@ -357,6 +357,17 @@ export const adminApi = {
       authHeaders(token)
     );
   },
+  async adminUpdateAssistantLogCrossCheckToAssistantDone(
+    token: string,
+    assistantLogCrossCheckId: number
+  ) {
+    const formData = new FormData();
+    return axios.put(
+      `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/to_assistant_done`,
+      formData,
+      authHeaders(token)
+    );
+  },
   async adminUpdateAssistantLogCrossCheckToAssistantChecking(
     token: string,
     assistantLogCrossCheckId: number,
