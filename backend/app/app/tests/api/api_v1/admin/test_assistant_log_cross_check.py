@@ -695,9 +695,15 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
     db,
     teardown,
 ) -> None:
+    data = {
+        "user_id": create_supervisor_user.uuid,
+        "sds_id": create_sds_analisys_completed.uuid,
+        "comment": "test",
+    }
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/cross/checks/{create_assistant_log_cross_check.id}/to_assistant_checking",  # noqa
         headers=supervisor_user_token_headers,
+        json=data,
     )
     assert r.status_code == 200
 
@@ -734,5 +740,11 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
     )
     assert len(assistant_logs) == 1
     assert assistant_logs[0].ended_at is None
+
+    assistant_logs_assort = crud.assistant_log_assort.get_multi_by_sds_id(db=db, sds_id=create_sds_analisys_completed.uuid)
+
+    assert assistant_logs_assort[-1].user_id == create_supervisor_user.uuid
+    assert assistant_logs_assort[-1].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs_assort[-1].comment == "test"
     
 
