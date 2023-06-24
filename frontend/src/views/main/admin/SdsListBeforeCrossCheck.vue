@@ -71,6 +71,25 @@
                     </template>
                   </v-simple-table>
                 </v-card-text>
+                <v-card-text
+                  ><p class="font-weight-bold">過去のコメント</p>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th class="text-left" style="width: 150px">日時</th>
+                        <th class="text-left" style="width: 150px">名前</th>
+                        <th class="text-left" style="width: 500px">コメント</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="assortLog in assortLogs" :key="assortLog.id">
+                        <td>{{ formatToDate(assortLog.created_at) }}</td>
+                        <td>{{ assortLog.user.name }}</td>
+                        <td>{{ assortLog.comment }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </v-card-text>
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn
@@ -94,25 +113,6 @@
                     ダブルチェックを開始する
                   </v-btn>
                 </v-card-actions>
-                <v-card-text
-                  ><p class="font-weight-bold">過去のコメント</p>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th class="text-left" style="width: 150px">日時</th>
-                        <th class="text-left" style="width: 150px">名前</th>
-                        <th class="text-left" style="width: 500px">コメント</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="assortLog in assortLogs" :key="assortLog.id">
-                        <td>{{ formatToDate(assortLog.created_at) }}</td>
-                        <td>{{ assortLog.user.name }}</td>
-                        <td>{{ assortLog.comment }}</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </v-card-text>
               </v-card>
             </v-dialog>
           </v-row>
