@@ -22,11 +22,12 @@ def upgrade():
         sa.Column("id", sa.Integer(), nullable=False, autoincrement=True),
         sa.Column("user_id", sa.String(), nullable=False),
         sa.Column("sds_id", sa.String(), nullable=False),
-        sa.Column("assistant_log_cross_check_id", sa.String(), nullable=False),
+        sa.Column("assistant_log_cross_check_id", sa.Integer(), nullable=False),
         sa.Column('comment', sa.String(), nullable=False),
         sa.Column('created_at', sa.DateTime(), nullable=False),
         sa.ForeignKeyConstraint(['sds_id'], ['sds.uuid'], ),
         sa.ForeignKeyConstraint(['user_id'], ['user.uuid'], ),
+        sa.ForeignKeyConstraint(['assistant_log_cross_check_id'], ['assistant_log_cross_check.id'], ),
         sa.PrimaryKeyConstraint('id'),
         sa.Index("ix_assistant_log_cross_check_comment_id", "id")
     )
