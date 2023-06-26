@@ -8,6 +8,7 @@
           <AdminFileUpload
             :companyFile="sds"
             :assortLogs="assortLogs"
+            :crossCheckComments="crossCheckComments"
             @downloadSds="downloadSds(sds.uuid, sds.company_id, sds.name)"
           />
         </div>
@@ -110,6 +111,7 @@ import {
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsWorkingEnd,
   dispatchAdminGetSdsAssortLogs,
+  dispatchAdminGetSdsCrossCheckComments,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
@@ -150,6 +152,7 @@ export default defineComponent({
     const isValid = ref<boolean>(false);
     const isEditing = ref<boolean>(false);
     const assortLogs = ref<any[]>([]);
+    const crossCheckComments = ref<any[]>([]);
 
     const fetchAdminSds = async (): Promise<void> => {
       isLoading.value = true;
@@ -545,7 +548,6 @@ export default defineComponent({
     };
 
     const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
-      console.log(sdsUuid + 'fetchSdsAssortLogs');
       assortLogs.value = [];
       const res = await dispatchAdminGetSdsAssortLogs(store, {
         sdsUuid: sdsUuid,
@@ -555,8 +557,22 @@ export default defineComponent({
       }
     };
 
+    const fetchSdsCrossCheckComments = async (sdsUuid: string): Promise<void> => {
+      crossCheckComments.value = [];
+      const res = await dispatchAdminGetSdsCrossCheckComments(store, {
+        sdsUuid: sdsUuid,
+      });
+      if (res) {
+        crossCheckComments.value = res.data;
+      }
+    };
+
     const resetAssortLogs = (): void => {
       assortLogs.value = [];
+    };
+
+    const resetCrossCheckComments = (): void => {
+      crossCheckComments.value = [];
     };
 
     const openDialog = (): void => {
@@ -914,6 +930,7 @@ export default defineComponent({
     onMounted(async (): Promise<void> => {
       await fetchAdminSds();
       await fetchSdsAssortLogs(sds.value.uuid);
+      await fetchSdsCrossCheckComments(sds.value.uuid);
       window.onbeforeunload = confirmSave;
     });
 
@@ -927,6 +944,7 @@ export default defineComponent({
       dialog,
       sds,
       assortLogs,
+      crossCheckComments,
       productFormItems,
       materialFormItems,
       casFormItems,

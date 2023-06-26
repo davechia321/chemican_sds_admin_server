@@ -41,7 +41,7 @@
         </div>
       </v-card-text>
       <v-card-text
-        ><p class="font-weight-bold">過去のコメント</p>
+        ><p class="font-weight-bold">過去のダブルチェックコメント</p>
         <table>
           <thead>
             <tr>
@@ -51,10 +51,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="assortLog in assortLogs" :key="assortLog.id">
-              <td>{{ formatToDate(assortLog.created_at) }}</td>
-              <td>{{ assortLog.user.name }}</td>
-              <td>{{ assortLog.comment }}</td>
+            <tr v-for="crossCheckComment in crossCheckComments" :key="crossCheckComment.id">
+              <td>{{ formatToDate(crossCheckComment.created_at) }}</td>
+              <td>{{ crossCheckComment.user.name }}</td>
+              <td>{{ crossCheckComment.comment }}</td>
             </tr>
           </tbody>
         </table>
@@ -437,9 +437,9 @@ defineProps({
       assistant_log_cross_checks: [],
     }),
   },
-  assortLogs: {
-    type: Array as () => Array<AssortLog>,
-    default: () => ([] as Array<AssortLog>),
+  crossCheckComments: {
+    type: Array as () => Array<CrossCheckComment>,
+    default: () => ([] as Array<CrossCheckComment>),
   },
 });
 

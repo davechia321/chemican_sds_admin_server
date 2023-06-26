@@ -47,7 +47,7 @@
         </div>
       </v-card-text>
       <v-card-text
-        ><p class="font-weight-bold">過去のコメント</p>
+        ><p class="font-weight-bold">過去の再仕分けコメント</p>
         <table>
           <thead>
             <tr>
@@ -61,6 +61,25 @@
               <td>{{ formatToDate(assortLog.created_at) }}</td>
               <td>{{ assortLog.user.name }}</td>
               <td>{{ assortLog.comment }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </v-card-text>
+      <v-card-text
+        ><p class="font-weight-bold">過去のダブルチェックコメント</p>
+        <table>
+          <thead>
+            <tr>
+              <th class="text-left" style="width: 150px">日時</th>
+              <th class="text-left" style="width: 150px">名前</th>
+              <th class="text-left" style="width: 500px">コメント</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="crossCheckComment in crossCheckComments" :key="crossCheckComment.id">
+              <td>{{ formatToDate(crossCheckComment.created_at) }}</td>
+              <td>{{ crossCheckComment.user.name }}</td>
+              <td>{{ crossCheckComment.comment }}</td>
             </tr>
           </tbody>
         </table>
@@ -104,6 +123,10 @@ defineProps({
   assortLogs: {
     type: Array as () => Array<AssortLog>,
     default: () => ([] as Array<AssortLog>),
+  },
+  crossCheckComments: {
+    type: Array as () => Array<CrossCheckComment>,
+    default: () => ([] as Array<CrossCheckComment>),
   },
 });
 const templateUrl = process.env.VUE_APP_UPLOAD_EXCEL_TEMPLATE;

@@ -745,6 +745,24 @@ export const actionsAdmin = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionAdminGetSdsCrossCheckComments(
+    context: MainContext,
+    payload: {
+      sdsUuid: string;
+    }
+  ) {
+    try {
+      const response = await adminApi.getAdminSdsCrossCheckComments(
+        context.state.token,
+        payload.sdsUuid
+      );
+
+      return response;
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
   async actionDeleteSdses(
     context: MainContext,
     payload: {
@@ -1689,6 +1707,9 @@ export const dispatchAdminGetSdsPdf = dispatch(
 );
 export const dispatchAdminGetSdsAssortLogs = dispatch(
   actionsAdmin.actionGetSdsAssortLogs
+);
+export const dispatchAdminGetSdsCrossCheckComments = dispatch(
+  actionsAdmin.actionAdminGetSdsCrossCheckComments
 );
 export const dispatchAdminDeleteSdses = dispatch(
   actionsAdmin.actionDeleteSdses

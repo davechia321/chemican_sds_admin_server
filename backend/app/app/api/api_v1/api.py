@@ -7,6 +7,8 @@ from app.api.api_v1.endpoints.admin import \
     assistant_log_cannot_analysis as admin_assistant_log_cannot_analysis
 from app.api.api_v1.endpoints.admin import \
     assistant_log_cross_check as admin_assistant_log_cross_check
+from app.api.api_v1.endpoints.admin import \
+    assistant_log_cross_check_comment as admin_assistant_log_cross_check_comment
 from app.api.api_v1.endpoints.admin import company as admin_company
 from app.api.api_v1.endpoints.admin import login as admin_login
 from app.api.api_v1.endpoints.admin import sds as admin_sds
@@ -60,7 +62,11 @@ api_router.include_router(
     prefix="/admin/assistant/log/cross/checks",
     tags=["admin_assistant_log_cross_checks"],
 )
-
+api_router.include_router(
+    admin_assistant_log_cross_check_comment.router,
+    prefix="/admin/assistant/log/cross/check/comments",
+    tags=["admin_assistant_log_cross_check_comments"],
+)
 api_router.include_router(
     admin_assistant_log_assort.router,
     prefix="/admin/assistant/log/assorts",

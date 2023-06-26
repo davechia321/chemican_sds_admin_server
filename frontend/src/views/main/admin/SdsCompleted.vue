@@ -9,6 +9,7 @@
             :fileUuid="fileUuid"
             :companyFile="sds"
             :assortLogs="assortLogs"
+            :crossCheckComments="crossCheckComments"
             uploadAreaShow
             @downloadSds="downloadSds(sds.uuid, sds.company_id, sds.name)"
           />
@@ -75,6 +76,7 @@ import {
   dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchAdminGetSdsAssortLogs,
+  dispatchAdminGetSdsCrossCheckComments,
 } from '@/store/main/actionsAdmin';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
@@ -116,6 +118,7 @@ export default defineComponent({
     const showData = ref<boolean>(false);
     const pdfBlob = ref<string>('');
     const assortLogs = ref<any[]>([]);
+    const crossCheckComments = ref<any[]>([]);
 
     const fetchAdminSds = async (): Promise<void> => {
       isLoading.value = true;
@@ -511,7 +514,6 @@ export default defineComponent({
     };
 
     const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
-      console.log(sdsUuid + 'fetchSdsAssortLogs');
       assortLogs.value = [];
       const res = await dispatchAdminGetSdsAssortLogs(store, {
         sdsUuid: sdsUuid,
@@ -524,6 +526,20 @@ export default defineComponent({
     const resetAssortLogs = (): void => {
       assortLogs.value = [];
     };
+
+    const fetchSdsCrossCheckComments = async (sdsUuid: string): Promise<void> => {
+      crossCheckComments.value = [];
+      const res = await dispatchAdminGetSdsCrossCheckComments(store, {
+        sdsUuid: sdsUuid,
+      });
+      if (res) {
+        crossCheckComments.value = res.data;
+      }
+    };
+
+    const resetCrossCheckComments = (): void => {
+      crossCheckComments.value = [];
+    };   
 
     const updateSds = async (sdsId: string, data: Sds): Promise<void> => {
       isLoading.value = true;
@@ -862,6 +878,7 @@ export default defineComponent({
     onMounted(async (): Promise<void> => {
       await fetchAdminSds();
       await fetchSdsAssortLogs(sds.value.uuid);
+      await fetchSdsCrossCheckComments(sds.value.uuid);
       window.onbeforeunload = confirmSave;
     });
 
@@ -873,6 +890,7 @@ export default defineComponent({
       showData,
       sds,
       assortLogs,
+      crossCheckComments,
       pdfBlob,
       productFormItems,
       materialFormItems,

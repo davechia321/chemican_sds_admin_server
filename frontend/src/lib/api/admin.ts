@@ -186,6 +186,13 @@ export const adminApi = {
     );
   },
 
+  async getAdminSdsCrossCheckComments(token: string, sdsUuid: string) {
+    return axios.get<Array<AdminSdsAssortLogResponse>>(
+      `${apiUrl}/api/v1/admin/assistant/log/cross/check/comments/${sdsUuid}`,
+      authHeaders(token)
+    );
+  },
+
   async updateAdminDeleteAssinstantLogs(token: string, assistantLogid: number) {
     return axios.delete(
       `${apiUrl}/api/v1/admin/assistant/logs/${assistantLogid}`,
@@ -375,7 +382,7 @@ export const adminApi = {
     sdsId: string,
     comment: string
   ) {
-    const payload = { user_id: userId, sds_id: sdsId, comment: comment };
+    const payload = { user_id: userId, sds_id: sdsId, assistant_log_cross_check_id: assistantLogCrossCheckId, comment: comment };
 
     return axios.put(
       `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/to_assistant_checking`,

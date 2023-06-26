@@ -39,7 +39,7 @@
             @fetchItems="fetchSdses"
             @downloadSds="downloadSds"
             @startOfWork="startOfWork"
-            @fetchSdsAssortLogs="fetchSdsAssortLogs"
+            @fetchSdsCrossCheckComments="fetchSdsCrossCheckComments"
           />
         </div>
       </div>
@@ -72,20 +72,20 @@
                   </v-simple-table>
                 </v-card-text>
                 <v-card-text
-                  ><p class="font-weight-bold">過去のコメント</p>
+                  ><p class="font-weight-bold">過去のダブルチェックコメント</p>
                   <table>
                     <thead>
                       <tr>
-                        <th class="text-left" style="width: 150px">日時</th>
-                        <th class="text-left" style="width: 150px">名前</th>
+                        <th class="text-left" style="width: 250px">日時</th>
+                        <th class="text-left" style="width: 250px">名前</th>
                         <th class="text-left" style="width: 500px">コメント</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="assortLog in assortLogs" :key="assortLog.id">
-                        <td>{{ formatToDate(assortLog.created_at) }}</td>
-                        <td>{{ assortLog.user.name }}</td>
-                        <td>{{ assortLog.comment }}</td>
+                      <tr v-for="crossCheckComment in crossCheckComments" :key="crossCheckComment.id">
+                        <td>{{ formatToDate(crossCheckComment.created_at) }}</td>
+                        <td>{{ crossCheckComment.user.name }}</td>
+                        <td>{{ crossCheckComment.comment }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -97,7 +97,7 @@
                     text
                     @click="
                       dialogShow = false;
-                      resetAssortLogs();"
+                      resetCrossCheckComments();"
                   >
                     キャンセル
                   </v-btn>
@@ -107,7 +107,7 @@
                     @click="
                       dialogShow = false;
                       updateSds(PdfToWorkWith.uuid);
-                      resetAssortLogs();
+                      resetCrossCheckComments();
                     "
                   >
                     ダブルチェックを開始する
@@ -131,7 +131,7 @@ import {
   dispatchAdminGetSdsPdf,
   dispatchGetAdminSdses,
   dispatchUpdateAdminSdsCrossCheckingStart,
-  dispatchAdminGetSdsAssortLogs,
+  dispatchAdminGetSdsCrossCheckComments,
 } from '@/store/main/actionsAdmin';
 import AdminCompanySdsTableBeforeStartCrossCheck from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
@@ -153,7 +153,7 @@ const PdfToWorkWith = ref<PdfItem>({
   // @ts-ignore
   data: {},
 });
-const assortLogs = ref<any[]>([]);
+const crossCheckComments = ref<any[]>([]);
 
 const resetPagenation = (): void => {
   page.value = 1;
@@ -202,21 +202,21 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = false;
 };
 
-const fetchSdsAssortLogs = async (sdsUuid: string): Promise<void> => {
+const fetchSdsCrossCheckComments = async (sdsUuid: string): Promise<void> => {
   isLoadingSdses.value = true;
 
-  assortLogs.value = [];
-  const res = await dispatchAdminGetSdsAssortLogs(store, {
+  crossCheckComments.value = [];
+  const res = await dispatchAdminGetSdsCrossCheckComments(store, {
     sdsUuid: sdsUuid,
   });
   if (res) {
-    assortLogs.value = res.data;
+    crossCheckComments.value = res.data;
   }
   isLoadingSdses.value = false;
 };
 
-const resetAssortLogs = (): void => {
-  assortLogs.value = [];
+const resetCrossCheckComments = (): void => {
+  crossCheckComments.value = [];
 };
 
 const downloadSds = async (

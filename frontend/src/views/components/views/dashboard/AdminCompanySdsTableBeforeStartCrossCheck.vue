@@ -68,7 +68,7 @@
               remainingDate(item.created_at),
               item
             );
-            emits('fetchSdsAssortLogs', item.uuid);
+            emits('fetchSdsCrossCheckComments', item.uuid);
           "
           >ダブルチェックを開始する</v-btn
         >
@@ -135,7 +135,7 @@ const emits = defineEmits<{
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
   (e: 'fetchItems'): void;
-  (e: 'fetchSdsAssortLogs', uuid: string): void;
+  (e: 'fetchSdsCrossCheckComments', uuid: string): void;
 }>();
 
 const updatePage = (e: number) => {
