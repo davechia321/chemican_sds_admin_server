@@ -196,6 +196,7 @@ import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminCrossCheckDetailInfo from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
 import { required } from '@/lib/rule';
+import router from '@/router';
 
 export interface AdminSds extends Sds {
   check: boolean;
@@ -1019,6 +1020,7 @@ export default defineComponent({
       });
 
       isLoading.value = false;
+      router.push({ name: 'adminSdsCrossCheckProcessing' });
     };
 
     const updateSdsToAssistantChecking = async (): Promise<void> => {
@@ -1032,6 +1034,7 @@ export default defineComponent({
       });
 
       isLoading.value = false;
+      router.push({ name: 'adminSdsCrossCheckProcessing' });
     };
 
     const confirmSave = (event): void => {

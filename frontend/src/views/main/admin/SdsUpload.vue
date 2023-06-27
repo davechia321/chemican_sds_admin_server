@@ -116,6 +116,7 @@ import {
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminFileUpload from '@/views/components/views/dashboard/AdminFileUpload.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import router from '@/router';
 
 export default defineComponent({
   components: {
@@ -919,6 +920,7 @@ export default defineComponent({
       await fetchAdminSds();
 
       isLoading.value = false;
+      router.push({ name: "adminSdsProcessing" });
     };
     const confirmSave = (event): void => {
       if (isEditing.value) {
