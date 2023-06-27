@@ -29,7 +29,9 @@ def upgrade():
         sa.ForeignKeyConstraint(['user_id'], ['user.uuid'], ),
         sa.ForeignKeyConstraint(['assistant_log_cross_check_id'], ['assistant_log_cross_check.id'], ),
         sa.PrimaryKeyConstraint('id'),
-        sa.Index("ix_assistant_log_cross_check_comment_id", "id")
+        sa.Index("ix_assistant_log_cross_check_comment_id", "id"),
+        sa.Index("ix_assistant_log_cross_check_comment_user_id", "user_id"),
+        sa.Index("ix_assistant_log_cross_check_comment_sds_id", "sds_id")
     )
     pass
 
