@@ -65,7 +65,6 @@
               text="再入力を依頼する"
               @click="openToAssistantCheckingDialog"
               :isLoading="isLoading"
-              :disabled="!isValid"
             />
           </template>
 
