@@ -2,10 +2,9 @@ import copy
 import datetime
 from typing import List, Optional
 
-from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-from sqlalchemy.sql.expression import case, and_
+from sqlalchemy.sql.expression import case
 from sqlalchemy.sql.functions import coalesce
 
 from app.constant.enum import LanguageId, StatusId
