@@ -50,7 +50,7 @@
                   :readonly="!isEditing"
                   :items="materialFormItems"
                   :value="material.material_name"
-                  :rules="[required]"
+                  :rules="[hasNoNullText, required]"
                   @change="
                     updateMaterialName($event, i), updateMaterialList($event)
                   "
@@ -85,7 +85,7 @@
                   :disabled="!isEditing || !material.material_name"
                   :items="casFormItems"
                   :value="convCasList(material.cas_list, i)"
-                  :rules="[isNumberAndAlphabetsAndHyphenArray]"
+                  :rules="[hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray]"
                   @change="updateCasNumber($event, i), updateCasList($event)"
                   name="casNumber"
                   label="CAS番号"
@@ -197,7 +197,7 @@
               :readonly="!isEditing"
               :items="section15List"
               :value="section15.law"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               @change="updateLaw"
               name="law"
               label="法令"
@@ -231,7 +231,7 @@
               :readonly="!isEditing"
               :items="selectedLawChildren"
               :value="section15.regulation1"
-              :rules="[]"
+              :rules="[hasNoNullText]"
               @change="updateRegulation1"
               name="regulation1"
               label="細則1"
@@ -265,6 +265,7 @@
               :readonly="!isEditing"
               :items="selectedRegulation1Children"
               :value="section15.regulation2"
+              :rules="[hasNoNullText]"
               @change="updateRegulation2"
               name="regulation2"
               label="細則2"
@@ -296,6 +297,7 @@
             <v-combobox
               :readonly="!isEditing"
               :items="[]"
+              :rules="[hasNoNullText]"
               :value="section15.regulation3"
               @change="updateRegulation3"
               name="regulation3"
@@ -328,6 +330,7 @@
             <v-combobox
               :readonly="!isEditing"
               :items="[]"
+              :rules="[hasNoNullText]"
               :value="section15.regulation4"
               @change="updateRegulation4"
               name="regulation4"
@@ -360,6 +363,7 @@
             <v-combobox
               :readonly="!isEditing"
               :items="[]"
+              :rules="[hasNoNullText]"
               :value="section15.regulation5"
               @change="updateRegulation5"
               name="regulation5"
@@ -453,7 +457,7 @@ import { uniqBy } from 'lodash';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { section15List } from '@/lib/formItem';
-import { isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
+import { hasNoNullText, hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
 
 interface LawItem {
   text: string;

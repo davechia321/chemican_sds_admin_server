@@ -13,7 +13,7 @@
           </td>
           <td>
             <v-combobox
-              :rules="[required, requiredSelection]"
+              :rules="[hasNoNullText, required, requiredSelection]"
               :items="textFormList"
               :value="data.condition"
               @change="updateAppearance"
@@ -31,7 +31,7 @@
           <td class="content-item-title col-4">物理的状態</td>
           <td>
             <v-combobox
-              :rules="[required, requiredSelection]"
+              :rules="[hasNoNullText, required, requiredSelection]"
               :items="textFormList"
               :value="data.physical_condition"
               hide-selected
@@ -97,7 +97,7 @@
           <td class="content-item-title col-4">形状・性状</td>
           <td>
             <v-combobox
-              :rules="[required, requiredSelection]"
+              :rules="[hasNoNullText, required, requiredSelection]"
               :items="textFormList"
               :value="data.form"
               @change="updateForm"
@@ -136,6 +136,7 @@
                   :readonly="!isEditing"
                   :items="textFormList"
                   :value="flashPoint"
+                  :rules="[hasNoNullText]"
                   @change="updateFlashPoint($event, i)"
                   name="flashPoint"
                   label="引火点"
@@ -168,6 +169,7 @@
                   :readonly="!isEditing"
                   :items="textFormList"
                   :value="measurementMethodValue[i]"
+                  :rules="[hasNoNullText]"
                   @change="updateMeasurementMethod($event, i)"
                   name="measurementMethod"
                   label="計測方法・測定方法・方法"
@@ -275,7 +277,7 @@
 import { DateTime } from 'luxon';
 import { PropType, ref, computed, onMounted, onUpdated } from 'vue';
 
-import { requiredSelection, required } from '@/lib/rule';
+import { hasNoNullText, requiredSelection, required } from '@/lib/rule';
 import { textFormList } from '@/lib/formItem';
 import { FormItem } from '@/interfaces/lib/model';
 

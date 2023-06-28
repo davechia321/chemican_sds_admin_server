@@ -43,7 +43,7 @@
                   @change="
                     updateMaterialName($event, i), updateMaterialList($event)
                   "
-                  :rules="[required]"
+                  :rules="[hasNoNullText, required]"
                   name="material_name"
                   label="成分名"
                   type="text"
@@ -76,7 +76,7 @@
                   :items="casFormItems"
                   :value="convCasList(material.cas_list, i)"
                   @change="updateCasNumber($event, i), updateCasList($event)"
-                  :rules="[isNumberAndAlphabetsAndHyphenArray]"
+                  :rules="[hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray]"
                   name="casNumber"
                   label="CAS番号"
                   type="text"
@@ -129,7 +129,7 @@
               :items="section8JSOHCategoryConcentrationList"
               :value="section8JSOH.category_concentration"
               @change="updateCategoryConcentration"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               name="categoryConcentration"
               label="区分"
               type="text"
@@ -147,7 +147,7 @@
               :items="section8JSOHCategoryDustList"
               :value="section8JSOH.category_dust"
               @change="updateCategoryDust"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               name="categoryDust"
               label="粉塵の区分"
               type="text"
@@ -223,7 +223,7 @@
               :items="section8JSOHCategoryDustRespirableList"
               :value="section8JSOH.category_dust_respirable"
               @change="updateCategoryDustRespirable"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               name="categoryDustRespirable"
               label="吸引性区分"
               type="text"
@@ -237,7 +237,7 @@
           <td class="content-item-title col-4">ppm</td>
           <td>
             <v-combobox
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8JSOH.ppm"
               @change="updatePpm"
@@ -255,7 +255,7 @@
           <td class="content-item-title col-4">mg/m3</td>
           <td>
             <v-combobox
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8JSOH.amount"
               @change="updateAmount"
@@ -273,7 +273,7 @@
           <td class="content-item-title col-4">その他</td>
           <td>
             <v-combobox
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8JSOH.other"
               @change="updateOther"
@@ -358,7 +358,7 @@ import {
   section8JSOHCategoryDustRespirableList,
   textFormList,
 } from '@/lib/formItem';
-import { isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
+import { isNumberAndAlphabetsAndHyphenArray, required, hasNoNullText, hasNoNullTextArray } from '@/lib/rule';
 
 export interface SdsSection8JSOH {
   id: number;

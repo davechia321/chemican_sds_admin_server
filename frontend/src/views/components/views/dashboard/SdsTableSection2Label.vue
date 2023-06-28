@@ -117,7 +117,7 @@
               v-if="isEditing"
               :items="signalWordsList"
               :value="sdsSection2Label.signal_words"
-              :rules="[requiredSelection]"
+              :rules="[hasNoNullTextArray, requiredSelection]"
               @change="updateSignalWords($event)"
               name="signalWords"
               chips
@@ -139,7 +139,7 @@ import { onMounted, ref, PropType } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { signalWordsList } from '@/lib/formItem';
-import { requiredSelection } from '@/lib/rule';
+import { requiredSelection, hasNoNullTextArray } from '@/lib/rule';
 
 export interface SdsSection2Label {
   id: number;

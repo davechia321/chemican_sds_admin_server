@@ -40,7 +40,7 @@
                   :readonly="!isEditing"
                   :items="materialFormItems"
                   :value="material.material_name"
-                  :rules="[required]"
+                  :rules="[hasNoNullText, required]"
                   @change="
                     updateMaterialName($event, i), updateMaterialList($event)
                   "
@@ -75,7 +75,7 @@
                   :disabled="!isEditing || !material.material_name"
                   :items="casFormItems"
                   :value="convCasList(material.cas_list, i)"
-                  :rules="[isNumberAndAlphabetsAndHyphenArray]"
+                  :rules="[hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray]"
                   @change="updateCasNumber($event, i), updateCasList($event)"
                   name="casNumber"
                   label="CAS番号"
@@ -128,7 +128,7 @@
               :readonly="!isEditing"
               :items="section8ACGIHCateoryList"
               :value="section8ACGIH.category"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               @change="updateCategory"
               name="category"
               label="区分"
@@ -144,7 +144,7 @@
           <td>
             <v-combobox
               :readonly="!isEditing"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8ACGIH.ppm"
               @change="updatePpm"
@@ -218,7 +218,7 @@
           <td>
             <v-combobox
               :readonly="!isEditing"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8ACGIH.amount"
               @change="updateAmount"
@@ -236,7 +236,7 @@
           <td>
             <v-combobox
               :readonly="!isEditing"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8ACGIH.other"
               @change="updateOther"
@@ -315,7 +315,7 @@ import { DateTime } from 'luxon';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { section8ACGIHCateoryList, textFormList } from '@/lib/formItem';
-import { isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
+import { isNumberAndAlphabetsAndHyphenArray, required, hasNoNullText, hasNoNullTextArray } from '@/lib/rule';
 
 export interface SdsSection8ACGIH {
   id: number;
