@@ -256,10 +256,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         id_list = [x.uuid for x in subquery[skip : skip + limit]]
         db.commit()
 
-        query = db.query(Sds).join(Sds.company).filter(Sds.uuid.in_(id_list))
+        getQuery = db.query(Sds).join(Sds.company).filter(Sds.uuid.in_(id_list))
 
         if has_assistant_log is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(Sds.assistant_logs).options(
                     subqueryload(AssistantLog.user).load_only(
                         User.uuid,
@@ -272,7 +272,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
 
         if has_assistant_log_cross_check is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user).load_only(
                         User.uuid,
@@ -284,18 +284,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_assistant_cannot_assort is True:
-            query = query.options(subqueryload(Sds.assistant_log_cannot_analysis))
+            getQuery = getQuery.options(subqueryload(Sds.assistant_log_cannot_analysis))
         if has_product is True:
-            query = query.options(subqueryload(Sds.sds_products))
+            getQuery = getQuery.options(subqueryload(Sds.sds_products))
         if has_section1 is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers)
             ).options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers)
             )
         if has_section2 is True:
-            query = (
-                query.options(
+            getQuery = (
+                getQuery.options(
                     subqueryload(Sds.sds_products, SdsProduct.sds_section2_ghs)
                 )
                 .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
@@ -319,15 +319,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_section3 is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section3_list).options(
                     subqueryload(SdsSection3.sds_section3_cas_list)
                 )
             )
         if has_section8 is True:
-            query = query.options(subqueryload(Sds.sds_section8_list))
+            getQuery = getQuery.options(subqueryload(Sds.sds_section8_list))
         if has_section8_acgih is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_acgih_list
                 ).options(
@@ -337,7 +337,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_section8_jsoh is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_jsoh_list
                 ).options(
@@ -347,7 +347,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_section8_dnel_dmel is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(
                     Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
                 ).options(
@@ -357,13 +357,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_section9 is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
             )
         if has_section14 is True:
-            query = query.options(subqueryload(Sds.sds_section14))
+            getQuery = getQuery.options(subqueryload(Sds.sds_section14))
         if has_section15 is True:
-            query = query.options(
+            getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(
                     subqueryload(SdsSection15.material_list).options(
                         subqueryload(SdsSection15Material.cas_list)
@@ -371,8 +371,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_sds_type is True:
-            query = query.options(subqueryload(Sds.sds_type))
-        sdses = query.order_by(
+            getQuery = getQuery.options(subqueryload(Sds.sds_type))
+        sdses = getQuery.order_by(
             case([(Company.plan_id == 0, 1)], else_=2,),
             Sds.created_at.asc(),
             Sds.id.asc(),
