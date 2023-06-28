@@ -6,21 +6,17 @@ from sqlalchemy.orm import Session
 
 from app import crud
 from app.api import deps
-from app.constant.enum import StatusId
 from app.models.user import User
-from app.schemas.assistant_log_cross_check_comment import (
-    AssistantLogCrossCheckCommentCreate,
-    AssistantLogCrossCheckCommentInDB,
-)
+from app.schemas.assistant_log_cross_check_comment import AssistantLogCrossCheckCommentInDB
+
 from app.plugin.cloud_logger import CloudLogger
-from app.schemas.sds import SdsUpdateStatusId
 
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
 @router.get("/{sds_id}", response_model=List[AssistantLogCrossCheckCommentInDB])
-def get_assistant_logs_assort(
+def get_assistant_logs_cross_check_comment(
     *,
     sds_id: str,
     db: Session = Depends(deps.get_db),
