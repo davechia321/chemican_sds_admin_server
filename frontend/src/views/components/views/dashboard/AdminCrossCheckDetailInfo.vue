@@ -46,14 +46,14 @@
           <thead>
             <tr>
               <th class="text-left" style="width: 150px">日時</th>
-              <th class="text-left" style="width: 150px">名前</th>
+              <th v-if="readIsAdmin(store)" class="text-left" style="width: 150px">名前</th>
               <th class="text-left" style="width: 500px">コメント</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="crossCheckComment in crossCheckComments" :key="crossCheckComment.id">
               <td>{{ formatToDate(crossCheckComment.created_at) }}</td>
-              <td>{{ crossCheckComment.user.name }}</td>
+              <td v-if="readIsAdmin(store)">{{ crossCheckComment.user.name }}</td>
               <td>{{ crossCheckComment.comment }}</td>
             </tr>
           </tbody>
@@ -72,6 +72,8 @@ import {
   remainingDate,
   remainingDateWarning,
 } from '@/lib/formatter';
+import { readIsAdmin } from '@/store/main/getters';
+import { store } from '@/store/index';
 
 export interface Sds {
   id: number;
