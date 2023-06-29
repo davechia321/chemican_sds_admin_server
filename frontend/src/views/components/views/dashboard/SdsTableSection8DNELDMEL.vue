@@ -40,7 +40,7 @@
                   :readonly="!isEditing"
                   :items="materialFormItems"
                   :value="material.material_name"
-                  :rules="[required]"
+                  :rules="[hasNoNullText, required]"
                   @change="
                     updateMaterialName($event, i), updateMaterialList($event)
                   "
@@ -75,7 +75,7 @@
                   :readonly="!isEditing || !material.material_name"
                   :items="casFormItems"
                   :value="convCasList(material.cas_list, i)"
-                  :rules="[isNumberAndAlphabetsAndHyphenArray]"
+                  :rules="[hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray]"
                   @change="updateCasNumber($event, i), updateCasList($event)"
                   name="casNumber"
                   label="CAS番号"
@@ -127,7 +127,7 @@
             <v-combobox
               :items="section8DNELDMELCateoryUserList"
               :value="section8DNELDMEL.category_user"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :readonly="!isEditing"
               @change="updateCategoryUser"
               name="categoryUser"
@@ -145,7 +145,7 @@
             <v-combobox
               :items="section8DNELDMELCateoryTermList"
               :value="section8DNELDMEL.category_term"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :readonly="!isEditing"
               @change="updateCategoryTerm"
               name="categoryTerm"
@@ -163,7 +163,7 @@
             <v-combobox
               :items="section8DNELDMELCateoryDustRouteList"
               :value="section8DNELDMEL.category_dust_route"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :readonly="!isEditing"
               @change="updateCategoryDustRoute"
               name="categoryDustRoute"
@@ -240,7 +240,7 @@
             <v-combobox
               :items="section8DNELDMELCateoryMeasurementList"
               :value="section8DNELDMEL.category_measurement"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :readonly="!isEditing"
               @change="updateCategoryMeasurement"
               name="categoryMeasurement"
@@ -256,7 +256,7 @@
           <td class="content-item-title col-4">ppm</td>
           <td>
             <v-combobox
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8DNELDMEL.ppm"
               @change="updatePpm"
@@ -274,7 +274,7 @@
           <td class="content-item-title col-4">mg/m3</td>
           <td>
             <v-combobox
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8DNELDMEL.amount"
               @change="updateAmount"
@@ -292,7 +292,7 @@
           <td class="content-item-title col-4">その他</td>
           <td>
             <v-combobox
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :items="textFormList"
               :value="section8DNELDMEL.other"
               @change="updateOther"
@@ -379,7 +379,7 @@ import {
   section8DNELDMELCateoryUserList,
   textFormList,
 } from '@/lib/formItem';
-import { isNumberAndAlphabetsAndHyphenArray, required } from '@/lib/rule';
+import { isNumberAndAlphabetsAndHyphenArray, required, hasNoNullText, hasNoNullTextArray } from '@/lib/rule';
 
 export interface SdsSection8DNELDMEL {
   id: number;

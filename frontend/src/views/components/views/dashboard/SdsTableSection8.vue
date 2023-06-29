@@ -55,7 +55,7 @@
             <v-combobox
               :items="skinProtectionList"
               :value="section8.skin_protection"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               :readonly="!isEditing"
               @change="updateSkinProtection"
               name="skinProtection"
@@ -75,7 +75,7 @@ import { DateTime } from 'luxon';
 import { PropType, ref, onMounted } from 'vue';
 
 import { skinProtectionList } from '@/lib/formItem';
-import { required } from '@/lib/rule';
+import { required, hasNoNullText } from '@/lib/rule';
 import { FormItem } from '@/interfaces/lib/model';
 
 export interface SdsSection8 {

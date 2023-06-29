@@ -22,6 +22,7 @@
           <td v-else>
             <v-text-field
               :value="importer.name"
+              :rules="[hasNoNullText]"
               @input="updateName"
               name="name"
               label="製造者または輸入者の名称"
@@ -83,6 +84,7 @@
           <td v-else>
             <v-text-field
               :value="importer.address"
+              :rules="[hasNoNullText]"
               @input="updateAddress"
               name="address"
               label="製造者または輸入者の住所"
@@ -99,7 +101,7 @@
               :items="textFormList"
               :value="phoneValue"
               @change="updatePhone"
-              :rules="[requiredSelection, isNumberAndHyphenArray]"
+              :rules="[hasNoNullTextArray, requiredSelection, isNumberAndHyphenArray]"
               name="phone"
               label="製造者または輸入者の電話番号(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
               hint="製造者または輸入者の電話番号(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
@@ -120,7 +122,12 @@ import { computed, onMounted, PropType, ref, onUpdated } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { textFormList } from '@/lib/formItem';
-import { isNumberAndHyphenArray, requiredSelection } from '@/lib/rule';
+import {
+  isNumberAndHyphenArray,
+  hasNoNullText,
+  hasNoNullTextArray,
+  requiredSelection,
+} from '@/lib/rule';
 
 export interface SdsSection1Importer {
   id: number;

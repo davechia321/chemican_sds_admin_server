@@ -7,7 +7,7 @@
           <td>
             <v-combobox
               :readonly="!isEditing"
-              :rules="[requiredSelection, isNumberAndAlphabetsAndHyphenArray]"
+              :rules="[hasNoNullText, requiredSelection, isNumberAndAlphabetsAndHyphenArray]"
               :items="textFormList"
               :value="unNumberValue"
               @change="updateUnNumber"
@@ -44,6 +44,7 @@
 import { ref, computed, onMounted } from 'vue';
 
 import {
+  hasNoNullText,
   requiredSelection,
   isNumberAndAlphabetsAndHyphenArray,
 } from '@/lib/rule';

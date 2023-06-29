@@ -22,7 +22,7 @@
               :items="materialFormItems"
               :value="data.material_name"
               @change="updateMaterialName($event), updateMaterialList($event)"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               name="materialName"
               label="化学物質名"
               type="text"
@@ -58,7 +58,7 @@
               :items="textFormList"
               :value="data.concentration"
               @change="updateConcentration"
-              :rules="[required]"
+              :rules="[hasNoNullText, required]"
               name="concentration"
               label="含有割合・含有量・濃度"
               type="text"
@@ -132,7 +132,7 @@
               :items="textFormList"
               :value="encsNumberValue"
               @change="updateEncsNumber"
-              :rules="[requiredSelection]"
+              :rules="[hasNoNullTextArray, requiredSelection]"
               name="encsNumber"
               label="官報公示番号・官報公示番号（化審法）・化審法番号"
               type="text"
@@ -154,7 +154,7 @@
               :items="textFormList"
               :value="ishlNumberValue"
               @change="updateIshlNumber"
-              :rules="[requiredSelection]"
+              :rules="[hasNoNullTextArray, requiredSelection]"
               name="ishlNumber"
               label="官報公示番号（安衛法番号）・安衛法番号"
               type="text"
@@ -172,7 +172,7 @@
             <v-combobox
               :readonly="!isEditing"
               :value="bindCas(data.sds_section3_cas_list)"
-              :rules="[isNumberAndAlphabetsAndHyphenArray]"
+              :rules="[hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray]"
               :items="casFormItems"
               @input="updateCas($event), updateCasList($event)"
               name="cas"
@@ -225,6 +225,8 @@ import {
   isNumberAndAlphabetsAndHyphenArray,
   required,
   requiredSelection,
+  hasNoNullText,
+  hasNoNullTextArray,
 } from '@/lib/rule';
 
 export interface SdsSection3 {

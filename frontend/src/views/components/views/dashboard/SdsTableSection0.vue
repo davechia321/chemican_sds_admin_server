@@ -121,6 +121,7 @@
               :disabled="!products.length"
               @update:search-input="updateProductName($event, productIndex)"
               label="製品名の変更(製品名を入力してください)"
+              :rules="[hasNoNullTextItem]"
             >
               <template v-slot:no-data>
                 <v-dialog
@@ -355,6 +356,7 @@ import { cloneDeep } from 'lodash';
 
 import { readHasAdminAccess } from '@/store/main/getters';
 import { StatusId } from '@/lib/enum';
+import { hasNoNullTextItem } from '@/lib/rule';
 import { formatToDate } from '@/lib/formatter';
 import store from '@/store';
 
