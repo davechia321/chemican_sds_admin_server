@@ -22,7 +22,6 @@
             <v-dialog
               ref="dialog"
               v-model="modalPublishedAt"
-              persistent
               label="SDS作成日"
               width="290px"
             >
@@ -59,7 +58,6 @@
             <v-dialog
               ref="dialog"
               v-model="modalRevisedAt"
-              persistent
               label="SDS改訂日"
               width="290px"
             >
