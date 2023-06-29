@@ -585,10 +585,7 @@ def test_update_company_success(
         headers=normal_user_token_headers,
     )
 
-    updated_company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_company.uuid,
-    )
+    updated_company = crud.company.get_by_uuid(db=db, uuid=create_company.uuid,)
     if updated_company is None:
         raise Exception
 
@@ -710,8 +707,7 @@ def test_delete_company_user_fail_user_is_already_deleted(
     teardown,
 ) -> None:
     crud.user.delete(
-        db,
-        email=create_company_other_user.email,
+        db, email=create_company_other_user.email,
     )
     db.commit()
     r = client.delete(
@@ -777,13 +773,7 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid) is not None
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company.customer_id,
-        )
-        is not None
-    )
+    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
     assert updated_company.name == create_company.name
     assert updated_company.phone == create_company.phone
     assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
@@ -901,13 +891,7 @@ def test_create_company_subscription_schedule_success_with_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid) is not None
-    assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            updated_company.customer_id,
-        )
-        is not None
-    )
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", updated_company.customer_id,) is not None
     assert updated_company.name == create_company.name
     assert updated_company.phone == create_company.phone
     assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
@@ -942,9 +926,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_standard(
         subscribed_at=None,
     )
     crud.company.update(
-        db,
-        db_obj=create_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_company, obj_in=obj_in_company,
     )
     db.commit()
 
@@ -988,9 +970,7 @@ def test_create_company_subscription_schedule_fail_with_current_plan_special(
         subscribed_at=None,
     )
     crud.company.update(
-        db,
-        db_obj=create_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_company, obj_in=obj_in_company,
     )
     db.commit()
     data = {
@@ -1093,26 +1073,11 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_subscribed_free_company.uuid,
-    )
+    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
     assert company is not None
 
-    assert (
-        re.search(
-            pattern_uuid,
-            company.uuid,
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            company.customer_id,
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, company.uuid,) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
     assert company.name == create_subscribed_free_company.name
     assert company.phone == create_subscribed_free_company.phone
     assert company.next_paid_at == company.next_paid_at
@@ -1149,9 +1114,7 @@ def test_update_company_subscription_schedule_success_with_downgrade(
         subscribed_at=create_subscribed_standard_company.subscribed_at,
     )
     crud.company.update(
-        db,
-        db_obj=create_subscribed_standard_company,
-        obj_in=obj_in_company,
+        db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
     )
     db.commit()
 
@@ -1167,19 +1130,12 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert r.status_code == 200
 
     company = crud.company.get_by_uuid(
-        db=db,
-        uuid=create_subscribed_standard_company.uuid,
+        db=db, uuid=create_subscribed_standard_company.uuid,
     )
     assert company is not None
 
     assert re.search(pattern_uuid, company.uuid) is not None
-    assert (
-        re.search(
-            r"cus_[0-9a-zA-Z]{13}",
-            company.customer_id,
-        )
-        is not None
-    )
+    assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
     assert company.name == create_subscribed_standard_company.name
     assert company.phone == create_subscribed_standard_company.phone
     assert company.next_paid_at == company.next_paid_at  # noqa
@@ -1243,20 +1199,8 @@ def test_delete_company_success(
         .first()
     )
 
-    assert (
-        re.search(
-            pattern_uuid,
-            updated_company.uuid,
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company.customer_id,
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, updated_company.uuid,) is not None
+    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
     assert updated_company.name == create_subscribed_free_company.name
     assert updated_company.phone == create_subscribed_free_company.phone
     assert updated_company.uuid == create_subscribed_free_company.uuid
@@ -1294,20 +1238,8 @@ def test_delete_company_success_with_payment_is_already_empty(
 
     assert 200 == r.status_code
 
-    assert (
-        re.search(
-            pattern_uuid,
-            updated_company.uuid,
-        )
-        is not None
-    )
-    assert (
-        re.search(
-            pattern_customer_id,
-            updated_company.customer_id,
-        )
-        is not None
-    )
+    assert re.search(pattern_uuid, updated_company.uuid,) is not None
+    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
     assert updated_company.name == create_subscribed_free_company.name
     assert updated_company.phone == create_subscribed_free_company.phone
     assert updated_company.uuid == create_subscribed_free_company.uuid
@@ -1393,6 +1325,7 @@ def test_post_sds_get_signed_url_success(
     create_company,
     create_user,
     normal_user_token_headers,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1433,6 +1366,7 @@ def test_post_sds_get_signed_url_fail_with_storage_api(
     create_user,
     normal_user_token_headers,
     mock_put_signed_url_fail,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1466,6 +1400,7 @@ def test_post_sds_get_signed_url_success_with_free_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_free_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1499,6 +1434,7 @@ def test_post_sds_get_signed_url_fail_with_free_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_free_cannot_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1532,6 +1468,7 @@ def test_post_sds_get_signed_url_success_with_starter_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1564,6 +1501,7 @@ def test_post_sds_get_signed_url_fail_with_starter_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_cannot_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1597,6 +1535,7 @@ def test_post_sds_get_signed_url_success_with_business_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1630,6 +1569,7 @@ def test_post_sds_get_signed_url_fail_with_business_and_over_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_cannot_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1663,6 +1603,7 @@ def test_post_sds_get_signed_url_success_with_enterprise_and_pass_maximum(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_enterprise_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -1973,6 +1914,7 @@ def test_analyze_sds_fail_with_password_error(
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_enterprise_can_upload,
+    mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
@@ -2833,11 +2775,7 @@ def test_update_company_sds_success(
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
-            {
-                "id": section8.id,
-                "skin_protection": "あり",
-                "deleted_at": None,
-            }
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
             for section8 in create_sds_analisys_cross_check_done.sds_section8_list
         ],
         "products": [
@@ -3452,11 +3390,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
-            {
-                "id": section8.id,
-                "skin_protection": "あり",
-                "deleted_at": None,
-            }
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
             for section8 in create_sds_analisys_completed.sds_section8_list
         ],
         "products": [
@@ -3768,11 +3702,7 @@ def test_update_company_sds_fail_with_other_company_user(
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
-            {
-                "id": section8.id,
-                "skin_protection": "あり",
-                "deleted_at": None,
-            }
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
             for section8 in create_sds_analisys_completed.sds_section8_list
         ],
         "products": [
