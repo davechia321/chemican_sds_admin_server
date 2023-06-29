@@ -25,7 +25,7 @@ class AssistantLogCrossCheckComment(Base):
     user_id = Column(String, ForeignKey("user.uuid"))
     user = relationship("User", back_populates="assistant_log_cross_check_comment", uselist=False)
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    assistant_log_cross_check_id = Column(String, ForeignKey("assistant_log_cross_check.id"))
+    assistant_log_cross_check_id = Column(Integer, ForeignKey("assistant_log_cross_check.id"))
     assistant_log_cross_checks = relationship(
         "AssistantLogCrossCheck", back_populates="assistant_log_cross_check_comment", uselist=True
     )
