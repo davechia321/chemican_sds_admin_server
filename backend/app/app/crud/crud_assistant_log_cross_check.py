@@ -14,6 +14,7 @@ from app.schemas.assistant_log_cross_check import (
     AssistantLogCrossCheckCreate,
     AssistantLogCrossCheckUpdate,
 )
+from datetime import datetime
 
 
 class CRUDAssistantLogCrossCheck(
@@ -146,17 +147,22 @@ class CRUDAssistantLogCrossCheck(
         db.flush()
 
         return assistant_log
-
-    def delete(self, db: Session, *, id: int) -> AssistantLog:
-        obj = (
+    
+    def delete(self, db: Session, *, id: int) -> AssistantLogCrossCheck:
+        assistant_log: Optional[AssistantLogCrossCheck] = (
             db.query(AssistantLogCrossCheck)
             .filter(AssistantLogCrossCheck.id == id)
+            .filter(AssistantLogCrossCheck.deleted_at.is_(None))  # noqa
             .first()
         )
-        obj.deleted_at = datetime.now()
+        if assistant_log is None:
+            raise Exception
+
+        assistant_log.deleted_at = datetime.utcnow()
+
         db.flush()
 
-        return obj
+        return assistant_log
 
 
 assistant_log_cross_check = CRUDAssistantLogCrossCheck(AssistantLogCrossCheck)

@@ -20,6 +20,7 @@ from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
 from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
+from app.models.assistant_log_cross_check_comment import AssistantLogCrossCheckComment
 from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.company import Company
 from app.models.sds import Sds
@@ -3770,6 +3771,31 @@ def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
 
 
 @pytest.fixture(scope="function")
+def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
+    session = SessionLocal()
+    obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
+        id=None,
+        user_id=supervisor_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    assistant_log_cross_check = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
+    obj_in = schemas.assistant_log_cross_check_comment.AssistantLogCrossCheckCommentCreate(
+        id=None,
+        user_id=supervisor_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        assistant_log_cross_check_id=assistant_log_cross_check.id,
+        comment="Test comment",
+    )
+    log = crud.assistant_log_cross_check_comment.create(db=session, obj_in=obj_in)
+    res = copy.deepcopy(log)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
 def create_assistant_log_assort() -> AssistantLogAssort:
     session = SessionLocal()
     assistant_log_assort_in = schemas.assistant_log_assort.AssistantLogAssortCreate(
@@ -3802,6 +3828,10 @@ def teardown_before_test():
 
     session = SessionLocal()
     session.query(AssistantLogCrossCheck).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(AssistantLogCrossCheckComment).delete()
     session.commit()
 
     session = SessionLocal()
@@ -3936,6 +3966,9 @@ def teardown_before_test():
 @pytest.fixture(scope="function")
 def teardown():
     yield
+    session = SessionLocal()
+    session.query(AssistantLogCrossCheckComment).delete()
+    session.commit()
     session = SessionLocal()
     session.query(AssistantLogSection8).delete()
     session.commit()

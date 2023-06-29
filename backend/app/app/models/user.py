@@ -42,6 +42,9 @@ class User(Base):
     assistant_log_cross_checks = relationship(
         "AssistantLogCrossCheck", back_populates="user", uselist=True
     )
+    assistant_log_cross_check_comment = relationship(
+        "AssistantLogCrossCheckComment", back_populates="user", uselist=True
+    )
     assistant_log_assort = relationship(
         "AssistantLogAssort", back_populates="user", uselist=False
     )

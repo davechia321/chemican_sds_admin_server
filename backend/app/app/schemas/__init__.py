@@ -17,6 +17,11 @@ from .assistant_log_cross_check import (  # noqa; noqa
     AssistantLogCrossCheckCreate,
     AssistantLogCrossCheckUpdate,
 )
+from .assistant_log_cross_check_comment import (  # noqa; noqa
+    AssistantLogCrossCheckCommentBase,
+    AssistantLogCrossCheckCommentCreate,
+    AssistantLogCrossCheckCommentInDB,
+)
 from .assistant_log_section8 import (  # noqa; noqa
     AssistantLogSection8Base,
     AssistantLogSection8Create,

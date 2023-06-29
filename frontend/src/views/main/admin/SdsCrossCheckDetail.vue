@@ -8,6 +8,7 @@
           <AdminCrossCheckDetailInfo
             :sds="sds"
             :isUpdating="isUpdating"
+            :crossCheckComments="crossCheckComments"
             @downloadSds="downloadSds"
           />
         </div>
@@ -21,12 +22,97 @@
         >
           データを表示する(管理者以外ステータスの更新はできません)
         </v-btn>
-        <v-dialog v-model="dialog" width="500" :retain-focus="false">
+        <v-dialog v-model="toAssistantDoneDialog" width="500" :retain-focus="false">
+          <template v-slot:activator="dialogActivator">
+            <v-btn
+              class="my-2"
+              outlined
+              @click="openToAssistantDoneDialog"
+              :isLoading="isLoading"
+              color="error"
+            >
+              ダブルチェック前に戻す
+            </v-btn>
+          </template>
+
+          <v-card>
+            <v-card-title class="text-h5 lighten-2">
+              ダブルチェック前に戻しますか？
+            </v-card-title>
+            <v-card-text>
+              「ダブルチェック前に戻す」をクリックすると、ステータスが「ダブルチェック前SDS」に戻ります。
+            </v-card-text>
+
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn color="cancel" text @click="closeToAssistantDoneDialog">
+                キャンセル
+              </v-btn>
+              <v-btn
+                color="error"
+                text
+                @click="updateSdsToAssistantDone(), closeToAssistantDoneDialog()"
+              >
+                ダブルチェック前に戻す
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
+        <v-dialog v-model="toAssistantCheckingDialog" width="500" :retain-focus="false">
+          <template v-slot:activator="dialogActivator">
+            <BaseButtonSubmit
+              class="px-2 mb-2 error"
+              text="再入力を依頼する"
+              @click="openToAssistantCheckingDialog"
+              :isLoading="isLoading"
+            />
+          </template>
+
+          <v-card>
+            <v-card-title class="text-h5 lighten-2">
+              再入力を依頼しますか？
+            </v-card-title>
+            <v-card-text>
+              「再入力を依頼する」をクリックすると、ステータスが「作業中SDS」に戻ります。
+            </v-card-text>
+            <v-card-text>
+            <v-form v-model="isValidForm" ref="form">
+              <v-textarea
+                v-model="comment"
+                label="コメント"
+                placeholder="コメントを入力してください"
+                rows="2"
+                variant="outlined"
+                :rules="[rules.required]"
+              ></v-textarea>
+            </v-form>
+               <p class="mt-5">
+               ※再入力を依頼をする場合は、必ずコメントを入力してください。
+               </p>
+            </v-card-text>
+
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn color="cancel" text @click="closeToAssistantCheckingDialog">
+                キャンセル
+              </v-btn>
+              <v-btn
+                color="error"
+                text
+                :disabled="!isValidForm"
+                @click="updateSdsToAssistantChecking(), closeToAssistantCheckingDialog()"
+              >
+                再入力を依頼する
+              </v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
+        <v-dialog v-model="finishCrossCheckingDialog" width="500" :retain-focus="false">
           <template v-slot:activator="dialogActivator">
             <BaseButtonSubmit
               class="px-2 mb-2"
               text="ダブルチェックを完了する"
-              @click="openDialog"
+              @click="openFinishCrossCheckingDialog"
               :isLoading="isLoading"
               :disabled="!isValid"
             />
@@ -34,7 +120,7 @@
 
           <v-card>
             <v-card-title class="text-h5 lighten-2">
-              ダブルチェックを完了しますか？
+              ダブルチェックの結果を入力してください
             </v-card-title>
             <v-card-text>
               「完了する」をクリックすると、ダブルチェックの完了日時がログに記録されます。
@@ -44,15 +130,15 @@
 
             <v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn color="cancel" text @click="closeDialog">
+              <v-btn color="cancel" text @click="closeFinishCrossCheckingDialog">
                 キャンセル
               </v-btn>
               <v-btn
                 color="primary"
                 text
-                @click="updateCrossCheckLog(), closeDialog()"
+                @click="updateCrossCheckLog(), closeFinishCrossCheckingDialog()"
               >
-                作成する
+                完了する
               </v-btn>
             </v-card-actions>
           </v-card>
@@ -102,10 +188,15 @@ import {
   dispatchAdminGetSdsPdf,
   dispatchAdminUpdateSds,
   dispatchUpdateAdminSdsCrossCheckingEnd,
+  dispatchUpdateAdminSdsCrossCheckingToAssistantDone,
+  dispatchUpdateAdminSdsCrossCheckingToAssistantChecking,
+  dispatchAdminGetSdsCrossCheckComments,
 } from '@/store/main/actionsAdmin';
 import BaseButtonSubmit from '@/views/components/base/BaseButtonSubmit.vue';
 import AdminCrossCheckDetailInfo from '@/views/components/views/dashboard/AdminCrossCheckDetailInfo.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import { required } from '@/lib/rule';
+import router from '@/router';
 
 export interface AdminSds extends Sds {
   check: boolean;
@@ -144,14 +235,36 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const showData = ref<boolean>(false);
     const pdfBlob = ref<string>('');
-    const dialog = ref<boolean>(false);
+    const toAssistantDoneDialog = ref<boolean>(false);
+    const toAssistantCheckingDialog = ref<boolean>(false);
+    const finishCrossCheckingDialog = ref<boolean>(false);
+    const isValidForm = ref<boolean>(false);
+    const rules = { required: required };
+    const comment = ref<string>('');
+    const crossCheckComments = ref<any[]>([]);
 
-    const openDialog = (): void => {
-      dialog.value = true;
+    const openToAssistantDoneDialog = (): void => {
+      toAssistantDoneDialog.value = true;
     };
 
-    const closeDialog = (): void => {
-      dialog.value = false;
+    const openToAssistantCheckingDialog = (): void => {
+      toAssistantCheckingDialog.value = true;
+    };
+
+    const openFinishCrossCheckingDialog = (): void => {
+      finishCrossCheckingDialog.value = true;
+    };
+
+    const closeToAssistantDoneDialog = (): void => {
+      toAssistantDoneDialog.value = false;
+    };
+
+    const closeToAssistantCheckingDialog = (): void => {
+      toAssistantCheckingDialog.value = false;
+    };
+
+    const closeFinishCrossCheckingDialog = (): void => {
+      finishCrossCheckingDialog.value = false;
     };
 
     const fetchAdminSds = async (): Promise<void> => {
@@ -549,6 +662,20 @@ export default defineComponent({
       isLoading.value = false;
     };
 
+    const fetchSdsCrossCheckComments = async (sdsUuid: string): Promise<void> => {
+      crossCheckComments.value = [];
+      const res = await dispatchAdminGetSdsCrossCheckComments(store, {
+        sdsUuid: sdsUuid,
+      });
+      if (res) {
+        crossCheckComments.value = res.data;
+      }
+    };
+
+    const resetCrossCheckComments = (): void => {
+      crossCheckComments.value = [];
+    };
+
     const downloadSds = async (
       sdsId: string,
       companyId: string,
@@ -882,6 +1009,34 @@ export default defineComponent({
       isLoading.value = false;
     };
 
+    const updateSdsToAssistantDone = async (): Promise<void> => {
+      isLoading.value = true;
+
+      await dispatchUpdateAdminSdsCrossCheckingToAssistantDone(store, {
+        assistantLogCrossCheckId: sds.value.assistant_log_cross_checks[0].id,
+        userId: store.state.main.userProfile.uuid,
+        sdsId: sds.value.uuid,
+        comment: comment.value,
+      });
+
+      isLoading.value = false;
+      router.push({ name: 'adminSdsCrossCheckProcessing' });
+    };
+
+    const updateSdsToAssistantChecking = async (): Promise<void> => {
+      isLoading.value = true;
+
+      await dispatchUpdateAdminSdsCrossCheckingToAssistantChecking(store, {
+        assistantLogCrossCheckId: sds.value.assistant_log_cross_checks[0].id,
+        userId: store.state.main.userProfile.uuid,
+        sdsId: sds.value.uuid,
+        comment: comment.value,
+      });
+
+      isLoading.value = false;
+      router.push({ name: 'adminSdsCrossCheckProcessing' });
+    };
+
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
@@ -891,6 +1046,7 @@ export default defineComponent({
 
     onMounted(async (): Promise<void> => {
       await fetchAdminSds();
+      await fetchSdsCrossCheckComments(sds.value.uuid);
       window.onbeforeunload = confirmSave;
     });
 
@@ -901,17 +1057,29 @@ export default defineComponent({
       isValid,
       isEditing,
       showData,
-      dialog,
+      toAssistantDoneDialog,
+      toAssistantCheckingDialog,
+      finishCrossCheckingDialog,
+      isValidForm,
+      rules,
+      comment,
       pdfBlob,
       sds,
+      crossCheckComments,
       productFormItems,
       materialFormItems,
       casFormItems,
-      openDialog,
-      closeDialog,
+      openFinishCrossCheckingDialog,
+      openToAssistantCheckingDialog,
+      openToAssistantDoneDialog,
+      closeFinishCrossCheckingDialog,
+      closeToAssistantCheckingDialog,
+      closeToAssistantDoneDialog,
       fetchAdminSds,
       downloadSds,
       updateSds,
+      updateSdsToAssistantDone,
+      updateSdsToAssistantChecking,
       updateCrossCheckLog,
     };
   },

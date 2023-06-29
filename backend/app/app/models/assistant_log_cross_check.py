@@ -28,6 +28,9 @@ class AssistantLogCrossCheck(Base):
     user = relationship(
         "User", back_populates="assistant_log_cross_checks", uselist=False
     )
+    assistant_log_cross_check_comment = relationship(
+        "AssistantLogCrossCheckComment", back_populates="assistant_log_cross_checks", uselist=False
+    )
     started_at = Column(DateTime, default=None, nullable=True)
     ended_at = Column(DateTime, default=None, nullable=True)
     created_at = Column(DateTime, default=datetime.now(), nullable=False)

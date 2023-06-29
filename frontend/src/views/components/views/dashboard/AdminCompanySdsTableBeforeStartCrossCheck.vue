@@ -67,9 +67,10 @@
               item.name,
               remainingDate(item.created_at),
               item
-            )
+            );
+            emits('fetchSdsCrossCheckComments', item.uuid);
           "
-          >作業を開始する</v-btn
+          >ダブルチェックを開始する</v-btn
         >
       </template>
       <template v-slot:footer.page-text>
@@ -134,6 +135,7 @@ const emits = defineEmits<{
   (e: 'update:page', page: number): void;
   (e: 'update:itemsPerPage', itemsPerPage: number): void;
   (e: 'fetchItems'): void;
+  (e: 'fetchSdsCrossCheckComments', uuid: string): void;
 }>();
 
 const updatePage = (e: number) => {

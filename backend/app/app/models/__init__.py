@@ -37,3 +37,4 @@ from .sds_section15 import SdsSection15, SdsSection15Cas, SdsSection15Material
 from .sds_type import SdsType  # noqa
 from .user import User  # noqa
 from .whitelist_ip import WhitelistIp  # noqa
+from .assistant_log_cross_check_comment import AssistantLogCrossCheckComment  # noqa
