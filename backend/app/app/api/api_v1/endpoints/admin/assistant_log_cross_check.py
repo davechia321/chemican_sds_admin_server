@@ -352,6 +352,7 @@ def update_cross_checking_log_to_assistant_checking(
             )
 
         # assistant_log_cross_check_commentを作成
+        assistant_log_cross_check_comment_in.assistant_log_cross_check_id = int(assistant_log_cross_check_id)
         crud.assistant_log_cross_check_comment.create(db=db, obj_in=assistant_log_cross_check_comment_in)
 
         db.commit()
