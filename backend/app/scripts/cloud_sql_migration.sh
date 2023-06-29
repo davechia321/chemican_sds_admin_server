@@ -28,17 +28,19 @@ else
 fi
 
 # バックアップを作成する
-set -e
-set -x
-
-echo "バックアップを作成しています..."
-gcloud sql backups create --project=$PROJECT_ID --instance=$INSTANCE_ID
-
-if [ $? -eq 0 ]; then
-    echo "バックアップが作成されました。"
-else
-    echo "バックアップの作成に失敗しました。マイグレーションを続行しないでください。"
-    exit 1
+if [ "$1" = "prod" ]; then
+  set -e
+  set -x
+  
+  echo "バックアップを作成しています..."
+  gcloud sql backups create --project=$PROJECT_ID --instance=$INSTANCE_ID
+  
+  if [ $? -eq 0 ]; then
+      echo "バックアップが作成されました。"
+  else
+      echo "バックアップの作成に失敗しました。マイグレーションを続行しないでください。"
+      exit 1
+  fi
 fi
 
 # マイグレーションを実行する
