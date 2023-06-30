@@ -5,9 +5,6 @@ import time
 import uuid
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
@@ -29,7 +26,9 @@ from app.tests.constant.seed import (
     customer_company_user_position,
 )
 from app.tests.utils.utils import random_email, random_lower_string
+from fastapi.testclient import TestClient
 from google.cloud import storage
+from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 
 
 def test_get_company_sdses_success_with_keyword_from_name_column(
@@ -1091,7 +1090,7 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 def test_update_company_subscription_schedule_success_with_downgrade(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_standard_company,
+    create_subscribed_starter_company,
     create_user,
     normal_user_token_headers,
     mock_stripe_subscription_show_success,
@@ -1103,25 +1102,25 @@ def test_update_company_subscription_schedule_success_with_downgrade(
 ) -> None:
     # 初期データを修正(plan_idをSTARTERに変更)
     obj_in_company = CompanyUpdate(
-        uuid=create_subscribed_standard_company.uuid,
-        name=create_subscribed_standard_company.name,
-        phone=create_subscribed_standard_company.phone,
-        customer_id=create_subscribed_standard_company.customer_id,
+        uuid=create_subscribed_starter_company.uuid,
+        name=create_subscribed_starter_company.name,
+        phone=create_subscribed_starter_company.phone,
+        customer_id=create_subscribed_starter_company.customer_id,
         plan_id=PlanId.STARTER,
-        next_paid_at=create_subscribed_standard_company.next_paid_at,
-        subscription_id=create_subscribed_standard_company.subscription_id,
-        renewed_at=create_subscribed_standard_company.renewed_at,
-        subscribed_at=create_subscribed_standard_company.subscribed_at,
+        next_paid_at=create_subscribed_starter_company.next_paid_at,
+        subscription_id=create_subscribed_starter_company.subscription_id,
+        renewed_at=create_subscribed_starter_company.renewed_at,
+        subscribed_at=create_subscribed_starter_company.subscribed_at,
     )
     crud.company.update(
-        db, db_obj=create_subscribed_standard_company, obj_in=obj_in_company,
+        db, db_obj=create_subscribed_starter_company, obj_in=obj_in_company,
     )
     db.commit()
 
     data = {"plan_id": PlanId.FREE}
 
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/subscription/schedule",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/subscription/schedule",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -1130,14 +1129,14 @@ def test_update_company_subscription_schedule_success_with_downgrade(
     assert r.status_code == 200
 
     company = crud.company.get_by_uuid(
-        db=db, uuid=create_subscribed_standard_company.uuid,
+        db=db, uuid=create_subscribed_starter_company.uuid,
     )
     assert company is not None
 
     assert re.search(pattern_uuid, company.uuid) is not None
     assert re.search(r"cus_[0-9a-zA-Z]{13}", company.customer_id,) is not None
-    assert company.name == create_subscribed_standard_company.name
-    assert company.phone == create_subscribed_standard_company.phone
+    assert company.name == create_subscribed_starter_company.name
+    assert company.phone == create_subscribed_starter_company.phone
     assert company.next_paid_at == company.next_paid_at  # noqa
     assert company.plan_id == company.plan_id
     assert company.subscription_id == company.subscription_id
@@ -1254,7 +1253,7 @@ def test_delete_company_success_with_payment_is_already_empty(
 def test_delete_company_fail_with_subscribed_special_company(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_special_company,
+    create_subscribed_business_company,
     create_user,
     normal_user_token_headers,
     mock_stripe_payment_methods_delete_success,
@@ -1264,7 +1263,7 @@ def test_delete_company_fail_with_subscribed_special_company(
     teardown,
 ) -> None:
     r = client.delete(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}",  # noqa
         headers=normal_user_token_headers,
         json={},
     )
@@ -1464,7 +1463,7 @@ def test_post_sds_get_signed_url_fail_with_free_and_over_maximum(
 def test_post_sds_get_signed_url_success_with_starter_and_pass_maximum(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_standard_company,
+    create_subscribed_starter_company,
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_can_upload,
@@ -1487,7 +1486,7 @@ def test_post_sds_get_signed_url_success_with_starter_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/get_signed_url",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/get_signed_url",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1497,7 +1496,7 @@ def test_post_sds_get_signed_url_success_with_starter_and_pass_maximum(
 def test_post_sds_get_signed_url_fail_with_starter_and_over_maximum(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_standard_company,
+    create_subscribed_starter_company,
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_cannot_upload,
@@ -1520,7 +1519,7 @@ def test_post_sds_get_signed_url_fail_with_starter_and_over_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/get_signed_url",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/get_signed_url",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1531,7 +1530,7 @@ def test_post_sds_get_signed_url_fail_with_starter_and_over_maximum(
 def test_post_sds_get_signed_url_success_with_business_and_pass_maximum(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_special_company,
+    create_subscribed_business_company,
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_can_upload,
@@ -1554,7 +1553,7 @@ def test_post_sds_get_signed_url_success_with_business_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/get_signed_url",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/get_signed_url",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1565,7 +1564,7 @@ def test_post_sds_get_signed_url_success_with_business_and_pass_maximum(
 def test_post_sds_get_signed_url_fail_with_business_and_over_maximum(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_special_company,
+    create_subscribed_business_company,
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_cannot_upload,
@@ -1588,7 +1587,7 @@ def test_post_sds_get_signed_url_fail_with_business_and_over_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/get_signed_url",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/get_signed_url",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1839,10 +1838,78 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
     assert r.status_code == 400
 
 
+def test_analyze_sds_success_with_growth_and_pass_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_growth_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_growth_can_upload,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/sdses",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 200
+
+
+def test_analyze_sds_fail_with_growth_and_over_maximum(
+    client: TestClient,
+    teardown_before_test,
+    create_subscribed_growth_company,
+    create_user,
+    normal_user_token_headers,
+    mock_count_company_sdses_growth_cannot_upload,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    with open("app/tests/files/test.pdf", "rb") as f:
+        sds_uuid = str(uuid.uuid4())
+        filename = "test.pdf"
+        timestamp = int(time.time())
+        upload_filename = f"{timestamp}.{filename}"
+
+        sds = {
+            "sds_uuid": sds_uuid,
+            "filename": filename,
+            "timestamp": timestamp,
+            "upload_filename": upload_filename,
+            "note": customer_company_sds_note,
+        }
+
+        r = client.post(
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_growth_company.uuid}/sdses",  # noqa
+            headers=normal_user_token_headers,
+            json=[sds],
+        )
+
+    assert r.status_code == 400
+
+
 def test_analyze_sds_success_with_starter_and_pass_maximum(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_standard_company,
+    create_subscribed_starter_company,
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_can_upload,
@@ -1865,7 +1932,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/sdses",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1876,7 +1943,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
 def test_analyze_sds_fail_with_starter_and_over_maximum(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_standard_company,
+    create_subscribed_starter_company,
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_starter_cannot_upload,
@@ -1899,7 +1966,7 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_standard_company.uuid}/sdses",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_starter_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
@@ -1981,7 +2048,7 @@ def test_analyze_sds_fail_with_password_error(
 def test_analyze_sds_success_with_business_and_pass_maximum(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_special_company,
+    create_subscribed_business_company,
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_can_upload,
@@ -2004,13 +2071,13 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/sdses",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
 
         resource_name = (
-            f"sds/{create_subscribed_special_company.uuid}/{upload_filename}"
+            f"sds/{create_subscribed_business_company.uuid}/{upload_filename}"
         )
 
         storage_client = storage.Client()
@@ -2027,7 +2094,7 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
 def test_analyze_sds_fail_with_business_and_over_maximum(
     client: TestClient,
     teardown_before_test,
-    create_subscribed_special_company,
+    create_subscribed_business_company,
     create_user,
     normal_user_token_headers,
     mock_count_company_sdses_business_cannot_upload,
@@ -2050,7 +2117,7 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
         }
 
         r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_special_company.uuid}/sdses",  # noqa
+            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/sdses",  # noqa
             headers=normal_user_token_headers,
             json=[sds],
         )
