@@ -42,25 +42,25 @@ def upgrade():
         m_plans_table,
         [
             {
-                "id": PlanId.FREE,
+                "id": 0,
                 "name": "フリープラン",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": PlanId.STARTER,
+                "id": 1000,
                 "name": "スタータープラン",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": PlanId.BUSINESS,
+                "id": 2000,
                 "name": "ビジネスプラン",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": PlanId.ENTERPRISE,
+                "id": 3000,
                 "name": "エンタープライズプラン",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
