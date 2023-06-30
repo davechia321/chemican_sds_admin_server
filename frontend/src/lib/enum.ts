@@ -5,21 +5,21 @@ export class PlanId {
   static readonly STARTER = new PlanId(
     1000,
     'スタータープラン',
-    '15,000円',
+    '40,000円',
     1000,
     '1,000件'
   );
   static readonly BUSINESS = new PlanId(
     2000,
     'ビジネスプラン',
-    '40,000円',
-    4000,
-    '4,000件'
+    '100,000円',
+    10000,
+    '10,000件'
   );
   static readonly ENTERPRISE = new PlanId(
     3000,
     'エンタープライズプラン',
-    '100,000円',
+    'お問い合わせください',
     Infinity,
     '上限なし'
   );

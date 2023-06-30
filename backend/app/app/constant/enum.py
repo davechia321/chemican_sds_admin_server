@@ -37,7 +37,7 @@ class PlanId(IntEnum):
         if self is self.STARTER:
             return 1000
         if self is self.BUSINESS:
-            return 4000
+            return 10000
         if self is self.ENTERPRISE:
             # 上限無しを表したいが、JavascriptのInfinityがpythonには存在しないため、事実上無限の値を入力しておく
             return 1000000000
