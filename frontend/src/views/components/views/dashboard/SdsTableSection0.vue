@@ -965,16 +965,6 @@ const addProduct = (): void => {
 };
 
 const deleteProduct = (): void => {
-  if (props.productIndex == 0 && selectedProductIndex.value == 0) {
-    if (props.products.length == 1) {
-      emits('update:productIndex', 0);
-    } else {
-      emits('update:productIndex', props.productIndex + 1);
-    }
-  } else if (props.productIndex >= selectedProductIndex.value) {
-    emits('update:productIndex', props.productIndex - 1);
-  }
-
   const updatedData = [...props.products];
   updatedData[selectedProductIndex.value].deleted_at =
     DateTime.local().toString();
