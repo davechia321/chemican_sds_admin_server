@@ -7,21 +7,25 @@ on:
 
 jobs:
   # alembicのmigrationがあるかどうかを確認
-  check_alembic:
+  detect_changes:
     runs-on: ubuntu-latest
     outputs:
-      alembic_changed: ${{ steps.check.outputs.alembic_changed }}
+      alembic_changed: ${{ steps.detect.outputs.alembic_changed }}
+      frontend_changed: ${{ steps.detect.outputs.frontend_changed }}
+      backend_changed: ${{ steps.detect.outputs.backend_changed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v2
 
-      - name: Check Alembic directory
-        id: check
+      - name: Detect changes
+        id: detect
         run: |
           echo "::set-output name=alembic_changed::$(git diff --name-only HEAD~1..HEAD | grep '^backend/app/alembic/' || true)"
+          echo "::set-output name=frontend_changed::$(git diff --name-only HEAD~1..HEAD | grep '^frontend/' || true)"
+          echo "::set-output name=backend_changed::$(git diff --name-only HEAD~1..HEAD | grep '^backend/' || true)"
 
   deploy:
-    needs: [check_alembic]
+    needs: [detect_changes]
     runs-on: ubuntu-latest
 
     # pytestのためのpostgres起動
@@ -89,6 +93,7 @@ jobs:
           node-version: 18.14.0
 
       - name: Install dependencies
+        if: ${{ needs.detect_changes.outputs.frontend_changed != '' }}
         run: |
           cd frontend
           npm ci
@@ -105,9 +110,11 @@ jobs:
 
       #frontendをfirebaseにデプロイ
       - name: Install Firebase CLI
+        if: ${{ needs.detect_changes.outputs.frontend_changed != '' }}
         run: npm install -g firebase-tools
 
       - name: Build and Deploy to Firebase
+        if: ${{ needs.detect_changes.outputs.frontend_changed != '' }}
         run: |
           # GCP Service Accountの認証
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
@@ -129,20 +136,24 @@ jobs:
           python-version: '3.9.x'
 
       - name: Install Poetry
+        if: ${{ needs.detect_changes.outputs.backend_changed != '' }}
         run: |
           curl -sSL https://install.python-poetry.org | python3 -
 
       - name: Configure Poetry
+        if: ${{ needs.detect_changes.outputs.backend_changed != '' }}
         run: |
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Install dependencies
+        if: ${{ needs.detect_changes.outputs.backend_changed != '' }}
         run: |
           cd backend/app
           poetry install
 
       # pytest実行
       - name: Run pytest
+        if: ${{ needs.detect_changes.outputs.backend_changed != '' }}
         run: |
           # GCP Service Accountの認証
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
@@ -160,12 +171,13 @@ jobs:
       
       # backendをCloud Runにデプロイ
       - name: Deploy to Google Cloud Run
+        if: ${{ needs.detect_changes.outputs.backend_changed != '' }}
         run: |
           ./scripts/deploy.backend.sh stg
 
       # postgresqlの停止とポートの解放
       - name: stop postgresql and free up the port
-        if: ${{ needs.check_alembic.outputs.alembic_changed != '' }}
+        if: ${{ needs.detect_changes.outputs.alembic_changed != '' }}
         run: |
           sudo service postgresql stop
           pid=$(sudo lsof -t -i:5432)
@@ -175,7 +187,7 @@ jobs:
 
       # Cloud SQL Proxyのインストールと起動
       - name: Install and start Cloud SQL Proxy
-        if: ${{ needs.check_alembic.outputs.alembic_changed != '' }}
+        if: ${{ needs.detect_changes.outputs.alembic_changed != '' }}
         run: |
           curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
           chmod +x cloud_sql_proxy
@@ -185,7 +197,7 @@ jobs:
         
       # Cloud SQLのバックアップとマイグレーション
       - name: Backup Cloud SQL and alemic upgrade
-        if: ${{ needs.check_alembic.outputs.alembic_changed != '' }}
+        if: ${{ needs.detect_changes.outputs.alembic_changed != '' }}
         run: |
           cd backend/app/scripts
           ./cloud_sql_migration.sh stg upgrade
