@@ -9,15 +9,22 @@ export class PlanId {
     1000,
     '1,000件'
   );
-  static readonly BUSINESS = new PlanId(
+  static readonly GROWTH = new PlanId(
     2000,
+    'グロースプラン',
+    '40,000円',
+    4000,
+    '4,000件'
+  );
+  static readonly BUSINESS = new PlanId(
+    3000,
     'ビジネスプラン',
     '100,000円',
     10000,
     '10,000件'
   );
   static readonly ENTERPRISE = new PlanId(
-    3000,
+    4000,
     'エンタープライズプラン',
     'お問い合わせください',
     Infinity,
