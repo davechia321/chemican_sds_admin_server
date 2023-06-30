@@ -4,32 +4,9 @@ on:
   push:
     tags:
       - '*'
-    
 
 jobs:
-  # alembicのmigrationがあるかどうかを確認
-  check_alembic:
-    runs-on: ubuntu-latest
-    outputs:
-      alembic_changed: ${{ steps.check.outputs.alembic_changed }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v2
-        with:
-          fetch-depth: 0  # fetch all history so we can access tags
-
-      - name: Check Alembic directory
-        id: check
-        run: |
-          # get the latest tag
-          LATEST_TAG=$(git describe --tags `git rev-list --tags --max-count=1`)
-          # get the tag before the latest tag
-          PREV_TAG=$(git describe --tags `git rev-list --tags --skip=1 --max-count=1`)
-          # check for changes in the backend/app/alembic directory
-          echo "::set-output name=alembic_changed::$(git diff --name-only $PREV_TAG..$LATEST_TAG | grep '^backend/app/alembic/' || true)"
-
   deploy:
-    needs: [check_alembic]
     runs-on: ubuntu-latest
 
     # pytestのためのpostgres起動
@@ -51,7 +28,15 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
-      
+        with:
+          fetch-depth: 0  # fetch all history so we can access tags
+
+      # どのフォルダに変更があったかを検知
+      - name: Check changes in directories
+        id: diff
+        run: |
+          echo 'ALEMBIC_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^backend/app/alembic/' || true)' >> $GITHUB_ENV
+
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
         id: auth_slack_webhook
@@ -172,30 +157,36 @@ jobs:
       
       # postgresqlの停止とポートの解放
       - name: stop postgresql and free up the port
-        if: ${{ needs.check_alembic.outputs.alembic_changed != '' }}
+        if: env.ALEMBIC_CHANGED != '' 
         run: |
           sudo service postgresql stop
           pid=$(sudo lsof -t -i:5432)
           if [ ! -z "$pid" ]; then
             sudo kill $pid
           fi
+        env:
+          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
 
       # Cloud SQL Proxyのインストールと起動
       - name: Install and start Cloud SQL Proxy
-        if: ${{ needs.check_alembic.outputs.alembic_changed != '' }}
+        if: env.ALEMBIC_CHANGED != '' 
         run: |
           curl -o cloud_sql_proxy https://dl.google.com/cloudsql/cloud_sql_proxy.linux.amd64
           chmod +x cloud_sql_proxy
           mkdir /tmp/cloudsql
           ./cloud_sql_proxy -instances="$(gcloud secrets versions access latest --secret='SDS_SCAN_DB_CONNECTION_NAME')"=tcp:5432 &
           sleep 10  # Allow time for the proxy to start
+        env:
+          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
         
       # Cloud SQLのバックアップとマイグレーション
       - name: Backup Cloud SQL and alemic upgrade
-        if: ${{ needs.check_alembic.outputs.alembic_changed != '' }}
+        if: env.ALEMBIC_CHANGED != '' 
         run: |
           cd backend/app/scripts
           ./cloud_sql_migration.sh prod upgrade
+        env:
+          ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
 
       # リリース名を取得するために、リリースAPIを呼び出す
       - id: get_release_info
