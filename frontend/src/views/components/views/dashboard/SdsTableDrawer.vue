@@ -41,7 +41,7 @@
           elevation="0"
           color="primary"
           class="ml-3"
-          @click="updatePdf(''), updateCompanySds(), endEdit()"
+          @click="resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()"
           >保存</v-btn
         >
       </div>
@@ -1385,6 +1385,10 @@ const updateSection15 = (e: SdsSection15, section15Index: number) => {
   isValidSection15.value[productIndex.value].splice(section15Index, 1);
 
   emits('update:products', updatedData);
+};
+
+const resetProductIndex = () => {
+  productIndex.value = 0;
 };
 
 const updateIsEditing = (e: boolean) => {
