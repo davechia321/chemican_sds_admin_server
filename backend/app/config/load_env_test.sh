@@ -52,6 +52,7 @@ export AWS_SES_SECRET_KEY=$(gcloud secrets versions access latest --secret="AWS_
 # 毎日更新するプラン
 export STRIPE_PRICE_FREE=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_FREE")
 export STRIPE_PRICE_STARTER=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_STARTER")
+export STRIPE_PRICE_GROWTH=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_GROWTH")
 export STRIPE_PRICE_BUSINESS=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_BUSINESS")
 export STRIPE_PRICE_ENTERPRISE=$(gcloud secrets versions access latest --secret="TEST_STRIPE_PRICE_ENTERPRISE")
 export STRIPE_SUBSCRIPTION_ITERATION=1
