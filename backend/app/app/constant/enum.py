@@ -80,13 +80,13 @@ class PlanId(IntEnum):
 
 class StatusId(IntEnum):
     DEFAULT = 0
-    PROCESSING = 10000
+    UPLOADING = 10000
     ASSORT = 15000
-    ANALIZED = 20000
-    ASSISTANT_CHECKING = 30000
-    ASSISTANT_DONE = 40000
-    CROSSCHECKING = 50000
-    CROSSCHECK_DONE = 60000
+    ASSORT_DONE = 20000
+    FIRST_CHECK_PROCESSING = 30000
+    FIRST_CHECK_DONE = 40000
+    SECOND_CHECK_PROCESSING = 50000
+    SECOND_CHECK_DONE = 60000
     PROCESSED = 70000
     COMPLETED = 80000
     ERROR = 90000
@@ -95,13 +95,13 @@ class StatusId(IntEnum):
     def to_list(cls) -> List[int]:
         return [
             cls.DEFAULT,
-            cls.PROCESSING,
+            cls.UPLOADING,
             cls.ASSORT,
-            cls.ANALIZED,
-            cls.ASSISTANT_CHECKING,
-            cls.ASSISTANT_DONE,
-            cls.CROSSCHECKING,
-            cls.CROSSCHECK_DONE,
+            cls.ASSORT_DONE,
+            cls.FIRST_CHECK_PROCESSING,
+            cls.FIRST_CHECK_DONE,
+            cls.SECOND_CHECK_PROCESSING,
+            cls.SECOND_CHECK_DONE,
             cls.PROCESSED,
             cls.COMPLETED,
             cls.ERROR,
@@ -110,19 +110,19 @@ class StatusId(IntEnum):
     def to_string(self) -> str:
         if self is self.DEFAULT:
             return ""
-        if self is self.PROCESSING:
+        if self is self.UPLOADING:
             return "分析前"
         if self is self.ASSORT:
             return "分析前"
-        if self is self.ANALIZED:
+        if self is self.ASSORT_DONE:
             return "分析中"
-        if self is self.ASSISTANT_CHECKING:
+        if self is self.FIRST_CHECK_PROCESSING:
             return "分析中"
-        if self is self.ASSISTANT_DONE:
+        if self is self.FIRST_CHECK_DONE:
             return "分析中"
-        if self is self.CROSSCHECKING:
+        if self is self.SECOND_CHECK_PROCESSING:
             return "分析中"
-        if self is self.CROSSCHECK_DONE:
+        if self is self.SECOND_CHECK_DONE:
             return "分析完了"
         if self is self.PROCESSED:
             return "編集中"
@@ -135,20 +135,20 @@ class StatusId(IntEnum):
     def to_admin_string(self) -> str:
         if self is self.DEFAULT:
             return ""
-        if self is self.PROCESSING:
-            return "アップロード中"
+        if self is self.UPLOADING:
+            return "処理中"
         if self is self.ASSORT:
             return "再仕分け中"
-        if self is self.ANALIZED:
-            return "仕分け完了・1次チェック前"
-        if self is self.ASSISTANT_CHECKING:
-            return "1次チェック中"
-        if self is self.ASSISTANT_DONE:
-            return "1次チェック完了・2次チェック前"
-        if self is self.CROSSCHECKING:
-            return "2次チェック中"
-        if self is self.CROSSCHECK_DONE:
-            return "2次チェック完了"
+        if self is self.ASSORT_DONE:
+            return "仕分け完了・1次入力前"
+        if self is self.FIRST_CHECK_PROCESSING:
+            return "1次入力中"
+        if self is self.FIRST_CHECK_DONE:
+            return "1次入力完了・2次入力前"
+        if self is self.SECOND_CHECK_PROCESSING:
+            return "2次入力中"
+        if self is self.SECOND_CHECK_DONE:
+            return "2次入力完了"
         if self is self.PROCESSED:
             return "ユーザー編集中"
         if self is self.COMPLETED:

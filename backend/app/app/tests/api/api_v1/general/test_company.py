@@ -11,20 +11,18 @@ from app.core.config import settings
 from app.models import Company, Sds, SdsProduct, SdsSection3, User
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
-from app.tests.constant.seed import (
-    customer_company_other_user_department,
-    customer_company_other_user_email,
-    customer_company_other_user_name,
-    customer_company_other_user_phone,
-    customer_company_other_user_position,
-    customer_company_renewed_at,
-    customer_company_sds_note,
-    customer_company_sds_uuid,
-    customer_company_subscription_id,
-    customer_company_user_department,
-    customer_company_user_phone,
-    customer_company_user_position,
-)
+from app.tests.constant.seed import (customer_company_other_user_department,
+                                     customer_company_other_user_email,
+                                     customer_company_other_user_name,
+                                     customer_company_other_user_phone,
+                                     customer_company_other_user_position,
+                                     customer_company_renewed_at,
+                                     customer_company_sds_note,
+                                     customer_company_sds_uuid,
+                                     customer_company_subscription_id,
+                                     customer_company_user_department,
+                                     customer_company_user_phone,
+                                     customer_company_user_position)
 from app.tests.utils.utils import random_email, random_lower_string
 from fastapi.testclient import TestClient
 from google.cloud import storage
@@ -36,7 +34,7 @@ def test_get_company_sdses_success_with_keyword_from_name_column(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -51,19 +49,19 @@ def test_get_company_sdses_success_with_keyword_from_name_column(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -74,7 +72,7 @@ def test_get_company_sdses_success_with_keyword_from_cas_number_column(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -89,19 +87,19 @@ def test_get_company_sdses_success_with_keyword_from_cas_number_column(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -112,7 +110,7 @@ def test_get_company_sdses_success_with_keyword_from_chemical_name_column(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -127,19 +125,19 @@ def test_get_company_sdses_success_with_keyword_from_chemical_name_column(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -150,7 +148,7 @@ def test_get_company_sdses_success_with_keyword_from_filename_column(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -165,19 +163,19 @@ def test_get_company_sdses_success_with_keyword_from_filename_column(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -188,7 +186,7 @@ def test_get_company_sdses_success_with_filename_material_name_keyword(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -203,19 +201,19 @@ def test_get_company_sdses_success_with_filename_material_name_keyword(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -226,7 +224,7 @@ def test_get_company_sdses_success_with_filename_cas_keyword(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -241,19 +239,19 @@ def test_get_company_sdses_success_with_filename_cas_keyword(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -264,7 +262,7 @@ def test_get_company_sdses_success_with_filename_product_name_keyword(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -279,19 +277,19 @@ def test_get_company_sdses_success_with_filename_product_name_keyword(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -302,7 +300,7 @@ def test_get_company_sdses_success_with_cas_material_name_keyword(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -317,19 +315,19 @@ def test_get_company_sdses_success_with_cas_material_name_keyword(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -340,7 +338,7 @@ def test_get_company_sdses_success_with_cas_product_name_keyword(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -355,19 +353,19 @@ def test_get_company_sdses_success_with_cas_product_name_keyword(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -378,7 +376,7 @@ def test_get_company_sdses_success_with_product_name_material_name_keyword(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -393,19 +391,19 @@ def test_get_company_sdses_success_with_product_name_material_name_keyword(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -416,7 +414,7 @@ def test_get_company_sdses_fail_with_double_keyword(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -436,7 +434,7 @@ def test_get_company_sdses_fail_with_keyword(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -2164,7 +2162,7 @@ def test_get_company_sds_data_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     mock_get_signed_url_success,
     mock_get_file_success,
@@ -2186,7 +2184,7 @@ def test_get_company_sds_data_fail_with_storage_error(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     mock_get_signed_url_success,
     mock_get_file_fail,
@@ -2206,7 +2204,7 @@ def test_get_company_sds_data_fail_with_wrong_uuid(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     mock_get_signed_url_success,
     db: Session,
@@ -2225,7 +2223,7 @@ def test_get_company_sds_data_fail_with_request_from_other_company(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     create_subscribed_free_other_company,
     create_other_company_user,
@@ -2248,7 +2246,7 @@ def test_get_company_sdses_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -2263,19 +2261,19 @@ def test_get_company_sdses_success(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -2303,7 +2301,7 @@ def test_get_company_sdses_success_without_assistant_log(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -2321,19 +2319,19 @@ def test_get_company_sdses_success_without_assistant_log(
     assert len(response["sdses"]) == 1
 
     for sds in response["sdses"]:
-        assert sds["name"] == create_sds_analisys_completed.name
-        assert sds["timestamp"] == create_sds_analisys_completed.timestamp
-        assert sds["company_id"] == create_sds_analisys_completed.company_id
+        assert sds["name"] == create_sds_assort.name
+        assert sds["timestamp"] == create_sds_assort.timestamp
+        assert sds["company_id"] == create_sds_assort.company_id
         assert sds[
             "published_at"
-        ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_analisys_completed.revised_at.strftime(
+        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
+        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
             "%Y-%m-%d"
         )
-        assert sds["uuid"] == create_sds_analisys_completed.uuid
-        assert sds["updated_by"] == create_sds_analisys_completed.updated_by
-        assert sds["status_id"] == create_sds_analisys_completed.status_id
-        assert sds["note"] == create_sds_analisys_completed.note
+        assert sds["uuid"] == create_sds_assort.uuid
+        assert sds["updated_by"] == create_sds_assort.updated_by
+        assert sds["status_id"] == create_sds_assort.status_id
+        assert sds["note"] == create_sds_assort.note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -2344,7 +2342,7 @@ def test_get_company_sdses_count_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -2364,7 +2362,7 @@ def test_get_company_sdses_fail_with_request_from_other_company(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_subscribed_free_other_company,
     create_other_company_user,
     other_company_user_token_headers,
@@ -2385,14 +2383,14 @@ def test_delete_company_sdses_success_with_analisys_completed(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        data={"sds_uuid_list": [create_sds_assort.uuid]},
         headers=normal_user_token_headers,
     )
 
@@ -2402,22 +2400,22 @@ def test_delete_company_sdses_success_with_analisys_completed(
     assert r.status_code == 200
 
     for sds in sdses:
-        assert sds.id == create_sds_analisys_completed.id
-        assert sds.uuid == create_sds_analisys_completed.uuid
-        assert sds.name == create_sds_analisys_completed.name
-        assert sds.timestamp == create_sds_analisys_completed.timestamp
-        assert sds.company_id == create_sds_analisys_completed.company_id
-        assert sds.updated_by == create_sds_analisys_completed.updated_by
-        assert sds.published_at == create_sds_analisys_completed.published_at
-        assert sds.revised_at == create_sds_analisys_completed.revised_at
-        assert sds.note == create_sds_analisys_completed.note
+        assert sds.id == create_sds_assort.id
+        assert sds.uuid == create_sds_assort.uuid
+        assert sds.name == create_sds_assort.name
+        assert sds.timestamp == create_sds_assort.timestamp
+        assert sds.company_id == create_sds_assort.company_id
+        assert sds.updated_by == create_sds_assort.updated_by
+        assert sds.published_at == create_sds_assort.published_at
+        assert sds.revised_at == create_sds_assort.revised_at
+        assert sds.note == create_sds_assort.note
 
         # deleted_atだけは更新されている
         assert sds.deleted_at == now
 
-        assert sds.status_id == create_sds_analisys_completed.status_id
-        assert sds.timestamp == create_sds_analisys_completed.timestamp
-        assert sds.name == create_sds_analisys_completed.name
+        assert sds.status_id == create_sds_assort.status_id
+        assert sds.timestamp == create_sds_assort.timestamp
+        assert sds.name == create_sds_assort.name
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -2426,14 +2424,14 @@ def test_delete_company_sdses_success_with_cross_checking_done(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_cross_check_done,
+    create_sds_second_check_done,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_cross_check_done.uuid]},
+        data={"sds_uuid_list": [create_sds_second_check_done.uuid]},
         headers=normal_user_token_headers,
     )
 
@@ -2443,22 +2441,22 @@ def test_delete_company_sdses_success_with_cross_checking_done(
     assert r.status_code == 200
 
     for sds in sdses:
-        assert sds.id == create_sds_analisys_cross_check_done.id
-        assert sds.uuid == create_sds_analisys_cross_check_done.uuid
-        assert sds.name == create_sds_analisys_cross_check_done.name
-        assert sds.timestamp == create_sds_analisys_cross_check_done.timestamp
-        assert sds.company_id == create_sds_analisys_cross_check_done.company_id
-        assert sds.updated_by == create_sds_analisys_cross_check_done.updated_by
-        assert sds.published_at == create_sds_analisys_cross_check_done.published_at
-        assert sds.revised_at == create_sds_analisys_cross_check_done.revised_at
-        assert sds.note == create_sds_analisys_cross_check_done.note
+        assert sds.id == create_sds_second_check_done.id
+        assert sds.uuid == create_sds_second_check_done.uuid
+        assert sds.name == create_sds_second_check_done.name
+        assert sds.timestamp == create_sds_second_check_done.timestamp
+        assert sds.company_id == create_sds_second_check_done.company_id
+        assert sds.updated_by == create_sds_second_check_done.updated_by
+        assert sds.published_at == create_sds_second_check_done.published_at
+        assert sds.revised_at == create_sds_second_check_done.revised_at
+        assert sds.note == create_sds_second_check_done.note
 
         # deleted_atだけは更新されている
         assert sds.deleted_at == now
 
-        assert sds.status_id == create_sds_analisys_cross_check_done.status_id
-        assert sds.timestamp == create_sds_analisys_cross_check_done.timestamp
-        assert sds.name == create_sds_analisys_cross_check_done.name
+        assert sds.status_id == create_sds_second_check_done.status_id
+        assert sds.timestamp == create_sds_second_check_done.timestamp
+        assert sds.name == create_sds_second_check_done.name
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -2467,14 +2465,14 @@ def test_delete_company_sdses_fail_with_assistant_checking(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_checking.uuid]},
+        data={"sds_uuid_list": [create_sds_first_check_processing.uuid]},
         headers=normal_user_token_headers,
     )
 
@@ -2487,14 +2485,14 @@ def test_delete_company_sdses_fail_with_assistant_done(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_assistant_done.uuid]},
+        data={"sds_uuid_list": [create_sds_first_check_done.uuid]},
         headers=normal_user_token_headers,
     )
 
@@ -2507,14 +2505,14 @@ def test_delete_company_sdses_fail_with_cross_checking(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_cross_checking,
+    create_sds_second_check_processing,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_cross_checking.uuid]},
+        data={"sds_uuid_list": [create_sds_second_check_processing.uuid]},
         headers=normal_user_token_headers,
     )
 
@@ -2595,18 +2593,18 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     create_subscribed_free_other_company,
     create_other_company_user,
-    create_other_company_sds_analisys_completed,
+    create_other_company_sds_assort_done,
     other_company_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        data={"sds_uuid_list": [create_sds_assort.uuid]},
         headers=normal_user_token_headers,
     )
 
@@ -2619,19 +2617,19 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
     assert r.status_code == 200
 
     for sds in own_sdses:
-        assert sds.id == create_sds_analisys_completed.id
-        assert sds.uuid == create_sds_analisys_completed.uuid
-        assert sds.name == create_sds_analisys_completed.name
-        assert sds.timestamp == create_sds_analisys_completed.timestamp
-        assert sds.company_id == create_sds_analisys_completed.company_id
-        assert sds.updated_by == create_sds_analisys_completed.updated_by
-        assert sds.published_at == create_sds_analisys_completed.published_at
-        assert sds.revised_at == create_sds_analisys_completed.revised_at
-        assert sds.note == create_sds_analisys_completed.note
-        assert sds.id == create_sds_analisys_completed.id
-        assert sds.status_id == create_sds_analisys_completed.status_id
-        assert sds.timestamp == create_sds_analisys_completed.timestamp
-        assert sds.uuid == create_sds_analisys_completed.uuid
+        assert sds.id == create_sds_assort.id
+        assert sds.uuid == create_sds_assort.uuid
+        assert sds.name == create_sds_assort.name
+        assert sds.timestamp == create_sds_assort.timestamp
+        assert sds.company_id == create_sds_assort.company_id
+        assert sds.updated_by == create_sds_assort.updated_by
+        assert sds.published_at == create_sds_assort.published_at
+        assert sds.revised_at == create_sds_assort.revised_at
+        assert sds.note == create_sds_assort.note
+        assert sds.id == create_sds_assort.id
+        assert sds.status_id == create_sds_assort.status_id
+        assert sds.timestamp == create_sds_assort.timestamp
+        assert sds.uuid == create_sds_assort.uuid
 
         assert len(sds.sds_products) == 1
 
@@ -2639,32 +2637,32 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         assert sds.deleted_at == now
 
     for sds in other_company_sdses:
-        assert sds.uuid == create_other_company_sds_analisys_completed.uuid
-        assert sds.name == create_other_company_sds_analisys_completed.name
-        assert sds.timestamp == create_other_company_sds_analisys_completed.timestamp
-        assert sds.company_id == create_other_company_sds_analisys_completed.company_id
-        assert sds.updated_by == create_other_company_sds_analisys_completed.updated_by
+        assert sds.uuid == create_other_company_sds_assort_done.uuid
+        assert sds.name == create_other_company_sds_assort_done.name
+        assert sds.timestamp == create_other_company_sds_assort_done.timestamp
+        assert sds.company_id == create_other_company_sds_assort_done.company_id
+        assert sds.updated_by == create_other_company_sds_assort_done.updated_by
         assert (
-            sds.published_at == create_other_company_sds_analisys_completed.published_at
+            sds.published_at == create_other_company_sds_assort_done.published_at
         )
-        assert sds.revised_at == create_other_company_sds_analisys_completed.revised_at
-        assert sds.note == create_other_company_sds_analisys_completed.note
+        assert sds.revised_at == create_other_company_sds_assort_done.revised_at
+        assert sds.note == create_other_company_sds_assort_done.note
 
         # 他の企業のdeleted_atは更新されない
         assert sds.deleted_at is None
 
-        assert sds.id == create_other_company_sds_analisys_completed.id
-        assert sds.status_id == create_other_company_sds_analisys_completed.status_id
-        assert sds.timestamp == create_other_company_sds_analisys_completed.timestamp
+        assert sds.id == create_other_company_sds_assort_done.id
+        assert sds.status_id == create_other_company_sds_assort_done.status_id
+        assert sds.timestamp == create_other_company_sds_assort_done.timestamp
         assert len(sds.sds_products) == 1
         for product in sds.sds_products:
             assert (
                 product.name
-                == create_other_company_sds_analisys_completed.sds_products[0].name
+                == create_other_company_sds_assort_done.sds_products[0].name
             )
             assert (
                 product.sds_id
-                == create_other_company_sds_analisys_completed.sds_products[0].sds_id
+                == create_other_company_sds_assort_done.sds_products[0].sds_id
             )
 
 
@@ -2674,18 +2672,18 @@ def test_delete_company_sdses_fail_request_from_other_company(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     create_subscribed_free_other_company,
     create_other_company_user,
-    create_other_company_sds_analisys_completed,
+    create_other_company_sds_assort_done,
     other_company_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        data={"sds_uuid_list": [create_sds_assort.uuid]},
         headers=other_company_user_token_headers,
     )
 
@@ -2698,37 +2696,37 @@ def test_delete_company_sdses_fail_request_from_other_company(
 
     # DBに影響が起きてないことをチェック
     for sds in own_sdses:
-        assert sds.id == create_sds_analisys_completed.id
-        assert sds.uuid == create_sds_analisys_completed.uuid
-        assert sds.name == create_sds_analisys_completed.name
-        assert sds.timestamp == create_sds_analisys_completed.timestamp
-        assert sds.company_id == create_sds_analisys_completed.company_id
-        assert sds.updated_by == create_sds_analisys_completed.updated_by
-        assert sds.published_at == create_sds_analisys_completed.published_at
-        assert sds.revised_at == create_sds_analisys_completed.revised_at
-        assert sds.note == create_sds_analisys_completed.note
+        assert sds.id == create_sds_assort.id
+        assert sds.uuid == create_sds_assort.uuid
+        assert sds.name == create_sds_assort.name
+        assert sds.timestamp == create_sds_assort.timestamp
+        assert sds.company_id == create_sds_assort.company_id
+        assert sds.updated_by == create_sds_assort.updated_by
+        assert sds.published_at == create_sds_assort.published_at
+        assert sds.revised_at == create_sds_assort.revised_at
+        assert sds.note == create_sds_assort.note
 
         # deleted_atは更新されない
         assert sds.deleted_at is None
 
-        assert sds.status_id == create_sds_analisys_completed.status_id
+        assert sds.status_id == create_sds_assort.status_id
 
     other_company_sdses = crud.sds.get_sdses(
         db=db, company_id=create_subscribed_free_other_company.uuid, has_product=True
     )
     db.commit()
     for sds in other_company_sdses:
-        assert sds.uuid == create_other_company_sds_analisys_completed.uuid
-        assert sds.name == create_other_company_sds_analisys_completed.name
-        assert sds.timestamp == create_other_company_sds_analisys_completed.timestamp
-        assert sds.company_id == create_other_company_sds_analisys_completed.company_id
-        assert sds.updated_by == create_other_company_sds_analisys_completed.updated_by
+        assert sds.uuid == create_other_company_sds_assort_done.uuid
+        assert sds.name == create_other_company_sds_assort_done.name
+        assert sds.timestamp == create_other_company_sds_assort_done.timestamp
+        assert sds.company_id == create_other_company_sds_assort_done.company_id
+        assert sds.updated_by == create_other_company_sds_assort_done.updated_by
         assert (
-            sds.published_at == create_other_company_sds_analisys_completed.published_at
+            sds.published_at == create_other_company_sds_assort_done.published_at
         )
-        assert sds.revised_at == create_other_company_sds_analisys_completed.revised_at
-        assert sds.note == create_other_company_sds_analisys_completed.note
-        assert sds.status_id == create_other_company_sds_analisys_completed.status_id
+        assert sds.revised_at == create_other_company_sds_assort_done.revised_at
+        assert sds.note == create_other_company_sds_assort_done.note
+        assert sds.status_id == create_other_company_sds_assort_done.status_id
 
         # 他の企業のdeleted_atは更新されない
         assert sds.deleted_at is None
@@ -2740,7 +2738,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -2761,16 +2759,16 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
 
     # からの場合は何も変更を起こさないが、DBに影響が起きてないことをチェック
     for sds in sdses:
-        assert sds.id == create_sds_analisys_completed.id
-        assert sds.uuid == create_sds_analisys_completed.uuid
-        assert sds.name == create_sds_analisys_completed.name
-        assert sds.timestamp == create_sds_analisys_completed.timestamp
-        assert sds.company_id == create_sds_analisys_completed.company_id
-        assert sds.updated_by == create_sds_analisys_completed.updated_by
-        assert sds.published_at == create_sds_analisys_completed.published_at
-        assert sds.revised_at == create_sds_analisys_completed.revised_at
-        assert sds.note == create_sds_analisys_completed.note
-        assert sds.status_id == create_sds_analisys_completed.status_id
+        assert sds.id == create_sds_assort.id
+        assert sds.uuid == create_sds_assort.uuid
+        assert sds.name == create_sds_assort.name
+        assert sds.timestamp == create_sds_assort.timestamp
+        assert sds.company_id == create_sds_assort.company_id
+        assert sds.updated_by == create_sds_assort.updated_by
+        assert sds.published_at == create_sds_assort.published_at
+        assert sds.revised_at == create_sds_assort.revised_at
+        assert sds.note == create_sds_assort.note
+        assert sds.status_id == create_sds_assort.status_id
         assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
@@ -2783,7 +2781,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -2804,15 +2802,15 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
 
     # DBに影響が起きてないことをチェック
     for sds in sdses:
-        assert sds.id == create_sds_analisys_completed.id
-        assert sds.uuid == create_sds_analisys_completed.uuid
-        assert sds.name == create_sds_analisys_completed.name
-        assert sds.timestamp == create_sds_analisys_completed.timestamp
-        assert sds.company_id == create_sds_analisys_completed.company_id
-        assert sds.updated_by == create_sds_analisys_completed.updated_by
-        assert sds.published_at == create_sds_analisys_completed.published_at
-        assert sds.revised_at == create_sds_analisys_completed.revised_at
-        assert sds.note == create_sds_analisys_completed.note
+        assert sds.id == create_sds_assort.id
+        assert sds.uuid == create_sds_assort.uuid
+        assert sds.name == create_sds_assort.name
+        assert sds.timestamp == create_sds_assort.timestamp
+        assert sds.company_id == create_sds_assort.company_id
+        assert sds.updated_by == create_sds_assort.updated_by
+        assert sds.published_at == create_sds_assort.published_at
+        assert sds.revised_at == create_sds_assort.revised_at
+        assert sds.note == create_sds_assort.note
         assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
@@ -2825,7 +2823,7 @@ def test_update_company_sds_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_cross_check_done,
+    create_sds_second_check_done,
     normal_user_token_headers,
     db: Session,
     teardown,
@@ -2837,13 +2835,13 @@ def test_update_company_sds_success(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_analisys_cross_check_done.sds_section14.id,
+            "id": create_sds_second_check_done.sds_section14.id,
             "un_number": "1294|1295",
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
             {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
-            for section8 in create_sds_analisys_cross_check_done.sds_section8_list
+            for section8 in create_sds_second_check_done.sds_section8_list
         ],
         "products": [
             {
@@ -3115,18 +3113,18 @@ def test_update_company_sds_success(
                     for section15 in product.sds_section15_list
                 ],
             }
-            for product in create_sds_analisys_cross_check_done.sds_products
+            for product in create_sds_second_check_done.sds_products
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_cross_check_done.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_second_check_done.uuid}",  # noqa
         json=data,
         headers=normal_user_token_headers,
     )
 
     sds: Sds = (
         db.query(Sds)
-        .filter(Sds.uuid == create_sds_analisys_cross_check_done.uuid)
+        .filter(Sds.uuid == create_sds_second_check_done.uuid)
         .options(
             subqueryload(Sds.sds_products)
             .options(subqueryload(SdsProduct.sds_section2_label))
@@ -3160,11 +3158,11 @@ def test_update_company_sds_success(
 
     assert r.status_code == 200
 
-    assert sds.id == create_sds_analisys_cross_check_done.id
-    assert sds.uuid == create_sds_analisys_cross_check_done.uuid
-    assert sds.name == create_sds_analisys_cross_check_done.name
-    assert sds.timestamp == create_sds_analisys_cross_check_done.timestamp
-    assert sds.company_id == create_sds_analisys_cross_check_done.company_id
+    assert sds.id == create_sds_second_check_done.id
+    assert sds.uuid == create_sds_second_check_done.uuid
+    assert sds.name == create_sds_second_check_done.name
+    assert sds.timestamp == create_sds_second_check_done.timestamp
+    assert sds.company_id == create_sds_second_check_done.company_id
     assert sds.updated_by == create_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
@@ -3440,25 +3438,25 @@ def test_update_company_sds_fail_with_invalid_sds_id(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_analisys_completed.sds_section14.id,
+            "id": create_sds_assort.sds_section14.id,
             "un_number": "1294|1295",
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
             {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
-            for section8 in create_sds_analisys_completed.sds_section8_list
+            for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
@@ -3730,7 +3728,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                     for section15 in product.sds_section15_list
                 ],
             }
-            for product in create_sds_analisys_completed.sds_products
+            for product in create_sds_assort.sds_products
         ],
     }
     r = client.put(
@@ -3748,29 +3746,29 @@ def test_update_company_sds_fail_with_other_company_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     normal_user_token_headers,
     create_subscribed_free_other_company,
     create_other_company_user,
-    create_other_company_sds_analisys_completed,
+    create_other_company_sds_assort_done,
     other_company_user_token_headers,
     db: Session,
     teardown,
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_analisys_completed.sds_section14.id,
+            "id": create_sds_assort.sds_section14.id,
             "un_number": "1294|1295",
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
             {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
-            for section8 in create_sds_analisys_completed.sds_section8_list
+            for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
@@ -4042,11 +4040,11 @@ def test_update_company_sds_fail_with_other_company_user(
                     for section15 in product.sds_section15_list
                 ],
             }
-            for product in create_sds_analisys_completed.sds_products
+            for product in create_sds_assort.sds_products
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_assort.uuid}",  # noqa
         json=data,
         headers=other_company_user_token_headers,
     )
@@ -4059,7 +4057,7 @@ def test_get_company_sds_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -4068,26 +4066,26 @@ def test_get_company_sds_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_assort.uuid}",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
 
     assert r.status_code == 200
 
-    assert response["sds"]["name"] == create_sds_analisys_completed.name
-    assert response["sds"]["timestamp"] == create_sds_analisys_completed.timestamp
-    assert response["sds"]["company_id"] == create_sds_analisys_completed.company_id
+    assert response["sds"]["name"] == create_sds_assort.name
+    assert response["sds"]["timestamp"] == create_sds_assort.timestamp
+    assert response["sds"]["company_id"] == create_sds_assort.company_id
     assert response["sds"][
         "published_at"
-    ] == create_sds_analisys_completed.published_at.strftime("%Y-%m-%d")
+    ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
     assert response["sds"][
         "revised_at"
-    ] == create_sds_analisys_completed.revised_at.strftime("%Y-%m-%d")
-    assert response["sds"]["uuid"] == create_sds_analisys_completed.uuid
-    assert response["sds"]["updated_by"] == create_sds_analisys_completed.updated_by
-    assert response["sds"]["status_id"] == create_sds_analisys_completed.status_id
-    assert response["sds"]["note"] == create_sds_analisys_completed.note
+    ] == create_sds_assort.revised_at.strftime("%Y-%m-%d")
+    assert response["sds"]["uuid"] == create_sds_assort.uuid
+    assert response["sds"]["updated_by"] == create_sds_assort.updated_by
+    assert response["sds"]["status_id"] == create_sds_assort.status_id
+    assert response["sds"]["note"] == create_sds_assort.note
 
     assert len(response["sds"]["assistant_logs"]) == 0
     assert len(response["sds"]["sds_section8_list"]) == 1
@@ -4192,7 +4190,7 @@ def test_get_company_sds_fail_from_other_company(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_subscribed_free_other_company,
     create_other_company_user,
     other_company_user_token_headers,
@@ -4200,7 +4198,7 @@ def test_get_company_sds_fail_from_other_company(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses/{create_sds_assort.uuid}",  # noqa
         headers=other_company_user_token_headers,
     )
 
@@ -4212,7 +4210,7 @@ def test_get_company_sds_fail_from_other_company_id(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_subscribed_free_other_company,
     create_other_company_user,
     other_company_user_token_headers,
@@ -4220,7 +4218,7 @@ def test_get_company_sds_fail_from_other_company_id(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_free_other_company.uuid}/sdses/{create_sds_assort.uuid}",  # noqa
         headers=other_company_user_token_headers,
     )
 

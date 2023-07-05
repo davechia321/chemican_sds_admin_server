@@ -7,49 +7,30 @@ import uuid
 from typing import Any, List, Optional
 
 import requests
-from fastapi import (
-    APIRouter,
-    BackgroundTasks,
-    Body,
-    Depends,
-    Form,
-    HTTPException,
-    Path,
-    Query,
-)
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from pydantic.networks import EmailStr, IPvAnyAddress
-from sqlalchemy.orm import Session
-
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import LIMIT
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.crud.crud_stripe import (
-    stripe_billing_portal_session_create,
-    stripe_customer_create,
-    stripe_payment_method_delete,
-    stripe_payment_method_index,
-    stripe_promotion_index,
-    stripe_subscription_delete,
-    stripe_subscription_schedule_create,
-    stripe_subscription_schedule_show,
-    stripe_subscription_schedule_update,
-    stripe_subscription_show,
-)
+from app.crud.crud_stripe import (stripe_billing_portal_session_create,
+                                  stripe_customer_create,
+                                  stripe_payment_method_delete,
+                                  stripe_payment_method_index,
+                                  stripe_promotion_index,
+                                  stripe_subscription_delete,
+                                  stripe_subscription_schedule_create,
+                                  stripe_subscription_schedule_show,
+                                  stripe_subscription_schedule_update,
+                                  stripe_subscription_show)
 from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.aws import send_email
-from app.plugin.hubspot import (
-    api_search_contact_by_email,
-    api_update_contact_status,
-    create_new_contact,
-)
-from app.plugin.slack import sendSlackNotification
+from app.plugin.cloud_logger import CloudLogger
 from app.plugin.dateparser import parse_datetime_string
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_status, create_new_contact)
+from app.plugin.slack import sendSlackNotification
+from app.plugin.storage_check import check_sds_exists_and_password_protected
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate
 from app.schemas.sds_section14 import SdsSection14Create
@@ -58,14 +39,13 @@ from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
 from app.utils import generate_password_reset_token
-from app.plugin.hubspot import (
-    api_search_contact_by_email,
-    api_update_contact_status,
-    create_new_contact,
-)
-from app.plugin.cloud_logger import CloudLogger
-from app.plugin.storage_check import check_sds_exists_and_password_protected
-
+from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
+                     HTTPException, Path, Query)
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from pydantic.networks import EmailStr, IPvAnyAddress
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -1722,9 +1702,9 @@ def delete_company_sdses(
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
         for sds in sdses:
             if sds.status_id in [
-                StatusId.ASSISTANT_CHECKING,
-                StatusId.ASSISTANT_DONE,
-                StatusId.CROSSCHECKING,
+                StatusId.FIRST_CHECK_PROCESSING,
+                StatusId.FIRST_CHECK_DONE,
+                StatusId.SECOND_CHECK_PROCESSING,
             ]:
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
 
@@ -1794,9 +1774,9 @@ async def update_sds(
         )
         if prev_sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
-        if prev_sds.status_id <= StatusId.CROSSCHECKING:
+        if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
-        if status_id <= StatusId.CROSSCHECKING:
+        if status_id <= StatusId.SECOND_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
 
         crud.sds_section.update_section0(

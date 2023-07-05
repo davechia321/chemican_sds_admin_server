@@ -3,12 +3,6 @@ import traceback
 from datetime import datetime
 from typing import Any, List, Optional
 
-from fastapi import APIRouter, Body, Depends, Form, Query
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
-
 from app import crud, schemas
 from app.api import deps
 from app.constant.constant import LIMIT
@@ -16,13 +10,18 @@ from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
 from app.libs.query import generateRegexQuery
 from app.models.user import User
-from app.plugin.slack import sendSlackNotification
+from app.plugin.cloud_logger import CloudLogger
 from app.plugin.dateparser import parse_datetime_string
+from app.plugin.slack import sendSlackNotification
 from app.schemas.assistant_log import AssistantLogBase, AssistantLogCreate
 from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.sds import SdsBase, SdsUpdateStatusId
 from app.schemas.sds_type import SdsTypeBase
-from app.plugin.cloud_logger import CloudLogger
+from fastapi import APIRouter, Body, Depends, Form, Query
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -1227,7 +1226,7 @@ def update_admin_sds_assistant_log(
             return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdateStatusId(status_id=StatusId.ASSISTANT_CHECKING,)
+        obj_in = SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_PROCESSING,)
         next_sds = crud.sds.update_sds_status_id(
             db=db, sds_id=prev_sds.uuid, obj_in=obj_in
         )
@@ -1273,7 +1272,7 @@ def update_admin_sds_assistant_log_crosscheck(
             return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdateStatusId(status_id=StatusId.CROSSCHECKING,)
+        obj_in = SdsUpdateStatusId(status_id=StatusId.SECOND_CHECK_PROCESSING,)
         next_sds = crud.sds.update_sds_status_id(
             db=db, sds_id=prev_sds.uuid, obj_in=obj_in
         )
@@ -1861,9 +1860,9 @@ def delete_company_sdses(
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
         for sds in sdses:
             if sds.status_id in [
-                StatusId.ASSISTANT_CHECKING,
-                StatusId.ASSISTANT_DONE,
-                StatusId.CROSSCHECKING,
+                StatusId.FIRST_CHECK_PROCESSING,
+                StatusId.FIRST_CHECK_DONE,
+                StatusId.SECOND_CHECK_PROCESSING,
             ]:
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
         sdses = crud.sds.updateDeletedAtBulk(

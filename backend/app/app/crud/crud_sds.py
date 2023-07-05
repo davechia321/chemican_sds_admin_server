@@ -2,47 +2,28 @@ import copy
 import datetime
 from typing import List, Optional
 
-from sqlalchemy import func
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-from sqlalchemy.sql.expression import case
-from sqlalchemy.sql.functions import coalesce
-
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
-from app.models import (
-    AssistantLog,
-    AssistantLogCrossCheck,
-    Company,
-    Sds,
-    SdsProduct,
-    SdsSection1Importer,
-    SdsSection1Manufacturer,
-    SdsSection2Ghs,
-    SdsSection2GhsReproductiveToxicity,
-    SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure,
-    SdsSection2Label,
-    SdsSection3,
-    SdsSection3Cas,
-    SdsSection8,
-    SdsSection8ACGIH,
-    SdsSection8ACGIHCas,
-    SdsSection8ACGIHMaterial,
-    SdsSection8DNELDMEL,
-    SdsSection8DNELDMELCas,
-    SdsSection8DNELDMELMaterial,
-    SdsSection8JSOH,
-    SdsSection8JSOHCas,
-    SdsSection8JSOHMaterial,
-    SdsSection9,
-    SdsSection14,
-    SdsSection15,
-    SdsSection15Cas,
-    SdsSection15Material,
-    SdsType,
-    User,
-)
+from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
+                        SdsProduct, SdsSection1Importer,
+                        SdsSection1Manufacturer, SdsSection2Ghs,
+                        SdsSection2GhsReproductiveToxicity,
+                        SdsSection2GhsToxicityRepeatedExposure,
+                        SdsSection2GhsToxicitySingleExposure, SdsSection2Label,
+                        SdsSection3, SdsSection3Cas, SdsSection8,
+                        SdsSection8ACGIH, SdsSection8ACGIHCas,
+                        SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
+                        SdsSection8DNELDMELCas, SdsSection8DNELDMELMaterial,
+                        SdsSection8JSOH, SdsSection8JSOHCas,
+                        SdsSection8JSOHMaterial, SdsSection9, SdsSection14,
+                        SdsSection15, SdsSection15Cas, SdsSection15Material,
+                        SdsType, User)
 from app.schemas.sds import SdsCreate, SdsUpdate
+from fastapi.encoders import jsonable_encoder
+from sqlalchemy import func
+from sqlalchemy.orm import Session, joinedload, noload, subqueryload
+from sqlalchemy.sql.expression import and_, case
+from sqlalchemy.sql.functions import coalesce
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -440,7 +421,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(
                 Sds.created_at <= datetime.datetime.now() - datetime.timedelta(days=7)
             )
-            .filter(Sds.status_id < StatusId.CROSSCHECK_DONE)
+            .filter(Sds.status_id < StatusId.SECOND_CHECK_DONE)
             .order_by(Sds.created_at.asc(), Sds.id.asc())
             .all()
         )

@@ -2,11 +2,10 @@ import datetime
 from typing import Optional
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app import crud
 from app.core.config import settings
 from app.models.assistant_log import AssistantLog
+from fastapi.testclient import TestClient
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -15,7 +14,7 @@ def test_get_assistant_logs_with_sds_status_assistant_done(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -39,20 +38,20 @@ def test_get_assistant_logs_with_sds_status_assistant_done(
         )
         assert log["ended_at"] is None
 
-        assert log["sds"]["uuid"] == create_sds_analisys_assistant_done.uuid
-        assert log["sds"]["name"] == create_sds_analisys_assistant_done.name
-        assert log["sds"]["timestamp"] == create_sds_analisys_assistant_done.timestamp
-        assert log["sds"]["company_id"] == create_sds_analisys_assistant_done.company_id
+        assert log["sds"]["uuid"] == create_sds_first_check_done.uuid
+        assert log["sds"]["name"] == create_sds_first_check_done.name
+        assert log["sds"]["timestamp"] == create_sds_first_check_done.timestamp
+        assert log["sds"]["company_id"] == create_sds_first_check_done.company_id
         assert log["sds"][
             "published_at"
-        ] == create_sds_analisys_assistant_done.published_at.strftime("%Y-%m-%d")
-        assert log["sds"]["status_id"] == create_sds_analisys_assistant_done.status_id
-        assert log["sds"]["updated_by"] == create_sds_analisys_assistant_done.updated_by
-        assert log["sds"]["note"] == create_sds_analisys_assistant_done.note
+        ] == create_sds_first_check_done.published_at.strftime("%Y-%m-%d")
+        assert log["sds"]["status_id"] == create_sds_first_check_done.status_id
+        assert log["sds"]["updated_by"] == create_sds_first_check_done.updated_by
+        assert log["sds"]["note"] == create_sds_first_check_done.note
         assert log["sds"][
             "revised_at"
-        ] == create_sds_analisys_assistant_done.revised_at.strftime("%Y-%m-%d")
-        assert log["sds"]["id"] == create_sds_analisys_assistant_done.id
+        ] == create_sds_first_check_done.revised_at.strftime("%Y-%m-%d")
+        assert log["sds"]["id"] == create_sds_first_check_done.id
         assert len(log["sds"]["sds_products"]) == 0
         assert len(log["sds"]["assistant_logs"]) == 0
         assert len(log["sds"]["sds_section3_list"]) == 0
@@ -65,7 +64,7 @@ def test_get_assistant_logs_empty_with_sds_completed(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -89,7 +88,7 @@ def test_get_assistant_logs_empty_with_sds_processed(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -113,7 +112,7 @@ def test_get_assistant_logs_empty_with_sds_processing(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -137,7 +136,7 @@ def test_get_assistant_logs_empty_with_sds_assistant_checking(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -161,7 +160,7 @@ def test_get_assistant_logs_empty_with_sds_analyzed(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -185,7 +184,7 @@ def test_get_assistant_logs_with_sds_fail_with_other_assistant(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     create_assistant_user,
     create_assistant_user2,
@@ -207,7 +206,7 @@ def test_count_assistant_logs_with_sds(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -230,7 +229,7 @@ def test_count_assistant_logs_with_other_assistant(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_user2,
@@ -254,7 +253,7 @@ def test_count_assistant_logs_with_sds_fail_with_other_assistant(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     create_assistant_user,
     create_assistant_user2,
@@ -276,7 +275,7 @@ def test_delete_assistant_logs_with_done(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -302,7 +301,7 @@ def test_update_assistant_logs_end_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -337,7 +336,7 @@ def test_update_assistant_logs_end_fail_with_cross_checking(
     create_company,
     create_user,
     create_admin_company,
-    create_sds_cross_checking,
+    create_sds_second_check_processing,
     create_assistant_user,
     create_supervisor_user,
     create_assistant_log,
@@ -360,7 +359,7 @@ def test_update_assistant_logs_end_fail_with_wrong_id(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -382,7 +381,7 @@ def test_update_assistant_logs_end_fail_from_other_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_admin_company,
     create_assistant_user,
     create_assistant_user2,

@@ -7,7 +7,6 @@ Create Date: 2023-07-05 09:43:01.885719
 """
 from alembic import op
 
-
 # revision identifiers, used by Alembic.
 revision = '0980be377617'
 down_revision = '0ad3c07dc47e'
@@ -20,11 +19,11 @@ def upgrade():
         """
         UPDATE m_status SET name =
             CASE WHEN id = 10000 THEN 'アップロード中'
-                 WHEN id = 20000 THEN '仕分け完了・1次チェック前'
-                 WHEN id = 30000 THEN '1次チェック中'
-                 WHEN id = 40000 THEN '1次チェック完了・2次チェック前'
-                 WHEN id = 50000 THEN '2次チェック中'
-                 WHEN id = 60000 THEN '2次チェック完了'
+                 WHEN id = 20000 THEN '仕分け完了・1次入力前'
+                 WHEN id = 30000 THEN '1次入力中'
+                 WHEN id = 40000 THEN '1次入力完了・2次入力前'
+                 WHEN id = 50000 THEN '2次入力中'
+                 WHEN id = 60000 THEN '2次入力完了'
             ELSE name
             END;
 ;"""

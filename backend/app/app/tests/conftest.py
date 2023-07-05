@@ -1,16 +1,11 @@
 import copy
 import datetime
 import os
-import requests
 from typing import Dict, Generator
 
-import pytest
-from fastapi.testclient import TestClient
-from jose import jwt
-from sqlalchemy.orm import Session
 import boto3
-from botocore import stub
-
+import pytest
+import requests
 from app import crud, schemas
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
@@ -20,117 +15,110 @@ from app.models.assistant_log import AssistantLog
 from app.models.assistant_log_assort import AssistantLogAssort
 from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.models.assistant_log_cross_check import AssistantLogCrossCheck
-from app.models.assistant_log_cross_check_comment import AssistantLogCrossCheckComment
+from app.models.assistant_log_cross_check_comment import \
+    AssistantLogCrossCheckComment
 from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.company import Company
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
-from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
+from app.models.sds_section1 import (SdsSection1Importer,
+                                     SdsSection1Manufacturer)
 from app.models.sds_section2_ghs import (
-    SdsSection2Ghs,
-    SdsSection2GhsReproductiveToxicity,
+    SdsSection2Ghs, SdsSection2GhsReproductiveToxicity,
     SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure,
-)
+    SdsSection2GhsToxicitySingleExposure)
 from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import SdsSection3, SdsSection3Cas
-from app.models.sds_section8 import (
-    SdsSection8,
-    SdsSection8ACGIH,
-    SdsSection8ACGIHCas,
-    SdsSection8ACGIHMaterial,
-    SdsSection8DNELDMEL,
-    SdsSection8DNELDMELCas,
-    SdsSection8DNELDMELMaterial,
-    SdsSection8JSOH,
-    SdsSection8JSOHCas,
-    SdsSection8JSOHMaterial,
-)
+from app.models.sds_section8 import (SdsSection8, SdsSection8ACGIH,
+                                     SdsSection8ACGIHCas,
+                                     SdsSection8ACGIHMaterial,
+                                     SdsSection8DNELDMEL,
+                                     SdsSection8DNELDMELCas,
+                                     SdsSection8DNELDMELMaterial,
+                                     SdsSection8JSOH, SdsSection8JSOHCas,
+                                     SdsSection8JSOHMaterial)
 from app.models.sds_section9 import SdsSection9
 from app.models.sds_section14 import SdsSection14
-from app.models.sds_section15 import SdsSection15, SdsSection15Cas, SdsSection15Material
+from app.models.sds_section15 import (SdsSection15, SdsSection15Cas,
+                                      SdsSection15Material)
 from app.models.sds_type import SdsType
 from app.models.user import User
 from app.models.whitelist_ip import WhitelistIp
 from app.tests.constant.sds import sds_data
-from app.tests.constant.seed import (
-    assistant_user2_department,
-    assistant_user2_email,
-    assistant_user2_name,
-    assistant_user2_phone,
-    assistant_user2_position,
-    assistant_user2_uuid,
-    assistant_user_department,
-    assistant_user_email,
-    assistant_user_name,
-    assistant_user_phone,
-    assistant_user_position,
-    assistant_user_uuid,
-    customer_company_customer_id,
-    customer_company_other_user_department,
-    customer_company_other_user_email,
-    customer_company_other_user_name,
-    customer_company_other_user_phone,
-    customer_company_other_user_position,
-    customer_company_other_user_uuid,
-    customer_company_payment_method_id,
-    customer_company_phone,
-    customer_company_renewed_at,
-    customer_company_sds_name,
-    customer_company_sds_note,
-    customer_company_sds_timestamp,
-    customer_company_sds_url,
-    customer_company_sds_uuid,
-    customer_company_subscribed_at,
-    customer_company_subscription_id,
-    customer_company_subscription_schedule_id,
-    customer_company_user_department,
-    customer_company_user_email,
-    customer_company_user_phone,
-    customer_company_user_position,
-    customer_company_user_uuid,
-    customer_company_uuid,
-    manager_user_department,
-    manager_user_email,
-    manager_user_name,
-    manager_user_phone,
-    manager_user_position,
-    manager_user_uuid,
-    other_customer_company_customer_id,
-    other_customer_company_phone,
-    other_customer_company_sds_name,
-    other_customer_company_sds_note,
-    other_customer_company_sds_timestamp,
-    other_customer_company_sds_uuid,
-    other_customer_company_subscription_id,
-    other_customer_company_user_department,
-    other_customer_company_user_email,
-    other_customer_company_user_phone,
-    other_customer_company_user_position,
-    other_customer_company_user_uuid,
-    other_customer_company_uuid,
-    super_company_name,
-    super_company_phone,
-    super_user_department,
-    super_user_phone,
-    super_user_position,
-    super_user_uuid,
-    supervisor_user2_department,
-    supervisor_user2_email,
-    supervisor_user2_name,
-    supervisor_user2_phone,
-    supervisor_user2_position,
-    supervisor_user2_uuid,
-    supervisor_user_department,
-    supervisor_user_email,
-    supervisor_user_name,
-    supervisor_user_phone,
-    supervisor_user_position,
-    supervisor_user_uuid,
-)
+from app.tests.constant.seed import (assistant_user2_department,
+                                     assistant_user2_email,
+                                     assistant_user2_name,
+                                     assistant_user2_phone,
+                                     assistant_user2_position,
+                                     assistant_user2_uuid,
+                                     assistant_user_department,
+                                     assistant_user_email, assistant_user_name,
+                                     assistant_user_phone,
+                                     assistant_user_position,
+                                     assistant_user_uuid,
+                                     customer_company_customer_id,
+                                     customer_company_other_user_department,
+                                     customer_company_other_user_email,
+                                     customer_company_other_user_name,
+                                     customer_company_other_user_phone,
+                                     customer_company_other_user_position,
+                                     customer_company_other_user_uuid,
+                                     customer_company_payment_method_id,
+                                     customer_company_phone,
+                                     customer_company_renewed_at,
+                                     customer_company_sds_name,
+                                     customer_company_sds_note,
+                                     customer_company_sds_timestamp,
+                                     customer_company_sds_url,
+                                     customer_company_sds_uuid,
+                                     customer_company_subscribed_at,
+                                     customer_company_subscription_id,
+                                     customer_company_subscription_schedule_id,
+                                     customer_company_user_department,
+                                     customer_company_user_email,
+                                     customer_company_user_phone,
+                                     customer_company_user_position,
+                                     customer_company_user_uuid,
+                                     customer_company_uuid,
+                                     manager_user_department,
+                                     manager_user_email, manager_user_name,
+                                     manager_user_phone, manager_user_position,
+                                     manager_user_uuid,
+                                     other_customer_company_customer_id,
+                                     other_customer_company_phone,
+                                     other_customer_company_sds_name,
+                                     other_customer_company_sds_note,
+                                     other_customer_company_sds_timestamp,
+                                     other_customer_company_sds_uuid,
+                                     other_customer_company_subscription_id,
+                                     other_customer_company_user_department,
+                                     other_customer_company_user_email,
+                                     other_customer_company_user_phone,
+                                     other_customer_company_user_position,
+                                     other_customer_company_user_uuid,
+                                     other_customer_company_uuid,
+                                     super_company_name, super_company_phone,
+                                     super_user_department, super_user_phone,
+                                     super_user_position, super_user_uuid,
+                                     supervisor_user2_department,
+                                     supervisor_user2_email,
+                                     supervisor_user2_name,
+                                     supervisor_user2_phone,
+                                     supervisor_user2_position,
+                                     supervisor_user2_uuid,
+                                     supervisor_user_department,
+                                     supervisor_user_email,
+                                     supervisor_user_name,
+                                     supervisor_user_phone,
+                                     supervisor_user_position,
+                                     supervisor_user_uuid)
 from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
+from botocore import stub
+from fastapi.testclient import TestClient
+from jose import jwt
+from sqlalchemy.orm import Session
 
 
 @pytest.fixture(scope="function")
@@ -1148,7 +1136,7 @@ def create_sds_processed() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_cross_check_done() -> Sds:
+def create_sds_second_check_processing() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
@@ -1159,244 +1147,7 @@ def create_sds_cross_check_done() -> Sds:
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.CROSSCHECK_DONE,
-        note=customer_company_sds_note,
-        sds_products=[
-            schemas.sds_product.SdsProductCreate(
-                name="手のひら用消毒液",
-                sds_id=customer_company_sds_uuid,
-                deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    bomb=False,
-                    fire=False,
-                    fire_circle=False,
-                    gas=False,
-                    toxic=False,
-                    corrosion=False,
-                    exclamation=False,
-                    health=False,
-                    environment=False,
-                    signal_words="",
-                ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
-                sds_section1_importers=[
-                    schemas.sds_section1.SdsSection1ImporterCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=0,
-                        name="田中商事株式会社",
-                        address="東京都中央区築地1-2-3",
-                        phone="012-333-333",
-                    ),
-                ],
-                sds_section1_manufacturers=[
-                    schemas.sds_section1.SdsSection1ManufacturerCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=0,
-                        name="富士陶業株式会社",
-                        address="静岡県大和1-3-3",
-                        phone="084-587-8201",
-                    ),
-                ],
-                sds_section8_jsoh_list=[
-                    schemas.sds_section8.SdsSection8JSOHCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
-                        ppm="100ppm",
-                        amount="10g<",
-                        other="コメント",
-                        material_list=[
-                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
-                                material_name="エタノール",
-                                cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
-                                        cas_number="123-111-4444",
-                                    )
-                                ],
-                            ),
-                        ],
-                    )
-                ],
-                sds_section8_dnel_dmel_list=[
-                    schemas.sds_section8.SdsSection8DNELDMELCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
-                        ppm="250ppm",
-                        amount="10mg<",
-                        other="その他",
-                        material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
-                                material_name="エタノール",
-                                cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
-                                        cas_number="123-111-4444",
-                                    )
-                                ],
-                            ),
-                        ],
-                    )
-                ],
-                sds_section8_acgih_list=[
-                    schemas.sds_section8.SdsSection8ACGIHCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        category="TLV-TWA",
-                        ppm="300ppm<",
-                        amount="10mg以下",
-                        other="コメント",
-                        material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
-                                material_name="エタノール",
-                                cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
-                                        cas_number="123-111-4444",
-                                    )
-                                ],
-                            ),
-                        ],
-                    )
-                ],
-                sds_section9_list=[
-                    schemas.sds_section9.SdsSection9Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=0,
-                        condition="気体",
-                        flash_point="1200℃",
-                        physical_condition="気体",
-                        form="気体",
-                        measurement_method="COC",
-                    )
-                ],
-            ),
-        ],
-        sds_section8_list=[
-            schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
-            )
-        ],
-        sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
-        ),
-        sds_type=schemas.sds_type.SdsTypeCreate(
-            sds_id=customer_company_sds_uuid,
-            language_id=LanguageId.JA,
-            fee=0,
-            is_embedded=False,
-            deleted_at=None,
-        ),
-    )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
-    sds = crud.sds.get_sds(
-        session,
-        uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
-        has_sds_type=True,
-    )  # noqa: F841
-    res = copy.deepcopy(sds)
-
-    return res
-
-
-@pytest.fixture(scope="function")
-def create_sds_cross_checking() -> Sds:
-    session = SessionLocal()
-    sds_in = schemas.sds.SdsCreate(
-        uuid=customer_company_sds_uuid,
-        company_id=customer_company_uuid,
-        deleted_at=None,
-        name=customer_company_sds_name,
-        timestamp=customer_company_sds_timestamp,
-        updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.CROSSCHECKING,
+        status_id=StatusId.SECOND_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
@@ -1603,7 +1354,7 @@ def create_sds_cross_checking() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sdses_analisys_completed():
+def create_sdses_assort_done():
     session = SessionLocal()
 
     sds_in_list = [
@@ -1615,7 +1366,7 @@ def create_sdses_analisys_completed():
             timestamp=customer_company_sds_timestamp,
             updated_by=customer_company_user_uuid,
             published_at=datetime.date(2015, 4, 14),
-            status_id=StatusId.ANALIZED,
+            status_id=StatusId.ASSORT_DONE,
             note=customer_company_sds_note,
             sds_products=[
                 schemas.sds_product.SdsProductCreate(
@@ -1843,7 +1594,7 @@ def create_sdses_analisys_completed():
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_completed() -> Sds:
+def create_sds_assort() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
@@ -2130,7 +1881,7 @@ def create_sds_analisys_completed() -> Sds:
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_checking_nodata():
+def create_sds_first_check_processing_nodata():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
@@ -2141,7 +1892,7 @@ def create_sds_analisys_checking_nodata():
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
-        status_id=StatusId.ASSISTANT_CHECKING,
+        status_id=StatusId.FIRST_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[],
         sds_section8_list=[],
@@ -2183,7 +1934,7 @@ def create_sds_analisys_checking_nodata():
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_checking():
+def create_sds_first_check_processing():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
@@ -2194,7 +1945,7 @@ def create_sds_analisys_checking():
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.ASSISTANT_CHECKING,
+        status_id=StatusId.FIRST_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
@@ -2420,7 +2171,7 @@ def create_sds_analisys_checking():
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_assistant_done():
+def create_sds_first_check_done():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
@@ -2431,7 +2182,7 @@ def create_sds_analisys_assistant_done():
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.ASSISTANT_DONE,
+        status_id=StatusId.FIRST_CHECK_DONE,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
@@ -2669,7 +2420,7 @@ def create_sds_analisys_assistant_done():
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_cross_checking():
+def create_sds_second_check_done() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
@@ -2680,244 +2431,7 @@ def create_sds_analisys_cross_checking():
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.CROSSCHECKING,
-        note=customer_company_sds_note,
-        sds_products=[
-            schemas.sds_product.SdsProductCreate(
-                name="customer_company_sds_uuid",
-                sds_id=customer_company_sds_uuid,
-                deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    bomb=False,
-                    fire=False,
-                    fire_circle=False,
-                    gas=False,
-                    toxic=False,
-                    corrosion=False,
-                    exclamation=False,
-                    health=False,
-                    environment=False,
-                    signal_words="",
-                ),
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
-                sds_section1_importers=[
-                    schemas.sds_section1.SdsSection1ImporterCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=0,
-                        name="田中商事株式会社",
-                        address="東京都中央区築地1-2-3",
-                        phone="012-333-333",
-                    ),
-                ],
-                sds_section1_manufacturers=[
-                    schemas.sds_section1.SdsSection1ManufacturerCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=0,
-                        name="富士陶業株式会社",
-                        address="静岡県大和1-3-3",
-                        phone="084-587-8201",
-                    ),
-                ],
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section8_jsoh_list=[
-                    schemas.sds_section8.SdsSection8JSOHCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
-                        ppm="100ppm",
-                        amount="10g<",
-                        other="コメント",
-                        material_list=[
-                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
-                                material_name="エタノール",
-                                cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
-                                        cas_number="123-111-4444",
-                                    )
-                                ],
-                            ),
-                        ],
-                    )
-                ],
-                sds_section8_dnel_dmel_list=[
-                    schemas.sds_section8.SdsSection8DNELDMELCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
-                        ppm="250ppm",
-                        amount="10mg<",
-                        other="その他",
-                        material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
-                                material_name="エタノール",
-                                cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
-                                        cas_number="123-111-4444",
-                                    )
-                                ],
-                            ),
-                        ],
-                    )
-                ],
-                sds_section8_acgih_list=[
-                    schemas.sds_section8.SdsSection8ACGIHCreate(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
-                        category="TLV-TWA",
-                        ppm="300ppm<",
-                        amount="10mg以下",
-                        other="コメント",
-                        material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
-                                material_name="エタノール",
-                                cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
-                                        cas_number="123-111-4444",
-                                    )
-                                ],
-                            ),
-                        ],
-                    )
-                ],
-                sds_section9_list=[
-                    schemas.sds_section9.SdsSection9Create(
-                        sds_id=customer_company_sds_uuid,
-                        sds_product_id=0,
-                        condition="気体",
-                        flash_point="1200℃",
-                        physical_condition="気体",
-                        form="気体",
-                        measurement_method="COC",
-                    )
-                ],
-            ),
-        ],
-        sds_section8_list=[
-            schemas.sds_section8.SdsSection8Create(
-                sds_id=customer_company_sds_uuid, skin_protection="あり",
-            )
-        ],
-        sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
-        ),
-        sds_type=schemas.sds_type.SdsTypeCreate(
-            sds_id=customer_company_sds_uuid,
-            language_id=LanguageId.JA,
-            fee=0,
-            is_embedded=False,
-            deleted_at=None,
-        ),
-    )
-    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
-    session.commit()
-    sds = crud.sds.get_sds(
-        session,
-        uuid=customer_company_sds_uuid,
-        has_product=True,
-        has_section1=True,
-        has_section2=True,
-        has_section3=True,
-        has_section8=True,
-        has_section8_acgih=True,
-        has_section8_jsoh=True,
-        has_section8_dnel_dmel=True,
-        has_section9=True,
-        has_section14=True,
-        has_section15=True,
-        has_assistant_log=True,
-        has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
-        has_sds_type=True,
-    )  # noqa: F841
-    res = copy.deepcopy(sds)
-
-    return res
-
-
-@pytest.fixture(scope="function")
-def create_sds_analisys_cross_check_done():
-    session = SessionLocal()
-    sds_in = schemas.sds.SdsCreate(
-        uuid=customer_company_sds_uuid,
-        company_id=customer_company_uuid,
-        deleted_at=None,
-        name=customer_company_sds_name,
-        timestamp=customer_company_sds_timestamp,
-        updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.CROSSCHECK_DONE,
+        status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
@@ -3428,7 +2942,7 @@ def create_sds_analisys_processed():
 
 
 @pytest.fixture(scope="function")
-def create_sds_analisys_not_completed():
+def create_sds_uploading():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
         uuid=customer_company_sds_uuid,
@@ -3439,7 +2953,7 @@ def create_sds_analisys_not_completed():
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
-        status_id=StatusId.PROCESSING,
+        status_id=StatusId.UPLOADING,
         note=customer_company_sds_note,
         sds_products=[],
         sds_section8_list=[
@@ -3485,7 +2999,7 @@ def create_sds_analisys_not_completed():
 
 
 @pytest.fixture(scope="function")
-def create_other_company_sds_analisys_completed():
+def create_other_company_sds_assort_done():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
         uuid=other_customer_company_sds_uuid,
@@ -3496,7 +3010,7 @@ def create_other_company_sds_analisys_completed():
         updated_by=other_customer_company_user_uuid,
         published_at=None,
         revised_at=None,
-        status_id=StatusId.ANALIZED,
+        status_id=StatusId.ASSORT_DONE,
         note=other_customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
@@ -5988,7 +5502,7 @@ def create_sds_before_upload_section8():
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.CROSSCHECKING,
+        status_id=StatusId.SECOND_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(

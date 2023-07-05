@@ -39,28 +39,28 @@ export const quotations: Array<FormItem> = [
 
 export const statusList: Array<FormItem> = [
   {
-    value: StatusId.PROCESSING.value,
-    text: StatusId.PROCESSING.text,
+    value: StatusId.UPLOADING.value,
+    text: StatusId.UPLOADING.text,
     disabled: true,
   },
   {
-    value: StatusId.ANALIZED.value,
-    text: StatusId.ANALIZED.text,
+    value: StatusId.ASSORT_DONE.value,
+    text: StatusId.ASSORT_DONE.text,
     disabled: true,
   },
   {
-    value: StatusId.ASSISTANT_CHECKING.value,
-    text: StatusId.ASSISTANT_CHECKING.text,
+    value: StatusId.FIRST_CHECK_PROCESSING.value,
+    text: StatusId.FIRST_CHECK_PROCESSING.text,
     disabled: true,
   },
   {
-    value: StatusId.CROSSCHECKING.value,
-    text: StatusId.CROSSCHECKING.text,
+    value: StatusId.SECOND_CHECK_PROCESSING.value,
+    text: StatusId.SECOND_CHECK_PROCESSING.text,
     disabled: true,
   },
   {
-    value: StatusId.CROSSCHECK_DONE.value,
-    text: StatusId.CROSSCHECK_DONE.text,
+    value: StatusId.SECOND_CHECK_DONE.value,
+    text: StatusId.SECOND_CHECK_DONE.text,
     disabled: true,
   },
   // 現状使われていないものなので、コメントアウト
@@ -70,19 +70,19 @@ export const statusList: Array<FormItem> = [
 ];
 
 export const adminStatusList: Array<FormItem> = [
-  { value: StatusId.PROCESSING.value, text: StatusId.PROCESSING.adminText },
-  { value: StatusId.ANALIZED.value, text: StatusId.ANALIZED.adminText },
+  { value: StatusId.UPLOADING.value, text: StatusId.UPLOADING.adminText },
+  { value: StatusId.ASSORT_DONE.value, text: StatusId.ASSORT_DONE.adminText },
   {
-    value: StatusId.ASSISTANT_CHECKING.value,
-    text: StatusId.ASSISTANT_CHECKING.adminText,
+    value: StatusId.FIRST_CHECK_PROCESSING.value,
+    text: StatusId.FIRST_CHECK_PROCESSING.adminText,
   },
   {
-    value: StatusId.CROSSCHECKING.value,
-    text: StatusId.CROSSCHECKING.adminText,
+    value: StatusId.SECOND_CHECK_PROCESSING.value,
+    text: StatusId.SECOND_CHECK_PROCESSING.adminText,
   },
   {
-    value: StatusId.CROSSCHECK_DONE.value,
-    text: StatusId.CROSSCHECK_DONE.adminText,
+    value: StatusId.SECOND_CHECK_DONE.value,
+    text: StatusId.SECOND_CHECK_DONE.adminText,
   },
   // 現状使われていないものなので、コメントアウト
   // { value: StatusId.PROCESSED.value, text: StatusId.PROCESSED.adminText },

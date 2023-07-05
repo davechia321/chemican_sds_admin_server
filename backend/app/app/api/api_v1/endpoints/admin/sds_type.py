@@ -2,6 +2,14 @@ import os
 from datetime import datetime
 from typing import Any, Optional
 
+from app import crud
+from app.api import deps
+from app.constant.enum import LanguageId, StatusId
+from app.models.user import User
+from app.plugin.cloud_logger import CloudLogger
+from app.schemas.assistant_log import AssistantLogCreate
+from app.schemas.sds import SdsUpdateStatusId
+from app.schemas.sds_type import SdsTypeUpdate
 from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -9,15 +17,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import jwt
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-
-from app import crud
-from app.api import deps
-from app.constant.enum import LanguageId, StatusId
-from app.models.user import User
-from app.schemas.assistant_log import AssistantLogCreate
-from app.schemas.sds import SdsUpdateStatusId
-from app.schemas.sds_type import SdsTypeUpdate
-from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -102,12 +101,12 @@ def create_sds_type(
         if sds_type is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-        # 日本語か英語の場合は、SDSのステータスをANALIZEDに変更する
+        # 日本語か英語の場合は、SDSのステータスをASSORT_DONEに変更する
         if language_id == LanguageId.JA or language_id == LanguageId.EN:
             crud.sds.update_sds_status_id(
                 db=db,
                 sds_id=sds.uuid,
-                obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED),
+                obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT_DONE),
             )
 
         obj_in = SdsTypeUpdate(
@@ -140,7 +139,7 @@ def update_sds_type(
         sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if sds is None or sds.status_id is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
-        if sds.status_id >= StatusId.ANALIZED:
+        if sds.status_id >= StatusId.ASSORT_DONE:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
@@ -157,7 +156,7 @@ def update_sds_type(
         sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
         crud.sds.update_sds_status_id(
-            db=db, sds_id=sds_id, obj_in=SdsUpdateStatusId(status_id=StatusId.ANALIZED)
+            db=db, sds_id=sds_id, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT_DONE)
         )
 
         db.commit()
@@ -183,7 +182,7 @@ def update_sds_type_and_assistant_log_start(
         sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if sds is None or sds.status_id is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
-        if sds.status_id >= StatusId.ANALIZED:
+        if sds.status_id >= StatusId.ASSORT_DONE:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
@@ -214,7 +213,7 @@ def update_sds_type_and_assistant_log_start(
         crud.sds.update_sds_status_id(
             db=db,
             sds_id=sds_id,
-            obj_in=SdsUpdateStatusId(status_id=StatusId.ASSISTANT_CHECKING),
+            obj_in=SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_PROCESSING),
         )
 
         db.commit()

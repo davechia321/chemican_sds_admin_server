@@ -42,7 +42,7 @@ const fetchSdses = async (): Promise<void> => {
   isLoadingSdses.value = true;
 
   assistantLogCrossChecks.value.splice(0);
-  const statusIdList = [StatusId.CROSSCHECKING.value];
+  const statusIdList = [StatusId.SECOND_CHECK_PROCESSING.value];
   const res = await dispatchAdminGetAssistantLogCrossChecksWithSds(store, {
     userId: store.state.main.userProfile.uuid,
     page: page.value - 1,
