@@ -113,7 +113,7 @@ class StatusId(IntEnum):
         if self is self.PROCESSING:
             return "分析前"
         if self is self.ASSORT:
-            return "分析中"
+            return "分析前"
         if self is self.ANALIZED:
             return "分析中"
         if self is self.ASSISTANT_CHECKING:
@@ -136,19 +136,19 @@ class StatusId(IntEnum):
         if self is self.DEFAULT:
             return ""
         if self is self.PROCESSING:
-            return "処理中"
+            return "アップロード中"
         if self is self.ASSORT:
             return "再仕分け中"
         if self is self.ANALIZED:
-            return "分析前"
+            return "仕分け完了・1次チェック前"
         if self is self.ASSISTANT_CHECKING:
-            return "1次入力中"
+            return "1次チェック中"
         if self is self.ASSISTANT_DONE:
-            return "1次入力完了"
+            return "1次チェック完了・2次チェック前"
         if self is self.CROSSCHECKING:
-            return "2次入力中"
+            return "2次チェック中"
         if self is self.CROSSCHECK_DONE:
-            return "2次入力完了"
+            return "2次チェック完了"
         if self is self.PROCESSED:
             return "ユーザー編集中"
         if self is self.COMPLETED:

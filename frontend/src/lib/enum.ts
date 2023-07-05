@@ -59,28 +59,28 @@ export class StatusId {
   private static readonly _values: StatusId[] = [];
 
   static readonly DEFAULT = new StatusId(0, '', '');
-  static readonly PROCESSING = new StatusId(10000, '処理中', '');
-  static readonly ASSORT = new StatusId(15000, '再仕分け中', '開始前');
-  static readonly ANALIZED = new StatusId(20000, '分析前', '開始前');
+  static readonly PROCESSING = new StatusId(10000, '分析前', 'アップロード中');
+  static readonly ASSORT = new StatusId(15000, '分析前', '再仕分け中');
+  static readonly ANALIZED = new StatusId(20000, '分析前', '仕分け完了・1次チェック前');
   static readonly ASSISTANT_CHECKING = new StatusId(
     30000,
     '分析中(削除不可)',
-    '作業中'
+    '1次チェック中'
   );
   static readonly ASSISTANT_DONE = new StatusId(
     40000,
     '分析中(削除不可)',
-    '一次入力完了'
+    '1次チェック完了・2次チェック前'
   );
   static readonly CROSSCHECKING = new StatusId(
     50000,
     '分析中(削除不可)',
-    'ダブルチェック中'
+    '2次チェック中'
   );
   static readonly CROSSCHECK_DONE = new StatusId(
     60000,
     '分析完了',
-    'ダブルチェック完了'
+    '2次チェック完了'
   );
   static readonly PROCESSED = new StatusId(70000, '編集中', 'ユーザー編集中');
   static readonly COMPLETED = new StatusId(80000, '完了', '完了');
