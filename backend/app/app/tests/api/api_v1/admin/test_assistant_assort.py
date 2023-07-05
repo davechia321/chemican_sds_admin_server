@@ -1,9 +1,8 @@
 import datetime
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.core.config import settings
+from fastapi.testclient import TestClient
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -12,7 +11,7 @@ def test_create_assistant_logs_assort_success_with_admin_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_admin_company,
     create_admin_user,
     superuser_token_headers,
@@ -20,7 +19,7 @@ def test_create_assistant_logs_assort_success_with_admin_user(
 ) -> None:
     data = {
         "user_id": create_admin_user.uuid,
-        "sds_id": create_sds_analisys_checking.uuid,
+        "sds_id": create_sds_first_check_processing.uuid,
         "comment": "test",
     }
     r = client.post(
@@ -38,7 +37,7 @@ def test_create_assistant_logs_assort_success_with_manager_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_admin_company,
     create_manager_user,
     manager_user_token_headers,
@@ -46,7 +45,7 @@ def test_create_assistant_logs_assort_success_with_manager_user(
 ) -> None:
     data = {
         "user_id": create_manager_user.uuid,
-        "sds_id": create_sds_analisys_checking.uuid,
+        "sds_id": create_sds_first_check_processing.uuid,
         "comment": "test",
     }
     r = client.post(
@@ -64,7 +63,7 @@ def test_create_assistant_logs_assort_success_with_superviser_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_admin_company,
     create_supervisor_user,
     supervisor_user_token_headers,
@@ -72,7 +71,7 @@ def test_create_assistant_logs_assort_success_with_superviser_user(
 ) -> None:
     data = {
         "user_id": create_supervisor_user.uuid,
-        "sds_id": create_sds_analisys_checking.uuid,
+        "sds_id": create_sds_first_check_processing.uuid,
         "comment": "test",
     }
     r = client.post(
@@ -90,7 +89,7 @@ def test_create_assistant_logs_assort_success_with_assistant_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -98,7 +97,7 @@ def test_create_assistant_logs_assort_success_with_assistant_user(
 ) -> None:
     data = {
         "user_id": create_assistant_user.uuid,
-        "sds_id": create_sds_analisys_checking.uuid,
+        "sds_id": create_sds_first_check_processing.uuid,
         "comment": "test",
     }
     r = client.post(
@@ -116,7 +115,7 @@ def test_create_assistant_logs_assort_fail_with_assistant_done(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_admin_user,
     superuser_token_headers,
@@ -124,7 +123,7 @@ def test_create_assistant_logs_assort_fail_with_assistant_done(
 ) -> None:
     data = {
         "user_id": create_admin_user.uuid,
-        "sds_id": create_sds_analisys_assistant_done.uuid,
+        "sds_id": create_sds_first_check_done.uuid,
         "comment": "test",
     }
     r = client.post(
@@ -142,14 +141,14 @@ def test_create_assistant_logs_assort_fail_with_normal_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     normal_user_token_headers,
     teardown,
 ) -> None:
     data = {
         "user_id": create_user.uuid,
-        "sds_id": create_sds_analisys_assistant_done.uuid,
+        "sds_id": create_sds_first_check_done.uuid,
         "comment": "test",
     }
     r = client.post(
@@ -167,7 +166,7 @@ def test_get_assistant_logs_assorts_success_with_assistant_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log_assort,
@@ -175,7 +174,7 @@ def test_get_assistant_logs_assorts_success_with_assistant_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_analisys_assistant_done.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_first_check_done.uuid}",  # noqa
         headers=assistant_user_token_headers,
     )
 
@@ -191,7 +190,7 @@ def test_get_assistant_logs_assorts_fail_with_normal_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_assistant_user,
     create_assistant_log_assort,
@@ -199,7 +198,7 @@ def test_get_assistant_logs_assorts_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_analisys_assistant_done.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/log/assorts/{create_sds_first_check_done.uuid}",  # noqa
         headers=normal_user_token_headers,
     )
 

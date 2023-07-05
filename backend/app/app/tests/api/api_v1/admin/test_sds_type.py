@@ -13,14 +13,14 @@ def test_admin_create_en_sds_type_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     language_detect_api_token_headers,
     db,
     teardown,
 ) -> None:
-    resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
+    resource_name = f"sds/{create_company.uuid}/{create_sds_assort.timestamp}.{create_sds_assort.name}"
 
     storage_client = storage.Client()
     bucket_name = "sds-scan-dev"
@@ -30,7 +30,7 @@ def test_admin_create_en_sds_type_success(
     blob = bucket.blob(resource_name)
     blob.upload_from_filename(file_path)
 
-    assert create_sds_analisys_completed.status_id == StatusId.ASSORT
+    assert create_sds_assort.status_id == StatusId.ASSORT
 
     data = {
         "detected_language": "en",
@@ -47,18 +47,18 @@ def test_admin_create_en_sds_type_success(
     assert r.status_code == 200
 
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
     assert sds_type.fee == 250
     assert sds_type.is_embedded == data["is_embedded"]
 
-    timestamp = create_sds_analisys_completed.timestamp
-    name = create_sds_analisys_completed.name
+    timestamp = create_sds_assort.timestamp
+    name = create_sds_assort.name
 
     sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
     assert sds.status_id == StatusId.ASSORT_DONE
@@ -69,14 +69,14 @@ def test_admin_create_ja_sds_type_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     language_detect_api_token_headers,
     db,
     teardown,
 ) -> None:
-    resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
+    resource_name = f"sds/{create_company.uuid}/{create_sds_assort.timestamp}.{create_sds_assort.name}"
 
     storage_client = storage.Client()
     bucket_name = "sds-scan-dev"
@@ -86,7 +86,7 @@ def test_admin_create_ja_sds_type_success(
     blob = bucket.blob(resource_name)
     blob.upload_from_filename(file_path)
 
-    assert create_sds_analisys_completed.status_id == StatusId.ASSORT
+    assert create_sds_assort.status_id == StatusId.ASSORT
 
     data = {
         "detected_language": "ja",
@@ -103,18 +103,18 @@ def test_admin_create_ja_sds_type_success(
     assert r.status_code == 200
 
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
     assert sds_type.fee == 250
     assert sds_type.is_embedded == data["is_embedded"]
 
-    timestamp = create_sds_analisys_completed.timestamp
-    name = create_sds_analisys_completed.name
+    timestamp = create_sds_assort.timestamp
+    name = create_sds_assort.name
 
     sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
     assert sds.status_id == StatusId.ASSORT_DONE
@@ -125,14 +125,14 @@ def test_admin_create_cn_sds_type_success_dont_change_status(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     language_detect_api_token_headers,
     db,
     teardown,
 ) -> None:
-    resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
+    resource_name = f"sds/{create_company.uuid}/{create_sds_assort.timestamp}.{create_sds_assort.name}"
 
     storage_client = storage.Client()
     bucket_name = "sds-scan-dev"
@@ -142,7 +142,7 @@ def test_admin_create_cn_sds_type_success_dont_change_status(
     blob = bucket.blob(resource_name)
     blob.upload_from_filename(file_path)
 
-    assert create_sds_analisys_completed.status_id == StatusId.ASSORT
+    assert create_sds_assort.status_id == StatusId.ASSORT
 
     data = {
         "detected_language": "cn",
@@ -159,18 +159,18 @@ def test_admin_create_cn_sds_type_success_dont_change_status(
     assert r.status_code == 200
 
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
     assert sds_type.fee == 0
     assert sds_type.is_embedded == data["is_embedded"]
 
-    timestamp = create_sds_analisys_completed.timestamp
-    name = create_sds_analisys_completed.name
+    timestamp = create_sds_assort.timestamp
+    name = create_sds_assort.name
 
     sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
     assert sds.status_id == StatusId.ASSORT
@@ -181,14 +181,14 @@ def test_admin_create_kr_sds_type_success_dont_change_status(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     language_detect_api_token_headers,
     db,
     teardown,
 ) -> None:
-    resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
+    resource_name = f"sds/{create_company.uuid}/{create_sds_assort.timestamp}.{create_sds_assort.name}"
 
     storage_client = storage.Client()
     bucket_name = "sds-scan-dev"
@@ -198,7 +198,7 @@ def test_admin_create_kr_sds_type_success_dont_change_status(
     blob = bucket.blob(resource_name)
     blob.upload_from_filename(file_path)
 
-    assert create_sds_analisys_completed.status_id == StatusId.ASSORT
+    assert create_sds_assort.status_id == StatusId.ASSORT
 
     data = {
         "detected_language": "kr",
@@ -215,18 +215,18 @@ def test_admin_create_kr_sds_type_success_dont_change_status(
     assert r.status_code == 200
 
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
     assert sds_type.fee == 0
     assert sds_type.is_embedded == data["is_embedded"]
 
-    timestamp = create_sds_analisys_completed.timestamp
-    name = create_sds_analisys_completed.name
+    timestamp = create_sds_assort.timestamp
+    name = create_sds_assort.name
 
     sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
     assert sds.status_id == StatusId.ASSORT
@@ -237,14 +237,14 @@ def test_admin_create_es_sds_type_success_dont_change_status(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     language_detect_api_token_headers,
     db,
     teardown,
 ) -> None:
-    resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
+    resource_name = f"sds/{create_company.uuid}/{create_sds_assort.timestamp}.{create_sds_assort.name}"
 
     storage_client = storage.Client()
     bucket_name = "sds-scan-dev"
@@ -254,7 +254,7 @@ def test_admin_create_es_sds_type_success_dont_change_status(
     blob = bucket.blob(resource_name)
     blob.upload_from_filename(file_path)
 
-    assert create_sds_analisys_completed.status_id == StatusId.ASSORT
+    assert create_sds_assort.status_id == StatusId.ASSORT
 
     data = {
         "detected_language": "es",
@@ -271,18 +271,18 @@ def test_admin_create_es_sds_type_success_dont_change_status(
     assert r.status_code == 200
 
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
     assert sds_type.fee == 0
     assert sds_type.is_embedded == data["is_embedded"]
 
-    timestamp = create_sds_analisys_completed.timestamp
-    name = create_sds_analisys_completed.name
+    timestamp = create_sds_assort.timestamp
+    name = create_sds_assort.name
 
     sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
     assert sds.status_id == StatusId.ASSORT
@@ -293,14 +293,14 @@ def test_admin_create_de_sds_type_success_dont_change_status(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     language_detect_api_token_headers,
     db,
     teardown,
 ) -> None:
-    resource_name = f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}"
+    resource_name = f"sds/{create_company.uuid}/{create_sds_assort.timestamp}.{create_sds_assort.name}"
 
     storage_client = storage.Client()
     bucket_name = "sds-scan-dev"
@@ -310,7 +310,7 @@ def test_admin_create_de_sds_type_success_dont_change_status(
     blob = bucket.blob(resource_name)
     blob.upload_from_filename(file_path)
 
-    assert create_sds_analisys_completed.status_id == StatusId.ASSORT
+    assert create_sds_assort.status_id == StatusId.ASSORT
 
     data = {
         "detected_language": "de",
@@ -327,18 +327,18 @@ def test_admin_create_de_sds_type_success_dont_change_status(
     assert r.status_code == 200
 
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == LanguageId.from_name(name=data["detected_language"])
 
     assert sds_type.fee == 0
     assert sds_type.is_embedded == data["is_embedded"]
 
-    timestamp = create_sds_analisys_completed.timestamp
-    name = create_sds_analisys_completed.name
+    timestamp = create_sds_assort.timestamp
+    name = create_sds_assort.name
 
     sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
     assert sds.status_id == StatusId.ASSORT
@@ -350,7 +350,7 @@ def test_admin_create_sds_type_failed_with_wrong_token(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     language_detect_api_wrong_token_headers,
@@ -361,7 +361,7 @@ def test_admin_create_sds_type_failed_with_wrong_token(
         "detected_language": "en",
         "is_embedded": True,
         "fee": 200,
-        "resource_name": f"sds/{create_company.uuid}/{create_sds_analisys_completed.timestamp}.{create_sds_analisys_completed.name}",
+        "resource_name": f"sds/{create_company.uuid}/{create_sds_assort.timestamp}.{create_sds_assort.name}",
     }
 
     r = client.post(
@@ -378,7 +378,7 @@ def test_admin_create_sds_type_failed_with_wrong_resource_name(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     language_detect_api_token_headers,
@@ -389,7 +389,7 @@ def test_admin_create_sds_type_failed_with_wrong_resource_name(
         "detected_language": "en",
         "is_embedded": True,
         "fee": 200,
-        "resource_name": f"sds/{create_company.uuid}/1675736311.{create_sds_analisys_completed.name}",
+        "resource_name": f"sds/{create_company.uuid}/1675736311.{create_sds_assort.name}",
     }
 
     r = client.post(
@@ -406,7 +406,7 @@ def test_admin_update_sds_type_success_with_admin(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     superuser_token_headers,
     db,
@@ -414,24 +414,24 @@ def test_admin_update_sds_type_success_with_admin(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}",  # noqa
         headers=superuser_token_headers,
         json=data,
     )
     assert r.status_code == 200
 
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == data["language_id"]
     assert sds_type.fee == data["fee"]
     assert sds_type.is_embedded == data["is_embedded"]
@@ -443,7 +443,7 @@ def test_admin_update_sds_type_success_with_manager(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_manager_user,
     manager_user_token_headers,
@@ -452,23 +452,23 @@ def test_admin_update_sds_type_success_with_manager(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}",  # noqa
         headers=manager_user_token_headers,
         json=data,
     )
     assert r.status_code == 200
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == data["language_id"]
     assert sds_type.fee == data["fee"]
     assert sds_type.is_embedded == data["is_embedded"]
@@ -480,7 +480,7 @@ def test_admin_update_sds_type_fail_with_supervisor(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     supervisor_user_token_headers,
@@ -489,13 +489,13 @@ def test_admin_update_sds_type_fail_with_supervisor(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}",  # noqa
         headers=supervisor_user_token_headers,
         json=data,
     )
@@ -508,7 +508,7 @@ def test_admin_update_sds_type_fail_with_assistant(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -517,13 +517,13 @@ def test_admin_update_sds_type_fail_with_assistant(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}",  # noqa
         headers=assistant_user_token_headers,
         json=data,
     )
@@ -536,7 +536,7 @@ def test_admin_update_sds_type_fail_with_normal_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     normal_user_token_headers,
     db,
@@ -544,13 +544,13 @@ def test_admin_update_sds_type_fail_with_normal_user(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -563,7 +563,7 @@ def test_admin_update_sds_type_fail_with_wrong_uuid(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     superuser_token_headers,
     db,
@@ -571,7 +571,7 @@ def test_admin_update_sds_type_fail_with_wrong_uuid(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
@@ -590,7 +590,7 @@ def test_admin_update_sds_type_fail_with_assistant_checking(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_superuser,
     superuser_token_headers,
     db,
@@ -598,13 +598,13 @@ def test_admin_update_sds_type_fail_with_assistant_checking(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_checking.uuid,
+        "sds_id": create_sds_first_check_processing.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_checking.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_first_check_processing.uuid}",  # noqa
         headers=superuser_token_headers,
         json=data,
     )
@@ -617,7 +617,7 @@ def test_admin_update_sds_type_success_and_assistant_log_start_with_admin(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     superuser_token_headers,
     db,
@@ -625,35 +625,35 @@ def test_admin_update_sds_type_success_and_assistant_log_start_with_admin(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=superuser_token_headers,
         json=data,
     )
     assert r.status_code == 200
 
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == data["language_id"]
     assert sds_type.fee == data["fee"]
     assert sds_type.is_embedded == data["is_embedded"]
 
     sds_types = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(sds_types) == 1
     assert sds_types[0].user_id == create_superuser["user"].uuid
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_assort.uuid)
     assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING
 
 
@@ -663,7 +663,7 @@ def test_admin_update_sds_type_and_assistant_log_start_success_with_manager(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_manager_user,
     manager_user_token_headers,
@@ -672,34 +672,34 @@ def test_admin_update_sds_type_and_assistant_log_start_success_with_manager(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=manager_user_token_headers,
         json=data,
     )
     assert r.status_code == 200
     sds_type = crud.sds_type.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
 
     assert sds_type is not None
-    assert sds_type.sds_id == create_sds_analisys_completed.uuid
+    assert sds_type.sds_id == create_sds_assort.uuid
     assert sds_type.language_id == data["language_id"]
     assert sds_type.fee == data["fee"]
     assert sds_type.is_embedded == data["is_embedded"]
 
     sds_types = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(sds_types) == 1
     assert sds_types[0].user_id == create_manager_user.uuid
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_assort.uuid)
     assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING
 
 
@@ -709,7 +709,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_supervisor(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     supervisor_user_token_headers,
@@ -718,20 +718,20 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_supervisor(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=supervisor_user_token_headers,
         json=data,
     )
     assert r.status_code == 403
 
     sds_types = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(sds_types) == 0
 
@@ -742,7 +742,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -751,20 +751,20 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=assistant_user_token_headers,
         json=data,
     )
     assert r.status_code == 403
 
     sds_types = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(sds_types) == 0
 
@@ -775,7 +775,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_normal_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     normal_user_token_headers,
     db,
@@ -783,20 +783,20 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_normal_user(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
     assert r.status_code == 403
 
     sds_types = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(sds_types) == 0
 
@@ -807,7 +807,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_wrong_uuid(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     superuser_token_headers,
     db,
@@ -815,7 +815,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_wrong_uuid(
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
@@ -828,7 +828,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_wrong_uuid(
     assert r.status_code == 400
 
     sds_types = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(sds_types) == 0
 
@@ -839,7 +839,7 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant_check
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking,
+    create_sds_first_check_processing,
     create_superuser,
     superuser_token_headers,
     db,
@@ -847,19 +847,19 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant_check
 ) -> None:
     data = {
         "id": 1,
-        "sds_id": create_sds_analisys_checking.uuid,
+        "sds_id": create_sds_first_check_processing.uuid,
         "language_id": LanguageId.EN,
         "is_embedded": True,
         "fee": 10000,
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_analisys_checking.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/{create_sds_first_check_processing.uuid}/assistant/log/start",  # noqa
         headers=superuser_token_headers,
         json=data,
     )
     assert r.status_code == 400
 
     sds_types = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_checking.uuid
+        db=db, sds_id=create_sds_first_check_processing.uuid
     )
     assert len(sds_types) == 0

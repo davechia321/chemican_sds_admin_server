@@ -16,7 +16,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_checking_nodata,
+    create_sds_first_check_processing_nodata,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -28,24 +28,24 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": create_sds_analisys_checking_nodata.status_id,
+        "status_id": create_sds_first_check_processing_nodata.status_id,
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_analisys_checking_nodata.sds_section14.id,
+            "id": create_sds_first_check_processing_nodata.sds_section14.id,
             "un_number": "1294|1295",
         },
         "updated_by": create_assistant_user.uuid,
         "sds_section8_list": [
             {
                 "id": 0,
-                "sds_id": create_sds_analisys_checking_nodata.uuid,
+                "sds_id": create_sds_first_check_processing_nodata.uuid,
                 "skin_protection": "0",
                 "deleted_at": None,
             },
             {
                 "id": 0,
-                "sds_id": create_sds_analisys_checking_nodata.uuid,
+                "sds_id": create_sds_first_check_processing_nodata.uuid,
                 "skin_protection": "1",
                 "deleted_at": None,
             },
@@ -324,7 +324,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_checking_nodata.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_first_check_processing_nodata.uuid}",  # noqa
         headers=assistant_user_token_headers,
         json=data,
     )
@@ -332,7 +332,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_analisys_checking_nodata.uuid,
+        uuid=create_sds_first_check_processing_nodata.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -354,11 +354,11 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
 
     assert r.status_code == 200
 
-    assert sds.id == create_sds_analisys_checking_nodata.id
-    assert sds.uuid == create_sds_analisys_checking_nodata.uuid
-    assert sds.name == create_sds_analisys_checking_nodata.name
-    assert sds.timestamp == create_sds_analisys_checking_nodata.timestamp
-    assert sds.company_id == create_sds_analisys_checking_nodata.company_id
+    assert sds.id == create_sds_first_check_processing_nodata.id
+    assert sds.uuid == create_sds_first_check_processing_nodata.uuid
+    assert sds.name == create_sds_first_check_processing_nodata.name
+    assert sds.timestamp == create_sds_first_check_processing_nodata.timestamp
+    assert sds.company_id == create_sds_first_check_processing_nodata.company_id
     assert sds.updated_by == create_assistant_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
@@ -369,7 +369,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
     assert sds.note == data["note"]
     assert sds.deleted_at is None
 
-    assert sds.status_id == create_sds_analisys_checking_nodata.status_id
+    assert sds.status_id == create_sds_first_check_processing_nodata.status_id
 
     assert len(sds.sds_section8_list) == 2
     sds.sds_section8_list.sort(key=lambda x: x.id)
@@ -1123,7 +1123,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_admin_user,
     create_assistant_user,
@@ -1140,13 +1140,13 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_analisys_completed.sds_section14.id,
+            "id": create_sds_assort.sds_section14.id,
             "un_number": "1294|1295",
         },
         "updated_by": create_admin_user.uuid,
         "sds_section8_list": [
             {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
-            for section8 in create_sds_analisys_completed.sds_section8_list
+            for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
@@ -1418,11 +1418,11 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     for section15 in product.sds_section15_list
                 ],
             }
-            for product in create_sds_analisys_completed.sds_products
+            for product in create_sds_assort.sds_products
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}",  # noqa
         headers=superuser_token_headers,
         json=data,
     )
@@ -1431,7 +1431,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_analisys_completed.uuid,
+        uuid=create_sds_assort.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -1453,11 +1453,11 @@ def test_admin_update_admin_sds_success_with_admin_user(
 
     assert r.status_code == 200
 
-    assert sds.id == create_sds_analisys_completed.id
-    assert sds.uuid == create_sds_analisys_completed.uuid
-    assert sds.name == create_sds_analisys_completed.name
-    assert sds.timestamp == create_sds_analisys_completed.timestamp
-    assert sds.company_id == create_sds_analisys_completed.company_id
+    assert sds.id == create_sds_assort.id
+    assert sds.uuid == create_sds_assort.uuid
+    assert sds.name == create_sds_assort.name
+    assert sds.timestamp == create_sds_assort.timestamp
+    assert sds.company_id == create_sds_assort.company_id
     assert sds.updated_by == create_admin_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
@@ -1759,7 +1759,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -1776,13 +1776,13 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_analisys_completed.sds_section14.id,
+            "id": create_sds_assort.sds_section14.id,
             "un_number": "1294|1295",
         },
         "updated_by": create_supervisor_user.uuid,
         "sds_section8_list": [
             {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
-            for section8 in create_sds_analisys_completed.sds_section8_list
+            for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
@@ -2054,11 +2054,11 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     for section15 in product.sds_section15_list
                 ],
             }
-            for product in create_sds_analisys_completed.sds_products
+            for product in create_sds_assort.sds_products
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}",  # noqa
         headers=supervisor_user_token_headers,
         json=data,
     )
@@ -2066,7 +2066,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_analisys_completed.uuid,
+        uuid=create_sds_assort.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -2088,11 +2088,11 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
 
     assert r.status_code == 200
 
-    assert sds.id == create_sds_analisys_completed.id
-    assert sds.uuid == create_sds_analisys_completed.uuid
-    assert sds.name == create_sds_analisys_completed.name
-    assert sds.timestamp == create_sds_analisys_completed.timestamp
-    assert sds.company_id == create_sds_analisys_completed.company_id
+    assert sds.id == create_sds_assort.id
+    assert sds.uuid == create_sds_assort.uuid
+    assert sds.name == create_sds_assort.name
+    assert sds.timestamp == create_sds_assort.timestamp
+    assert sds.company_id == create_sds_assort.company_id
     assert sds.updated_by == create_supervisor_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
@@ -2103,7 +2103,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     assert sds.note == data["note"]
     assert sds.deleted_at is None
 
-    assert sds.status_id == create_sds_analisys_completed.status_id
+    assert sds.status_id == create_sds_assort.status_id
 
     assert len(sds.sds_section8_list) == 1
     for section8 in sds.sds_section8_list:
@@ -2391,7 +2391,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -2408,13 +2408,13 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_analisys_completed.sds_section14.id,
+            "id": create_sds_assort.sds_section14.id,
             "un_number": "1294|1295",
         },
         "updated_by": create_assistant_user.uuid,
         "sds_section8_list": [
             {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
-            for section8 in create_sds_analisys_completed.sds_section8_list
+            for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
@@ -2686,11 +2686,11 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                     for section15 in product.sds_section15_list
                 ],
             }
-            for product in create_sds_analisys_completed.sds_products
+            for product in create_sds_assort.sds_products
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}",  # noqa
         headers=assistant_user_token_headers,
         json=data,
     )
@@ -2698,7 +2698,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_analisys_completed.uuid,
+        uuid=create_sds_assort.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -2720,11 +2720,11 @@ def test_admin_update_admin_sds_success_with_assistant_user(
 
     assert r.status_code == 200
 
-    assert sds.id == create_sds_analisys_completed.id
-    assert sds.uuid == create_sds_analisys_completed.uuid
-    assert sds.name == create_sds_analisys_completed.name
-    assert sds.timestamp == create_sds_analisys_completed.timestamp
-    assert sds.company_id == create_sds_analisys_completed.company_id
+    assert sds.id == create_sds_assort.id
+    assert sds.uuid == create_sds_assort.uuid
+    assert sds.name == create_sds_assort.name
+    assert sds.timestamp == create_sds_assort.timestamp
+    assert sds.company_id == create_sds_assort.company_id
     assert sds.updated_by == create_assistant_user.uuid
     assert sds.published_at.strftime("%Y-%m-%d") == datetime.datetime.now().strftime(
         "%Y-%m-%d"
@@ -2735,7 +2735,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
     assert sds.note == data["note"]
     assert sds.deleted_at is None
 
-    assert sds.status_id == create_sds_analisys_completed.status_id
+    assert sds.status_id == create_sds_assort.status_id
 
     assert len(sds.sds_section8_list) == 1
     for section8 in sds.sds_section8_list:
@@ -3027,7 +3027,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
     create_company,
     create_user,
     normal_user_token_headers,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -3043,13 +3043,13 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
-            "id": create_sds_analisys_completed.sds_section14.id,
+            "id": create_sds_assort.sds_section14.id,
             "un_number": "1294|1295",
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
             {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
-            for section8 in create_sds_analisys_completed.sds_section8_list
+            for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
@@ -3321,11 +3321,11 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     for section15 in product.sds_section15_list
                 ],
             }
-            for product in create_sds_analisys_completed.sds_products
+            for product in create_sds_assort.sds_products
         ],
     }
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}",  # noqa
         headers=normal_user_token_headers,
         json=data,
     )
@@ -3338,7 +3338,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -3348,24 +3348,24 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/crosscheck/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/crosscheck/start",  # noqa
         headers=supervisor_user_token_headers,
     )
     assert r.status_code == 200
 
     assistant_logs = crud.assistant_log_cross_check.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(assistant_logs) == 1
     assert assistant_logs[0].user_id == create_supervisor_user.uuid
-    assert assistant_logs[0].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs[0].sds_id == create_sds_assort.uuid
     assert assistant_logs[0].started_at == datetime.datetime.now()
     assert assistant_logs[0].ended_at is None
     assert assistant_logs[0].deleted_at is None
 
     sds = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_analisys_completed.uuid,
+        uuid=create_sds_assort.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -3385,242 +3385,242 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     if sds is None:
         raise Exception
     assert sds.status_id == StatusId.SECOND_CHECK_PROCESSING
-    assert sds.status_id != create_sds_analisys_completed.status_id
-    assert sds.uuid == create_sds_analisys_completed.uuid
-    assert sds.name == create_sds_analisys_completed.name
-    assert sds.timestamp == create_sds_analisys_completed.timestamp
-    assert sds.company_id == create_sds_analisys_completed.company_id
-    assert sds.updated_by == create_sds_analisys_completed.updated_by
-    assert sds.deleted_at == create_sds_analisys_completed.deleted_at
-    assert sds.published_at == create_sds_analisys_completed.published_at
-    assert sds.revised_at == create_sds_analisys_completed.revised_at
-    assert sds.note == create_sds_analisys_completed.note
+    assert sds.status_id != create_sds_assort.status_id
+    assert sds.uuid == create_sds_assort.uuid
+    assert sds.name == create_sds_assort.name
+    assert sds.timestamp == create_sds_assort.timestamp
+    assert sds.company_id == create_sds_assort.company_id
+    assert sds.updated_by == create_sds_assort.updated_by
+    assert sds.deleted_at == create_sds_assort.deleted_at
+    assert sds.published_at == create_sds_assort.published_at
+    assert sds.revised_at == create_sds_assort.revised_at
+    assert sds.note == create_sds_assort.note
 
-    assert len(sds.sds_products) == len(create_sds_analisys_completed.sds_products)
+    assert len(sds.sds_products) == len(create_sds_assort.sds_products)
     assert (
-        sds.sds_products[0].name == create_sds_analisys_completed.sds_products[0].name
+        sds.sds_products[0].name == create_sds_assort.sds_products[0].name
     )
     assert (
         sds.sds_products[0].sds_id
-        == create_sds_analisys_completed.sds_products[0].sds_id
+        == create_sds_assort.sds_products[0].sds_id
     )
 
     assert (
         sds.sds_products[0].sds_section2_label.bomb
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.bomb
+        == create_sds_assort.sds_products[0].sds_section2_label.bomb
     )
     assert (
         sds.sds_products[0].sds_section2_label.fire
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire
+        == create_sds_assort.sds_products[0].sds_section2_label.fire
     )
     assert (
         sds.sds_products[0].sds_section2_label.fire_circle
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire_circle
+        == create_sds_assort.sds_products[0].sds_section2_label.fire_circle
     )
     assert (
         sds.sds_products[0].sds_section2_label.gas
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.gas
+        == create_sds_assort.sds_products[0].sds_section2_label.gas
     )
     assert (
         sds.sds_products[0].sds_section2_label.toxic
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.toxic
+        == create_sds_assort.sds_products[0].sds_section2_label.toxic
     )
     assert (
         sds.sds_products[0].sds_section2_label.corrosion
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.corrosion
+        == create_sds_assort.sds_products[0].sds_section2_label.corrosion
     )
     assert (
         sds.sds_products[0].sds_section2_label.exclamation
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.exclamation
+        == create_sds_assort.sds_products[0].sds_section2_label.exclamation
     )
     assert (
         sds.sds_products[0].sds_section2_label.health
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.health
+        == create_sds_assort.sds_products[0].sds_section2_label.health
     )
     assert (
         sds.sds_products[0].sds_section2_label.environment
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.environment
+        == create_sds_assort.sds_products[0].sds_section2_label.environment
     )
     assert (
         sds.sds_products[0].sds_section2_label.signal_words
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.signal_words
+        == create_sds_assort.sds_products[0].sds_section2_label.signal_words
     )
 
     assert (
         sds.sds_products[0].sds_section2_ghs.explosives
-        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.explosives
+        == create_sds_assort.sds_products[0].sds_section2_ghs.explosives
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.flammable_gases
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.flammable_gases
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.aerosols
-        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.aerosols
+        == create_sds_assort.sds_products[0].sds_section2_ghs.aerosols
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.oxidizing_gases
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.oxidizing_gases
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.gases_under_pressure
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.gases_under_pressure
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.flammable_liquids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.flammable_liquids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.flammable_solids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.flammable_solids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.self_reactive
-        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.self_reactive
+        == create_sds_assort.sds_products[0].sds_section2_ghs.self_reactive
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.pyrophoric_liquids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.pyrophoric_solids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.pyrophoric_solids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.self_heating
-        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.self_heating
+        == create_sds_assort.sds_products[0].sds_section2_ghs.self_heating
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.substances_and_mixtures
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.substances_and_mixtures
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.oxidizing_liquids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.oxidizing_liquids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.oxidizing_solids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.oxidizing_solids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.organic_peroxides
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.organic_peroxides
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.corrosive_to_metals
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.corrosive_to_metals
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.desensitized_explosives
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.desensitized_explosives
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_oral
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_dermal
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_inhalation_gases
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_inhalation_vapours
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_inhalation_dusts
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_inhalation_mists
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.skin_corrosion_irritation
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.serious_eye_damage_irritation
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.respiratory_sensitization
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.respiratory_sensitization
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.skin_sensitization
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.skin_sensitization
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.germ_cell_mutagenicity
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.carcinogenicity
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.carcinogenicity
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.aspiration_hazard
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.aspiration_hazard
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
     )
@@ -3628,13 +3628,13 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
         sds.sds_products[
             0
         ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.hazardous_to_the_ozone_layer
     )
@@ -3652,7 +3652,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_fail_with_assistant_use
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -3663,18 +3663,18 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_fail_with_assistant_use
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/crosscheck/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/crosscheck/start",  # noqa
         headers=assistant_user_token_headers,
     )
     assert r.status_code == 403
 
     # 先にアシスタントデータを登録した方が残っている
     assistant_logs = crud.assistant_log_cross_check.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(assistant_logs) == 1
     assert assistant_logs[0].user_id == create_supervisor_user.uuid
-    assert assistant_logs[0].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs[0].sds_id == create_sds_assort.uuid
     assert assistant_logs[0].started_at == datetime.datetime.now()
     assert assistant_logs[0].ended_at is None
     assert assistant_logs[0].deleted_at is None
@@ -3687,7 +3687,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_fail_with_normal_user(
     create_company,
     create_user,
     normal_user_token_headers,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -3697,7 +3697,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/crosscheck/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/crosscheck/start",  # noqa
         headers=normal_user_token_headers,
     )
     assert r.status_code == 403
@@ -3709,7 +3709,7 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_assistant_user
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -3717,25 +3717,25 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_assistant_user
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=assistant_user_token_headers,
     )
     assert r.status_code == 200
 
     assistant_logs = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert assistant_logs[0].user_id == create_assistant_user.uuid
-    assert assistant_logs[0].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs[0].sds_id == create_sds_assort.uuid
     assert assistant_logs[0].started_at == datetime.datetime.now()
     assert assistant_logs[0].ended_at is None
     assert assistant_logs[0].deleted_at is None
 
-    sds = crud.sds.get(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get(db=db, uuid=create_sds_assort.uuid)
     if sds is None:
         raise Exception
     assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING
-    assert sds.status_id != create_sds_analisys_completed.status_id
+    assert sds.status_id != create_sds_assort.status_id
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -3744,7 +3744,7 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_assistant_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_user2,
@@ -3754,18 +3754,18 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_assistant_user(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=assistant_user2_token_headers,
     )
     assert r.status_code == 400
 
     # 先にアシスタントデータを登録した方が残っている
     assistant_logs = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(assistant_logs) == 1
     assert assistant_logs[0].user_id == create_assistant_user.uuid
-    assert assistant_logs[0].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs[0].sds_id == create_sds_assort.uuid
     assert assistant_logs[0].started_at == datetime.datetime.now()
     assert assistant_logs[0].ended_at is None
     assert assistant_logs[0].deleted_at is None
@@ -3778,7 +3778,7 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
     create_company,
     create_user,
     normal_user_token_headers,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -3786,7 +3786,7 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/assistant/log/start",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/assistant/log/start",  # noqa
         headers=normal_user_token_headers,
     )
     assert r.status_code == 403
@@ -3797,7 +3797,7 @@ def test_admin_get_sdses_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sdses_analisys_completed,
+    create_sdses_assort_done,
     create_superuser,
     superuser_token_headers,
     db: Session,
@@ -3818,7 +3818,7 @@ def test_admin_get_sdses_success_with_limit(
     teardown_before_test,
     create_company,
     create_user,
-    create_sdses_analisys_completed,
+    create_sdses_assort_done,
     create_superuser,
     superuser_token_headers,
     db: Session,
@@ -3839,7 +3839,7 @@ def test_admin_get_sdses_success_with_page(
     teardown_before_test,
     create_company,
     create_user,
-    create_sdses_analisys_completed,
+    create_sdses_assort_done,
     create_superuser,
     superuser_token_headers,
     db: Session,
@@ -3860,7 +3860,7 @@ def test_admin_get_sdses_fail_with_normal_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sdses_analisys_completed,
+    create_sdses_assort_done,
     create_superuser,
     normal_user_token_headers,
     db: Session,
@@ -3878,7 +3878,7 @@ def test_admin_get_sdses_fail_with_success_with_assistant(
     teardown_before_test,
     create_company,
     create_user,
-    create_sdses_analisys_completed,
+    create_sdses_assort_done,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -3900,7 +3900,7 @@ def test_admin_get_sdses_fail_with_success_with_assistant_with_limit(
     teardown_before_test,
     create_company,
     create_user,
-    create_sdses_analisys_completed,
+    create_sdses_assort_done,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -3924,7 +3924,7 @@ def test_admin_update_admin_sds_status_id_success_with_admin_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_admin_user,
     superuser_token_headers,
@@ -3932,12 +3932,12 @@ def test_admin_update_admin_sds_status_id_success_with_admin_user(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/status_id",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
         json={"status_id": int(StatusId.COMPLETED),},
         headers=superuser_token_headers,
     )
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_assort.uuid)
     if sds is None:
         raise Exception
     assert r.status_code == 200
@@ -3950,7 +3950,7 @@ def test_admin_update_admin_sds_status_id_success_with_manager_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_manager_user,
     manager_user_token_headers,
@@ -3958,12 +3958,12 @@ def test_admin_update_admin_sds_status_id_success_with_manager_user(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/status_id",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
         json={"status_id": int(StatusId.COMPLETED),},
         headers=manager_user_token_headers,
     )
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_assort.uuid)
     if sds is None:
         raise Exception
     assert r.status_code == 200
@@ -3976,7 +3976,7 @@ def test_admin_update_admin_sds_status_id_success_with_superviser_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     supervisor_user_token_headers,
@@ -3984,12 +3984,12 @@ def test_admin_update_admin_sds_status_id_success_with_superviser_user(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/status_id",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
         json={"status_id": int(StatusId.COMPLETED),},
         headers=supervisor_user_token_headers,
     )
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_assort.uuid)
     if sds is None:
         raise Exception
     assert r.status_code == 200
@@ -4002,7 +4002,7 @@ def test_admin_update_admin_sds_status_id_success_with_assistant_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -4010,12 +4010,12 @@ def test_admin_update_admin_sds_status_id_success_with_assistant_user(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/status_id",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
         json={"status_id": int(StatusId.COMPLETED),},
         headers=assistant_user_token_headers,
     )
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_assort.uuid)
     if sds is None:
         raise Exception
     assert r.status_code == 200
@@ -4028,7 +4028,7 @@ def test_admin_update_admin_sds_status_id_fail_with_normal_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -4039,12 +4039,12 @@ def test_admin_update_admin_sds_status_id_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.put(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_analisys_completed.uuid}/status_id",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
         json={"status_id": int(StatusId.COMPLETED),},
         headers=normal_user_token_headers,
     )
 
-    sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
+    sds = crud.sds.get_sds(db=db, uuid=create_sds_assort.uuid)
     if sds is None:
         raise Exception
 
@@ -4057,7 +4057,7 @@ def test_delete_sdses_success(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_admin_user,
     superuser_token_headers,
@@ -4066,13 +4066,13 @@ def test_delete_sdses_success(
 ) -> None:
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        data={"sds_uuid_list": [create_sds_assort.uuid]},
         headers=superuser_token_headers,
     )
 
     assert r.status_code == 200
 
-    sdses = db.query(Sds).filter(Sds.uuid == create_sds_analisys_completed.uuid).all()
+    sdses = db.query(Sds).filter(Sds.uuid == create_sds_assort.uuid).all()
 
     for sds in sdses:
         assert sds.deleted_at == datetime.datetime.now()
@@ -4084,7 +4084,7 @@ def test_delete_sdses_fail_with_assistant_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     assistant_user_token_headers,
@@ -4093,7 +4093,7 @@ def test_delete_sdses_fail_with_assistant_user(
 ) -> None:
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        data={"sds_uuid_list": [create_sds_assort.uuid]},
         headers=assistant_user_token_headers,
     )
 
@@ -4106,7 +4106,7 @@ def test_delete_sdses_fail_with_manager_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_manager_user,
     manager_user_token_headers,
@@ -4115,7 +4115,7 @@ def test_delete_sdses_fail_with_manager_user(
 ) -> None:
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        data={"sds_uuid_list": [create_sds_assort.uuid]},
         headers=manager_user_token_headers,
     )
 
@@ -4128,7 +4128,7 @@ def test_delete_sdses_fail_with_supervisor_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     supervisor_user_token_headers,
@@ -4137,7 +4137,7 @@ def test_delete_sdses_fail_with_supervisor_user(
 ) -> None:
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/delete",  # noqa
-        data={"sds_uuid_list": [create_sds_analisys_completed.uuid]},
+        data={"sds_uuid_list": [create_sds_assort.uuid]},
         headers=supervisor_user_token_headers,
     )
 

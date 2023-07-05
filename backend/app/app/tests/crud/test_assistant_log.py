@@ -1,10 +1,9 @@
 import datetime
 
 import pytest
-from sqlalchemy.orm import Session
-
 from app import crud
 from app.schemas.assistant_log import AssistantLogCreate, AssistantLogUpdate
+from sqlalchemy.orm import Session
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -13,7 +12,7 @@ def test_create_assistant_log(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     teardown,
@@ -21,7 +20,7 @@ def test_create_assistant_log(
     assistant_log_in = AssistantLogCreate(
         id=None,
         user_id=create_assistant_user.uuid,
-        sds_id=create_sds_analisys_completed.uuid,
+        sds_id=create_sds_assort.uuid,
         started_at=datetime.datetime(2022, 9, 10, 20, 0),  # noqa
         ended_at=None,
         deleted_at=None,
@@ -36,7 +35,7 @@ def test_create_assistant_log(
     assert len(assistant_log_list) == 1
     for log in assistant_log_list:
         assert log.user_id == create_assistant_user.uuid
-        assert log.sds_id == create_sds_analisys_completed.uuid
+        assert log.sds_id == create_sds_assort.uuid
         assert log.started_at == datetime.datetime(2022, 9, 10, 20, 0)
         assert log.ended_at is None
         assert log.deleted_at is None
@@ -48,7 +47,7 @@ def test_update_assistant_log(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -57,7 +56,7 @@ def test_update_assistant_log(
     assistant_log_in = AssistantLogUpdate(
         id=create_assistant_log.id,
         user_id=create_assistant_user.uuid,
-        sds_id=create_sds_analisys_completed.uuid,
+        sds_id=create_sds_assort.uuid,
         started_at=datetime.datetime(2022, 9, 10, 20, 0),  # noqa
         ended_at=datetime.datetime(2022, 9, 10, 20, 0),  # noqa
         deleted_at=None,
@@ -74,21 +73,21 @@ def test_update_assistant_log(
     assert len(assistant_log_list) == 1
     for log in assistant_log_list:
         assert log.user_id == create_assistant_user.uuid
-        assert log.sds_id == create_sds_analisys_completed.uuid
+        assert log.sds_id == create_sds_assort.uuid
         assert log.started_at == datetime.datetime(2022, 9, 10, 20, 0)
         assert log.ended_at == datetime.datetime(2022, 9, 10, 20, 0)
         assert log.deleted_at is None
 
-        assert log.sds.uuid == create_sds_analisys_completed.uuid
-        assert log.sds.name == create_sds_analisys_completed.name
-        assert log.sds.timestamp == create_sds_analisys_completed.timestamp
-        assert log.sds.company_id == create_sds_analisys_completed.company_id
-        assert log.sds.published_at == create_sds_analisys_completed.published_at
-        assert log.sds.status_id == create_sds_analisys_completed.status_id
-        assert log.sds.updated_by == create_sds_analisys_completed.updated_by
-        assert log.sds.note == create_sds_analisys_completed.note
-        assert log.sds.revised_at == create_sds_analisys_completed.revised_at
-        assert log.sds.id == create_sds_analisys_completed.id
+        assert log.sds.uuid == create_sds_assort.uuid
+        assert log.sds.name == create_sds_assort.name
+        assert log.sds.timestamp == create_sds_assort.timestamp
+        assert log.sds.company_id == create_sds_assort.company_id
+        assert log.sds.published_at == create_sds_assort.published_at
+        assert log.sds.status_id == create_sds_assort.status_id
+        assert log.sds.updated_by == create_sds_assort.updated_by
+        assert log.sds.note == create_sds_assort.note
+        assert log.sds.revised_at == create_sds_assort.revised_at
+        assert log.sds.id == create_sds_assort.id
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -97,7 +96,7 @@ def test_get_assistant_logs(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -111,21 +110,21 @@ def test_get_assistant_logs(
     assert len(assistant_log_list) == 1
     for log in assistant_log_list:
         assert log.user_id == create_assistant_user.uuid
-        assert log.sds_id == create_sds_analisys_completed.uuid
+        assert log.sds_id == create_sds_assort.uuid
         assert log.started_at == datetime.datetime(2022, 9, 10, 20, 0)
         assert log.ended_at is None
         assert log.deleted_at is None
 
-        assert log.sds.uuid == create_sds_analisys_completed.uuid
-        assert log.sds.name == create_sds_analisys_completed.name
-        assert log.sds.timestamp == create_sds_analisys_completed.timestamp
-        assert log.sds.company_id == create_sds_analisys_completed.company_id
-        assert log.sds.published_at == create_sds_analisys_completed.published_at
-        assert log.sds.status_id == create_sds_analisys_completed.status_id
-        assert log.sds.updated_by == create_sds_analisys_completed.updated_by
-        assert log.sds.note == create_sds_analisys_completed.note
-        assert log.sds.revised_at == create_sds_analisys_completed.revised_at
-        assert log.sds.id == create_sds_analisys_completed.id
+        assert log.sds.uuid == create_sds_assort.uuid
+        assert log.sds.name == create_sds_assort.name
+        assert log.sds.timestamp == create_sds_assort.timestamp
+        assert log.sds.company_id == create_sds_assort.company_id
+        assert log.sds.published_at == create_sds_assort.published_at
+        assert log.sds.status_id == create_sds_assort.status_id
+        assert log.sds.updated_by == create_sds_assort.updated_by
+        assert log.sds.note == create_sds_assort.note
+        assert log.sds.revised_at == create_sds_assort.revised_at
+        assert log.sds.id == create_sds_assort.id
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -134,7 +133,7 @@ def test_get_assistant_logs_not_user_id(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_user2,
@@ -155,7 +154,7 @@ def test_count_assistant_logs(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_log,
@@ -175,7 +174,7 @@ def test_count_assistant_logs_not_user_id(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_assistant_user,
     create_assistant_user2,

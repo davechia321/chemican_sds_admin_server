@@ -13,7 +13,7 @@ def test_get_assistant_log_cross_checks_with_sds_status_assistant_done(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
@@ -37,20 +37,20 @@ def test_get_assistant_log_cross_checks_with_sds_status_assistant_done(
         ] == create_assistant_log_cross_check.started_at.strftime("%Y-%m-%dT%H:%M:%S")
         assert log["ended_at"] is None
 
-        assert log["sds"]["uuid"] == create_sds_analisys_assistant_done.uuid
-        assert log["sds"]["name"] == create_sds_analisys_assistant_done.name
-        assert log["sds"]["timestamp"] == create_sds_analisys_assistant_done.timestamp
-        assert log["sds"]["company_id"] == create_sds_analisys_assistant_done.company_id
+        assert log["sds"]["uuid"] == create_sds_first_check_done.uuid
+        assert log["sds"]["name"] == create_sds_first_check_done.name
+        assert log["sds"]["timestamp"] == create_sds_first_check_done.timestamp
+        assert log["sds"]["company_id"] == create_sds_first_check_done.company_id
         assert log["sds"][
             "published_at"
-        ] == create_sds_analisys_assistant_done.published_at.strftime("%Y-%m-%d")
-        assert log["sds"]["status_id"] == create_sds_analisys_assistant_done.status_id
-        assert log["sds"]["updated_by"] == create_sds_analisys_assistant_done.updated_by
-        assert log["sds"]["note"] == create_sds_analisys_assistant_done.note
+        ] == create_sds_first_check_done.published_at.strftime("%Y-%m-%d")
+        assert log["sds"]["status_id"] == create_sds_first_check_done.status_id
+        assert log["sds"]["updated_by"] == create_sds_first_check_done.updated_by
+        assert log["sds"]["note"] == create_sds_first_check_done.note
         assert log["sds"][
             "revised_at"
-        ] == create_sds_analisys_assistant_done.revised_at.strftime("%Y-%m-%d")
-        assert log["sds"]["id"] == create_sds_analisys_assistant_done.id
+        ] == create_sds_first_check_done.revised_at.strftime("%Y-%m-%d")
+        assert log["sds"]["id"] == create_sds_first_check_done.id
         assert len(log["sds"]["sds_products"]) == 0
         assert len(log["sds"]["sds_section3_list"]) == 0
         assert len(log["sds"]["sds_section9_list"]) == 0
@@ -62,7 +62,7 @@ def test_get_assistant_log_cross_checks_empty_with_sds_completed(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
@@ -86,7 +86,7 @@ def test_get_assistant_log_cross_checks_empty_with_sds_processed(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
@@ -110,7 +110,7 @@ def test_get_assistant_log_cross_checks_empty_with_sds_processing(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
@@ -134,7 +134,7 @@ def test_get_assistant_log_cross_checks_empty_with_sds_assistant_checking(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
@@ -158,7 +158,7 @@ def test_get_assistant_log_cross_checks_empty_with_sds_analyzed(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_assistant_done,
+    create_sds_first_check_done,
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
@@ -182,7 +182,7 @@ def test_get_assistant_log_cross_checks_with_sds_fail_with_other_assistant(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     create_supervisor_user,
     create_supervisor_user2,
@@ -204,7 +204,7 @@ def test_get_assistant_log_cross_checks_with_sds_fail_with_normal_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     create_supervisor_user,
     create_supervisor_user2,
@@ -226,7 +226,7 @@ def test_get_assistant_log_cross_checks_with_sds_fail_with_assistant_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_superuser,
     create_assistant_user,
     create_supervisor_user,
@@ -248,7 +248,7 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_log_cross_check,
@@ -265,18 +265,18 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert r.status_code == 200
 
     assistant_logs = crud.assistant_log_cross_check.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(assistant_logs) == 1
     assert assistant_logs[0].user_id == create_supervisor_user.uuid
-    assert assistant_logs[0].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs[0].sds_id == create_sds_assort.uuid
     assert assistant_logs[0].started_at == datetime.datetime.now()
     assert assistant_logs[0].ended_at == datetime.datetime.now()
     assert assistant_logs[0].deleted_at is None
 
     sds = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_analisys_completed.uuid,
+        uuid=create_sds_assort.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -296,192 +296,192 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     if sds is None:
         raise Exception
     assert sds.status_id == StatusId.SECOND_CHECK_DONE
-    assert sds.status_id != create_sds_analisys_completed.status_id
-    assert sds.uuid == create_sds_analisys_completed.uuid
-    assert sds.name == create_sds_analisys_completed.name
-    assert sds.timestamp == create_sds_analisys_completed.timestamp
-    assert sds.company_id == create_sds_analisys_completed.company_id
-    assert sds.updated_by == create_sds_analisys_completed.updated_by
-    assert sds.deleted_at == create_sds_analisys_completed.deleted_at
-    assert sds.published_at == create_sds_analisys_completed.published_at
-    assert sds.revised_at == create_sds_analisys_completed.revised_at
-    assert sds.note == create_sds_analisys_completed.note
+    assert sds.status_id != create_sds_assort.status_id
+    assert sds.uuid == create_sds_assort.uuid
+    assert sds.name == create_sds_assort.name
+    assert sds.timestamp == create_sds_assort.timestamp
+    assert sds.company_id == create_sds_assort.company_id
+    assert sds.updated_by == create_sds_assort.updated_by
+    assert sds.deleted_at == create_sds_assort.deleted_at
+    assert sds.published_at == create_sds_assort.published_at
+    assert sds.revised_at == create_sds_assort.revised_at
+    assert sds.note == create_sds_assort.note
 
     assert (
         sds.sds_products[0].sds_section2_ghs.explosives
-        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.explosives
+        == create_sds_assort.sds_products[0].sds_section2_ghs.explosives
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.flammable_gases
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.flammable_gases
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.aerosols
-        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.aerosols
+        == create_sds_assort.sds_products[0].sds_section2_ghs.aerosols
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.oxidizing_gases
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.oxidizing_gases
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.gases_under_pressure
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.gases_under_pressure
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.flammable_liquids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.flammable_liquids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.flammable_solids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.flammable_solids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.self_reactive
-        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.self_reactive
+        == create_sds_assort.sds_products[0].sds_section2_ghs.self_reactive
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.pyrophoric_liquids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.pyrophoric_solids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.pyrophoric_solids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.self_heating
-        == create_sds_analisys_completed.sds_products[0].sds_section2_ghs.self_heating
+        == create_sds_assort.sds_products[0].sds_section2_ghs.self_heating
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.substances_and_mixtures
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.substances_and_mixtures
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.oxidizing_liquids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.oxidizing_liquids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.oxidizing_solids
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.oxidizing_solids
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.organic_peroxides
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.organic_peroxides
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.corrosive_to_metals
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.corrosive_to_metals
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.desensitized_explosives
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.desensitized_explosives
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_oral
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_dermal
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_inhalation_gases
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_inhalation_vapours
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_inhalation_dusts
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.acute_toxicity_inhalation_mists
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.skin_corrosion_irritation
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.serious_eye_damage_irritation
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.respiratory_sensitization
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.respiratory_sensitization
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.skin_sensitization
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.skin_sensitization
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.germ_cell_mutagenicity
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.carcinogenicity
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.carcinogenicity
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.aspiration_hazard
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.aspiration_hazard
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
     )
@@ -489,65 +489,65 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
         sds.sds_products[
             0
         ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
     )
     assert (
         sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer
-        == create_sds_analisys_completed.sds_products[
+        == create_sds_assort.sds_products[
             0
         ].sds_section2_ghs.hazardous_to_the_ozone_layer
     )
 
-    assert len(sds.sds_products) == len(create_sds_analisys_completed.sds_products)
+    assert len(sds.sds_products) == len(create_sds_assort.sds_products)
     assert (
-        sds.sds_products[0].name == create_sds_analisys_completed.sds_products[0].name
+        sds.sds_products[0].name == create_sds_assort.sds_products[0].name
     )
     assert (
         sds.sds_products[0].sds_id
-        == create_sds_analisys_completed.sds_products[0].sds_id
+        == create_sds_assort.sds_products[0].sds_id
     )
     assert (
         sds.sds_products[0].sds_id
-        == create_sds_analisys_completed.sds_products[0].sds_id
+        == create_sds_assort.sds_products[0].sds_id
     )
 
     assert (
         sds.sds_products[0].sds_section2_label.bomb
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.bomb
+        == create_sds_assort.sds_products[0].sds_section2_label.bomb
     )
     assert (
         sds.sds_products[0].sds_section2_label.fire
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire
+        == create_sds_assort.sds_products[0].sds_section2_label.fire
     )
     assert (
         sds.sds_products[0].sds_section2_label.fire_circle
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.fire_circle
+        == create_sds_assort.sds_products[0].sds_section2_label.fire_circle
     )
     assert (
         sds.sds_products[0].sds_section2_label.gas
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.gas
+        == create_sds_assort.sds_products[0].sds_section2_label.gas
     )
     assert (
         sds.sds_products[0].sds_section2_label.toxic
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.toxic
+        == create_sds_assort.sds_products[0].sds_section2_label.toxic
     )
     assert (
         sds.sds_products[0].sds_section2_label.corrosion
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.corrosion
+        == create_sds_assort.sds_products[0].sds_section2_label.corrosion
     )
     assert (
         sds.sds_products[0].sds_section2_label.exclamation
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.exclamation
+        == create_sds_assort.sds_products[0].sds_section2_label.exclamation
     )
     assert (
         sds.sds_products[0].sds_section2_label.health
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.health
+        == create_sds_assort.sds_products[0].sds_section2_label.health
     )
     assert (
         sds.sds_products[0].sds_section2_label.environment
-        == create_sds_analisys_completed.sds_products[0].sds_section2_label.environment
+        == create_sds_assort.sds_products[0].sds_section2_label.environment
     )
 
     assert len(sds.assistant_log_cross_checks) == 1
@@ -577,7 +577,7 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_assistant_user(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -594,11 +594,11 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_assistant_user(
 
     # 先にアシスタントデータを登録した方が残っている
     assistant_logs = crud.assistant_log_cross_check.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(assistant_logs) == 1
     assert assistant_logs[0].user_id == create_supervisor_user.uuid
-    assert assistant_logs[0].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs[0].sds_id == create_sds_assort.uuid
     assert assistant_logs[0].started_at == datetime.datetime.now()
     assert assistant_logs[0].ended_at is None
     assert assistant_logs[0].deleted_at is None
@@ -611,7 +611,7 @@ def test_admin_update_sdses_with_assistant_log_start_fail_with_normal_user(
     create_company,
     create_user,
     normal_user_token_headers,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -633,7 +633,7 @@ def test_admin_update_cross_checking_log_to_assistant_done(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -650,13 +650,13 @@ def test_admin_update_cross_checking_log_to_assistant_done(
     assert r.status_code == 200
 
     assistant_log_cross_checks = crud.assistant_log_cross_check.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(assistant_log_cross_checks) == 0
     
     sds = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_analisys_completed.uuid,
+        uuid=create_sds_assort.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -684,7 +684,7 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_analisys_completed,
+    create_sds_assort,
     create_admin_company,
     create_supervisor_user,
     create_assistant_user,
@@ -696,7 +696,7 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
 ) -> None:
     data = {
         "user_id": create_supervisor_user.uuid,
-        "sds_id": create_sds_analisys_completed.uuid,
+        "sds_id": create_sds_assort.uuid,
         "assistant_log_cross_check_id": create_assistant_log_cross_check.id,
         "comment": "test",
     }
@@ -708,13 +708,13 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
     assert r.status_code == 200
 
     assistant_log_cross_checks = crud.assistant_log_cross_check.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(assistant_log_cross_checks) == 0
     
     sds = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_analisys_completed.uuid,
+        uuid=create_sds_assort.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -736,15 +736,15 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
     assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING
 
     assistant_logs = crud.assistant_log.get_by_sds_id(
-        db=db, sds_id=create_sds_analisys_completed.uuid
+        db=db, sds_id=create_sds_assort.uuid
     )
     assert len(assistant_logs) == 1
     assert assistant_logs[0].ended_at is None
 
-    assistant_logs_cross_check_comment = crud.assistant_log_cross_check_comment.get_multi_by_sds_id(db=db, sds_id=create_sds_analisys_completed.uuid)
+    assistant_logs_cross_check_comment = crud.assistant_log_cross_check_comment.get_multi_by_sds_id(db=db, sds_id=create_sds_assort.uuid)
 
     assert assistant_logs_cross_check_comment[-1].user_id == create_supervisor_user.uuid
-    assert assistant_logs_cross_check_comment[-1].sds_id == create_sds_analisys_completed.uuid
+    assert assistant_logs_cross_check_comment[-1].sds_id == create_sds_assort.uuid
     assert assistant_logs_cross_check_comment[-1].comment == "test"
     
 
