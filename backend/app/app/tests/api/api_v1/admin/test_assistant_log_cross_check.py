@@ -1,11 +1,10 @@
 import datetime
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app import crud
 from app.constant.enum import StatusId
 from app.core.config import settings
+from fastapi.testclient import TestClient
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -734,7 +733,7 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
     )
     if sds is None:
         raise Exception
-    assert sds.status_id == StatusId.ASSISTANT_CHECKING
+    assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING
 
     assistant_logs = crud.assistant_log.get_by_sds_id(
         db=db, sds_id=create_sds_analisys_completed.uuid

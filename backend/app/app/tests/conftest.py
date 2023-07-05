@@ -2129,7 +2129,7 @@ def create_sds_analisys_checking_nodata():
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
-        status_id=StatusId.ASSISTANT_CHECKING,
+        status_id=StatusId.FIRST_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[],
         sds_section8_list=[],
@@ -2182,7 +2182,7 @@ def create_sds_analisys_checking():
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.ASSISTANT_CHECKING,
+        status_id=StatusId.FIRST_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(

@@ -62,7 +62,7 @@ export class StatusId {
   static readonly UPLOADING = new StatusId(10000, '分析前', 'アップロード中');
   static readonly ASSORT = new StatusId(15000, '分析前', '再仕分け中');
   static readonly ASSORT_DONE = new StatusId(20000, '分析前', '仕分け完了・1次チェック前');
-  static readonly ASSISTANT_CHECKING = new StatusId(
+  static readonly FIRST_CHECK_PROCESSING = new StatusId(
     30000,
     '分析中(削除不可)',
     '1次チェック中'

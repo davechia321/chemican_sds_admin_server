@@ -49,7 +49,7 @@ def upgrade():
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": StatusId.ASSISTANT_CHECKING,  # 3000
+                "id": 30000,
                 "name": "完了",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),

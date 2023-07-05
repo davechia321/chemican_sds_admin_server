@@ -49,8 +49,8 @@ export const statusList: Array<FormItem> = [
     disabled: true,
   },
   {
-    value: StatusId.ASSISTANT_CHECKING.value,
-    text: StatusId.ASSISTANT_CHECKING.text,
+    value: StatusId.FIRST_CHECK_PROCESSING.value,
+    text: StatusId.FIRST_CHECK_PROCESSING.text,
     disabled: true,
   },
   {
@@ -73,8 +73,8 @@ export const adminStatusList: Array<FormItem> = [
   { value: StatusId.UPLOADING.value, text: StatusId.UPLOADING.adminText },
   { value: StatusId.ASSORT_DONE.value, text: StatusId.ASSORT_DONE.adminText },
   {
-    value: StatusId.ASSISTANT_CHECKING.value,
-    text: StatusId.ASSISTANT_CHECKING.adminText,
+    value: StatusId.FIRST_CHECK_PROCESSING.value,
+    text: StatusId.FIRST_CHECK_PROCESSING.adminText,
   },
   {
     value: StatusId.CROSSCHECKING.value,

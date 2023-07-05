@@ -2,13 +2,12 @@ import datetime
 from typing import Optional
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
-
 from app import crud
 from app.constant.enum import StatusId
 from app.core.config import settings
 from app.models import Sds
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -3735,7 +3734,7 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_assistant_user
     sds = crud.sds.get(db=db, uuid=create_sds_analisys_completed.uuid)
     if sds is None:
         raise Exception
-    assert sds.status_id == StatusId.ASSISTANT_CHECKING
+    assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING
     assert sds.status_id != create_sds_analisys_completed.status_id
 
 

@@ -213,7 +213,7 @@ def update_sds_type_and_assistant_log_start(
         crud.sds.update_sds_status_id(
             db=db,
             sds_id=sds_id,
-            obj_in=SdsUpdateStatusId(status_id=StatusId.ASSISTANT_CHECKING),
+            obj_in=SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_PROCESSING),
         )
 
         db.commit()

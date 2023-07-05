@@ -689,8 +689,8 @@ export default defineComponent({
         statusIdList: [
           StatusId.UPLOADING.value,
           StatusId.ASSORT_DONE.value,
-          StatusId.ASSISTANT_CHECKING.value,
-          StatusId.ASSISTANT_DONE.value,
+          StatusId.FIRST_CHECK_PROCESSING.value,
+          StatusId.FIRST_CHECK_DONE.value,
           StatusId.CROSSCHECKING.value,
         ],
       });
@@ -713,8 +713,8 @@ export default defineComponent({
         statusIdList: [
           StatusId.UPLOADING.value,
           StatusId.ASSORT_DONE.value,
-          StatusId.ASSISTANT_CHECKING.value,
-          StatusId.ASSISTANT_DONE.value,
+          StatusId.FIRST_CHECK_PROCESSING.value,
+          StatusId.FIRST_CHECK_DONE.value,
           StatusId.CROSSCHECKING.value,
         ],
       });

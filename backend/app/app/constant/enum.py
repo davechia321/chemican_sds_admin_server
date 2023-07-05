@@ -83,8 +83,8 @@ class StatusId(IntEnum):
     UPLOADING = 10000
     ASSORT = 15000
     ASSORT_DONE = 20000
-    ASSISTANT_CHECKING = 30000
-    ASSISTANT_DONE = 40000
+    FIRST_CHECK_PROCESSING = 30000
+    FIRST_CHECK_DONE = 40000
     CROSSCHECKING = 50000
     CROSSCHECK_DONE = 60000
     PROCESSED = 70000
@@ -98,8 +98,8 @@ class StatusId(IntEnum):
             cls.UPLOADING,
             cls.ASSORT,
             cls.ASSORT_DONE,
-            cls.ASSISTANT_CHECKING,
-            cls.ASSISTANT_DONE,
+            cls.FIRST_CHECK_PROCESSING,
+            cls.FIRST_CHECK_DONE,
             cls.CROSSCHECKING,
             cls.CROSSCHECK_DONE,
             cls.PROCESSED,
@@ -116,7 +116,7 @@ class StatusId(IntEnum):
             return "分析前"
         if self is self.ASSORT_DONE:
             return "分析中"
-        if self is self.ASSISTANT_CHECKING:
+        if self is self.FIRST_CHECK_PROCESSING:
             return "分析中"
         if self is self.ASSISTANT_DONE:
             return "分析中"
@@ -141,9 +141,9 @@ class StatusId(IntEnum):
             return "再仕分け中"
         if self is self.ASSORT_DONE:
             return "仕分け完了・1次チェック前"
-        if self is self.ASSISTANT_CHECKING:
+        if self is self.FIRST_CHECK_PROCESSING:
             return "1次チェック中"
-        if self is self.ASSISTANT_DONE:
+        if self is self.FIRST_CHECK_DONE:
             return "1次チェック完了・2次チェック前"
         if self is self.CROSSCHECKING:
             return "2次チェック中"

@@ -654,7 +654,7 @@ def test_admin_update_sds_type_success_and_assistant_log_start_with_admin(
     assert sds_types[0].user_id == create_superuser["user"].uuid
 
     sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
-    assert sds.status_id == StatusId.ASSISTANT_CHECKING
+    assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -700,7 +700,7 @@ def test_admin_update_sds_type_and_assistant_log_start_success_with_manager(
     assert sds_types[0].user_id == create_manager_user.uuid
 
     sds = crud.sds.get_sds(db=db, uuid=create_sds_analisys_completed.uuid)
-    assert sds.status_id == StatusId.ASSISTANT_CHECKING
+    assert sds.status_id == StatusId.FIRST_CHECK_PROCESSING
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))

@@ -44,8 +44,8 @@ const fetchSdses = async (): Promise<void> => {
   assistantLogCrossChecks.value.splice(0);
   const statusIdList = [
     // アドホックな一時的な変更
-    StatusId.ASSISTANT_CHECKING.value,
-    StatusId.ASSISTANT_DONE.value,
+    StatusId.FIRST_CHECK_PROCESSING.value,
+    StatusId.FIRST_CHECK_DONE.value,
     // ここまで
     StatusId.CROSSCHECK_DONE.value,
     StatusId.PROCESSED.value,

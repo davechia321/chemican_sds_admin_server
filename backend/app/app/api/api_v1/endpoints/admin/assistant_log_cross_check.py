@@ -1,21 +1,21 @@
 from datetime import datetime
 from typing import Any, List, Optional
 
+from app import crud
+from app.api import deps
+from app.constant.enum import StatusId
+from app.models.user import User
+from app.plugin.cloud_logger import CloudLogger
+from app.schemas.assistant_log import AssistantLogUpdate
+from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckUpdate
+from app.schemas.assistant_log_cross_check_comment import \
+    AssistantLogCrossCheckCommentCreate
+from app.schemas.sds import SdsUpdateStatusId
 from fastapi import APIRouter, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-
-from app import crud
-from app.api import deps
-from app.constant.enum import StatusId
-from app.models.user import User
-from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckUpdate
-from app.schemas.assistant_log import AssistantLogUpdate
-from app.schemas.assistant_log_cross_check_comment import AssistantLogCrossCheckCommentCreate
-from app.schemas.sds import SdsUpdateStatusId
-from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -323,7 +323,7 @@ def update_cross_checking_log_to_assistant_checking(
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
         obj_in = SdsUpdateStatusId(
-            status_id=StatusId.ASSISTANT_CHECKING,
+            status_id=StatusId.FIRST_CHECK_PROCESSING,
         )
         crud.sds.update_sds_status_id(db=db, sds_id=prev_sds.uuid, obj_in=obj_in)
 

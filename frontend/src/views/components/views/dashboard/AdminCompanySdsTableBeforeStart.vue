@@ -183,7 +183,7 @@ const chipTextColor = (statusId: number): string => {
   switch (statusId) {
     case StatusId.PROCESSED.value:
       return 'primary';
-    case StatusId.ASSISTANT_CHECKING.value:
+    case StatusId.FIRST_CHECK_PROCESSING.value:
       return 'black';
     case StatusId.ASSORT_DONE.value:
       return 'red';
@@ -196,7 +196,7 @@ const chipBackgroundColor = (statusId: number): string => {
   switch (statusId) {
     case StatusId.PROCESSED.value:
       return '#AED2C8';
-    case StatusId.ASSISTANT_CHECKING.value:
+    case StatusId.FIRST_CHECK_PROCESSING.value:
       return '#FFE588';
     case StatusId.ASSORT_DONE.value:
       return '#F2D9D9';
