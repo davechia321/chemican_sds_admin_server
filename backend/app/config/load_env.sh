@@ -17,5 +17,6 @@ export SMTP_HOST="$SMTP_HOST"
 export BIND=$(gcloud secrets versions access latest --secret="BIND")
 
 export QUOTATION_STARTER=https://docs.google.com/spreadsheets/d/1lap0yI7MJn0VHKr7D6jjK6BDSO7EsMoQNo-bzkX1DBQ/export?format=pdf
+export QUOTATION_GROWTH=https://docs.google.com/spreadsheets/d/1lap0yI7MJn0VHKr7D6jjK6BDSO7EsMoQNo-bzkX1DBQ/export?format=pdf
 export QUOTATION_BUSINESS=https://docs.google.com/spreadsheets/d/1lOq0l6zmm1KM0gBAf1gpuhh9odan_3zsLHurBCXzZik/export?format=pdf
 export QUOTATION_ENTERPRISE=https://docs.google.com/spreadsheets/d/1KnDIBUNy27iOvnSICujcLrMS-qJjUND_f3iQW7HPiBM/export?format=pdf

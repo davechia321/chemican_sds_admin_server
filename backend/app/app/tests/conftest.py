@@ -464,7 +464,7 @@ def create_subscribed_free_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_standard_company():
+def create_subscribed_starter_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
@@ -484,7 +484,27 @@ def create_subscribed_standard_company():
 
 
 @pytest.fixture(scope="function")
-def create_subscribed_special_company():
+def create_subscribed_growth_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        phone=customer_company_phone,
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.GROWTH,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_subscribed_business_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
         name="株式会社Before Test",
@@ -3781,7 +3801,9 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
         ended_at=None,
         deleted_at=None,
     )
-    assistant_log_cross_check = crud.assistant_log_cross_check.create(db=session, obj_in=obj_in)
+    assistant_log_cross_check = crud.assistant_log_cross_check.create(
+        db=session, obj_in=obj_in
+    )
     obj_in = schemas.assistant_log_cross_check_comment.AssistantLogCrossCheckCommentCreate(
         id=None,
         user_id=supervisor_user_uuid,
@@ -5915,7 +5937,7 @@ def mock_count_company_sdses_starter_cannot_upload(mocker):
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_sdses_business_can_upload(mocker):
+def mock_count_company_sdses_growth_can_upload(mocker):
     mocker.patch(
         "app.crud.sds.count_sdses", return_value=3999,
     )
@@ -5923,9 +5945,25 @@ def mock_count_company_sdses_business_can_upload(mocker):
 
 
 @pytest.fixture(scope="function")
-def mock_count_company_sdses_business_cannot_upload(mocker):
+def mock_count_company_sdses_growth_cannot_upload(mocker):
     mocker.patch(
         "app.crud.sds.count_sdses", return_value=4000,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_business_can_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=9999,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_business_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=10000,
     )
     yield
 

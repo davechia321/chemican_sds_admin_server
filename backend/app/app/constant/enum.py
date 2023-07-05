@@ -7,14 +7,17 @@ from app.core.config import settings
 class PlanId(IntEnum):
     FREE = 0
     STARTER = 1000
-    BUSINESS = 2000
-    ENTERPRISE = 3000
+    GROWTH = 2000
+    BUSINESS = 3000
+    ENTERPRISE = 4000
 
     def to_price_id(self):
         if self is self.FREE:
             return settings.STRIPE_PRICE_FREE
         if self is self.STARTER:
             return settings.STRIPE_PRICE_STARTER
+        if self is self.GROWTH:
+            return settings.STRIPE_PRICE_GROWTH
         if self is self.BUSINESS:
             return settings.STRIPE_PRICE_BUSINESS
         if self is self.ENTERPRISE:
@@ -26,6 +29,8 @@ class PlanId(IntEnum):
             return cls.FREE
         if price_id == settings.STRIPE_PRICE_STARTER:
             return cls.STARTER
+        if price_id == settings.STRIPE_PRICE_GROWTH:
+            return cls.GROWTH
         if price_id == settings.STRIPE_PRICE_BUSINESS:
             return cls.BUSINESS
         if price_id == settings.STRIPE_PRICE_ENTERPRISE:
@@ -36,8 +41,10 @@ class PlanId(IntEnum):
             return 10
         if self is self.STARTER:
             return 1000
-        if self is self.BUSINESS:
+        if self is self.GROWTH:
             return 4000
+        if self is self.BUSINESS:
+            return 10000
         if self is self.ENTERPRISE:
             # 上限無しを表したいが、JavascriptのInfinityがpythonには存在しないため、事実上無限の値を入力しておく
             return 1000000000
@@ -48,6 +55,8 @@ class PlanId(IntEnum):
             return "無料プラン"
         if self is self.STARTER:
             return "スタータープラン"
+        if self is self.GROWTH:
+            return "グロースプラン"
         if self is self.BUSINESS:
             return "ビジネスプラン"
         if self is self.ENTERPRISE:
@@ -59,6 +68,8 @@ class PlanId(IntEnum):
             return ""
         elif self is self.STARTER:
             return settings.QUOTATION_STARTER
+        elif self is self.GROWTH:
+            return settings.QUOTATION_GROWTH
         elif self is self.BUSINESS:
             return settings.QUOTATION_BUSINESS
         elif self is self.ENTERPRISE:

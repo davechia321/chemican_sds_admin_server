@@ -135,6 +135,7 @@ class Settings(BaseSettings):
     STRIPE_SUBSCRIPTION_ITERATION: int
     STRIPE_PRICE_FREE: str
     STRIPE_PRICE_STARTER: str
+    STRIPE_PRICE_GROWTH: str
     STRIPE_PRICE_BUSINESS: str
     STRIPE_PRICE_ENTERPRISE: str
     STRIPE_WEBHOOK_SECRET_KEY: str
@@ -149,6 +150,7 @@ class Settings(BaseSettings):
 
     QUOTATION_STARTER: str
     QUOTATION_BUSINESS: str
+    QUOTATION_GROWTH: str
     QUOTATION_ENTERPRISE: str
 
     class Config:
