@@ -140,15 +140,15 @@ class StatusId(IntEnum):
         if self is self.ASSORT:
             return "再仕分け中"
         if self is self.ASSORT_DONE:
-            return "仕分け完了・1次チェック前"
+            return "仕分け完了・1次入力前"
         if self is self.FIRST_CHECK_PROCESSING:
-            return "1次チェック中"
+            return "1次入力中"
         if self is self.FIRST_CHECK_DONE:
-            return "1次チェック完了・2次チェック前"
+            return "1次入力完了・2次入力前"
         if self is self.SECOND_CHECK_PROCESSING:
-            return "2次チェック中"
+            return "2次入力中"
         if self is self.SECOND_CHECK_DONE:
-            return "2次チェック完了"
+            return "2次入力完了"
         if self is self.PROCESSED:
             return "ユーザー編集中"
         if self is self.COMPLETED:
