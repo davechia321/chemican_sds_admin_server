@@ -45,7 +45,7 @@ const fetchSdses = async (): Promise<void> => {
   const statusIdList = [
     StatusId.FIRST_CHECK_DONE.value,
     StatusId.SECOND_CHECK_PROCESSING.value,
-    StatusId.CROSSCHECK_DONE.value,
+    StatusId.SECOND_CHECK_DONE.value,
     StatusId.PROCESSED.value,
     StatusId.COMPLETED.value,
   ];
