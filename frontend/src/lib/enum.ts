@@ -59,7 +59,7 @@ export class StatusId {
   private static readonly _values: StatusId[] = [];
 
   static readonly DEFAULT = new StatusId(0, '', '');
-  static readonly PROCESSING = new StatusId(10000, '分析前', 'アップロード中');
+  static readonly UPLOADING = new StatusId(10000, '分析前', 'アップロード中');
   static readonly ASSORT = new StatusId(15000, '分析前', '再仕分け中');
   static readonly ANALIZED = new StatusId(20000, '分析前', '仕分け完了・1次チェック前');
   static readonly ASSISTANT_CHECKING = new StatusId(

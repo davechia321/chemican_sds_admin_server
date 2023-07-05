@@ -39,8 +39,8 @@ export const quotations: Array<FormItem> = [
 
 export const statusList: Array<FormItem> = [
   {
-    value: StatusId.PROCESSING.value,
-    text: StatusId.PROCESSING.text,
+    value: StatusId.UPLOADING.value,
+    text: StatusId.UPLOADING.text,
     disabled: true,
   },
   {
@@ -70,7 +70,7 @@ export const statusList: Array<FormItem> = [
 ];
 
 export const adminStatusList: Array<FormItem> = [
-  { value: StatusId.PROCESSING.value, text: StatusId.PROCESSING.adminText },
+  { value: StatusId.UPLOADING.value, text: StatusId.UPLOADING.adminText },
   { value: StatusId.ANALIZED.value, text: StatusId.ANALIZED.adminText },
   {
     value: StatusId.ASSISTANT_CHECKING.value,

@@ -80,7 +80,7 @@ class PlanId(IntEnum):
 
 class StatusId(IntEnum):
     DEFAULT = 0
-    PROCESSING = 10000
+    UPLOADING = 10000
     ASSORT = 15000
     ANALIZED = 20000
     ASSISTANT_CHECKING = 30000
@@ -95,7 +95,7 @@ class StatusId(IntEnum):
     def to_list(cls) -> List[int]:
         return [
             cls.DEFAULT,
-            cls.PROCESSING,
+            cls.UPLOADING,
             cls.ASSORT,
             cls.ANALIZED,
             cls.ASSISTANT_CHECKING,
@@ -110,7 +110,7 @@ class StatusId(IntEnum):
     def to_string(self) -> str:
         if self is self.DEFAULT:
             return ""
-        if self is self.PROCESSING:
+        if self is self.UPLOADING:
             return "分析前"
         if self is self.ASSORT:
             return "分析前"
@@ -135,8 +135,8 @@ class StatusId(IntEnum):
     def to_admin_string(self) -> str:
         if self is self.DEFAULT:
             return ""
-        if self is self.PROCESSING:
-            return "アップロード中"
+        if self is self.UPLOADING:
+            return "処理中"
         if self is self.ASSORT:
             return "再仕分け中"
         if self is self.ANALIZED:

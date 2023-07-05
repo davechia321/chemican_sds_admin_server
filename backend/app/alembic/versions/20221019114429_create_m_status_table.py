@@ -5,10 +5,10 @@ Revises: 8789747924c8
 Create Date: 2022-10-19 11:44:29.716941
 
 """
-from alembic import op
 from datetime import date, datetime
-import sqlalchemy as sa
 
+import sqlalchemy as sa
+from alembic import op
 from app.constant.enum import StatusId
 
 # revision identifiers, used by Alembic.
@@ -31,13 +31,13 @@ def upgrade():
         m_status_table,
         [
             {
-                "id": StatusId.DEFAULT,  # 0
+                "id": 0,  # 0
                 "name": "",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": StatusId.PROCESSING,  # 1000
+                "id": 10000,
                 "name": "処理中",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),

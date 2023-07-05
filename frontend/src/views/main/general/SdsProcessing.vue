@@ -687,7 +687,7 @@ export default defineComponent({
         page: page.value - 1,
         keywordList: keywordList.value,
         statusIdList: [
-          StatusId.PROCESSING.value,
+          StatusId.UPLOADING.value,
           StatusId.ANALIZED.value,
           StatusId.ASSISTANT_CHECKING.value,
           StatusId.ASSISTANT_DONE.value,
@@ -711,7 +711,7 @@ export default defineComponent({
         companyId: store.state.main.company.uuid,
         keywordList: keywordList.value,
         statusIdList: [
-          StatusId.PROCESSING.value,
+          StatusId.UPLOADING.value,
           StatusId.ANALIZED.value,
           StatusId.ASSISTANT_CHECKING.value,
           StatusId.ASSISTANT_DONE.value,
