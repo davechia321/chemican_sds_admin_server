@@ -72,7 +72,7 @@ export class StatusId {
     '分析中(削除不可)',
     '1次チェック完了・2次チェック前'
   );
-  static readonly CROSSCHECKING = new StatusId(
+  static readonly SECOND_CHECK_PROCESSING = new StatusId(
     50000,
     '分析中(削除不可)',
     '2次チェック中'

@@ -691,7 +691,7 @@ export default defineComponent({
           StatusId.ASSORT_DONE.value,
           StatusId.FIRST_CHECK_PROCESSING.value,
           StatusId.FIRST_CHECK_DONE.value,
-          StatusId.CROSSCHECKING.value,
+          StatusId.SECOND_CHECK_PROCESSING.value,
         ],
       });
       if (res) {
@@ -715,7 +715,7 @@ export default defineComponent({
           StatusId.ASSORT_DONE.value,
           StatusId.FIRST_CHECK_PROCESSING.value,
           StatusId.FIRST_CHECK_DONE.value,
-          StatusId.CROSSCHECKING.value,
+          StatusId.SECOND_CHECK_PROCESSING.value,
         ],
       });
       if (res) {

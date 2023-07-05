@@ -1384,7 +1384,7 @@ def create_sds_cross_checking() -> Sds:
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.CROSSCHECKING,
+        status_id=StatusId.SECOND_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
@@ -2668,7 +2668,7 @@ def create_sds_analisys_cross_checking():
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.CROSSCHECKING,
+        status_id=StatusId.SECOND_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(
@@ -5976,7 +5976,7 @@ def create_sds_before_upload_section8():
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
         revised_at=datetime.date(2020, 4, 14),
-        status_id=StatusId.CROSSCHECKING,
+        status_id=StatusId.SECOND_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(

@@ -85,7 +85,7 @@ class StatusId(IntEnum):
     ASSORT_DONE = 20000
     FIRST_CHECK_PROCESSING = 30000
     FIRST_CHECK_DONE = 40000
-    CROSSCHECKING = 50000
+    SECOND_CHECK_PROCESSING = 50000
     CROSSCHECK_DONE = 60000
     PROCESSED = 70000
     COMPLETED = 80000
@@ -100,7 +100,7 @@ class StatusId(IntEnum):
             cls.ASSORT_DONE,
             cls.FIRST_CHECK_PROCESSING,
             cls.FIRST_CHECK_DONE,
-            cls.CROSSCHECKING,
+            cls.SECOND_CHECK_PROCESSING,
             cls.CROSSCHECK_DONE,
             cls.PROCESSED,
             cls.COMPLETED,
@@ -120,7 +120,7 @@ class StatusId(IntEnum):
             return "分析中"
         if self is self.FIRST_CHECK_DONE:
             return "分析中"
-        if self is self.CROSSCHECKING:
+        if self is self.SECOND_CHECK_PROCESSING:
             return "分析中"
         if self is self.CROSSCHECK_DONE:
             return "分析完了"
@@ -145,7 +145,7 @@ class StatusId(IntEnum):
             return "1次チェック中"
         if self is self.FIRST_CHECK_DONE:
             return "1次チェック完了・2次チェック前"
-        if self is self.CROSSCHECKING:
+        if self is self.SECOND_CHECK_PROCESSING:
             return "2次チェック中"
         if self is self.CROSSCHECK_DONE:
             return "2次チェック完了"

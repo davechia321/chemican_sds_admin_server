@@ -54,8 +54,8 @@ export const statusList: Array<FormItem> = [
     disabled: true,
   },
   {
-    value: StatusId.CROSSCHECKING.value,
-    text: StatusId.CROSSCHECKING.text,
+    value: StatusId.SECOND_CHECK_PROCESSING.value,
+    text: StatusId.SECOND_CHECK_PROCESSING.text,
     disabled: true,
   },
   {
@@ -77,8 +77,8 @@ export const adminStatusList: Array<FormItem> = [
     text: StatusId.FIRST_CHECK_PROCESSING.adminText,
   },
   {
-    value: StatusId.CROSSCHECKING.value,
-    text: StatusId.CROSSCHECKING.adminText,
+    value: StatusId.SECOND_CHECK_PROCESSING.value,
+    text: StatusId.SECOND_CHECK_PROCESSING.adminText,
   },
   {
     value: StatusId.CROSSCHECK_DONE.value,

@@ -1272,7 +1272,7 @@ def update_admin_sds_assistant_log_crosscheck(
             return JSONResponse(status_code=400, content="Bad Request",)
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
-        obj_in = SdsUpdateStatusId(status_id=StatusId.CROSSCHECKING,)
+        obj_in = SdsUpdateStatusId(status_id=StatusId.SECOND_CHECK_PROCESSING,)
         next_sds = crud.sds.update_sds_status_id(
             db=db, sds_id=prev_sds.uuid, obj_in=obj_in
         )
@@ -1862,7 +1862,7 @@ def delete_company_sdses(
             if sds.status_id in [
                 StatusId.FIRST_CHECK_PROCESSING,
                 StatusId.FIRST_CHECK_DONE,
-                StatusId.CROSSCHECKING,
+                StatusId.SECOND_CHECK_PROCESSING,
             ]:
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
         sdses = crud.sds.updateDeletedAtBulk(

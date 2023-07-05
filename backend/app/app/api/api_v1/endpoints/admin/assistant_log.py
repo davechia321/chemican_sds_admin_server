@@ -127,7 +127,7 @@ def update_admin_sds_assistant_log_end(
         sds = crud.sds.get_sds(db=db, uuid=prev_assitant_log.sds_id)
         if sds is None or sds.status_id is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
-        if sds.status_id >= StatusId.CROSSCHECKING:
+        if sds.status_id >= StatusId.SECOND_CHECK_PROCESSING:
             return JSONResponse(
                 content={"data": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400
             )

@@ -1704,7 +1704,7 @@ def delete_company_sdses(
             if sds.status_id in [
                 StatusId.FIRST_CHECK_PROCESSING,
                 StatusId.FIRST_CHECK_DONE,
-                StatusId.CROSSCHECKING,
+                StatusId.SECOND_CHECK_PROCESSING,
             ]:
                 return JSONResponse(content="分析中のデータは削除できません", status_code=400)
 
@@ -1774,9 +1774,9 @@ async def update_sds(
         )
         if prev_sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
-        if prev_sds.status_id <= StatusId.CROSSCHECKING:
+        if prev_sds.status_id <= StatusId.SECOND_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
-        if status_id <= StatusId.CROSSCHECKING:
+        if status_id <= StatusId.SECOND_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
 
         crud.sds_section.update_section0(

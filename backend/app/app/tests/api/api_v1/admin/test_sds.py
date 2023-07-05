@@ -3384,7 +3384,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     )
     if sds is None:
         raise Exception
-    assert sds.status_id == StatusId.CROSSCHECKING
+    assert sds.status_id == StatusId.SECOND_CHECK_PROCESSING
     assert sds.status_id != create_sds_analisys_completed.status_id
     assert sds.uuid == create_sds_analisys_completed.uuid
     assert sds.name == create_sds_analisys_completed.name
