@@ -1,12 +1,11 @@
 import datetime
 
 import pytest
-from fastapi.testclient import TestClient
-from google.cloud import storage
-
 from app import crud
 from app.constant.enum import LanguageId, StatusId
 from app.core.config import settings
+from fastapi.testclient import TestClient
+from google.cloud import storage
 
 
 def test_admin_create_en_sds_type_success(
@@ -62,7 +61,7 @@ def test_admin_create_en_sds_type_success(
     name = create_sds_analisys_completed.name
 
     sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
-    assert sds.status_id == StatusId.ANALIZED
+    assert sds.status_id == StatusId.ASSORT_DONE
 
 
 def test_admin_create_ja_sds_type_success(
@@ -118,7 +117,7 @@ def test_admin_create_ja_sds_type_success(
     name = create_sds_analisys_completed.name
 
     sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
-    assert sds.status_id == StatusId.ANALIZED
+    assert sds.status_id == StatusId.ASSORT_DONE
 
 
 def test_admin_create_cn_sds_type_success_dont_change_status(

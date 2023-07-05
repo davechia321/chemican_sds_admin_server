@@ -1603,7 +1603,7 @@ def create_sdses_analisys_completed():
             timestamp=customer_company_sds_timestamp,
             updated_by=customer_company_user_uuid,
             published_at=datetime.date(2015, 4, 14),
-            status_id=StatusId.ANALIZED,
+            status_id=StatusId.ASSORT_DONE,
             note=customer_company_sds_note,
             sds_products=[
                 schemas.sds_product.SdsProductCreate(
@@ -3484,7 +3484,7 @@ def create_other_company_sds_analisys_completed():
         updated_by=other_customer_company_user_uuid,
         published_at=None,
         revised_at=None,
-        status_id=StatusId.ANALIZED,
+        status_id=StatusId.ASSORT_DONE,
         note=other_customer_company_sds_note,
         sds_products=[
             schemas.sds_product.SdsProductCreate(

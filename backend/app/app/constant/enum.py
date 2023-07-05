@@ -82,7 +82,7 @@ class StatusId(IntEnum):
     DEFAULT = 0
     UPLOADING = 10000
     ASSORT = 15000
-    ANALIZED = 20000
+    ASSORT_DONE = 20000
     ASSISTANT_CHECKING = 30000
     ASSISTANT_DONE = 40000
     CROSSCHECKING = 50000
@@ -97,7 +97,7 @@ class StatusId(IntEnum):
             cls.DEFAULT,
             cls.UPLOADING,
             cls.ASSORT,
-            cls.ANALIZED,
+            cls.ASSORT_DONE,
             cls.ASSISTANT_CHECKING,
             cls.ASSISTANT_DONE,
             cls.CROSSCHECKING,
@@ -114,7 +114,7 @@ class StatusId(IntEnum):
             return "分析前"
         if self is self.ASSORT:
             return "分析前"
-        if self is self.ANALIZED:
+        if self is self.ASSORT_DONE:
             return "分析中"
         if self is self.ASSISTANT_CHECKING:
             return "分析中"
@@ -139,7 +139,7 @@ class StatusId(IntEnum):
             return "処理中"
         if self is self.ASSORT:
             return "再仕分け中"
-        if self is self.ANALIZED:
+        if self is self.ASSORT_DONE:
             return "仕分け完了・1次チェック前"
         if self is self.ASSISTANT_CHECKING:
             return "1次チェック中"

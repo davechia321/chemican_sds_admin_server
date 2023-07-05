@@ -43,7 +43,7 @@ def upgrade():
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": StatusId.ANALIZED,  # 2000
+                "id": 20000,
                 "name": "処理完了",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),

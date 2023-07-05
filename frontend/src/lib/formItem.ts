@@ -44,8 +44,8 @@ export const statusList: Array<FormItem> = [
     disabled: true,
   },
   {
-    value: StatusId.ANALIZED.value,
-    text: StatusId.ANALIZED.text,
+    value: StatusId.ASSORT_DONE.value,
+    text: StatusId.ASSORT_DONE.text,
     disabled: true,
   },
   {
@@ -71,7 +71,7 @@ export const statusList: Array<FormItem> = [
 
 export const adminStatusList: Array<FormItem> = [
   { value: StatusId.UPLOADING.value, text: StatusId.UPLOADING.adminText },
-  { value: StatusId.ANALIZED.value, text: StatusId.ANALIZED.adminText },
+  { value: StatusId.ASSORT_DONE.value, text: StatusId.ASSORT_DONE.adminText },
   {
     value: StatusId.ASSISTANT_CHECKING.value,
     text: StatusId.ASSISTANT_CHECKING.adminText,
