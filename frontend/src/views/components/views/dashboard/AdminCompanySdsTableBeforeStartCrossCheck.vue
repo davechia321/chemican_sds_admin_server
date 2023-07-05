@@ -55,7 +55,7 @@
       </template>
       <template v-slot:item.start_of_work="{ item }">
         <v-btn
-          v-if="item.status_id === StatusId.ASSISTANT_DONE.value"
+          v-if="item.status_id === StatusId.FIRST_CHECK_DONE.value"
           outlined
           color="primary"
           class="mx-3"

@@ -2,19 +2,18 @@ import traceback
 from datetime import datetime
 from typing import Any, List, Optional
 
+from app import crud
+from app.api import deps
+from app.constant.enum import RoleId, StatusId
+from app.models.user import User
+from app.plugin.cloud_logger import CloudLogger
+from app.schemas.assistant_log import AssistantLogUpdate
+from app.schemas.sds import SdsUpdateStatusId
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-
-from app import crud
-from app.api import deps
-from app.constant.enum import RoleId, StatusId
-from app.models.user import User
-from app.schemas.assistant_log import AssistantLogUpdate
-from app.schemas.sds import SdsUpdateStatusId
-from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -136,7 +135,7 @@ def update_admin_sds_assistant_log_end(
         crud.sds.update_sds_status_id(
             db=db,
             sds_id=prev_assitant_log.sds_id,
-            obj_in=SdsUpdateStatusId(status_id=StatusId.ASSISTANT_DONE),
+            obj_in=SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_DONE),
         )
 
         db.commit()

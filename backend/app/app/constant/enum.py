@@ -118,7 +118,7 @@ class StatusId(IntEnum):
             return "分析中"
         if self is self.FIRST_CHECK_PROCESSING:
             return "分析中"
-        if self is self.ASSISTANT_DONE:
+        if self is self.FIRST_CHECK_DONE:
             return "分析中"
         if self is self.CROSSCHECKING:
             return "分析中"

@@ -1,19 +1,16 @@
 from typing import Any, List
 
-from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse
-from sqlalchemy.orm import Session
-
 from app import crud
 from app.api import deps
 from app.constant.enum import StatusId
 from app.models.user import User
-from app.schemas.assistant_log_assort import (
-    AssistantLogAssortCreate,
-    AssistantLogAssortInDB,
-)
 from app.plugin.cloud_logger import CloudLogger
+from app.schemas.assistant_log_assort import (AssistantLogAssortCreate,
+                                              AssistantLogAssortInDB)
 from app.schemas.sds import SdsUpdateStatusId
+from fastapi import APIRouter, Depends
+from fastapi.responses import JSONResponse
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -34,7 +31,7 @@ def create_assistant_logs_assort(
         )
         if sds is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
-        if sds.status_id is None or sds.status_id >= StatusId.ASSISTANT_DONE:
+        if sds.status_id is None or sds.status_id >= StatusId.FIRST_CHECK_DONE:
             return JSONResponse(content={"data": "分析済みのSDSです"}, status_code=400)
 
         for log in sds.assistant_logs:

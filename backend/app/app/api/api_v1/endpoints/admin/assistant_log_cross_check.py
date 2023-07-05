@@ -260,7 +260,7 @@ def update_cross_checking_log_to_assistant_done(
 
         # DBに保存(status_idだけ更新して、あとは元の値のまま)
         obj_in = SdsUpdateStatusId(
-            status_id=StatusId.ASSISTANT_DONE,
+            status_id=StatusId.FIRST_CHECK_DONE,
         )
         crud.sds.update_sds_status_id(db=db, sds_id=prev_sds.uuid, obj_in=obj_in)
 

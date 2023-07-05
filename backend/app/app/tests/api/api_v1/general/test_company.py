@@ -11,20 +11,18 @@ from app.core.config import settings
 from app.models import Company, Sds, SdsProduct, SdsSection3, User
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
-from app.tests.constant.seed import (
-    customer_company_other_user_department,
-    customer_company_other_user_email,
-    customer_company_other_user_name,
-    customer_company_other_user_phone,
-    customer_company_other_user_position,
-    customer_company_renewed_at,
-    customer_company_sds_note,
-    customer_company_sds_uuid,
-    customer_company_subscription_id,
-    customer_company_user_department,
-    customer_company_user_phone,
-    customer_company_user_position,
-)
+from app.tests.constant.seed import (customer_company_other_user_department,
+                                     customer_company_other_user_email,
+                                     customer_company_other_user_name,
+                                     customer_company_other_user_phone,
+                                     customer_company_other_user_position,
+                                     customer_company_renewed_at,
+                                     customer_company_sds_note,
+                                     customer_company_sds_uuid,
+                                     customer_company_subscription_id,
+                                     customer_company_user_department,
+                                     customer_company_user_phone,
+                                     customer_company_user_position)
 from app.tests.utils.utils import random_email, random_lower_string
 from fastapi.testclient import TestClient
 from google.cloud import storage
@@ -3447,7 +3445,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -3759,7 +3757,7 @@ def test_update_company_sds_fail_with_other_company_user(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),

@@ -675,7 +675,7 @@ def test_admin_update_cross_checking_log_to_assistant_done(
     )
     if sds is None:
         raise Exception
-    assert sds.status_id == StatusId.ASSISTANT_DONE
+    assert sds.status_id == StatusId.FIRST_CHECK_DONE
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))

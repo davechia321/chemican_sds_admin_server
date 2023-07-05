@@ -67,7 +67,7 @@ export class StatusId {
     '分析中(削除不可)',
     '1次チェック中'
   );
-  static readonly ASSISTANT_DONE = new StatusId(
+  static readonly FIRST_CHECK_DONE = new StatusId(
     40000,
     '分析中(削除不可)',
     '1次チェック完了・2次チェック前'

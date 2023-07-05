@@ -512,7 +512,7 @@ def test_admin_update_admin_sds_fail_with_completed(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -824,7 +824,7 @@ def test_admin_update_admin_sds_fail_with_processed(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -1135,7 +1135,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -1771,7 +1771,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -2403,7 +2403,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -3038,7 +3038,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
 ) -> None:
     data = {
         "note": "test",
-        "status_id": StatusId.ASSISTANT_DONE,
+        "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
