@@ -2,8 +2,7 @@ from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy import Sequence
-from sqlalchemy.orm import Session, joinedload, subqueryload
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.orm import Session, subqueryload
 from sqlalchemy.dialects.postgresql import insert
 
 from app.crud.base import CRUDBase
