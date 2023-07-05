@@ -9,7 +9,6 @@ from datetime import date, datetime
 
 import sqlalchemy as sa
 from alembic import op
-from app.constant.enum import StatusId
 
 # revision identifiers, used by Alembic.
 revision = "a3d6836eebc1"
@@ -55,7 +54,7 @@ def upgrade():
                 "updated_at": date(2022, 9, 1),
             },
             {
-                "id": StatusId.ERROR,  # 9000
+                "id": 90000,
                 "name": "エラー発生",
                 "created_at": date(2022, 9, 1),
                 "updated_at": date(2022, 9, 1),
