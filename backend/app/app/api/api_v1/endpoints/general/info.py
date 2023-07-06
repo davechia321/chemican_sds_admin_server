@@ -1,17 +1,19 @@
 from typing import Any
 
+import os
 import requests
+
 from app import schemas
 from app.constant.enum import PlanId
 from app.core.config import settings
 from app.plugin.aws import send_email
+from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import api_search_contact_by_email, create_new_contact
 from app.plugin.slack import sendSlackNotification
 from fastapi import APIRouter, Body
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic.networks import EmailStr
-from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -45,7 +47,7 @@ def send_document(
         if contact_exists:
             contact_id = contact.results[0].id
             hubspot_url = (
-                f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
             )
         else:
             service_name = "資料請求"
@@ -63,7 +65,7 @@ def send_document(
             else:
                 contact_id = contact.id
                 hubspot_url = (
-                    f"https://app.hubspot.com/contacts/7072149/contact/{contact_id}"
+                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
 
         sendSlackNotification(
