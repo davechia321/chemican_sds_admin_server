@@ -59,7 +59,9 @@ jobs:
 
       # 最新のコミットメッセージを取得
       - id: get_commit
-        run: echo "COMMIT_MESSAGE=$(git log --format=%B -n 1)" >> $GITHUB_ENV
+        run: |
+          msg=$(git log --format=%B -n 1 | sed 's/[\/&]/\\&/g')
+          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
       
       # Slackに通知
       - name: Notify Slack
