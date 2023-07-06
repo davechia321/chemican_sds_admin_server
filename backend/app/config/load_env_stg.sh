@@ -63,4 +63,5 @@ export STRIPE_PRICE_BUSINESS=$(gcloud secrets versions access latest --secret="S
 export STRIPE_PRICE_ENTERPRISE=$(gcloud secrets versions access latest --secret="STRIPE_PRICE_ENTERPRISE")
 export STRIPE_SUBSCRIPTION_ITERATION=3
 
-export HUBSPOT_TOKEN=$(gcloud secrets versions access latest --secret="TEST_HUBSPOT_TOKEN")
+export HUBSPOT_TOKEN=$(gcloud secrets versions access latest --secret="STG_HUBSPOT_TOKEN")
+export HUBSPOT_COMPANY_ID=$(gcloud secrets versions access latest --secret="STG_HUBSPOT_COMPANY_ID")
