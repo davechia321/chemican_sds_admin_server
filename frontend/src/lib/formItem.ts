@@ -1643,10 +1643,10 @@ export const section15List = [
     ja: '道路法 ; -',
   },
   {
-    text: '特定有害廃棄物輸出入規 制法（バーゼル法） ; - ; Act on Control of Export, Import and Others of Specified Hazardous Wastes and Other Wastes ; -',
+    text: '特定有害廃棄物輸出入規制法（バーゼル法） ; - ; Act on Control of Export, Import and Others of Specified Hazardous Wastes and Other Wastes ; -',
     value:
-      '特定有害廃棄物輸出入規 制法（バーゼル法） ; - ; Act on Control of Export, Import and Others of Specified Hazardous Wastes and Other Wastes ; -',
-    ja: '特定有害廃棄物輸出入規 制法（バーゼル法） ; -',
+      '特定有害廃棄物輸出入規制法（バーゼル法） ; - ; Act on Control of Export, Import and Others of Specified Hazardous Wastes and Other Wastes ; -',
+    ja: '特定有害廃棄物輸出入規制法（バーゼル法） ; -',
   },
   {
     text: '農薬取締法 ; - ; Order for Enforcement of the Agricultural Chemicals Regulation Act ; -',
