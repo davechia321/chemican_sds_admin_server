@@ -35,9 +35,9 @@ jobs:
       - name: Check changes in directories
         id: diff
         run: |
-          echo 'ALEMBIC_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^backend/app/alembic/' || true)' >> $GITHUB_ENV
-          echo 'FRONTEND_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^frontend/' || true)' >> $GITHUB_ENV
-          echo 'BACKEND_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^backend/' || true)' >> $GITHUB_ENV
+          echo "ALEMBIC_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^backend/app/alembic/' || true)" >> $GITHUB_ENV
+          echo "FRONTEND_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^frontend/' || true)" >> $GITHUB_ENV
+          echo "BACKEND_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^backend/' || true)" >> $GITHUB_ENV
 
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
@@ -59,7 +59,9 @@ jobs:
 
       # 最新のコミットメッセージを取得
       - id: get_commit
-        run: echo "::set-output name=message::$(git log --format=%B -n 1)"
+        run: |
+          msg=$(git log --format=%B -n 1 | sed 's/[\/&]/\\&/g')
+          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
       
       # Slackに通知
       - name: Notify Slack
@@ -227,8 +229,9 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `Stagingへのデプロイが完了しました。結果は ${{ job.status }}! \n\n[最新のコミットメッセージ]\n ${{ steps.get_commit.outputs.message }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}`,
+                text: `Stagingへのデプロイが完了しました。結果は ${{ job.status }}! \n\n[最新のコミットメッセージ]\n ${{ env.COMMIT_MESSAGE }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}`,
               }]
             }
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
+          COMMIT_MESSAGE: ${{ env.COMMIT_MESSAGE }}
