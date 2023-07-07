@@ -37,16 +37,16 @@ def upgrade():
 
 
 def downgrade():
-    op.execute("UPDATE company SET plan_id = 3000 WHERE plan_id = 4000;")
     op.execute("UPDATE company SET plan_id = 2000 WHERE plan_id = 3000;")
+    op.execute("UPDATE company SET plan_id = 3000 WHERE plan_id = 4000;")
     op.execute(
         """
-        UPDATE m_plan SET name = 'エンタープライズプラン' WHERE id = 3000;
+        UPDATE m_plan SET name = 'ビジネスプラン' WHERE id = 2000;
         """
     )
     op.execute(
         """
-        UPDATE m_plan SET name = 'ビジネスプラン' WHERE id = 2000;
+        UPDATE m_plan SET name = 'エンタープライズプラン' WHERE id = 3000;
         """
     )
     op.execute("DELETE FROM m_plan WHERE id=4000;")
