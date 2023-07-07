@@ -999,6 +999,16 @@ export const section15List = [
         value:
           'リスクアセスメント対象物質 ; Substances reqiring Risk Assesment',
       },
+      {
+        text: '危険有害化学物質等(規則第24条の14)',
+        value:
+          '危険有害化学物質等(規則第24条の14)',
+      },
+      {
+        text: '特定危険有害化学物質等(規則第24条の15)',
+        value:
+          '特定危険有害化学物質等(規則第24条の15)',
+      },
     ],
   },
   {
