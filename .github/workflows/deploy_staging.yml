@@ -57,12 +57,6 @@ jobs:
       - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
         run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
 
-      # 最新のコミットメッセージを取得
-      - id: get_commit
-        run: |
-          msg=$(git log --format=%B -n 1 | sed 's/[\/&]/\\&/g')
-          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
-      
       # Slackに通知
       - name: Notify Slack
         uses: 8398a7/action-slack@v3
@@ -218,6 +212,12 @@ jobs:
           ./cloud_sql_migration.sh stg upgrade
         env:
           ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
+      
+      # 最新のコミットメッセージを取得
+      - id: get_commit
+        run: |
+          msg=$(git log --format=%B -n 1 | sed 's/[\/&: ]/\\&/g' | tr '\n' ' ')
+          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
       
       # Slackに通知
       - name: Notify Slack
