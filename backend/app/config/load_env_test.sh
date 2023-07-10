@@ -59,3 +59,6 @@ export STRIPE_SUBSCRIPTION_ITERATION=1
 
 export HUBSPOT_TOKEN=$(gcloud secrets versions access latest --secret="TEST_HUBSPOT_TOKEN")
 export HUBSPOT_COMPANY_ID=$(gcloud secrets versions access latest --secret="TEST_HUBSPOT_COMPANY_ID")
+
+export EMAILS_FROM_EMAIL="info.dev@sdsocr.com"
+export EMAILS_FROM_NAME="SDS-OCR(test)"
