@@ -8,8 +8,6 @@ export SMTP_PORT=$(($(gcloud secrets versions access latest --secret="SMTP_PORT"
 export SMTP_HOST=
 export SMTP_USER=
 export SMTP_PASSWORD=
-export EMAILS_FROM_EMAIL=$(gcloud secrets versions access latest --secret="EMAILS_FROM_EMAIL")
-export EMAILS_FROM_NAME=$(gcloud secrets versions access latest --secret="EMAILS_FROM_NAME")
 
 export USERS_OPEN_REGISTRATION=false
 
