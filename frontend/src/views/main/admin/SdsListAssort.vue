@@ -204,7 +204,7 @@
                       <tr v-for="assortLog in assortLogs" :key="assortLog.id">
                         <td>{{ formatToDate(assortLog.created_at) }}</td>
                         <td>{{ assortLog.user.name }}</td>
-                        <td>{{ assortLog.comment }}</td>
+                        <td v-html="formatToHtml(assortLog.comment)"></td>
                       </tr>
                     </tbody>
                   </table>
@@ -222,8 +222,7 @@
                 >
                 <v-card-text>
                   <p class="font-weight-bold mt-5">顧客に通知されるコメント</p>
-                  <p>
-                    {{ assortItem.comment }}
+                  <p v-html="formatToHtml(assortItem.comment)">
                   </p>
                 </v-card-text>
                 <v-card-actions>
@@ -275,7 +274,7 @@ import { SdsType } from '@/interfaces/model/admin/sds_type';
 import { NewSdsType } from '@/lib/constructor/model/admin/sds_type';
 import { LanguageId, StatusId } from '@/lib/enum';
 import { pdfDisplayOptions } from '@/lib/formItem';
-import { formatToDate, omitString } from '@/lib/formatter';
+import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
 import { required, selectBool } from '@/lib/rule';
 import { send } from '@/lib/slack';
 import { store } from '@/store/index';

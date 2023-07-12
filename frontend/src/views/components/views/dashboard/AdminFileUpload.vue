@@ -60,7 +60,7 @@
             <tr v-for="assortLog in assortLogs" :key="assortLog.id">
               <td>{{ formatToDate(assortLog.created_at) }}</td>
               <td>{{ assortLog.user.name }}</td>
-              <td>{{ assortLog.comment }}</td>
+              <td v-html="formatToHtml(assortLog.comment)"></td>
             </tr>
           </tbody>
         </table>
@@ -79,7 +79,7 @@
             <tr v-for="crossCheckComment in crossCheckComments" :key="crossCheckComment.id">
               <td>{{ formatToDate(crossCheckComment.created_at) }}</td>
               <td v-if="readIsAdmin(store)">{{ crossCheckComment.user.name }}</td>
-              <td>{{ crossCheckComment.comment }}</td>
+              <td v-html="formatToHtml(crossCheckComment.comment)"></td>
             </tr>
           </tbody>
         </table>
@@ -94,6 +94,7 @@ import {
   formatToDate,
   remainingDate,
   remainingDateWarning,
+  formatToHtml,
 } from '@/lib/formatter';
 import { CompanySds } from '@/views/components/views/dashboard/CompanySdsTable.vue';
 import { readIsAdmin } from '@/store/main/getters';

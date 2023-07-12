@@ -85,7 +85,7 @@
                       <tr v-for="crossCheckComment in crossCheckComments" :key="crossCheckComment.id">
                         <td>{{ formatToDate(crossCheckComment.created_at) }}</td>
                         <td v-if="readIsAdmin(store)">{{ crossCheckComment.user.name }}</td>
-                        <td>{{ crossCheckComment.comment }}</td>
+                        <td v-html="formatToHtml(crossCheckComment.comment)"></td>
                       </tr>
                     </tbody>
                   </table>
@@ -136,7 +136,7 @@ import {
 import AdminCompanySdsTableBeforeStartCrossCheck from '@/views/components/views/dashboard/AdminCompanySdsTableBeforeStartCrossCheck.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import { onMounted, ref } from 'vue';
-import { formatToDate, omitString } from '@/lib/formatter';
+import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
 import { readIsAdmin } from '@/store/main/getters';
 
 const sdses = ref<Sds[]>([]);

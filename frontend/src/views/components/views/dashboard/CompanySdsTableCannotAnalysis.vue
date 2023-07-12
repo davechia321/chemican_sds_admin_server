@@ -44,13 +44,9 @@
         </div>
       </template>
       <template v-slot:item.comment="{ item }">
-        <div>
-          {{
-            item.assistant_log_cannot_analysis
-              ? item.assistant_log_cannot_analysis[0].comment
-              : ''
-          }}
+        <div v-if="item.assistant_log_cannot_analysis" v-html="formatToHtml(item.assistant_log_cannot_analysis[0].comment)">
         </div>
+        <div v-else></div>
       </template>
       <template v-slot:item.comment_created_at="{ item }">
         <div>
@@ -70,7 +66,7 @@ import { DateTime } from 'luxon';
 import { PropType } from 'vue';
 
 import { StatusId } from '@/lib/enum';
-import { formatToDate, omitString } from '@/lib/formatter';
+import { formatToDate, omitString, formatToHtml } from '@/lib/formatter';
 
 export interface CompanySds {
   id: number;

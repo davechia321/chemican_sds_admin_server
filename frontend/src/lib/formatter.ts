@@ -67,3 +67,7 @@ export const remainingDateWarning = (dateTime: string | undefined): string => {
   );
   return remaining <= 3 ? 'red--text' : '';
 };
+
+export const formatToHtml = (text: string): string => {
+  return text.replace(/\n/g, '<br>');
+};
