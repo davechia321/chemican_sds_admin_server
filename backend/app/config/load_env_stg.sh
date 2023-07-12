@@ -26,7 +26,7 @@ export SDS_SCAN_DB_USER_NAME=$(gcloud secrets versions access latest --secret="S
 export SDS_SCAN_DB_CHRSET_TYPE=
 export SDS_SCAN_DB_PASSWORD=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_PASSWORD")
 export SDS_SCAN_DB_SOCKET_DIR=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_SOCKET_DIR")
-export SDS_SCAN_DB_CONNECTION_NAME=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_CONNECTION_NAME")
+export SDS_SCAN_DB_CONNECTION_NAME=$(gcloud secrets versions access latest --secret="STG_SDS_SCAN_DB_CONNECTION_NAME")
 export SDS_SCAN_DB_DRIVER_NAME=$(gcloud secrets versions access latest --secret="SDS_SCAN_DB_DRIVER_NAME")
 
 export SDS_SCAN_API=$(gcloud secrets versions access latest --secret="SDS_SCAN_API")
