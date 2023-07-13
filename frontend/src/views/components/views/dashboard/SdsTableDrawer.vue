@@ -555,50 +555,50 @@ import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
 import SdsTableSection15, {
-  SdsSection15,
+SdsSection15,
 } from '@/views/components/views/dashboard/SdsTableSection15.vue';
 import SdsTableSection1Importer, {
-  SdsSection1Importer,
+SdsSection1Importer,
 } from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
 import SdsTableSection1Manufacturer, {
-  SdsSection1Manufacturer,
+SdsSection1Manufacturer,
 } from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
 import SdsTableSection2Ghs, {
-  ReproductiveToxicity,
-  SdsSection2Ghs,
-  ToxicityRepeatedExposure,
-  ToxicitySingleExposure,
+ReproductiveToxicity,
+SdsSection2Ghs,
+ToxicityRepeatedExposure,
+ToxicitySingleExposure,
 } from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
 import SdsTableSection2Label, {
-  SdsSection2Label,
+SdsSection2Label,
 } from '@/views/components/views/dashboard/SdsTableSection2Label.vue';
 import SdsTableSection3, {
-  SdsSection3,
+SdsSection3,
 } from '@/views/components/views/dashboard/SdsTableSection3.vue';
 import SdsTableSection8, {
-  SdsSection8,
+SdsSection8,
 } from '@/views/components/views/dashboard/SdsTableSection8.vue';
 import SdsTableSection8ACGIH, {
-  SdsSection8ACGIH,
+SdsSection8ACGIH,
 } from '@/views/components/views/dashboard/SdsTableSection8ACGIH.vue';
 import SdsTableSection8DNELDMEL, {
-  SdsSection8DNELDMEL,
+SdsSection8DNELDMEL,
 } from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
 import SdsTableSection8JSOH, {
-  SdsSection8JSOH,
+SdsSection8JSOH,
 } from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
 import SdsTableSection9, {
-  SdsSection9,
+SdsSection9,
 } from '@/views/components/views/dashboard/SdsTableSection9.vue';
-import {
-  PropType,
-  computed,
-  onBeforeMount,
-  ref,
-  watch,
-  watchEffect,
-} from 'vue';
 import { DateTime } from 'luxon';
+import {
+PropType,
+computed,
+onBeforeMount,
+ref,
+watch,
+watchEffect,
+} from 'vue';
 export interface SdsProduct {
   id: number;
   name: string;
@@ -1183,9 +1183,11 @@ const addSection8ACGIH = (): void => {
     sds_id: props.uuid,
     sds_product_id: updatedData[productIndex.value].id,
     category: '',
-    ppm: '',
-    amount: '',
+    ppm: 0,
+    amount: 0,
     other: '',
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
     material_list: [],
     created_at: '',
     updated_at: '',
@@ -1206,8 +1208,10 @@ const addSection8DNELDMEL = (): void => {
     category_term: '',
     category_dust_route: '',
     category_measurement: '',
-    ppm: '',
-    amount: '',
+    ppm: 0,
+    amount: 0,
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
     other: '',
     material_list: [],
     created_at: '',
@@ -1228,8 +1232,10 @@ const addSection8JSOH = (): void => {
     category_concentration: '',
     category_dust: '',
     category_dust_respirable: '',
-    ppm: '',
-    amount: '',
+    ppm: 0,
+    amount: 0,
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
     other: '',
     material_list: [],
     created_at: '',
