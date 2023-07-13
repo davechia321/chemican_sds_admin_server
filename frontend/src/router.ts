@@ -155,6 +155,14 @@ export default new Router({
             ),
         },
         {
+          path: 'sds/index/processed',
+          name: 'sdsSecondCheckDone',
+          component: () =>
+            import(
+              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsSecondCheckDoneList.vue'
+            ),
+        },
+        {
           path: 'sds/index/error',
           name: 'sdsError',
           component: () =>
