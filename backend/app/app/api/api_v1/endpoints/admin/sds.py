@@ -381,6 +381,11 @@ class SdsUpdateBodySection3(BaseModel):
     concentration: str
     encs_number: str
     ishl_number: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: float
+    concentration_max: float
     sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
     deleted_at: Optional[str]
 
@@ -1585,6 +1590,11 @@ async def update_sds(
                     concentration=sec3.concentration,
                     encs_number=sec3.encs_number,
                     ishl_number=sec3.ishl_number,
+                    concentration_inequarity_sign_min=sec3.concentration_inequarity_sign_min,
+                    concentration_inequarity_sign_max=sec3.concentration_inequarity_sign_max,
+                    concentration_unit=sec3.concentration_unit,
+                    concentration_min=sec3.concentration_min,
+                    concentration_max=sec3.concentration_max,
                     deleted_at=parse_datetime_string(sec3.deleted_at),
                     sds_section3_cas_list=[
                         schemas.SdsSection3CasUpdate(

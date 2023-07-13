@@ -2023,6 +2023,11 @@ async def update_sds(
                     concentration=sec3.concentration,
                     encs_number=sec3.encs_number,
                     ishl_number=sec3.ishl_number,
+                    concentration_inequarity_sign_min=sec3.concentration_inequarity_sign_min,
+                    concentration_inequarity_sign_max=sec3.concentration_inequarity_sign_max,
+                    concentration_unit=sec3.concentration_unit,
+                    concentration_min=sec3.concentration_min,
+                    concentration_max=sec3.concentration_max,
                     deleted_at=parse_datetime_string(sec3.deleted_at),
                     sds_section3_cas_list=[
                         schemas.SdsSection3CasUpdate(
