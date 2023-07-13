@@ -62,6 +62,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "name": f"{i}{j}",
                         "phone": f"{i}{j}",
                         "address": f"{i}{j}",
+                        "email": f"{i}{j}",
                         "deleted_at": None,
                     }
                     for j in range(3)
@@ -73,6 +74,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "name": f"{i}{j}",
                         "phone": f"{i}{j}",
                         "address": f"{i}{j}",
+                        "email": f"{i}{j}",
                         "deleted_at": None,
                     }
                     for j in range(3)
@@ -387,6 +389,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert importer.name == f"{i}{j}"
             assert importer.address == f"{i}{j}"
             assert importer.phone == f"{i}{j}"
+            assert importer.email == f"{i}{j}"
 
         assert len(product.sds_section1_manufacturers) == 3
         product.sds_section1_manufacturers.sort(key=lambda x: x.name)
@@ -394,6 +397,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert manufacturer.name == f"{i}{j}"
             assert manufacturer.address == f"{i}{j}"
             assert manufacturer.phone == f"{i}{j}"
+            assert manufacturer.email == f"{i}{j}"
 
         product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
         assert len(product.sds_section2_ghs_reproductive_toxicities) == 3
@@ -540,6 +544,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
                         "address": f"東京都千代田区中央1-1-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, importer in enumerate(product.sds_section1_importers)
@@ -551,6 +556,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
                         "address": f"千葉県千葉市西区1-22-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, manufacturer in enumerate(product.sds_section1_manufacturers)
@@ -852,6 +858,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
                         "address": f"東京都千代田区中央1-1-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, importer in enumerate(product.sds_section1_importers)
@@ -863,6 +870,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
                         "address": f"千葉県千葉市西区1-22-0{i}",
+                        "email": f"{i}@example.com",
                     }
                     for i, manufacturer in enumerate(product.sds_section1_manufacturers)
                 ],
@@ -1163,6 +1171,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
                         "address": f"東京都千代田区中央1-1-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, importer in enumerate(product.sds_section1_importers)
@@ -1174,6 +1183,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
                         "address": f"千葉県千葉市西区1-22-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, manufacturer in enumerate(product.sds_section1_manufacturers)
@@ -1548,6 +1558,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
             assert importer.phone == f"0122300001{i}{j}"
+            assert importer.email == f"{i}@example.com"
 
         assert len(product.sds_section1_manufacturers) == 1
         product.sds_section1_manufacturers.sort(key=lambda x: x.name)
@@ -1556,6 +1567,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
+            assert manufacturer.email == f"{i}@example.com"
 
         assert (
             product.sds_section2_label.id
@@ -1799,6 +1811,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
                         "address": f"東京都千代田区中央1-1-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, importer in enumerate(product.sds_section1_importers)
@@ -1810,6 +1823,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
                         "address": f"千葉県千葉市西区1-22-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, manufacturer in enumerate(product.sds_section1_manufacturers)
@@ -2183,6 +2197,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
             assert importer.phone == f"0122300001{i}{j}"
+            assert importer.email == f"{i}@example.com"
 
         assert len(product.sds_section1_manufacturers) == 1
         product.sds_section1_manufacturers.sort(key=lambda x: x.name)
@@ -2191,6 +2206,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
+            assert manufacturer.email == f"{i}@example.com"
 
         assert (
             product.sds_section2_label.id
@@ -2431,6 +2447,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
                         "address": f"東京都千代田区中央1-1-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, importer in enumerate(product.sds_section1_importers)
@@ -2442,6 +2459,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
                         "address": f"千葉県千葉市西区1-22-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, manufacturer in enumerate(product.sds_section1_manufacturers)
@@ -2815,6 +2833,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
             assert importer.phone == f"0122300001{i}{j}"
+            assert importer.email == f"{i}@example.com"
 
         assert len(product.sds_section1_manufacturers) == 1
         product.sds_section1_manufacturers.sort(key=lambda x: x.name)
@@ -2823,6 +2842,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
+            assert manufacturer.email == f"{i}@example.com"
 
         assert (
             product.sds_section2_label.id
@@ -3066,6 +3086,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
                         "address": f"東京都千代田区中央1-1-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, importer in enumerate(product.sds_section1_importers)
@@ -3077,6 +3098,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
                         "address": f"千葉県千葉市西区1-22-0{i}",
+                        "email": f"{i}@example.com",
                         "deleted_at": None,
                     }
                     for i, manufacturer in enumerate(product.sds_section1_manufacturers)

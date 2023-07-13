@@ -897,6 +897,7 @@ def create_sds_completed() -> Sds:
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -906,6 +907,7 @@ def create_sds_completed() -> Sds:
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section8_jsoh_list=[
@@ -1114,6 +1116,7 @@ def create_sds_processed() -> Sds:
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -1123,6 +1126,7 @@ def create_sds_processed() -> Sds:
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section8_jsoh_list=[
@@ -1351,6 +1355,7 @@ def create_sds_second_check_processing() -> Sds:
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -1360,6 +1365,7 @@ def create_sds_second_check_processing() -> Sds:
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section8_jsoh_list=[
@@ -1532,6 +1538,7 @@ def create_sdses_assort_done():
                             name="田中商事株式会社",
                             address="東京都中央区築地1-2-3",
                             phone="012-333-333",
+                            email="example@example.com",
                         ),
                     ],
                     sds_section1_manufacturers=[
@@ -1541,6 +1548,7 @@ def create_sdses_assort_done():
                             name="富士陶業株式会社",
                             address="静岡県大和1-3-3",
                             phone="084-587-8201",
+                            email="example@example.com",
                         ),
                     ],
                     sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
@@ -1769,6 +1777,7 @@ def create_sds_assort() -> Sds:
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -1778,6 +1787,7 @@ def create_sds_assort() -> Sds:
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
@@ -2108,6 +2118,7 @@ def create_sds_first_check_processing():
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -2117,6 +2128,7 @@ def create_sds_first_check_processing():
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
@@ -2398,6 +2410,7 @@ def create_sds_first_check_done():
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -2407,6 +2420,7 @@ def create_sds_first_check_done():
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section8_jsoh_list=[
@@ -2647,6 +2661,7 @@ def create_sds_second_check_done() -> Sds:
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -2656,6 +2671,7 @@ def create_sds_second_check_done() -> Sds:
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section8_jsoh_list=[
@@ -2920,6 +2936,7 @@ def create_sds_analisys_processed():
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -2929,6 +2946,7 @@ def create_sds_analisys_processed():
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section8_jsoh_list=[
@@ -3173,6 +3191,7 @@ def create_other_company_sds_assort_done():
                         name="田中商事株式会社",
                         address="東京都中央区築地1-2-3",
                         phone="012-333-333",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -3182,6 +3201,7 @@ def create_other_company_sds_assort_done():
                         name="富士陶業株式会社",
                         address="静岡県大和1-3-3",
                         phone="084-587-8201",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
@@ -5752,6 +5772,7 @@ def create_sds_before_upload_section8():
                         name="三菱ガス化学株式会社",
                         address="東京都千代田区大手町1-2-3",
                         phone="03-1234-5678",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -5761,6 +5782,7 @@ def create_sds_before_upload_section8():
                         name="三菱ガス化学株式会社",
                         address="東京都千代田区大手町1-2-3",
                         phone="03-1234-5678",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section8_jsoh_list=[],
@@ -5876,6 +5898,7 @@ def create_sds_before_upload_section8():
                         name="三菱ガス化学株式会社",
                         address="東京都千代田区大手町1-2-3",
                         phone="03-1234-5678",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section1_manufacturers=[
@@ -5885,6 +5908,7 @@ def create_sds_before_upload_section8():
                         name="三菱ガス化学株式会社",
                         address="東京都千代田区大手町1-2-3",
                         phone="03-1234-5678",
+                        email="example@example.com",
                     ),
                 ],
                 sds_section8_jsoh_list=[],
