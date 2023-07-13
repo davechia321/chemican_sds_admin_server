@@ -681,6 +681,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                 };
               }),
               manufacturers: x.sds_section1_manufacturers.map((im) => {
@@ -688,6 +689,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                 };
               }),
             };

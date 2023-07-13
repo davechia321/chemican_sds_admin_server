@@ -806,6 +806,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                   deleted_at: im.deleted_at,
                 };
               }),
@@ -816,6 +817,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                   deleted_at: im.deleted_at,
                 };
               }),

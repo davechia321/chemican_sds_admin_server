@@ -626,6 +626,7 @@ export default defineComponent({
                 name: im.name,
                 phone: im.phone,
                 address: im.address,
+                email: im.email,
                 created_at: im.created_at,
                 updated_at: im.updated_at,
                 deleted_at: im.deleted_at,
@@ -639,6 +640,7 @@ export default defineComponent({
                 name: im.name,
                 phone: im.phone,
                 address: im.address,
+                email: im.email,
                 created_at: im.created_at,
                 updated_at: im.updated_at,
                 deleted_at: im.deleted_at,
@@ -742,6 +744,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                   deleted_at: im.deleted_at,
                 };
               }),
@@ -752,6 +755,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                   deleted_at: im.deleted_at,
                 };
               }),
