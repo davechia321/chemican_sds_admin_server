@@ -863,3 +863,39 @@ def test_admin_update_sds_type_and_assistant_log_start_fail_with_assistant_check
         db=db, sds_id=create_sds_first_check_processing.uuid
     )
     assert len(sds_types) == 0
+
+def test_admin_create_sds_type_fail_when_already_assorted(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_first_check_processing,
+    create_admin_company,
+    create_assistant_user,
+    language_detect_api_token_headers,
+    db,
+    teardown,
+) -> None:
+    resource_name = f"sds/{create_company.uuid}/{create_sds_first_check_processing.timestamp}.{create_sds_first_check_processing.name}"
+
+    storage_client = storage.Client()
+    bucket_name = "sds-scan-dev"
+    bucket = storage_client.bucket(bucket_name)
+
+    file_path = "app/tests/files/sample_ja.pdf"
+    blob = bucket.blob(resource_name)
+    blob.upload_from_filename(file_path)
+
+    data = {
+        "detected_language": "ja",
+        "is_embedded": False,
+        "fee": 0,
+        "resource_name": resource_name,
+    }
+
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
+        headers=language_detect_api_token_headers,
+        json=data,
+    )
+    assert r.status_code == 400
