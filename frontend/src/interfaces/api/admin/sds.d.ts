@@ -155,6 +155,7 @@ export interface IndexAdminSds {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -166,6 +167,7 @@ export interface IndexAdminSds {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -634,6 +636,7 @@ export interface UpdateAdminSdsAssistantLogResponse {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -645,6 +648,7 @@ export interface UpdateAdminSdsAssistantLogResponse {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -1173,6 +1177,7 @@ export interface AdminUpdateSdsResponse {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -1184,6 +1189,7 @@ export interface AdminUpdateSdsResponse {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;

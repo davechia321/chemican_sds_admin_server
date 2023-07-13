@@ -398,6 +398,7 @@ export interface SdsAdminShowResponseSdsSection1Manufacturer {
   phone: string;
   sds_id: string;
   sds_product_id: number;
+  email: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -410,6 +411,7 @@ export interface SdsAdminShowResponseSdsSection1Importer {
   phone: string;
   sds_id: string;
   sds_product_id: number;
+  email: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

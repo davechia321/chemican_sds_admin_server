@@ -281,6 +281,7 @@ export interface GetAdminAssistantLogsWithSds {
           name: string;
           address: string;
           phone: string;
+          email: string;
           sds_id: string;
           sds_product_id: number;
           created_at: string;
@@ -294,6 +295,7 @@ export interface GetAdminAssistantLogsWithSds {
           phone: string;
           sds_id: string;
           sds_product_id: number;
+          email: string;
           created_at: string;
           updated_at: string;
           deleted_at: string | null;
