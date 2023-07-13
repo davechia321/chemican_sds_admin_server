@@ -54,7 +54,7 @@
             <tr v-for="crossCheckComment in crossCheckComments" :key="crossCheckComment.id">
               <td>{{ formatToDate(crossCheckComment.created_at) }}</td>
               <td v-if="readIsAdmin(store)">{{ crossCheckComment.user.name }}</td>
-              <td>{{ crossCheckComment.comment }}</td>
+              <td v-html="formatToHtml(crossCheckComment.comment)"></td>
             </tr>
           </tbody>
         </table>
@@ -71,6 +71,7 @@ import {
   formatToDate,
   remainingDate,
   remainingDateWarning,
+  formatToHtml
 } from '@/lib/formatter';
 import { readIsAdmin } from '@/store/main/getters';
 import { store } from '@/store/index';
