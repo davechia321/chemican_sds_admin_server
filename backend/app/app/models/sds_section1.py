@@ -25,6 +25,7 @@ class SdsSection1Manufacturer(Base):
     name = Column(String, server_default="", nullable=False)
     address = Column(String, server_default="", nullable=False)
     phone = Column(String, server_default="", nullable=False)
+    email = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -48,6 +49,7 @@ class SdsSection1Manufacturer(Base):
         name: str,
         address: str,
         phone: str,
+        email: str,
         deleted_at: Optional[str] = None,
         id: Optional[int] = None,
     ):
@@ -57,6 +59,7 @@ class SdsSection1Manufacturer(Base):
         self.name = name
         self.address = address
         self.phone = phone
+        self.email = email
         self.deleted_at = deleted_at
 
 
@@ -77,6 +80,7 @@ class SdsSection1Importer(Base):
     name = Column(String, server_default="", nullable=False)
     address = Column(String, server_default="", nullable=False)
     phone = Column(String, server_default="", nullable=False)
+    email = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -89,7 +93,9 @@ class SdsSection1Importer(Base):
     sds = relationship(
         "Sds", back_populates="sds_section1_importers", uselist=True, lazy="noload"
     )
-    sds_product = relationship("SdsProduct", back_populates="sds_section1_importers", lazy="noload")
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section1_importers", lazy="noload"
+    )
 
     def __init__(
         self,
@@ -98,6 +104,7 @@ class SdsSection1Importer(Base):
         name: str,
         address: str,
         phone: str,
+        email: str,
         deleted_at: Optional[str] = None,
         id: Optional[int] = None,
     ):
@@ -107,4 +114,5 @@ class SdsSection1Importer(Base):
         self.name = name
         self.address = address
         self.phone = phone
+        self.email = email
         self.deleted_at = deleted_at
