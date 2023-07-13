@@ -615,6 +615,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     name=ssi.name,
                     address=ssi.address,
                     phone=ssi.phone,
+                    email=ssi.email,
                     deleted_at=None,
                 )
                 for ssi in obj_in.sds_section1_importers
@@ -626,6 +627,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     name=ssm.name,
                     address=ssm.address,
                     phone=ssm.phone,
+                    email=ssm.email,
                     deleted_at=None,
                 )
                 for ssm in obj_in.sds_section1_manufacturers
@@ -775,6 +777,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             name="-",
             address="-",
             phone="-",
+            email="-",
             deleted_at=None,
         )
 
@@ -792,6 +795,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             name="-",
             address="-",
             phone="-",
+            email="-",
             deleted_at=None,
         )
 
@@ -1163,6 +1167,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 name=stmt.excluded.name,
                 address=stmt.excluded.address,
                 phone=stmt.excluded.phone,
+                email=stmt.excluded.email,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -1180,6 +1185,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     name=manufacturer.name,
                     address=manufacturer.address,
                     phone=manufacturer.phone,
+                    email=manufacturer.email,
                     deleted_at=manufacturer.deleted_at,
                 )
             )
@@ -1195,6 +1201,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 name=manufacturer.name,
                 address=manufacturer.address,
                 phone=manufacturer.phone,
+                email=manufacturer.email,
                 deleted_at=manufacturer.deleted_at,
             )
             for manufacturer in obj_in_manufacturer
@@ -1220,6 +1227,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 name=stmt.excluded.name,
                 address=stmt.excluded.address,
                 phone=stmt.excluded.phone,
+                email=stmt.excluded.email,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -1239,6 +1247,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     name=importer.name,
                     address=importer.address,
                     phone=importer.phone,
+                    email=importer.email,
                     deleted_at=importer.deleted_at,
                 )
             )
@@ -1254,6 +1263,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 name=importer.name,
                 address=importer.address,
                 phone=importer.phone,
+                email=importer.email,
                 deleted_at=importer.deleted_at,
             )
             for importer in obj_in_importers

@@ -609,6 +609,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             name=ssi.name,
                             address=ssi.address,
                             phone=ssi.phone,
+                            email=ssi.email,
                             deleted_at=None,
                         )
                         for ssi in p.sds_section1_importers
@@ -620,6 +621,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             name=ssm.name,
                             address=ssm.address,
                             phone=ssm.phone,
+                            email=ssm.email,
                             deleted_at=None,
                         )
                         for ssm in p.sds_section1_manufacturers
@@ -924,6 +926,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 name=ssi.name,
                                 address=ssi.address,
                                 phone=ssi.phone,
+                                email=ssi.email,
                                 deleted_at=None,
                             )
                             for ssi in p.sds_section1_importers
@@ -935,6 +938,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 name=ssm.name,
                                 address=ssm.address,
                                 phone=ssm.phone,
+                                email=ssm.email,
                                 deleted_at=None,
                             )
                             for ssm in p.sds_section1_manufacturers
@@ -1297,6 +1301,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         name=ssi.name,
                         address=ssi.address,
                         phone=ssi.phone,
+                        email=ssi.email,
                         deleted_at=None,
                     )
                     for ssi in p.sds_section1_importers
@@ -1308,6 +1313,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         name=ssm.name,
                         address=ssm.address,
                         phone=ssm.phone,
+                        email=ssm.email,
                         deleted_at=None,
                     )
                     for ssm in p.sds_section1_manufacturers
