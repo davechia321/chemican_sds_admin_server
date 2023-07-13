@@ -8,8 +8,8 @@ export const inequaritySignListMax = [
 ];
 
 export const inequaritySignListMin = [
-  { text: '>, ~', value: '>' },
-  { text: '≧, >=, 以上, min, -', value: '≧' },
+  { text: '<, ~', value: '<' },
+  { text: '≦, 以上, min, -', value: '≦' },
   { text: '', value: '' },
 ];
 

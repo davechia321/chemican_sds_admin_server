@@ -52,6 +52,130 @@
         <tr>
           <td class="col-1 edit-button" v-if="isEditing"></td>
           <td class="content-item-title col-4">含有割合・含有量・濃度</td>
+          <td v-if="isEditing">
+            <v-row>
+              <v-col cols="12">
+                <v-range-slider
+                  v-model="concentrationValue"
+                  :max="100"
+                  :min="0"
+                  hide-details
+                  readonly
+                  class="align-center"
+                  step="0.0001"
+                >
+                  <template v-slot:prepend>
+                    <v-text-field
+                      :value="data.concentration_min"
+                      class="mt-0 pt-0"
+                      hide-details
+                      single-line
+                      type="number"
+                      min="0"
+                      max="100"
+                      style="width: 100px"
+                      readonly
+                      @input="updateConcentrationMin"
+                      :suffix="data.concentration_inequarity_sign_min + data.concentration_unit"
+                    ></v-text-field>
+                  </template>
+                  <template v-slot:append>
+                    <v-text-field
+                      :value="data.concentration_max"
+                      class="mt-0 pt-0"
+                      hide-details
+                      single-line
+                      type="number"
+                      style="width: 100px"
+                      min="0"
+                      max="100"
+                      readonly
+                      @input="updateConcentrationMax"
+                      :suffix="data.concentration_unit"
+                      :prefix="data.concentration_inequarity_sign_max"
+                    ></v-text-field>
+                  </template>
+                </v-range-slider>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col cols="3">
+                <v-text-field
+                  :readonly="!isEditing"
+                  :value="data.concentration_min"
+                  @change="updateConcentrationMin"
+                  name="concentrationMin"
+                  label="最小値"
+                  type="number"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                  chips
+                  :suffix="data.concentration_unit"
+                />
+              </v-col>
+              <v-col cols="2">
+                <v-combobox
+                  :readonly="!isEditing"
+                  :items="inequaritySignListMin"
+                  :value="data.concentration_inequarity_sign_min"
+                  @change="updateConcentrationInequaritySignMin"
+                  name="concentrationInequaritySignMin"
+                  label="最小値の記号"
+                  type="text"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                />
+              </v-col>
+              <v-col cols="2">
+                <v-combobox
+                  :readonly="!isEditing"
+                  :items="inequaritySignListMax"
+                  :value="data.concentration_inequarity_sign_max"
+                  @change="updateConcentrationInequaritySignMax"
+                  name="concentrationInequaritySignMax"
+                  label="最大値の記号"
+                  type="text"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                />
+              </v-col>
+              <v-col cols="3">
+                <v-text-field
+                  :readonly="!isEditing"
+                  :value="data.concentration_max"
+                  :suffix="data.concentration_unit"
+                  @change="updateConcentrationMax"
+                  name="concentrationMax"
+                  label="最大値"
+                  type="number"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                  chips
+                />
+              </v-col>
+              <v-col cols="2">
+                <v-combobox
+                  :readonly="!isEditing"
+                  :items="unitList"
+                  :value="data.concentration_unit"
+                  @change="updateConcentrationUnit"
+                  name="unit"
+                  label="単位"
+                  type="text"
+                  hint="選択肢の中から選択または文字入力のどちらかを選んでEnterキーを押してください"
+                />
+              </v-col>
+            </v-row>
+          </td>
+          <td v-else>
+            {{ data.concentration_min }}
+            {{ data.concentration_unit }}
+            {{ data.concentration_inequarity_sign_min }}
+            &nbsp;x&nbsp;
+            {{ data.concentration_inequarity_sign_max }}
+            {{ data.concentration_max }}
+            {{ data.concentration_unit }}
+          </td>
+        </tr>
+        <tr>
+          <td class="col-1 edit-button" v-if="isEditing"></td>
+          <td class="content-item-title col-4">含有割合・含有量・濃度の備考欄</td>
           <td>
             <v-combobox
               :readonly="!isEditing"
@@ -220,7 +344,7 @@ import { PropType, computed, onMounted, ref } from 'vue';
 import { uniqBy } from 'lodash';
 
 import { FormItem } from '@/interfaces/lib/model';
-import { textFormList } from '@/lib/formItem';
+import { textFormList, inequaritySignListMin, inequaritySignListMax, unitList } from '@/lib/formItem';
 import {
   isNumberAndAlphabetsAndHyphenArray,
   required,
@@ -365,6 +489,54 @@ const updateConcentration = (e: null | string | FormItem) => {
 
   emits('update:data', data);
 };
+
+const updateConcentrationMin = (e: null | string) => {
+  const data = { ...props.data };
+  data.concentration_min = Number(e ?? 0);
+
+  emits('update:data', data);
+};
+
+const updateConcentrationMax = (e: null | string) => {
+  const data = { ...props.data };
+  data.concentration_max = Number(e ?? 0);
+
+  emits('update:data', data);
+};
+
+const updateConcentrationInequaritySignMin = (e: null | string | FormItem) => {
+  const data = { ...props.data };
+  data.concentration_inequarity_sign_min = e?.value ?? e ?? '';
+
+  emits('update:data', data);
+};
+
+const updateConcentrationInequaritySignMax = (e: null | string | FormItem) => {
+  const data = { ...props.data };
+  data.concentration_inequarity_sign_max = e?.value ?? e ?? '';
+
+  emits('update:data', data);
+};
+
+const updateConcentrationUnit = (e: null | string | FormItem) => {
+  const data = { ...props.data };
+  data.concentration_unit = e?.value ?? e ?? '';
+
+  emits('update:data', data);
+};
+
+const concentrationValue = computed({
+  get: () => {
+    return [props.data.concentration_min, props.data.concentration_max];
+  },
+  set: (value) => {
+    const data = { ...props.data };
+    data.concentration_min = Number(value[0]);
+    data.concentration_max = Number(value[1]);
+
+    emits('update:data', data);
+  },
+});
 
 const encsNumberValue = computed((): Array<string> => {
   const encs = props.data.encs_number;
