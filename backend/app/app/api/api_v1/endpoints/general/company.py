@@ -147,8 +147,12 @@ class SdsUpdateBodySection8ACGIH(BaseModel):
     id: int
     sds_product_id: int
     category: str
-    ppm: str
-    amount: str
+    concentration: float
+    concentration_note: str
+    concentration_unit: str
+    amount: float
+    amount_note: str
+    amount_unit: str
     other: str
     deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8ACGIHMaterial]
@@ -176,8 +180,12 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    ppm: str
-    amount: str
+    concentration: float
+    concentration_note: str
+    concentration_unit: str
+    amount: float
+    amount_note: str
+    amount_unit: str
     other: str
     deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8DNELDMELMaterial]
@@ -204,8 +212,12 @@ class SdsUpdateBodySection8JSOH(BaseModel):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    ppm: str
-    amount: str
+    concentration: float
+    concentration_note: str
+    concentration_unit: str
+    amount: float
+    amount_note: str
+    amount_unit: str
     other: str
     deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8JSOHMaterial]
@@ -436,8 +448,12 @@ class GetSdsSection8ACGIHMaterial(BaseModel):
 
 class GetSdsSection8ACGIH(BaseModel):
     category: str
-    ppm: str
-    amount: str
+    concentration: float
+    concentration_note: str
+    concentration_unit: str
+    amount: float
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[GetSdsSection8ACGIHMaterial]
 
@@ -468,8 +484,12 @@ class GetSdsSection8DNELDMEL(BaseModel):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    ppm: str
-    amount: str
+    concentration: float
+    concentration_note: str
+    concentration_unit: str
+    amount: float
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[GetSdsSection8DNELDMELMaterial]
 
@@ -499,8 +519,12 @@ class GetSdsSection8JSOH(BaseModel):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    ppm: str
-    amount: str
+    concentration: float
+    concentration_note: str
+    concentration_unit: str
+    amount: float
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[GetSdsSection8JSOHMaterial]
 
@@ -2072,8 +2096,12 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     category=section8.category,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
@@ -2113,8 +2141,12 @@ async def update_sds(
                     category_concentration=section8.category_concentration,
                     category_dust=section8.category_dust,
                     category_dust_respirable=section8.category_dust_respirable,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
@@ -2155,8 +2187,12 @@ async def update_sds(
                     category_term=section8.category_term,
                     category_dust_route=section8.category_dust_route,
                     category_measurement=section8.category_measurement,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
