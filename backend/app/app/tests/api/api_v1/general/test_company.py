@@ -2960,6 +2960,11 @@ def test_update_company_sds_success(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
@@ -3335,6 +3340,11 @@ def test_update_company_sds_success(
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
             assert section3.ishl_number == f"19{i}{j}"
+            assert section3.concentration_inequarity_sign_min == "≦"
+            assert section3.concentration_inequarity_sign_max == "≦"
+            assert section3.concentration_unit == "%"
+            assert section3.concentration_min == 9.5
+            assert section3.concentration_max == 80.5
 
             assert len(section3.sds_section3_cas_list) == 1
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
@@ -3579,6 +3589,11 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
@@ -3893,6 +3908,11 @@ def test_update_company_sds_fail_with_other_company_user(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
@@ -4158,6 +4178,13 @@ def test_get_company_sds_success(
             == ""
         )
         assert product["sds_section2_ghs"]["hazardous_to_the_ozone_layer"] == ""
+
+        for section3 in product["sds_section3_list"]:
+            assert section3["concentration_inequarity_sign_min"] == "<"
+            assert section3["concentration_inequarity_sign_max"] == "<"
+            assert section3["concentration_unit"] == "%"
+            assert section3["concentration_min"] == 2.5
+            assert section3["concentration_max"] == 90.5
 
         for section8 in product["sds_section8_jsoh_list"]:
             assert section8["category_concentration"] == "許容濃度の記載あり"

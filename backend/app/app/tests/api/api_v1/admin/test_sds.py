@@ -165,6 +165,11 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "sds_product_id": 0,
                         "material_name": f"{i}{j}",
                         "concentration": f"{i}{j}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "encs_number": f"{i}{j}",
                         "ishl_number": f"{i}{j}",
                         "deleted_at": None,
@@ -425,6 +430,11 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert section3.concentration == f"{i}{j}"
             assert section3.encs_number == f"{i}{j}"
             assert section3.ishl_number == f"{i}{j}"
+            assert section3.concentration_inequarity_sign_min == "≦"
+            assert section3.concentration_inequarity_sign_max == "≦"
+            assert section3.concentration_unit == "%"
+            assert section3.concentration_min == 9.5
+            assert section3.concentration_max == 80.5
 
             assert len(section3.sds_section3_cas_list) == 3
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
@@ -649,6 +659,11 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
@@ -962,6 +977,11 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
@@ -1276,6 +1296,11 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
@@ -1641,6 +1666,11 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
             assert section3.ishl_number == f"19{i}{j}"
+            assert section3.concentration_inequarity_sign_min == "≦"
+            assert section3.concentration_inequarity_sign_max == "≦"
+            assert section3.concentration_unit == "%"
+            assert section3.concentration_min == 9.5
+            assert section3.concentration_max == 80.5
 
             assert len(section3.sds_section3_cas_list) == 1
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
@@ -1916,6 +1946,11 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
@@ -2280,6 +2315,11 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
             assert section3.ishl_number == f"19{i}{j}"
+            assert section3.concentration_inequarity_sign_min == "≦"
+            assert section3.concentration_inequarity_sign_max == "≦"
+            assert section3.concentration_unit == "%"
+            assert section3.concentration_min == 9.5
+            assert section3.concentration_max == 80.5
 
             assert len(section3.sds_section3_cas_list) == 1
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
@@ -2552,6 +2592,11 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
@@ -2916,6 +2961,11 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
             assert section3.ishl_number == f"19{i}{j}"
+            assert section3.concentration_inequarity_sign_min == "≦"
+            assert section3.concentration_inequarity_sign_max == "≦"
+            assert section3.concentration_unit == "%"
+            assert section3.concentration_min == 9.5
+            assert section3.concentration_max == 80.5
 
             assert len(section3.sds_section3_cas_list) == 1
             section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
@@ -3191,6 +3241,11 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "concentration": f"0{i}%",
                         "encs_number": f"190{i}",
                         "ishl_number": f"190{i}",
+                        "concentration_inequarity_sign_min": "≦",
+                        "concentration_inequarity_sign_max": "≦",
+                        "concentration_unit": "%",
+                        "concentration_min": 9.5,
+                        "concentration_max": 80.5,
                         "deleted_at": None,
                         "sds_section3_cas_list": [
                             {
