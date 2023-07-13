@@ -279,6 +279,7 @@ class SdsUpdateBodyImporter(BaseModel):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[str]
 
 
@@ -288,6 +289,7 @@ class SdsUpdateBodyManufacturer(BaseModel):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[str]
 
 
@@ -1854,6 +1856,7 @@ async def update_sds(
                     name=importer.name,
                     address=importer.address,
                     phone=importer.phone,
+                    email=importer.email,
                     deleted_at=parse_datetime_string(importer.deleted_at),
                 )
                 for i, product in enumerate(products)
@@ -1872,6 +1875,7 @@ async def update_sds(
                     name=manufacturer.name,
                     address=manufacturer.address,
                     phone=manufacturer.phone,
+                    email=manufacturer.email,
                     deleted_at=parse_datetime_string(manufacturer.deleted_at),
                 )
                 for i, product in enumerate(products)

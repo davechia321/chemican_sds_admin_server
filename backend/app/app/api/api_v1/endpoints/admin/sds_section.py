@@ -139,6 +139,7 @@ def create_sdses_product(
                     name=importer.name,
                     address=importer.address,
                     phone=importer.phone,
+                    email=importer.email,
                 )
                 for importer in product.sds_section1_importers
             ],
@@ -150,6 +151,7 @@ def create_sdses_product(
                     name=manufacturer.name,
                     address=manufacturer.address,
                     phone=manufacturer.phone,
+                    email=manufacturer.email,
                 )
                 for manufacturer in product.sds_section1_manufacturers
             ],
@@ -413,6 +415,7 @@ def create_sdses_product(
                         name=importer.name,
                         address=importer.address,
                         phone=importer.phone,
+                        email=importer.email,
                     )
                     for importer in product.sds_section1_importers
                 ],
@@ -424,6 +427,7 @@ def create_sdses_product(
                         name=manufacturer.name,
                         address=manufacturer.address,
                         phone=manufacturer.phone,
+                        email=manufacturer.email,
                     )
                     for manufacturer in product.sds_section1_manufacturers
                 ],
@@ -605,6 +609,7 @@ def create_sdses_section1_importer(
                 name=importer.name,
                 phone=importer.phone,
                 address=importer.address,
+                email=importer.email,
                 deleted_at=importer.deleted_at,
             )
         )
@@ -642,6 +647,7 @@ def create_sdses_section1_manufacturer(
                 name=manufacturer.name,
                 phone=manufacturer.phone,
                 address=manufacturer.address,
+                email=manufacturer.email,
                 deleted_at=manufacturer.deleted_at,
             )
         )
