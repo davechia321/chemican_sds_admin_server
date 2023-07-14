@@ -8,10 +8,6 @@ export DEFAULT_MODULE_NAME=main
 export MODULE_NAME=${MODULE_NAME:-$DEFAULT_MODULE_NAME}
 export VARIABLE_NAME=${VARIABLE_NAME:-app}
 export APP_MODULE=${APP_MODULE:-"$MODULE_NAME:$VARIABLE_NAME"}
-export DEFAULT_GUNICORN_CONF="gunicorn_conf.py"
-
-export GUNICORN_CONF=${GUNICORN_CONF:-$DEFAULT_GUNICORN_CONF}
-export WORKER_CLASS=${WORKER_CLASS:-"uvicorn.workers.UvicornWorker"}
 
 export SECRET_KEY=$(gcloud secrets versions access latest --secret="STG_SECRET_KEY")
 export FIRST_SUPERUSER=$(gcloud secrets versions access latest --secret="STG_FIRST_SUPERUSER")
