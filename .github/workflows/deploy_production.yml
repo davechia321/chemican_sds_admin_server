@@ -35,7 +35,12 @@ jobs:
       - name: Check changes in directories
         id: diff
         run: |
-          echo "ALEMBIC_CHANGED=$(git diff --name-only HEAD~1..HEAD | grep '^backend/app/alembic/' || true)" >> $GITHUB_ENV
+          # get the latest tag
+          LATEST_TAG=$(git describe --tags `git rev-list --tags --max-count=1`)
+          # get the tag before the latest tag
+          PREV_TAG=$(git describe --tags `git rev-list --tags --skip=1 --max-count=1`)
+          # check for changes in the backend/app/alembic directory
+          echo "ALEMBIC_CHANGED=$(git diff --name-only $PREV_TAG..$LATEST_TAG | grep '^backend/app/alembic/' | tr '\n' ' ' || true))" >> $GITHUB_ENV
 
       # Slack Webhook用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Slack Webhook'
