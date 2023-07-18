@@ -456,14 +456,3 @@ onMounted((): void => {
   }
 });
 </script>
-
-<style scoped>
-.v-select__selections {
-  overflow: scroll;
-  flex-wrap: nowrap;
-}
-.v-chip {
-  overflow: scroll;
-  flex-wrap: nowrap;
-}
-</style>
