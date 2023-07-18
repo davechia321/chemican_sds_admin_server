@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Any, List, Optional
 
 from dateutil.relativedelta import relativedelta
-from fastapi import APIRouter, Body, Depends, status
+from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -18,8 +18,9 @@ from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
+from app.plugin.dateparser import parse_datetime_string
 from app.plugin.slack import sendSlackNotification
-from app.schemas.company import CompanyCreate
+from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
 from app.plugin.cloud_logger import CloudLogger
 
@@ -61,13 +62,20 @@ class AdminCreateCompany(BaseModel):
 def get_companies(
     *,
     db: Session = Depends(deps.get_db),
+    limit: Optional[int] = Query(None),
+    page: Optional[int] = Query(None),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        companies = crud.company.get_multi(
+        if limit is None:
+            limit = 50
+        if page is None:
+            page = 0
+
+        companies = crud.company.get_all(
             db=db,
-            skip=0,
-            limit=1000,
+            skip=page * limit,
+            limit=limit,
         )
 
         # ASSISTANTは企業名が見えないようにする
@@ -129,6 +137,45 @@ def get_admin_company_sds_pdf(
 
 
 @router.post("", response_model=AdminCreateCompany)
+def create_company(
+    *,
+    db: Session = Depends(deps.get_db),
+    name: str = Body(...),
+    plan_id: int = Body(...),
+    subscribed_at: str = Body(default=None),
+    renewed_at: str = Body(default=None),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        company_id = str(uuid.uuid4())
+
+        obj_in = CompanyCreate(
+            uuid=company_id,
+            name=name,
+            phone="",
+            customer_id="",
+            next_paid_at=None,
+            subscribed_at=parse_datetime_string(subscribed_at),
+            renewed_at=parse_datetime_string(renewed_at),
+            plan_id=plan_id,
+            subscription_id="",
+        )
+        crud.company.create(
+            db,
+            obj_in=obj_in,
+        )
+
+        db.commit()
+
+        return JSONResponse(content={})
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+
+@router.post("/users", response_model=AdminCreateCompany)
 def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -235,6 +282,104 @@ def create_company_with_user(
         )
 
         return JSONResponse(content=res)
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+
+@router.put("/{company_id}", response_model=AdminCreateCompany)
+def update_company(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    name: str = Body(...),
+    plan_id: int = Body(...),
+    subscribed_at: str = Body(default=None),
+    renewed_at: str = Body(default=None),
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        prev_company = crud.company.get(
+            db,
+            uuid=company_id,
+        )
+        if prev_company is None:
+            return JSONResponse(
+                content={"data": "企業が存在しません"},
+                status_code=400,
+            )
+
+        obj_in = CompanyUpdate(
+            uuid=company_id,
+            name=name,
+            phone="",
+            customer_id="",
+            next_paid_at=None,
+            subscribed_at=parse_datetime_string(subscribed_at),
+            renewed_at=parse_datetime_string(renewed_at),
+            plan_id=plan_id,
+            subscription_id="",
+        )
+
+        crud.company.update(
+            db,
+            db_obj=prev_company,
+            obj_in=obj_in,
+        )
+
+        db.commit()
+
+        return JSONResponse(content={})
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+
+@router.delete("/{company_id}", response_model=AdminCreateCompany)
+def delete_company(
+    *,
+    db: Session = Depends(deps.get_db),
+    company_id: str = "",
+    current_user: User = Depends(deps.is_admin),
+) -> Any:
+    try:
+        prev_company = crud.company.get(
+            db,
+            uuid=company_id,
+        )
+        if prev_company is None:
+            return JSONResponse(
+                content={"data": "企業が存在しません"},
+                status_code=400,
+            )
+
+        deleted_at = datetime.now()
+
+        crud.company.delete(
+            db,
+            uuid=company_id,
+            deleted_at=deleted_at,
+        )
+
+        crud.user.delete_company_users(
+            db,
+            company_id=company_id,
+            deleted_at=deleted_at,
+        )
+
+        crud.sds.delete_company_sdses(
+            db,
+            company_id=company_id,
+            deleted_at=deleted_at,
+        )
+
+        db.commit()
+
+        return JSONResponse(content={})
 
     except Exception as e:
         db.rollback()
