@@ -1612,9 +1612,17 @@ async def post_sdses(
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
 
+        text=f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}"  # noqa
+
+        # 無料プランの場合はアップロードされたSDSを通知する
+        if company.plan_id == PlanId.FREE:
+            text += "\nアップロードされたSDS:\n"
+            for sds in sdses:
+                text += f"  - {sds.name}\n"
+
         sendSlackNotification(
             url=settings.SLACK_WEBHOOK_URL_SDS,
-            text=f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}",  # noqa
+            text=text,
         )
 
         db.commit()
