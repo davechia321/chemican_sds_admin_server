@@ -1572,5 +1572,125 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sdses
 
+    def delete_company_sdses(
+        self, db: Session, *, company_id: str, deleted_at: datetime.datetime,
+    ) -> List[Sds]:
+        sdses: List[Sds] = (
+            db.query(Sds)
+            .filter(Sds.company_id == company_id)
+            .filter(Sds.deleted_at.is_(None))
+            .options(
+                joinedload(Sds.sds_products)
+                .options(joinedload(SdsProduct.sds_section2_label))
+                .options(joinedload(SdsProduct.sds_section2_ghs))
+                .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                )
+                .options(
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                )
+                .options(
+                    joinedload(SdsProduct.sds_section3_list).options(
+                        joinedload(SdsSection3.sds_section3_cas_list)
+                    )
+                )
+                .options(joinedload(SdsProduct.sds_section9_list))
+                .options(joinedload(SdsProduct.sds_section1_manufacturers))
+                .options(joinedload(SdsProduct.sds_section1_importers))
+                .options(
+                    subqueryload(SdsProduct.sds_section8_acgih_list).options(
+                        subqueryload(SdsSection8ACGIH.material_list).options(
+                            subqueryload(SdsSection8ACGIHMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
+                        subqueryload(SdsSection8DNELDMEL.material_list).options(
+                            subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section8_jsoh_list).options(
+                        subqueryload(SdsSection8JSOH.material_list).options(
+                            subqueryload(SdsSection8JSOHMaterial.cas_list)
+                        )
+                    )
+                )
+                .options(
+                    subqueryload(SdsProduct.sds_section15_list).options(
+                        joinedload(SdsSection15.material_list).options(
+                            joinedload(SdsSection15Material.cas_list)
+                        )
+                    )
+                )
+            )
+            .options(joinedload(Sds.sds_section8_list))
+            .options(joinedload(Sds.sds_section14))
+            .all()
+        )
+
+        for sds in sdses:
+            sds.deleted_at = deleted_at
+            sds.sds_section14.deleted_at = deleted_at
+            for section8 in sds.sds_section8_list:
+                section8.deleted_at = deleted_at
+            for sds_product in sds.sds_products:
+                sds_product.deleted_at = deleted_at
+                sds_product.sds_section2_label.deleted_at = deleted_at
+                sds_product.sds_section2_ghs.deleted_at = deleted_at
+                for toxicity in sds_product.sds_section2_ghs_reproductive_toxicities:
+                    toxicity.deleted_at = deleted_at
+                for (
+                    exposure
+                ) in sds_product.sds_section2_ghs_toxicity_repeated_exposures:
+                    exposure.deleted_at = deleted_at
+                for exposure in sds_product.sds_section2_ghs_toxicity_single_exposures:
+                    exposure.deleted_at = deleted_at
+                for section3 in sds_product.sds_section3_list:
+                    section3.deleted_at = deleted_at
+                    for cas in section3.sds_section3_cas_list:
+                        cas.deleted_at = deleted_at
+                for manufacturer in sds_product.sds_section1_manufacturers:
+                    manufacturer.deleted_at = deleted_at
+                for importer in sds_product.sds_section1_importers:
+                    importer.deleted_at = deleted_at
+                for section8 in sds_product.sds_section8_acgih_list:
+                    section8.deleted_at = deleted_at
+                    for material in section8.material_list:
+                        material.deleted_at = deleted_at
+                        for cas in material.cas_list:
+                            cas.deleted_at = deleted_at
+                for section8 in sds_product.sds_section8_dnel_dmel_list:
+                    section8.deleted_at = deleted_at
+                    for material in section8.material_list:
+                        material.deleted_at = deleted_at
+                        for cas in material.cas_list:
+                            cas.deleted_at = deleted_at
+                for section8 in sds_product.sds_section8_jsoh_list:
+                    section8.deleted_at = deleted_at
+                    for material in section8.material_list:
+                        material.deleted_at = deleted_at
+                        for cas in material.cas_list:
+                            cas.deleted_at = deleted_at
+                for section9 in sds_product.sds_section9_list:
+                    section9.deleted_at = deleted_at
+                for section15 in sds_product.sds_section15_list:
+                    section15.deleted_at = deleted_at
+                    for material in section15.material_list:
+                        material.deleted_at = deleted_at
+                        for cas in material.cas_list:
+                            cas.deleted_at = deleted_at
+
+        db.flush()
+
+        return sdses
+
 
 sds = CRUDSds(Sds)
