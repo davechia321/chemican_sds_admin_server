@@ -99,10 +99,16 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
 
         return user
 
-    def delete_company_users(self, db: Session, *, company_id: str) -> List[User]:
+    def delete_company_users(
+            self,
+            db: Session,
+            *,
+            company_id: str,
+            deleted_at: datetime.datetime = datetime.datetime.now(),
+        ) -> List[User]:
         users = db.query(User).filter(User.company_id == company_id).all()
         for user in users:
-            user.deleted_at = datetime.datetime.now()
+            user.deleted_at = deleted_at
             user.is_active = False
 
         db.flush()
