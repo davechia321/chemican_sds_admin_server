@@ -743,24 +743,6 @@ export const section15List = [
           '（取消）優先評価化学物質 ; Canceled Priority Assessment Chemical Substances',
       },
       {
-        text: '新規公示化学物質 ; Newly Announced Chemical Substances',
-        value: '新規公示化学物質 ; Newly Announced Chemical Substances',
-      },
-      {
-        text: '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
-        value:
-          '新規公示化学物質（2011年4月1日以降届出） ; Newly Announced Chemical Substances (notified on and after April 1, 2011)',
-      },
-      {
-        text: '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
-        value:
-          '新規公示化学物質（2011年3月31日以前届出） ; Newly Announced Chemical Substances (notified by March 31, 2011)',
-      },
-      {
-        text: '既存化学物質 ; Existing Chemical Substances',
-        value: '既存化学物質 ; Existing Chemical Substances',
-      },
-      {
         text: '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
         value:
           '旧第二種監視化学物質 ; Type II Monitoring Chemical Substances (before amendment)',
