@@ -196,6 +196,7 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      throw error;
     }
   },
 
