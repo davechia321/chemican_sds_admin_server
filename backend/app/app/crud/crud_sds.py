@@ -391,13 +391,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .first()
         )
 
-    def get_expired_sdses(
+    def get_expired_sdses_from_first_check_processing(
         self,
         db: Session,
         *,
-        skip: int = 0,
-        limit: int = 15,
-        query: str = ".*",
+        expired_days: int = 7,
+        status_id: int = StatusId.FIRST_CHECK_PROCESSING,
         show_deleted_sds: bool = False,
     ) -> List[Sds]:
         sdses = (
@@ -408,6 +407,33 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(AssistantLog.user)
                 )
             )
+            .options(noload(Sds.sds_products))
+            .options(noload(Sds.sds_section8_list))
+            .options(noload(Sds.sds_section14))
+            .options(noload(Sds.sds_type))
+            .options(noload(Sds.assistant_log_cannot_analysis))
+            .filter(
+                AssistantLog.started_at <= datetime.datetime.now() - datetime.timedelta(days=expired_days)
+            )
+            .filter(Sds.status_id == status_id)
+            .order_by(Sds.created_at.asc(), Sds.id.asc())
+            .all()
+        )
+
+        db.flush()
+        return sdses
+
+    def get_expired_sdses_from_second_check_processing(
+        self,
+        db: Session,
+        *,
+        expired_days: int = 7,
+        status_id: int = StatusId.SECOND_CHECK_PROCESSING,
+        show_deleted_sds: bool = False,
+    ) -> List[Sds]:
+        sdses = (
+            db.query(Sds)
+            .join(Sds.company)
             .options(
                 subqueryload(Sds.assistant_log_cross_checks).options(
                     subqueryload(AssistantLogCrossCheck.user)
@@ -419,9 +445,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_type))
             .options(noload(Sds.assistant_log_cannot_analysis))
             .filter(
-                Sds.created_at <= datetime.datetime.now() - datetime.timedelta(days=7)
+                AssistantLogCrossCheck.started_at <= datetime.datetime.now() - datetime.timedelta(days=expired_days)
             )
-            .filter(Sds.status_id < StatusId.SECOND_CHECK_DONE)
+            .filter(Sds.status_id == status_id)
             .order_by(Sds.created_at.asc(), Sds.id.asc())
             .all()
         )
