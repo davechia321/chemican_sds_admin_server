@@ -110,7 +110,7 @@
       @click:append="showPassword = !showPassword"
       :type="showPassword ? 'text' : 'password'"
       :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
-      hint="文字以上の大小半角英数字および記号(記号は-_/*+.,!#$%&()~|の中から使えます)"
+      hint="8文字以上の大小半角英数字および記号(記号は-_/*+.,!#$%&()~|の中から使えます)"
       name="password"
       id="password"
       outlined

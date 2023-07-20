@@ -105,7 +105,7 @@
       :rules="[required, isRightLengthPassword]"
       name="password"
       id="password"
-      hint="文字以上の大小半角英数字および記号(記号は-_/*+.,!#$%&()~|の中から使えます)"
+      hint="8文字以上の大小半角英数字および記号(記号は-_/*+.,!#$%&()~|の中から使えます)"
       outlined
       dense
     />

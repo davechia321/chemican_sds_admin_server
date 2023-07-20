@@ -11,6 +11,7 @@
       @click:append="showPassword = !showPassword"
       :error-messages="errors.first('password')"
       :rules="[required, isRightLengthPassword]"
+      hint="8文字以上の大小半角英数字および記号(記号は-_/*+.,!#$%&()~|の中から使えます)"
       outlined
       dense
     />
@@ -26,6 +27,7 @@
       :rules="[
         isComfirmed(password, passwordComfirmation, 'パスワードが一致しません'),
       ]"
+      hint="8文字以上の大小半角英数字および記号(記号は-_/*+.,!#$%&()~|の中から使えます)"
       outlined
       dense
     />

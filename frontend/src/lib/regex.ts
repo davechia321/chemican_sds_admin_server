@@ -1,4 +1,4 @@
-export const patternPasswordForLogin = /\w{8,}/g;
+export const patternPasswordForLogin = /^[A-Za-z0-9-_*+.,!#$%&()~|]{8,}$/g;
 export const patternPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[-_/*+.,!#$%&()~|])[A-Za-z\d-_*+.,!#$%&()~|]{8,}$/g;
 export const patternNumberAndHyphen = /^[0-9\-]+$/g;
 export const patternNumberAndAlphabetsAndHyphen = /^[0-9a-zA-Z\-]+$/g;
