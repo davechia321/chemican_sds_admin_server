@@ -71,7 +71,8 @@ def create_sds_type(
         )
         if sds is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
-
+        if sds.status_id >= StatusId.ASSORT_DONE:
+            return JSONResponse(content={"data": "仕分け完了済みのSDSです"}, status_code=400)
         # 単価を確定する
         language_id = LanguageId.from_name(name=sds_type_obj.detected_language).value
 
