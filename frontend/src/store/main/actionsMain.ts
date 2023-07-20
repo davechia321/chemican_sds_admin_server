@@ -59,6 +59,7 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      throw error;
     }
   },
   async actionPostQuoation(
@@ -78,6 +79,7 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      throw error;
     }
   },
   async actionSignUp(
@@ -196,6 +198,10 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
       throw error;
     }
   },
@@ -234,6 +240,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionDeleteCompany(
@@ -251,6 +262,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionGetUserProfile(context: MainContext) {
@@ -274,6 +290,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }      
+      throw error;
     }
   },
   async actionUpdateUserProfile(context: MainContext, payload) {
@@ -310,6 +331,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionCheckLoggedIn(context: MainContext) {
@@ -466,6 +492,7 @@ export const actionsMain = {
         color: 'error',
         content: 'メールアドレスが正しくありません。',
       });
+      throw error;
     }
   },
   async resetPassword(
@@ -517,6 +544,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionGetSubscription(context: MainContext, companyId: string) {
@@ -531,6 +563,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionCreateSubscriptionSchedule(
@@ -570,6 +607,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionUpdateSubscriptionSchedule(
@@ -609,6 +651,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionGetCompanyUser(
@@ -625,6 +672,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -650,6 +702,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -675,6 +732,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -698,6 +760,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -719,6 +786,7 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      throw error;
     }
   },
 
@@ -736,6 +804,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -745,6 +818,7 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      throw error;
     }
   },
 
@@ -770,6 +844,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -795,6 +874,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -816,6 +900,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -843,6 +932,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -864,6 +958,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionGetCompanySdsesCount(
@@ -886,6 +985,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -907,6 +1011,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionGetGcsSignedUrl(
@@ -927,6 +1036,11 @@ export const actionsMain = {
     } catch (error) {
       // @ts-ignore
       await dispatchCheckApiError(context, error);
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
   async actionCreateCompanySdses(
@@ -953,6 +1067,11 @@ export const actionsMain = {
           'アップロードに失敗しました。アップロードの上限数が契約プラン上限数を超えていないかご確認ください。',
         color: 'error',
       });
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -983,6 +1102,11 @@ export const actionsMain = {
         content: error.response.data,
         color: 'error',
       });
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 
@@ -1015,6 +1139,11 @@ export const actionsMain = {
           '処理に失敗しました。ページを更新して、再度実行をお願いいたします。',
         color: 'error',
       });
+      // @ts-ignore
+      if (error?.response?.status === 403) {
+        await dispatchLogOut(context);
+      }
+      throw error;
     }
   },
 };
