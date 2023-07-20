@@ -25,7 +25,6 @@ def test_signup_success(
     teardown,
 ) -> None:
     email = random_email()
-    password = random_lower_string()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
@@ -33,7 +32,7 @@ def test_signup_success(
         "last_name": username,
         "middle_name": username,
         "email": email,
-        "password": password,
+        "password": "11AAaa!!",
         "company_name": company_name,
         "phone": customer_company_user_phone,
         "position": customer_company_user_position,
@@ -74,6 +73,174 @@ def test_signup_success(
     user = crud.user.get_by_email(db, email=email)
 
 
+def test_signup_fail_password_lack_of_lowercase(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAAA!!",
+        "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+
+    assert r.status_code == 422
+
+
+def test_signup_fail_password_lack_of_uppercase(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11aaaa!!",
+        "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+
+    assert r.status_code == 422
+
+
+def test_signup_fail_password_lack_of_number(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "AAAaaa!!",
+        "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+
+    assert r.status_code == 422
+
+
+def test_signup_fail_password_lack_of_symbol(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "1111AAaa",
+        "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+
+    assert r.status_code == 422
+
+
+def test_signup_fail_password_with_invalid_symbol(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa@@",
+        "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+
+    assert r.status_code == 422
+
+
+def test_signup_fail_password_with_shorter_length(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa!",
+        "company_name": company_name,
+        "phone": customer_company_user_phone,
+        "position": customer_company_user_position,
+        "department": customer_company_user_department,
+    }
+    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/signup", json=data)
+
+    assert r.status_code == 422
+
+
 def test_signup_fail_create_stripe_account(
     client: TestClient,
     teardown_before_test,
@@ -84,7 +251,6 @@ def test_signup_fail_create_stripe_account(
     teardown,
 ) -> None:
     email = random_email()
-    password = random_lower_string()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
@@ -92,7 +258,7 @@ def test_signup_fail_create_stripe_account(
         "last_name": username,
         "middle_name": username,
         "email": email,
-        "password": password,
+        "password": "11AAaa!!",
         "company_name": company_name,
         "phone": customer_company_user_phone,
         "position": customer_company_user_position,

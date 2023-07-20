@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
+from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
@@ -182,7 +183,7 @@ def create_company_with_user(
     first_name: str = Body(...),
     last_name: str = Body(...),
     middle_name: str = Body(...),
-    password: str = Body(...),
+    password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     company_name: str = Body(...),
     email: EmailStr = Body(...),
     plan_id: int = Body(...),
