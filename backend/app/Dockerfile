@@ -25,4 +25,4 @@ COPY pyproject.toml poetry.lock* ./
 RUN poetry install --no-root --only main
 
 EXPOSE 8080
-CMD ["gunicorn", "-k", "uvicorn.workers.UvicornWorker", "-c", "app/gunicorn_conf.py", "-b", "0.0.0.0:8080", "app.main:app"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--log-level", "info"]
