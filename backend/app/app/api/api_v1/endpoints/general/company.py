@@ -890,7 +890,7 @@ def create_company_user(
             phone=phone,
             company_id=company_id,
             password=str(uuid.uuid4()),
-            is_active=True,
+            is_active=False,
             role_id=RoleId.DEFAULT,
         )
         user = crud.user.create(db, obj_in=user_in)

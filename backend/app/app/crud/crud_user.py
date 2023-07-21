@@ -56,7 +56,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             department=obj_in.department,
             position=obj_in.position,
             phone=obj_in.phone,
-            is_active=True,
+            is_active=obj_in.is_active,
         )
         db.add(db_obj)
         db.flush()
@@ -122,9 +122,6 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         if not verify_password(password, user.hashed_password):
             return None
         return user
-
-    def is_active(self, user: User) -> bool:
-        return user.is_active
 
     def is_superuser(self, user: User) -> bool:
         return user.role_id == RoleId.ADMIN

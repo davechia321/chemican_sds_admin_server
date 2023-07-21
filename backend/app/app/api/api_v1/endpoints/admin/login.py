@@ -33,7 +33,7 @@ def login(
 
         if not user:
             return JSONResponse(status_code=400, content="Incorrect email or password")
-        elif not crud.user.is_active(user):
+        elif not user.is_active:
             return JSONResponse(status_code=400, content="Inactive user")
         elif user.role_id < RoleId.ASSISTANT:
             return JSONResponse(status_code=403, content="Unauthorized")

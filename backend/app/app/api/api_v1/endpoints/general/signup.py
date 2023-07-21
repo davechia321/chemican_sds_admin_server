@@ -74,7 +74,7 @@ def create_company_with_user(
             email=email,
             company_id=company_id,
             password=password,
-            is_active=True,
+            is_active=False,
             role_id=RoleId.DEFAULT,
             department=department,
             position=position,

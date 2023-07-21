@@ -38,7 +38,7 @@ def login_access_token(
             return JSONResponse(status_code=400, content={
                 "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
             })
-        elif not crud.user.is_active(user):
+        elif not user.is_active:
             return JSONResponse(status_code=400, content={
                 "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
             })
@@ -162,7 +162,7 @@ def reset_password(
                 content="The user with this username does not exist in the system.",
             )
 
-        elif not crud.user.is_active(user):
+        elif not user.is_active:
             return JSONResponse(status_code=400, content="Inactive user")
 
         hashed_password = get_password_hash(new_password)

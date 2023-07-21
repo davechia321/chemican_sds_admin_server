@@ -181,7 +181,7 @@ def admin_create_user(
             email=email,
             company_id=company_id,
             password=str(uuid.uuid4()),
-            is_active=True,
+            is_active=False,
             role_id=role_id,
             department=department,
             position=position,
