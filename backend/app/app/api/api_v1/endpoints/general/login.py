@@ -34,9 +34,13 @@ def login_access_token(
             db, email=form_data.username, password=form_data.password
         )
         if not user:
-            return JSONResponse(status_code=400, content="Incorrect email or password")
+            return JSONResponse(status_code=400, content={
+                "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
+            })
         elif not crud.user.is_active(user):
-            return JSONResponse(status_code=400, content="Inactive user")
+            return JSONResponse(status_code=400, content={
+                "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
+            })
         access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
         db.commit()
