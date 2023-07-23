@@ -15,7 +15,7 @@ from app.core.config import settings
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.security import get_password_hash
 from app.plugin.aws import send_email
-from app.utils import generate_password_reset_token, verify_password_reset_token
+from app.utils import generate_jwt_token, verify_jwt_token
 from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
@@ -83,7 +83,10 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
                 status_code=404,
                 content="The user with this username does not exist in the system.",
             )
-        password_reset_token = generate_password_reset_token(email=email)
+        password_reset_token = generate_jwt_token(
+            email=email,
+            delta=timedelta(days=0, hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
+        )
 
         send_email(
             toList=[email],
@@ -151,7 +154,7 @@ def reset_password(
     Reset password
     """
     try:
-        email = verify_password_reset_token(token)
+        email = verify_jwt_token(token)
         if not email:
             return JSONResponse(status_code=400, content="Invalid token")
 

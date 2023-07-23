@@ -39,7 +39,7 @@ from app.schemas.sds_section15 import SdsSection15Update
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
-from app.utils import generate_password_reset_token
+from app.utils import generate_jwt_token
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query)
 from fastapi.encoders import jsonable_encoder
@@ -895,8 +895,7 @@ def create_company_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        password_reset_token = generate_password_reset_token(email=email)
-
+        activation_token = generate_jwt_token(email=email, delta=datetime.timedelta(days=365, hours=0))
         send_email(
             toList=[email],
             subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
