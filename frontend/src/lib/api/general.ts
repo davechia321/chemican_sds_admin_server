@@ -106,6 +106,9 @@ export const generalApi = {
       token,
     });
   },
+  async activateUser(data: { token: string }) {
+    return axios.put(`${apiUrl}/api/v1/signup/activation`, data);
+  },
   async getPaymentMethods(token: string, companyId: string) {
     return axios.get(
       `${apiUrl}/api/v1/companies/${companyId}/payment/methods`,

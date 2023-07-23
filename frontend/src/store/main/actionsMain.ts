@@ -98,32 +98,11 @@ export const actionsMain = {
   ) {
     try {
       await generalApi.signUp(payload);
-      const response = await generalApi.logInGetToken(
-        payload.email,
-        payload.password
-      );
-      const token = response.data.access_token;
-      if (token) {
-        saveLocalToken(token);
-        commitSetToken(context, token);
-        commitSetLoggedIn(context, true);
-        commitSetLogInError(context, false);
-        await dispatchGetUserProfile(context);
-        await dispatchGetCompany(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        });
-        // 2023/04/21 一旦コメントアウト
-        /* await dispatchGetPaymentMethods(context, {
-          companyId: context.state.userProfile?.company_id ?? '',
-        }); */
-        await dispatchRouteLoggedIn(context);
-        commitAddNotification(context, {
-          content: '新規登録に成功しました。引き続き機能をお使いください。',
-          color: 'success',
-        });
-      } else {
-        await dispatchLogOut(context);
-      }
+      commitAddNotification(context, {
+        content: '入力されたメールアドレスにアクティベーション用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアクティベーションをお願いいたします。',
+        color: 'success',
+      });
+      await dispatchLogOut(context);
     } catch (err) {
       commitSetLogInError(context, true);
       commitAddNotification(context, {
@@ -526,6 +505,32 @@ export const actionsMain = {
         color: 'error',
         content:
           'パスワードのリセット処理中にエラーが発生しました。時間をおいて再度リセットをお願いいたします。',
+      });
+    }
+  },
+  async actionActivateUser(
+    context: MainContext,
+    payload: { token: string }
+  ) {
+    const notificationActivating = {
+      content: 'アカウントをアクティベーションしています。',
+      showProgress: true,
+    };
+    const notificationActivated = {
+      content: 'アカウントのアクティベーションが完了しました。ログインをお願いいたします。',
+      showProgress: false,
+    };
+    try {
+      commitAddNotification(context, notificationActivating);
+      await generalApi.activateUser(payload);
+      commitRemoveNotification(context, notificationActivating);
+      commitAddNotification(context, notificationActivated);
+    } catch (error) {
+      commitRemoveNotification(context, notificationActivating);
+      commitAddNotification(context, {
+        color: 'error',
+        content:
+          '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
       });
     }
   },
@@ -1177,6 +1182,7 @@ export const dispatchRemoveNotification = dispatch(
 );
 export const dispatchPasswordRecovery = dispatch(actionsMain.passwordRecovery);
 export const dispatchResetPassword = dispatch(actionsMain.resetPassword);
+export const dispatchActivateUser = dispatch(actionsMain.actionActivateUser);
 export const dispatchCreateSubscriptionSchedule = dispatch(
   actionsMain.actionCreateSubscriptionSchedule
 );
