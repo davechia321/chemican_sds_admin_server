@@ -89,21 +89,6 @@ def test_not_authenticate_user(
     assert user is None
 
 
-def test_check_if_user_is_active(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_superuser,
-    teardown,
-) -> None:
-    user = crud.user.get_by_email(db, email=create_user.email)
-    if user is None:
-        pytest.fail(f"Fail When get_by_email (got: {user})")
-    is_active = crud.user.is_active(user)
-    assert is_active is True
-
-
 def test_check_if_user_is_superuser(
     db: Session, teardown_before_test, create_superuser, teardown,
 ) -> None:

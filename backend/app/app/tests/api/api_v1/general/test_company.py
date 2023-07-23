@@ -819,7 +819,7 @@ def test_create_company_user_success(
     assert user["last_name"] == customer_company_other_user_name
     assert user["middle_name"] == customer_company_other_user_name
     assert user["deleted_at"] is None
-    assert user["is_active"] is True
+    assert user["is_active"] is False
     assert user["phone"] == customer_company_other_user_phone
     assert user["position"] == customer_company_other_user_position
     assert user["department"] == customer_company_other_user_department

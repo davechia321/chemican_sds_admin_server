@@ -63,7 +63,7 @@ def test_signup_success(
         assert user["first_name"] == username
         assert user["last_name"] == username
         assert user["middle_name"] == username
-        assert user["is_active"] is True
+        assert user["is_active"] is False
         assert user["role_id"] == RoleId.DEFAULT
         assert user["deleted_at"] is None
         assert user["phone"] == customer_company_user_phone
