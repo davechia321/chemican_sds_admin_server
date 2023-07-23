@@ -1,8 +1,10 @@
-from datetime import datetime, timedelta
-from typing import Any, Union
+import secrets
+import string
 
+from datetime import datetime, timedelta
 from jose import jwt
 from passlib.context import CryptContext
+from typing import Any, Union
 
 from app.core.config import settings
 
@@ -32,3 +34,13 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
+
+
+def get_random_password_string(length):
+    # A-Za-z0-9
+    # todo: パスワードポリシーを設定した後は
+    # pass_chars = string.ascii_letters + string.digits + string.punctuation
+    # に変更する
+    pass_chars = string.ascii_letters + string.digits
+    password = ''.join(secrets.choice(pass_chars) for x in range(length))
+    return password
