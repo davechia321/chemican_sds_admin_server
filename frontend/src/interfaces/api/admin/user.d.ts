@@ -8,6 +8,7 @@ export interface AdminCreateUserRequestBody {
   phone: string;
   position: string;
   department: string;
+  password: string;
 }
 
 export interface AdminCreateUserResponse {

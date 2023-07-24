@@ -38,6 +38,8 @@
               :department.sync="newUser.department"
               :position.sync="newUser.position"
               :phone.sync="newUser.phone"
+              :password.sync="newUser.password"
+              :passwordComfirmation.sync="newUser.passwordComfirmation"
               :users.sync="users"
               :companyList="companyList"
             />
@@ -131,6 +133,7 @@
           </v-card-title>
           <v-card-text>
             <AdminUserForm
+              isUpdateForm
               :isValidForm.sync="isValidEditForm"
               :firstName.sync="user.firstName"
               :lastName.sync="user.lastName"

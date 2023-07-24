@@ -152,6 +152,7 @@ def admin_create_user(
     position: str = Body(""),
     company_id: str = Body(""),
     role_id: int = Body(RoleId.DEFAULT),
+    password: str = Body(...),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     """
@@ -180,8 +181,8 @@ def admin_create_user(
             middle_name=middle_name,
             email=email,
             company_id=company_id,
-            password=str(uuid.uuid4()),
-            is_active=False,
+            password=password,
+            is_active=True,
             role_id=role_id,
             department=department,
             position=position,

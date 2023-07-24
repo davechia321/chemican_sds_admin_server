@@ -27,6 +27,8 @@ export interface User {
   phone: string;
   position: string;
   department: string;
+  password: string;
+  passwordComfirmation: string;
   company: {
     uuid: string;
     name: string;
@@ -54,6 +56,8 @@ export const useUserComposable = (): any => {
     department: '',
     roleId: RoleId.DEFAULT.value,
     dialog: false,
+    password: '',
+    passwordComfirmation: '',
     company: {
       uuid: '',
       name: '',
@@ -69,6 +73,8 @@ export const useUserComposable = (): any => {
     phone: '',
     position: '',
     department: '',
+    password: '',
+    passwordComfirmation: '',
     roleId: RoleId.DEFAULT.value,
     dialog: false,
     company: {
@@ -95,6 +101,8 @@ export const useUserComposable = (): any => {
     newUser.phone = '';
     newUser.position = '';
     newUser.department = '';
+    newUser.password = '';
+    newUser.passwordComfirmation = '';
     newUser.roleId = RoleId.DEFAULT.value;
   };
 
@@ -120,6 +128,8 @@ export const useUserComposable = (): any => {
             phone: x.phone,
             position: x.position,
             department: x.department,
+            password: '',
+            passwordComfirmation: '',
             dialog: false,
             company: {
               uuid: x.company.uuid,
@@ -144,6 +154,7 @@ export const useUserComposable = (): any => {
       phone: newUser.phone,
       position: newUser.position,
       department: newUser.department,
+      password: newUser.password,
     };
 
     await dispatchAdminCreateUser(store, {

@@ -108,6 +108,42 @@
       outlined
       dense
     />
+
+    <div v-if="!isUpdateForm">
+      <p class="mb-0">パスワード</p>
+      <v-text-field
+        :value="password"
+        @input="updatePassword"
+        :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+        @click:append="showPassword = !showPassword"
+        :type="showPassword ? 'text' : 'password'"
+        :rules="[required(password), isRightLengthPassword(password)]"
+        name="password"
+        id="password"
+        outlined
+        dense
+      />
+
+      <p class="mb-0">パスワード(確認用)</p>
+      <v-text-field
+        :value="passwordComfirmation"
+        @input="updatePasswordComfirmation"
+        :append-icon="showPasswordConfirmation ? 'mdi-eye' : 'mdi-eye-off'"
+        @click:append="showPasswordConfirmation = !showPasswordConfirmation"
+        :type="showPasswordConfirmation ? 'text' : 'password'"
+        :rules="[
+          isComfirmed(
+            password,
+            passwordComfirmation,
+            'パスワードが一致しません'
+          ),
+        ]"
+        name="passwordComfirmation"
+        id="passwordComfirmation"
+        outlined
+        dense
+      />
+    </div>
   </v-form>
 </template>
 
@@ -118,7 +154,7 @@ import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { FormItem } from '@/interfaces/lib/model';
 import { RoleId } from '@/lib/enum';
 import { roleList } from '@/lib/formItem';
-import { required } from '@/lib/rule';
+import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
 
 export interface CompanyUserFormData {
   email: string;
@@ -176,6 +212,19 @@ defineProps({
     type: String,
     required: true,
   },
+  password: {
+    type: String,
+    default: '',
+  },
+  passwordComfirmation: {
+    type: String,
+    default: '',
+  },
+  isUpdateForm: {
+    type: Boolean,
+    required: false,
+    default: false,
+  },
 });
 
 const emits = defineEmits<{
@@ -188,9 +237,13 @@ const emits = defineEmits<{
   (e: 'update:phone', data: string): void;
   (e: 'update:department', data: string): void;
   (e: 'update:position', data: string): void;
+  (e: 'update:password', data: string): void;
+  (e: 'update:passwordComfirmation', data: string): void;
   (e: 'update:isValidForm', data: boolean): void;
 }>();
 
+const showPassword = ref<boolean>(false);
+const showPasswordConfirmation = ref<boolean>(false);
 const isValidForm = ref<boolean>(false);
 const form = ref<any | null>(null);
 const rules = {
@@ -231,6 +284,14 @@ const updateDepartment = (e: string) => {
 
 const updatePosition = (e: string) => {
   emits('update:position', e);
+};
+
+const updatePassword = (e: string): void => {
+  emits('update:password', e);
+};
+
+const updatePasswordComfirmation = (e: string): void => {
+  emits('update:passwordComfirmation', e);
 };
 
 onMounted((): void => {
