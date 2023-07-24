@@ -157,7 +157,7 @@ def reset_password(
         decrypted_token = verify_jwt_token(token)
         if not decrypted_token:
             return JSONResponse(status_code=400, content="Invalid token")
-        email = decrypted_token["email"]
+        email = decrypted_token["sub"]
         user = crud.user.get_by_email(db, email=email)
         if not user:
             return JSONResponse(

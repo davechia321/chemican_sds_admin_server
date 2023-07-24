@@ -199,7 +199,7 @@ def activate_user(
         if not decrypted_token:
             return JSONResponse(status_code=400, content="Invalid token")
 
-        email = decrypted_token["email"]
+        email = decrypted_token["sub"]
         user = crud.user.get_by_email(db, email=email)
         if not user:
             return JSONResponse(
@@ -302,7 +302,7 @@ def regenerate_activation_email(
         if not decrypted_token:
             return JSONResponse(status_code=400, content="不正なアクセスです。")
 
-        email = decrypted_token["email"]
+        email = decrypted_token["sub"]
         user = crud.user.get_by_email(db, email=email)
         if not user:
             return JSONResponse(
