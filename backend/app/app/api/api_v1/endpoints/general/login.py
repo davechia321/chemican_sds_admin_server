@@ -154,10 +154,10 @@ def reset_password(
     Reset password
     """
     try:
-        email = verify_jwt_token(token)
-        if not email:
+        decrypted_token = verify_jwt_token(token)
+        if not decrypted_token:
             return JSONResponse(status_code=400, content="Invalid token")
-
+        email = decrypted_token["email"]
         user = crud.user.get_by_email(db, email=email)
         if not user:
             return JSONResponse(

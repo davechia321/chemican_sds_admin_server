@@ -99,7 +99,7 @@ def generate_jwt_token(email: str, delta: timedelta = timedelta(hours=settings.E
     return encoded_jwt
 
 
-def verify_jwt_token(token: str) -> Optional[str]:
+def verify_jwt_token(token: str) -> Optional[dict]:
     try:
         decoded_token = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
         return decoded_token["sub"]
