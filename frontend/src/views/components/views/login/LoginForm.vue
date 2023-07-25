@@ -18,7 +18,7 @@
       :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
       @click:append="showPassword = !showPassword"
       :type="showPassword ? 'text' : 'password'"
-      hint="半角英数字8文字以上"
+      :hint="passwordHintForLogin"
       outlined
       dense
     />
@@ -27,7 +27,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+
 import { isRightLengthPasswordForLogin, required } from '@/lib/rule';
+import { passwordHintForLogin } from '@/lib/constant';
 
 export interface LoginFormData {
   email: string;

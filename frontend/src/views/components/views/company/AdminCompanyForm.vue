@@ -110,7 +110,7 @@
       @click:append="showPassword = !showPassword"
       :type="showPassword ? 'text' : 'password'"
       :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
-      hint="8文字以上の大小半角英数字および記号(記号は-_/*+.,!#$%&()~|の中から使えます)"
+      :hint="passwordHint"
       name="password"
       id="password"
       outlined
@@ -133,7 +133,7 @@
       ]"
       name="passwordComfirmation"
       id="passwordComfirmation"
-      hint="文字以上の大小半角英数字および記号(記号は-_/*+.,!#$%&()~|の中から使えます)"
+      :hint="passwordHint"
       outlined
       dense
     />
@@ -146,6 +146,7 @@ import { ref } from 'vue';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { adminPlans } from '@/lib/formItem';
 import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
+import { passwordHint } from '@/lib/constant';
 
 defineProps({
   email: {

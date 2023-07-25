@@ -25,10 +25,10 @@ export const fileSize = (file) =>
   'File size should be less than 10 MB!';
 export const isRightLengthPassword = (value: any): boolean | string =>
   !!value.match(patternPassword) ||
-  '8文字以上の大小半角英数字および記号(-_/*+.,!#$%&()~|)で入力してください';
+  `8文字以上かつ半角英大文字・半角英小文字・半角数字・記号(!"#$%&'()*+,-./:;<=>?@[\\]^_\`{|}~)をそれぞれ最低1回以上使用してください`;
 export const isRightLengthPasswordForLogin = (value: any): boolean | string =>
   !!value.match(patternPasswordForLogin) ||
-  '8文字以上の大小半角英数字で入力してください';
+  `8文字以上の大小半角英数字記号(!"#$%&'()*+,-./:;<=>?@[\\]^_\`{|}~)で入力してください`;
 export const isComfirmed = (
   input: any,
   inputComfirmation: any,
