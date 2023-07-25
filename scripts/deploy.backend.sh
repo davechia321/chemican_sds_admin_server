@@ -20,11 +20,15 @@ if [ "$1" = "prod" ]; then
   echo "backendを本番環境にデプロイしています"
   gcloud run deploy prod-sds-ocr --image=gcr.io/sds-scan/prod-sds-ocr --region us-central1 --platform managed
   echo "backendが本番環境にデプロイされました"
+  gcloud run services update prod-sds-ocr --platform managed --region us-central1 --to-latest
+  echo "トラフィックを最新版のrevisionに向けました"
 elif [ "$1" = "stg" ]; then
   gcloud builds submit --tag gcr.io/sds-scan/stg-sds-ocr
   echo "backendをステージング環境にデプロイしています"
   gcloud run deploy stg-sds-ocr --image=gcr.io/sds-scan/stg-sds-ocr --region us-central1 --platform managed
   echo "backendがステージング環境にデプロイされました"
+  gcloud run services update stg-sds-ocr --platform managed --region us-central1 --to-latest
+  echo "トラフィックを最新版のrevisionに向けました"
 else
   echo "第一引数にはprodかstgを指定してください"
 fi

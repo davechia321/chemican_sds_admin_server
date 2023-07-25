@@ -151,11 +151,6 @@ jobs:
           SDS_SCAN_DB_USER_NAME: ${{ secrets.TEST_DB_USER_NAME }}
           SDS_SCAN_DB_PASSWORD: ${{ secrets.TEST_DB_PASSWORD }}
       
-      # backendをCloud Runにデプロイ
-      - name: Deploy to Google Cloud Run
-        run: |
-          ./scripts/deploy.backend.sh prod
-      
       # postgresqlの停止とポートの解放
       - name: stop postgresql and free up the port
         if: env.ALEMBIC_CHANGED != '' 
@@ -189,6 +184,11 @@ jobs:
         env:
           ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
 
+      # backendをCloud Runにデプロイ
+      - name: Deploy to Google Cloud Run
+        run: |
+          ./scripts/deploy.backend.sh prod
+      
       # リリース名を取得するために、リリースAPIを呼び出す
       - id: get_release_info
         run: |
