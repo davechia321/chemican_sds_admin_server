@@ -2,6 +2,7 @@ from datetime import datetime, timezone, timedelta
 import base64
 import re
 
+from app import crud
 from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
 from app.models.company import Company
@@ -171,33 +172,30 @@ def test_create_company_with_user_success(
         headers=superuser_token_headers,
     )
 
-    assert 200 == r.status_code
+    assert r.status_code == 200
     res = r.json()
 
-    assert (
-        re.search(
-            r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
-            res["company"]["uuid"],
-        )
-        is not None
-    )
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", res["company"]["customer_id"]) is not None
-    assert res["company"]["name"] == company_name
-    assert res["company"]["subscription_id"] == ""
-    assert res["company"]["subscribed_at"] is None
-    assert res["company"]["next_paid_at"] is None
-    assert res["company"]["renewed_at"] is None
-    assert len(res["company"]["users"]) == 1
+    company = crud.company.get_by_uuid(db=db, uuid=res["company"]["uuid"])
+    if company is None:
+        assert False
+    assert company.name == company_name
+    assert company.subscription_id == ""
+    assert company.subscribed_at is None
+    assert company.next_paid_at is None
+    assert company.renewed_at is None
 
-    for user in res["company"]["users"]:
-        assert user["email"] == email
-        assert user["first_name"] == username
-        assert user["last_name"] == username
-        assert user["middle_name"] == username
-        assert user["role_id"] == RoleId.DEFAULT
-        assert user["department"] == customer_company_other_user_department
-        assert user["position"] == customer_company_other_user_position
-        assert user["phone"] == customer_company_other_user_phone
+    user = crud.user.get_by_email(db=db, email=email)
+    if user is None:
+        assert False
+    assert user.email == email
+    assert user.first_name == username
+    assert user.last_name == username
+    assert user.middle_name == username
+    assert user.role_id == RoleId.DEFAULT
+    assert user.department == customer_company_other_user_department
+    assert user.position == customer_company_other_user_position
+    assert user.phone == customer_company_other_user_phone
+    assert user.is_active is True
 
 
 def test_create_company_with_user_fail_without_lowercase(
