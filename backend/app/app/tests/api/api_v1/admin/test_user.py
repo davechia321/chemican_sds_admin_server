@@ -81,7 +81,7 @@ def test_admin_create_user_fail_with_normal_user(
         headers=normal_user_token_headers,
         json={
             "email": "f-oda+fromassistant@good-mgr.com",
-            "password": "password",
+            "password": "11AAaa!!",
             "first_name": "テスト太郎",
             "last_name": "テスト太郎",
             "middle_name": "テスト太郎",
@@ -109,7 +109,7 @@ def test_admin_create_user_fail_with_assistant_user(
         headers=assistant_user_token_headers,
         json={
             "email": "f-oda+fromassistant@good-mgr.com",
-            "password": "password",
+            "password": "11AAaa!!",
             "first_name": "テスト太郎",
             "last_name": "テスト太郎",
             "middle_name": "テスト太郎",
@@ -137,7 +137,7 @@ def test_admin_create_user_success_with_admin_user(
         headers=superuser_token_headers,
         json={
             "first_name": "テスト",
-            "password": "password",
+            "password": "11AAaa!!",
             "last_name": "太郎",
             "middle_name": "ジョナサン",
             "email": "f-oda+fromadmin@good-mgr.com",
