@@ -1,6 +1,6 @@
 import os
 import uuid
-from datetime import timedelta
+from datetime import timedelta, datetime, timezone
 from typing import Any
 
 from app import crud, schemas
@@ -211,7 +211,6 @@ def activate_user(
                 content="The user with this username already exists in the system.",
             )
 
-
         obj_in_user = UserUpdate(
             uuid=user.uuid,
             first_name=user.first_name,
@@ -235,94 +234,7 @@ def activate_user(
 {user.last_name}様<br>
 <br>
 お世話になります。<br>
-ケミカンのアカウント作成が完了いたしました。<br>
-本日から2週間、SDSは10枚までなら無料でデータ化できます。<br>
-ログインして、ぜひSDSをスキャンしてみてください。<br>
-<br>
-——<br>
-ログイン画面はこちらです。<br>
-{settings.ORIGIN_URL}/#/login<br>
-<br>
-ログインメールアドレスはこちらです。<br>
-{email}<br>
-<br>
-ログインパスワードは、お客様が設定されたパスワードまたは招待メールに記載されております。<br>
-——<br>
-<br>
-SDSのデータ化は簡単２ステップです。<br>
-1. {settings.ORIGIN_URL}/#/login にログイン<br>
-2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
-<br>
-ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。<br>
-https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton<br>
-<br>
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
-<br>
-ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
-以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
-<br>
-https://meeting.eeasy.jp/t-shimizu/online<br>
-<br>
-どうぞよろしくお願いいたします。<br>
-<br>
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
-送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-あらかじめご了承ください。<br>
-<br>
-===================================<br>
-株式会社ケミカン<br>
-〒104-0045<br>
-東京都中央区築地 3-7-1<br>
-<br>
-会社ウェブサイト： https://goodmoneyger.com/<br>
-ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： sds-support@chemican.net<br>
-===================================<br>
-""",
-        )
-
-        db.commit()
-
-        return JSONResponse(content={})
-
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
-
-
-@router.post("/activation/regeneration")
-def regenerate_activation_email(
-    *,
-    db: Session = Depends(deps.get_db),
-    token: str = Body(default="", embed=True),
-) -> Any:
-    try:
-        decrypted_token = verify_jwt_token(token)
-        if not decrypted_token:
-            return JSONResponse(status_code=400, content="不正なアクセスです。")
-
-        email = decrypted_token["sub"]
-        user = crud.user.get_by_email(db, email=email)
-        if not user:
-            return JSONResponse(
-                status_code=400,
-                content="このユーザーは存在しません",
-            )
-
-        send_email(
-            toList=[email],
-            subject=f"[ケミカン]アカウント作成完了 - {user.last_name}様",
-            mime_type="html",
-            content=f"""
-{user.last_name}様<br>
-<br>
-お世話になります。<br>
-ケミカンのアカウント作成が完了いたしました。<br>
+ケミカンのアカウントのアクティベーションが完了いたしました。<br>
 本日から2週間、SDSは10枚までなら無料でデータ化できます。<br>
 ログインして、ぜひSDSをスキャンしてみてください。<br>
 <br>
