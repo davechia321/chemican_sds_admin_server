@@ -176,6 +176,7 @@
         @fetchUsers="getUsers"
         @getUser="bindUser($event), openUserEditDialog()"
         @deleteUser="postDeleteUser"
+        @regenerateActivationMail="postRegenerateActivationMail"
       />
     </div>
   </div>
@@ -207,6 +208,7 @@ const {
   updateUser,
   bindUser,
   getUsers,
+  regenerateActivationMail,
   deleteUser,
 } = useUserComposable();
 
@@ -219,6 +221,12 @@ const {
   createCompany,
   getCompanies,
 } = useCompanyComposable();
+
+const postRegenerateActivationMail = async (email: string): Promise<void> => {
+  await regenerateActivationMail({
+    email: email
+  });
+};
 
 const postCreateCompany = async (): Promise<void> => {
   await createCompany();

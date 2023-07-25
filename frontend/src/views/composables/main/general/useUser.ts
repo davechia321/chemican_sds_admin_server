@@ -8,6 +8,7 @@ import {
   dispatchCreateCompanyUser,
   dispatchDeleteCompanyUser,
   dispatchGetCompanyUser,
+  dispatchRegenerateActivationMail,
 } from '@/store/main/actionsMain';
 import { readUserProfile } from '@/store/main/getters';
 
@@ -21,6 +22,8 @@ export interface User {
   phone: string;
   createdAt: string;
   dialog: boolean;
+  activationDialog: boolean;
+  isActive: boolean;
 }
 
 export interface CompanyUserFormData {
@@ -78,11 +81,19 @@ export const useUserComposable = (): any => {
             position: x.position,
             phone: x.phone,
             createdAt: x.created_at,
+            isActive: x.is_active,
             dialog: false,
+            activactionDialog: false,
           };
         })
       );
     }
+  };
+
+  const regenerateActivationMail = async (data: {
+    email: string;
+  }): Promise<void> => {
+    await dispatchRegenerateActivationMail(store, data);
   };
 
   const createCompanyUser = async (): Promise<void> => {
@@ -135,6 +146,7 @@ export const useUserComposable = (): any => {
     newUserForm,
     resetForm,
     getCompanyUser,
+    regenerateActivationMail,
     createCompanyUser,
     updateUser,
     deleteCompanyUser,

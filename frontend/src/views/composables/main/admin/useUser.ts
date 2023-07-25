@@ -7,6 +7,7 @@ import {
   dispatchAdminUpdateUser,
   dispatchAdminDeleteUser,
   dispatchAdminGetUsers,
+  dispatchAdminRegenerateActivationMail,
 } from '@/store/main/actionsAdmin';
 
 import {
@@ -23,11 +24,13 @@ export interface User {
   email: string;
   companyId: string;
   roleId: number;
-  dialog: boolean;
   phone: string;
   position: string;
   department: string;
   password: string;
+  isActive: boolean;
+  dialog: boolean;
+  activationDialog: boolean;
   passwordComfirmation: string;
   company: {
     uuid: string;
@@ -55,9 +58,11 @@ export const useUserComposable = (): any => {
     position: '',
     department: '',
     roleId: RoleId.DEFAULT.value,
-    dialog: false,
     password: '',
     passwordComfirmation: '',
+    isActive: false,
+    dialog: false,
+    activationDialog: false,
     company: {
       uuid: '',
       name: '',
@@ -76,7 +81,9 @@ export const useUserComposable = (): any => {
     password: '',
     passwordComfirmation: '',
     roleId: RoleId.DEFAULT.value,
+    isActive: false,
     dialog: false,
+    activationDialog: false,
     company: {
       uuid: '',
       name: '',
@@ -104,6 +111,7 @@ export const useUserComposable = (): any => {
     newUser.password = '';
     newUser.passwordComfirmation = '';
     newUser.roleId = RoleId.DEFAULT.value;
+    newUser.isActive = false;
   };
 
   const getUsers = async (): Promise<void> => {
@@ -131,6 +139,8 @@ export const useUserComposable = (): any => {
             password: '',
             passwordComfirmation: '',
             dialog: false,
+            activationDialog: false,
+            isActive: x.is_active,
             company: {
               uuid: x.company.uuid,
               name: x.company.name,
@@ -139,6 +149,12 @@ export const useUserComposable = (): any => {
         }),
       ];
     }
+  };
+
+  const regenerateActivationMail = async (data: {
+    email: string;
+  }): Promise<void> => {
+    await dispatchAdminRegenerateActivationMail(store, data);
   };
 
   const createUser = async (): Promise<void> => {
@@ -199,6 +215,7 @@ export const useUserComposable = (): any => {
     user.phone = e.phone;
     user.position = e.position;
     user.department = e.department;
+    user.isActive = e.isActive;
     user.company.uuid = e.company.uuid;
     user.company.name = e.company.name;
   };
@@ -223,6 +240,7 @@ export const useUserComposable = (): any => {
     companyList,
     openUserEditDialog,
     closeUserEditDialog,
+    regenerateActivationMail,
     createUser,
     updateUser,
     bindUser,
