@@ -87,6 +87,7 @@ export interface AdminGetUsers {
     phone: string;
     position: string;
     department: string;
+    is_active: boolean;
     company: {
       uuid: string;
       name: string;
