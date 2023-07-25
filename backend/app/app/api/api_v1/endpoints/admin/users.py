@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId
+from app.constant.regex import PASSWORD_PATTERN
 from app.models import User
 from app.schemas import UserCreate, UserUpdate
 from app.plugin.cloud_logger import CloudLogger
@@ -154,7 +155,7 @@ def admin_create_user(
     position: str = Body(""),
     company_id: str = Body(""),
     role_id: int = Body(RoleId.DEFAULT),
-    password: str = Body(...),
+    password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     """
