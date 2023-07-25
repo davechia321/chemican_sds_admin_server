@@ -202,7 +202,7 @@ def test_signup_fail_password_with_invalid_symbol(
         "last_name": username,
         "middle_name": username,
         "email": email,
-        "password": "11AAaa@@",
+        "password": "11AAaa≦≦",
         "company_name": company_name,
         "phone": customer_company_user_phone,
         "position": customer_company_user_position,

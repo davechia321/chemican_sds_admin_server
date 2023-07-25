@@ -359,7 +359,7 @@ def test_create_company_fail_with_invalid_symbol(
         "last_name": username,
         "middle_name": username,
         "email": email,
-        "password": "11AAaa@@",
+        "password": "11AAaa≦≦",
         "company_name": company_name,
         "plan_id": PlanId.FREE,
         "department": customer_company_other_user_department,
