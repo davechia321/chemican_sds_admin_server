@@ -36,6 +36,7 @@ class AdminGetUsersUser(BaseModel):
     position: str
     phone: str
     role_id: int
+    is_active: bool
     company: AdminGetUsersCompany
 
 
@@ -119,6 +120,7 @@ def admin_get_users(
                         position=user.position,
                         phone=user.phone,
                         role_id=user.role_id,
+                        is_active=user.is_active,
                         company=AdminGetUsersCompany(
                             uuid=user.company.uuid,
                             name=user.company.name,
