@@ -534,6 +534,33 @@ export const actionsMain = {
       });
     }
   },
+  async actionRegenerateActivationMail(
+    context: MainContext,
+    payload: { email: string }
+  ) {
+    const notificationActivating = {
+      content: 'アクティベーションメールを送信しています。',
+      showProgress: true,
+    };
+    const notificationActivated = {
+      content: 'アクティベーションメールの送信が完了しました。24時間以内にアカウントをアクティベーションをしてください。',
+      showProgress: false,
+    };
+    try {
+      console.log(payload);
+      commitAddNotification(context, notificationActivating);
+      await generalApi.regenerateActivationMail({ email: payload.email });
+      commitRemoveNotification(context, notificationActivating);
+      commitAddNotification(context, notificationActivated);
+    } catch (error) {
+      commitRemoveNotification(context, notificationActivating);
+      commitAddNotification(context, {
+        color: 'error',
+        content:
+          '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+      });
+    }
+  },
   async actionGetPaymentMethods(
     context: MainContext,
     payload: { companyId: string }
@@ -1170,6 +1197,7 @@ export const dispatchGetUserProfile = dispatch(
 export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
 export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
 export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
+export const dispatchRegenerateActivationMail = dispatch(actionsMain.actionRegenerateActivationMail);
 export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);

@@ -106,6 +106,16 @@ export const generalApi = {
       token,
     });
   },
+  async regenerateActivationMail(
+    data: {
+      email: string;
+    },
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/activation/regeneration`,
+      data,
+    );
+  },
   async activateUser(data: { token: string }) {
     return axios.put(`${apiUrl}/api/v1/signup/activation`, data);
   },

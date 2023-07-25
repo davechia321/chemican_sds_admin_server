@@ -24,6 +24,7 @@ import {
   commitSetLoggedIn,
   commitSetToken,
   commitSetUserProfile,
+  commitRemoveNotification,
 } from './mutations';
 
 export type MainContext = ActionContext<MainState, State>;
@@ -90,6 +91,33 @@ export const actionsAdmin = {
   },
   actionRouteAdminLogOut(context: MainContext) {
     router.push({ name: 'admin-login' });
+  },
+  async actionAdminRegenerateActivationMail(
+    context: MainContext,
+    payload: { email: string }
+  ) {
+    const notificationActivating = {
+      content: 'アクティベーションメールを送信しています。',
+      showProgress: true,
+    };
+    const notificationActivated = {
+      content: 'アクティベーションメールの送信が完了しました。24時間以内にアカウントをアクティベーションをしてください。',
+      showProgress: false,
+    };
+    try {
+      commitAddNotification(context, notificationActivating);
+      console.log(payload);
+      await adminApi.adminRegenerateActivationMail({ email: payload.email });
+      commitRemoveNotification(context, notificationActivating);
+      commitAddNotification(context, notificationActivated);
+    } catch (error) {
+      commitRemoveNotification(context, notificationActivating);
+      commitAddNotification(context, {
+        color: 'error',
+        content:
+          '処理中にエラーが発生しました。運営へご連絡をお願いいたします。',
+      });
+    }
   },
   async actionGetAdminSdses(
     context: MainContext,
@@ -1639,6 +1667,7 @@ export const dispatchRouteAdminLoggedIn = dispatch(
 export const dispatchRouteAdminLogOut = dispatch(
   actionsAdmin.actionRouteAdminLogOut
 );
+export const dispatchAdminRegenerateActivationMail = dispatch(actionsAdmin.actionAdminRegenerateActivationMail);
 export const dispatchAdminGetSds = dispatch(actionsAdmin.actionAdminGetSds);
 export const dispatchGetAdminSdses = dispatch(actionsAdmin.actionGetAdminSdses);
 export const dispatchGetAdminAssistantLogsWithSds = dispatch(

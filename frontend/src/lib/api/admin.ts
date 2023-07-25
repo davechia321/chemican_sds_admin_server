@@ -117,6 +117,16 @@ export const adminApi = {
       token,
     });
   },
+  async adminRegenerateActivationMail(
+    data: {
+      email: string;
+    },
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/admin/activation/regeneration`,
+      data,
+    );
+  },
   async getAdminSdses(
     token: string,
     page: number,
