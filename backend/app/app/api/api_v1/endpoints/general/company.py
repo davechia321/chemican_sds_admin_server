@@ -898,7 +898,8 @@ def create_company_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        activation_token = generate_jwt_token(email=email, delta=datetime.timedelta(days=365, hours=0))
+        activation_token = generate_jwt_token(email=email, delta=datetime.timedelta(hours=24))
+
         send_email(
             toList=[email],
             subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
