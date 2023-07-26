@@ -39,17 +39,17 @@ def login_access_token(
                 "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
             })
         elif not user.is_active:
-            return JSONResponse(status_code=400, content={
-                "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
-            })
-        access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+            return JSONResponse(status_code=400, content="アカウントのアクティベーションが完了していません。")
 
         db.commit()
 
+        access_token = generate_jwt_token(
+            uuid=user.uuid,
+            delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        )
+
         return {
-            "access_token": security.create_access_token(
-                user.uuid, expires_delta=access_token_expires
-            ),
+            "access_token": access_token,
             "token_type": "bearer",
         }
     except Exception as e:
@@ -84,7 +84,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
                 content="The user with this username does not exist in the system.",
             )
         password_reset_token = generate_jwt_token(
-            email=email,
+            uuid=user.uuid,
             delta=timedelta(days=0, hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
         )
 
@@ -157,8 +157,8 @@ def reset_password(
         decrypted_token = verify_jwt_token(token)
         if not decrypted_token:
             return JSONResponse(status_code=400, content="Invalid token")
-        email = decrypted_token["sub"]
-        user = crud.user.get_by_email(db, email=email)
+        uuid = decrypted_token["sub"]
+        user = crud.user.get_by_uuid(db, uuid=uuid)
         if not user:
             return JSONResponse(
                 status_code=404,

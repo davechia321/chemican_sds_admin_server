@@ -127,7 +127,7 @@ def create_company_with_user(
             text=f"新規ユーザーが登録されました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
         )
 
-        activation_token = generate_jwt_token(email=email, delta=timedelta(hours=24))
+        activation_token = generate_jwt_token(uuid=user_id, delta=timedelta(hours=24))
         send_email(
             toList=[email],
             subject=f"[ケミカン]アカウントのアクティベーションをお願いします - {last_name}様",
@@ -199,12 +199,12 @@ def activate_user(
         if not decrypted_token:
             return JSONResponse(status_code=400, content="不正なトークンです")
 
-        email = decrypted_token["sub"]
+        uuid = decrypted_token["sub"]
         expired_at = datetime.fromtimestamp(decrypted_token["exp"], timezone.utc)
         if expired_at < datetime.now(timezone.utc):
             return JSONResponse(status_code=400, content="トークンの有効期限が切れています。再度アクティベーションのメールを送信してください。")
 
-        user = crud.user.get_by_email(db, email=email)
+        user = crud.user.get_by_uuid(db, uuid=uuid)
         if not user:
             return JSONResponse(
                 status_code=400,
@@ -227,7 +227,7 @@ def activate_user(
         user = crud.user.update(db, db_obj=user, obj_in=obj_in_user)
 
         send_email(
-            toList=[email],
+            toList=[user.email],
             subject=f"[ケミカン]アカウント作成完了 - {user.last_name}様",
             mime_type="html",
             content=f"""
@@ -243,7 +243,7 @@ def activate_user(
 {settings.ORIGIN_URL}/#/login<br>
 <br>
 ログインメールアドレスはこちらです。<br>
-{email}<br>
+{user.email}<br>
 <br>
 ログインパスワードは、お客様が設定されたパスワードまたは招待メールに記載されております。<br>
 ——<br>

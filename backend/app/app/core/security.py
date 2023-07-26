@@ -13,26 +13,12 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 ALGORITHM = "HS256"
 
 
-def create_access_token(
-    subject: Union[str, Any], expires_delta: timedelta = None
-) -> str:
-    if expires_delta:
-        expire = datetime.utcnow() + expires_delta
-    else:
-        expire = datetime.utcnow() + timedelta(
-            minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
-        )
-    to_encode = {"exp": expire, "sub": str(subject)}
-    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
-
-
-def generate_jwt_token(email: str, delta: timedelta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)) -> str:
+def generate_jwt_token(uuid: str, delta: timedelta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)) -> str:
     now = datetime.now(timezone.utc)
     expires = now + delta
     exp = int(expires.timestamp())
     encoded_jwt = jwt.encode(
-        {"exp": exp, "nbf": now, "sub": email},
+        {"exp": exp, "nbf": now, "sub": uuid},
         settings.SECRET_KEY,
         algorithm=ALGORITHM,
     )
@@ -42,6 +28,7 @@ def generate_jwt_token(email: str, delta: timedelta = timedelta(hours=settings.E
 def verify_jwt_token(token: str) -> Optional[dict]:
     try:
         decoded_token = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+
         return decoded_token
     except jwt.JWTError as e:
         print(e)

@@ -285,7 +285,7 @@ def test_activation_success(
     teardown,
 ) -> None:
     data = {
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI5MjY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZi1vZGErYmVmb3JlY29tcGFueUBnb29kLW1nci5jb20ifQ.DuZ4YvpCFPodrxwrmyNJVk6ylB-WRqTxSHELo4fkE74", # noqa
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI5MjY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZjRjMTlmZmMtN2YzYS00NTk0LThjODYtZDYyZTcxZmE2YjNjIn0.DnRa_EhPDWkZQAkVH8IIDDZYkoqiT6Tk9Q0b7CbauDU", # noqa
     }
     r = client.put(f"{settings.API_SERVER_PATH_PREFIX}/signup/activation", json=data)
 
@@ -308,7 +308,7 @@ def test_activation_fail_with_token_generated_by_invalid_secret_key(
     teardown,
 ) -> None:
     data = {
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI5MjY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZi1vZGErYmVmb3JlY29tcGFueUBnb29kLW1nci5jb20ifQ.bBTecKdyY_5bxLQyHQy_PgBg-U-n04cDHxjigSHBdm4", # noqa
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI5MjY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZjRjMTlmZmMtN2YzYS00NTk0LThjODYtZDYyZTcxZmE2YjNjIn0.DnRa_EhPDWkZQAkVH8IIDDZYkoqiT6Tk9Q0b7CbbkDU", # noqa
     }
     r = client.put(f"{settings.API_SERVER_PATH_PREFIX}/signup/activation", json=data)
 
@@ -331,7 +331,7 @@ def test_activation_fail_token_is_expired(
     teardown,
 ) -> None:
     data = {
-        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI4MzY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZi1vZGErYmVmb3JlY29tcGFueUBnb29kLW1nci5jb20ifQ.g9QyCENdRSgx783PKmMc4KJZJawJCl5dj8tI_doQRBQ", # noqa
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI4MzY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZjRjMTlmZmMtN2YzYS00NTk0LThjODYtZDYyZTcxZmE2YjNjIn0.4EAmq04ZO5iGaqK9ItHPzg5dig9Cvpwp2NtAe2vcGFs", # noqa
     }
     r = client.put(f"{settings.API_SERVER_PATH_PREFIX}/signup/activation", json=data)
 

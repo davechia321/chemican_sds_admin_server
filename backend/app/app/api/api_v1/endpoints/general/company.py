@@ -898,7 +898,7 @@ def create_company_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        activation_token = generate_jwt_token(email=email, delta=datetime.timedelta(hours=24))
+        activation_token = generate_jwt_token(uuid=user_id, delta=datetime.timedelta(hours=24))
 
         send_email(
             toList=[email],
