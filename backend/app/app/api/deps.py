@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Generator, Optional
 
 from fastapi import Depends, HTTPException, Request, status
@@ -35,6 +36,12 @@ def get_current_user(
         )
         token_data = schemas.TokenPayload(**payload)
     except (jwt.JWTError, ValidationError):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="ログインの有効期限が切れました。再度ログインをしてください",
+        )
+    expired_at = payload.get("exp", 0)
+    if expired_at < datetime.now(timezone.utc).timestamp():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="ログインの有効期限が切れました。再度ログインをしてください",
