@@ -1154,14 +1154,36 @@ def get_expired_sdses(
     *, db: Session = Depends(deps.get_db),
 ):
     try:
-        sdses = crud.sds.get_expired_sdses(db)
+        # 1次チェック中のSDSで1週間経過してるもの
+        sdses = crud.sds.get_expired_sdses_from_first_check_processing(
+            db,
+            expired_days=7,
+            status_id=StatusId.FIRST_CHECK_PROCESSING,
+        )
         for_range = (len(sdses) // LIMIT) + 1
         for i in range(for_range):
-            text = "以下のSDSが分析完了期限を過ぎています\n"
+            text = "以下のSDSが1次チェック開始後1週間を経過しています\n"
             for sds in sdses[i * LIMIT : i * LIMIT + LIMIT]:
-                text += f"【企業名】{sds.company.name}【PDF名】{sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}{'【一次入力者】'+sds.assistant_logs[0].user.first_name if len(sds.assistant_logs)> 0 else ''}{'【二次入力者】'+sds.assistant_log_cross_checks[0].user.first_name if len(sds.assistant_log_cross_checks)> 0 else ''}\n"  # noqa
+                user_name = f"{sds.assistant_logs[0].user.last_name} {sds.assistant_logs[0].user.first_name}" if len(sds.assistant_logs)> 0 else ''  # noqa
+                text += f"【企業名】{sds.company.name}【PDF名】{sds.id}: {sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}【1次入力者】{user_name}\n"  # noqa
             sendSlackNotification(
-                url=settings.SLACK_WEBHOOK_URL_LOG, text=text,  # noqa
+                url=settings.SLACK_WEBHOOK_URL_GENERAL_CHANNEL, text=text,  # noqa
+            )
+
+        # 2次チェック中のSDSで1週間経過してるもの
+        sdses = crud.sds.get_expired_sdses_from_second_check_processing(
+            db,
+            expired_days=7,
+            status_id=StatusId.SECOND_CHECK_PROCESSING,
+        )
+        for_range = (len(sdses) // LIMIT) + 1
+        for i in range(for_range):
+            text = "以下のSDSが2次チェック開始後1週間経過しています\n"
+            for sds in sdses[i * LIMIT : i * LIMIT + LIMIT]:
+                user_name = f"{sds.assistant_log_cross_checks[0].user.last_name} {sds.assistant_log_cross_checks[0].user.first_name}" if len(sds.assistant_log_cross_checks)> 0 else ''  # noqa
+                text += f"【企業名】{sds.company.name}【PDF名】{sds.id}: {sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}【2次入力者】{user_name}\n"  # noqa
+            sendSlackNotification(
+                url=settings.SLACK_WEBHOOK_URL_GENERAL_CHANNEL, text=text,  # noqa
             )
 
     except Exception as e:
