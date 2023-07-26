@@ -123,8 +123,5 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             return None
         return user
 
-    def is_superuser(self, user: User) -> bool:
-        return user.role_id == RoleId.ADMIN
-
 
 user = CRUDUser(User)

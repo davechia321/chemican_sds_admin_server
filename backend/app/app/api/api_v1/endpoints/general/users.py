@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
+from app.constant.enum import RoleId
 from app.core.config import settings
 from app.plugin.cloud_logger import CloudLogger
 
@@ -123,7 +124,7 @@ def read_user_by_id(
         user = crud.user.get(db, uuid=user_id)
         if user == current_user:
             return user
-        if not crud.user.is_superuser(current_user):
+        if current_user.role_id < RoleId.ADMIN:
             return JSONResponse(
                 status_code=400, content="The user doesn't have enough privileges"
             )
