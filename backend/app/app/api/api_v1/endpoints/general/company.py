@@ -40,7 +40,7 @@ from app.schemas.sds_section15 import SdsSection15Update
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
-from app.utils import generate_jwt_token
+from app.core.security import generate_jwt_token
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query)
 from fastapi.encoders import jsonable_encoder

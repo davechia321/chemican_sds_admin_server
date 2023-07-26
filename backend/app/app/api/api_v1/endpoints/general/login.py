@@ -14,9 +14,8 @@ from app.api import deps
 from app.core import security
 from app.core.config import settings
 from app.constant.regex import PASSWORD_PATTERN
-from app.core.security import get_password_hash
+from app.core.security import get_password_hash, generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
-from app.utils import generate_jwt_token, verify_jwt_token
 from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()

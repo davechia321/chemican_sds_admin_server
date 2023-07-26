@@ -15,7 +15,7 @@ from app.core import security
 from app.core.config import settings
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.utils import generate_jwt_token
+from app.core.security import generate_jwt_token
 
 router = APIRouter()
 cloud_logger = CloudLogger()

@@ -8,6 +8,7 @@ from app.api import deps
 from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
+from app.core.security import generate_jwt_token, verify_jwt_token
 from app.crud.crud_stripe import stripe_customer_create
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
@@ -16,7 +17,6 @@ from app.plugin.hubspot import (api_search_contact_by_email,
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate
 from app.schemas.user import UserCreate, UserUpdate
-from app.utils import generate_jwt_token, verify_jwt_token
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse

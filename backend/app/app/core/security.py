@@ -1,11 +1,9 @@
 import random
-import secrets
 import string
-
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from jose import jwt
 from passlib.context import CryptContext
-from typing import Any, Union
+from typing import Any, Optional, Union
 
 from app.core.config import settings
 
@@ -27,6 +25,27 @@ def create_access_token(
     to_encode = {"exp": expire, "sub": str(subject)}
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
+
+
+def generate_jwt_token(email: str, delta: timedelta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)) -> str:
+    now = datetime.now(timezone.utc)
+    expires = now + delta
+    exp = int(expires.timestamp())
+    encoded_jwt = jwt.encode(
+        {"exp": exp, "nbf": now, "sub": email},
+        settings.SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
+    return encoded_jwt
+
+
+def verify_jwt_token(token: str) -> Optional[dict]:
+    try:
+        decoded_token = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
+        return decoded_token
+    except jwt.JWTError as e:
+        print(e)
+        return None
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
