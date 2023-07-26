@@ -9,20 +9,20 @@
     "logs": "firebase functions:log"
   },
   "engines": {
-    "node": "16"
+    "node": "18.14.0"
   },
   "main": "index.js",
   "dependencies": {
-    "dotenv": "^16.0.3",
+    "dotenv": "^16.3.1",
     "express": "^4.18.2",
-    "firebase-admin": "^10.0.2",
-    "firebase-functions": "^4.2.1",
+    "firebase-admin": "^11.10.1",
+    "firebase-functions": "^4.4.1",
     "ip-range-check": "^0.2.0",
     "is_js": "^0.9.0",
     "request-ip": "^3.3.0"
   },
+  "private": true,
   "devDependencies": {
-    "firebase-functions-test": "^0.2.0"
-  },
-  "private": true
+    "firebase-functions-test": "^3.1.0"
+  }
 }
