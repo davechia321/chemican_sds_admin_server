@@ -168,7 +168,7 @@ export const actionsMain = {
     } catch (err) {
       commitAddNotification(context, {
         content:
-          'ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。',
+          err?.response?.data?.detail,
         color: 'error',
       });
       commitSetLogInError(context, true);
