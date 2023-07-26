@@ -13,12 +13,24 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 ALGORITHM = "HS256"
 
 
-def generate_jwt_token(uuid: str, delta: timedelta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)) -> str:
+def generate_jwt_token(
+    uuid: str,
+    delta: timedelta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS),
+    token_type: str = "access_token",  # or "refresh_token"
+    issuer: str = settings.ORIGIN_URL,
+) -> str:
     now = datetime.now(timezone.utc)
     expires = now + delta
     exp = int(expires.timestamp())
     encoded_jwt = jwt.encode(
-        {"exp": exp, "nbf": now, "sub": uuid},
+        {
+            "iss": issuer,
+            "exp": exp,
+            "nbf": now,
+            "sub": uuid,
+            "iat": now,
+            "typ": token_type,
+        },
         settings.SECRET_KEY,
         algorithm=ALGORITHM,
     )
