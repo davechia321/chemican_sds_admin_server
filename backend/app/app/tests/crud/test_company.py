@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -132,3 +134,48 @@ def test_get_company_users_success(
         assert user.department == create_user.department
         assert user.position == create_user.position
         assert user.phone == create_user.phone
+
+
+def test_get_companies(
+    db: Session, teardown_before_test, create_companies, teardown
+) -> None:
+    companies = crud.company.get_all(db, skip=0, limit=100)
+    db.commit()
+
+    assert len(companies) == 10
+
+
+def test_get_companies_with_limit(
+    db: Session, teardown_before_test, create_companies, teardown
+) -> None:
+    companies = crud.company.get_all(db, skip=0, limit=5)
+    db.commit()
+
+    assert len(companies) == 5
+
+
+def test_delete_company(
+    db: Session, teardown_before_test, create_companies, teardown
+) -> None:
+    crud.company.delete(db, uuid=create_companies[0].uuid, deleted_at=datetime.now())
+    db.commit()
+    
+    companies = crud.company.get_all(db, skip=0, limit=100)
+    db.commit()
+
+    assert len(companies) == 9
+
+
+def test_delete_company_fail(
+    db: Session, teardown_before_test, create_companies, teardown
+) -> None:
+    try:
+        crud.company.delete(db, uuid="invalid_uuid", deleted_at=datetime.now())
+        db.commit()
+    except Exception as e:
+        assert e is not None
+    
+    companies = crud.company.get_all(db, skip=0, limit=100)
+    db.commit()
+
+    assert len(companies) == 10

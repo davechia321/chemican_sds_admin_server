@@ -1,8 +1,23 @@
+from datetime import datetime, timezone, timedelta
 from typing import Optional
 
 from app import crud
-from app.models import Sds
-from sqlalchemy.orm import Session
+from app.models import (
+    Sds,
+    SdsProduct,
+    SdsSection3,
+    SdsSection8ACGIH,
+    SdsSection8ACGIHMaterial,
+    SdsSection8DNELDMEL,
+    SdsSection8DNELDMELMaterial,
+    SdsSection8JSOH,
+    SdsSection8JSOHMaterial,
+    SdsSection15,
+    SdsSection15Material,
+)
+
+import pytest
+from sqlalchemy.orm import Session, subqueryload
 
 
 def test_get_sds(
@@ -327,3 +342,147 @@ def test_get_sds(
         sds.sds_section14.un_number
         == create_sds_second_check_done.sds_section14.un_number
     )
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_delete_company_sds(
+    db: Session,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sdses_assort_done,
+    teardown,
+) -> None:
+    JST = timezone(timedelta(hours=+9), 'JST')
+    crud.sds.delete_company_sdses(
+        db=db,
+        company_id=create_company.uuid,
+        deleted_at=datetime.now(JST),
+    )
+    db.commit()
+
+    query = db.query(Sds).filter(Sds.company_id == create_company.uuid)
+    query = query.options(subqueryload(Sds.sds_products))
+    query = query.options(
+        subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers,)
+    ).options(
+        subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers,)
+    )
+    query = (
+        query.options(
+            subqueryload(Sds.sds_products, SdsProduct.sds_section2_ghs)
+        )
+        .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
+        .options(
+            subqueryload(
+                Sds.sds_products,
+                SdsProduct.sds_section2_ghs_reproductive_toxicities,
+            )
+        )
+        .options(
+            subqueryload(
+                Sds.sds_products,
+                SdsProduct.sds_section2_ghs_toxicity_repeated_exposures,
+            )
+        )
+        .options(
+            subqueryload(
+                Sds.sds_products,
+                SdsProduct.sds_section2_ghs_toxicity_single_exposures,
+            )
+        )
+    )
+    query = query.options(
+        subqueryload(Sds.sds_products, SdsProduct.sds_section3_list).options(
+            subqueryload(SdsSection3.sds_section3_cas_list)
+        )
+    )
+    query = query.options(subqueryload(Sds.sds_section8_list))
+    query = query.options(
+        subqueryload(
+            Sds.sds_products, SdsProduct.sds_section8_acgih_list
+        ).options(
+            subqueryload(SdsSection8ACGIH.material_list).options(
+                subqueryload(SdsSection8ACGIHMaterial.cas_list)
+            )
+        )
+    )
+    query = query.options(
+        subqueryload(
+            Sds.sds_products, SdsProduct.sds_section8_jsoh_list
+        ).options(
+            subqueryload(SdsSection8JSOH.material_list).options(
+                subqueryload(SdsSection8JSOHMaterial.cas_list)
+            )
+        )
+    )
+    query = query.options(
+        subqueryload(
+            Sds.sds_products, SdsProduct.sds_section8_dnel_dmel_list
+        ).options(
+            subqueryload(SdsSection8DNELDMEL.material_list).options(
+                subqueryload(SdsSection8DNELDMELMaterial.cas_list)
+            )
+        )
+    )
+    query = query.options(
+        subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
+    )
+    query = query.options(subqueryload(Sds.sds_section14))
+    query = query.options(
+        subqueryload(Sds.sds_products, SdsProduct.sds_section15_list).options(
+            subqueryload(SdsSection15.material_list).options(
+                subqueryload(SdsSection15Material.cas_list)
+            )
+        )
+    )
+    sdses = query.all()
+    for sds in sdses:
+        assert sds.deleted_at is not None
+        assert sds.sds_section14.deleted_at is not None
+        for section8 in sds.sds_section8_list:
+            assert section8.deleted_at is not None
+        for product in sds.sds_products:
+            assert product.deleted_at is not None
+            assert product.sds_section2_ghs.deleted_at is not None
+            assert product.sds_section2_label.deleted_at is not None
+            for section2 in product.sds_section2_ghs_reproductive_toxicities:
+                assert section2.deleted_at is not None
+            for section2 in product.sds_section2_ghs_toxicity_repeated_exposures:
+                assert section2.deleted_at is not None
+            for section2 in product.sds_section2_ghs_toxicity_single_exposures:
+                assert section2.deleted_at is not None
+            for section1 in product.sds_section1_importers:
+                assert section1.deleted_at is not None
+            for section1 in product.sds_section1_manufacturers:
+                assert section1.deleted_at is not None
+            for section3 in product.sds_section3_list:
+                assert section3.deleted_at is not None
+                for cas in section3.sds_section3_cas_list:
+                    assert cas.deleted_at is not None
+            for section8_acgih in product.sds_section8_acgih_list:
+                assert section8_acgih.deleted_at is not None
+                for material in section8_acgih.material_list:
+                    assert material.deleted_at is not None
+                    for cas in material.cas_list:
+                        assert cas.deleted_at is not None
+            for section8_jsoh in product.sds_section8_jsoh_list:
+                assert section8_jsoh.deleted_at is not None
+                for material in section8_jsoh.material_list:
+                    assert material.deleted_at is not None
+                    for cas in material.cas_list:
+                        assert cas.deleted_at is not None
+            for section8_dnel_dmel in product.sds_section8_dnel_dmel_list:
+                assert section8_dnel_dmel.deleted_at is not None
+                for material in section8_dnel_dmel.material_list:
+                    assert material.deleted_at is not None
+                    for cas in material.cas_list:
+                        assert cas.deleted_at is not None
+            for section9 in product.sds_section9_list:
+                assert section9.deleted_at is not None
+            for section15 in product.sds_section15_list:
+                assert section15.deleted_at is not None
+                for material in section15.material_list:
+                    assert material.deleted_at is not None
+                    for cas in material.cas_list:
+                        assert cas.deleted_at is not None
