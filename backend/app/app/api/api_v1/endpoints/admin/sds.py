@@ -1167,7 +1167,7 @@ def get_expired_sdses(
                 user_name = f"{sds.assistant_logs[0].user.last_name} {sds.assistant_logs[0].user.first_name}" if len(sds.assistant_logs)> 0 else ''  # noqa
                 text += f"【企業名】{sds.company.name}【PDF名】{sds.id}: {sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}【1次入力者】{user_name}\n"  # noqa
             sendSlackNotification(
-                url=settings.SLACK_WEBHOOK_URL_LOG, text=text,  # noqa
+                url=settings.SLACK_WEBHOOK_URL_GENERAL_CHANNEL, text=text,  # noqa
             )
 
         # 2次チェック中のSDSで1週間経過してるもの
@@ -1183,7 +1183,7 @@ def get_expired_sdses(
                 user_name = f"{sds.assistant_log_cross_checks[0].user.last_name} {sds.assistant_log_cross_checks[0].user.first_name}" if len(sds.assistant_log_cross_checks)> 0 else ''  # noqa
                 text += f"【企業名】{sds.company.name}【PDF名】{sds.id}: {sds.name}【ステータス】{StatusId(sds.status_id).to_admin_string()}【2次入力者】{user_name}\n"  # noqa
             sendSlackNotification(
-                url=settings.SLACK_WEBHOOK_URL_LOG, text=text,  # noqa
+                url=settings.SLACK_WEBHOOK_URL_GENERAL_CHANNEL, text=text,  # noqa
             )
 
     except Exception as e:
