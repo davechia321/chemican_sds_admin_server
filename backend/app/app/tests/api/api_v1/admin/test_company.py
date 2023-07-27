@@ -165,6 +165,8 @@ def test_create_company_with_user_success(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -180,9 +182,129 @@ def test_create_company_with_user_success(
         assert False
     assert company.name == company_name
     assert company.subscription_id == ""
-    assert company.subscribed_at is None
     assert company.next_paid_at is None
+    assert company.subscribed_at is not None
+    assert company.renewed_at is not None
+
+    user = crud.user.get_by_email(db=db, email=email)
+    if user is None:
+        assert False
+    assert user.email == email
+    assert user.first_name == username
+    assert user.last_name == username
+    assert user.middle_name == username
+    assert user.role_id == RoleId.DEFAULT
+    assert user.department == customer_company_other_user_department
+    assert user.position == customer_company_other_user_position
+    assert user.phone == customer_company_other_user_phone
+    assert user.is_active is True
+
+
+def test_create_company_with_user_success_without_renewed_at(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa!!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": None,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 200
+    res = r.json()
+
+    company = crud.company.get_by_uuid(db=db, uuid=res["company"]["uuid"])
+    if company is None:
+        assert False
+    assert company.name == company_name
+    assert company.subscription_id == ""
+    assert company.next_paid_at is None
+    assert company.subscribed_at is not None
     assert company.renewed_at is None
+
+    user = crud.user.get_by_email(db=db, email=email)
+    if user is None:
+        assert False
+    assert user.email == email
+    assert user.first_name == username
+    assert user.last_name == username
+    assert user.middle_name == username
+    assert user.role_id == RoleId.DEFAULT
+    assert user.department == customer_company_other_user_department
+    assert user.position == customer_company_other_user_position
+    assert user.phone == customer_company_other_user_phone
+    assert user.is_active is True
+
+
+def test_create_company_with_user_success_without_subscribed_at(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa!!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+        "subscribed_at": None,
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 200
+    res = r.json()
+
+    company = crud.company.get_by_uuid(db=db, uuid=res["company"]["uuid"])
+    if company is None:
+        assert False
+    assert company.name == company_name
+    assert company.subscription_id == ""
+    assert company.next_paid_at is None
+    assert company.subscribed_at is None
+    assert company.renewed_at is not None
 
     user = crud.user.get_by_email(db=db, email=email)
     if user is None:
@@ -223,6 +345,8 @@ def test_create_company_with_user_fail_without_lowercase(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -258,6 +382,8 @@ def test_create_company_with_user_fail_without_uppercase(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -293,6 +419,8 @@ def test_create_company_with_user_fail_without_number(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -328,6 +456,8 @@ def test_create_company_with_user_fail_without_symbol(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -363,6 +493,8 @@ def test_create_company_with_user_fail_with_invalid_symbol(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -398,6 +530,8 @@ def test_create_company_with_user_fail_with_shorter_password(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -433,6 +567,8 @@ def test_create_company_with_user_fail_with_manager(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -468,6 +604,8 @@ def test_create_company_with_user_fail_with_supervisor(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
@@ -503,6 +641,8 @@ def test_create_company_with_user_fail_with_assistant(
         "department": customer_company_other_user_department,
         "position": customer_company_other_user_position,
         "phone": customer_company_other_user_phone,
+        "subscribed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(timezone(timedelta(hours=+9), 'JST')).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
     }
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",

@@ -190,6 +190,8 @@ def create_company_with_user(
     department: str = Body(...),
     position: str = Body(...),
     phone: str = Body(...),
+    subscribed_at: str = Body(default=None),
+    renewed_at: str = Body(default=None),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
@@ -208,20 +210,14 @@ def create_company_with_user(
             email=email,
         )
 
-        subscribed_at = None
-        renewed_at = None
-        if plan_id >= PlanId.STARTER.value:
-            subscribed_at = datetime.now()
-            renewed_at = datetime.now() + relativedelta(years=1)
-
         obj_in_company = CompanyCreate(
             uuid=company_id,
             name=company_name,
             phone="",
             customer_id=customer["id"],
             next_paid_at=None,
-            subscribed_at=subscribed_at,
-            renewed_at=renewed_at,
+            subscribed_at=parse_datetime_string(subscribed_at),
+            renewed_at=parse_datetime_string(renewed_at),
             plan_id=plan_id,
             subscription_id="",
         )
@@ -261,8 +257,8 @@ def create_company_with_user(
                     customer_id=customer["id"],
                     plan_id=plan_id,
                     next_paid_at=None,
-                    renewed_at=renewed_at,
-                    subscribed_at=subscribed_at,
+                    renewed_at=parse_datetime_string(renewed_at),
+                    subscribed_at=parse_datetime_string(subscribed_at),
                     subscription_id="",
                     users=[
                         AdminCreateCompanyCompanyUser(
