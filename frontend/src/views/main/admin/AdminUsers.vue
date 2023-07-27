@@ -38,6 +38,8 @@
               :department.sync="newUser.department"
               :position.sync="newUser.position"
               :phone.sync="newUser.phone"
+              :password.sync="newUser.password"
+              :passwordComfirmation.sync="newUser.passwordComfirmation"
               :users.sync="users"
               :companyList="companyList"
             />
@@ -131,6 +133,7 @@
           </v-card-title>
           <v-card-text>
             <AdminUserForm
+              isUpdateForm
               :isValidForm.sync="isValidEditForm"
               :firstName.sync="user.firstName"
               :lastName.sync="user.lastName"
@@ -173,6 +176,7 @@
         @fetchUsers="getUsers"
         @getUser="bindUser($event), openUserEditDialog()"
         @deleteUser="postDeleteUser"
+        @regenerateActivationMail="postRegenerateActivationMail"
       />
     </div>
   </div>
@@ -204,6 +208,7 @@ const {
   updateUser,
   bindUser,
   getUsers,
+  regenerateActivationMail,
   deleteUser,
 } = useUserComposable();
 
@@ -216,6 +221,12 @@ const {
   createCompany,
   getCompanies,
 } = useCompanyComposable();
+
+const postRegenerateActivationMail = async (email: string): Promise<void> => {
+  await regenerateActivationMail({
+    email: email
+  });
+};
 
 const postCreateCompany = async (): Promise<void> => {
   await createCompany();

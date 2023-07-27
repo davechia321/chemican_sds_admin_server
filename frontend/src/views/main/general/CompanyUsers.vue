@@ -56,6 +56,7 @@
     <div class="d-flex flex-column">
       <CompanyUsersTable
         @deleteCompanyUser="deleteCompanyUser"
+        @regenerateActivationMail="postRegenerateActivationMail"
         :users.sync="users"
         :isLoading="isLoading"
       />
@@ -76,10 +77,17 @@ const {
   isLoading,
   users,
   newUserForm,
+  regenerateActivationMail,
   getCompanyUser,
   createCompanyUser,
   deleteCompanyUser,
 } = useUserComposable();
+
+const postRegenerateActivationMail = async (email: string): Promise<void> => {
+  await regenerateActivationMail({
+    email: email
+  });
+};
 
 onMounted(async () => {
   await getCompanyUser();

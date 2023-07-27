@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId
+from app.constant.regex import PASSWORD_PATTERN
 from app.models import User
 from app.schemas import UserCreate, UserUpdate
 from app.plugin.cloud_logger import CloudLogger
@@ -36,6 +37,7 @@ class AdminGetUsersUser(BaseModel):
     position: str
     phone: str
     role_id: int
+    is_active: bool
     company: AdminGetUsersCompany
 
 
@@ -119,6 +121,7 @@ def admin_get_users(
                         position=user.position,
                         phone=user.phone,
                         role_id=user.role_id,
+                        is_active=user.is_active,
                         company=AdminGetUsersCompany(
                             uuid=user.company.uuid,
                             name=user.company.name,
@@ -152,6 +155,7 @@ def admin_create_user(
     position: str = Body(""),
     company_id: str = Body(""),
     role_id: int = Body(RoleId.DEFAULT),
+    password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     """
@@ -180,7 +184,7 @@ def admin_create_user(
             middle_name=middle_name,
             email=email,
             company_id=company_id,
-            password=str(uuid.uuid4()),
+            password=password,
             is_active=True,
             role_id=role_id,
             department=department,

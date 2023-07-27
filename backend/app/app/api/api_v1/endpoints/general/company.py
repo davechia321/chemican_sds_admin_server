@@ -13,6 +13,7 @@ from app.api import deps
 from app.constant.constant import LIMIT
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
+from app.core.security import get_random_password_string
 from app.crud.crud_stripe import (stripe_billing_portal_session_create,
                                   stripe_customer_create,
                                   stripe_payment_method_delete,
@@ -39,7 +40,7 @@ from app.schemas.sds_section15 import SdsSection15Update
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
-from app.utils import generate_password_reset_token
+from app.utils import generate_jwt_token
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query)
 from fastapi.encoders import jsonable_encoder
@@ -878,7 +879,9 @@ def create_company_user(
                 status_code=400,
                 content="The user with this username already exists in the system.",
             )
+
         user_id = str(uuid.uuid4())
+        password = get_random_password_string(10)
         user_in = UserCreate(
             uuid=user_id,
             first_name=first_name,
@@ -889,60 +892,63 @@ def create_company_user(
             position=position,
             phone=phone,
             company_id=company_id,
-            password=str(uuid.uuid4()),
-            is_active=True,
+            password=password,
+            is_active=False,
             role_id=RoleId.DEFAULT,
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        password_reset_token = generate_password_reset_token(email=email)
+        activation_token = generate_jwt_token(email=email, delta=datetime.timedelta(hours=24))
 
         send_email(
             toList=[email],
             subject=f"[ケミカン]{current_user.last_name}様からケミカンに招待されています",  # noqa
+            mime_type="html",
             content=f"""
-{last_name}様
-
-お世話になります。ケミカンです。
-ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。
-
-下記URLからパスワードを変更の上ご利用ください。
-パスワード変更画面はこちらです。
-{settings.ORIGIN_URL}/#/reset-password?token={password_reset_token}
-
-ぜひご利用くださいませ。
-
------
-SDSのデータ化は簡単２ステップです。
-1. {settings.ORIGIN_URL}/#/login にログイン
-2. データ化したいSDSをアップロード（無料プランは上限10件）
-
-ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。
-https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton
-
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
-
-ケミカンについて、オンラインで詳しくご説明することも可能です。
-以下の日程調整ツールでご都合の良い日時を1つお選びください。
-
-https://meeting.eeasy.jp/t-shimizu/online
-
-どうぞよろしくお願いいたします。
-
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-あらかじめご了承ください。
-
-===================================
-株式会社ケミカン
-〒104-0045
-東京都中央区築地 3-7-1
-
-会社ウェブサイト： https://goodmoneyger.com/
-ケミカンウェブサイト： https://sdsocr.com/
-お問い合わせ： sds-support@chemican.net
-===================================
+{last_name}様<br>
+<br>
+お世話になります。ケミカンです。<br>
+ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。<br>
+<br>
+<br>
+ケミカンの利用にはアカウントのアクティベーションが必要となります。<br>
+<a href="{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}">こちら</a>からアカウントのアクティベーションの上、ログインをお願いいたします。<br>
+初期パスワード: {password}<br>
+※アクティベーションの有効期限は24時間です。<br>
+<br>
+ぜひご利用くださいませ。<br>
+<br>
+-----<br>
+SDSのデータ化は簡単２ステップです。<br>
+1. {settings.ORIGIN_URL}/#/login にログイン<br>
+2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
+<br>
+ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。<br>
+https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton<br>
+<br>
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+<br>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+<br>
+https://meeting.eeasy.jp/t-shimizu/online<br>
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+あらかじめご了承ください。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://goodmoneyger.com/<br>
+ケミカンウェブサイト： https://sdsocr.com/<br>
+お問い合わせ： sds-support@chemican.net<br>
+===================================<br>
             """,
         )
 

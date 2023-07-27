@@ -1,8 +1,11 @@
-from datetime import datetime, timedelta
-from typing import Any, Union
+import random
+import secrets
+import string
 
+from datetime import datetime, timedelta
 from jose import jwt
 from passlib.context import CryptContext
+from typing import Any, Union
 
 from app.core.config import settings
 
@@ -32,3 +35,21 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
+
+
+def get_random_password_string(length: int):
+    # A-Za-z0-9!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~の中からランダムにlength文字選択してパスワードを生成する
+    # 半角大文字、小文字、数字、記号をそれぞれ1文字以上含む
+    pass_chars = string.ascii_letters + string.digits + string.punctuation
+    password = random.choice(string.ascii_lowercase)
+    password += random.choice(string.ascii_uppercase)
+    password += random.choice(string.digits)
+    password += random.choice(string.punctuation)
+
+    for i in range(length - 4):
+        password += random.choice(pass_chars)
+
+    password_list = list(password)
+    random.SystemRandom().shuffle(password_list)
+    password = ''.join(password_list)
+    return password

@@ -67,6 +67,14 @@ export default new Router({
             ),
         },
         {
+          path: 'signup/activation',
+          name: 'activation',
+          component: () =>
+            import(
+              /* webpackChunkName: "userActivation" */ './views/main/general/UserActivation.vue'
+            ),
+        },
+        {
           path: 'signup',
           name: 'signUp',
           component: () =>

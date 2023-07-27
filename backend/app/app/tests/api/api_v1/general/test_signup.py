@@ -1,5 +1,7 @@
 import re
+from datetime import datetime
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
@@ -63,7 +65,7 @@ def test_signup_success(
         assert user["first_name"] == username
         assert user["last_name"] == username
         assert user["middle_name"] == username
-        assert user["is_active"] is True
+        assert user["is_active"] is False
         assert user["role_id"] == RoleId.DEFAULT
         assert user["deleted_at"] is None
         assert user["phone"] == customer_company_user_phone
@@ -268,3 +270,72 @@ def test_signup_fail_create_stripe_account(
     response = r.json()
 
     assert 400 == r.status_code
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
+def test_activation_success(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_deactivate_user,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI5MjY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZi1vZGErYmVmb3JlY29tcGFueUBnb29kLW1nci5jb20ifQ.DuZ4YvpCFPodrxwrmyNJVk6ylB-WRqTxSHELo4fkE74", # noqa
+    }
+    r = client.put(f"{settings.API_SERVER_PATH_PREFIX}/signup/activation", json=data)
+
+    assert r.status_code == 200
+
+    user = crud.user.get_by_email(db, email=create_deactivate_user.email)
+    assert user.is_active is True
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
+def test_activation_fail_with_token_generated_by_invalid_secret_key(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_deactivate_user,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI5MjY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZi1vZGErYmVmb3JlY29tcGFueUBnb29kLW1nci5jb20ifQ.bBTecKdyY_5bxLQyHQy_PgBg-U-n04cDHxjigSHBdm4", # noqa
+    }
+    r = client.put(f"{settings.API_SERVER_PATH_PREFIX}/signup/activation", json=data)
+
+    assert r.status_code == 400
+
+    user = crud.user.get_by_email(db, email=create_deactivate_user.email)
+    assert user.is_active is False
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0))
+def test_activation_fail_token_is_expired(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_deactivate_user,
+    mock_stripe_customer_create_success,
+    mock_slack_notification,
+    mock_send_email,
+    db: Session,
+    teardown,
+) -> None:
+    data = {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE2NjI4MzY0MDAsIm5iZiI6MTY2Mjg0MDAwMCwic3ViIjoiZi1vZGErYmVmb3JlY29tcGFueUBnb29kLW1nci5jb20ifQ.g9QyCENdRSgx783PKmMc4KJZJawJCl5dj8tI_doQRBQ", # noqa
+    }
+    r = client.put(f"{settings.API_SERVER_PATH_PREFIX}/signup/activation", json=data)
+
+    assert r.status_code == 400
+
+    user = crud.user.get_by_email(db, email=create_deactivate_user.email)
+    assert user.is_active is False
