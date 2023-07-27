@@ -35,18 +35,19 @@ def get_current_user(
             token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
         )
         token_data = schemas.TokenPayload(**payload)
+    except jwt.ExpiredSignatureError as e:
+        print(e)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="ログインの有効期限が切れました。再度ログインをしてください",
+        )
     except (jwt.JWTError, ValidationError) as e:
         print(e)
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="無効なトークンです。再度ログインをしてください",
         )
-    expired_at = payload.get("exp", 0)
-    if expired_at < datetime.now(timezone.utc).timestamp():
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="ログインの有効期限が切れました。再度ログインをしてください",
-        )
+
     user = crud.user.get_by_uuid(db, uuid=token_data.sub)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
