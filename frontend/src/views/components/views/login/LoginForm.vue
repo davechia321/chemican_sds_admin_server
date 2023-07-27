@@ -12,10 +12,13 @@
     <p class="mb-0">パスワード</p>
     <v-text-field
       @input="updatePassword"
-      :rules="[required, isRightLengthPassword]"
+      :rules="[required, isRightLengthPasswordForLogin]"
       name="password"
       id="password"
-      type="password"
+      :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+      @click:append="showPassword = !showPassword"
+      :type="showPassword ? 'text' : 'password'"
+      :hint="passwordHintForLogin"
       outlined
       dense
     />
@@ -24,7 +27,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { isRightLengthPassword, required } from '@/lib/rule';
+
+import { isRightLengthPasswordForLogin, required } from '@/lib/rule';
+import { passwordHintForLogin } from '@/lib/constant';
 
 export interface LoginFormData {
   email: string;
@@ -49,6 +54,7 @@ const emits = defineEmits<{
 }>();
 
 const isValidForm = ref<boolean>(false);
+const showPassword = ref(false);
 
 const updateIsValidForm = (e: boolean) => {
   emits('update:isValidForm', e);

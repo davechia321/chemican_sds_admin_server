@@ -12,6 +12,7 @@ from app import crud, models, schemas
 from app.api import deps
 from app.core import security
 from app.core.config import settings
+from app.constant.regex import PASSWORD_PATTERN
 from app.core.security import get_password_hash
 from app.plugin.aws import send_email
 from app.utils import generate_password_reset_token, verify_password_reset_token
@@ -143,7 +144,7 @@ https://meeting.eeasy.jp/t-shimizu/online<br>
 @router.post("/reset-password/", response_model=schemas.Msg)
 def reset_password(
     token: str = Body(...),
-    new_password: str = Body(...),
+    new_password: str = Body(default="11AAaa!!", regex=PASSWORD_PATTERN),
     db: Session = Depends(deps.get_db),
 ) -> Any:
     """

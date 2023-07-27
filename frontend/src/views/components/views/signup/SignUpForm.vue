@@ -105,6 +105,7 @@
       :rules="[required, isRightLengthPassword]"
       name="password"
       id="password"
+      :hint="passwordHint"
       outlined
       dense
     />
@@ -120,6 +121,7 @@
       ]"
       name="passwordComfirmation"
       id="passwordComfirmation"
+      :hint="passwordHint"
       outlined
       dense
     />
@@ -128,7 +130,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
+import { passwordHint } from '@/lib/constant';
 
 import {
   isComfirmed,

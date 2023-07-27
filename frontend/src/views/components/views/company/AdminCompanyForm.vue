@@ -110,6 +110,7 @@
       @click:append="showPassword = !showPassword"
       :type="showPassword ? 'text' : 'password'"
       :rules="[rules.required(password), rules.isRightLengthPassword(password)]"
+      :hint="passwordHint"
       name="password"
       id="password"
       outlined
@@ -132,6 +133,7 @@
       ]"
       name="passwordComfirmation"
       id="passwordComfirmation"
+      :hint="passwordHint"
       outlined
       dense
     />
@@ -144,6 +146,7 @@ import { ref } from 'vue';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { adminPlans } from '@/lib/formItem';
 import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
+import { passwordHint } from '@/lib/constant';
 
 defineProps({
   email: {

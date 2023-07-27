@@ -151,7 +151,6 @@ def test_create_company_with_user_success(
     teardown,
 ) -> None:
     email = random_email()
-    password = random_lower_string()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
@@ -159,7 +158,7 @@ def test_create_company_with_user_success(
         "last_name": username,
         "middle_name": username,
         "email": email,
-        "password": password,
+        "password": "11AAaa!!",
         "company_name": company_name,
         "plan_id": PlanId.FREE,
         "department": customer_company_other_user_department,
@@ -201,19 +200,18 @@ def test_create_company_with_user_success(
         assert user["phone"] == customer_company_other_user_phone
 
 
-def test_create_company_with_user_fail_with_supervisor(
+def test_create_company_with_user_fail_without_lowercase(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
     create_admin_company,
-    create_supervisor_user,
-    supervisor_user_token_headers,
+    create_admin_user,
+    superuser_token_headers,
     mock_slack_notification,
     db: Session,
     teardown,
 ) -> None:
     email = random_email()
-    password = random_lower_string()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
@@ -221,7 +219,252 @@ def test_create_company_with_user_fail_with_supervisor(
         "last_name": username,
         "middle_name": username,
         "email": email,
-        "password": password,
+        "password": "11AAAA!!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 422
+
+
+def test_create_company_with_user_fail_without_uppercase(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11aaaa!!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 422
+    
+
+def test_create_company_with_user_fail_without_number(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "AAAAaa!!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 422
+    
+
+def test_create_company_with_user_fail_without_symbol(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaaaa",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 422
+    
+
+def test_create_company_with_user_fail_with_invalid_symbol(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa≦≦",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 422
+    
+
+def test_create_company_with_user_fail_with_shorter_password(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 422
+
+
+def test_create_company_with_user_fail_with_manager(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_assistant_user,
+    manager_user_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa!!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=manager_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+def test_create_company_with_user_fail_with_supervisor(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_assistant_user,
+    supervisor_user_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa!!",
         "company_name": company_name,
         "plan_id": PlanId.FREE,
         "department": customer_company_other_user_department,
@@ -249,7 +492,6 @@ def test_create_company_with_user_fail_with_assistant(
     teardown,
 ) -> None:
     email = random_email()
-    password = random_lower_string()
     username = "爆轟克樹"
     company_name = "株式会社Good Moneyger"
     data = {
@@ -257,7 +499,7 @@ def test_create_company_with_user_fail_with_assistant(
         "last_name": username,
         "middle_name": username,
         "email": email,
-        "password": password,
+        "password": "11AAaa!!",
         "company_name": company_name,
         "plan_id": PlanId.FREE,
         "department": customer_company_other_user_department,

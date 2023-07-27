@@ -11,6 +11,7 @@
       @click:append="showPassword = !showPassword"
       :error-messages="errors.first('password')"
       :rules="[required, isRightLengthPassword]"
+      :hint="passwordHint"
       outlined
       dense
     />
@@ -26,6 +27,7 @@
       :rules="[
         isComfirmed(password, passwordComfirmation, 'パスワードが一致しません'),
       ]"
+      :hint="passwordHint"
       outlined
       dense
     />
@@ -36,6 +38,7 @@
 import { ref } from 'vue';
 
 import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
+import { passwordHint } from '@/lib/constant';
 
 export interface ResetPasswordFormData {
   password: string;
