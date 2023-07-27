@@ -200,7 +200,7 @@ def test_create_company_with_user_success(
         assert user["phone"] == customer_company_other_user_phone
 
 
-def test_create_company_fail_without_lowercase(
+def test_create_company_with_user_fail_without_lowercase(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -227,7 +227,7 @@ def test_create_company_fail_without_lowercase(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
         headers=superuser_token_headers,
     )
@@ -235,7 +235,7 @@ def test_create_company_fail_without_lowercase(
     assert r.status_code == 422
 
 
-def test_create_company_fail_without_uppercase(
+def test_create_company_with_user_fail_without_uppercase(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -262,7 +262,7 @@ def test_create_company_fail_without_uppercase(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
         headers=superuser_token_headers,
     )
@@ -270,7 +270,7 @@ def test_create_company_fail_without_uppercase(
     assert r.status_code == 422
     
 
-def test_create_company_fail_without_number(
+def test_create_company_with_user_fail_without_number(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -297,7 +297,7 @@ def test_create_company_fail_without_number(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
         headers=superuser_token_headers,
     )
@@ -305,7 +305,7 @@ def test_create_company_fail_without_number(
     assert r.status_code == 422
     
 
-def test_create_company_fail_without_symbol(
+def test_create_company_with_user_fail_without_symbol(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -332,7 +332,7 @@ def test_create_company_fail_without_symbol(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
         headers=superuser_token_headers,
     )
@@ -340,7 +340,7 @@ def test_create_company_fail_without_symbol(
     assert r.status_code == 422
     
 
-def test_create_company_fail_with_invalid_symbol(
+def test_create_company_with_user_fail_with_invalid_symbol(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -367,7 +367,7 @@ def test_create_company_fail_with_invalid_symbol(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
         headers=superuser_token_headers,
     )
@@ -375,7 +375,7 @@ def test_create_company_fail_with_invalid_symbol(
     assert r.status_code == 422
     
 
-def test_create_company_fail_with_shorter_password(
+def test_create_company_with_user_fail_with_shorter_password(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -402,12 +402,82 @@ def test_create_company_fail_with_shorter_password(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
         headers=superuser_token_headers,
     )
 
     assert r.status_code == 422
+
+
+def test_create_company_with_user_fail_with_manager(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_assistant_user,
+    manager_user_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa!!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=manager_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+def test_create_company_with_user_fail_with_supervisor(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_assistant_user,
+    supervisor_user_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    email = random_email()
+    username = "爆轟克樹"
+    company_name = "株式会社Good Moneyger"
+    data = {
+        "first_name": username,
+        "last_name": username,
+        "middle_name": username,
+        "email": email,
+        "password": "11AAaa!!",
+        "company_name": company_name,
+        "plan_id": PlanId.FREE,
+        "department": customer_company_other_user_department,
+        "position": customer_company_other_user_position,
+        "phone": customer_company_other_user_phone,
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=supervisor_user_token_headers,
+    )
+
+    assert r.status_code == 403
 
 
 def test_create_company_with_user_fail_with_assistant(
