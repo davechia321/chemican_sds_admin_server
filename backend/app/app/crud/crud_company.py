@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import List, Optional
 
 from sqlalchemy.orm import Session
@@ -11,6 +12,16 @@ from app.schemas.user import UserCreate
 
 
 class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
+    def get_all(self, db: Session, *, skip: int = 0, limit: int = 15,) -> List[Company]:
+        return (
+            db.query(Company)
+            .filter(Company.deleted_at.is_(None))
+            .order_by(Company.created_at.asc())
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
         return (
             db.query(Company)
@@ -114,6 +125,24 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
         company.subscribed_at = obj_in.subscribed_at
         company.renewed_at = obj_in.renewed_at
         company.deleted_at = obj_in.deleted_at
+
+        db.flush()
+
+        return company
+
+    def delete(
+        self, db: Session, *, uuid: str, deleted_at: datetime
+    ) -> Company:
+        company = (
+            db.query(Company)
+            .filter(Company.uuid == uuid)
+            .filter(Company.deleted_at.is_(None))
+            .first()
+        )
+        if company is None:
+            raise Exception
+
+        company.deleted_at = deleted_at
 
         db.flush()
 

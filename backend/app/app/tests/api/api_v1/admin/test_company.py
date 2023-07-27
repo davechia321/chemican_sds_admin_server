@@ -1,12 +1,19 @@
+from datetime import datetime, timezone, timedelta
 import base64
 import re
 
 from app.constant.enum import PlanId, RoleId
 from app.core.config import settings
+from app.models.company import Company
+from app.models.user import User
+from app.models.sds import Sds
 from app.tests.constant.seed import (customer_company_other_user_department,
                                      customer_company_other_user_phone,
                                      customer_company_other_user_position)
 from app.tests.utils.utils import random_email, random_lower_string
+from app import crud
+
+import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
@@ -132,7 +139,7 @@ def test_get_admin_company_sds_data_fail_with_normal_user(
     assert r.status_code == 403
 
 
-def test_create_company_success(
+def test_create_company_with_user_success(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -160,7 +167,7 @@ def test_create_company_success(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
         headers=superuser_token_headers,
     )
@@ -194,7 +201,7 @@ def test_create_company_success(
         assert user["phone"] == customer_company_other_user_phone
 
 
-def test_create_company_fail_with_supervisor(
+def test_create_company_with_user_fail_with_supervisor(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -222,7 +229,7 @@ def test_create_company_fail_with_supervisor(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
         json=data,
         headers=supervisor_user_token_headers,
     )
@@ -230,7 +237,7 @@ def test_create_company_fail_with_supervisor(
     assert r.status_code == 403
 
 
-def test_create_company_fail_with_assistant(
+def test_create_company_with_user_fail_with_assistant(
     client: TestClient,
     teardown_before_test,
     mock_stripe_customer_create_success,
@@ -258,9 +265,409 @@ def test_create_company_fail_with_assistant(
         "phone": customer_company_other_user_phone,
     }
     r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/users",
+        json=data,
+        headers=assistant_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_create_company_success(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    companies = crud.company.get_all(db, skip=0, limit=100)
+    db.commit()
+    assert len(companies) == 1
+
+    JST = timezone(timedelta(hours=+9), 'JST')
+    data = {
+        "name": "1",
+        "plan_id": PlanId.FREE,
+        "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert 200 == r.status_code
+
+    companies = crud.company.get_all(db, skip=0, limit=100)
+    db.commit()
+    assert len(companies) == 2
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_create_company_fail_with_manager(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_manager_user,
+    manager_user_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    JST = timezone(timedelta(hours=+9), 'JST')
+    data = {
+        "name": "1",
+        "plan_id": PlanId.FREE,
+        "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        json=data,
+        headers=manager_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_create_company_fail_with_supervisor(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_supervisor_user,
+    supervisor_user_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    JST = timezone(timedelta(hours=+9), 'JST')
+    data = {
+        "name": "1",
+        "plan_id": PlanId.FREE,
+        "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
+        json=data,
+        headers=supervisor_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_create_company_fail_with_assistant(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    JST = timezone(timedelta(hours=+9), 'JST')
+    data = {
+        "name": "1",
+        "plan_id": PlanId.FREE,
+        "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/companies",
         json=data,
         headers=assistant_user_token_headers,
     )
 
     assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
+def test_update_company_success(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    JST = timezone(timedelta(hours=+9), 'JST')
+    data = {
+        "name": "1",
+        "plan_id": PlanId.ENTERPRISE,
+        "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        json=data,
+        headers=superuser_token_headers,
+    )
+
+    assert 200 == r.status_code
+
+    company = crud.company.get_by_uuid(db, uuid=create_company.uuid)
+    if company is None:
+        raise Exception("company not found")
+    db.commit()
+    assert company.name == "1"
+    assert company.plan_id == PlanId.ENTERPRISE
+    assert company.subscribed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()
+    assert company.renewed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_update_company_fail_with_manager(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_manager_user,
+    manager_user_token_headers,
+    create_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    JST = timezone(timedelta(hours=+9), 'JST')
+    data = {
+        "name": "1",
+        "plan_id": PlanId.ENTERPRISE,
+        "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        json=data,
+        headers=manager_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_update_company_fail_with_supervisor(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_supervisor_user,
+    supervisor_user_token_headers,
+    create_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    JST = timezone(timedelta(hours=+9), 'JST')
+    data = {
+        "name": "1",
+        "plan_id": PlanId.ENTERPRISE,
+        "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        json=data,
+        headers=supervisor_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_update_company_fail_with_assistant(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    create_company,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    JST = timezone(timedelta(hours=+9), 'JST')
+    data = {
+        "name": "1",
+        "plan_id": PlanId.ENTERPRISE,
+        "subscribed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+        "renewed_at": datetime.now(JST).strftime("%Y-%m-%dT%H:%M:%S.%f%z"),
+    }
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        json=data,
+        headers=assistant_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_delete_company_success(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_company,
+    create_user,
+    create_sds_completed,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        headers=superuser_token_headers,
+    )
+
+    assert 200 == r.status_code
+
+    company = crud.company.get_by_uuid(db, uuid=create_company.uuid)
+    assert company is None
+    db.commit()
+
+    company = db.query(Company).filter(Company.uuid == create_company.uuid).first()
+    assert company.deleted_at is not None
+    users = db.query(User).filter(User.company_id == create_company.uuid).all()
+    assert len(users) == 1
+    for user in users:
+        assert user.deleted_at is not None
+    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    assert len(sdses) == 1
+    for sds in sdses:
+        assert sds.deleted_at is not None
+    db.commit()
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_delete_company_fail_with_manager(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_manager_user,
+    manager_user_token_headers,
+    create_company,
+    create_user,
+    create_sds_completed,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        headers=manager_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+    company = db.query(Company).filter(Company.uuid == create_company.uuid).first()
+    assert company.deleted_at is None
+    users = db.query(User).filter(User.company_id == create_company.uuid).all()
+    assert len(users) == 1
+    for user in users:
+        assert user.deleted_at is None
+    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    assert len(sdses) == 1
+    for sds in sdses:
+        assert sds.deleted_at is None
+    db.commit()
+
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_delete_company_fail_with_supervisor(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_supervisor_user,
+    supervisor_user_token_headers,
+    create_company,
+    create_user,
+    create_sds_completed,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        headers=supervisor_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+    company = db.query(Company).filter(Company.uuid == create_company.uuid).first()
+    assert company.deleted_at is None
+    users = db.query(User).filter(User.company_id == create_company.uuid).all()
+    assert len(users) == 1
+    for user in users:
+        assert user.deleted_at is None
+    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    assert len(sdses) == 1
+    for sds in sdses:
+        assert sds.deleted_at is None
+    db.commit()
+
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+def test_delete_company_fail_with_assistant(
+    client: TestClient,
+    teardown_before_test,
+    mock_stripe_customer_create_success,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    create_company,
+    create_user,
+    create_sds_completed,
+    create_admin_user,
+    superuser_token_headers,
+    mock_slack_notification,
+    db: Session,
+    teardown,
+) -> None:
+    r = client.delete(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/{create_company.uuid}",
+        headers=assistant_user_token_headers,
+    )
+
+    assert r.status_code == 403
+
+    company = db.query(Company).filter(Company.uuid == create_company.uuid).first()
+    assert company.deleted_at is None
+    users = db.query(User).filter(User.company_id == create_company.uuid).all()
+    assert len(users) == 1
+    for user in users:
+        assert user.deleted_at is None
+    sdses = db.query(Sds).filter(Sds.company_id == create_company.uuid).all()
+    assert len(sdses) == 1
+    for sds in sdses:
+        assert sds.deleted_at is None
+    db.commit()

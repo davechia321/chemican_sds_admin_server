@@ -1,7 +1,7 @@
 import copy
 import datetime
 import os
-from typing import Dict, Generator
+from typing import Dict, Generator, List
 
 import boto3
 import pytest
@@ -428,6 +428,28 @@ def create_company():
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
     session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_companies() -> List[Company]:
+    session = SessionLocal()
+    res = []
+    for i in range(10):
+        company_in = schemas.CompanyCreate(
+            name=f"{i}",
+            phone=f"{i}",
+            customer_id=f"{i}",
+            uuid=f"{i}",
+            plan_id=PlanId.FREE,
+            next_paid_at=None,
+            subscription_id=f"{i}",
+            renewed_at=None,
+            subscribed_at=None,
+        )
+        company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+        res.append(copy.deepcopy(company))
+        session.commit()
     return res
 
 
