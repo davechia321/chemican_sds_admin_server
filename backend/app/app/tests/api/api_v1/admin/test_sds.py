@@ -436,6 +436,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
                 assert material.material_name == f"{i}{j}{k}"
+                material.cas_list.sort(key=lambda x: x.id)
                 for m, cas in enumerate(material.cas_list):
                     assert cas.cas_number == f"{i}{j}{k}{m}"
 
@@ -451,6 +452,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
                 assert material.material_name == f"{i}{j}{k}"
+                material.cas_list.sort(key=lambda x: x.id)
                 for m, cas in enumerate(material.cas_list):
                     assert cas.cas_number == f"{i}{j}{k}{m}"
 
@@ -465,6 +467,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             section8.material_list.sort(key=lambda x: x.material_name)
             for k, material in enumerate(section8.material_list):
                 assert material.material_name == f"{i}{j}{k}"
+                material.cas_list.sort(key=lambda x: x.id)
                 for m, cas in enumerate(material.cas_list):
                     assert cas.cas_number == f"{i}{j}{k}{m}"
 
