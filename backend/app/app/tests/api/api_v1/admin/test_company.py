@@ -393,7 +393,7 @@ def test_create_company_fail_with_assistant(
     assert r.status_code == 403
 
 
-@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
+@pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc))
 def test_update_company_success(
     client: TestClient,
     teardown_before_test,
@@ -427,8 +427,8 @@ def test_update_company_success(
     db.commit()
     assert company.name == "1"
     assert company.plan_id == PlanId.ENTERPRISE
-    assert company.subscribed_at == datetime(2022, 9, 10, 20, 0)
-    assert company.renewed_at == datetime(2022, 9, 10, 20, 0)
+    assert company.subscribed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()
+    assert company.renewed_at.timestamp() == datetime(2022, 9, 10, 20, 0, tzinfo=timezone.utc).timestamp()
 
 
 @pytest.mark.freeze_time(datetime(2022, 9, 10, 20, 0, tzinfo=timezone(timedelta(hours=9))))
