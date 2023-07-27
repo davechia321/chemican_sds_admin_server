@@ -1051,3 +1051,21 @@ def test_delete_company_fail_with_assistant(
     for sds in sdses:
         assert sds.deleted_at is None
     db.commit()
+
+
+def test_count_companies(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_companies,
+    create_superuser,
+    superuser_token_headers,
+    teardown,
+) -> None:
+    r = client.get(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/companies/count",
+        headers=superuser_token_headers,
+    )
+    assert r.status_code == status.HTTP_200_OK
+    response = r.json()
+    assert response["total"] == 12

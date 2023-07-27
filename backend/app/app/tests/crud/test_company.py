@@ -179,3 +179,24 @@ def test_delete_company_fail(
     db.commit()
 
     assert len(companies) == 10
+
+
+def test_count_company(
+    db: Session, teardown_before_test, create_companies, teardown
+) -> None:    
+    total = crud.company.count(db)
+    db.commit()
+
+    assert total == 10
+
+
+def test_count_company_without_delete_company(
+    db: Session, teardown_before_test, create_companies, teardown
+) -> None:    
+    crud.company.delete(db, uuid=create_companies[0].uuid, deleted_at=datetime.now())
+    db.commit()
+
+    total = crud.company.count(db)
+    db.commit()
+
+    assert total == 9
