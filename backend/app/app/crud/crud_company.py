@@ -22,6 +22,13 @@ class CRUDCompany(CRUDBase[Company, CompanyCreate, CompanyUpdate]):
             .all()
         )
 
+    def count(self, db: Session) -> int:
+        return (
+            db.query(Company)
+            .filter(Company.deleted_at.is_(None))
+            .count()
+        )
+
     def get_by_uuid(self, db: Session, *, uuid: str) -> Optional[Company]:
         return (
             db.query(Company)

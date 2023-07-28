@@ -95,6 +95,28 @@ def get_companies(
         )
 
 
+@router.get("/count", response_model=List[schemas.Company])
+def count_companies(
+    *,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        result = crud.company.count(db=db)
+
+        return JSONResponse(content=jsonable_encoder({
+            "total": result,
+        }))
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
+
+
 @router.get("/{company_id}/sdses/{uuid}/pdf", response_model=schemas.Company)
 def get_admin_company_sds_pdf(
     *,
