@@ -4,10 +4,10 @@ import Router, { Route } from 'vue-router';
 import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
 import {
-  readIsLoggedIn,
   readIsAdmin,
-  readIsManagerAndMore,
   readIsAssistantAndMore,
+  readIsLoggedIn,
+  readIsManagerAndMore,
 } from '@/store/main/getters';
 
 Vue.use(Router);
@@ -26,6 +26,16 @@ export default new Router({
       path: '/demo',
       component: () =>
         import(/* webpackChunkName: "login" */ './views/main/general/Demo.vue'),
+    },
+    {
+      path: '/sample',
+      name: 'sample',
+      component: () => import('./views/main/general/SampleDashboard.vue'),
+    },
+    {
+      path: '/sample2',
+      name: 'sample2',
+      component: () => import('./views/main/general/SampleDashboard2.vue'),
     },
     {
       path: '/',
