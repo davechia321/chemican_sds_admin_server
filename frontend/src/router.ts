@@ -38,6 +38,11 @@ export default new Router({
       component: () => import('./views/main/general/SampleDashboard2.vue'),
     },
     {
+      path: '/admin/sample',
+      name: 'adminSample',
+      component: () => import('./views/main/general/SampleAdminDashboard.vue'),
+    },
+    {
       path: '/',
       component: () => import('./views/components/common/LP.vue'),
       children: [
