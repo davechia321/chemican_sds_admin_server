@@ -3,7 +3,7 @@
     <v-container fluid fill-height>
       <v-layout align-center justify-center>
         <v-flex cols="10" xs="10">
-          <div class="text-h4 text-center my-2">無料登録</div>
+          <div class="text-h4 text-center my-2">無料トライアル</div>
           <v-row class="d-flex justify-center">
             <v-col cols="10" md="5">
               <v-img src="/img/mock.png" aspect-ratio="1.4" contain />
@@ -13,10 +13,9 @@
             </v-col>
             <v-col cols="10" md="5">
               <div class="text-body-1 text-center">
-                以下のフォームを入力してください。<br />
-                登録後、すぐにお使いいただけます
+                以下のフォームを入力してください。
               </div>
-              <BaseFormCard header="無料登録フォーム">
+              <BaseFormCard header="登録後、すぐにお使いいただけます">
                 <template v-slot:content>
                   <v-card-text>
                     <SignUpForm
