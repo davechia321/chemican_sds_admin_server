@@ -84,8 +84,8 @@ class Sds(Base):
         cascade="all, delete-orphan",
         lazy="noload",
     )
-    sds_section3_list = relationship(
-        "SdsSection3", back_populates="sds", uselist=True, lazy="noload",
+    sds_section3 = relationship(
+        "SdsSection3", back_populates="sds", uselist=False, lazy="noload",
     )
     sds_section8_list = relationship(
         "SdsSection8",
@@ -122,6 +122,7 @@ class Sds(Base):
     def __init__(
         self,
         sds_section14: SdsSection14,
+        sds_section3: SdsSection3,
         uuid: Optional[str] = None,
         company_id: Optional[str] = None,
         name: Optional[str] = None,
@@ -145,7 +146,6 @@ class Sds(Base):
         sds_section2_ghs_toxicity_repeated_exposures: List[
             SdsSection2GhsToxicityRepeatedExposure
         ] = [],
-        sds_section3_list: List[SdsSection3] = [],
         sds_section8_list: List[SdsSection8] = [],
         sds_section8_jsoh_list: List[SdsSection8JSOH] = [],
         sds_section8_dnel_dmel_list: List[SdsSection8DNELDMEL] = [],
@@ -176,7 +176,7 @@ class Sds(Base):
         self.sds_section2_ghs_reproductive_toxicities = (
             sds_section2_ghs_reproductive_toxicities
         )
-        self.sds_section3_list = sds_section3_list
+        self.sds_section3 = sds_section3
         self.sds_section8_list = sds_section8_list
         self.sds_section8_jsoh_list = sds_section8_jsoh_list
         self.sds_section8_dnel_dmel_list = sds_section8_dnel_dmel_list

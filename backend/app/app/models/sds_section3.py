@@ -51,10 +51,10 @@ class SdsSection3Cas(Base):
         self.deleted_at = deleted_at
 
 
-class SdsSection3(Base):
+class SdsSection3Material(Base):
     @declared_attr
     def __tablename__(cls):
-        return "sds_section3"
+        return "sds_section3_material"
 
     id = Column(
         Integer,
@@ -64,7 +64,7 @@ class SdsSection3(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
+    sds_section3_id = Column(Integer, ForeignKey("sds_section3.id"))
     material_name = Column(String, server_default="", nullable=False)
     concentration = Column(String, server_default="", nullable=False)
     encs_number = Column(String, server_default="", nullable=False)
@@ -84,10 +84,7 @@ class SdsSection3(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship(
-        "Sds", back_populates="sds_section3_list", uselist=True, lazy="noload"
-    )
-    sds_product = relationship(
-        "SdsProduct", back_populates="sds_section3_list", lazy="noload"
+        "Sds", back_populates="material_list", uselist=True, lazy="noload"
     )
     sds_section3_cas_list = relationship(
         "SdsSection3Cas", back_populates="sds_section3", uselist=True, lazy="joined",
@@ -97,7 +94,7 @@ class SdsSection3(Base):
     def __init__(
         self,
         sds_id: str,
-        sds_product_id: int,
+        sds_section3_id: int,
         material_name: str,
         concentration: str,
         encs_number: str,
@@ -113,7 +110,7 @@ class SdsSection3(Base):
     ):
         self.id = id
         self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
+        self.sds_section3_id = sds_section3_id
         self.material_name = material_name
         self.concentration = concentration
         self.encs_number = encs_number
@@ -124,4 +121,56 @@ class SdsSection3(Base):
         self.concentration_min = concentration_min
         self.concentration_max = concentration_max
         self.sds_section3_cas_list = sds_section3_cas_list
+        self.deleted_at = deleted_at
+
+
+class SdsSection3(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section3"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section3_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
+    composition = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds = relationship(
+        "Sds", back_populates="sds_section3_list", uselist=True, lazy="noload"
+    )
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section3_list", lazy="noload"
+    )
+    material_list = relationship(
+        "SdsSection3Material", back_populates="sds_section3", uselist=True, lazy="joined",
+        primaryjoin="and_(SdsSection3.id==SdsSection3Material.sds_section3_id, SdsSection3Material.deleted_at.is_(None))",  # noqa: E501
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_product_id: int,
+        composition: str,
+        material_list: List[SdsSection3Material],
+        deleted_at: Optional[str] = None,
+        id: Optional[int] = None,
+    ):
+        self.id = id
+        self.sds_id = sds_id
+        self.sds_product_id = sds_product_id
+        self.composition = composition
+        self.material_list = material_list
         self.deleted_at = deleted_at
