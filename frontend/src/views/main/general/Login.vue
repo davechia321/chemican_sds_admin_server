@@ -27,7 +27,7 @@
                 <BaseButtonText
                   class="mt-2"
                   color="primary"
-                  text="パスワード等を忘れた方はこちら"
+                  text="パスワードを忘れた方はこちら"
                   @click="$router.push({ name: 'passwordRecovery' })"
                 />
               </v-card-actions>
