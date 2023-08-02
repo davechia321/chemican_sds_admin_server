@@ -4,10 +4,10 @@ import Router, { Route } from 'vue-router';
 import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
 import {
-  readIsLoggedIn,
   readIsAdmin,
-  readIsManagerAndMore,
   readIsAssistantAndMore,
+  readIsLoggedIn,
+  readIsManagerAndMore,
 } from '@/store/main/getters';
 
 Vue.use(Router);
@@ -80,6 +80,14 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "login" */ './views/main/general/SignUp.vue'
+            ),
+        },
+        {
+          path: 'trial',
+          name: 'trial',
+          component: () =>
+            import(
+              /* webpackChunkName: "login" */ './views/main/general/Trial.vue'
             ),
         },
         {
