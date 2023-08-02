@@ -586,31 +586,36 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                         for t in p.sds_section2_ghs_toxicity_repeated_exposures
                     ],
-                    sds_section3_list=[
-                        SdsSection3(
-                            sds_id=obj_in.uuid,
-                            sds_product_id=0,
-                            material_name=ss3.material_name,
-                            concentration=ss3.concentration,
-                            encs_number=ss3.encs_number,
-                            ishl_number=ss3.ishl_number,
-                            concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
-                            concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
-                            concentration_unit=ss3.concentration_unit,
-                            concentration_min=ss3.concentration_min,
-                            concentration_max=ss3.concentration_max,
-                            sds_section3_cas_list=[
-                                SdsSection3Cas(
-                                    sds_id=obj_in.uuid,
-                                    sds_section3_id=0,
-                                    cas_number=c.cas_number,
-                                    deleted_at=None,
-                                )
-                                for c in ss3.sds_section3_cas_list
-                            ],
-                        )
-                        for ss3 in p.sds_section3_list
-                    ],
+                    sds_section3=SdsSection3(
+                        sds_id=obj_in.uuid,
+                        composition=p.sds_section3.composition,
+                        sds_product_id=0,
+                        material_list=[
+                            SdsSection3Material(
+                                sds_id=obj_in.uuid,
+                                sds_section3_id=ss3.sds_section3_id,
+                                material_name=ss3.material_name,
+                                concentration=ss3.concentration,
+                                encs_number=ss3.encs_number,
+                                ishl_number=ss3.ishl_number,
+                                concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
+                                concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
+                                concentration_unit=ss3.concentration_unit,
+                                concentration_min=ss3.concentration_min,
+                                concentration_max=ss3.concentration_max,
+                                sds_section3_cas_list=[
+                                    SdsSection3Cas(
+                                        sds_id=obj_in.uuid,
+                                        sds_section3_material_id=0,
+                                        cas_number=c.cas_number,
+                                        deleted_at=None,
+                                    )
+                                    for c in ss3.sds_section3_cas_list
+                                ],
+                            )
+                            for ss3 in p.sds_section3.material_list
+                        ],
+                    ),
                     sds_section1_importers=[
                         SdsSection1Importer(
                             sds_id=obj_in.uuid,
@@ -890,31 +895,36 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             )
                             for t in p.sds_section2_ghs_toxicity_repeated_exposures
                         ],
-                        sds_section3_list=[
-                            SdsSection3(
-                                sds_id=obj_in.uuid,
-                                sds_product_id=0,
-                                material_name=ss3.material_name,
-                                concentration=ss3.concentration,
-                                encs_number=ss3.encs_number,
-                                ishl_number=ss3.ishl_number,
-                                concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
-                                concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
-                                concentration_unit=ss3.concentration_unit,
-                                concentration_min=ss3.concentration_min,
-                                concentration_max=ss3.concentration_max,
-                                sds_section3_cas_list=[
-                                    SdsSection3Cas(
-                                        sds_id=obj_in.uuid,
-                                        sds_section3_id=0,
-                                        cas_number=c.cas_number,
-                                        deleted_at=None,
-                                    )
-                                    for c in ss3.sds_section3_cas_list
-                                ],
-                            )
-                            for ss3 in p.sds_section3_list
-                        ],
+                        sds_section3=SdsSection3(
+                            sds_id=obj_in.uuid,
+                            composition=p.sds_section3.composition,
+                            sds_product_id=0,
+                            material_list=[
+                                SdsSection3Material(
+                                    sds_id=obj_in.uuid,
+                                    sds_section3_id=ss3.sds_section3_id,
+                                    material_name=ss3.material_name,
+                                    concentration=ss3.concentration,
+                                    encs_number=ss3.encs_number,
+                                    ishl_number=ss3.ishl_number,
+                                    concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
+                                    concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
+                                    concentration_unit=ss3.concentration_unit,
+                                    concentration_min=ss3.concentration_min,
+                                    concentration_max=ss3.concentration_max,
+                                    sds_section3_cas_list=[
+                                        SdsSection3Cas(
+                                            sds_id=obj_in.uuid,
+                                            sds_section3_material_id=0,
+                                            cas_number=c.cas_number,
+                                            deleted_at=None,
+                                        )
+                                        for c in ss3.sds_section3_cas_list
+                                    ],
+                                )
+                                for ss3 in p.sds_section3.material_list
+                            ],
+                        ),
                         sds_section15_list=[
                             SdsSection15(
                                 sds_id=obj_in.uuid,
@@ -1314,31 +1324,36 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for t in p.sds_section2_ghs_toxicity_repeated_exposures
                 ],
-                sds_section3_list=[
-                    SdsSection3(
-                        sds_id=obj_in.uuid,
-                        sds_product_id=0,
-                        material_name=ss3.material_name,
-                        concentration=ss3.concentration,
-                        encs_number=ss3.encs_number,
-                        ishl_number=ss3.ishl_number,
-                        concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
-                        concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
-                        concentration_unit=ss3.concentration_unit,
-                        concentration_min=ss3.concentration_min,
-                        concentration_max=ss3.concentration_max,
-                        sds_section3_cas_list=[
-                            SdsSection3Cas(
-                                sds_id=obj_in.uuid,
-                                sds_section3_id=0,
-                                cas_number=c.cas_number,
-                                deleted_at=None,
-                            )
-                            for c in ss3.sds_section3_cas_list
-                        ],
-                    )
-                    for ss3 in p.sds_section3_list
-                ],
+                sds_section3=SdsSection3(
+                    sds_id=obj_in.uuid,
+                    composition=p.sds_section3.composition,
+                    sds_product_id=0,
+                    material_list=[
+                        SdsSection3Material(
+                            sds_id=obj_in.uuid,
+                            sds_section3_id=ss3.sds_section3_id,
+                            material_name=ss3.material_name,
+                            concentration=ss3.concentration,
+                            encs_number=ss3.encs_number,
+                            ishl_number=ss3.ishl_number,
+                            concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
+                            concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
+                            concentration_unit=ss3.concentration_unit,
+                            concentration_min=ss3.concentration_min,
+                            concentration_max=ss3.concentration_max,
+                            sds_section3_cas_list=[
+                                SdsSection3Cas(
+                                    sds_id=obj_in.uuid,
+                                    sds_section3_material_id=0,
+                                    cas_number=c.cas_number,
+                                    deleted_at=None,
+                                )
+                                for c in ss3.sds_section3_cas_list
+                            ],
+                        )
+                        for ss3 in p.sds_section3.material_list
+                    ],
+                ),
                 sds_section1_importers=[
                     SdsSection1Importer(
                         sds_id=obj_in.uuid,

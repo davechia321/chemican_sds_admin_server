@@ -21,7 +21,7 @@ class SdsSection3Cas(Base):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_section3_id = Column(Integer, ForeignKey("sds_section3.id"))
+    sds_section3_material_id = Column(Integer, ForeignKey("sds_section3_material.id"))
     cas_number = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
@@ -32,21 +32,21 @@ class SdsSection3Cas(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds_section3 = relationship(
-        "SdsSection3", back_populates="sds_section3_cas_list", lazy="noload"
+    sds_section3_material = relationship(
+        "SdsSection3Material", back_populates="sds_section3_cas_list", lazy="noload"
     )
 
     def __init__(
         self,
         sds_id: str,
-        sds_section3_id: int,
+        sds_section3_material_id: int,
         cas_number: str,
         deleted_at: Optional[str] = None,
         id: Optional[int] = None,
     ):
         self.id = id
         self.sds_id = sds_id
-        self.sds_section3_id = sds_section3_id
+        self.sds_section3_material_id = sds_section3_material_id
         self.cas_number = cas_number
         self.deleted_at = deleted_at
 
@@ -87,8 +87,8 @@ class SdsSection3Material(Base):
         "Sds", back_populates="material_list", uselist=True, lazy="noload"
     )
     sds_section3_cas_list = relationship(
-        "SdsSection3Cas", back_populates="sds_section3", uselist=True, lazy="joined",
-        primaryjoin="and_(SdsSection3.id==SdsSection3Cas.sds_section3_id, SdsSection3Cas.deleted_at.is_(None))",
+        "SdsSection3Cas", back_populates="sds_section3_material", uselist=True, lazy="joined",
+        primaryjoin="and_(SdsSection3Material.id==SdsSection3Cas.sds_section3_material_id, SdsSection3Cas.deleted_at.is_(None))",
     )
 
     def __init__(
