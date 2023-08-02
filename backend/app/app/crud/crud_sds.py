@@ -1140,7 +1140,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section3).options(
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.sds_section3_cas_list)
                         )
@@ -1580,7 +1580,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section3).options(
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.sds_section3_cas_list)
                         )
@@ -1703,7 +1703,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section3).options(
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.sds_section3_cas_list)
                         )
