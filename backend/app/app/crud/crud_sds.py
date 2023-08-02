@@ -10,7 +10,7 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsSection2GhsReproductiveToxicity,
                         SdsSection2GhsToxicityRepeatedExposure,
                         SdsSection2GhsToxicitySingleExposure, SdsSection2Label,
-                        SdsSection3, SdsSection3Cas, SdsSection8,
+                        SdsSection3, SdsSection3Material, SdsSection3Cas, SdsSection8,
                         SdsSection8ACGIH, SdsSection8ACGIHCas,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELCas, SdsSection8DNELDMELMaterial,
@@ -112,8 +112,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
         if has_section3 is True:
             query = query.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section3_list).options(
-                    subqueryload(SdsSection3.sds_section3_cas_list)
+                subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+                    subqueryload(SdsSection3.material_list).options(
+                        subqueryload(SdsSection3Material.sds_section3_cas_list)
+                    )
                 )
             )
         if has_section8 is True:
@@ -212,13 +214,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if query != ".*":
             subquery = (
                 subquery.join(Sds.sds_products, isouter=True)
-                .join(SdsProduct.sds_section3_list, isouter=True)
-                .join(SdsSection3.sds_section3_cas_list, isouter=True)
+                .join(SdsProduct.sds_section3, isouter=True)
+                .join(SdsSection3.material_list, isouter=True)
                 .filter(
                     (
                         coalesce(func.lower(Sds.name), "")
                         + coalesce(func.lower(SdsProduct.name), "")
-                        + coalesce(func.lower(SdsSection3.material_name), "")
+                        + coalesce(func.lower(SdsSection3Material.material_name), "")
                         + coalesce(func.lower(SdsSection3Cas.cas_number), "")
                     ).regexp_match(query)
                 )
@@ -301,8 +303,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
         if has_section3 is True:
             getQuery = getQuery.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section3_list).options(
-                    subqueryload(SdsSection3.sds_section3_cas_list)
+                subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+                    subqueryload(SdsSection3.material_list).options(
+                        subqueryload(SdsSection3Material.sds_section3_cas_list)
+                    )
                 )
             )
         if has_section8 is True:
@@ -479,13 +483,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if query != ".*":
             subquery = (
                 subquery.join(Sds.sds_products, isouter=True)
-                .join(SdsProduct.sds_section3_list, isouter=True)
-                .join(SdsSection3.sds_section3_cas_list, isouter=True)
+                .join(SdsProduct.sds_section3, isouter=True)
+                .join(SdsSection3.material_list, isouter=True)
                 .filter(
                     (
                         coalesce(func.lower(Sds.name), "")
                         + coalesce(func.lower(SdsProduct.name), "")
-                        + coalesce(func.lower(SdsSection3.material_name), "")
+                        + coalesce(func.lower(SdsSection3Material.material_name), "")
                         + coalesce(func.lower(SdsSection3Cas.cas_number), "")
                     ).regexp_match(query)
                 )
@@ -1126,8 +1130,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section3_list).options(
-                        subqueryload(SdsSection3.sds_section3_cas_list)
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+                        subqueryload(SdsSection3.material_list).options(
+                            subqueryload(SdsSection3Material.sds_section3_cas_list)
+                        )
                     )
                 )
                 .options(subqueryload(SdsProduct.sds_section9_list))
@@ -1558,8 +1564,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    joinedload(SdsProduct.sds_section3_list).options(
-                        joinedload(SdsSection3.sds_section3_cas_list)
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+                        subqueryload(SdsSection3.material_list).options(
+                            subqueryload(SdsSection3Material.sds_section3_cas_list)
+                        )
                     )
                 )
                 .options(joinedload(SdsProduct.sds_section9_list))
@@ -1616,9 +1624,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     exposure.deleted_at = deleted_at
                 for exposure in sds_product.sds_section2_ghs_toxicity_single_exposures:
                     exposure.deleted_at = deleted_at
-                for section3 in sds_product.sds_section3_list:
-                    section3.deleted_at = deleted_at
-                    for cas in section3.sds_section3_cas_list:
+                sds_product.sds_section3.deleted_at = deleted_at
+                for material in sds_product.sds_section3.material_list:
+                    material.deleted_at = deleted_at
+                    for cas in material.sds_section3_cas_list:
                         cas.deleted_at = deleted_at
                 for manufacturer in sds_product.sds_section1_manufacturers:
                     manufacturer.deleted_at = deleted_at
@@ -1678,8 +1687,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    joinedload(SdsProduct.sds_section3_list).options(
-                        joinedload(SdsSection3.sds_section3_cas_list)
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+                        subqueryload(SdsSection3.material_list).options(
+                            subqueryload(SdsSection3Material.sds_section3_cas_list)
+                        )
                     )
                 )
                 .options(joinedload(SdsProduct.sds_section9_list))
@@ -1736,9 +1747,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     exposure.deleted_at = deleted_at
                 for exposure in sds_product.sds_section2_ghs_toxicity_single_exposures:
                     exposure.deleted_at = deleted_at
-                for section3 in sds_product.sds_section3_list:
-                    section3.deleted_at = deleted_at
-                    for cas in section3.sds_section3_cas_list:
+                sds_product.sds_section3.deleted_at = deleted_at
+                for material in sds_product.sds_section3.material_list:
+                    material.deleted_at = deleted_at
+                    for cas in material.sds_section3_cas_list:
                         cas.deleted_at = deleted_at
                 for manufacturer in sds_product.sds_section1_manufacturers:
                     manufacturer.deleted_at = deleted_at

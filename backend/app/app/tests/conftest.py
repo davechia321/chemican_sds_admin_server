@@ -30,7 +30,7 @@ from app.models.sds_section2_ghs import (
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure)
 from app.models.sds_section2_label import SdsSection2Label
-from app.models.sds_section3 import SdsSection3, SdsSection3Cas
+from app.models.sds_section3 import SdsSection3, SdsSection3Cas, SdsSection3Material
 from app.models.sds_section8 import (SdsSection8, SdsSection8ACGIH,
                                      SdsSection8ACGIHCas,
                                      SdsSection8ACGIHMaterial,
@@ -3764,6 +3764,10 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection3Material).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection3).delete()
     session.commit()
 
@@ -3927,6 +3931,10 @@ def teardown():
 
     session = SessionLocal()
     session.query(SdsSection3Cas).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection3Material).delete()
     session.commit()
 
     session = SessionLocal()

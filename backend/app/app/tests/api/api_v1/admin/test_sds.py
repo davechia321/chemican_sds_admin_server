@@ -1718,10 +1718,10 @@ def test_admin_update_admin_sds_success_with_admin_user(
             == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         )
 
-        assert len(product.sds_section3_list) == 1
-        product.sds_section3_list.sort(key=lambda x: x.material_name)
-        for j, section3 in enumerate(product.sds_section3_list):
-            assert section3.id == data["products"][i]["sds_section3_list"][j]["id"]
+        assert len(product.sds_section3.material_list) == 1
+        product.sds_section3.material_list.sort(key=lambda x: x.material_name)
+        for j, section3 in enumerate(product.sds_section3.material_list):
+            assert section3.id == data["products"][i]["sds_section3"]["material_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
@@ -2391,10 +2391,10 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         )
 
-        assert len(product.sds_section3_list) == 1
-        product.sds_section3_list.sort(key=lambda x: x.material_name)
-        for j, section3 in enumerate(product.sds_section3_list):
-            assert section3.id == data["products"][i]["sds_section3_list"][j]["id"]
+        assert len(product.sds_section3.material_list) == 1
+        product.sds_section3.material_list.sort(key=lambda x: x.material_name)
+        for j, section3 in enumerate(product.sds_section3.material_list):
+            assert section3.id == data["products"][i]["sds_section3"]["material_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
@@ -3061,10 +3061,10 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             == "区分1 / Category1(気道刺激性 / Respiratory Tract Irritation)"
         )
 
-        assert len(product.sds_section3_list) == 1
-        product.sds_section3_list.sort(key=lambda x: x.material_name)
-        for j, section3 in enumerate(product.sds_section3_list):
-            assert section3.id == data["products"][i]["sds_section3_list"][j]["id"]
+        assert len(product.sds_section3.material_list) == 1
+        product.sds_section3.material_list.sort(key=lambda x: x.material_name)
+        for j, section3 in enumerate(product.sds_section3.material_list):
+            assert section3.id == data["products"][i]["sds_section3"]["material_list"][j]["id"]
             assert section3.material_name == f"生石灰{i}{j}"  # noqa
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"

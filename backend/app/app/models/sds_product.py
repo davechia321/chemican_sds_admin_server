@@ -54,7 +54,7 @@ class SdsProduct(Base):
         uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection1Manufacturer.sds_product_id, SdsSection1Manufacturer.deleted_at.is_(None))",
+        primaryjoin="and_(SdsProduct.id==SdsSection1Manufacturer.sds_product_id, SdsSection1Manufacturer.deleted_at.is_(None))",  # noqa: E501
     )
     sds_section1_importers = relationship(
         "SdsSection1Importer",
@@ -85,26 +85,26 @@ class SdsProduct(Base):
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection2GhsReproductiveToxicity.sds_product_id, SdsSection2GhsReproductiveToxicity.deleted_at.is_(None))",
+        primaryjoin="and_(SdsProduct.id==SdsSection2GhsReproductiveToxicity.sds_product_id, SdsSection2GhsReproductiveToxicity.deleted_at.is_(None))",  # noqa: E501
     )
     sds_section2_ghs_toxicity_single_exposures = relationship(
         "SdsSection2GhsToxicitySingleExposure",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection2GhsToxicitySingleExposure.sds_product_id, SdsSection2GhsToxicitySingleExposure.deleted_at.is_(None))",
+        primaryjoin="and_(SdsProduct.id==SdsSection2GhsToxicitySingleExposure.sds_product_id, SdsSection2GhsToxicitySingleExposure.deleted_at.is_(None))",  # noqa: E501
     )
     sds_section2_ghs_toxicity_repeated_exposures = relationship(
         "SdsSection2GhsToxicityRepeatedExposure",
         back_populates="sds_product",
         uselist=True,
         lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection2GhsToxicityRepeatedExposure.sds_product_id, SdsSection2GhsToxicityRepeatedExposure.deleted_at.is_(None))",
+        primaryjoin="and_(SdsProduct.id==SdsSection2GhsToxicityRepeatedExposure.sds_product_id, SdsSection2GhsToxicityRepeatedExposure.deleted_at.is_(None))",  # noqa: E501
     )
-    sds_section3_list = relationship(
+    sds_section3 = relationship(
         "SdsSection3",
         back_populates="sds_product",
-        uselist=True,
+        uselist=False,
         cascade="all, delete-orphan",
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection3.sds_product_id, SdsSection3.deleted_at.is_(None))",
@@ -152,6 +152,7 @@ class SdsProduct(Base):
         sds_id: str,
         sds_section2_label: SdsSection2Label,
         sds_section2_ghs: SdsSection2Ghs,
+        sds_section3: SdsSection3,
         sds_section2_ghs_reproductive_toxicities: List[
             SdsSection2GhsReproductiveToxicity
         ] = [],
@@ -163,7 +164,6 @@ class SdsProduct(Base):
         ] = [],
         sds_section1_manufacturers: List[SdsSection1Manufacturer] = [],
         sds_section1_importers: List[SdsSection1Importer] = [],
-        sds_section3_list: List[SdsSection3] = [],
         sds_section8_jsoh_list: List[SdsSection8JSOH] = [],
         sds_section8_dnel_dmel_list: List[SdsSection8DNELDMEL] = [],
         sds_section8_acgih_list: List[SdsSection8ACGIH] = [],
@@ -174,7 +174,7 @@ class SdsProduct(Base):
         self.id = id
         self.name = name
         self.sds_id = sds_id
-        self.sds_section3_list = sds_section3_list
+        self.sds_section3 = sds_section3
         self.sds_section1_manufacturers = sds_section1_manufacturers
         self.sds_section1_importers = sds_section1_importers
         self.sds_section2_label = sds_section2_label

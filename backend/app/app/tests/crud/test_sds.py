@@ -6,6 +6,7 @@ from app.models import (
     Sds,
     SdsProduct,
     SdsSection3,
+    SdsSection3Material,
     SdsSection8ACGIH,
     SdsSection8ACGIHMaterial,
     SdsSection8DNELDMEL,
@@ -325,9 +326,9 @@ def test_get_sds(
     for j, product in enumerate(sds.sds_products):
         assert len(product.sds_section1_importers) == 1
         assert len(product.sds_section1_manufacturers) == 1
-        assert len(product.sds_section3_list) == 1
-        for k, section3 in enumerate(product.sds_section3_list):
-            assert len(section3.sds_section3_cas_list) == 1
+        assert len(product.sds_section3.material_list) == 1
+        for k, material in enumerate(product.sds_section3.material_list):
+            assert len(material.sds_section3_cas_list) == 1
 
         assert len(product.sds_section8_acgih_list) == 1
         assert len(product.sds_section8_jsoh_list) == 1
@@ -393,8 +394,10 @@ def test_delete_company_sds(
         )
     )
     query = query.options(
-        subqueryload(Sds.sds_products, SdsProduct.sds_section3_list).options(
-            subqueryload(SdsSection3.sds_section3_cas_list)
+        subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+            subqueryload(SdsSection3.material_list).options(
+                subqueryload(SdsSection3Material.sds_section3_cas_list)
+            )
         )
     )
     query = query.options(subqueryload(Sds.sds_section8_list))

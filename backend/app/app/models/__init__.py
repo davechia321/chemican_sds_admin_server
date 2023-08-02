@@ -20,7 +20,7 @@ from .sds_section2_ghs import (SdsSection2GhsReproductiveToxicity,
                                SdsSection2GhsToxicityRepeatedExposure,
                                SdsSection2GhsToxicitySingleExposure)
 from .sds_section2_label import SdsSection2Label  # noqa
-from .sds_section3 import SdsSection3, SdsSection3Cas  # noqa
+from .sds_section3 import SdsSection3, SdsSection3Cas, SdsSection3Material  # noqa
 from .sds_section8 import SdsSection8ACGIH  # noqa
 from .sds_section8 import (SdsSection8, SdsSection8ACGIHCas,
                            SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
