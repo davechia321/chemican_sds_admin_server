@@ -13,9 +13,10 @@
             </v-col>
             <v-col cols="10" md="5">
               <div class="text-body-1 text-center">
-                以下のフォームを入力してください。
+                以下のフォームを入力してください。<br />
+                登録後、すぐにお使いいただけます
               </div>
-              <BaseFormCard header="登録後、すぐにお使いいただけます">
+              <BaseFormCard header="無料トライアル">
                 <template v-slot:content>
                   <v-card-text>
                     <SignUpForm
