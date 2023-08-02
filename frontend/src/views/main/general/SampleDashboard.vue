@@ -18,23 +18,6 @@
                 class="d-flex flex-column pt-5 col-12 sds-detail-attach wrap-container"
               >
                 <div class="d-flex flex-row align-start">
-                  <v-combobox
-                    class="custom-form-item"
-                    label="対象の動的リスト名から検索できます"
-                    hint="Enterキーを押して、キーワードを確定してください。キーワードは複数入力することができます"
-                    prepend-inner-icon="mdi-magnify"
-                    single-line
-                    outlined
-                    multiple
-                    dense
-                    chips
-                    small-chips
-                    deletable-chips
-                  />
-
-                  <v-btn class="ml-5 custom-form-item" outlined>
-                    検索する
-                  </v-btn>
                   <v-spacer></v-spacer>
                   <div class="d-flex flex-row align-end fill-height">
                     <v-btn
@@ -53,17 +36,27 @@
                     :items="items"
                     class="elevation-1 transparent-table"
                   >
-                    <template v-slot:item.name="{ item }">
-                      <div class="font-bold d-flex flex-row align-start">
-                        <div v-if="item.new" class="new-label">NEW</div>
-                        <router-link
-                          style="text-decoration: none !important"
-                          :to="`/sample2?item=${item.id}`"
-                          ><div style="color: black">
-                            {{ item.name }}
-                          </div></router-link
-                        >
-                      </div>
+                    <template v-slot:item="{ item }">
+                      <tr @click="navigate(item.id)">
+                        <td>
+                          <div class="font-bold d-flex flex-row align-start">
+                            <div :class="item.new ? 'new-label' : 'fake-label'">
+                              NEW
+                            </div>
+                            <router-link
+                              style="text-decoration: none !important"
+                              :to="`/sample2?item=${item.id}`"
+                              ><div style="color: black">
+                                {{ item.name }}
+                              </div></router-link
+                            >
+                          </div>
+                        </td>
+                        <td>{{ item.sds }}</td>
+                        <td>{{ item.overview }}</td>
+                        <td>{{ item.updated_at }}</td>
+                        <td>{{ item.created_by }}</td>
+                      </tr>
                     </template>
                   </v-data-table>
                 </div>
@@ -114,6 +107,7 @@ import {
 } from 'vue';
 import SampleAppBar from '@/views/components/views/dashboard/SampleAppBar.vue';
 import StatusBar from '@/views/components/views/dashboard/StatusBar.vue';
+import router from '@/router';
 
 defineProps({
   isExporting: {
@@ -157,7 +151,6 @@ const headers = [
     value: 'name',
   },
   { text: '対象SDS', value: 'sds' },
-  { text: '確認済み', value: 'confirmed' },
   { text: '概要', value: 'overview' },
   { text: '最終更新日', value: 'updated_at' },
   { text: '作成者', value: 'created_by' },
@@ -194,6 +187,10 @@ const items = [
     new: false,
   },
 ];
+
+const navigate = (id) => {
+  router.push(`/sample2?item=${id}`);
+};
 </script>
 
 <style lang="scss" scoped>
@@ -223,5 +220,11 @@ const items = [
 }
 ::v-deep .v-data-table__wrapper tbody tr td {
   padding: 10px !important;
+}
+.fake-label {
+  color: transparent;
+  background-color: transparent;
+  padding: 1px 5px;
+  border-radius: 5px;
 }
 </style>

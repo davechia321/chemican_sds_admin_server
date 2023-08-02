@@ -31,7 +31,7 @@
                   </h2>
                   <div class="d-flex flex-row align-start mt-2">
                     <div class="mr-2">
-                      最終更新日：{{ dynamicSdsList.updated_at }}
+                      最終更新日：{{ dynamicSdsList.sds_updated_at }}
                     </div>
                     <div class="ml-2">
                       作成者：{{ dynamicSdsList.created_by }}
@@ -59,12 +59,6 @@
                       {{ dynamicSdsList.sds }}
                     </div>
                   </div>
-                  <div class="ml-2 text-center">
-                    確認済み
-                    <div class="font-bold" style="font-size: 30px">
-                      {{ dynamicSdsList.confirmed }}
-                    </div>
-                  </div>
                   <v-spacer></v-spacer>
                   <div class="d-flex flex-row align-end fill-height">
                     <v-btn
@@ -80,7 +74,6 @@
                   :headers="headers"
                   :items="dynamicSdsList.list"
                   class="elevation-1 transparent-table mt-5"
-                  :show-select="true"
                 >
                   <template v-slot:item.product_names="{ item }">
                     <v-chip
@@ -91,42 +84,6 @@
                     >
                       {{ omitString(pn, 10) }}
                     </v-chip>
-                  </template>
-                  <template v-slot:item.confirmed="{ item }">
-                    <div>
-                      <div
-                        class="d-flex flex-row align-items-center"
-                        v-if="item.confirmed === '確認済み'"
-                      >
-                        <v-icon color="green">mdi-check-circle</v-icon>
-                        <span style="line-height: 1rem">
-                          <span style="color: #0f8277">{{
-                            item.confirmed
-                          }}</span
-                          ><br />
-                          <span style="font-size: 0.65rem">ケミカン太郎</span>
-                        </span>
-                      </div>
-                      <div
-                        class="d-flex flex-row align-items-center"
-                        v-else-if="item.confirmed === '確認中'"
-                      >
-                        <v-icon color="red">mdi-record-circle</v-icon>
-                        <span style="line-height: 1rem">
-                          <span style="color: red">{{ item.confirmed }}</span
-                          ><br />
-                          <span style="font-size: 0.65rem">ケミカン太郎</span>
-                        </span>
-                      </div>
-                      <div class="d-flex flex-row align-items-center" v-else>
-                        <v-icon color="grey">mdi-record-circle</v-icon>
-                        <span style="line-height: 1rem">
-                          <span>{{ item.confirmed }}</span
-                          ><br />
-                          <span style="font-size: 0.65rem">ケミカン太郎</span>
-                        </span>
-                      </div>
-                    </div>
                   </template>
                 </v-data-table>
               </div>
@@ -192,10 +149,10 @@ const headers = [
     value: 'name',
   },
   { text: '製品名', value: 'product_names' },
-  { text: '確認済み', value: 'confirmed' },
+  { text: 'メモ', value: 'memo' },
   { text: 'データ化', value: 'status' },
-  { text: 'SDS改訂日', value: 'updated_at' },
-  { text: 'PDFアップロード日', value: 'created_at' },
+  { text: 'SDS改訂日', value: 'sds_updated_at' },
+  { text: 'データ更新日', value: 'list_updated_at' },
 ];
 const items = ref([
   {
@@ -204,7 +161,7 @@ const items = ref([
     sds: 3,
     confirmed: 1,
     overview: '対象物質が含まれる、または非公開物質が含まれるSDSを対象とした',
-    updated_at: '2023年07年07日',
+    sds_updated_at: '2023年07年07日',
     created_by: 'ケミカン運営',
     new: true,
     list: [
@@ -213,24 +170,24 @@ const items = ref([
         product_names: ['AAA-001(white)', 'AAA-001(black)'],
         confirmed: '確認済み',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
       {
         name: 'AAA-002',
         product_names: ['AAA-002'],
         confirmed: '確認中',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
       {
         name: 'AAA-003',
         product_names: ['AAA-003(red)', 'AAA-003(white)'],
         confirmed: '確認前',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
     ],
   },
@@ -240,7 +197,7 @@ const items = ref([
     sds: 4,
     confirmed: 1,
     overview: '対象物質が含まれる、または非公開物質が含まれるSDSを対象とした',
-    updated_at: '2023年07年01日',
+    sds_updated_at: '2023年07年01日',
     created_by: 'ケミカン運営',
     new: true,
     list: [
@@ -249,32 +206,32 @@ const items = ref([
         product_names: ['BBB-001(white)', 'BBB-001(black)'],
         confirmed: '確認済み',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
       {
         name: 'BBB-002',
         product_names: ['BBB-002'],
         confirmed: '確認中',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
       {
         name: 'BBB-003',
         product_names: ['BBB-003(red)', 'BBB-003(white)'],
         confirmed: '確認前',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
       {
         name: 'BBB-004',
         product_names: ['BBB-004'],
         confirmed: '確認前',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
     ],
   },
@@ -284,7 +241,7 @@ const items = ref([
     sds: 2,
     confirmed: 2,
     overview: 'SDS更新日から5年以上経っている可能性のあるSDSを対象とした',
-    updated_at: '2023年05年010日',
+    sds_updated_at: '2023年05年010日',
     created_by: 'ケミカン運営',
     new: false,
     list: [
@@ -293,16 +250,16 @@ const items = ref([
         product_names: ['CCC-001(white)', 'CCC-001(black)'],
         confirmed: '確認済み',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
       {
         name: 'CCC-002',
         product_names: ['CCC-002'],
         confirmed: '確認済み',
         status: '分析完了',
-        updated_at: '2020年07月07日',
-        created_at: '2021年07月07日',
+        sds_updated_at: '2020年07月07日',
+        list_updated_at: '2021年07月07日',
       },
     ],
   },
@@ -312,9 +269,7 @@ const dynamicSdsList = ref([]);
 
 onMounted(() => {
   const params = new URLSearchParams(location.href.split('?')[1]);
-  console.log(params.get('item'));
   const item_id = params.get('item');
-  console.log(item_id);
   dynamicSdsList.value = items.value.find((item) => item.id == item_id);
 });
 </script>
