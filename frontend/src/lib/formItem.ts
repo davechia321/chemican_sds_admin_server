@@ -847,6 +847,11 @@ export const section15List = [
           'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances',
       },
       {
+        text: 'がん原性物質（安衛則）（作業記録等の30年保存対象物質）;',
+        value:
+          'がん原性物質（安衛則）（作業記録等の30年保存対象物質）;',
+      },
+      {
         text: '危険物 ; Dangerous Substances',
         value: '危険物 ; Dangerous Substances',
       },
