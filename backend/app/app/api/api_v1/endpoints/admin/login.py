@@ -15,7 +15,7 @@ from app.core import security
 from app.core.config import settings
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.utils import generate_jwt_token
+from app.core.security import generate_jwt_token
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -40,14 +40,15 @@ def login(
             return JSONResponse(status_code=400, content="Inactive user")
         elif user.role_id < RoleId.ASSISTANT:
             return JSONResponse(status_code=403, content="Unauthorized")
-        access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
         db.commit()
+        access_token = generate_jwt_token(
+            uuid=user.uuid,
+            delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        )
 
         return {
-            "access_token": security.create_access_token(
-                user.uuid, expires_delta=access_token_expires
-            ),
+            "access_token": access_token,
             "token_type": "bearer",
         }
 
@@ -71,7 +72,7 @@ def regenerate_activation_email(
                 content="このユーザーは存在しません",
             )
 
-        activation_token = generate_jwt_token(email=email, delta=timedelta(hours=24))
+        activation_token = generate_jwt_token(uuid=user.uuid, delta=timedelta(hours=24))
         send_email(
             toList=[email],
             subject=f"[ケミカン]アクティベーションを完了してください - {user.last_name}様",

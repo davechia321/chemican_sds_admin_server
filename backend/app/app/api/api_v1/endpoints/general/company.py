@@ -40,7 +40,7 @@ from app.schemas.sds_section15 import SdsSection15Update
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
-from app.utils import generate_jwt_token
+from app.core.security import generate_jwt_token
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query)
 from fastapi.encoders import jsonable_encoder
@@ -898,7 +898,7 @@ def create_company_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        activation_token = generate_jwt_token(email=email, delta=datetime.timedelta(hours=24))
+        activation_token = generate_jwt_token(uuid=user_id, delta=datetime.timedelta(hours=24))
 
         send_email(
             toList=[email],

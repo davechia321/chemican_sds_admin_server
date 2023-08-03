@@ -14,9 +14,8 @@ from app.api import deps
 from app.core import security
 from app.core.config import settings
 from app.constant.regex import PASSWORD_PATTERN
-from app.core.security import get_password_hash
+from app.core.security import get_password_hash, generate_jwt_token, verify_jwt_token
 from app.plugin.aws import send_email
-from app.utils import generate_jwt_token, verify_jwt_token
 from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
@@ -40,17 +39,17 @@ def login_access_token(
                 "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
             })
         elif not user.is_active:
-            return JSONResponse(status_code=400, content={
-                "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
-            })
-        access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+            return JSONResponse(status_code=400, content="アカウントのアクティベーションが完了していません。")
 
         db.commit()
 
+        access_token = generate_jwt_token(
+            uuid=user.uuid,
+            delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        )
+
         return {
-            "access_token": security.create_access_token(
-                user.uuid, expires_delta=access_token_expires
-            ),
+            "access_token": access_token,
             "token_type": "bearer",
         }
     except Exception as e:
@@ -60,16 +59,6 @@ def login_access_token(
             status_code=400,
             content="Bad Request",
         )
-
-
-@router.post("/login/test-token", response_model=schemas.User)
-def test_token(
-    current_user: models.User = Depends(deps.get_current_user),
-) -> Any:
-    """
-    Test access token
-    """
-    return current_user
 
 
 @router.post("/password-recovery/{email}", response_model=schemas.Msg)
@@ -85,7 +74,7 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
                 content="The user with this username does not exist in the system.",
             )
         password_reset_token = generate_jwt_token(
-            email=email,
+            uuid=user.uuid,
             delta=timedelta(days=0, hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
         )
 
@@ -158,8 +147,8 @@ def reset_password(
         decrypted_token = verify_jwt_token(token)
         if not decrypted_token:
             return JSONResponse(status_code=400, content="Invalid token")
-        email = decrypted_token["sub"]
-        user = crud.user.get_by_email(db, email=email)
+        uuid = decrypted_token["sub"]
+        user = crud.user.get_by_uuid(db, uuid=uuid)
         if not user:
             return JSONResponse(
                 status_code=404,
@@ -199,7 +188,7 @@ def regenerate_activation_email(
                 content="このユーザーは存在しません",
             )
 
-        activation_token = generate_jwt_token(email=email, delta=timedelta(hours=24))
+        activation_token = generate_jwt_token(uuid=user.uuid, delta=timedelta(hours=24))
 
         send_email(
             toList=[email],

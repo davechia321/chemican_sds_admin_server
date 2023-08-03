@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Generator, Optional
 
 from fastapi import Depends, HTTPException, Request, status
@@ -34,11 +35,19 @@ def get_current_user(
             token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
         )
         token_data = schemas.TokenPayload(**payload)
-    except (jwt.JWTError, ValidationError):
+    except jwt.ExpiredSignatureError as e:
+        print(e)
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="ログインの有効期限が切れました。再度ログインをしてください",
         )
+    except (jwt.JWTError, ValidationError) as e:
+        print(e)
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="無効なトークンです。再度ログインをしてください",
+        )
+
     user = crud.user.get_by_uuid(db, uuid=token_data.sub)
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
@@ -50,16 +59,6 @@ def get_current_active_user(
 ) -> models.User:
     if not current_user.is_active:
         raise HTTPException(status_code=400, detail="Inactive user")
-    return current_user
-
-
-def get_current_active_superuser(
-    current_user: models.User = Depends(get_current_user),
-) -> models.User:
-    if not crud.user.is_superuser(current_user):
-        raise HTTPException(
-            status_code=400, detail="The user doesn't have enough privileges"
-        )
     return current_user
 
 

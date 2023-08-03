@@ -10,34 +10,11 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
-from app.core.config import settings
+from app.constant.enum import RoleId
 from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
 cloud_logger = CloudLogger()
-
-
-@router.get("", response_model=List[schemas.User])
-def read_users(
-    db: Session = Depends(deps.get_db),
-    skip: int = 0,
-    limit: int = 100,
-    current_user: models.User = Depends(deps.get_current_active_superuser),
-) -> Any:
-    """
-    Retrieve users.
-    """
-    try:
-        users = crud.user.get_multi(db, skip=skip, limit=limit)
-        return users
-
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
 
 
 @router.put("/me", response_model=schemas.User)
@@ -103,37 +80,6 @@ def read_user_me(
         return current_user
 
     except Exception as e:
-        cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
-
-
-@router.get("/{user_id}", response_model=schemas.User)
-def read_user_by_id(
-    user_id: str,
-    current_user: models.User = Depends(deps.get_current_active_user),
-    db: Session = Depends(deps.get_db),
-) -> Any:
-    """
-    Get a specific user by id.
-    """
-    try:
-        user = crud.user.get(db, uuid=user_id)
-        if user == current_user:
-            return user
-        if not crud.user.is_superuser(current_user):
-            return JSONResponse(
-                status_code=400, content="The user doesn't have enough privileges"
-            )
-
-        db.commit()
-
-        return user
-
-    except Exception as e:
-        db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,
