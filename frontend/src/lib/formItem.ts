@@ -1221,6 +1221,10 @@ export const section15List = [
           '貯蔵等の届出を要する物質（法第9条の3） ; Article 9-3 Substances requiring notification of storage',
       },
       {
+        text: '火災予防条例 ; Fire Prevention Ordinance',
+        value: '火災予防条例 ; Fire Prevention Ordinance',
+      },
+      {
         text: '非危険物 ; Non-Hazardous Material',
         value: '非危険物 ; Non-Hazardous Material',
       },
