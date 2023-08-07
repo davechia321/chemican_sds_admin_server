@@ -258,14 +258,14 @@ class SdsUpdateBodySection15(BaseModel):
 
 class SdsUpdateBodySection3Cas(BaseModel):
     id: int
-    sds_section3_id: int
+    sds_section3_material_id: int
     cas_number: str
     deleted_at: Optional[str]
 
 
-class SdsUpdateBodySection3(BaseModel):
+class SdsUpdateBodySection3Material(BaseModel):
     id: int
-    sds_product_id: int
+    sds_section3_id: int
     material_name: str
     concentration: str
     encs_number: str
@@ -277,6 +277,15 @@ class SdsUpdateBodySection3(BaseModel):
     concentration_max: float
     deleted_at: Optional[str]
     sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
+
+
+class SdsUpdateBodySection3(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: int
+    composition: str
+    deleted_at: Optional[str]
+    material_list: List[SdsUpdateBodySection3Material]
 
 
 class SdsUpdateBodySection9(BaseModel):
@@ -399,7 +408,7 @@ class SdsUpdateBodyProduct(BaseModel):
     sds_section2_ghs_toxicity_repeated_exposures: List[
         SdsUpdateBodyToxicityRepeatedExposure
     ]
-    sds_section3_list: List[SdsUpdateBodySection3]
+    sds_section3: SdsUpdateBodySection3
     sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
     sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
@@ -542,7 +551,7 @@ class GetSdsSdsProductSection3Cas(BaseModel):
     sds_section8_jsoh_list: List[GetSdsSection8JSOH]
 
 
-class GetSdsSdsProductSection3(BaseModel):
+class GetSdsSdsProductSection3Material(BaseModel):
     id: int
     material_name: str
     concentration: str
@@ -556,6 +565,14 @@ class GetSdsSdsProductSection3(BaseModel):
     concentration_min: Optional[float]
     concentration_max: Optional[float]
     sds_section3_cas_list: List[GetSdsSdsProductSection3Cas]
+
+
+class GetSdsSdsProductSection3(BaseModel):
+    id: int
+    composition: str
+    sds_id: str
+    sds_product_id: str
+    material_list: List[GetSdsSdsProductSection3Material]
 
 
 class GetSdsSdsProductSection9(BaseModel):
@@ -697,7 +714,7 @@ class GetSdsSdsProduct(BaseModel):
     sds_section2_ghs_toxicity_repeated_exposures: List[
         GetSdsSdsSection2GhsToxicityRepeatedExposure
     ]
-    sds_section3_list: List[GetSdsSdsProductSection3]
+    sds_section3: GetSdsSdsProductSection3
     sds_section9_list: List[GetSdsSdsProductSection9]
     sds_section1_importers: List[GetSdsSdsProductSection1Importer]
     sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
@@ -1869,7 +1886,7 @@ async def update_sds(
                     sds_section2_ghs_reproductive_toxicities=[],
                     sds_section2_ghs_toxicity_single_exposures=[],
                     sds_section2_ghs_toxicity_repeated_exposures=[],
-                    sds_section3_list=[],
+                    sds_section3=None,
                     sds_section8_jsoh_list=[],
                     sds_section8_dnel_dmel_list=[],
                     sds_section8_acgih_list=[],
@@ -2045,32 +2062,41 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection3Update(
-                    id=sec3.id,
+                    id=product.sds_section3.id,
                     sds_id=sds_id,
-                    sds_product_id=orm_products[i].id,
-                    material_name=sec3.material_name,
-                    concentration=sec3.concentration,
-                    encs_number=sec3.encs_number,
-                    ishl_number=sec3.ishl_number,
-                    concentration_inequarity_sign_min=sec3.concentration_inequarity_sign_min,
-                    concentration_inequarity_sign_max=sec3.concentration_inequarity_sign_max,
-                    concentration_unit=sec3.concentration_unit,
-                    concentration_min=sec3.concentration_min,
-                    concentration_max=sec3.concentration_max,
-                    deleted_at=parse_datetime_string(sec3.deleted_at),
-                    sds_section3_cas_list=[
-                        schemas.SdsSection3CasUpdate(
-                            id=cas.id,
-                            sds_section3_id=cas.sds_section3_id,
-                            cas_number=cas.cas_number,
-                            deleted_at=parse_datetime_string(cas.deleted_at),
+                    sds_product_id=product.sds_section3.sds_product_id,
+                    deleted_at=parse_datetime_string(product.sds_section3.deleted_at),
+                    composition=product.sds_section3.composition,
+                    material_list=[
+                        schemas.SdsSection3MaterialUpdate(
+                            id=material.id,
+                            sds_id=sds_id,
+                            sds_section3_id=material.sds_section3_id,
+                            material_name=material.material_name,
+                            concentration=material.concentration,
+                            encs_number=material.encs_number,
+                            ishl_number=material.ishl_number,
+                            concentration_inequarity_sign_min=material.concentration_inequarity_sign_min,
+                            concentration_inequarity_sign_max=material.concentration_inequarity_sign_max,
+                            concentration_unit=material.concentration_unit,
+                            concentration_min=material.concentration_min,
+                            concentration_max=material.concentration_max,
+                            deleted_at=parse_datetime_string(material.deleted_at),
+                            sds_section3_cas_list=[
+                                schemas.SdsSection3CasUpdate(
+                                    id=cas.id,
+                                    sds_section3_material_id=cas.sds_section3_material_id,
+                                    cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
+                                )
+                                for cas in material.sds_section3_cas_list
+                            ],
                         )
-                        for cas in sec3.sds_section3_cas_list
+                        for material in product.sds_section3.material_list
                     ],
                 )
                 for i, product in enumerate(products)
-                for sec3 in product.sds_section3_list
-            ],
+            ]
         )
 
         crud.sds_section.update_section8(

@@ -134,7 +134,7 @@ def create_sdses_product(
                         for cas in section3.sds_section3_cas_list
                     ],
                 )
-                for section3 in product.sds_section3_list
+                for section3 in product.sds_section3.material_list
             ],
             sds_section1_importers=[
                 schemas.sds_section1.SdsSection1ImporterCreate(
@@ -427,7 +427,7 @@ def create_sdses_product(
                             for cas in section3.sds_section3_cas_list
                         ],
                     )
-                    for section3 in product.sds_section3_list
+                    for section3 in product.sds_section3.material_list
                 ],
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
