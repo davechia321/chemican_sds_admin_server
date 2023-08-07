@@ -1421,8 +1421,12 @@ export const section15List = [
         value: '油分排出規制 ; Oil Effluent Regulation',
       },
       {
-        text: '個別輸送 ; Individual Transportation',
-        value: '個別輸送 ; Individual Transportation',
+        text: '個別輸送（個品運送） ; Individual Transportation',
+        value: '個別輸送（個品運送） ; Individual Transportation',
+      },
+      {
+        text: '個品運送P ; Individual Transportation P',
+        value: '個品運送P ; Individual Transportation P',
       },
       {
         text: '有害でない物質 ; Non-Hazardous Substances',
