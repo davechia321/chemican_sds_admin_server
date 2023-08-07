@@ -83,12 +83,12 @@ class SdsSection3Material(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="material_list", uselist=True, lazy="noload"
+    sds_section3 = relationship(
+        "SdsSection3", back_populates="material_list", uselist=False, lazy="noload"
     )
     sds_section3_cas_list = relationship(
         "SdsSection3Cas", back_populates="sds_section3_material", uselist=True, lazy="joined",
-        primaryjoin="and_(SdsSection3Material.id==SdsSection3Cas.sds_section3_material_id, SdsSection3Cas.deleted_at.is_(None))",
+        primaryjoin="and_(SdsSection3Material.id==SdsSection3Cas.sds_section3_material_id, SdsSection3Cas.deleted_at.is_(None))", # noqa: E501
     )
 
     def __init__(
@@ -148,11 +148,8 @@ class SdsSection3(Base):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship(
-        "Sds", back_populates="sds_section3_list", uselist=True, lazy="noload"
-    )
     sds_product = relationship(
-        "SdsProduct", back_populates="sds_section3_list", lazy="noload"
+        "SdsProduct", back_populates="sds_section3", lazy="noload"
     )
     material_list = relationship(
         "SdsSection3Material", back_populates="sds_section3", uselist=True, lazy="joined",

@@ -84,9 +84,6 @@ class Sds(Base):
         cascade="all, delete-orphan",
         lazy="noload",
     )
-    sds_section3 = relationship(
-        "SdsSection3", back_populates="sds", uselist=False, lazy="noload",
-    )
     sds_section8_list = relationship(
         "SdsSection8",
         back_populates="sds",
