@@ -1115,7 +1115,7 @@ def parseSdsSection3(
         ]
         for i, sds in enumerate(sdses)
         for product in sds.sds_products
-        for section3 in product.sds_section3_list
+        for section3 in product.sds_section3.material_list
     ]
     for i in range(len(section3)):
         section3[i][0] = start_row + i + 1
