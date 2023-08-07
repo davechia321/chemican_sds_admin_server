@@ -22,30 +22,47 @@ from app.schemas.sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposureBase,
     SdsSection2GhsToxicitySingleExposureCreate,
     SdsSection2GhsToxicitySingleExposureDelete,
-    SdsSection2GhsToxicitySingleExposureUpdate, SdsSection2GhsUpdate)
-from app.schemas.sds_section2_label import (SdsSection2LabelBase,
-                                            SdsSection2LabelCreate,
-                                            SdsSection2LabelDelete,
-                                            SdsSection2LabelUpdate)
-from app.schemas.sds_section3 import (SdsSection3Base, SdsSection3Create,
-                                      SdsSection3Delete, SdsSection3Update)
-from app.schemas.sds_section8 import (SdsSection8ACGIHBase,
-                                      SdsSection8ACGIHCreate,
-                                      SdsSection8ACGIHDelete,
-                                      SdsSection8ACGIHUpdate,
-                                      SdsSection8DNELDMELBase,
-                                      SdsSection8DNELDMELCreate,
-                                      SdsSection8DNELDMELDelete,
-                                      SdsSection8DNELDMELUpdate,
-                                      SdsSection8JSOHBase,
-                                      SdsSection8JSOHCreate,
-                                      SdsSection8JSOHDelete,
-                                      SdsSection8JSOHUpdate)
-from app.schemas.sds_section9 import (SdsSection9Base, SdsSection9Create,
-                                      SdsSection9Delete, SdsSection9Update)
-from app.schemas.sds_section15 import (SdsSection15Base, SdsSection15CasDelete,
-                                       SdsSection15Delete, SdsSection15Update)
-from pydantic import BaseModel
+    SdsSection2GhsToxicitySingleExposureUpdate,
+    SdsSection2GhsUpdate,
+)
+from app.schemas.sds_section2_label import (
+    SdsSection2LabelBase,
+    SdsSection2LabelCreate,
+    SdsSection2LabelDelete,
+    SdsSection2LabelUpdate,
+)
+from app.schemas.sds_section3 import ( # noqa
+    SdsSection3Base,
+    SdsSection3Create,
+    SdsSection3Delete,
+    SdsSection3Update,
+)
+from app.schemas.sds_section8 import (
+    SdsSection8ACGIHBase,
+    SdsSection8ACGIHCreate,
+    SdsSection8ACGIHDelete,
+    SdsSection8ACGIHUpdate,
+    SdsSection8DNELDMELBase,
+    SdsSection8DNELDMELCreate,
+    SdsSection8DNELDMELDelete,
+    SdsSection8DNELDMELUpdate,
+    SdsSection8JSOHBase,
+    SdsSection8JSOHCreate,
+    SdsSection8JSOHDelete,
+    SdsSection8JSOHUpdate,
+)
+from app.schemas.sds_section9 import (
+    SdsSection9Base,
+    SdsSection9Create,
+    SdsSection9Delete,
+    SdsSection9Update,
+)
+from app.schemas.sds_section15 import ( # noqa
+    SdsSection15Base,
+    SdsSection15Update,
+    SdsSection15CasDelete,
+    SdsSection15Delete,
+)
 
 
 # Shared properties
@@ -63,7 +80,7 @@ class SdsProductBase(BaseModel):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureBase
     ]
-    sds_section3_list: List[SdsSection3Base]
+    sds_section3: Optional[SdsSection3Base]
     sds_section9_list: List[SdsSection9Base]
     sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
     sds_section1_importers: List[SdsSection1ImporterBase]
@@ -90,7 +107,7 @@ class SdsProductCreate(SdsProductBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureCreate
     ]
-    sds_section3_list: List[SdsSection3Create]
+    sds_section3: Optional[SdsSection3Create]
     sds_section9_list: List[SdsSection9Create]
     sds_section1_manufacturers: List[SdsSection1ManufacturerCreate]
     sds_section1_importers: List[SdsSection1ImporterCreate]
@@ -117,7 +134,7 @@ class SdsProductUpdate(SdsProductBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureUpdate
     ]
-    sds_section3_list: List[SdsSection3Update]
+    sds_section3: Optional[SdsSection3Update]
     sds_section9_list: List[SdsSection9Update]
     sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate]
     sds_section1_importers: List[SdsSection1ImporterUpdate]
@@ -144,7 +161,7 @@ class SdsProductDelete(SdsProductBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureDelete
     ]
-    sds_section3_list: List[SdsSection3Delete]
+    sds_section3: Optional[SdsSection3Delete]
     sds_section9_list: List[SdsSection9Delete]
     sds_section1_manufacturers: List[SdsSection1ManufacturerDelete]
     sds_section1_importers: List[SdsSection1ImporterDelete]
