@@ -1140,7 +1140,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+                    subqueryload(SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.sds_section3_cas_list)
                         )
@@ -1218,6 +1218,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ).delete()
         db.query(SdsSection8JSOH).filter(SdsSection8JSOH.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection3Material).filter(SdsSection3Material.sds_id == obj_in.uuid).delete()
         db.query(SdsSection3).filter(SdsSection3.sds_id == obj_in.uuid).delete()
         db.query(SdsSection2Label).filter(
             SdsSection2Label.sds_id == obj_in.uuid
@@ -1579,7 +1580,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+                    subqueryload(SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.sds_section3_cas_list)
                         )
@@ -1702,7 +1703,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
-                    subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+                    subqueryload(SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
                             subqueryload(SdsSection3Material.sds_section3_cas_list)
                         )
