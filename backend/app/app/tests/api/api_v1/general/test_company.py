@@ -8,7 +8,7 @@ import pytest
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.models import Company, Sds, SdsProduct, SdsSection3, User
+from app.models import Company, Sds, SdsProduct, SdsSection3, SdsSection3Material, User
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_department,
@@ -2290,8 +2290,6 @@ def test_get_company_sdses_success(
             len(sds["sds_products"][0]["sds_section2_ghs_toxicity_single_exposures"])
             == 0
         )
-        assert len(sds["sds_section3_list"]) == 0
-        assert len(sds["sds_section9_list"]) == 0
 
         assert sds["sds_section14"] is None
 
@@ -2952,32 +2950,39 @@ def test_update_company_sds_success(
                     }
                     for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
-                "sds_section3_list": [
-                    {
-                        "id": section3.id,
-                        "sds_product_id": product.id,
-                        "material_name": f"生石灰0{i}",
-                        "concentration": f"0{i}%",
-                        "encs_number": f"190{i}",
-                        "ishl_number": f"190{i}",
-                        "concentration_inequarity_sign_min": "≦",
-                        "concentration_inequarity_sign_max": "≦",
-                        "concentration_unit": "%",
-                        "concentration_min": 9.5,
-                        "concentration_max": 80.5,
-                        "deleted_at": None,
-                        "sds_section3_cas_list": [
-                            {
-                                "id": cas.id,
-                                "sds_section3_id": cas.sds_section3_id,
-                                "cas_number": f"12-00-0{j}",
-                                "deleted_at": None,
-                            }
-                            for j, cas in enumerate(section3.sds_section3_cas_list)
-                        ],
-                    }
-                    for i, section3 in enumerate(product.sds_section3_list)
-                ],
+                "sds_section3": {
+                    "id": product.sds_section3.id,
+                    "sds_id": product.sds_section3.sds_id,
+                    "sds_product_id": product.sds_section3.sds_product_id,
+                    "composition": "単一製品",
+                    "material_list": [
+                        {
+                            "id": material.id,
+                            "sds_id": material.sds_id,
+                            "sds_section3_id": material.sds_section3_id,
+                            "material_name": f"生石灰0{i}",
+                            "concentration": f"0{i}%",
+                            "encs_number": f"190{i}",
+                            "ishl_number": f"190{i}",
+                            "concentration_inequarity_sign_min": "≦",
+                            "concentration_inequarity_sign_max": "≦",
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "deleted_at": None,
+                            "sds_section3_cas_list": [
+                                {
+                                    "id": cas.id,
+                                    "sds_section3_material_id": cas.sds_section3_material_id,
+                                    "cas_number": f"12-00-0{j}",
+                                    "deleted_at": None,
+                                }
+                                for j, cas in enumerate(material.sds_section3_cas_list)
+                            ],
+                        }
+                        for i, material in enumerate(product.sds_section3.material_list)
+                    ],
+                },
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,
@@ -3156,8 +3161,10 @@ def test_update_company_sds_success(
                 subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
             )
             .options(
-                subqueryload(SdsProduct.sds_section3_list).options(
-                    subqueryload(SdsSection3.sds_section3_cas_list)
+                subqueryload(SdsProduct.sds_section3).options(
+                    subqueryload(SdsSection3.material_list).options(
+                        subqueryload(SdsSection3Material.sds_section3_cas_list)
+                    )
                 )
             )
             .options(subqueryload(SdsProduct.sds_section9_list))
@@ -3168,7 +3175,6 @@ def test_update_company_sds_success(
             .options(subqueryload(SdsProduct.sds_section8_jsoh_list))
             .options(subqueryload(SdsProduct.sds_section15_list))
         )
-        .options(noload(Sds.sds_section3_list))
         .options(subqueryload(Sds.sds_section8_list))
         .options(noload(Sds.sds_section9_list))
         .options(subqueryload(Sds.sds_section14))
@@ -3605,32 +3611,39 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                     }
                     for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
-                "sds_section3_list": [
-                    {
-                        "id": section3.id,
-                        "sds_product_id": product.id,
-                        "material_name": f"生石灰0{i}",
-                        "concentration": f"0{i}%",
-                        "encs_number": f"190{i}",
-                        "ishl_number": f"190{i}",
-                        "concentration_inequarity_sign_min": "≦",
-                        "concentration_inequarity_sign_max": "≦",
-                        "concentration_unit": "%",
-                        "concentration_min": 9.5,
-                        "concentration_max": 80.5,
-                        "deleted_at": None,
-                        "sds_section3_cas_list": [
-                            {
-                                "id": cas.id,
-                                "sds_section3_id": cas.sds_section3_id,
-                                "cas_number": f"12-00-0{j}",
-                                "deleted_at": None,
-                            }
-                            for j, cas in enumerate(section3.sds_section3_cas_list)
-                        ],
-                    }
-                    for i, section3 in enumerate(product.sds_section3_list)
-                ],
+                "sds_section3": {
+                    "id": product.sds_section3.id,
+                    "sds_id": product.sds_section3.sds_id,
+                    "sds_product_id": product.sds_section3.sds_product_id,
+                    "composition": "単一製品",
+                    "material_list": [
+                        {
+                            "id": material.id,
+                            "sds_id": material.sds_id,
+                            "sds_section3_id": material.sds_section3_id,
+                            "material_name": f"生石灰0{i}",
+                            "concentration": f"0{i}%",
+                            "encs_number": f"190{i}",
+                            "ishl_number": f"190{i}",
+                            "concentration_inequarity_sign_min": "≦",
+                            "concentration_inequarity_sign_max": "≦",
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "deleted_at": None,
+                            "sds_section3_cas_list": [
+                                {
+                                    "id": cas.id,
+                                    "sds_section3_material_id": cas.sds_section3_material_id,
+                                    "cas_number": f"12-00-0{j}",
+                                    "deleted_at": None,
+                                }
+                                for j, cas in enumerate(material.sds_section3_cas_list)
+                            ],
+                        }
+                        for i, material in enumerate(product.sds_section3.material_list)
+                    ],
+                },
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,
@@ -3936,32 +3949,35 @@ def test_update_company_sds_fail_with_other_company_user(
                     }
                     for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
                 ],
-                "sds_section3_list": [
-                    {
-                        "id": section3.id,
-                        "sds_product_id": product.id,
-                        "material_name": f"生石灰0{i}",
-                        "concentration": f"0{i}%",
-                        "encs_number": f"190{i}",
-                        "ishl_number": f"190{i}",
-                        "concentration_inequarity_sign_min": "≦",
-                        "concentration_inequarity_sign_max": "≦",
-                        "concentration_unit": "%",
-                        "concentration_min": 9.5,
-                        "concentration_max": 80.5,
-                        "deleted_at": None,
-                        "sds_section3_cas_list": [
-                            {
-                                "id": cas.id,
-                                "sds_section3_id": cas.sds_section3_id,
-                                "cas_number": f"12-00-0{j}",
-                                "deleted_at": None,
-                            }
-                            for j, cas in enumerate(section3.sds_section3_cas_list)
-                        ],
-                    }
-                    for i, section3 in enumerate(product.sds_section3_list)
-                ],
+                "sds_section3": {
+                    "composition": "単一製品",
+                    "material_list": [
+                        {
+                            "id": material.id,
+                            "sds_product_id": product.id,
+                            "material_name": f"生石灰0{i}",
+                            "concentration": f"0{i}%",
+                            "encs_number": f"190{i}",
+                            "ishl_number": f"190{i}",
+                            "concentration_inequarity_sign_min": "≦",
+                            "concentration_inequarity_sign_max": "≦",
+                            "concentration_unit": "%",
+                            "concentration_min": 9.5,
+                            "concentration_max": 80.5,
+                            "deleted_at": None,
+                            "sds_section3_cas_list": [
+                                {
+                                    "id": cas.id,
+                                    "sds_section3_material_id": cas.sds_section3_material_id,
+                                    "cas_number": f"12-00-0{j}",
+                                    "deleted_at": None,
+                                }
+                                for j, cas in enumerate(material.sds_section3_cas_list)
+                            ],
+                        }
+                        for i, material in enumerate(product.sds_section3.material_list)
+                    ]
+                },
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,

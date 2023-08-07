@@ -877,24 +877,33 @@ def create_sds_completed() -> Sds:
                 sds_section2_ghs_reproductive_toxicities=[],
                 sds_section2_ghs_toxicity_repeated_exposures=[],
                 sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    composition="単一製品",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
                         sds_id=customer_company_sds_uuid,
@@ -1113,24 +1122,33 @@ def create_sds_processed() -> Sds:
                 sds_section2_ghs_reproductive_toxicities=[],
                 sds_section2_ghs_toxicity_repeated_exposures=[],
                 sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    composition="単一製品",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
                         sds_id=customer_company_sds_uuid,
@@ -1369,24 +1387,33 @@ def create_sds_second_check_processing() -> Sds:
                 sds_section2_ghs_reproductive_toxicities=[],
                 sds_section2_ghs_toxicity_repeated_exposures=[],
                 sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    composition="単一製品",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
                         sds_id=customer_company_sds_uuid,
@@ -1569,24 +1596,33 @@ def create_sdses_assort_done():
                     sds_section2_ghs_reproductive_toxicities=[],
                     sds_section2_ghs_toxicity_repeated_exposures=[],
                     sds_section2_ghs_toxicity_single_exposures=[],
-                    sds_section3_list=[
-                        schemas.sds_section3.SdsSection3Create(
-                            material_name="エタノール",
-                            concentration="10% >",
-                            encs_number="1234",
-                            ishl_number="9876",
-                            concentration_inequarity_sign_min="<",
-                            concentration_inequarity_sign_max="<",
-                            concentration_unit="%",
-                            concentration_min=2.5,
-                            concentration_max=90.5,
-                            sds_section3_cas_list=[
-                                schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
-                                ),
-                            ],
-                        )
-                    ],
+                    sds_section3=schemas.sds_section3.SdsSection3Create(
+                        id=0,
+                        sds_id=str(i),
+                        sds_product_id=0,
+                        composition="単一製品",
+                        material_list=[
+                            schemas.sds_section3.SdsSection3MaterialCreate(
+                                id=0,
+                                sds_id=str(i),
+                                sds_section3_id=0,
+                                material_name="エタノール",
+                                concentration="10% >",
+                                encs_number="1234",
+                                ishl_number="9876",
+                                concentration_inequarity_sign_min="<",
+                                concentration_inequarity_sign_max="<",
+                                concentration_unit="%",
+                                concentration_min=2.5,
+                                concentration_max=90.5,
+                                sds_section3_cas_list=[
+                                    schemas.sds_section3.SdsSection3CasCreate(
+                                        cas_number="123-111-4444", deleted_at=None,
+                                    ),
+                                ],
+                            )
+                        ],
+                    ),
                     sds_section1_importers=[
                         schemas.sds_section1.SdsSection1ImporterCreate(
                             sds_id=str(i),
@@ -1825,24 +1861,33 @@ def create_sds_assort() -> Sds:
                     deleted_at=None,
                     signal_words="",
                 ),
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    composition="単一製品",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
                         sds_id=customer_company_sds_uuid,
@@ -2244,25 +2289,33 @@ def create_sds_first_check_processing():
                 sds_section2_ghs_reproductive_toxicities=[],
                 sds_section2_ghs_toxicity_repeated_exposures=[],
                 sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
-
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    composition="単一製品",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
@@ -2493,24 +2546,33 @@ def create_sds_first_check_done():
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    composition="単一製品",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
                         sds_id=customer_company_sds_uuid,
@@ -2761,24 +2823,34 @@ def create_sds_second_check_done() -> Sds:
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    deleted_at=None,
+                    composition="単一成分",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
                         sds_id=customer_company_sds_uuid,
@@ -3053,24 +3125,33 @@ def create_sds_analisys_processed():
                 sds_section2_ghs_reproductive_toxicities=[],
                 sds_section2_ghs_toxicity_repeated_exposures=[],
                 sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    composition="単一成分",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
                         sds_id=customer_company_sds_uuid,
@@ -3325,24 +3406,33 @@ def create_other_company_sds_assort_done():
                     environment=True,
                     signal_words="",
                 ),
-                sds_section3_list=[
-                    schemas.sds_section3.SdsSection3Create(
-                        material_name="エタノール",
-                        concentration="10% >",
-                        encs_number="1234",
-                        ishl_number="9876",
-                        concentration_inequarity_sign_min="<",
-                        concentration_inequarity_sign_max="<",
-                        concentration_unit="%",
-                        concentration_min=2.5,
-                        concentration_max=90.5,
-                        sds_section3_cas_list=[
-                            schemas.sds_section3.SdsSection3CasCreate(
-                                cas_number="123-111-4444", deleted_at=None,
-                            ),
-                        ],
-                    )
-                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=other_customer_company_sds_uuid,
+                    sds_product_id=0,
+                    composition="単一成分",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=other_customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            sds_section3_cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="123-111-4444", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
                         sds_id=other_customer_company_sds_uuid,

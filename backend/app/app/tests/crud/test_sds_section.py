@@ -74,7 +74,14 @@ def test_create_product(
             sds_section2_ghs_reproductive_toxicities=[],
             sds_section2_ghs_toxicity_repeated_exposures=[],
             sds_section2_ghs_toxicity_single_exposures=[],
-            sds_section3_list=[],
+            sds_section3=schemas.SdsSection3Create(
+                id=0,
+                sds_id=create_sds_second_check_done.uuid,
+                sds_product_id=0,
+                composition="単一製品",
+                deleted_at=None,
+                material_list=[],
+            ),
             sds_section9_list=[],
             sds_section1_manufacturers=[],
             sds_section1_importers=[],
@@ -174,32 +181,6 @@ def test_create_section2_repeated_exposure(
     assert len(next_exposures) == prev + 1
 
 
-def test_create_section3(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_second_check_done,
-    teardown,
-) -> None:
-    prev_section3 = crud.sds_section.get_sds_section3(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-    prev = len(prev_section3)
-    crud.sds_section.create_section3(
-        db=db,
-        sds_id=create_sds_second_check_done.uuid,
-        sds_product_id=create_sds_second_check_done.sds_products[0].id,
-    )
-    db.commit()
-
-    next_section3 = crud.sds_section.get_sds_section3(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-
-    assert len(next_section3) == prev + 1
-
-
 def test_create_section3_cas(
     db: Session,
     teardown_before_test,
@@ -215,9 +196,7 @@ def test_create_section3_cas(
     crud.sds_section.create_section3_cas(
         db=db,
         sds_id=create_sds_second_check_done.uuid,
-        sds_section3_id=create_sds_second_check_done.sds_products[0]
-        .sds_section3_list[0]
-        .id,
+        sds_section3_material_id=create_sds_second_check_done.sds_products[0].sds_section3.material_list[0].id,
     )
     db.commit()
 

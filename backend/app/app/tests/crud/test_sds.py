@@ -459,9 +459,12 @@ def test_delete_company_sds(
                 assert section1.deleted_at is not None
             for section1 in product.sds_section1_manufacturers:
                 assert section1.deleted_at is not None
-            for section3 in product.sds_section3_list:
-                assert section3.deleted_at is not None
-                for cas in section3.sds_section3_cas_list:
+
+            assert product.sds_section3.deleted_at is not None
+
+            for material in product.sds_section3.material_list:
+                assert material.deleted_at is not None
+                for cas in material.sds_section3_cas_list:
                     assert cas.deleted_at is not None
             for section8_acgih in product.sds_section8_acgih_list:
                 assert section8_acgih.deleted_at is not None

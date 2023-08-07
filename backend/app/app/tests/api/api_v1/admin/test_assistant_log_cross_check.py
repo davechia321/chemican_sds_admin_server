@@ -52,8 +52,6 @@ def test_get_assistant_log_cross_checks_with_sds_status_assistant_done(
         ] == create_sds_first_check_done.revised_at.strftime("%Y-%m-%d")
         assert log["sds"]["id"] == create_sds_first_check_done.id
         assert len(log["sds"]["sds_products"]) == 0
-        assert len(log["sds"]["sds_section3_list"]) == 0
-        assert len(log["sds"]["sds_section9_list"]) == 0
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
