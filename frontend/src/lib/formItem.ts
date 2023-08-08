@@ -989,6 +989,10 @@ export const section15List = [
         text: '特定危険有害化学物質等(規則第24条の15)',
         value: '特定危険有害化学物質等(規則第24条の15)',
       },
+      {
+        text: '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
+        value: '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
+      },
     ],
   },
   {
