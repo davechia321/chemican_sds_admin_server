@@ -54,7 +54,7 @@
     <v-text-field
       :value="companyName"
       @input="updateCompanyName"
-      :rules="[required]"
+      :rules="[required, isCompanyName]"
       name="companyName"
       type="text"
       outlined
@@ -65,7 +65,7 @@
     <v-text-field
       :value="department"
       @input="updateDepartment"
-      :rules="[required]"
+      :rules="[required, isDepartmentName]"
       name="department"
       type="text"
       outlined
@@ -76,7 +76,7 @@
     <v-text-field
       :value="position"
       @input="updatePosition"
-      :rules="[required]"
+      :rules="[required, isPositionName]"
       name="position"
       type="text"
       outlined
@@ -139,6 +139,9 @@ import {
   isRightLengthPassword,
   required,
   phoneNumber,
+  isCompanyName,
+  isDepartmentName,
+  isPositionName,
 } from '@/lib/rule';
 
 export interface SignUpFormData {
