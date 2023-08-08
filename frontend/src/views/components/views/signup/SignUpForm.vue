@@ -61,7 +61,7 @@
       dense
     />
 
-    <p class="mb-0">部署名</p>
+    <p class="mb-0">部署名（部署がない場合は「なし」と記載ください）</p>
     <v-text-field
       :value="department"
       @input="updateDepartment"
@@ -72,7 +72,7 @@
       dense
     />
 
-    <p class="mb-0">役職・職位</p>
+    <p class="mb-0">役職・職位（役職がない場合は「なし」と記載ください）</p>
     <v-text-field
       :value="position"
       @input="updatePosition"

@@ -54,7 +54,7 @@
     <v-text-field
       :value="companyName"
       @input="updateCompanyName"
-      :rules="[rules.required(companyName)]"
+      :rules="[rules.required(companyName), isCompanyName]"
       name="companyName"
       type="text"
       outlined
@@ -65,7 +65,7 @@
     <v-text-field
       :value="department"
       @input="updateDepartment"
-      :rules="[required]"
+      :rules="[required, isDepartmentName]"
       name="department"
       type="text"
       outlined
@@ -76,7 +76,7 @@
     <v-text-field
       :value="position"
       @input="updatePosition"
-      :rules="[required]"
+      :rules="[required, isPositionName]"
       name="position"
       type="text"
       outlined
@@ -145,7 +145,14 @@ import { ref } from 'vue';
 
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 import { adminPlans } from '@/lib/formItem';
-import { isComfirmed, isRightLengthPassword, required } from '@/lib/rule';
+import {
+  isComfirmed,
+  isRightLengthPassword,
+  required,
+  isCompanyName,
+  isDepartmentName,
+  isPositionName,
+} from '@/lib/rule';
 import { passwordHint } from '@/lib/constant';
 
 defineProps({

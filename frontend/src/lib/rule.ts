@@ -53,15 +53,15 @@ export const phoneNumber = (value: any): boolean | string => {
 
 export const isCompanyName = (value: any): boolean | string =>
   !!value.match(companyNamePattern) ||
-  '企業名が無効です。企業名は最初の文字にアルファベットまたは数字を使用してください。記号や特殊文字は文頭では使用できません。';
+  '企業名が無効です。企業名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
 
 export const isDepartmentName = (value: any): boolean | string =>
   !!value.match(departmentNamePattern) ||
-  '部署名が無効です。部署名は最初の文字にアルファベットまたは数字を使用してください。記号や特殊文字は文頭では使用できません。';
+  '部署名が無効です。部署名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
 
 export const isPositionName = (value: any): boolean | string =>
   !!value.match(positionNamePattern) ||
-  '役職・職位が無効です。役職・職位は最初の文字にアルファベットまたは数字を使用してください。記号や特殊文字は文頭では使用できません。';
+  '役職・職位が無効です。役職・職位には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
 
 export const isNumberAndHyphen = (value: any): boolean | string =>
   !!value.match(patternNumberAndHyphen) ||
