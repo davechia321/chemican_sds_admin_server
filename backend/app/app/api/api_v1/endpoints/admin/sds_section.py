@@ -275,6 +275,22 @@ def create_sdses_product(
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
+                    flash_point_list=[
+                        schemas.sds_section9.SdsSection9FlashPointCreate(
+                            id=0,
+                            sds_id=sds_id,
+                            sds_section9_id=0,
+                            flash_point=flash_point.flash_point,
+                            flash_point_unit=flash_point.flash_point_unit,
+                            flash_point_min=flash_point.flash_point_min,
+                            flash_point_max=flash_point.flash_point_max,
+                            flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                            flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                            measurement_method=flash_point.measurement_method,
+                            deleted_at=flash_point.deleted_at,
+                        )
+                        for flash_point in section9.flash_point_list
+                    ],
                 )
                 for section9 in product.sds_section9_list
             ],
@@ -570,6 +586,22 @@ def create_sdses_product(
                         physical_condition=section9.physical_condition,
                         form=section9.form,
                         measurement_method=section9.measurement_method,
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                id=flash_point.id,
+                                sds_id=flash_point.sds_id,
+                                sds_section9_id=flash_point.sds_section9_id,
+                                flash_point=flash_point.flash_point,
+                                flash_point_unit=flash_point.flash_point_unit,
+                                flash_point_min=flash_point.flash_point_min,
+                                flash_point_max=flash_point.flash_point_max,
+                                flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                                flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                                measurement_method=flash_point.measurement_method,
+                                deleted_at=flash_point.deleted_at,
+                            )
+                            for flash_point in section9.flash_point_list
+                        ],
                     )
                     for section9 in product.sds_section9_list
                 ],
@@ -1319,6 +1351,7 @@ def create_sdses_section9(
                 physical_condition=section9.physical_condition,
                 form=section9.form,
                 measurement_method=section9.measurement_method,
+                material_list=[],
                 created_at=section9.created_at,
                 updated_at=section9.updated_at,
                 deleted_at=section9.deleted_at,

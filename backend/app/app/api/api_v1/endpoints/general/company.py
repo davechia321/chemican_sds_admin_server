@@ -288,6 +288,19 @@ class SdsUpdateBodySection3(BaseModel):
     material_list: List[SdsUpdateBodySection3Material]
 
 
+class SdsUpdateBodySection9FlashPoint(BaseModel):
+    id: int
+    sds_section9_id: int
+    flash_point: str
+    flash_point_unit: str
+    flash_point_min: float
+    flash_point_max: float
+    flash_point_inequarity_sign_min: str
+    flash_point_inequarity_sign_max: str
+    measurement_method: str
+    deleted_at: Optional[datetime.datetime]
+
+
 class SdsUpdateBodySection9(BaseModel):
     id: int
     sds_product_id: int
@@ -296,6 +309,7 @@ class SdsUpdateBodySection9(BaseModel):
     physical_condition: str
     form: str
     measurement_method: str
+    flash_point_list: List[SdsUpdateBodySection9FlashPoint]
     deleted_at: Optional[str]
 
 
@@ -575,6 +589,22 @@ class GetSdsSdsProductSection3(BaseModel):
     material_list: List[GetSdsSdsProductSection3Material]
 
 
+class GetSdsSdsProductSection9FlashPoint(BaseModel):
+    id: int
+    sds_id: str
+    sds_section9_id: int
+    flash_point: str
+    flash_point_unit: str
+    flash_point_min: float
+    flash_point_max: float
+    flash_point_inequarity_sign_min: str
+    flash_point_inequarity_sign_max: str
+    measurement_method: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
 class GetSdsSdsProductSection9(BaseModel):
     id: int
     sds_id: str
@@ -584,6 +614,7 @@ class GetSdsSdsProductSection9(BaseModel):
     physical_condition: str
     form: str
     measurement_method: str
+    flash_point_list: List[GetSdsSdsProductSection9FlashPoint]
     created_at: str
     updated_at: str
     deleted_at: Optional[datetime.datetime]
@@ -2261,6 +2292,22 @@ async def update_sds(
                     form=section9.form,
                     measurement_method=section9.measurement_method,
                     deleted_at=parse_datetime_string(section9.deleted_at),
+                    flash_point_list=[
+                        schemas.SdsSection9FlashPointUpdate(
+                            id=flash_point.id,
+                            sds_id=sds_id,
+                            sds_section9_id=flash_point.sds_section9_id,
+                            flash_point=flash_point.flash_point,
+                            flash_point_unit=flash_point.flash_point_unit,
+                            flash_point_min=flash_point.flash_point_min,
+                            flash_point_max=flash_point.flash_point_max,
+                            flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                            flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                            measurement_method=flash_point.measurement_method,
+                            deleted_at=flash_point.deleted_at,
+                        )
+                        for flash_point in section9.flash_point_list
+                    ],
                 )
                 for i, product in enumerate(products)
                 for section9 in product.sds_section9_list
