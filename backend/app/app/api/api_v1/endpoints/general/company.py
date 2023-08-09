@@ -288,6 +288,19 @@ class SdsUpdateBodySection3(BaseModel):
     material_list: List[SdsUpdateBodySection3Material]
 
 
+class SdsUpdateBodySection9BoilingPoint(BaseModel):
+    id: int
+    sds_section9_id: int
+    boiling_point: str
+    boiling_point_unit: str
+    boiling_point_min: float
+    boiling_point_max: float
+    boiling_point_inequarity_sign_min: str
+    boiling_point_inequarity_sign_max: str
+    measurement_method: str
+    deleted_at: Optional[datetime.datetime]
+
+
 class SdsUpdateBodySection9FlashPoint(BaseModel):
     id: int
     sds_section9_id: int
@@ -310,6 +323,7 @@ class SdsUpdateBodySection9(BaseModel):
     form: str
     measurement_method: str
     flash_point_list: List[SdsUpdateBodySection9FlashPoint]
+    boiling_point_list: List[SdsUpdateBodySection9BoilingPoint]
     deleted_at: Optional[str]
 
 
@@ -589,6 +603,22 @@ class GetSdsSdsProductSection3(BaseModel):
     material_list: List[GetSdsSdsProductSection3Material]
 
 
+class GetSdsSdsProductSection9BoilingPoint(BaseModel):
+    id: int
+    sds_id: str
+    sds_section9_id: int
+    boiling_point: str
+    boiling_point_unit: str
+    boiling_point_min: float
+    boiling_point_max: float
+    boiling_point_inequarity_sign_min: str
+    boiling_point_inequarity_sign_max: str
+    measurement_method: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
 class GetSdsSdsProductSection9FlashPoint(BaseModel):
     id: int
     sds_id: str
@@ -615,6 +645,7 @@ class GetSdsSdsProductSection9(BaseModel):
     form: str
     measurement_method: str
     flash_point_list: List[GetSdsSdsProductSection9FlashPoint]
+    boiling_point_list: List[GetSdsSdsProductSection9BoilingPoint]
     created_at: str
     updated_at: str
     deleted_at: Optional[datetime.datetime]
@@ -2307,6 +2338,22 @@ async def update_sds(
                             deleted_at=flash_point.deleted_at,
                         )
                         for flash_point in section9.flash_point_list
+                    ],
+                    boiling_point_list=[
+                        schemas.SdsSection9BoilingPointUpdate(
+                            id=boiling_point.id,
+                            sds_id=sds_id,
+                            sds_section9_id=boiling_point.sds_section9_id,
+                            boiling_point=boiling_point.boiling_point,
+                            boiling_point_unit=boiling_point.boiling_point_unit,
+                            boiling_point_min=boiling_point.boiling_point_min,
+                            boiling_point_max=boiling_point.boiling_point_max,
+                            boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                            boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                            measurement_method=boiling_point.measurement_method,
+                            deleted_at=boiling_point.deleted_at,
+                        )
+                        for boiling_point in section9.boiling_point_list
                     ],
                 )
                 for i, product in enumerate(products)
