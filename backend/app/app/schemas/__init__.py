@@ -150,6 +150,10 @@ from .sds_section9 import (  # noqa
     SdsSection9FlashPointCreate,
     SdsSection9FlashPointDelete,
     SdsSection9FlashPointUpdate,
+    SdsSection9BoilingPointBase,
+    SdsSection9BoilingPointCreate,
+    SdsSection9BoilingPointDelete,
+    SdsSection9BoilingPointUpdate,
 )
 from .sds_section14 import (  # noqa
     SdsSection14,
