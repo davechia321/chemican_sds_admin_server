@@ -48,7 +48,7 @@
 
               <v-card>
                 <v-card-title class="text-h5 lighten-2">
-                  第1章の輸入者情報のデータを削除しますか
+                  第1章の輸入者・販売者情報のデータを削除しますか
                 </v-card-title>
 
                 <v-divider></v-divider>
