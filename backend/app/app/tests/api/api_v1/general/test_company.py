@@ -8,7 +8,7 @@ import pytest
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.models import Company, Sds, SdsProduct, SdsSection3, SdsSection3Material, User
+from app.models import Company, Sds, SdsProduct, SdsSection3, SdsSection3Material, SdsSection9, User
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_department,
@@ -3100,6 +3100,20 @@ def test_update_company_sds_success(
                         "form": f"粉末0{i}",
                         "measurement_method": f"COC0{i}",
                         "deleted_at": None,
+                        "flash_point_list": [
+                            {
+                                "id": flash_point.id,
+                                "sds_section9_id": flash_point.sds_section9_id,
+                                "flash_point": f"{i}{j}",
+                                "flash_point_unit": f"{i}{j}",
+                                "flash_point_min": j,
+                                "flash_point_max": j,
+                                "flash_point_inequarity_sign_min": f"{i}{j}",
+                                "flash_point_inequarity_sign_max": f"{i}{j}",
+                                "measurement_method": f"{i}{j}",
+                            }
+                            for j, flash_point in enumerate(section9.flash_point_list)
+                        ],
                     }
                     for i, section9 in enumerate(product.sds_section9_list)
                 ],
@@ -3167,7 +3181,9 @@ def test_update_company_sds_success(
                     )
                 )
             )
-            .options(subqueryload(SdsProduct.sds_section9_list))
+            .options(subqueryload(SdsProduct.sds_section9_list).options(
+                subqueryload(SdsSection9.flash_point_list)
+            ))
             .options(subqueryload(SdsProduct.sds_section1_manufacturers))
             .options(subqueryload(SdsProduct.sds_section1_importers))
             .options(subqueryload(SdsProduct.sds_section8_acgih_list))
@@ -3457,6 +3473,16 @@ def test_update_company_sds_success(
             assert section9.physical_condition == f"粉末{i}{j}"
             assert section9.form == f"粉末{i}{j}"
             assert section9.measurement_method == f"COC{i}{j}"
+            assert len(section9.flash_point_list) == 3
+            section9.flash_point_list.sort(key=lambda x: x.flash_point)
+            for k, flash_point in enumerate(section9.flash_point_list):
+                assert flash_point.flash_point == f"{j}{k}"
+                assert flash_point.flash_point_unit == f"{j}{k}"
+                assert flash_point.flash_point_min == k
+                assert flash_point.flash_point_max == k
+                assert flash_point.flash_point_inequarity_sign_min == f"{j}{k}"
+                assert flash_point.flash_point_inequarity_sign_max == f"{j}{k}"
+                assert flash_point.measurement_method == f"{j}{k}"
 
         assert len(product.sds_section15_list) == 1
         for j, section15 in enumerate(product.sds_section15_list):
@@ -3761,6 +3787,20 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "form": f"粉末0{i}",
                         "measurement_method": f"COC0{i}",
                         "deleted_at": None,
+                        "flash_point_list": [
+                            {
+                                "id": 0,
+                                "sds_section9_id": 0,
+                                "flash_point": f"{i}{j}",
+                                "flash_point_unit": f"{i}{j}",
+                                "flash_point_min": j,
+                                "flash_point_max": j,
+                                "flash_point_inequarity_sign_min": f"{i}{j}",
+                                "flash_point_inequarity_sign_max": f"{i}{j}",
+                                "measurement_method": f"{i}{j}",
+                            }
+                            for j in range(3)
+                        ],
                     }
                     for i, section9 in enumerate(product.sds_section9_list)
                 ],
@@ -4095,6 +4135,20 @@ def test_update_company_sds_fail_with_other_company_user(
                         "form": f"粉末0{i}",
                         "measurement_method": f"COC0{i}",
                         "deleted_at": None,
+                        "flash_point_list": [
+                            {
+                                "id": flash_point.id,
+                                "sds_section9_id": flash_point.sds_section9_id,
+                                "flash_point": f"{i}{j}",
+                                "flash_point_unit": f"{i}{j}",
+                                "flash_point_min": j,
+                                "flash_point_max": j,
+                                "flash_point_inequarity_sign_min": f"{i}{j}",
+                                "flash_point_inequarity_sign_max": f"{i}{j}",
+                                "measurement_method": f"{i}{j}",
+                            }
+                            for j, flash_point in enumerate(section9.flash_point_list)
+                        ],
                     }
                     for i, section9 in enumerate(product.sds_section9_list)
                 ],
@@ -4284,6 +4338,18 @@ def test_get_company_sds_success(
             assert section8["amount_note"] == "許容濃度の記載あり"
             assert section8["amount_unit"] == "mg/m3"
             assert section8["other"] == "コメント"
+        for j, section9 in enumerate(product["sds_section9_list"]):
+            assert len(section9["flash_point_list"]) == 3
+            section9["flash_point_list"].sort(key=lambda x: x["flash_point"])
+            for k, flash_point in enumerate(section9["flash_point_list"]):
+                assert flash_point["flash_point"] == f"{k}"
+                assert flash_point["flash_point_unit"] == f"{k}"
+                assert flash_point["flash_point_min"] == k
+                assert flash_point["flash_point_max"] == k
+                assert flash_point["flash_point_inequarity_sign_min"] == f"{k}"
+                assert flash_point["flash_point_inequarity_sign_max"] == f"{k}"
+                assert flash_point["measurement_method"] == f"{k}"
+
         for section15 in product["sds_section15_list"]:
             assert section15["law"] == "law"
             assert section15["regulation1"] == "regulation1"

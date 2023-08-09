@@ -39,7 +39,7 @@ from app.models.sds_section8 import (SdsSection8, SdsSection8ACGIH,
                                      SdsSection8DNELDMELMaterial,
                                      SdsSection8JSOH, SdsSection8JSOHCas,
                                      SdsSection8JSOHMaterial)
-from app.models.sds_section9 import SdsSection9
+from app.models.sds_section9 import SdsSection9, SdsSection9FlashPoint
 from app.models.sds_section14 import SdsSection14
 from app.models.sds_section15 import (SdsSection15, SdsSection15Cas,
                                       SdsSection15Material)
@@ -1022,6 +1022,20 @@ def create_sds_completed() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     )
                 ],
             ),
@@ -1267,6 +1281,20 @@ def create_sds_processed() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     )
                 ],
             ),
@@ -1532,6 +1560,20 @@ def create_sds_second_check_processing() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     )
                 ],
             ),
@@ -1779,6 +1821,20 @@ def create_sdses_assort_done():
                             physical_condition="気体",
                             form="気体",
                             measurement_method="COC",
+                            flash_point_list=[
+                                schemas.sds_section9.SdsSection9FlashPointCreate(
+                                    sds_id=customer_company_sds_uuid,
+                                    sds_section9_id=0,
+                                    flash_point=f"{k}",
+                                    flash_point_unit=f"{k}",
+                                    flash_point_min=k,
+                                    flash_point_max=k,
+                                    flash_point_inequarity_sign_min=f"{k}",
+                                    flash_point_inequarity_sign_max=f"{k}",
+                                    measurement_method=f"{k}",
+                                )
+                                for k in range(3)
+                            ],
                         )
                     ],
                 )
@@ -2086,6 +2142,20 @@ def create_sds_assort() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -2095,6 +2165,20 @@ def create_sds_assort() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     ),
                 ],
             ),
@@ -2414,6 +2498,20 @@ def create_sds_first_check_processing():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     )
                 ],
             ),
@@ -2691,6 +2789,20 @@ def create_sds_first_check_done():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     )
                 ],
             ),
@@ -2969,6 +3081,20 @@ def create_sds_second_check_done() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -2978,6 +3104,20 @@ def create_sds_second_check_done() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     ),
                 ],
                 sds_section15_list=[
@@ -3270,6 +3410,20 @@ def create_sds_analisys_processed():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     )
                 ],
             ),
@@ -3610,6 +3764,20 @@ def create_other_company_sds_assort_done():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
                     )
                 ],
             )
@@ -3806,6 +3974,10 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
+    session.query(SdsSection9FlashPoint).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(SdsSection9).delete()
     session.commit()
 
@@ -3973,6 +4145,10 @@ def teardown():
 
     session = SessionLocal()
     session.query(SdsSection14).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(SdsSection9FlashPoint).delete()
     session.commit()
 
     session = SessionLocal()
