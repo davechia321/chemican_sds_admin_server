@@ -9,6 +9,67 @@ from sqlalchemy.sql.functions import current_timestamp
 from app.db.base_class import Base
 
 
+class SdsSection9BoilingPoint(Base):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds_section9_boiling_point"
+
+    id = Column(
+        Integer,
+        Sequence("sds_section9_boiling_point_id_seq", start=1),
+        autoincrement=True,
+        primary_key=True,
+        nullable=False,
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid"))
+    sds_section9_id = Column(Integer, ForeignKey("sds_section9.id"))
+    boiling_point = Column(String, server_default="", nullable=False)
+    boiling_point_unit = Column(String, server_default="", nullable=False)
+    boiling_point_min = Column(Float, server_default=None, nullable=True)
+    boiling_point_max = Column(Float, server_default=None, nullable=True)
+    boiling_point_inequarity_sign_min = Column(String, server_default="", nullable=False)
+    boiling_point_inequarity_sign_max = Column(String, server_default="", nullable=False)
+    measurement_method = Column(String, server_default="", nullable=False)
+    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    updated_at = Column(
+        DateTime,
+        server_default=current_timestamp(),
+        onupdate=current_timestamp(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime, server_default=None, nullable=True)
+
+    sds_section9 = relationship(
+        "SdsSection9", back_populates="boiling_point_list", lazy="noload", uselist=False
+    )
+
+    def __init__(
+        self,
+        sds_id: str,
+        sds_section9_id: int,
+        boiling_point: str,
+        boiling_point_unit: str,
+        boiling_point_min: Optional[float],
+        boiling_point_max: Optional[float],
+        boiling_point_inequarity_sign_min: str,
+        boiling_point_inequarity_sign_max: str,
+        measurement_method: str,
+        deleted_at: Optional[datetime] = None,
+        id: Optional[int] = None,
+    ):
+        self.id = id
+        self.sds_id = sds_id
+        self.sds_section9_id = sds_section9_id
+        self.boiling_point = boiling_point
+        self.boiling_point_unit = boiling_point_unit
+        self.boiling_point_min = boiling_point_min
+        self.boiling_point_max = boiling_point_max
+        self.boiling_point_inequarity_sign_min = boiling_point_inequarity_sign_min
+        self.boiling_point_inequarity_sign_max = boiling_point_inequarity_sign_max
+        self.measurement_method = measurement_method
+        self.deleted_at = deleted_at
+
+
 class SdsSection9FlashPoint(Base):
     @declared_attr
     def __tablename__(cls):
@@ -105,6 +166,9 @@ class SdsSection9(Base):
     flash_point_list = relationship(
         "SdsSection9FlashPoint", back_populates="sds_section9", lazy="noload", uselist=True
     )
+    boiling_point_list = relationship(
+        "SdsSection9BoilingPoint", back_populates="sds_section9", lazy="noload", uselist=True
+    )
 
     def __init__(
         self,
@@ -116,6 +180,7 @@ class SdsSection9(Base):
         form: str,
         measurement_method: str,
         flash_point_list: list[SdsSection9FlashPoint],
+        boiling_point_list: list[SdsSection9BoilingPoint],
         deleted_at: Optional[str] = None,
         id: Optional[int] = None,
     ):
@@ -128,4 +193,5 @@ class SdsSection9(Base):
         self.form = form
         self.measurement_method = measurement_method
         self.flash_point_list = flash_point_list
+        self.boiling_point_list = boiling_point_list
         self.deleted_at = deleted_at
