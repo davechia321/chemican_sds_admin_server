@@ -146,6 +146,10 @@ from .sds_section9 import (  # noqa
     SdsSection9InDB,
     SdsSection9InDBBase,
     SdsSection9Update,
+    SdsSection9FlashPointBase,
+    SdsSection9FlashPointCreate,
+    SdsSection9FlashPointDelete,
+    SdsSection9FlashPointUpdate,
 )
 from .sds_section14 import (  # noqa
     SdsSection14,
