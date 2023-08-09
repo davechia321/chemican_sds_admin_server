@@ -31,6 +31,7 @@ from app.models import (
     SdsSection8JSOHMaterial,
     SdsSection9,
     SdsSection9FlashPoint,
+    SdsSection9BoilingPoint,
     SdsSection14,
     SdsSection15,
     SdsSection15Cas,
@@ -445,6 +446,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         sds_section9 = query.filter(SdsSection9.sds_id == uuid).options(
             subqueryload(SdsSection9.flash_point_list)
+        ).options(
+            subqueryload(SdsSection9.flash_point_list)
         ).all()
         return sds_section9
 
@@ -775,6 +778,21 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                         for flash_point in section9.flash_point_list
                     ],
+                    boiling_point_list=[
+                        SdsSection9BoilingPoint(
+                            sds_section9_id=0,
+                            sds_id=sds_id,
+                            boiling_point=boiling_point.boiling_point,
+                            boiling_point_unit=boiling_point.boiling_point_unit,
+                            boiling_point_min=boiling_point.boiling_point_min,
+                            boiling_point_max=boiling_point.boiling_point_max,
+                            boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                            boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                            measurement_method=boiling_point.measurement_method,
+                            deleted_at=None,
+                        )
+                        for boiling_point in section9.boiling_point_list
+                    ],
                     deleted_at=None,
                 )
                 for section9 in obj_in.sds_section9_list
@@ -1079,6 +1097,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             form="-",
             measurement_method="-",
             flash_point_list=[],
+            boiling_point_list=[],
         )
         db.add(sds_section9)
 
@@ -2493,6 +2512,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                     for flash_point in section9.flash_point_list
                 ],
+                boiling_point_list=[
+                    SdsSection9BoilingPoint(
+                        id=boiling_point.id,
+                        sds_id=sds_id,
+                        sds_section9_id=boiling_point.sds_section9_id,
+                        boiling_point=boiling_point.boiling_point,
+                        boiling_point_unit=boiling_point.boiling_point_unit,
+                        boiling_point_min=boiling_point.boiling_point_min,
+                        boiling_point_max=boiling_point.boiling_point_max,
+                        boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                        boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                        measurement_method=boiling_point.measurement_method,
+                        deleted_at=boiling_point.deleted_at,
+                    )
+                    for boiling_point in section9.boiling_point_list
+                ],
             )
             for section9 in obj_in
         ]
@@ -2678,12 +2713,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(
                 subqueryload(SdsProduct.sds_section3).options(
                     subqueryload(SdsSection3.material_list).options(
-                    subqueryload(SdsSection3Material.sds_section3_cas_list)
-                )
+                        subqueryload(SdsSection3Material.sds_section3_cas_list)
+                    )
                 )
             )
             .options(subqueryload(SdsProduct.sds_section9_list).options(
                 subqueryload(SdsSection9.flash_point_list)
+            ).options(
+                subqueryload(SdsSection9.boiling_point_list)
             ))
             .options(subqueryload(SdsProduct.sds_section1_manufacturers))
             .options(subqueryload(SdsProduct.sds_section1_importers))
@@ -2760,6 +2797,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             section9.deleted_at = deleted_at
             for flash_point in section9.flash_point_list:
                 flash_point.deleted_at = deleted_at
+            for boiling_point in section9.boiling_point_list:
+                boiling_point.deleted_at = deleted_at
         for section15 in product.sds_section15_list:
             section15.deleted_at = deleted_at
             for material in section15.material_list:
@@ -2987,6 +3026,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .query(SdsSection9)
             .filter(SdsSection9.id == id)
             .options(subqueryload(SdsSection9.flash_point_list))
+            .options(subqueryload(SdsSection9.boiling_point_list))
             .first()
         )
 
@@ -2994,6 +3034,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         section9.deleted_at = deleted_at
         for flash_point in section9.flash_point_list:
             flash_point.deleted_at = deleted_at
+        for boiling_point in section9.boiling_point_list:
+            boiling_point.deleted_at = deleted_at
 
         db.flush()
         return section9
