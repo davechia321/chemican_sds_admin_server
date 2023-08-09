@@ -30,6 +30,7 @@ from app.models import (
     SdsSection8JSOHCas,
     SdsSection8JSOHMaterial,
     SdsSection9,
+    SdsSection9FlashPoint,
     SdsSection14,
     SdsSection15,
     SdsSection15Cas,
@@ -442,7 +443,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if is_archived is False:
             query = query.filter(SdsSection9.deleted_at.is_(None))
 
-        sds_section9 = query.filter(SdsSection9.sds_id == uuid).all()
+        sds_section9 = query.filter(SdsSection9.sds_id == uuid).options(
+            subqueryload(SdsSection9.flash_point_list)
+        ).all()
         return sds_section9
 
     def get_sds_section14(
@@ -757,6 +760,21 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
+                    flash_point_list=[
+                        SdsSection9FlashPoint(
+                            sds_section9_id=0,
+                            sds_id=sds_id,
+                            flash_point=flash_point.flash_point,
+                            flash_point_unit=flash_point.flash_point_unit,
+                            flash_point_min=flash_point.flash_point_min,
+                            flash_point_max=flash_point.flash_point_max,
+                            flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                            flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                            measurement_method=flash_point.measurement_method,
+                            deleted_at=None,
+                        )
+                        for flash_point in section9.flash_point_list
+                    ],
                     deleted_at=None,
                 )
                 for section9 in obj_in.sds_section9_list
@@ -1060,6 +1078,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             physical_condition="-",
             form="-",
             measurement_method="-",
+            flash_point_list=[],
         )
         db.add(sds_section9)
 
@@ -2367,6 +2386,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(obj_in) == 0:
             return []
 
+        stmt_flash_point = insert(SdsSection9FlashPoint)
+        update_stmt_flash_point = stmt_flash_point.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_flash_point.excluded.sds_id,
+                sds_section9_id=stmt_flash_point.excluded.sds_section9_id,
+                flash_point=stmt_flash_point.excluded.flash_point,
+                flash_point_unit=stmt_flash_point.excluded.flash_point_unit,
+                flash_point_min=stmt_flash_point.excluded.flash_point_min,
+                flash_point_max=stmt_flash_point.excluded.flash_point_max,
+                flash_point_inequarity_sign_min=stmt_flash_point.excluded.flash_point_inequarity_sign_min,
+                flash_point_inequarity_sign_max=stmt_flash_point.excluded.flash_point_inequarity_sign_max,
+                measurement_method=stmt_flash_point.excluded.measurement_method,
+                deleted_at=stmt_flash_point.excluded.deleted_at,
+            ),
+        )
+
         stmt = insert(SdsSection9)
         update_stmt = stmt.on_conflict_do_update(
             index_elements=["id"],
@@ -2382,6 +2418,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
 
+        sds_section9_flash_point_list = []
         sds_section9_list = []
         for section9 in obj_in:
             id = section9.id
@@ -2401,8 +2438,33 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     deleted_at=section9.deleted_at,
                 )
             )
+            for flash_point in section9.flash_point_list:
+                flash_point_id = flash_point.id
+                if flash_point_id == 0:
+                    seq_flash_point = Sequence("sds_section9_flash_point_id_seq", start=1)
+                    flash_point_id = db.execute(seq_flash_point)
+                sds_section9_flash_point_list.append(
+                    dict(
+                        id=flash_point_id,
+                        sds_id=sds_id,
+                        sds_section9_id=id,
+                        flash_point=flash_point.flash_point,
+                        flash_point_unit=flash_point.flash_point_unit,
+                        flash_point_min=flash_point.flash_point_min,
+                        flash_point_max=flash_point.flash_point_max,
+                        flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                        flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                        measurement_method=flash_point.measurement_method,
+                        deleted_at=flash_point.deleted_at,
+                    )
+                )
+
         db.execute(update_stmt, sds_section9_list)
         db.flush()
+
+        if len(sds_section9_flash_point_list) > 0:
+            db.execute(update_stmt_flash_point, sds_section9_flash_point_list)
+            db.flush()
 
         sds_section9_list = [
             SdsSection9(
@@ -2415,6 +2477,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 form=section9.form,
                 measurement_method=section9.measurement_method,
                 deleted_at=section9.deleted_at,
+                flash_point_list=[
+                    SdsSection9FlashPoint(
+                        id=flash_point.id,
+                        sds_id=sds_id,
+                        sds_section9_id=flash_point.sds_section9_id,
+                        flash_point=flash_point.flash_point,
+                        flash_point_unit=flash_point.flash_point_unit,
+                        flash_point_min=flash_point.flash_point_min,
+                        flash_point_max=flash_point.flash_point_max,
+                        flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                        flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                        measurement_method=flash_point.measurement_method,
+                        deleted_at=flash_point.deleted_at,
+                    )
+                    for flash_point in section9.flash_point_list
+                ],
             )
             for section9 in obj_in
         ]
@@ -2604,7 +2682,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
                 )
             )
-            .options(subqueryload(SdsProduct.sds_section9_list))
+            .options(subqueryload(SdsProduct.sds_section9_list).options(
+                subqueryload(SdsSection9.flash_point_list)
+            ))
             .options(subqueryload(SdsProduct.sds_section1_manufacturers))
             .options(subqueryload(SdsProduct.sds_section1_importers))
             .options(
@@ -2678,6 +2758,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     cas.deleted_at = deleted_at
         for section9 in product.sds_section9_list:
             section9.deleted_at = deleted_at
+            for flash_point in section9.flash_point_list:
+                flash_point.deleted_at = deleted_at
         for section15 in product.sds_section15_list:
             section15.deleted_at = deleted_at
             for material in section15.material_list:
@@ -2901,10 +2983,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return material
 
     def delete_section9(self, db: Session, id: int,) -> SdsSection9:
-        section9 = db.query(SdsSection9).filter(SdsSection9.id == id).first()
+        section9 = (db
+            .query(SdsSection9)
+            .filter(SdsSection9.id == id)
+            .options(subqueryload(SdsSection9.flash_point_list))
+            .first()
+        )
 
         deleted_at = datetime.now()
         section9.deleted_at = deleted_at
+        for flash_point in section9.flash_point_list:
+            flash_point.deleted_at = deleted_at
 
         db.flush()
         return section9
