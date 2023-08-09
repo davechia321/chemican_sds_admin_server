@@ -1080,7 +1080,7 @@
 
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          特定標的臓器・全身毒性（反復ばく露）を削除しますか
+          生殖毒性を削除しますか
         </v-card-title>
 
         <v-divider></v-divider>
@@ -1135,7 +1135,7 @@
 
       <v-card>
         <v-card-title class="text-h5 lighten-2">
-          特定標的臓器・全身毒性（反復ばく露）を削除しますか
+          特定標的臓器・全身毒性（単回ばく露）を削除しますか
         </v-card-title>
 
         <v-divider></v-divider>
