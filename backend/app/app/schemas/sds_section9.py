@@ -104,7 +104,7 @@ class SdsSection9Update(SdsSection9Base):
     form: str
     measurement_method: str
     flash_point_list: list[SdsSection9FlashPointUpdate] = []
-    boiling_point_list: list[SdsSection9BoilingPointCreate] = []
+    boiling_point_list: list[SdsSection9BoilingPointUpdate] = []
     deleted_at: Optional[datetime] = None
 
 
