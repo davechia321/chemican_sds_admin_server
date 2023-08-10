@@ -2422,6 +2422,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
 
+        stmt_boiling_point = insert(SdsSection9BoilingPoint)
+        update_stmt_boiling_point = stmt_boiling_point.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_boiling_point.excluded.sds_id,
+                sds_section9_id=stmt_boiling_point.excluded.sds_section9_id,
+                boiling_point=stmt_boiling_point.excluded.boiling_point,
+                boiling_point_unit=stmt_boiling_point.excluded.boiling_point_unit,
+                boiling_point_min=stmt_boiling_point.excluded.boiling_point_min,
+                boiling_point_max=stmt_boiling_point.excluded.boiling_point_max,
+                boiling_point_inequarity_sign_min=stmt_boiling_point.excluded.boiling_point_inequarity_sign_min,
+                boiling_point_inequarity_sign_max=stmt_boiling_point.excluded.boiling_point_inequarity_sign_max,
+                measurement_method=stmt_boiling_point.excluded.measurement_method,
+                deleted_at=stmt_boiling_point.excluded.deleted_at,
+            ),
+        )
+
         stmt = insert(SdsSection9)
         update_stmt = stmt.on_conflict_do_update(
             index_elements=["id"],
@@ -2437,6 +2454,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
 
+        sds_section9_boiling_point_list = []
         sds_section9_flash_point_list = []
         sds_section9_list = []
         for section9 in obj_in:
@@ -2477,14 +2495,36 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         deleted_at=flash_point.deleted_at,
                     )
                 )
+            for boiling_point in section9.boiling_point_list:
+                boiling_point_id = boiling_point.id
+                if boiling_point_id == 0:
+                    seq_boiling_point = Sequence("sds_section9_boiling_point_id_seq", start=1)
+                    boiling_point_id = db.execute(seq_boiling_point)
+                sds_section9_boiling_point_list.append(
+                    dict(
+                        id=boiling_point_id,
+                        sds_id=sds_id,
+                        sds_section9_id=id,
+                        boiling_point=boiling_point.boiling_point,
+                        boiling_point_unit=boiling_point.boiling_point_unit,
+                        boiling_point_min=boiling_point.boiling_point_min,
+                        boiling_point_max=boiling_point.boiling_point_max,
+                        boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                        boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                        measurement_method=boiling_point.measurement_method,
+                        deleted_at=boiling_point.deleted_at,
+                    )
+                )
 
         db.execute(update_stmt, sds_section9_list)
         db.flush()
-
         if len(sds_section9_flash_point_list) > 0:
             db.execute(update_stmt_flash_point, sds_section9_flash_point_list)
             db.flush()
 
+        if len(sds_section9_boiling_point_list) > 0:
+            db.execute(update_stmt_boiling_point, sds_section9_boiling_point_list)
+            db.flush()
         sds_section9_list = [
             SdsSection9(
                 id=section9.id,
