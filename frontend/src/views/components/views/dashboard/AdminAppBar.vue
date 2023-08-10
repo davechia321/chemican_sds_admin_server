@@ -23,7 +23,9 @@
         </router-link>
       </div>
       <v-tabs class="top-menu-tabs" color="#057857">
-        <v-tab v-if="readIsAssistantAndMore(store)" :to="{ name: 'adminSdsAssort' }"
+        <v-tab
+          v-if="readIsAssistantAndMore(store)"
+          :to="{ name: 'adminSdsAssort' }"
           >再仕分けSDS</v-tab
         >
         <v-tab :to="{ name: 'adminSdsBeforeStart' }">作業前SDS</v-tab>
@@ -47,7 +49,12 @@
         <v-tab v-if="readIsManagerAndMore(store)" :to="{ name: 'adminSdsList' }"
           >SDS一覧</v-tab
         >
-        <v-tab v-if="readIsAdmin(store)" :to="{ name: 'adminUsers' }">ユーザー管理 </v-tab>
+        <v-tab v-if="readIsAdmin(store)" :to="{ name: 'adminUsers' }"
+          >ユーザー管理
+        </v-tab>
+        <v-tab v-if="readIsAdmin(store)" :to="{ name: 'adminDynamicList' }"
+          >動的リスト
+        </v-tab>
       </v-tabs>
     </div>
 

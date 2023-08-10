@@ -1,14 +1,14 @@
-import Vue from 'vue';
-import Router, { Route } from 'vue-router';
+import Vue from 'vue'
+import Router, { Route } from 'vue-router'
 
-import { store } from '@/store/index';
-import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
+import { store } from '@/store/index'
+import { dispatchCheckLoggedIn } from '@/store/main/actionsMain'
 import {
   readIsAdmin,
   readIsAssistantAndMore,
   readIsLoggedIn,
   readIsManagerAndMore,
-} from '@/store/main/getters';
+} from '@/store/main/getters'
 
 Vue.use(Router);
 
@@ -409,6 +409,23 @@ export default new Router({
               next({ name: 'adminSdsBeforeStart' });
             }
           },
+          {
+            path: 'dynamic/List',
+            name: 'adminDynamicList',
+            props: true,
+            component: () =>
+              import(
+                /* webpackChunkName: "sds-list" */ './views/main/admin/AdminDynamicList.vue'
+              ),
+            beforeEnter: async (to: Route, from: Route, next) => {
+              const hasAdminRole = await readIsManagerAndMore(store);
+  
+              if (hasAdminRole) {
+                next();
+              } else {
+                next({ name: 'adminSdsBeforeStart' });
+              }
+            },
         },
       ],
     },
