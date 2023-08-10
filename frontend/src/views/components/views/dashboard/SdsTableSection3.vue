@@ -85,7 +85,7 @@
 
               <v-card>
                 <v-card-title class="text-h5 lighten-2">
-                  第1章の輸入社情報のデータを削除しますか
+                  第3章の化学物質情報のデータを削除しますか
                 </v-card-title>
 
                 <v-divider></v-divider>
