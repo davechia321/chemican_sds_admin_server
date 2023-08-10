@@ -3114,6 +3114,20 @@ def test_update_company_sds_success(
                             }
                             for j, flash_point in enumerate(section9.flash_point_list)
                         ],
+                        "boiling_point_list": [
+                            {
+                                "id": boiling_point.id,
+                                "sds_section9_id": boiling_point.sds_section9_id,
+                                "boiling_point": f"{i}{j}",
+                                "boiling_point_unit": f"{i}{j}",
+                                "boiling_point_min": j,
+                                "boiling_point_max": j,
+                                "boiling_point_inequarity_sign_min": f"{i}{j}",
+                                "boiling_point_inequarity_sign_max": f"{i}{j}",
+                                "measurement_method": f"{i}{j}",
+                            }
+                            for j, boiling_point in enumerate(section9.boiling_point_list)
+                        ],
                     }
                     for i, section9 in enumerate(product.sds_section9_list)
                 ],
@@ -3801,6 +3815,20 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                             }
                             for j in range(3)
                         ],
+                        "boiling_point_list": [
+                            {
+                                "id": 0,
+                                "sds_section9_id": 0,
+                                "boiling_point": f"{i}{j}",
+                                "boiling_point_unit": f"{i}{j}",
+                                "boiling_point_min": j,
+                                "boiling_point_max": j,
+                                "boiling_point_inequarity_sign_min": f"{i}{j}",
+                                "boiling_point_inequarity_sign_max": f"{i}{j}",
+                                "measurement_method": f"{i}{j}",
+                            }
+                            for j in range(3)
+                        ],
                     }
                     for i, section9 in enumerate(product.sds_section9_list)
                 ],
@@ -4148,6 +4176,20 @@ def test_update_company_sds_fail_with_other_company_user(
                                 "measurement_method": f"{i}{j}",
                             }
                             for j, flash_point in enumerate(section9.flash_point_list)
+                        ],
+                        "boiling_point_list": [
+                            {
+                                "id": boiling_point.id,
+                                "sds_section9_id": boiling_point.sds_section9_id,
+                                "boiling_point": f"{i}{j}",
+                                "boiling_point_unit": f"{i}{j}",
+                                "boiling_point_min": j,
+                                "boiling_point_max": j,
+                                "boiling_point_inequarity_sign_min": f"{i}{j}",
+                                "boiling_point_inequarity_sign_max": f"{i}{j}",
+                                "measurement_method": f"{i}{j}",
+                            }
+                            for j, boiling_point in enumerate(section9.boiling_point_list)
                         ],
                     }
                     for i, section9 in enumerate(product.sds_section9_list)

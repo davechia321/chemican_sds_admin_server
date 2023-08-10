@@ -337,6 +337,7 @@ def test_get_sds(
         assert len(product.sds_section9_list) == 2
         for section9 in product.sds_section9_list:
             assert len(section9.flash_point_list) == 3
+            assert len(section9.boiling_point_list) == 3
 
         assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
@@ -434,6 +435,8 @@ def test_delete_company_sds(
     query = query.options(
         subqueryload(Sds.sds_products, SdsProduct.sds_section9_list).options(
             subqueryload(SdsSection9.flash_point_list)
+        ).options(
+            subqueryload(SdsSection9.boiling_point_list)
         )
     )
     query = query.options(subqueryload(Sds.sds_section14))
@@ -493,6 +496,8 @@ def test_delete_company_sds(
                 assert section9.deleted_at is not None
                 for flash_point in section9.flash_point_list:
                     assert flash_point.deleted_at is not None
+                for boiling_point in section9.boiling_point_list:
+                    assert boiling_point.deleted_at is not None
             for section15 in product.sds_section15_list:
                 assert section15.deleted_at is not None
                 for material in section15.material_list:
