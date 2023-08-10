@@ -18,6 +18,32 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         return data
 
 
+    def get_multi(
+        self, db: Session, *, limit: int, skip: int
+    ) -> list[DynamicList]:
+        data = (
+            db.query(DynamicList)
+            .filter(DynamicList.deleted_at.is_(None))  # noqa
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+        return data
+
+    def get_multi_by_company_id(
+        self, db: Session, *, company_id: str, limit: int, skip: int
+    ) -> list[DynamicList]:
+        data = (
+            db.query(DynamicList)
+            .filter(DynamicList.company_id == company_id)
+            .filter(DynamicList.deleted_at.is_(None))  # noqa
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+        return data
+
+
     def delete(self, db: Session, *, id: int) -> Optional[DynamicList]:
         data = db.query(DynamicList).filter(DynamicList.id == id).first()
         data.deleted_at = datetime.now()

@@ -13,6 +13,7 @@ import {
   patternPassword,
   patternPasswordForLogin,
   positionNamePattern,
+  sqlSelectRegex,
 } from '@/lib/regex';
 
 export const required = (value: any): boolean | string => {
@@ -37,7 +38,8 @@ export const isComfirmed = (
   inputComfirmation: any,
   text: string
 ): boolean | string => input == inputComfirmation || text;
-
+export const sqlSelect = (value: any): boolean | string =>
+  !!sqlSelectRegex.test(value) || 'SELECT文以外は使用できません';
 // eslint-disable-next-line
 export const phoneNumber = (value: any): boolean | string => {
   // 空文字の場合は許可

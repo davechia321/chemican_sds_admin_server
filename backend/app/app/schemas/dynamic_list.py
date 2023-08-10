@@ -28,8 +28,24 @@ class DynamicListDelete(DynamicList):
     deleted_at: datetime
 
 
+class Company(BaseModel):
+    name: str
+
+    class Config:
+        orm_mode = True
+
+
 class DynamicListInDBBase(DynamicList):
     id: int
+    company: Company
+
+    class Config:
+        orm_mode = True
+
+
+class DynamicListsWithTotal(BaseModel):
+    total: int
+    items: list[DynamicListInDBBase]
 
     class Config:
         orm_mode = True

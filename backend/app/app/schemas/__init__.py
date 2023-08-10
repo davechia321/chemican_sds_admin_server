@@ -17,7 +17,7 @@ from .assistant_log_section8 import (AssistantLogSection8Create,
 from .company import (Company, CompanyCreate, CompanyInDBBase,  # noqa
                       CompanyUpdate)
 from .dynamic_list import (DynamicList, DynamicListCreate, DynamicListInDBBase,
-                           DynamicListUpdate)
+                           DynamicListsWithTotal, DynamicListUpdate)
 from .dynamic_list_result import (DynamicListResult, DynamicListResultCreate,
                                   DynamicListResultInDBBase,
                                   DynamicListResultQuery,

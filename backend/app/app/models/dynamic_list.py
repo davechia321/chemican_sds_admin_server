@@ -35,3 +35,4 @@ class DynamicList(Base):
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
+    company = relationship("Company")
