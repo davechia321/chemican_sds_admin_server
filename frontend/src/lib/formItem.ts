@@ -860,9 +860,9 @@ export const section15List = [
           '表示又は通知対象物質（名称等を表示し、又は通知すべき危険物及び有害物） ; Chemical Substances Requiring Labeling and Delivery of Documents, etc.',
       },
       {
-        text: 'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances',
+        text: '第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質） ; Guidelines for Carcinogenic Substances',
         value:
-          'がん原性に係る指針対象物質（健康障害を防止するための指針） ; Guidelines for Carcinogenic Substances',
+          '第 28 条第３項 健康障害を防止するための指針（がん原性に係る指針対象物質） ; Guidelines for Carcinogenic Substances',
       },
       {
         text: 'がん原性物質（安衛則）（作業記録等の30年保存対象物質）;',
@@ -1000,19 +1000,21 @@ export const section15List = [
           '事務所衛生基準規則 ; Ordinance on Health Standards in the Office',
       },
       {
-        text: 'リスクアセスメント対象物質 ; Substances reqiring Risk Assesment',
+        text: 'リスクアセスメント対象物質 ; Substances requiring Risk Assessment',
         value:
-          'リスクアセスメント対象物質 ; Substances reqiring Risk Assesment',
+          'リスクアセスメント対象物質 ; Substances requiring Risk Assessment',
       },
       {
         text: '危険有害化学物質等(規則第24条の14)',
-        value:
-          '危険有害化学物質等(規則第24条の14)',
+        value: '危険有害化学物質等(規則第24条の14)',
       },
       {
         text: '特定危険有害化学物質等(規則第24条の15)',
-        value:
-          '特定危険有害化学物質等(規則第24条の15)',
+        value: '特定危険有害化学物質等(規則第24条の15)',
+      },
+      {
+        text: '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
+        value: '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
       },
     ],
   },
