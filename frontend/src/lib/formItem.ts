@@ -1021,6 +1021,11 @@ export const section15List = [
         value:
           '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
       },
+      {
+        text: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+        value:
+          'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+      },
     ],
   },
   {
