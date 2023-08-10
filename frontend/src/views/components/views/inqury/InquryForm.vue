@@ -54,29 +54,29 @@
     <v-text-field
       :value="companyName"
       @input="updateCompanyName"
-      :rules="[required]"
+      :rules="[required, isCompanyName]"
       name="companyName"
       type="text"
       outlined
       dense
     />
 
-    <p class="mb-0">部署名</p>
+    <p class="mb-0">部署名（部署がない場合は「なし」と記載ください）</p>
     <v-text-field
       :value="department"
       @input="updateDepartment"
-      :rules="[required]"
+      :rules="[required, isDepartmentName]"
       name="department"
       type="text"
       outlined
       dense
     />
 
-    <p class="mb-0">役職・職位</p>
+    <p class="mb-0">役職・職位（役職がない場合は「なし」と記載ください）</p>
     <v-text-field
       :value="position"
       @input="updatePosition"
-      :rules="[required]"
+      :rules="[required, isPositionName]"
       name="position"
       type="text"
       outlined
@@ -100,7 +100,13 @@
 <script setup lang="ts">
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 
-import { phoneNumber, required } from '@/lib/rule';
+import {
+  phoneNumber,
+  required,
+  isCompanyName,
+  isDepartmentName,
+  isPositionName,
+} from '@/lib/rule';
 
 defineProps({
   isValidForm: {

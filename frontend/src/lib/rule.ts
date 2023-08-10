@@ -1,16 +1,19 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 
+import { FormItem } from '@/interfaces/lib/model';
 import { MAX_FILE_SIZE } from '@/lib/constant';
 import {
-  patternPassword,
-  patternPasswordForLogin,
-  patternNumberAndHyphen,
-  patternNumberAndAlphabetsAndHyphen,
-  nullCharacterRegex,
+  companyNamePattern,
+  departmentNamePattern,
   ipV4Regex,
   ipV6Regex,
+  nullCharacterRegex,
+  patternNumberAndAlphabetsAndHyphen,
+  patternNumberAndHyphen,
+  patternPassword,
+  patternPasswordForLogin,
+  positionNamePattern,
 } from '@/lib/regex';
-import { FormItem } from '@/interfaces/lib/model';
 
 export const required = (value: any): boolean | string => {
   return !!value || '必須';
@@ -47,6 +50,18 @@ export const phoneNumber = (value: any): boolean | string => {
     `半角数字（半角ハイフンなし）で入力してください。半角数字＋半角ハイフンへ自動変換されます。`
   );
 };
+
+export const isCompanyName = (value: any): boolean | string =>
+  !!value.match(companyNamePattern) ||
+  '企業名が無効です。企業名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
+
+export const isDepartmentName = (value: any): boolean | string =>
+  !!value.match(departmentNamePattern) ||
+  '部署名が無効です。部署名には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
+
+export const isPositionName = (value: any): boolean | string =>
+  !!value.match(positionNamePattern) ||
+  '役職・職位が無効です。役職・職位には日本語、アルファベット、数字等を使用してください（特殊文字等は文頭で使用できません）。';
 
 export const isNumberAndHyphen = (value: any): boolean | string =>
   !!value.match(patternNumberAndHyphen) ||

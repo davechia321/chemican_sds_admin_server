@@ -54,7 +54,7 @@
     <v-text-field
       :value="department"
       @input="updateDepartment"
-      :rules="[required]"
+      :rules="[required, isDepartmentName]"
       name="department"
       label="部署名"
       type="text"
@@ -66,7 +66,7 @@
     <v-text-field
       :value="position"
       @input="updatePosition"
-      :rules="[required]"
+      :rules="[required, isPositionName]"
       name="position"
       label="役職"
       type="text"
@@ -91,7 +91,13 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
-import { required, phoneNumber } from '@/lib/rule';
+import {
+  required,
+  phoneNumber,
+  isCompanyName,
+  isDepartmentName,
+  isPositionName,
+} from '@/lib/rule';
 
 defineProps({
   firstName: {

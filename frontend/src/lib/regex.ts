@@ -1,5 +1,7 @@
-export const patternPasswordForLogin = /^[A-Za-z0-9!"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.]{8,}$/g;
-export const patternPassword = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.])[A-Za-z\d!"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.]{8,}$/g;
+export const patternPasswordForLogin =
+  /^[A-Za-z0-9!"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.]{8,}$/g;
+export const patternPassword =
+  /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.])[A-Za-z\d!"#$%&'()*+,-./:;<=>?@[\\\]^_`{|}~.]{8,}$/g;
 export const patternNumberAndHyphen = /^[0-9\-]+$/g;
 export const patternNumberAndAlphabetsAndHyphen = /^[0-9a-zA-Z\-]+$/g;
 export const SYMBOL_REGEX = /[!-\/:-@\[-`{-~¥\.]/g;
@@ -25,3 +27,7 @@ export const ipV6Regex = `
   .trim();
 
 export const nullCharacterRegex = /\x00/g;
+
+export const companyNamePattern = /^[\p{L}\p{N}].*$/u;
+export const departmentNamePattern = /^[\p{L}\p{N}].*$/u;
+export const positionNamePattern = /^[\p{L}\p{N}].*$/u;
