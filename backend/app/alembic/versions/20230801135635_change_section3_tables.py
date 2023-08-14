@@ -119,14 +119,34 @@ def upgrade():
         """
     )
     op.alter_column(
-        "sds_section3_case",
+        "sds_section3_cas",
         "sds_section3_id",
         new_column_name="sds_section3_material_id",
     )
+    op.drop_column("sds_section3_material", "sds_product_id")
     pass
 
 
 def downgrade():
+    op.add_column(
+        "sds_section3_material",
+        sa.Column(
+            "sds_product_id",
+            sa.Integer(),
+            sa.ForeignKey("sds_product.id"),
+            nullable=True,
+            server_default=None,
+            index=True
+        ),
+    )
+    op.execute(
+        """
+        UPDATE sds_section3_material
+        SET sds_product_id = sds_section3.sds_product_id
+        FROM sds_section3
+        WHERE sds_section3_material.sds_section3_id = sds_section3.id;
+        """
+    )
     op.drop_column("sds_section3_material", "sds_section3_id")
     op.drop_table("sds_section3")
 
