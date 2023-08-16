@@ -1,20 +1,17 @@
-import time
+import datetime
 import os
 import re
-import datetime
+import time
 
-from sqlalchemy.orm import Session
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-
-from app.db.session import SessionLocal
 from app import crud, schemas
 from app.core.config import settings
+from app.db.session import SessionLocal
 from app.plugin.aws import send_email
 from app.plugin.slack import sendSlackNotification
-
-from PyPDF2 import PdfReader
 from google.cloud import storage
+from PyPDF2 import PdfReader
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
 
 
 def check_pdf_exists(blob) -> bool:
@@ -83,16 +80,17 @@ def check_sds_exists_and_password_protected(sdses, company, user):
 
     ※ このメールは ケミカン をご利用いただいているお客様に送信しています。
     送信専用アドレスのため、ご返信いただいてもお返事ができません。
-    あらかじめご了承ください。
+
+    ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
 
     ===================================
     株式会社ケミカン
     〒104-0045
     東京都中央区築地 3-7-1
 
-    会社ウェブサイト： https://goodmoneyger.com/
+    会社ウェブサイト： https://chemican.net/
     ケミカンウェブサイト： https://sdsocr.com/
-    お問い合わせ： support@sdsocr.com
+    お問い合わせ： n-mogi.r9i@chemican.net
     ===================================
     """,
             )

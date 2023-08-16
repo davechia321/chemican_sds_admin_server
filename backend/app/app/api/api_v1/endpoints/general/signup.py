@@ -1,6 +1,6 @@
 import os
 import uuid
-from datetime import timedelta, datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from app import crud, schemas
@@ -130,45 +130,32 @@ def create_company_with_user(
         activation_token = generate_jwt_token(uuid=user_id, delta=timedelta(hours=24))
         send_email(
             toList=[email],
-            subject=f"[ケミカン]アカウントのアクティベーションをお願いします - {last_name}様",
+            subject=f"[ケミカン]アカウントの登録完了をお願いします - {last_name}様",
             mime_type="html",
             content=f"""
 {last_name}様<br>
 <br>
 お世話になります。<br>
-ケミカンの利用にはアカウントのアクティベーションが必要となります。<br>
-<a href="{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}">こちら</a>からアカウントのアクティベーションをお願いします。<br><br>
-※アクティベーションの有効期限は24時間です。<br>
+この度はケミカンにご登録いただきありがとうございます。<br>
+以下のURLをクリックして、登録の完了をお願いいたします。<br>
 <br>
-SDSのデータ化は簡単２ステップです。<br>
-1. {settings.ORIGIN_URL}/#/login にログイン<br>
-2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
+{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}<br>
 <br>
-ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。<br>
-https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton<br>
-<br>
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
-<br>
-ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
-以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
-<br>
-https://meeting.eeasy.jp/t-shimizu/online<br>
-<br>
-どうぞよろしくお願いいたします。<br>
+URLの有効期限は24時間です。<br>
 <br>
 ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-あらかじめご了承ください。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
 <br>
 ===================================<br>
 株式会社ケミカン<br>
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://goodmoneyger.com/<br>
+会社ウェブサイト： https://chemican.net/<br>
 ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： sds-support@chemican.net<br>
+お問い合わせ： n-mogi.r9i@chemican.net<br>
 ===================================<br>
 """,
         )
@@ -228,13 +215,13 @@ def activate_user(
 
         send_email(
             toList=[user.email],
-            subject=f"[ケミカン]アカウント作成完了 - {user.last_name}様",
+            subject=f"[ケミカン] 登録が完了しました - {user.last_name}様",
             mime_type="html",
             content=f"""
 {user.last_name}様<br>
 <br>
 お世話になります。<br>
-ケミカンのアカウントのアクティベーションが完了いたしました。<br>
+ケミカンのご登録が完了いたしました。<br>
 本日から2週間、SDSは10枚までなら無料でデータ化できます。<br>
 ログインして、ぜひSDSをスキャンしてみてください。<br>
 <br>
@@ -248,12 +235,15 @@ def activate_user(
 ログインパスワードは、お客様が設定されたパスワードまたは招待メールに記載されております。<br>
 ——<br>
 <br>
+<br>
+<br>
+<br>
+<br>
 SDSのデータ化は簡単２ステップです。<br>
 1. {settings.ORIGIN_URL}/#/login にログイン<br>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
 <br>
-ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。<br>
-https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton<br>
+ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
@@ -261,22 +251,23 @@ https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content
 ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
 <br>
-https://meeting.eeasy.jp/t-shimizu/online<br>
+https://timerex.net/s/t-shimizu_3545_314c/a9707360<br>
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
 ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-あらかじめご了承ください。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
 <br>
 ===================================<br>
 株式会社ケミカン<br>
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://goodmoneyger.com/<br>
+会社ウェブサイト： https://chemican.net/<br>
 ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： sds-support@chemican.net<br>
+お問い合わせ： n-mogi.r9i@chemican.net<br>
 ===================================<br>
 """,
         )

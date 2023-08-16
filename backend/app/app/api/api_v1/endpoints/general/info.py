@@ -1,8 +1,7 @@
+import os
 from typing import Any
 
-import os
 import requests
-
 from app import schemas
 from app.constant.enum import PlanId
 from app.core.config import settings
@@ -77,46 +76,51 @@ def send_document(
             toList=[email],
             subject=f"[ケミカン][概要資料]の送付 - {last_name}様",
             files=[{"data": file, "name": "3minutes_chemican.pdf"}],
+            mime_type="html",
             content=f"""
-{last_name}様
-
-お世話になります。ケミカンです。
-ケミカンに興味を持っていただき、大変ありがとうございます。
-概要資料を送付いたしますので、ご査収ください。
-
-ケミカンは、無料アカウントを作成いただくと、2週間、10枚までなら無料でSDSをデータ化できます。
-ぜひ無料アカウントを作成し、お試しくださいませ。
-
-無料アカウントを作成する
-{settings.ORIGIN_URL}/#/signup
-
------
-ケミカンの詳しい説明は、以下のURLの「3分でわかるケミカン」をご覧ください。
-https://www.canva.com/design/DAFQ4lNQiEU/y4aELIZU2Vj1F44DS_45jg/edit?utm_content=DA[…]m_campaign=designshare&utm_medium=link2&utm_source=sharebutton
-
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
-
-ケミカンについて、オンラインで詳しくご説明することも可能です。
-以下の日程調整ツールでご都合の良い日時を1つお選びください。
-
-https://meeting.eeasy.jp/t-shimizu/online
-
-どうぞよろしくお願いいたします。
-
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-あらかじめご了承ください。
-
-===================================
-株式会社ケミカン
-〒104-0045
-東京都中央区築地 3-7-1
-
-会社ウェブサイト： https://goodmoneyger.com/
-ケミカンウェブサイト： https://sdsocr.com/
-お問い合わせ： sds-support@chemican.net
-===================================
+{last_name}様<br>
+<br>
+お世話になります。ケミカンです。<br>
+ケミカンに興味を持っていただき、大変ありがとうございます。<br>
+概要資料を送付いたしますので、ご査収ください。<br>
+<br>
+ケミカンは、無料アカウントを作成いただくと、2週間、10枚までなら無料でSDSをデータ化できます。<br>
+ぜひ無料アカウントを作成し、お試しくださいませ。<br>
+<br>
+無料アカウントを作成する<br>
+{settings.ORIGIN_URL}/#/signup<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+-----<br>
+ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
+<br>
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+<br>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+<br>
+https://timerex.net/s/t-shimizu_3545_314c/a9707360<br>
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.net/<br>
+ケミカンウェブサイト： https://sdsocr.com/<br>
+お問い合わせ： n-mogi.r9i@chemican.net<br>
+===================================<br>
 """,
         )
 
@@ -164,46 +168,51 @@ def post_quotation(
             toList=[email],
             subject=f"[ケミカンチェック][お見積書]の送付 - {user_name}様",
             files=[{"data": response.content, "name": "overview.pdf"}],
+            mime_type="html",
             content=f"""
-{user_name}様
-
-お世話になります。ケミカンです。
-ケミカンに興味を持っていただき、大変ありがとうございます。
-見積書を送付いたしますので、ご査収ください。
-
-ケミカンは、無料アカウントを作成いただくと、2週間、10枚までなら無料でSDSをデータ化できます。
-ぜひ無料アカウントを作成し、お試しくださいませ。
-
-無料アカウントを作成する
-{settings.ORIGIN_URL}/#/signup
-
------
-ケミカンの詳しい説明は、以下のURLの「3分でわかるケミカン」をご覧ください。
-https://www.canva.com/design/DAFQ4lNQiEU/y4aELIZU2Vj1F44DS_45jg/edit?utm_content=DA[…]m_campaign=designshare&utm_medium=link2&utm_source=sharebutton
-
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
-
-ケミカンについて、オンラインで詳しくご説明することも可能です。
-以下の日程調整ツールでご都合の良い日時を1つお選びください。
-
-https://meeting.eeasy.jp/t-shimizu/online
-
-どうぞよろしくお願いいたします。
-
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-あらかじめご了承ください。
-
-===================================
-株式会社ケミカン
-〒104-0045
-東京都中央区築地 3-7-1
-
-会社ウェブサイト： https://goodmoneyger.com/
-ケミカンウェブサイト： https://sdsocr.com/
-お問い合わせ： sds-support@chemican.net
-===================================
+{user_name}様<br>
+<br>
+お世話になります。ケミカンです。<br>
+ケミカンに興味を持っていただき、大変ありがとうございます。<br>
+見積書を送付いたしますので、ご査収ください。<br>
+<br>
+ケミカンは、無料アカウントを作成いただくと、2週間、10枚までなら無料でSDSをデータ化できます。<br>
+ぜひ無料アカウントを作成し、お試しくださいませ。<br>
+<br>
+無料アカウントを作成する<br>
+{settings.ORIGIN_URL}/#/signup<br>
+<br>
+<br>
+<br>
+<br>
+<br>
+-----<br>
+ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
+<br>
+なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
+そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
+<br>
+ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
+以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
+<br>
+https://timerex.net/s/t-shimizu_3545_314c/a9707360<br>
+<br>
+どうぞよろしくお願いいたします。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.net/<br>
+ケミカンウェブサイト： https://sdsocr.com/<br>
+お問い合わせ： n-mogi.r9i@chemican.net<br>
+===================================<br>
 """,
         )
 
