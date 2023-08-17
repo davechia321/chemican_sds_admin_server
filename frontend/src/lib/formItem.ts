@@ -1564,9 +1564,9 @@ export const section15List = [
     ja: '港則法  ; -',
     children: [
       {
-        text: 'その他の危険物・腐食性物質 ; Othe Harmful or Corrosive Substances',
+        text: 'その他の危険物・腐食性物質 ; Other Harmful or Corrosive Substances',
         value:
-          'その他の危険物・腐食性物質 ; Othe Harmful or Corrosive Substances',
+          'その他の危険物・腐食性物質 ; Other Harmful or Corrosive Substances',
       },
     ],
   },
