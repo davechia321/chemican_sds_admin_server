@@ -13,7 +13,7 @@ from app.api import deps
 from app.constant.constant import LIMIT
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.core.security import get_random_password_string
+from app.core.security import generate_jwt_token, get_random_password_string
 from app.crud.crud_stripe import (stripe_billing_portal_session_create,
                                   stripe_customer_create,
                                   stripe_payment_method_delete,
@@ -40,7 +40,6 @@ from app.schemas.sds_section15 import SdsSection15Update
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
-from app.core.security import generate_jwt_token
 from fastapi import (APIRouter, BackgroundTasks, Body, Depends, Form,
                      HTTPException, Path, Query)
 from fastapi.encoders import jsonable_encoder
@@ -910,21 +909,25 @@ def create_company_user(
 お世話になります。ケミカンです。<br>
 ケミカンは、SDSをアップロードするだけで、AI-OCRが自動でスキャンしデータ化するサービスです。<br>
 <br>
+以下のURLをクリックして、登録の完了をお願いいたします。<br>
 <br>
-ケミカンの利用にはアカウントのアクティベーションが必要となります。<br>
-<a href="{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}">こちら</a>からアカウントのアクティベーションの上、ログインをお願いいたします。<br>
+{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}<br>
 初期パスワード: {password}<br>
-※アクティベーションの有効期限は24時間です。<br>
+<br>
+URLの有効期限は24時間です。<br>
 <br>
 ぜひご利用くださいませ。<br>
+<br>
+<br>
+<br>
+<br>
 <br>
 -----<br>
 SDSのデータ化は簡単２ステップです。<br>
 1. {settings.ORIGIN_URL}/#/login にログイン<br>
 2. データ化したいSDSをアップロード（無料プランは上限10件）<br>
 <br>
-ケミカンの詳しい使い方については、以下のURLのガイドをご覧ください。<br>
-https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton<br>
+ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。<br>
 <br>
 なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。<br>
 そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。<br>
@@ -932,22 +935,23 @@ https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content
 ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
 <br>
-https://meeting.eeasy.jp/t-shimizu/online<br>
+https://timerex.net/s/t-shimizu_3545_314c/a9707360<br>
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
 ※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
 送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
-あらかじめご了承ください。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
 <br>
 ===================================<br>
 株式会社ケミカン<br>
 〒104-0045<br>
 東京都中央区築地 3-7-1<br>
 <br>
-会社ウェブサイト： https://goodmoneyger.com/<br>
+会社ウェブサイト： https://chemican.net/<br>
 ケミカンウェブサイト： https://sdsocr.com/<br>
-お問い合わせ： sds-support@chemican.net<br>
+お問い合わせ： n-mogi.r9i@chemican.net<br>
 ===================================<br>
             """,
         )
