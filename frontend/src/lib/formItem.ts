@@ -1016,6 +1016,11 @@ export const section15List = [
         text: '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
         value: '皮膚吸収性有害物質 ; Skin Absorbable Hazardous Substances',
       },
+      {
+        text: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+        value:
+          'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
+      },
     ],
   },
   {
@@ -1040,11 +1045,6 @@ export const section15List = [
         text: '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
         value:
           '有機シアン化合物から除かれるもの ; Substances Excluded from Organic Cyanide Compounds',
-      },
-      {
-        text: 'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
-        value:
-          'がん原性物質（作業記録等の30年保存対象物質） ; Carcinogenicity',
       },
     ],
   },
@@ -1564,9 +1564,9 @@ export const section15List = [
     ja: '港則法  ; -',
     children: [
       {
-        text: 'その他の危険物・腐食性物質 ; Othe Harmful or Corrosive Substances',
+        text: 'その他の危険物・腐食性物質 ; Other Harmful or Corrosive Substances',
         value:
-          'その他の危険物・腐食性物質 ; Othe Harmful or Corrosive Substances',
+          'その他の危険物・腐食性物質 ; Other Harmful or Corrosive Substances',
       },
     ],
   },
