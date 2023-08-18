@@ -589,13 +589,15 @@ export const actionsAdmin = {
     payload: {
       page: number;
       limit: number;
+      companyId: string;
     }
   ) {
     try {
       return await adminApi.adminGetDynamicLists(
         context.state.token,
         payload.page,
-        payload.limit
+        payload.limit,
+        payload.companyId
       );
     } catch (error) {
       // @ts-ignore

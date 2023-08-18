@@ -99,7 +99,8 @@ export const actionsMain = {
     try {
       await generalApi.signUp(payload);
       commitAddNotification(context, {
-        content: '入力されたメールアドレスにアクティベーション用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアクティベーションをお願いいたします。',
+        content:
+          '入力されたメールアドレスにアクティベーション用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアクティベーションをお願いいたします。',
         color: 'success',
       });
       await dispatchLogOut(context);
@@ -146,8 +147,7 @@ export const actionsMain = {
       }
     } catch (err) {
       commitAddNotification(context, {
-        content:
-          err?.response?.data?.detail,
+        content: err?.response?.data?.detail,
         color: 'error',
       });
       commitSetLogInError(context, true);
@@ -272,7 +272,7 @@ export const actionsMain = {
       // @ts-ignore
       if (error?.response?.status === 403) {
         await dispatchLogOut(context);
-      }      
+      }
       throw error;
     }
   },
@@ -508,16 +508,14 @@ export const actionsMain = {
       });
     }
   },
-  async actionActivateUser(
-    context: MainContext,
-    payload: { token: string }
-  ) {
+  async actionActivateUser(context: MainContext, payload: { token: string }) {
     const notificationActivating = {
       content: 'アカウントをアクティベーションしています。',
       showProgress: true,
     };
     const notificationActivated = {
-      content: 'アカウントのアクティベーションが完了しました。ログインをお願いいたします。',
+      content:
+        'アカウントのアクティベーションが完了しました。ログインをお願いいたします。',
       showProgress: false,
     };
     try {
@@ -543,7 +541,8 @@ export const actionsMain = {
       showProgress: true,
     };
     const notificationActivated = {
-      content: 'アクティベーションメールの送信が完了しました。24時間以内にアカウントをアクティベーションをしてください。',
+      content:
+        'アクティベーションメールの送信が完了しました。24時間以内にアカウントをアクティベーションをしてください。',
       showProgress: false,
     };
     try {
@@ -1178,6 +1177,76 @@ export const actionsMain = {
       throw error;
     }
   },
+
+  async actionGetDynamicList(
+    context: MainContext,
+    payload: {
+      dynamicListId: number;
+    }
+  ) {
+    try {
+      return await generalApi.getDynamicList(
+        context.state.token,
+        payload.dynamicListId
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionGetDynamicLists(
+    context: MainContext,
+    payload: {
+      page: number;
+      limit: number;
+    }
+  ) {
+    try {
+      return await generalApi.getDynamicLists(
+        context.state.token,
+        payload.page,
+        payload.limit
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionGetDynamicListResults(
+    context: MainContext,
+    payload: {
+      dynamicListId: number;
+    }
+  ) {
+    try {
+      return await generalApi.getDynamicListResults(
+        context.state.token,
+        payload.dynamicListId
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionGetExportDynamicListResults(
+    context: MainContext,
+    payload: {
+      dynamicListId: number;
+    }
+  ) {
+    try {
+      return await generalApi.getExportDynamicListResults(
+        context.state.token,
+        payload.dynamicListId
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
@@ -1197,7 +1266,9 @@ export const dispatchGetUserProfile = dispatch(
 export const dispatchSignUp = dispatch(actionsMain.actionSignUp);
 export const dispatchLogIn = dispatch(actionsMain.actionLogIn);
 export const dispatchLogOut = dispatch(actionsMain.actionLogOut);
-export const dispatchRegenerateActivationMail = dispatch(actionsMain.actionRegenerateActivationMail);
+export const dispatchRegenerateActivationMail = dispatch(
+  actionsMain.actionRegenerateActivationMail
+);
 export const dispatchUserLogOut = dispatch(actionsMain.actionUserLogOut);
 export const dispatchRemoveLogIn = dispatch(actionsMain.actionRemoveLogIn);
 export const dispatchRouteLoggedIn = dispatch(actionsMain.actionRouteLoggedIn);
@@ -1268,3 +1339,15 @@ export const dispatchGetGcsSignedUrl = dispatch(
   actionsMain.actionGetGcsSignedUrl
 );
 export const dispatchGetClientIp = dispatch(actionsMain.actionGetClientIp);
+export const dispatchGetDynamicList = dispatch(
+  actionsMain.actionGetDynamicList
+);
+export const dispatchGetDynamicLists = dispatch(
+  actionsMain.actionGetDynamicLists
+);
+export const dispatchGetDynamicListResults = dispatch(
+  actionsMain.actionGetDynamicListResults
+);
+export const dispatchGetExportDynamicListResults = dispatch(
+  actionsMain.actionGetExportDynamicListResults
+);

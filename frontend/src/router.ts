@@ -1,14 +1,14 @@
-import Vue from 'vue'
-import Router, { Route } from 'vue-router'
+import Vue from 'vue';
+import Router, { Route } from 'vue-router';
 
-import { store } from '@/store/index'
-import { dispatchCheckLoggedIn } from '@/store/main/actionsMain'
+import { store } from '@/store/index';
+import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
 import {
   readIsAdmin,
   readIsAssistantAndMore,
   readIsLoggedIn,
   readIsManagerAndMore,
-} from '@/store/main/getters'
+} from '@/store/main/getters';
 
 Vue.use(Router);
 
@@ -183,6 +183,22 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "processing-sds" */ './views/main/general/SdsSecondCheckDoneList.vue'
+            ),
+        },
+        {
+          path: 'sds/index/dynamic/list',
+          name: 'sdsDynamicList',
+          component: () =>
+            import(
+              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicList.vue'
+            ),
+        },
+        {
+          path: 'sds/index/dynamic/list/:id',
+          name: 'sdsDynamicListResult',
+          component: () =>
+            import(
+              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicListResult.vue'
             ),
         },
         {
@@ -393,6 +409,15 @@ export default new Router({
             ),
         },
         {
+          path: 'dynamiclist',
+          name: 'adminDynamicList',
+          props: true,
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/AdminDynamicList.vue'
+            ),
+        },
+        {
           path: 'sds/index/all',
           name: 'adminSdsList',
           props: true,
@@ -409,23 +434,6 @@ export default new Router({
               next({ name: 'adminSdsBeforeStart' });
             }
           },
-          {
-            path: 'dynamic/List',
-            name: 'adminDynamicList',
-            props: true,
-            component: () =>
-              import(
-                /* webpackChunkName: "sds-list" */ './views/main/admin/AdminDynamicList.vue'
-              ),
-            beforeEnter: async (to: Route, from: Route, next) => {
-              const hasAdminRole = await readIsManagerAndMore(store);
-  
-              if (hasAdminRole) {
-                next();
-              } else {
-                next({ name: 'adminSdsBeforeStart' });
-              }
-            },
         },
       ],
     },

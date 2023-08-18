@@ -115,11 +115,19 @@ export const adminApi = {
       authHeaders(token)
     );
   },
-  async adminGetDynamicLists(token: string, page: number, limit: number) {
-    const query = qs.stringify(
-      { page: page, limit: limit },
-      { indices: false }
-    );
+  async adminGetDynamicLists(
+    token: string,
+    page: number,
+    limit: number,
+    companyId: string
+  ) {
+    const queryParams: any = { page: page, limit: limit };
+
+    if (companyId) {
+      queryParams.company_id = companyId;
+    }
+
+    const query = qs.stringify(queryParams, { indices: false });
 
     return axios.get<AdminGetDynamicLists>(
       `${apiUrl}/api/v1/admin/dynamic_lists?${query}`,
