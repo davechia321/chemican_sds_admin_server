@@ -24,7 +24,7 @@ def read_dynamic_lists(
     *,
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = 50,
-    page: Optional[int] = 1,
+    page: Optional[int] = 0,
     company_id: Optional[str] = None,
     current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:

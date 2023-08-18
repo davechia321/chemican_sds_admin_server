@@ -35,3 +35,5 @@ class DynamicListResult(Base):
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
+
+    sds = relationship("Sds", back_populates="dynamic_list_result")

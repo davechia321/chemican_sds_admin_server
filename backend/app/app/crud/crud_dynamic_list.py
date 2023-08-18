@@ -17,10 +17,7 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         )
         return data
 
-
-    def get_multi(
-        self, db: Session, *, limit: int, skip: int
-    ) -> list[DynamicList]:
+    def get_multi(self, db: Session, *, limit: int, skip: int) -> list[DynamicList]:
         data = (
             db.query(DynamicList)
             .filter(DynamicList.deleted_at.is_(None))  # noqa
@@ -43,11 +40,12 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         )
         return data
 
-
+    # 動的リスト（親）は物理削除した方がいいかも
     def delete(self, db: Session, *, id: int) -> Optional[DynamicList]:
-        data = db.query(DynamicList).filter(DynamicList.id == id).first()
-        data.deleted_at = datetime.now()
+        obj = db.query(DynamicList).get(id)
+        db.delete(obj)
+        db_obj = db.commit()
+        return db_obj
 
-        return data
 
 dynamic_list = CRUDDynamicList(DynamicList)

@@ -17,8 +17,10 @@ from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_section as admin_sds_section
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
-from app.api.api_v1.endpoints.general import (company, info, login, sds,
-                                              signup, stripe, users, utils)
+from app.api.api_v1.endpoints.general import (company, dynamic_list,
+                                              dynamic_list_result, info, login,
+                                              sds, signup, stripe, users,
+                                              utils)
 from app.core.config import settings
 from fastapi import APIRouter
 
@@ -31,6 +33,8 @@ api_router.include_router(users.router, prefix="/users", tags=["users"])
 api_router.include_router(sds.router, prefix="/sdses", tags=["sdses"])
 api_router.include_router(company.router, prefix="/companies", tags=["companies"])
 api_router.include_router(utils.router, prefix="/utils", tags=["utils"])
+api_router.include_router(dynamic_list.router, prefix="/dynamic_lists", tags=["dynamic_lists"])
+api_router.include_router(dynamic_list_result.router, prefix="/dynamic_list_results", tags=["dynamic_list_results"])
 
 if settings.ENV == "development" or settings.ENV == "test" or settings.ENV == "stg":
     api_router.include_router(stripe.router, prefix="/stripe", tags=["stripe"])

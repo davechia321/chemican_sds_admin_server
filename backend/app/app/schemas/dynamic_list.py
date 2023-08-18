@@ -49,3 +49,26 @@ class DynamicListsWithTotal(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class DynamicList4User(BaseModel):
+    name: str
+    description: Optional[str] = None
+    created_by: str
+    total: int
+    updated_at: datetime
+
+
+class DynamicListInDBBase4User(DynamicList4User):
+    id: int
+
+    class Config:
+        orm_mode = True
+
+
+class DynamicListsWithTotal4User(BaseModel):
+    total: int
+    items: list[DynamicListInDBBase4User]
+
+    class Config:
+        orm_mode = True

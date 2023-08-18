@@ -1,0 +1,89 @@
+import os
+from datetime import datetime
+from io import BytesIO
+from typing import Any, Dict, List, Optional
+
+from app import crud
+from app.api import deps
+from app.models.user import User
+from app.plugin.cloud_logger import CloudLogger
+from app.schemas.dynamic_list_result import DynamicListResultInDBBaseForUser
+from fastapi import APIRouter, Depends
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jose import jwt
+from openpyxl import load_workbook
+from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+router = APIRouter()
+cloud_logger = CloudLogger()
+
+
+def export_to_excel(data: List[DynamicListResultInDBBaseForUser]) -> BytesIO:
+    template_path = "list_export.xlsx"
+    wb = load_workbook(template_path)
+    ws = wb.active
+
+    # A2セルから順々にデータを書き出す
+    row_num = 2
+    for item in data:
+        # データのマッピング
+        ws[f"A{row_num}"] = item.sds.name
+        ws[f"B{row_num}"] = " | ".join([product.name for product in item.sds.sds_products])
+        ws[f"C{row_num}"] = item.sds.note
+        ws[f"D{row_num}"] = item.sds.revised_at
+        ws[f"E{row_num}"] = item.updated_at
+        ws[f"F{row_num}"] = f"{os.getenv('ORIGIN_URL')}/#/dashboard/sds/index/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}"
+        
+        row_num += 1
+
+    file_stream = BytesIO()
+    wb.save(file_stream)
+    file_stream.seek(0)
+    return file_stream
+
+
+@router.get("/{dynamic_list_id}", response_model=List[DynamicListResultInDBBaseForUser])
+def read_dynamic_list_result(
+    *,
+    dynamic_list_id: int,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+) -> Any:
+    try:
+        dynamic_list_results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_company_id(db=db, dynamic_list_id=dynamic_list_id, company_id=current_user.company_id)
+
+        if not dynamic_list_results:
+            raise ValueError("指定されたIDのDynamicListResultは存在しません。")
+
+        return dynamic_list_results
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+    
+
+@router.get("/{dynamic_list_id}/export", tags=["exports"])
+def export_dynamic_list_result(
+    *,
+    dynamic_list_id: int,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+) -> Any:
+    try:
+        dynamic_list_results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_company_id(db=db, dynamic_list_id=dynamic_list_id, company_id=current_user.company_id)
+
+        if not dynamic_list_results:
+            raise ValueError("指定されたIDのDynamicListResultは存在しません。")
+
+        excel_data = export_to_excel(dynamic_list_results)
+        filename = f"dynamic_list_result_{dynamic_list_id}.xlsx"
+
+        return StreamingResponse(excel_data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f"attachment; filename={filename}"})
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
