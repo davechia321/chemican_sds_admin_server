@@ -38,6 +38,7 @@ def read_dynamic_lists(
             dl.updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(db=db, dynamic_list_id=dl.id, company_id=current_user.company_id) or None
 
         total = len(dynamic_lists)
+        dynamic_lists = sorted(dynamic_lists, key=lambda x: x.updated_at or datetime.min, reverse=True)
 
         return DynamicListsWithTotal4User(total=total, items=dynamic_lists)
 

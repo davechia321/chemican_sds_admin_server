@@ -28,7 +28,7 @@
           </td>
           <td>{{ item.total }}</td>
           <td>{{ item.description }}</td>
-          <td>{{ item.updated_at }}</td>
+          <td>{{ formatToDate(item.updated_at) }}</td>
           <td>ケミカン運営</td>
         </tr>
       </template>

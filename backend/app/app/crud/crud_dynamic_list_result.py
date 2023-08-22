@@ -73,7 +73,7 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
 
 
     def get_all_by_dynamic_list_id(self, db: Session, dynamic_list_id: int) -> List[DynamicListResult]:
-        return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult).all()
+        return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id).all()
 
 
 dynamic_list_result = CRUDDynamicListResult(DynamicListResult)

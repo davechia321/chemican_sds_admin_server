@@ -56,7 +56,7 @@ class DynamicList4User(BaseModel):
     description: Optional[str] = None
     created_by: str
     total: int
-    updated_at: datetime
+    updated_at: Optional[datetime] = None
 
 
 class DynamicListInDBBase4User(DynamicList4User):
