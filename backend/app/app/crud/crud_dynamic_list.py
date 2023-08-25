@@ -17,15 +17,17 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         )
         return data
 
-    def get_multi(self, db: Session, *, limit: int, skip: int) -> list[DynamicList]:
-        data = (
-            db.query(DynamicList)
-            .filter(DynamicList.deleted_at.is_(None))  # noqa
-            .offset(skip)
-            .limit(limit)
-            .all()
-        )
+    def get_multi(self, db: Session, *, limit: Optional[int] = None, skip: Optional[int] = None) -> list[DynamicList]:
+        query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None))  # noqa
+
+        if skip is not None:
+            query = query.offset(skip)
+        if limit is not None:
+            query = query.limit(limit)
+
+        data = query.all()
         return data
+
 
     def get_multi_by_company_id(
         self, db: Session, *, company_id: str, limit: int, skip: int

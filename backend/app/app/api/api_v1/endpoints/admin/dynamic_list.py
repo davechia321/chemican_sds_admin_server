@@ -1,3 +1,4 @@
+import json
 import os
 from datetime import datetime
 from typing import Any, Optional
@@ -12,6 +13,8 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from google.cloud import tasks_v2
+from google.protobuf import timestamp_pb2
 from jose import jwt
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -105,6 +108,62 @@ def delete_dynamic_list(
         db.commit()
 
         return dynamic_list
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.post("/task_queue")
+def get_task_queue(
+    *,
+    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    try:
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
+        access_token = jwt.encode(
+            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+        )
+
+        if authorization.credentials != access_token:
+            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+       
+
+        dynamic_lists = crud.dynamic_list.get_multi(db=db)
+
+        client = tasks_v2.CloudTasksClient()
+        queue_name = client.queue_path('sds-scan', 'us-central1', os.environ.get('CLOUD_TASKS_DYNAMIC_LIST_QUEUE'))
+
+        for dynamic_list in dynamic_lists:
+            url = f"{os.environ.get('ORIGIN_URL')}/api/v1/admin/dynamic_list_results/"
+
+            post_payload = {
+                "dynamic_list_id": dynamic_list.id,
+                "company_id": dynamic_list.company_id,
+                "query": dynamic_list.query,
+            }
+
+            task = {
+                'http_request': {
+                    'http_method': 'POST',
+                    'url': url,
+                    'headers': {
+                        'Authorization': f"Bearer {access_token}",
+                        'Content-Type': 'application/json'
+                    },
+                    'body': json.dumps(post_payload).encode('utf-8')
+                }
+            }
+            # Cloud Tasks API call
+            response = client.create_task(request={"parent": queue_name, "task": task})
+            
+        return JSONResponse(status_code=200, content="OK",)
+
 
     except Exception as e:
         db.rollback()

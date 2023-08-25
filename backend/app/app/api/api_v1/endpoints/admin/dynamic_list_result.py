@@ -27,15 +27,26 @@ cloud_logger = CloudLogger()
 def create_dynamic_list_result(
     *,
     obj_in: DynamicListResultQuery,
+    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
     db: Session = Depends(deps.get_db),
-    current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
+        access_token = jwt.encode(
+            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+        )
+
+        if authorization.credentials != access_token:
+            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+
         query_string = obj_in.query.strip().lower()
 
         if not query_string.startswith("select"):
             raise ValueError("SELECT文以外は実行できません。")
-        
+
         results = list(db.execute(text(obj_in.query)))
 
         # 全ての前回の結果を取得
@@ -51,7 +62,7 @@ def create_dynamic_list_result(
             db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db, dynamic_list_id = obj_in.dynamic_list_id, sds_id = result.uuid)
 
             if db_obj:
-                crud.dynamic_list_result.update(db=db, id=db_obj.id)
+                pass
             else:
                 new_obj = DynamicListResultCreate(
                     dynamic_list_id=obj_in.dynamic_list_id,
