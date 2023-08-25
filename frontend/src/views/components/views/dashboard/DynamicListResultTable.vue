@@ -10,10 +10,16 @@
       :loading="isLoading"
       @update:page="updatePage($event)"
       @update:items-per-page="updateItemsPerPage($event)"
-      :footer-props="footerProps"
+      hide-default-footer
     >
       <template v-slot:item.name="{ item, index }">
-        <div v-if="!item.deleted_at" class="sds-list-pdf-name">
+        <div
+          v-if="!item.deleted_at"
+          class="sds-list-pdf-name d-flex flex-row align-start"
+        >
+          <div :class="newLabel(item.updated_at) ? 'new-label' : 'fake-label'">
+            NEW
+          </div>
           <v-icon
             class="mr-3"
             @click.stop="emits('showSdsDetail', item, index)"
@@ -74,14 +80,7 @@
           {{ formatToDate(item.updated_at) }}
         </div>
       </template>
-      <template v-slot:footer.page-text>
-        <v-select
-          label="ページ選択"
-          :items="pageSelectItems"
-          :value="page"
-          @input="updatePage"
-        />
-      </template>
+      <template v-slot:footer.page-text> </template>
     </v-data-table>
   </div>
 </template>
@@ -228,6 +227,16 @@ const overageWarning = (reviseDate: string | undefined): string => {
     : '';
 };
 
+const newLabel = (updatedAt: string | undefined): boolean => {
+  if (!updatedAt) {
+    return false;
+  }
+
+  return new Date().getTime() - DateTime.fromISO(updatedAt) <= 1209600000
+    ? true
+    : false;
+};
+
 const pageSelectItems = computed((): Array<FormItem> => {
   return [...Array(Math.ceil(props.total / props.itemsPerPage)).keys()].map(
     (i) => {
@@ -241,3 +250,23 @@ const pageSelectItems = computed((): Array<FormItem> => {
   );
 });
 </script>
+<style scoped lang="scss">
+.new-label {
+  color: #fff;
+  background-color: #0f8277;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  margin-right: 5px;
+  border-radius: 5px;
+}
+::v-deep .v-data-table__wrapper tbody tr td {
+  padding: 10px !important;
+  cursor: pointer;
+}
+.fake-label {
+  color: transparent;
+  background-color: transparent;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+</style>

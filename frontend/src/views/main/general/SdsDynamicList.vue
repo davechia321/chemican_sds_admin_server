@@ -13,9 +13,7 @@
               :total="total"
               :dynamicLists.sync="dynamicLists"
               :isLoading="isLoadingSdses"
-              @fetchItems="
-                fetchCompanySdses(), fetchCompanySdsesCountWithCondition()
-              "
+              @fetchItems="fetchDynamicLists()"
             />
           </div>
         </div>

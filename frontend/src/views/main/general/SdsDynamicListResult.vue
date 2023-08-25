@@ -1170,7 +1170,6 @@ export default defineComponent({
       });
       if (res) {
         companyFiles.value.splice(0);
-        console.log(res.data);
         companyFiles.value.push(
           ...res.data.map((x) => {
             return {

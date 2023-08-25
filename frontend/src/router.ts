@@ -186,7 +186,7 @@ export default new Router({
             ),
         },
         {
-          path: 'sds/index/dynamic/list',
+          path: 'dynamic/list',
           name: 'sdsDynamicList',
           component: () =>
             import(
@@ -194,7 +194,7 @@ export default new Router({
             ),
         },
         {
-          path: 'sds/index/dynamic/list/:id',
+          path: 'dynamic/list/:id',
           name: 'sdsDynamicListResult',
           component: () =>
             import(
