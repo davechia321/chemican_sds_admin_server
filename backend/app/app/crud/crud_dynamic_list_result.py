@@ -76,4 +76,15 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
         return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id).all()
 
 
+    def count(self, db: Session, *, company_id: Optional[str] = None) -> int:
+        if company_id is None:
+            return db.query(DynamicListResult).filter(DynamicListResult.deleted_at.is_(None)).count()
+        else:
+            return (
+                db.query(DynamicListResult)
+                .filter(DynamicListResult.company_id == company_id)
+                .filter(DynamicListResult.deleted_at.is_(None))
+                .count()
+            )
+
 dynamic_list_result = CRUDDynamicListResult(DynamicListResult)

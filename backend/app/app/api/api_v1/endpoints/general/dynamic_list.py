@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 router = APIRouter()
 cloud_logger = CloudLogger()
 
-@router.get("/", response_model=DynamicListsWithTotal4User)
+@router.get("", response_model=DynamicListsWithTotal4User)
 def read_dynamic_lists(
     *,
     db: Session = Depends(deps.get_db),
@@ -37,7 +37,7 @@ def read_dynamic_lists(
             dl.total = crud.dynamic_list_result.get_dynamic_list_result_count_by_list_id(db=db, dynamic_list_id=dl.id, company_id=current_user.company_id)
             dl.updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(db=db, dynamic_list_id=dl.id, company_id=current_user.company_id) or None
 
-        total = len(dynamic_lists)
+        total = crud.dynamic_list.count(db=db, company_id=current_user.company_id)
         dynamic_lists = sorted(dynamic_lists, key=lambda x: x.updated_at or datetime.min, reverse=True)
 
         return DynamicListsWithTotal4User(total=total, items=dynamic_lists)

@@ -36,7 +36,7 @@ def export_to_excel(data: List[DynamicListResultInDBBaseForUser]) -> BytesIO:
         ws[f"C{row_num}"] = item.sds.note
         ws[f"D{row_num}"] = item.sds.revised_at
         ws[f"E{row_num}"] = item.updated_at
-        ws[f"F{row_num}"] = f"{os.getenv('ORIGIN_URL')}/#/dashboard/sds/index/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}"
+        ws[f"F{row_num}"] = f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}"
         
         row_num += 1
 

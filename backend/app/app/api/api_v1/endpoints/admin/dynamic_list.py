@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 router = APIRouter()
 cloud_logger = CloudLogger()
 
-@router.get("/", response_model=DynamicListsWithTotal)
+@router.get("", response_model=DynamicListsWithTotal)
 def read_dynamic_lists(
     *,
     db: Session = Depends(deps.get_db),
@@ -36,11 +36,12 @@ def read_dynamic_lists(
 
         if company_id is None:
             dynamic_lists = crud.dynamic_list.get_multi(db=db, limit=limit, skip=skip)
+            total = crud.dynamic_list.count(db=db)
         else:
             dynamic_lists = crud.dynamic_list.get_multi_by_company_id(
                 db=db, company_id=company_id, limit=limit, skip=skip
             )
-        total = len(dynamic_lists)
+            total = crud.dynamic_list.count(db=db, company_id=company_id)
 
         return DynamicListsWithTotal(total=total, items=dynamic_lists)
 
@@ -49,7 +50,7 @@ def read_dynamic_lists(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/", response_model=DynamicListInDBBase)
+@router.post("", response_model=DynamicListInDBBase)
 def create_dynamic_list(
     *,
     obj_in: DynamicListCreate,
@@ -132,7 +133,6 @@ def get_task_queue(
 
         if authorization.credentials != access_token:
             return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
-       
 
         dynamic_lists = crud.dynamic_list.get_multi(db=db)
 
@@ -140,8 +140,7 @@ def get_task_queue(
         queue_name = client.queue_path('sds-scan', 'us-central1', os.environ.get('CLOUD_TASKS_DYNAMIC_LIST_QUEUE'))
 
         for dynamic_list in dynamic_lists:
-            url = f"{os.environ.get('ORIGIN_URL')}/api/v1/admin/dynamic_list_results/"
-
+            url = f"{os.environ.get('BACKEND_API_URL')}/api/v1/admin/dynamic_list_results/"
             post_payload = {
                 "dynamic_list_id": dynamic_list.id,
                 "company_id": dynamic_list.company_id,

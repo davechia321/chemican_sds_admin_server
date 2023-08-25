@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 router = APIRouter()
 cloud_logger = CloudLogger()
 
-
+# Temporary Redirectになるので、下記ハイフンは消さないこと
 @router.post("/", response_model=None)
 def create_dynamic_list_result(
     *,
