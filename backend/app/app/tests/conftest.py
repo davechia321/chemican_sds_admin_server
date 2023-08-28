@@ -19,6 +19,8 @@ from app.models.assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment
 from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.company import Company
+from app.models.dynamic_list import DynamicList
+from app.models.dynamic_list_result import DynamicListResult
 from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
 from app.models.sds_section1 import (SdsSection1Importer,
@@ -3471,6 +3473,14 @@ def create_assistant_log_assort() -> AssistantLogAssort:
 @pytest.fixture(scope="function")
 def teardown_before_test():
     session = SessionLocal()
+    session.query(DynamicListResult).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(DynamicList).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(AssistantLogSection8).delete()
     session.commit()
 
@@ -3622,6 +3632,14 @@ def teardown_before_test():
 @pytest.fixture(scope="function")
 def teardown():
     yield
+    session = SessionLocal()
+    session.query(DynamicListResult).delete()
+    session.commit()
+
+    session = SessionLocal()
+    session.query(DynamicList).delete()
+    session.commit()
+
     session = SessionLocal()
     session.query(AssistantLogCrossCheckComment).delete()
     session.commit()
@@ -5936,3 +5954,59 @@ def mock_send_email(mocker):
         "boto3.client", return_value=client,
     )
     yield
+
+
+@pytest.fixture(scope="function")
+def create_dynamic_lists():
+    session = SessionLocal()
+    dynamic_list_in = schemas.DynamicListCreate(
+        name="テスト",
+        description="テスト",
+        created_by="テスト",
+        query="SELECT * FROM sds",
+        company_id=customer_company_uuid,
+    )
+    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    res = copy.deepcopy(dynamic_list)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_dynamic_lists_with_admin_company():
+    session = SessionLocal()
+    dynamic_list_in = schemas.DynamicListCreate(
+        name="テスト",
+        description="テスト",
+        created_by="テスト",
+        query="SELECT * FROM sds",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+    )
+    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    res = copy.deepcopy(dynamic_list)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_dynamic_list_results():
+    session = SessionLocal()
+    dynamic_list_in = schemas.DynamicListCreate(
+        name="テスト",
+        description="テスト",
+        created_by="テスト",
+        query="SELECT * FROM sds",
+        company_id=customer_company_uuid,
+    )
+    dynamic_list = crud.dynamic_list.create(session, obj_in=dynamic_list_in)  # noqa: F841
+    res = copy.deepcopy(dynamic_list)
+
+    dynamic_list_result_in = schemas.DynamicListResultCreate(
+        company_id=customer_company_uuid,
+        dynamic_list_id=res.id,
+        sds_id=customer_company_sds_uuid,
+    )
+    dynamic_list_result = crud.dynamic_list_result.create(session, obj_in=dynamic_list_result_in)  # noqa: F841
+    res2 = copy.deepcopy(dynamic_list_result)
+    session.commit()
+    return res2
