@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Optional
+from typing import Any, Dict, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Json, validator
 
 
 # Shared properties
@@ -10,6 +10,7 @@ class DynamicList(BaseModel):
     description: Optional[str] = None
     created_by: str
     query: str
+    highlight: Dict[str, Any] = {}
     company_id: str
 
 

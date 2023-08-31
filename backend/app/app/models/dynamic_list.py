@@ -4,6 +4,7 @@ from app.constant.enum import PlanId
 from app.db.base_class import Base
 from app.models.m_plan import MPlan  # noqa
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
@@ -32,7 +33,9 @@ class DynamicList(Base):
     description = Column(String, index=True)
     created_by = Column(String, index=True)
     query = Column(String)
+    highlight = Column(JSONB, nullable=True)
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
     company = relationship("Company")
+    

@@ -27,6 +27,7 @@ def upgrade():
     sa.Column('description', sa.String(), nullable=True),
     sa.Column('created_by', sa.String(), nullable=True),
     sa.Column('query', sa.String(), nullable=True),
+    sa.Column('highlight', postgresql.JSONB(), nullable=True),
     sa.Column('company_id', sa.String(), nullable=False),
     sa.ForeignKeyConstraint(['company_id'], ['company.uuid'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')

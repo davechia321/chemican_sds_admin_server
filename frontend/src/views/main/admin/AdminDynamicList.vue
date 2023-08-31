@@ -77,6 +77,12 @@
                 outlined
                 dense
               />
+              <p class="mb-0">ハイライト</p>
+              <v-treeview
+                selectable
+                item-disabled="locked"
+                :items="highlightItems"
+              ></v-treeview>
             </v-card-text>
 
             <v-divider></v-divider>
@@ -132,6 +138,270 @@ import {
 import { useCompanyComposable } from '@/views/composables/main/admin/useCompany';
 
 const { companyList, getCompanies } = useCompanyComposable();
+const highlightItems = [
+  {
+    id: 100,
+    name: '全て',
+    children: [
+      {
+        id: 0,
+        name: '0. 基礎情報',
+        children: [
+          {
+            id: 1,
+            name: 'SDSアップロード日',
+          },
+          {
+            id: 2,
+            name: '作成日・発行日・制定日',
+          },
+          {
+            id: 3,
+            name: '最新の更新日・改訂日',
+          },
+          {
+            id: 4,
+            name: 'ステータス',
+          },
+          {
+            id: 5,
+            name: '備考欄',
+          },
+        ],
+      },
+      {
+        id: 6,
+        name: '1. 製品情報',
+        children: [
+          {
+            id: 7,
+            name: '商品名・製品名・化学物質等の名称',
+          },
+        ],
+      },
+      {
+        id: 8,
+        name: '1. 会社情報',
+        children: [
+          {
+            id: 9,
+            name: 'タイプ',
+          },
+          {
+            id: 10,
+            name: '名前',
+          },
+          {
+            id: 11,
+            name: '住所',
+          },
+          {
+            id: 12,
+            name: '電話番号',
+          },
+          {
+            id: 13,
+            name: 'メールアドレス',
+          },
+        ],
+      },
+      {
+        id: 14,
+        name: '2. 物理化学的危険性',
+        children: [
+          {
+            id: 15,
+            name: '項目',
+          },
+          {
+            id: 16,
+            name: '区分',
+          },
+          {
+            id: 17,
+            name: '区分（自由入力）',
+          },
+        ],
+      },
+      {
+        id: 18,
+        name: '2. GHSラベル',
+        children: [
+          {
+            id: 19,
+            name: '爆弾の爆発',
+          },
+          {
+            id: 20,
+            name: '炎',
+          },
+          {
+            id: 21,
+            name: '円上の炎',
+          },
+          {
+            id: 22,
+            name: 'ガスボンベ',
+          },
+          {
+            id: 23,
+            name: '腐食性',
+          },
+          {
+            id: 24,
+            name: 'どくろ',
+          },
+          {
+            id: 25,
+            name: '感嘆符',
+          },
+          {
+            id: 26,
+            name: '健康有害性',
+          },
+          {
+            id: 27,
+            name: '環境',
+          },
+          {
+            id: 28,
+            name: '注意喚起語',
+          },
+        ],
+      },
+      {
+        id: 29,
+        name: '3. 組織及び製品情報',
+        children: [
+          {
+            id: 30,
+            name: '構成',
+          },
+          {
+            id: 31,
+            name: '化学物質名',
+          },
+          {
+            id: 32,
+            name: 'CAS番号',
+          },
+          {
+            id: 33,
+            name: '化審法番号',
+          },
+          {
+            id: 34,
+            name: '安衛法番号',
+          },
+          {
+            id: 35,
+            name: '含有割合・含有量・濃度',
+          },
+          {
+            id: 36,
+            name: '単位',
+          },
+        ],
+      },
+      {
+        id: 37,
+        name: '8. 曝露限界値',
+        children: [
+          {
+            id: 38,
+            name: '成分名',
+          },
+          {
+            id: 40,
+            name: 'CAS',
+          },
+          {
+            id: 41,
+            name: '区分',
+          },
+          {
+            id: 42,
+            name: 'ppm',
+          },
+          {
+            id: 43,
+            name: 'mg/m3',
+          },
+          {
+            id: 44,
+            name: 'その他',
+          },
+        ],
+      },
+      {
+        id: 45,
+        name: '9. 物理的及び化学的性質',
+        children: [
+          {
+            id: 46,
+            name: '外観',
+          },
+          {
+            id: 47,
+            name: '物理的状態',
+          },
+          {
+            id: 48,
+            name: '形状・性状',
+          },
+          {
+            id: 49,
+            name: '引火点',
+          },
+          {
+            id: 50,
+            name: '計測方法・測定方法・方法',
+          },
+          {
+            id: 51,
+            name: '沸点',
+          },
+          {
+            id: 52,
+            name: '計測方法・測定方法・方法',
+          },
+        ],
+      },
+      {
+        id: 53,
+        name: '14. 輸送上の注意',
+        children: [
+          {
+            id: 54,
+            name: 'UN番号',
+          },
+        ],
+      },
+      {
+        id: 55,
+        name: '15. 適用法令',
+        children: [
+          {
+            id: 56,
+            name: '成分名',
+          },
+          {
+            id: 57,
+            name: 'CAS',
+          },
+          {
+            id: 57,
+            name: '該当する法令',
+          },
+          {
+            id: 58,
+            name: '該当しない（非該当）法令',
+          },
+        ],
+      },
+    ],
+  },
+];
 
 const dynamicLists = ref<dynamicList[]>([]);
 const total = ref(0);
