@@ -101,7 +101,7 @@ def upgrade():
             sa.ForeignKey("sds_section3.id"),
             nullable=True,
             server_default=None,
-            index=True
+            index=True,
         ),
     )
     op.execute(
@@ -164,12 +164,17 @@ def downgrade():
         ALTER INDEX idx_sds_section3_material_created_at RENAME TO idx_sds_section3_created_at;
         ALTER INDEX idx_sds_section3_material_material_name RENAME TO idx_sds_section3_material_name;
         ALTER INDEX idx_sds_section3_material_sds_id RENAME TO idx_sds_section3_sds_id;
-        ALTER INDEX idx_sds_section3_material_sds_product_id RENAME TO idx_sds_section3_sds_product_id;
+        ALTER INDEX ix_sds_section3_material_sds_product_id RENAME TO idx_sds_section3_sds_product_id;
         """
     )
     op.execute(
         """
         ALTER SEQUENCE sds_section3_material_id_seq RENAME TO sds_section3_id_seq;
         """
+    )
+    op.alter_column(
+        "sds_section3_cas",
+        "sds_section3_material_id",
+        new_column_name="sds_section3_id",
     )
     pass
