@@ -21,7 +21,7 @@ def upgrade():
     op.add_column(
         "sds_section8_acgih",
         sa.Column(
-            "concentration", sa.Float(), nullable=False, server_default="0",
+            "concentration", sa.Float(), nullable=True, server_default=None,
         ),
     )
     op.alter_column(
@@ -46,14 +46,14 @@ def upgrade():
     )
     op.add_column(
         "sds_section8_acgih",
-        sa.Column("amount", sa.Float(), nullable=False, server_default="0",),
+        sa.Column("amount", sa.Float(), nullable=True, server_default=None,),
     )
 
     # SdsSection8JSOH
     op.add_column(
         "sds_section8_jsoh",
         sa.Column(
-            "concentration", sa.Float(), nullable=False, server_default="0",
+            "concentration", sa.Float(), nullable=True, server_default=None,
         ),
     )
     op.alter_column(
@@ -78,14 +78,14 @@ def upgrade():
     )
     op.add_column(
         "sds_section8_jsoh",
-        sa.Column("amount", sa.Float(), nullable=False, server_default="0",),
+        sa.Column("amount", sa.Float(), nullable=True, server_default=None,),
     )
 
     # SdsSection8DNELDMEL
     op.add_column(
         "sds_section8_dnel_dmel",
         sa.Column(
-            "concentration", sa.Float(), nullable=False, server_default="0",
+            "concentration", sa.Float(), nullable=True, server_default=None,
         ),
     )
     op.alter_column(
@@ -110,7 +110,7 @@ def upgrade():
     )
     op.add_column(
         "sds_section8_dnel_dmel",
-        sa.Column("amount", sa.Float(), nullable=False, server_default="0",),
+        sa.Column("amount", sa.Float(), nullable=True, server_default=None,),
     )
     op.execute(
         "UPDATE sds_section8_acgih SET concentration_unit = 'ppm', amount_unit = 'mg/m3';"
@@ -124,22 +124,22 @@ def upgrade():
     op.execute(
         """
         UPDATE sds_section8_acgih SET
-        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(ppm), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, '0'),
-        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, '0');
+        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(concentration_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL),
+        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL);
         """
     )
     op.execute(
         """
         UPDATE sds_section8_jsoh SET
-        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(ppm), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, '0'),
-        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, '0');
+        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(concentration_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL),
+        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL);
         """
     )
     op.execute(
         """
         UPDATE sds_section8_dnel_dmel SET
-        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(ppm), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, '0'),
-        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, '0');
+        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(concentration_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL),
+        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL);
         """
     )
 

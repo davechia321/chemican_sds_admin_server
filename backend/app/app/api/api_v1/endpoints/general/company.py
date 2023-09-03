@@ -147,10 +147,10 @@ class SdsUpdateBodySection8ACGIH(BaseModel):
     id: int
     sds_product_id: int
     category: str
-    concentration: float
+    concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
-    amount: float
+    amount: Optional[float]
     amount_note: str
     amount_unit: str
     other: str
@@ -180,10 +180,10 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    concentration: float
+    concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
-    amount: float
+    amount: Optional[float]
     amount_note: str
     amount_unit: str
     other: str
@@ -212,10 +212,10 @@ class SdsUpdateBodySection8JSOH(BaseModel):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    concentration: float
+    concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
-    amount: float
+    amount: Optional[float]
     amount_note: str
     amount_unit: str
     other: str
@@ -448,10 +448,10 @@ class GetSdsSection8ACGIHMaterial(BaseModel):
 
 class GetSdsSection8ACGIH(BaseModel):
     category: str
-    concentration: float
+    concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
-    amount: float
+    amount: Optional[float]
     amount_note: str
     amount_unit: str
     other: str
@@ -484,10 +484,10 @@ class GetSdsSection8DNELDMEL(BaseModel):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    concentration: float
+    concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
-    amount: float
+    amount: Optional[float]
     amount_note: str
     amount_unit: str
     other: str
@@ -519,10 +519,10 @@ class GetSdsSection8JSOH(BaseModel):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    concentration: float
+    concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
-    amount: float
+    amount: Optional[float]
     amount_note: str
     amount_unit: str
     other: str

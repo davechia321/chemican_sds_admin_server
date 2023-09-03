@@ -159,10 +159,10 @@ class SdsSection8ACGIH(Base):
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=False)
     category = Column(String, server_default="", nullable=False)
-    concentration = Column(Float, server_default="0", nullable=False)
+    concentration = Column(Float, server_default=None, nullable=True)
     concentration_note = Column(String, server_default="", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
-    amount = Column(Float, server_default="0", nullable=False)
+    amount = Column(Float, server_default=None, nullable=True)
     amount_note = Column(String, server_default="", nullable=False)
     amount_unit = Column(String, server_default="", nullable=False)
     other = Column(String, server_default="", nullable=False)
@@ -191,10 +191,10 @@ class SdsSection8ACGIH(Base):
         sds_id: str,
         sds_product_id: Optional[int],
         category: str,
-        concentration: float,
+        concentration: Optional[float],
         concentration_unit: str,
         concentration_note: str,
-        amount: float,
+        amount: Optional[float],
         amount_unit: str,
         amount_note: str,
         other: str,
@@ -332,10 +332,10 @@ class SdsSection8JSOH(Base):
     category_concentration = Column(String, server_default="", nullable=False)
     category_dust = Column(String, server_default="", nullable=False)
     category_dust_respirable = Column(String, server_default="", nullable=False)
-    concentration = Column(Float, server_default="0", nullable=False)
+    concentration = Column(Float, server_default=None, nullable=True)
     concentration_note = Column(String, server_default="", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
-    amount = Column(Float, server_default="0", nullable=False)
+    amount = Column(Float, server_default=None, nullable=True)
     amount_note = Column(String, server_default="", nullable=False)
     amount_unit = Column(String, server_default="", nullable=False)
     other = Column(String, server_default="", nullable=False)
@@ -366,10 +366,10 @@ class SdsSection8JSOH(Base):
         category_concentration: str,
         category_dust: str,
         category_dust_respirable: str,
-        concentration: float,
+        concentration: Optional[float],
         concentration_unit: str,
         concentration_note: str,
-        amount: float,
+        amount: Optional[float],
         amount_unit: str,
         amount_note: str,
         other: str,
@@ -510,10 +510,10 @@ class SdsSection8DNELDMEL(Base):
     category_term = Column(String, server_default="", nullable=False)
     category_dust_route = Column(String, server_default="", nullable=False)
     category_measurement = Column(String, server_default="", nullable=False)
-    concentration = Column(Float, server_default="0", nullable=False)
+    concentration = Column(Float, server_default=None, nullable=True)
     concentration_note = Column(String, server_default="", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
-    amount = Column(Float, server_default="0", nullable=False)
+    amount = Column(Float, server_default=None, nullable=True)
     amount_note = Column(String, server_default="", nullable=False)
     amount_unit = Column(String, server_default="", nullable=False)
     other = Column(String, server_default="", nullable=False)
@@ -547,10 +547,10 @@ class SdsSection8DNELDMEL(Base):
         category_term: str,
         category_dust_route: str,
         category_measurement: str,
-        concentration: float,
+        concentration: Optional[float],
         concentration_unit: str,
         concentration_note: str,
-        amount: float,
+        amount: Optional[float],
         amount_unit: str,
         amount_note: str,
         other: str,
