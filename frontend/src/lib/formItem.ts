@@ -200,8 +200,12 @@ export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
 
 export const section2GhsBombList: Array<FormItem> = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   {
     text: '不安定爆発物 ; Unstable Explosive',
@@ -217,8 +221,12 @@ export const section2GhsBombList: Array<FormItem> = [
 
 export const section2GhsFlammableGasesList: Array<FormItem> = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -226,8 +234,12 @@ export const section2GhsFlammableGasesList: Array<FormItem> = [
 
 export const section2GhsAerosolsList: Array<FormItem> = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -235,16 +247,24 @@ export const section2GhsAerosolsList: Array<FormItem> = [
 
 export const section2GhsOxidizingGasesList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
 ];
 
 export const section2GhsGasesUnderPressureList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '圧縮ガス ; Compressed gas', value: '圧縮ガス ; Compressed gas' },
   { text: '液化ガス ; Liquefied gas', value: '液化ガス ; Liquefied gas' },
@@ -257,8 +277,12 @@ export const section2GhsGasesUnderPressureList = [
 
 export const section2GhsFlammableLiquidsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -267,16 +291,24 @@ export const section2GhsFlammableLiquidsList = [
 ];
 export const section2GhsFlammableSolidsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
 ];
 export const section2GhsSelfReactiveList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: 'タイプ A ; TypeA', value: 'タイプ A ; TypeA' },
   { text: 'タイプ B ; TypeB', value: 'タイプ B ; TypeB' },
@@ -288,30 +320,46 @@ export const section2GhsSelfReactiveList = [
 ];
 export const section2GhsPyrophoricLiquidsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
 ];
 export const section2GhsPyrophoricSolidsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
 ];
 export const section2GhsSelfHeatingList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
 ];
 export const section2GhsSubstancesAndMixturesList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -319,8 +367,12 @@ export const section2GhsSubstancesAndMixturesList = [
 ];
 export const section2GhsOxidizingLiquidsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -328,8 +380,12 @@ export const section2GhsOxidizingLiquidsList = [
 ];
 export const section2GhsOxidizingSolidsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -337,8 +393,12 @@ export const section2GhsOxidizingSolidsList = [
 ];
 export const section2GhsOrganicPeroxidesList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: 'タイプ A ; TypeA', value: 'タイプ A ; TypeA' },
   { text: 'タイプ B ; TypeB', value: 'タイプ B ; TypeB' },
@@ -350,15 +410,23 @@ export const section2GhsOrganicPeroxidesList = [
 ];
 export const section2GhsCorrosiveToMetalsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
 ];
 export const section2GhsDesensitizedExplosivesList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -367,8 +435,12 @@ export const section2GhsDesensitizedExplosivesList = [
 ];
 export const section2GhsAcuteToxicityOralList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -378,8 +450,12 @@ export const section2GhsAcuteToxicityOralList = [
 ];
 export const section2GhsAcuteToxicityDermalList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -389,8 +465,12 @@ export const section2GhsAcuteToxicityDermalList = [
 ];
 export const section2GhsAcuteToxicityInhalationGasesList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -400,8 +480,12 @@ export const section2GhsAcuteToxicityInhalationGasesList = [
 ];
 export const section2GhsAcuteToxicityInhalationVapoursList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -411,8 +495,12 @@ export const section2GhsAcuteToxicityInhalationVapoursList = [
 ];
 export const section2GhsAcuteToxicityInhalationDustsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -422,8 +510,12 @@ export const section2GhsAcuteToxicityInhalationDustsList = [
 ];
 export const section2GhsAcuteToxicityInhalationMistsList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -433,8 +525,12 @@ export const section2GhsAcuteToxicityInhalationMistsList = [
 ];
 export const section2GhsSkinCorrosionIrritationList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分1A ; Category1A', value: '区分1A ; Category1A' },
@@ -445,8 +541,12 @@ export const section2GhsSkinCorrosionIrritationList = [
 ];
 export const section2GhsSeriousEyeDamageIrritationList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -455,8 +555,12 @@ export const section2GhsSeriousEyeDamageIrritationList = [
 ];
 export const section2GhsRespiratorySensitizationList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分1A ; Category1A', value: '区分1A ; Category1A' },
@@ -464,15 +568,23 @@ export const section2GhsRespiratorySensitizationList = [
 ];
 export const section2GhsSkinSensitizationList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
 ];
 export const section2GhsGermCellMutagenicityList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分1A ; Category1A', value: '区分1A ; Category1A' },
@@ -481,8 +593,12 @@ export const section2GhsGermCellMutagenicityList = [
 ];
 export const section2GhsCarcinogenicityList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分1A ; Category1A', value: '区分1A ; Category1A' },
@@ -491,8 +607,12 @@ export const section2GhsCarcinogenicityList = [
 ];
 export const section2GhsReproductiveToxicitiesList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分1A ; Category1A', value: '区分1A ; Category1A' },
@@ -524,8 +644,12 @@ export const section2GhsReproductiveHazardsList = [
 ];
 export const section2GhsSpecificTargetOrganToxicitySingleExposuresList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -603,8 +727,12 @@ export const section2GhsSpecificTargetOrganToxicitySingleHazardsList = [
 ];
 export const section2GhsSpecificTargetOrganToxicityRepeatedExposuresList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -681,16 +809,24 @@ export const section2GhsSpecificTargetOrganToxicityRepeatedHazardsList = [
 ];
 export const section2GhsAspirationHazardList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
 ];
 export const section2GhsHazardousToTheAquaticEnvironmentAcuteList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -698,8 +834,12 @@ export const section2GhsHazardousToTheAquaticEnvironmentAcuteList = [
 ];
 export const section2GhsHazardousToTheAquaticEnvironmentLongTermList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
   { text: '区分2 ; Category2', value: '区分2 ; Category2' },
@@ -708,8 +848,12 @@ export const section2GhsHazardousToTheAquaticEnvironmentLongTermList = [
 ];
 export const section2GhsHazardousToTheOzoneLayerList = [
   {
-    text: '区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
+  },
+  {
+    text: '区分外・分類対象外 ; Not classified (Not applicable)',
+    value: '区分外・分類対象外 ; Not classified (Not applicable)',
   },
   { text: '区分1 ; Category1', value: '区分1 ; Category1' },
 ];
