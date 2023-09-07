@@ -40,6 +40,8 @@ pandera = "^0.13.4"
 hubspot-api-client = "^7.5.0"
 google-cloud-logging = "^3.5.0"
 pypdf2 = "^3.0.1"
+google-cloud-tasks = "^2.14.1"
+protobuf = "^4.24.1"
 
 [tool.poetry.dev-dependencies]
 python = "^3.9.7"

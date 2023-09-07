@@ -1,20 +1,14 @@
 from datetime import date, datetime
 from typing import List, Optional
 
-from pydantic import BaseModel
-
-from app.schemas.sds_product import SdsProductBase, SdsProductCreate, SdsProductUpdate
-from app.schemas.sds_section8 import (
-    SdsSection8Base,
-    SdsSection8Create,
-    SdsSection8Update,
-)
-from app.schemas.sds_section14 import (
-    SdsSection14Base,
-    SdsSection14Create,
-    SdsSection14Update,
-)
+from app.schemas.sds_product import (SdsProductBase, SdsProductCreate,
+                                     SdsProductUpdate)
+from app.schemas.sds_section8 import (SdsSection8Base, SdsSection8Create,
+                                      SdsSection8Update)
+from app.schemas.sds_section14 import (SdsSection14Base, SdsSection14Create,
+                                       SdsSection14Update)
 from app.schemas.sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate
+from pydantic import BaseModel
 
 
 # Shared properties
@@ -102,3 +96,27 @@ class Sds(SdsInDBBase):
 # Additional properties stored in DB
 class SdsInDB(SdsInDBBase):
     hashed_password: str
+
+
+class SdsProductForUser(BaseModel):
+    name: str
+
+    class Config:
+        orm_mode = True
+
+
+class SdsForUser(BaseModel):
+    uuid: str
+    name: str
+    timestamp: int
+    company_id: str
+    updated_by: str
+    note: str
+    status_id: int
+    sds_products: List[SdsProductForUser]
+    published_at: Optional[date] = None
+    revised_at: Optional[date] = None
+    deleted_at: Optional[datetime] = None
+
+    class Config:
+        orm_mode = True

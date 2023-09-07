@@ -31,3 +31,4 @@ export const nullCharacterRegex = /\x00/g;
 export const companyNamePattern = /^[\p{L}\p{N}].*$/u;
 export const departmentNamePattern = /^[\p{L}\p{N}].*$/u;
 export const positionNamePattern = /^[\p{L}\p{N}].*$/u;
+export const sqlSelectRegex = /^\s*SELECT\s/i;

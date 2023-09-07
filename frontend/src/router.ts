@@ -4,10 +4,10 @@ import Router, { Route } from 'vue-router';
 import { store } from '@/store/index';
 import { dispatchCheckLoggedIn } from '@/store/main/actionsMain';
 import {
-  readIsLoggedIn,
   readIsAdmin,
-  readIsManagerAndMore,
   readIsAssistantAndMore,
+  readIsLoggedIn,
+  readIsManagerAndMore,
 } from '@/store/main/getters';
 
 Vue.use(Router);
@@ -26,6 +26,21 @@ export default new Router({
       path: '/demo',
       component: () =>
         import(/* webpackChunkName: "login" */ './views/main/general/Demo.vue'),
+    },
+    {
+      path: '/sample',
+      name: 'sample',
+      component: () => import('./views/main/general/SampleDashboard.vue'),
+    },
+    {
+      path: '/sample2',
+      name: 'sample2',
+      component: () => import('./views/main/general/SampleDashboard2.vue'),
+    },
+    {
+      path: '/admin/sample',
+      name: 'adminSample',
+      component: () => import('./views/main/general/SampleAdminDashboard.vue'),
     },
     {
       path: '/',
@@ -168,6 +183,22 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "processing-sds" */ './views/main/general/SdsSecondCheckDoneList.vue'
+            ),
+        },
+        {
+          path: 'dynamic/list',
+          name: 'sdsDynamicList',
+          component: () =>
+            import(
+              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicList.vue'
+            ),
+        },
+        {
+          path: 'dynamic/list/:id',
+          name: 'sdsDynamicListResult',
+          component: () =>
+            import(
+              /* webpackChunkName: "processing-sds" */ './views/main/general/SdsDynamicListResult.vue'
             ),
         },
         {
@@ -375,6 +406,15 @@ export default new Router({
           component: () =>
             import(
               /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCrossCheckDetail.vue'
+            ),
+        },
+        {
+          path: 'dynamiclist',
+          name: 'adminDynamicList',
+          props: true,
+          component: () =>
+            import(
+              /* webpackChunkName: "sds-list" */ './views/main/admin/AdminDynamicList.vue'
             ),
         },
         {

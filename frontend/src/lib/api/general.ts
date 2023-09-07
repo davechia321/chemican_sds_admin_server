@@ -20,6 +20,7 @@ import {
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
 } from '@/interfaces/api/general/company';
+import { GetDynamicLists } from '@/interfaces/api/general/dynamicList';
 import {
   InquiryRequestBody,
   QuotationRequestBody,
@@ -106,15 +107,8 @@ export const generalApi = {
       token,
     });
   },
-  async regenerateActivationMail(
-    data: {
-      email: string;
-    },
-  ) {
-    return axios.post(
-      `${apiUrl}/api/v1/activation/regeneration`,
-      data,
-    );
+  async regenerateActivationMail(data: { email: string }) {
+    return axios.post(`${apiUrl}/api/v1/activation/regeneration`, data);
   },
   async activateUser(data: { token: string }) {
     return axios.put(`${apiUrl}/api/v1/signup/activation`, data);
@@ -356,6 +350,37 @@ export const generalApi = {
     return axios.get(
       `${apiUrl}/api/v1/utils/get-client-ip`,
       authHeaders(token)
+    );
+  },
+  async getDynamicList(token: string, dynamicListId: number) {
+    return axios.get<GetDynamicLists>(
+      `${apiUrl}/api/v1/dynamic_lists/${dynamicListId}`,
+      authHeaders(token)
+    );
+  },
+  async getDynamicLists(token: string, page: number, limit: number) {
+    const queryParams: any = { page: page, limit: limit };
+
+    const query = qs.stringify(queryParams, { indices: false });
+
+    return axios.get<GetDynamicLists>(
+      `${apiUrl}/api/v1/dynamic_lists?${query}`,
+      authHeaders(token)
+    );
+  },
+  async getDynamicListResults(token: string, dynamicListId: number) {
+    return axios.get(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}`,
+      authHeaders(token)
+    );
+  },
+  async getExportDynamicListResults(token: string, dynamicListId: number) {
+    return axios.get(
+      `${apiUrl}/api/v1/dynamic_list_results/${dynamicListId}/export`,
+      {
+        ...authHeaders(token),
+        responseType: 'blob',
+      }
     );
   },
 };

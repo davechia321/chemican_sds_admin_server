@@ -1,22 +1,16 @@
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel
-
-from app.schemas.sds_section1 import (
-    SdsSection1ImporterBase,
-    SdsSection1ImporterCreate,
-    SdsSection1ImporterDelete,
-    SdsSection1ImporterUpdate,
-    SdsSection1ManufacturerBase,
-    SdsSection1ManufacturerCreate,
-    SdsSection1ManufacturerDelete,
-    SdsSection1ManufacturerUpdate,
-)
+from app.schemas.sds_section1 import (SdsSection1ImporterBase,
+                                      SdsSection1ImporterCreate,
+                                      SdsSection1ImporterDelete,
+                                      SdsSection1ImporterUpdate,
+                                      SdsSection1ManufacturerBase,
+                                      SdsSection1ManufacturerCreate,
+                                      SdsSection1ManufacturerDelete,
+                                      SdsSection1ManufacturerUpdate)
 from app.schemas.sds_section2_ghs import (
-    SdsSection2GhsBase,
-    SdsSection2GhsCreate,
-    SdsSection2GhsDelete,
+    SdsSection2GhsBase, SdsSection2GhsCreate, SdsSection2GhsDelete,
     SdsSection2GhsReproductiveToxicityBase,
     SdsSection2GhsReproductiveToxicityCreate,
     SdsSection2GhsReproductiveToxicityDelete,
@@ -28,47 +22,30 @@ from app.schemas.sds_section2_ghs import (
     SdsSection2GhsToxicitySingleExposureBase,
     SdsSection2GhsToxicitySingleExposureCreate,
     SdsSection2GhsToxicitySingleExposureDelete,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
-)
-from app.schemas.sds_section2_label import (
-    SdsSection2LabelBase,
-    SdsSection2LabelCreate,
-    SdsSection2LabelDelete,
-    SdsSection2LabelUpdate,
-)
-from app.schemas.sds_section3 import (
-    SdsSection3Base,
-    SdsSection3Create,
-    SdsSection3Delete,
-    SdsSection3Update,
-)
-from app.schemas.sds_section8 import (
-    SdsSection8ACGIHBase,
-    SdsSection8ACGIHCreate,
-    SdsSection8ACGIHDelete,
-    SdsSection8ACGIHUpdate,
-    SdsSection8DNELDMELBase,
-    SdsSection8DNELDMELCreate,
-    SdsSection8DNELDMELDelete,
-    SdsSection8DNELDMELUpdate,
-    SdsSection8JSOHBase,
-    SdsSection8JSOHCreate,
-    SdsSection8JSOHDelete,
-    SdsSection8JSOHUpdate,
-)
-from app.schemas.sds_section9 import (
-    SdsSection9Base,
-    SdsSection9Create,
-    SdsSection9Delete,
-    SdsSection9Update,
-)
-from app.schemas.sds_section15 import (
-    SdsSection15Base,
-    SdsSection15Update,
-    SdsSection15CasDelete,
-    SdsSection15Delete,
-)
+    SdsSection2GhsToxicitySingleExposureUpdate, SdsSection2GhsUpdate)
+from app.schemas.sds_section2_label import (SdsSection2LabelBase,
+                                            SdsSection2LabelCreate,
+                                            SdsSection2LabelDelete,
+                                            SdsSection2LabelUpdate)
+from app.schemas.sds_section3 import (SdsSection3Base, SdsSection3Create,
+                                      SdsSection3Delete, SdsSection3Update)
+from app.schemas.sds_section8 import (SdsSection8ACGIHBase,
+                                      SdsSection8ACGIHCreate,
+                                      SdsSection8ACGIHDelete,
+                                      SdsSection8ACGIHUpdate,
+                                      SdsSection8DNELDMELBase,
+                                      SdsSection8DNELDMELCreate,
+                                      SdsSection8DNELDMELDelete,
+                                      SdsSection8DNELDMELUpdate,
+                                      SdsSection8JSOHBase,
+                                      SdsSection8JSOHCreate,
+                                      SdsSection8JSOHDelete,
+                                      SdsSection8JSOHUpdate)
+from app.schemas.sds_section9 import (SdsSection9Base, SdsSection9Create,
+                                      SdsSection9Delete, SdsSection9Update)
+from app.schemas.sds_section15 import (SdsSection15Base, SdsSection15CasDelete,
+                                       SdsSection15Delete, SdsSection15Update)
+from pydantic import BaseModel
 
 
 # Shared properties
@@ -193,3 +170,11 @@ class SdsProduct(SdsProductInDBBase):
 # Additional properties stored in DB
 class SdsProductInDB(SdsProductInDBBase):
     hashed_password: str
+
+
+class SdsProductInDBBaseForUser(BaseModel):
+    id: Optional[int] = None
+    name: str
+
+    class Config:
+        orm_mode = True

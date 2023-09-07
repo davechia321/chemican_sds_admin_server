@@ -11,6 +11,13 @@ import {
   SdsAdminShowResponse,
 } from '@/interfaces/api/admin/company';
 import {
+  AdminCreateDynamicListRequestBody,
+  AdminCreateDynamicListResponse,
+  AdminGetDynamicLists,
+  AdminUpdateDynamicListRequestBody,
+  AdminUpdateDynamicListResponse,
+} from '@/interfaces/api/admin/dynamicList';
+import {
   AdminUpdateSdsRequestBody,
   AdminUpdateSdsResponse,
   DeleteSdsesRequestBody,
@@ -108,6 +115,52 @@ export const adminApi = {
       authHeaders(token)
     );
   },
+  async adminGetDynamicLists(
+    token: string,
+    page: number,
+    limit: number,
+    companyId: string
+  ) {
+    const queryParams: any = { page: page, limit: limit };
+
+    if (companyId) {
+      queryParams.company_id = companyId;
+    }
+
+    const query = qs.stringify(queryParams, { indices: false });
+
+    return axios.get<AdminGetDynamicLists>(
+      `${apiUrl}/api/v1/admin/dynamic_lists?${query}`,
+      authHeaders(token)
+    );
+  },
+  async adminCreateDynamicList(
+    token: string,
+    data: AdminCreateDynamicListRequestBody
+  ) {
+    return axios.post<AdminCreateDynamicListResponse>(
+      `${apiUrl}/api/v1/admin/dynamic_lists`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async adminUpdateDynamicList(
+    token: string,
+    id: number,
+    data: AdminUpdateDynamicListRequestBody
+  ) {
+    return axios.put<AdminUpdateDynamicListResponse>(
+      `${apiUrl}/api/v1/admin/dynamic_lists/${id}`,
+      data,
+      authHeaders(token)
+    );
+  },
+  async adminDeleteDynamicList(token: string, id: number) {
+    return axios.delete(
+      `${apiUrl}/api/v1/admin/dynamic_lists/${id}`,
+      authHeaders(token)
+    );
+  },
   async passwordRecovery(email: string) {
     return axios.post(`${apiUrl}/api/v1/password-recovery/${email}`);
   },
@@ -117,15 +170,8 @@ export const adminApi = {
       token,
     });
   },
-  async adminRegenerateActivationMail(
-    data: {
-      email: string;
-    },
-  ) {
-    return axios.post(
-      `${apiUrl}/api/v1/admin/activation/regeneration`,
-      data,
-    );
+  async adminRegenerateActivationMail(data: { email: string }) {
+    return axios.post(`${apiUrl}/api/v1/admin/activation/regeneration`, data);
   },
   async getAdminSdses(
     token: string,
@@ -392,7 +438,12 @@ export const adminApi = {
     sdsId: string,
     comment: string
   ) {
-    const payload = { user_id: userId, sds_id: sdsId, assistant_log_cross_check_id: assistantLogCrossCheckId, comment: comment };
+    const payload = {
+      user_id: userId,
+      sds_id: sdsId,
+      assistant_log_cross_check_id: assistantLogCrossCheckId,
+      comment: comment,
+    };
 
     return axios.put(
       `${apiUrl}/api/v1/admin/assistant/log/cross/checks/${assistantLogCrossCheckId}/to_assistant_checking`,

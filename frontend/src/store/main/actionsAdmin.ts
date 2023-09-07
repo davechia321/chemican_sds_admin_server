@@ -1,6 +1,8 @@
 import {
-  AdminUpdateSdsRequestBody
-} from '@/interfaces/api/admin/sds';
+  AdminCreateDynamicListRequestBody,
+  AdminUpdateDynamicListRequestBody,
+} from '@/interfaces/api/admin/dynamicList';
+import { AdminUpdateSdsRequestBody } from '@/interfaces/api/admin/sds';
 import {
   AdminCreateUserRequestBody,
   AdminUpdateUserRequestBody,
@@ -20,11 +22,11 @@ import { ActionContext } from 'vuex';
 import { State } from '../state';
 import {
   commitAddNotification,
+  commitRemoveNotification,
   commitSetLogInError,
   commitSetLoggedIn,
   commitSetToken,
   commitSetUserProfile,
-  commitRemoveNotification,
 } from './mutations';
 
 export type MainContext = ActionContext<MainState, State>;
@@ -101,7 +103,8 @@ export const actionsAdmin = {
       showProgress: true,
     };
     const notificationActivated = {
-      content: 'アクティベーションメールの送信が完了しました。24時間以内にアカウントをアクティベーションをしてください。',
+      content:
+        'アクティベーションメールの送信が完了しました。24時間以内にアカウントをアクティベーションをしてください。',
       showProgress: false,
     };
     try {
@@ -581,6 +584,93 @@ export const actionsAdmin = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionAdminGetDynamicLists(
+    context: MainContext,
+    payload: {
+      page: number;
+      limit: number;
+      companyId: string;
+    }
+  ) {
+    try {
+      return await adminApi.adminGetDynamicLists(
+        context.state.token,
+        payload.page,
+        payload.limit,
+        payload.companyId
+      );
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+  async actionAdminCreateDynamicList(
+    context: MainContext,
+    payload: AdminCreateDynamicListRequestBody
+  ) {
+    try {
+      const response = await adminApi.adminCreateDynamicList(
+        context.state.token,
+        payload
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: '動的リストを作成しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+  async actionAdminUpdateDynamicList(
+    context: MainContext,
+    payload: {
+      id: number;
+      payload: AdminUpdateDynamicListRequestBody;
+    }
+  ) {
+    try {
+      const response = await adminApi.adminUpdateDynamicList(
+        context.state.token,
+        payload.id,
+        payload.payload
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: '動的リストを更新しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
+
+  async actionAdminDeleteDynamicList(
+    context: MainContext,
+    payload: {
+      id: number;
+    }
+  ) {
+    try {
+      const response = await adminApi.adminDeleteDynamicList(
+        context.state.token,
+        payload.id
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: '動的リストを削除しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 
   async actionAdminGetCompanies(context: MainContext) {
     try {
@@ -657,10 +747,11 @@ export const actionsAdmin = {
     }
   ) {
     try {
-      const response = await adminApi.adminUpdateAssistantLogCrossCheckToAssistantDone(
-        context.state.token,
-        payload.assistantLogCrossCheckId,
-      );
+      const response =
+        await adminApi.adminUpdateAssistantLogCrossCheckToAssistantDone(
+          context.state.token,
+          payload.assistantLogCrossCheckId
+        );
       commitAddNotification(context, {
         content: 'ダブルチェック前SDSにステータス変更しました',
         color: 'success',
@@ -687,13 +778,14 @@ export const actionsAdmin = {
     }
   ) {
     try {
-      const response = await adminApi.adminUpdateAssistantLogCrossCheckToAssistantChecking(
-        context.state.token,
-        payload.assistantLogCrossCheckId,
-        payload.userId,
-        payload.sdsId,
-        payload.comment
-      );
+      const response =
+        await adminApi.adminUpdateAssistantLogCrossCheckToAssistantChecking(
+          context.state.token,
+          payload.assistantLogCrossCheckId,
+          payload.userId,
+          payload.sdsId,
+          payload.comment
+        );
       commitAddNotification(context, {
         content: '作業中SDSにステータス変更しました',
         color: 'success',
@@ -1667,7 +1759,9 @@ export const dispatchRouteAdminLoggedIn = dispatch(
 export const dispatchRouteAdminLogOut = dispatch(
   actionsAdmin.actionRouteAdminLogOut
 );
-export const dispatchAdminRegenerateActivationMail = dispatch(actionsAdmin.actionAdminRegenerateActivationMail);
+export const dispatchAdminRegenerateActivationMail = dispatch(
+  actionsAdmin.actionAdminRegenerateActivationMail
+);
 export const dispatchAdminGetSds = dispatch(actionsAdmin.actionAdminGetSds);
 export const dispatchGetAdminSdses = dispatch(actionsAdmin.actionGetAdminSdses);
 export const dispatchGetAdminAssistantLogsWithSds = dispatch(
@@ -1724,6 +1818,18 @@ export const dispatchAdminUpdateUser = dispatch(
 );
 export const dispatchAdminDeleteUser = dispatch(
   actionsAdmin.actionAdminDeleteUser
+);
+export const dispatchAdminGetDynamicLists = dispatch(
+  actionsAdmin.actionAdminGetDynamicLists
+);
+export const dispatchAdminCreateDynamicList = dispatch(
+  actionsAdmin.actionAdminCreateDynamicList
+);
+export const dispatchAdminUpdateDynamicList = dispatch(
+  actionsAdmin.actionAdminUpdateDynamicList
+);
+export const dispatchAdminDeleteDynamicList = dispatch(
+  actionsAdmin.actionAdminDeleteDynamicList
 );
 export const dispatchAdminGetCompanies = dispatch(
   actionsAdmin.actionAdminGetCompanies
