@@ -88,6 +88,15 @@
         <p>
           PDFをアップロードするだけで、必要情報を正確にデータ化。<br />AI-OCRと人力チェックによって精度99%を実現します。<br />データはExcelでダウンロードできるので様々な業務に活用できます。
         </p>
+        <br />
+        <p>
+          <span class="font-weight-bold">導入いただいている企業様</span>
+          <div class="testimonial-wrapper">
+            <img src="/img/top/kao_logo.png" />
+            <img src="/img/top/tok_logo.png" />
+            <img src="/img/top/emtr_logo.png"  />
+          </div>
+        </p>
       </div>
       <div class="bg-circle beginning--bg1"></div>
       <div class="bg-circle beginning--bg2"></div>
@@ -391,4 +400,13 @@
 
 <script setup lang="ts"></script>
 
-<style></style>
+<style>
+.testimonial-wrapper {
+  margin-top: 10px;
+}
+.testimonial-wrapper img {
+  height: 25px;
+  margin-right: 20px;
+  margin-bottom: 10px;
+}
+</style>
