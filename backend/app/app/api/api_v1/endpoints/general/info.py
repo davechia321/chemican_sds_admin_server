@@ -7,7 +7,8 @@ from app.constant.enum import PlanId
 from app.core.config import settings
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.hubspot import api_search_contact_by_email, create_new_contact
+from app.plugin.hubspot import (api_search_contact_by_email,
+                                api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
 from fastapi import APIRouter, Body
 from fastapi.encoders import jsonable_encoder
