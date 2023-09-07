@@ -200,7 +200,7 @@ export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
 
 export const section2GhsBombList: Array<FormItem> = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -221,7 +221,7 @@ export const section2GhsBombList: Array<FormItem> = [
 
 export const section2GhsFlammableGasesList: Array<FormItem> = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -234,7 +234,7 @@ export const section2GhsFlammableGasesList: Array<FormItem> = [
 
 export const section2GhsAerosolsList: Array<FormItem> = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -247,7 +247,7 @@ export const section2GhsAerosolsList: Array<FormItem> = [
 
 export const section2GhsOxidizingGasesList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -259,7 +259,7 @@ export const section2GhsOxidizingGasesList = [
 
 export const section2GhsGasesUnderPressureList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -277,7 +277,7 @@ export const section2GhsGasesUnderPressureList = [
 
 export const section2GhsFlammableLiquidsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -291,7 +291,7 @@ export const section2GhsFlammableLiquidsList = [
 ];
 export const section2GhsFlammableSolidsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -303,7 +303,7 @@ export const section2GhsFlammableSolidsList = [
 ];
 export const section2GhsSelfReactiveList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -320,7 +320,7 @@ export const section2GhsSelfReactiveList = [
 ];
 export const section2GhsPyrophoricLiquidsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -331,7 +331,7 @@ export const section2GhsPyrophoricLiquidsList = [
 ];
 export const section2GhsPyrophoricSolidsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -342,7 +342,7 @@ export const section2GhsPyrophoricSolidsList = [
 ];
 export const section2GhsSelfHeatingList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -354,7 +354,7 @@ export const section2GhsSelfHeatingList = [
 ];
 export const section2GhsSubstancesAndMixturesList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -367,7 +367,7 @@ export const section2GhsSubstancesAndMixturesList = [
 ];
 export const section2GhsOxidizingLiquidsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -380,7 +380,7 @@ export const section2GhsOxidizingLiquidsList = [
 ];
 export const section2GhsOxidizingSolidsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -393,7 +393,7 @@ export const section2GhsOxidizingSolidsList = [
 ];
 export const section2GhsOrganicPeroxidesList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -410,7 +410,7 @@ export const section2GhsOrganicPeroxidesList = [
 ];
 export const section2GhsCorrosiveToMetalsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -421,7 +421,7 @@ export const section2GhsCorrosiveToMetalsList = [
 ];
 export const section2GhsDesensitizedExplosivesList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -435,7 +435,7 @@ export const section2GhsDesensitizedExplosivesList = [
 ];
 export const section2GhsAcuteToxicityOralList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -450,7 +450,7 @@ export const section2GhsAcuteToxicityOralList = [
 ];
 export const section2GhsAcuteToxicityDermalList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -465,7 +465,7 @@ export const section2GhsAcuteToxicityDermalList = [
 ];
 export const section2GhsAcuteToxicityInhalationGasesList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -480,7 +480,7 @@ export const section2GhsAcuteToxicityInhalationGasesList = [
 ];
 export const section2GhsAcuteToxicityInhalationVapoursList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -495,7 +495,7 @@ export const section2GhsAcuteToxicityInhalationVapoursList = [
 ];
 export const section2GhsAcuteToxicityInhalationDustsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -510,7 +510,7 @@ export const section2GhsAcuteToxicityInhalationDustsList = [
 ];
 export const section2GhsAcuteToxicityInhalationMistsList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -525,7 +525,7 @@ export const section2GhsAcuteToxicityInhalationMistsList = [
 ];
 export const section2GhsSkinCorrosionIrritationList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -541,7 +541,7 @@ export const section2GhsSkinCorrosionIrritationList = [
 ];
 export const section2GhsSeriousEyeDamageIrritationList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -555,7 +555,7 @@ export const section2GhsSeriousEyeDamageIrritationList = [
 ];
 export const section2GhsRespiratorySensitizationList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -568,7 +568,7 @@ export const section2GhsRespiratorySensitizationList = [
 ];
 export const section2GhsSkinSensitizationList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -579,7 +579,7 @@ export const section2GhsSkinSensitizationList = [
 ];
 export const section2GhsGermCellMutagenicityList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -593,7 +593,7 @@ export const section2GhsGermCellMutagenicityList = [
 ];
 export const section2GhsCarcinogenicityList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -607,7 +607,7 @@ export const section2GhsCarcinogenicityList = [
 ];
 export const section2GhsReproductiveToxicitiesList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -644,7 +644,7 @@ export const section2GhsReproductiveHazardsList = [
 ];
 export const section2GhsSpecificTargetOrganToxicitySingleExposuresList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -727,7 +727,7 @@ export const section2GhsSpecificTargetOrganToxicitySingleHazardsList = [
 ];
 export const section2GhsSpecificTargetOrganToxicityRepeatedExposuresList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -809,7 +809,7 @@ export const section2GhsSpecificTargetOrganToxicityRepeatedHazardsList = [
 ];
 export const section2GhsAspirationHazardList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -821,7 +821,7 @@ export const section2GhsAspirationHazardList = [
 ];
 export const section2GhsHazardousToTheAquaticEnvironmentAcuteList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -834,7 +834,7 @@ export const section2GhsHazardousToTheAquaticEnvironmentAcuteList = [
 ];
 export const section2GhsHazardousToTheAquaticEnvironmentLongTermList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
@@ -848,7 +848,7 @@ export const section2GhsHazardousToTheAquaticEnvironmentLongTermList = [
 ];
 export const section2GhsHazardousToTheOzoneLayerList = [
   {
-    text: '分類できない・該当データなし ; Classification not possible',
+    text: '分類できない・該当データなし ; Classification not possible (No data)',
     value: '-',
   },
   {
