@@ -63,6 +63,12 @@ def send_document(
                 hubspot_url = "Error：詳細を確認してください"
             else:
                 contact_id = contact.id
+                hs_lead_status = contact.properties.get("hs_lead_status")
+                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                if hs_lead_status is None:
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="PAPER"
+                    )
                 hubspot_url = (
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
