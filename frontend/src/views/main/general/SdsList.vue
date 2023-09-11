@@ -143,7 +143,14 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
@@ -167,6 +174,7 @@ import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import router from '@/router';
 
 export interface CompanySds extends Sds {
   check: boolean;
@@ -178,11 +186,13 @@ export default defineComponent({
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
-    PdfViewer
+    PdfViewer,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
-      const isAllowed: boolean = window.confirm('編集中の作業は保存されませんが、よろしいですか？');
+      const isAllowed: boolean = window.confirm(
+        '編集中の作業は保存されませんが、よろしいですか？'
+      );
       if (isAllowed) {
         next();
       }
@@ -280,10 +290,12 @@ export default defineComponent({
               x.sds_section2_ghs.acute_toxicity_inhalation_dusts,
             acuteToxicityInhalationMists:
               x.sds_section2_ghs.acute_toxicity_inhalation_mists,
-            skinCorrosionIrritation: x.sds_section2_ghs.skin_corrosion_irritation,
+            skinCorrosionIrritation:
+              x.sds_section2_ghs.skin_corrosion_irritation,
             seriousEyeDamageIrritation:
               x.sds_section2_ghs.serious_eye_damage_irritation,
-            respiratorySensitization: x.sds_section2_ghs.respiratory_sensitization,
+            respiratorySensitization:
+              x.sds_section2_ghs.respiratory_sensitization,
             skinSensitization: x.sds_section2_ghs.skin_sensitization,
             germCellMutagenicity: x.sds_section2_ghs.germ_cell_mutagenicity,
             carcinogenicity: x.sds_section2_ghs.carcinogenicity,
@@ -473,7 +485,8 @@ export default defineComponent({
                   return {
                     id: material.id,
                     sds_id: material.sds_id,
-                    sds_section8_dnel_dmel_id: material.sds_section8_dnel_dmel_id,
+                    sds_section8_dnel_dmel_id:
+                      material.sds_section8_dnel_dmel_id,
                     material_name: material.material_name,
                     created_at: material.created_at,
                     updated_at: material.updated_at,
@@ -657,7 +670,9 @@ export default defineComponent({
     };
 
     const pdpageScalefApp = computed((): string => {
-      return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
+      return selectedPdfDisplayOption.value == 'max'
+        ? 'page-width'
+        : 'page-fit';
     });
 
     const fetchPdfData = async (fileUuid: string): Promise<void> => {
@@ -833,12 +848,14 @@ export default defineComponent({
                 pyrophoric_liquids: x.sds_section2_ghs.pyrophoricLiquids,
                 pyrophoric_solids: x.sds_section2_ghs.pyrophoricSolids,
                 self_heating: x.sds_section2_ghs.selfHeating,
-                substances_and_mixtures: x.sds_section2_ghs.substancesAndMixtures,
+                substances_and_mixtures:
+                  x.sds_section2_ghs.substancesAndMixtures,
                 oxidizing_liquids: x.sds_section2_ghs.oxidizingLiquids,
                 oxidizing_solids: x.sds_section2_ghs.oxidizingSolids,
                 organic_peroxides: x.sds_section2_ghs.organicPeroxides,
                 corrosive_to_metals: x.sds_section2_ghs.corrosiveToMetals,
-                desensitized_explosives: x.sds_section2_ghs.desensitizedExplosives,
+                desensitized_explosives:
+                  x.sds_section2_ghs.desensitizedExplosives,
                 acute_toxicity_oral: x.sds_section2_ghs.acuteToxicityOral,
                 acute_toxicity_dermal: x.sds_section2_ghs.acuteToxicityDermal,
                 acute_toxicity_inhalation_gases:
@@ -940,66 +957,70 @@ export default defineComponent({
                   deleted_at: s9.deleted_at,
                 };
               }),
-              sds_section8_acgih_list: x.sds_section8_acgih_list.map((section8) => {
-                return {
-                  id: section8.id,
-                  sds_id: section8.sds_id,
-                  sds_product_id: section8.sds_product_id,
-                  category: section8.category,
-                  ppm: section8.ppm,
-                  amount: section8.amount,
-                  other: section8.other,
-                  deleted_at: section8.deleted_at,
-                  material_list: section8.material_list.map((material) => {
-                    return {
-                      id: material.id,
-                      sds_id: material.sds_id,
-                      sds_section8_acgih_id: material.sds_section8_acgih_id,
-                      material_name: material.material_name,
-                      deleted_at: material.deleted_at,
-                      cas_list: material.cas_list.map((cas) => {
-                        return {
-                          id: cas.id,
-                          sds_section8_acgih_material_id:
-                            cas.sds_section8_acgih_material_id,
-                          cas_number: cas.cas_number,
-                          deleted_at: cas.deleted_at,
-                        };
-                      }),
-                    };
-                  }),
-                };
-              }),
-              sds_section8_jsoh_list: x.sds_section8_jsoh_list.map((section8) => {
-                return {
-                  id: section8.id,
-                  sds_product_id: section8.sds_product_id,
-                  category_concentration: section8.category_concentration,
-                  category_dust: section8.category_dust,
-                  category_dust_respirable: section8.category_dust_respirable,
-                  ppm: section8.ppm,
-                  amount: section8.amount,
-                  other: section8.other,
-                  deleted_at: section8.deleted_at,
-                  material_list: section8.material_list.map((material) => {
-                    return {
-                      id: material.id,
-                      sds_section8_jsoh_id: material.sds_section8_jsoh_id,
-                      material_name: material.material_name,
-                      deleted_at: material.deleted_at,
-                      cas_list: material.cas_list.map((cas) => {
-                        return {
-                          id: cas.id,
-                          sds_section8_jsoh_material_id:
-                            cas.sds_section8_jsoh_material_id,
-                          cas_number: cas.cas_number,
-                          deleted_at: cas.deleted_at,
-                        };
-                      }),
-                    };
-                  }),
-                };
-              }),
+              sds_section8_acgih_list: x.sds_section8_acgih_list.map(
+                (section8) => {
+                  return {
+                    id: section8.id,
+                    sds_id: section8.sds_id,
+                    sds_product_id: section8.sds_product_id,
+                    category: section8.category,
+                    ppm: section8.ppm,
+                    amount: section8.amount,
+                    other: section8.other,
+                    deleted_at: section8.deleted_at,
+                    material_list: section8.material_list.map((material) => {
+                      return {
+                        id: material.id,
+                        sds_id: material.sds_id,
+                        sds_section8_acgih_id: material.sds_section8_acgih_id,
+                        material_name: material.material_name,
+                        deleted_at: material.deleted_at,
+                        cas_list: material.cas_list.map((cas) => {
+                          return {
+                            id: cas.id,
+                            sds_section8_acgih_material_id:
+                              cas.sds_section8_acgih_material_id,
+                            cas_number: cas.cas_number,
+                            deleted_at: cas.deleted_at,
+                          };
+                        }),
+                      };
+                    }),
+                  };
+                }
+              ),
+              sds_section8_jsoh_list: x.sds_section8_jsoh_list.map(
+                (section8) => {
+                  return {
+                    id: section8.id,
+                    sds_product_id: section8.sds_product_id,
+                    category_concentration: section8.category_concentration,
+                    category_dust: section8.category_dust,
+                    category_dust_respirable: section8.category_dust_respirable,
+                    ppm: section8.ppm,
+                    amount: section8.amount,
+                    other: section8.other,
+                    deleted_at: section8.deleted_at,
+                    material_list: section8.material_list.map((material) => {
+                      return {
+                        id: material.id,
+                        sds_section8_jsoh_id: material.sds_section8_jsoh_id,
+                        material_name: material.material_name,
+                        deleted_at: material.deleted_at,
+                        cas_list: material.cas_list.map((cas) => {
+                          return {
+                            id: cas.id,
+                            sds_section8_jsoh_material_id:
+                              cas.sds_section8_jsoh_material_id,
+                            cas_number: cas.cas_number,
+                            deleted_at: cas.deleted_at,
+                          };
+                        }),
+                      };
+                    }),
+                  };
+                }
+              ),
               sds_section8_dnel_dmel_list: x.sds_section8_dnel_dmel_list.map(
                 (section8) => {
                   return {
@@ -1055,7 +1076,8 @@ export default defineComponent({
                       cas_list: material.cas_list.map((cas) => {
                         return {
                           id: cas.id,
-                          sds_section15_material_id: cas.sds_section15_material_id,
+                          sds_section15_material_id:
+                            cas.sds_section15_material_id,
                           cas_number: cas.cas_number,
                           deleted_at: cas.deleted_at,
                         };
@@ -1138,16 +1160,35 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = "編集中の作業は保存されませんが、よろしいですか？";
+        event.returnValue = '編集中の作業は保存されませんが、よろしいですか？';
       }
     };
 
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
-      await fetchCompanySdses();
-      await fetchCompanySdsesCount();
-      await fetchCompanySdsesCountWithCondition();
+
+      if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
+        keywordList.value.push(router.currentRoute.query.name);
+
+        await fetchCompanySdses();
+        await fetchCompanySdsesCount();
+        await fetchCompanySdsesCountWithCondition();
+
+        currentIndex.value = companyFiles.value.findIndex(
+          (x) => x.uuid === router.currentRoute.query.uuid
+        );
+        const item = companyFiles.value.find(
+          (x) => x.uuid === router.currentRoute.query.uuid
+        );
+        if (item) {
+          showSdsDetail(item, companyFiles.value.indexOf(item));
+        }
+      } else {
+        await fetchCompanySdses();
+        await fetchCompanySdsesCount();
+        await fetchCompanySdsesCountWithCondition();
+      }
     });
 
     return {

@@ -35,6 +35,12 @@
         >
           {{ dynamicList.description }}
         </div>
+        <div class="text-left mt-5 text-subtitle-2">
+          <v-icon color="warning">mdi-alert</v-icon>
+          リストチェック完了：{{ lastCount }}/{{ total }}、次回更新日時：{{
+            nextUpdateDate()
+          }}
+        </div>
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center">
             対象SDS
@@ -195,6 +201,30 @@ export default defineComponent({
     }
   },
   setup(props) {
+    const nextUpdateDate = () => {
+      const japanNow = new Date(
+        new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' })
+      );
+
+      japanNow.setDate(japanNow.getDate() + 1);
+      japanNow.setHours(0, 30, 0, 0);
+
+      const nextUpdateTime = new Date(
+        japanNow.toLocaleString('en-US', {
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        })
+      );
+
+      const year = nextUpdateTime.getFullYear();
+      const month = nextUpdateTime.getMonth() + 1;
+      const date = nextUpdateTime.getDate();
+      const hours = nextUpdateTime.getHours();
+      const minutes = nextUpdateTime.getMinutes();
+
+      return `${year}年${month}月${date}日${hours}時${minutes}分`;
+    };
+
+    const lastCount = ref<number>(0);
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -1158,6 +1188,7 @@ export default defineComponent({
       });
       if (res && res.data) {
         dynamicList.value = res.data;
+        lastCount.value = res.data.last_count;
       }
     };
 
@@ -1239,6 +1270,8 @@ export default defineComponent({
     });
 
     return {
+      nextUpdateDate,
+      lastCount,
       keywordList,
       pdfBlob,
       pdfName,
