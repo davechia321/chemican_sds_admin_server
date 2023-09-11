@@ -23,14 +23,12 @@
         </router-link>
       </div>
       <v-tabs class="top-menu-tabs" color="#057857">
+        <v-tab :to="{ name: 'sdsUpload' }">SDS登録</v-tab>
         <v-tab :to="{ name: 'sdsList' }">SDS一覧</v-tab>
-        <v-tab :to="{ name: 'sdsProcessing' }">処理中SDS</v-tab>
+        <v-tab :to="{ name: 'sdsDynamicList', exact: false }">リスト</v-tab>
+
         <v-tab :to="{ name: 'sdsSecondCheckDone' }">分析完了SDS</v-tab>
         <v-tab :to="{ name: 'sdsError' }">分析不可SDS</v-tab>
-        <v-tab :to="{ name: 'sdsUpload' }">SDS登録</v-tab>
-        <v-tab :to="{ name: 'sdsDynamicList', exact: false }"
-          >対象SDSリスト</v-tab
-        >
         <v-dialog :value="exportDialog" width="500" :retain-focus="false">
           <template v-slot:activator="dialogActivator">
             <v-tab
@@ -85,8 +83,6 @@
             </v-card-actions>
           </v-card>
         </v-dialog>
-        <v-tab :href="serviceHelpUrl" target="_blank">使い方ガイド</v-tab>
-        <v-tab :href="contactPageUrl" target="_blank">お問い合わせ</v-tab>
       </v-tabs>
     </div>
 
@@ -112,8 +108,7 @@ defineProps({
     default: false,
   },
 });
-const serviceHelpUrl = process.env.VUE_APP_SERVICE_HELP_DOCUMENT;
-const contactPageUrl = process.env.VUE_APP_CONTACT_PAGE;
+
 const openDialog = (): void => {
   emits('update:exportDialog', true);
 };
