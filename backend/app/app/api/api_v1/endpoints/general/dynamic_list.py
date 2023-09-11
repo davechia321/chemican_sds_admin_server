@@ -4,11 +4,14 @@ from typing import Any, Optional
 
 from app import crud
 from app.api import deps
+from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
+from app.plugin.hubspot import api_search_contact_by_email
+from app.plugin.slack import sendSlackNotification
 from app.schemas.dynamic_list import (DynamicListInDBBase4User,
                                       DynamicListsWithTotal4User)
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Body, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -69,3 +72,41 @@ def read_dynamic_list(
     except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+    
+
+@router.post("/request", response_model=str, status_code=201)
+def request_dynamic_list(
+    company_name: str = Body(...),
+    description: str = Body(...),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user)
+) -> Any:
+    """
+
+    """
+
+    try:
+        contact = api_search_contact_by_email(current_user.email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            )
+        else:
+            hubspot_url = "Error：詳細を確認してください"
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=f"動的リスト作成の問い合わせがありました\n企業名: {company_name}\n氏名: {current_user.last_name + current_user.first_name}\nEmail: {current_user.email}\n部署名: {current_user.department}\n役職: {current_user.position}\n電話番号: {current_user.phone}\nHubspot URL: {hubspot_url}\n詳細: {description}",  # noqa
+        )
+
+        res = jsonable_encoder({"message": "success"})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )

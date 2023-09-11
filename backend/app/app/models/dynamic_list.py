@@ -34,6 +34,7 @@ class DynamicList(Base):
     created_by = Column(String, index=True)
     query = Column(String)
     highlight = Column(JSONB, nullable=True)
+    last_count = Column(Integer, default=0)
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
