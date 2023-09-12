@@ -9,8 +9,7 @@
       <v-chip label class="status">
         登録SDS件数
         <span class="pl-3 accent-font">
-          {{ store.state.main.company.uploaded_file_number.toLocaleString() }}
-          /
+          {{ total }}（内データ化完了 {{ done }}） /
           {{ plan.maxUploadText }}
         </span>
       </v-chip>
@@ -23,12 +22,49 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-
-import { PlanId } from '@/lib/enum';
+import { computed, onMounted, ref } from 'vue';
+import { dispatchGetCompanySdsesCount } from '@/store/main/actionsMain';
+import { PlanId, StatusId } from '@/lib/enum';
 import { store } from '@/store/index';
+
+const total = ref(0);
+const done = ref(0);
+const keywordList = ref<Array<string>>([]);
+const uploadingToCompletedStatusIdList = ref<Array<number>>([
+  ...StatusId.uploadingToCompletedValues(),
+]);
+const secondCheckDoneToCompletedStatusIdList = ref<Array<number>>([
+  ...StatusId.secondCheckDoneToCompletedValues(),
+]);
 
 const plan = computed((): PlanId => {
   return PlanId.fromPlanId(store.state.main.company.plan_id);
+});
+
+const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
+  const res = await dispatchGetCompanySdsesCount(store, {
+    companyId: store.state.main.company.uuid,
+    keywordList: keywordList.value,
+    statusIdList: uploadingToCompletedStatusIdList.value,
+  });
+  if (res) {
+    total.value = res.data.total;
+  }
+};
+
+const fetchCompanySdsesCountWithDone = async (): Promise<void> => {
+  const res = await dispatchGetCompanySdsesCount(store, {
+    companyId: store.state.main.company.uuid,
+    keywordList: keywordList.value,
+    statusIdList: secondCheckDoneToCompletedStatusIdList.value,
+  });
+  if (res) {
+    done.value = res.data.total;
+  }
+};
+
+onMounted(() => {
+  fetchCompanySdsesCountWithAll();
+  fetchCompanySdsesCountWithDone();
 });
 </script>
