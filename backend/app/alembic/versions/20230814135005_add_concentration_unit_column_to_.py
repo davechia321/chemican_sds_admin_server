@@ -41,11 +41,11 @@ def upgrade():
     )
     op.add_column(
         "sds_section3",
-        sa.Column("concentration_min", sa.Float(), nullable=False, server_default="0"),
+        sa.Column("concentration_min", sa.Float(), nullable=True, server_default=None),
     )
     op.add_column(
         "sds_section3",
-        sa.Column("concentration_max", sa.Float(), nullable=False, server_default="0"),
+        sa.Column("concentration_max", sa.Float(), nullable=True, server_default=None),
     )
     op.execute(
         """
