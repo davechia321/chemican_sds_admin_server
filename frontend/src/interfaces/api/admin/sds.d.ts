@@ -125,8 +125,8 @@ export interface IndexAdminSds {
         concentration_inequarity_sign_min: string;
         concentration_inequarity_sign_max: string;
         concentration_unit: string;
-        concentration_min: number;
-        concentration_max: number;
+        concentration_min: number | null;
+        concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
         sds_section3_cas_list: Array<{
@@ -483,8 +483,8 @@ export interface UpdateAdminSdsAssistantLogResponse {
         concentration_inequarity_sign_min: string;
         concentration_inequarity_sign_max: string;
         concentration_unit: string;
-        concentration_min: number;
-        concentration_max: number;
+        concentration_min: number | null;
+        concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
         sds_section3_cas_list: Array<{
@@ -793,8 +793,8 @@ export interface AdminUpdateSdsRequestBody {
       concentration_inequarity_sign_min: string;
       concentration_inequarity_sign_max: string;
       concentration_unit: string;
-      concentration_min: number;
-      concentration_max: number;
+      concentration_min: number | null;
+      concentration_max: number | null;
       deleted_at: string | null;
       sds_section3_cas_list: Array<{
         id: number;
@@ -1034,8 +1034,8 @@ export interface AdminUpdateSdsResponse {
         concentration_inequarity_sign_min: string;
         concentration_inequarity_sign_max: string;
         concentration_unit: string;
-        concentration_min: number;
-        concentration_max: number;
+        concentration_min: number | null;
+        concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
         sds_section3_cas_list: Array<{
