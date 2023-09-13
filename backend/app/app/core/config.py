@@ -2,7 +2,8 @@ import os
 import secrets
 from typing import Any, Dict, List, Optional, Union
 
-from pydantic import AnyHttpUrl, BaseSettings, EmailStr, HttpUrl, PostgresDsn, validator
+from pydantic import (AnyHttpUrl, BaseSettings, EmailStr, HttpUrl, PostgresDsn,
+                      validator)
 from sqlalchemy import engine
 
 
@@ -62,7 +63,7 @@ class Settings(BaseSettings):
             )
         elif (
             os.getenv("ENV", "development") == "stg"
-            or os.getenv("ENV", "development") == "test-env"
+            or os.getenv("ENV", "development") == "preview"
             or os.getenv("ENV", "development") == "prod"
         ):
             url = engine.url.URL.create(
