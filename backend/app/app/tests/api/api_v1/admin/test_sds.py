@@ -55,7 +55,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "id": 0,
                 "name": f"{i}",
                 "deleted_at": None,
-                "importers": [
+                "sds_section1_importers": [
                     {
                         "id": 0,
                         "sds_product_id": 0,
@@ -67,7 +67,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                     }
                     for j in range(3)
                 ],
-                "manufacturers": [
+                "sds_section1_manufacturers": [
                     {
                         "id": 0,
                         "sds_product_id": 0,
@@ -626,7 +626,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "id": product.id,
                 "name": "乾燥剤0",
                 "deleted_at": None,
-                "importers": [
+                "sds_section1_importers": [
                     {
                         "id": importer.id,
                         "sds_product_id": product.id,
@@ -638,7 +638,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                     }
                     for i, importer in enumerate(product.sds_section1_importers)
                 ],
-                "manufacturers": [
+                "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
                         "sds_product_id": product.id,
@@ -990,7 +990,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "id": product.id,
                 "name": "乾燥剤0",
                 "deleted_at": None,
-                "importers": [
+                "sds_section1_importers": [
                     {
                         "id": importer.id,
                         "sds_product_id": product.id,
@@ -1002,7 +1002,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                     }
                     for j, importer in enumerate(product.sds_section1_importers)
                 ],
-                "manufacturers": [
+                "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
                         "sds_product_id": product.id,
@@ -1353,7 +1353,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "id": product.id,
                 "name": "乾燥剤0",
                 "deleted_at": None,
-                "importers": [
+                "sds_section1_importers": [
                     {
                         "id": importer.id,
                         "sds_product_id": product.id,
@@ -1365,7 +1365,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     }
                     for j, importer in enumerate(product.sds_section1_importers)
                 ],
-                "manufacturers": [
+                "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
                         "sds_product_id": product.id,
@@ -1793,7 +1793,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         assert len(product.sds_section1_importers) == 1
         product.sds_section1_importers.sort(key=lambda x: x.name)
         for j, importer in enumerate(product.sds_section1_importers):
-            assert importer.id == data["products"][i]["importers"][j]["id"]
+            assert importer.id == data["products"][i]["sds_section1_importers"][j]["id"]
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
             assert importer.phone == f"0122300001{i}{j}"
@@ -1802,7 +1802,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         assert len(product.sds_section1_manufacturers) == 1
         product.sds_section1_manufacturers.sort(key=lambda x: x.name)
         for j, manufacturer in enumerate(product.sds_section1_manufacturers):
-            assert manufacturer.id == data["products"][i]["manufacturers"][j]["id"]
+            assert manufacturer.id == data["products"][i]["sds_section1_manufacturers"][j]["id"]
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
@@ -2082,7 +2082,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "id": product.id,
                 "name": "乾燥剤0",
                 "deleted_at": None,
-                "importers": [
+                "sds_section1_importers": [
                     {
                         "id": importer.id,
                         "sds_product_id": product.id,
@@ -2094,7 +2094,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     }
                     for j, importer in enumerate(product.sds_section1_importers)
                 ],
-                "manufacturers": [
+                "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
                         "sds_product_id": product.id,
@@ -2521,7 +2521,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         assert len(product.sds_section1_importers) == 1
         product.sds_section1_importers.sort(key=lambda x: x.name)
         for j, importer in enumerate(product.sds_section1_importers):
-            assert importer.id == data["products"][i]["importers"][j]["id"]
+            assert importer.id == data["products"][i]["sds_section1_importers"][j]["id"]
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
             assert importer.phone == f"0122300001{i}{j}"
@@ -2530,7 +2530,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         assert len(product.sds_section1_manufacturers) == 1
         product.sds_section1_manufacturers.sort(key=lambda x: x.name)
         for j, manufacturer in enumerate(product.sds_section1_manufacturers):
-            assert manufacturer.id == data["products"][i]["manufacturers"][j]["id"]
+            assert manufacturer.id == data["products"][i]["sds_section1_manufacturers"][j]["id"]
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
@@ -2809,7 +2809,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "id": product.id,
                 "name": "乾燥剤0",
                 "deleted_at": None,
-                "importers": [
+                "sds_section1_importers": [
                     {
                         "id": importer.id,
                         "sds_product_id": product.id,
@@ -2821,7 +2821,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                     }
                     for j, importer in enumerate(product.sds_section1_importers)
                 ],
-                "manufacturers": [
+                "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
                         "sds_product_id": product.id,
@@ -3248,7 +3248,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         assert len(product.sds_section1_importers) == 1
         product.sds_section1_importers.sort(key=lambda x: x.name)
         for j, importer in enumerate(product.sds_section1_importers):
-            assert importer.id == data["products"][i]["importers"][j]["id"]
+            assert importer.id == data["products"][i]["sds_section1_importers"][j]["id"]
             assert importer.name == f"山下多商事株式会社{i}{j}"
             assert importer.address == f"東京都千代田区中央1-1-{i}{j}"
             assert importer.phone == f"0122300001{i}{j}"
@@ -3257,7 +3257,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         assert len(product.sds_section1_manufacturers) == 1
         product.sds_section1_manufacturers.sort(key=lambda x: x.name)
         for j, manufacturer in enumerate(product.sds_section1_manufacturers):
-            assert manufacturer.id == data["products"][i]["manufacturers"][j]["id"]
+            assert manufacturer.id == data["products"][i]["sds_section1_manufacturers"][j]["id"]
             assert manufacturer.name == f"山下工業株式会社{i}{j}"
             assert manufacturer.address == f"千葉県千葉市西区1-22-{i}{j}"
             assert manufacturer.phone == f"0120111222{i}{j}"
@@ -3537,7 +3537,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "id": product.id,
                 "name": "乾燥剤0",
                 "deleted_at": None,
-                "importers": [
+                "sds_section1_importers": [
                     {
                         "id": importer.id,
                         "sds_product_id": product.id,
@@ -3549,7 +3549,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     }
                     for j, importer in enumerate(product.sds_section1_importers)
                 ],
-                "manufacturers": [
+                "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
                         "sds_product_id": product.id,
