@@ -218,6 +218,44 @@ class GetSdsesSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class GetSdsesSdsSdsProductSection15Cas(BaseModel):
+    id: int
+    sds_id: str
+    sds_section15_material_id: int
+    cas_number: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime
+
+
+class GetSdsesSdsSdsProductSection15Material(BaseModel):
+    id: int
+    sds_id: str
+    sds_section15_id: int
+    material_name: str
+    cas_list: List[GetSdsesSdsSdsProductSection15Cas]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime
+
+
+class GetSdsesSdsSdsProductSection15(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: int
+    law: str
+    regulation1: str
+    regulation2: str
+    regulation3: str
+    regulation4: str
+    regulation5: str
+    applicable: bool
+    material_list: List[GetSdsesSdsSdsProductSection15Material]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime
+
+
 class GetSdsesSdsSdsProduct(BaseModel):
     id: int
     name: str
@@ -235,6 +273,7 @@ class GetSdsesSdsSdsProduct(BaseModel):
     ]
     sds_section3: GetSdsesSdsSdsProductSection3
     sds_section9_list: List[GetSdsesSdsSdsProductSection9]
+    sds_section15_list: List[GetSdsesSdsSdsProductSection15]
     sds_section1_importers: List[GetSdsesSdsSdsProductSection1Importer]
     sds_section1_manufacturer: List[GetSdsesSdsSdsProductSection1Manufacturer]
     created_at: datetime
@@ -1089,6 +1128,7 @@ class GetSdsSdsProductSection9FlashPoint(BaseModel):
     measurement_method: str
     deleted_at: Optional[datetime]
 
+
 class GetSdsSdsProductSection9(BaseModel):
     id: int
     sds_id: str
@@ -1215,6 +1255,44 @@ class GetSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
     deleted_at: Optional[datetime]
 
 
+class GetSdsSdsProductSection15Cas(BaseModel):
+    id: int
+    sds_id: str
+    sds_section15_material_id: int
+    cas_number: str
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime
+
+
+class GetSdsSdsProductSection15Material(BaseModel):
+    id: int
+    sds_id: str
+    sds_section15_id: int
+    material_name: str
+    cas_list: List[GetSdsSdsProductSection15Cas]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime
+
+
+class GetSdsSdsProductSection15(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: int
+    law: str
+    regulation1: str
+    regulation2: str
+    regulation3: str
+    regulation4: str
+    regulation5: str
+    applicable: bool
+    material_list: List[GetSdsSdsProductSection15Material]
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: datetime
+
+
 class GetSdsSdsProduct(BaseModel):
     id: int
     name: str
@@ -1237,6 +1315,7 @@ class GetSdsSdsProduct(BaseModel):
     sds_section8_jsoh_list: List[GetSdsSection8JSOH]
     sds_section1_importers: List[GetSdsSdsProductSection1Importer]
     sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
+    sds_section15_list: List[GetSdsSdsProductSection15]
     created_at: datetime
     updated_at: datetime
     deleted_at: Optional[datetime]
