@@ -72,8 +72,8 @@ class SdsSection3(Base):
     concentration_inequarity_sign_min = Column(String, server_default="", nullable=False)
     concentration_inequarity_sign_max = Column(String, server_default="", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
-    concentration_min = Column(Float, server_default="0", nullable=False)
-    concentration_max = Column(Float, server_default="0", nullable=False)
+    concentration_min = Column(Float, server_default=None, nullable=True)
+    concentration_max = Column(Float, server_default=None, nullable=True)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
@@ -105,8 +105,8 @@ class SdsSection3(Base):
         concentration_inequarity_sign_min: str,
         concentration_inequarity_sign_max: str,
         concentration_unit: str,
-        concentration_min: float,
-        concentration_max: float,
+        concentration_min: Optional[float],
+        concentration_max: Optional[float],
         sds_section3_cas_list: List[SdsSection3Cas],
         deleted_at: Optional[str] = None,
         id: Optional[int] = None,

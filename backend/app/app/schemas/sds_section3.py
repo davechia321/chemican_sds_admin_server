@@ -63,8 +63,8 @@ class SdsSection3Base(BaseModel):
     concentration_inequarity_sign_min: str
     concentration_inequarity_sign_max: str
     concentration_unit: str
-    concentration_min: float
-    concentration_max: float
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
     sds_section3_cas_list: List[SdsSection3CasBase]
     deleted_at: Optional[datetime] = None
 
@@ -81,8 +81,8 @@ class SdsSection3Create(SdsSection3Base):
     concentration_inequarity_sign_min: str
     concentration_inequarity_sign_max: str
     concentration_unit: str
-    concentration_min: float
-    concentration_max: float
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
     sds_section3_cas_list: List[SdsSection3CasCreate]
     deleted_at: Optional[datetime] = None
 
@@ -99,8 +99,8 @@ class SdsSection3Update(SdsSection3Base):
     concentration_inequarity_sign_min: str
     concentration_inequarity_sign_max: str
     concentration_unit: str
-    concentration_min: float
-    concentration_max: float
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
     sds_section3_cas_list: List[SdsSection3CasUpdate]
     deleted_at: Optional[datetime] = None
 

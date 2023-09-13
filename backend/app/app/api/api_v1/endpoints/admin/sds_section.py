@@ -118,6 +118,11 @@ def create_sdses_product(
                     concentration=section3.concentration,
                     encs_number=section3.encs_number,
                     ishl_number=section3.ishl_number,
+                    concentration_inequarity_sign_min=section3.concentration_inequarity_sign_min,
+                    concentration_inequarity_sign_max=section3.concentration_inequarity_sign_max,
+                    concentration_unit=section3.concentration_unit,
+                    concentration_min=section3.concentration_min,
+                    concentration_max=section3.concentration_max,
                     sds_section3_cas_list=[
                         schemas.sds_section3.SdsSection3CasCreate(
                             id=None,
@@ -394,6 +399,11 @@ def create_sdses_product(
                         concentration=section3.concentration,
                         encs_number=section3.encs_number,
                         ishl_number=section3.ishl_number,
+                        concentration_inequarity_sign_min=section3.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=section3.concentration_inequarity_sign_max,
+                        concentration_unit=section3.concentration_unit,
+                        concentration_min=section3.concentration_min,
+                        concentration_max=section3.concentration_max,
                         sds_section3_cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
                                 id=section3.id,
@@ -797,6 +807,11 @@ def create_sdses_section3(
                 concentration=section3.concentration,
                 encs_number=section3.encs_number,
                 ishl_number=section3.ishl_number,
+                concentration_inequarity_sign_min=section3.concentration_inequarity_sign_min,
+                concentration_inequarity_sign_max=section3.concentration_inequarity_sign_max,
+                concentration_unit=section3.concentration_unit,
+                concentration_min=section3.concentration_min,
+                concentration_max=section3.concentration_max,
                 sds_section3_cas_list=[],
                 created_at=section3.created_at,
                 updated_at=section3.updated_at,

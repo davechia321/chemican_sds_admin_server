@@ -45,6 +45,12 @@ class GetSdsesSdsSdsProductSection3(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
+
     sds_section3_cas_list: List[GetSdsesSdsSdsProductSection3Cas]
 
 
@@ -384,8 +390,8 @@ class SdsUpdateBodySection3(BaseModel):
     concentration_inequarity_sign_min: str
     concentration_inequarity_sign_max: str
     concentration_unit: str
-    concentration_min: float
-    concentration_max: float
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
     sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
     deleted_at: Optional[str]
 
@@ -545,6 +551,11 @@ class UpdateSdsSdsProductSection3(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
     sds_section3_cas_list: List[UpdateSdsSdsProductSection3Cas]
 
 
@@ -785,6 +796,11 @@ class GetSdsSdsProductSection3(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
     sds_section3_cas_list: List[GetSdsSdsProductSection3Cas]
 
 
