@@ -7,9 +7,9 @@
         <div class="d-flex flex-row align-center">
           <div class="text-left my-1 text-subtitle-2">
             <v-icon color="warning">mdi-alert</v-icon>
-            リストチェック完了：{{ lastCount }}/{{ total }}、次回更新日時：{{
-              nextUpdateDate()
-            }}
+            リストチェック完了：{{ lastCount }}件/{{
+              uploadedTotal
+            }}件、次回更新日時：{{ nextUpdateDate() }}
           </div>
           <v-spacer></v-spacer>
           <v-dialog v-model="dialog" width="500" :retain-focus="false">
@@ -111,6 +111,7 @@ import { store } from '@/store/index';
 import {
   dispatchGetDynamicLists,
   dispatchRequestDynamicList,
+  dispatchGetCompanySdsesCount,
 } from '@/store/main/actionsMain';
 import { readCompany } from '@/store/main/getters';
 import DynamicListTable from '@/views/components/views/dashboard/DynamicListTable.vue';
@@ -141,6 +142,7 @@ const nextUpdateDate = () => {
 
 const lastCount = ref<number>(0);
 const total = ref<number>(0);
+const uploadedTotal = ref<number>(0);
 const page = ref<number>(1);
 const limit = ref<number>(50);
 const isLoadingSdses = ref<boolean>(false);
@@ -151,10 +153,24 @@ const dynamicLists = ref<Array<DynamicList>>([]);
 const dialog = ref(false);
 const description = ref('');
 const company = ref({ ...readCompany(store) });
+const uploadingToCompletedStatusIdList = ref<Array<number>>([
+  ...StatusId.uploadingToCompletedValues(),
+]);
 
 const hasSubscription = computed((): boolean => {
   return readCompany(store)['plan_id'] > PlanId.FREE.value;
 });
+
+const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
+  const res = await dispatchGetCompanySdsesCount(store, {
+    companyId: store.state.main.company.uuid,
+    keywordList: [],
+    statusIdList: uploadingToCompletedStatusIdList.value,
+  });
+  if (res) {
+    uploadedTotal.value = res.data.total;
+  }
+};
 
 const requestDynamicList = async () => {
   const payload = {
@@ -175,12 +191,12 @@ const fetchDynamicLists = async () => {
   if (res && res.data) {
     total.value = res.data.total;
     dynamicLists.value = [...res.data.items];
-
     lastCount.value = dynamicLists.value[0].last_count;
   }
 };
 onMounted(async (): Promise<void> => {
   await fetchDynamicLists();
+  await fetchCompanySdsesCountWithAll();
 });
 </script>
 

@@ -37,9 +37,9 @@
         </div>
         <div class="text-left mt-5 text-subtitle-2">
           <v-icon color="warning">mdi-alert</v-icon>
-          リストチェック完了：{{ lastCount }}/{{ total }}、次回更新日時：{{
-            nextUpdateDate()
-          }}
+          リストチェック完了：{{ lastCount }}/{{
+            uploadedTotal
+          }}、次回更新日時：{{ nextUpdateDate() }}
         </div>
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center">
@@ -185,6 +185,7 @@ export default defineComponent({
     SdsSearchForm,
     PdfViewer,
     dispatchGetDynamicList,
+    dispatchGetCompanySdsesCount,
     DynamicListResultTable,
     formatToDate,
   },
@@ -236,6 +237,7 @@ export default defineComponent({
     const materialFormItems = ref<Array<FormItem>>([]);
     const casFormItems = ref<Array<FormItem>>([]);
     const total = ref<number>(0);
+    const uploadedTotal = ref<number>(0);
     const page = ref<number>(1);
     const limit = ref<number>(50);
     const isLoadingSdses = ref<boolean>(false);
@@ -243,6 +245,9 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const statusIdList = ref<Array<number>>([...StatusId.values()]);
     const dynamicList = ref([]);
+    const uploadingToCompletedStatusIdList = ref<Array<number>>([
+      ...StatusId.uploadingToCompletedValues(),
+    ]);
 
     watch(allSdsCheck, (next, prev) => {
       companyFiles.value.forEach((row) => (row.check = next));
@@ -253,6 +258,17 @@ export default defineComponent({
     });
 
     const sdsDetailItem = reactive<CompanySds>({ ...NewSds, check: false });
+
+    const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
+      const res = await dispatchGetCompanySdsesCount(store, {
+        companyId: store.state.main.company.uuid,
+        keywordList: keywordList.value,
+        statusIdList: uploadingToCompletedStatusIdList.value,
+      });
+      if (res) {
+        uploadedTotal.value = res.data.total;
+      }
+    };
 
     const bindSdsData = (item: any): void => {
       sdsDetailItem.check = item.check;
@@ -1255,6 +1271,7 @@ export default defineComponent({
       await fetchCompanySdsesCountWithCondition();
       await fetchDynamicList();
       await fetchDynamicListResults();
+      await fetchCompanySdsesCountWithAll();
 
       if (router.currentRoute.query.uuid) {
         currentIndex.value = companyFiles.value.findIndex(
@@ -1277,6 +1294,7 @@ export default defineComponent({
       pdfName,
       limit,
       total,
+      uploadedTotal,
       page,
       statusList,
       sdsSelectedBottomSheetCheckedSum,
@@ -1308,6 +1326,7 @@ export default defineComponent({
       fetchCompanySdses,
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
+      fetchCompanySdsesCountWithAll,
       fetchCompanySds,
       fetchPdfData,
       fetchDynamicList,
@@ -1315,6 +1334,7 @@ export default defineComponent({
       dynamicList,
       formatToDate,
       exportDynamicListResults,
+      uploadingToCompletedStatusIdList,
     };
   },
 });

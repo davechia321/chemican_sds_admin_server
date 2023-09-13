@@ -136,6 +136,7 @@ import {
   dispatchAdminGetDynamicLists,
 } from '@/store/main/actionsAdmin';
 import { useCompanyComposable } from '@/views/composables/main/admin/useCompany';
+import { StatusId } from '@/lib/enum';
 
 const { companyList, getCompanies } = useCompanyComposable();
 const highlightItems = [
@@ -458,7 +459,7 @@ const closeDynamicListEditDialog = () => {
 };
 
 const enhanceQuery = (query, companyId) => {
-  const filter = `sds.company_id = '${companyId}'`;
+  const filter = `sds.company_id = '${companyId}' AND (sds.status_id = ${StatusId.SECOND_CHECK_DONE} OR sds.status_id = ${StatusId.PROCESSED} OR sds.status_id = ${StatusId.COMPLETED})`;
 
   query = query.trim().endsWith(';') ? query.trim().slice(0, -1) : query.trim();
 

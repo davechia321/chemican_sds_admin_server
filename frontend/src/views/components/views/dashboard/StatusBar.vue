@@ -9,7 +9,7 @@
       <v-chip label class="status">
         登録SDS件数
         <span class="pl-3 accent-font">
-          {{ total }}（内データ化完了 {{ done }}） /
+          {{ total }}件（データ化完了 {{ done }}件） /
           {{ plan.maxUploadText }}
         </span>
       </v-chip>
