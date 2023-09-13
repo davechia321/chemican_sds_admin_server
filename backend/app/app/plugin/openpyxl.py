@@ -3,17 +3,15 @@ import re
 from itertools import zip_longest
 from typing import List, Optional
 
-from dateutil.relativedelta import relativedelta
-
 from app.constant.enum import StatusId
 from app.models.sds import Sds
-from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
+from app.models.sds_section1 import (SdsSection1Importer,
+                                     SdsSection1Manufacturer)
 from app.models.sds_section2_ghs import (
-    SdsSection2GhsReproductiveToxicity,
-    SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure,
-)
+    SdsSection2GhsReproductiveToxicity, SdsSection2GhsToxicityRepeatedExposure,
+    SdsSection2GhsToxicitySingleExposure)
 from app.models.sds_section3 import SdsSection3Cas
+from dateutil.relativedelta import relativedelta
 
 
 def illegal_char_remover(data):

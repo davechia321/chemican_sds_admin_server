@@ -10,15 +10,15 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsSection2GhsReproductiveToxicity,
                         SdsSection2GhsToxicityRepeatedExposure,
                         SdsSection2GhsToxicitySingleExposure, SdsSection2Label,
-                        SdsSection3, SdsSection3Material, SdsSection3Cas, SdsSection8,
-                        SdsSection8ACGIH, SdsSection8ACGIHCas,
+                        SdsSection3, SdsSection3Cas, SdsSection3Material,
+                        SdsSection8, SdsSection8ACGIH, SdsSection8ACGIHCas,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELCas, SdsSection8DNELDMELMaterial,
                         SdsSection8JSOH, SdsSection8JSOHCas,
-                        SdsSection8JSOHMaterial, SdsSection9, SdsSection9FlashPoint,
-                        SdsSection9BoilingPoint, SdsSection14,
-                        SdsSection15, SdsSection15Cas, SdsSection15Material,
-                        SdsType, User)
+                        SdsSection8JSOHMaterial, SdsSection9,
+                        SdsSection9BoilingPoint, SdsSection9FlashPoint,
+                        SdsSection14, SdsSection15, SdsSection15Cas,
+                        SdsSection15Material, SdsType, User)
 from app.schemas.sds import SdsCreate, SdsUpdate
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func

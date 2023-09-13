@@ -1,3 +1,5 @@
+from pydantic import BaseModel
+
 from .assistant_log import (AssistantLogBase, AssistantLogCreate,  # noqa; noqa
                             AssistantLogUpdate)
 from .assistant_log_assort import AssistantLogAssortBase  # noqa; noqa

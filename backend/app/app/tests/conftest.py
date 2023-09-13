@@ -7,7 +7,8 @@ import boto3
 import pytest
 import requests
 from app import crud, schemas
-from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
+from app.constant.enum import (LanguageId, PlanId, RoleId,
+                               StatusId)
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
@@ -30,7 +31,8 @@ from app.models.sds_section2_ghs import (
     SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure)
 from app.models.sds_section2_label import SdsSection2Label
-from app.models.sds_section3 import SdsSection3, SdsSection3Cas, SdsSection3Material
+from app.models.sds_section3 import (SdsSection3, SdsSection3Cas,
+                                     SdsSection3Material)
 from app.models.sds_section8 import (SdsSection8, SdsSection8ACGIH,
                                      SdsSection8ACGIHCas,
                                      SdsSection8ACGIHMaterial,
@@ -39,7 +41,8 @@ from app.models.sds_section8 import (SdsSection8, SdsSection8ACGIH,
                                      SdsSection8DNELDMELMaterial,
                                      SdsSection8JSOH, SdsSection8JSOHCas,
                                      SdsSection8JSOHMaterial)
-from app.models.sds_section9 import SdsSection9, SdsSection9FlashPoint, SdsSection9BoilingPoint
+from app.models.sds_section9 import (SdsSection9, SdsSection9BoilingPoint,
+                                     SdsSection9FlashPoint)
 from app.models.sds_section14 import SdsSection14
 from app.models.sds_section15 import (SdsSection15, SdsSection15Cas,
                                       SdsSection15Material)

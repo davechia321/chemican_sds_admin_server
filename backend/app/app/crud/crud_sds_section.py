@@ -1,65 +1,40 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import Sequence
-from sqlalchemy.orm import Session, subqueryload
-from sqlalchemy.dialects.postgresql import insert
-
 from app.crud.base import CRUDBase
-from app.models import (
-    Sds,
-    SdsProduct,
-    SdsSection1Importer,
-    SdsSection1Manufacturer,
-    SdsSection2Ghs,
-    SdsSection2GhsReproductiveToxicity,
-    SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure,
-    SdsSection2Label,
-    SdsSection3,
-    SdsSection3Cas,
-    SdsSection3Material,
-    SdsSection8,
-    SdsSection8ACGIH,
-    SdsSection8ACGIHCas,
-    SdsSection8ACGIHMaterial,
-    SdsSection8DNELDMEL,
-    SdsSection8DNELDMELCas,
-    SdsSection8DNELDMELMaterial,
-    SdsSection8JSOH,
-    SdsSection8JSOHCas,
-    SdsSection8JSOHMaterial,
-    SdsSection9,
-    SdsSection9FlashPoint,
-    SdsSection9BoilingPoint,
-    SdsSection14,
-    SdsSection15,
-    SdsSection15Cas,
-    SdsSection15Material,
-)
+from app.models import (Sds, SdsProduct, SdsSection1Importer,
+                        SdsSection1Manufacturer, SdsSection2Ghs,
+                        SdsSection2GhsReproductiveToxicity,
+                        SdsSection2GhsToxicityRepeatedExposure,
+                        SdsSection2GhsToxicitySingleExposure, SdsSection2Label,
+                        SdsSection3, SdsSection3Cas, SdsSection3Material,
+                        SdsSection8, SdsSection8ACGIH, SdsSection8ACGIHCas,
+                        SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
+                        SdsSection8DNELDMELCas, SdsSection8DNELDMELMaterial,
+                        SdsSection8JSOH, SdsSection8JSOHCas,
+                        SdsSection8JSOHMaterial, SdsSection9,
+                        SdsSection9BoilingPoint, SdsSection9FlashPoint,
+                        SdsSection14, SdsSection15, SdsSection15Cas,
+                        SdsSection15Material)
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductCreate, SdsProductUpdate
-from app.schemas.sds_section1 import (
-    SdsSection1ImporterUpdate,
-    SdsSection1ManufacturerUpdate,
-)
+from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
+                                      SdsSection1ManufacturerUpdate)
 from app.schemas.sds_section2_ghs import (
     SdsSection2GhsReproductiveToxicityUpdate,
     SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
-)
+    SdsSection2GhsToxicitySingleExposureUpdate, SdsSection2GhsUpdate)
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3Update
-from app.schemas.sds_section8 import (
-    SdsSection8ACGIHUpdate,
-    SdsSection8DNELDMELUpdate,
-    SdsSection8JSOHUpdate,
-    SdsSection8Update,
-)
+from app.schemas.sds_section8 import (SdsSection8ACGIHUpdate,
+                                      SdsSection8DNELDMELUpdate,
+                                      SdsSection8JSOHUpdate, SdsSection8Update)
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
 from app.schemas.sds_section15 import SdsSection15Update
+from sqlalchemy import Sequence
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session, subqueryload
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):

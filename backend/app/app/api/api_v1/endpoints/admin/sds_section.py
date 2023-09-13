@@ -1,16 +1,13 @@
 import traceback
 from typing import Any
 
+from app import crud, schemas
+from app.api import deps
+from app.models.user import User
 from fastapi import APIRouter, Depends, Form
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
-
-from app import crud
-from app.api import deps
-from app.models.user import User
-from app import schemas
-
 
 router = APIRouter()
 
@@ -891,16 +888,8 @@ def create_sdses_section3(
                 id=section3.id,
                 sds_id=section3.sds_id,
                 sds_product_id=section3.sds_product_id,
-                material_name=section3.material_name,
-                concentration=section3.concentration,
-                encs_number=section3.encs_number,
-                ishl_number=section3.ishl_number,
-                concentration_inequarity_sign_min=section3.concentration_inequarity_sign_min,
-                concentration_inequarity_sign_max=section3.concentration_inequarity_sign_max,
-                concentration_unit=section3.concentration_unit,
-                concentration_min=section3.concentration_min,
-                concentration_max=section3.concentration_max,
-                sds_section3_cas_list=[],
+                composition=section3.composition,
+                material_list=[],
                 created_at=section3.created_at,
                 updated_at=section3.updated_at,
                 deleted_at=section3.deleted_at,
