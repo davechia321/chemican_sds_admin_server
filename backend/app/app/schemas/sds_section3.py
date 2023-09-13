@@ -68,7 +68,7 @@ class SdsSection3MaterialBase(BaseModel):
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
-    sds_section3_cas_list: List[SdsSection3CasBase]
+    cas_list: List[SdsSection3CasBase]
     deleted_at: Optional[datetime] = None
 
 
@@ -86,7 +86,7 @@ class SdsSection3MaterialCreate(SdsSection3MaterialBase):
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
-    sds_section3_cas_list: List[SdsSection3CasCreate]
+    cas_list: List[SdsSection3CasCreate]
     pass
 
 
@@ -104,13 +104,13 @@ class SdsSection3MaterialUpdate(SdsSection3MaterialBase):
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
-    sds_section3_cas_list: List[SdsSection3CasUpdate]
+    cas_list: List[SdsSection3CasUpdate]
     pass
 
 
 # Properties to receive via API on creation
 class SdsSection3MaterialDelete(SdsSection3MaterialBase):
-    sds_section3_cas_list: List[SdsSection3CasDelete]
+    cas_list: List[SdsSection3CasDelete]
     pass
 
 

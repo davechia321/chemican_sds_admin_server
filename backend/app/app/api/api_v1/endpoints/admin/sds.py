@@ -50,8 +50,7 @@ class GetSdsesSdsSdsProductSection3Material(BaseModel):
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
-
-    sds_section3_cas_list: List[GetSdsesSdsSdsProductSection3Cas]
+    cas_list: List[GetSdsesSdsSdsProductSection3Cas]
 
 
 class GetSdsesSdsSdsProductSection3(BaseModel):
@@ -446,7 +445,7 @@ class SdsUpdateBodySection3Material(BaseModel):
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
-    sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
+    cas_list: List[SdsUpdateBodySection3Cas]
     deleted_at: Optional[str]
 
 
@@ -646,7 +645,7 @@ class UpdateSdsSdsProductSection3Material(BaseModel):
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
-    sds_section3_cas_list: List[UpdateSdsSdsProductSection3Cas]
+    cas_list: List[UpdateSdsSdsProductSection3Cas]
 
 
 class UpdateSdsSdsProductSection3(BaseModel):
@@ -945,7 +944,7 @@ class GetSdsSdsProductSection3(BaseModel):
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
-    sds_section3_cas_list: List[GetSdsSdsProductSection3Cas]
+    cas_list: List[GetSdsSdsProductSection3Cas]
 
 
 class GetSdsSection8(BaseModel):
@@ -1786,7 +1785,7 @@ async def update_sds(
                             concentration_min=material.concentration_min,
                             concentration_max=material.concentration_max,
                             deleted_at=parse_datetime_string(material.deleted_at),
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.SdsSection3CasUpdate(
                                     id=None,
                                     sds_id=sds_id,
@@ -1794,7 +1793,7 @@ async def update_sds(
                                     cas_number=cas.cas_number,
                                     deleted_at=parse_datetime_string(cas.deleted_at),
                                 )
-                                for cas in material.sds_section3_cas_list
+                                for cas in material.cas_list
                             ],
                         )
                         for material in product.sds_section3.material_list

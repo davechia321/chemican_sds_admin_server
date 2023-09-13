@@ -115,7 +115,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
                     subqueryload(SdsSection3.material_list).options(
-                        subqueryload(SdsSection3Material.sds_section3_cas_list)
+                        subqueryload(SdsSection3Material.cas_list)
                     )
                 )
             )
@@ -310,7 +310,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
                     subqueryload(SdsSection3.material_list).options(
-                        subqueryload(SdsSection3Material.sds_section3_cas_list)
+                        subqueryload(SdsSection3Material.cas_list)
                     )
                 )
             )
@@ -612,14 +612,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 concentration_unit=ss3.concentration_unit,
                                 concentration_min=ss3.concentration_min,
                                 concentration_max=ss3.concentration_max,
-                                sds_section3_cas_list=[
+                                cas_list=[
                                     SdsSection3Cas(
                                         sds_id=obj_in.uuid,
                                         sds_section3_material_id=0,
                                         cas_number=c.cas_number,
                                         deleted_at=None,
                                     )
-                                    for c in ss3.sds_section3_cas_list
+                                    for c in ss3.cas_list
                                 ],
                             )
                             for ss3 in p.sds_section3.material_list
@@ -951,14 +951,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                     concentration_unit=ss3.concentration_unit,
                                     concentration_min=ss3.concentration_min,
                                     concentration_max=ss3.concentration_max,
-                                    sds_section3_cas_list=[
+                                    cas_list=[
                                         SdsSection3Cas(
                                             sds_id=obj_in.uuid,
                                             sds_section3_material_id=0,
                                             cas_number=c.cas_number,
                                             deleted_at=None,
                                         )
-                                        for c in ss3.sds_section3_cas_list
+                                        for c in ss3.cas_list
                                     ],
                                 )
                                 for ss3 in p.sds_section3.material_list
@@ -1211,7 +1211,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(
                     subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
-                            subqueryload(SdsSection3Material.sds_section3_cas_list)
+                            subqueryload(SdsSection3Material.cas_list)
                         )
                     )
                 )
@@ -1417,14 +1417,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             concentration_unit=ss3.concentration_unit,
                             concentration_min=ss3.concentration_min,
                             concentration_max=ss3.concentration_max,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 SdsSection3Cas(
                                     sds_id=obj_in.uuid,
                                     sds_section3_material_id=0,
                                     cas_number=c.cas_number,
                                     deleted_at=None,
                                 )
-                                for c in ss3.sds_section3_cas_list
+                                for c in ss3.cas_list
                             ],
                         )
                         for ss3 in p.sds_section3.material_list
@@ -1687,7 +1687,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(
                     subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
-                            subqueryload(SdsSection3Material.sds_section3_cas_list)
+                            subqueryload(SdsSection3Material.cas_list)
                         )
                     )
                 )
@@ -1752,7 +1752,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_product.sds_section3.deleted_at = deleted_at
                 for material in sds_product.sds_section3.material_list:
                     material.deleted_at = deleted_at
-                    for cas in material.sds_section3_cas_list:
+                    for cas in material.cas_list:
                         cas.deleted_at = deleted_at
                 for manufacturer in sds_product.sds_section1_manufacturers:
                     manufacturer.deleted_at = deleted_at
@@ -1818,7 +1818,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(
                     subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
                         subqueryload(SdsSection3.material_list).options(
-                            subqueryload(SdsSection3Material.sds_section3_cas_list)
+                            subqueryload(SdsSection3Material.cas_list)
                         )
                     )
                 )
@@ -1883,7 +1883,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_product.sds_section3.deleted_at = deleted_at
                 for material in sds_product.sds_section3.material_list:
                     material.deleted_at = deleted_at
-                    for cas in material.sds_section3_cas_list:
+                    for cas in material.cas_list:
                         cas.deleted_at = deleted_at
                 for manufacturer in sds_product.sds_section1_manufacturers:
                     manufacturer.deleted_at = deleted_at

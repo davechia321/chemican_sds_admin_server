@@ -395,7 +395,7 @@ export default defineComponent({
               created_at: s3.created_at,
               updated_at: s3.updated_at,
               deleted_at: s3.deleted_at,
-              sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+              cas_list: s3.cas_list.map((cas) => {
                 return {
                   id: cas.id,
                   sds_id: cas.sds_id,
@@ -646,7 +646,7 @@ export default defineComponent({
             text: section3.material_name,
             value: section3.material_name,
           });
-          for (const cas of section3.sds_section3_cas_list) {
+          for (const cas of section3.cas_list) {
             casFormItems.value.push({
               text: cas.cas_number,
               value: cas.cas_number,
@@ -908,7 +908,7 @@ export default defineComponent({
                   encs_number: s3.encs_number,
                   ishl_number: s3.ishl_number,
                   deleted_at: s3.deleted_at,
-                  sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+                  cas_list: s3.cas_list.map((cas) => {
                     return {
                       id: cas.id,
                       sds_section3_id: cas.sds_section3_id,
@@ -1108,7 +1108,7 @@ export default defineComponent({
             text: section3.material_name,
             value: section3.material_name,
           });
-          for (const cas of section3.sds_section3_cas_list) {
+          for (const cas of section3.cas_list) {
             casFormItems.value.push({
               text: cas.cas_number,
               value: cas.cas_number,

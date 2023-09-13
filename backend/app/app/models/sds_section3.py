@@ -1,11 +1,11 @@
 from typing import List, Optional
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String, Float
+from app.db.base_class import Base
+from sqlalchemy import (Column, DateTime, Float, ForeignKey, Integer, Sequence,
+                        String)
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
-
-from app.db.base_class import Base
 
 
 class SdsSection3Cas(Base):
@@ -33,7 +33,7 @@ class SdsSection3Cas(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds_section3_material = relationship(
-        "SdsSection3Material", back_populates="sds_section3_cas_list", lazy="noload"
+        "SdsSection3Material", back_populates="cas_list", lazy="noload"
     )
 
     def __init__(
@@ -86,7 +86,7 @@ class SdsSection3Material(Base):
     sds_section3 = relationship(
         "SdsSection3", back_populates="material_list", uselist=False, lazy="noload"
     )
-    sds_section3_cas_list = relationship(
+    cas_list = relationship(
         "SdsSection3Cas", back_populates="sds_section3_material", uselist=True, lazy="joined",
         primaryjoin="and_(SdsSection3Material.id==SdsSection3Cas.sds_section3_material_id, SdsSection3Cas.deleted_at.is_(None))", # noqa: E501
     )
@@ -104,7 +104,7 @@ class SdsSection3Material(Base):
         concentration_unit: str,
         concentration_min: Optional[float],
         concentration_max: Optional[float],
-        sds_section3_cas_list: List[SdsSection3Cas],
+        cas_list: List[SdsSection3Cas],
         deleted_at: Optional[str] = None,
         id: Optional[int] = None,
     ):
@@ -120,7 +120,7 @@ class SdsSection3Material(Base):
         self.concentration_unit = concentration_unit
         self.concentration_min = concentration_min
         self.concentration_max = concentration_max
-        self.sds_section3_cas_list = sds_section3_cas_list
+        self.cas_list = cas_list
         self.deleted_at = deleted_at
 
 

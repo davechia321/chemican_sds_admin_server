@@ -461,7 +461,7 @@ export interface SdsProduct {
     concentration_max: number | null;
     sds_id: string;
     sds_product_id: number;
-    sds_section3_cas_list: Array<{
+    cas_list: Array<{
       id: number;
       cas_number: string;
       sds_id: string;
@@ -811,7 +811,7 @@ const addProduct = (): void => {
       x.id = 0;
       x.sds_product_id = 0;
       x.deleted_at = null;
-      for (const y of x.sds_section3_cas_list) {
+      for (const y of x.cas_list) {
         y.id = 0;
         y.sds_section3_id = 0;
         y.deleted_at = null;
@@ -1007,7 +1007,7 @@ const deleteProduct = (): void => {
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section3_list) {
     x.deleted_at = DateTime.local().toString();
-    for (const y of x.sds_section3_cas_list) {
+    for (const y of x.cas_list) {
       y.deleted_at = DateTime.local().toString();
     }
   }

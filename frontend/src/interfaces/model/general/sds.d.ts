@@ -131,7 +131,7 @@ export interface Sds {
       concentration_min: number | null;
       concentration_max: number | null;
       sds_id: string;
-      sds_section3_cas_list: Array<{
+      cas_list: Array<{
         id: number;
         cas_number: string;
         sds_id: string;

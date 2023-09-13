@@ -665,7 +665,7 @@ export default defineComponent({
                   concentration_max: s3.concentration_max,
                   encs_number: s3.encs_number,
                   ishl_number: s3.ishl_number,
-                  sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+                  cas_list: s3.cas_list.map((cas) => {
                     return {
                       cas_number: cas.cas_number,
                     };

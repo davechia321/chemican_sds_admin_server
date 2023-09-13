@@ -2970,14 +2970,14 @@ def test_update_company_sds_success(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{j}",
                                     "deleted_at": None,
                                 }
-                                for j, cas in enumerate(material.sds_section3_cas_list)
+                                for j, cas in enumerate(material.cas_list)
                             ],
                         }
                         for i, material in enumerate(product.sds_section3.material_list)
@@ -3191,7 +3191,7 @@ def test_update_company_sds_success(
             .options(
                 subqueryload(SdsProduct.sds_section3).options(
                     subqueryload(SdsSection3.material_list).options(
-                        subqueryload(SdsSection3Material.sds_section3_cas_list)
+                        subqueryload(SdsSection3Material.cas_list)
                     )
                 )
             )
@@ -3394,9 +3394,9 @@ def test_update_company_sds_success(
             assert section3.concentration_min == 9.5
             assert section3.concentration_max == 80.5
 
-            assert len(section3.sds_section3_cas_list) == 1
-            section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
-            for k, cas in enumerate(section3.sds_section3_cas_list):
+            assert len(section3.cas_list) == 1
+            section3.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(section3.cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
         assert len(product.sds_section8_acgih_list) == 1
@@ -3671,14 +3671,14 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{j}",
                                     "deleted_at": None,
                                 }
-                                for j, cas in enumerate(material.sds_section3_cas_list)
+                                for j, cas in enumerate(material.cas_list)
                             ],
                         }
                         for i, material in enumerate(product.sds_section3.material_list)
@@ -4033,14 +4033,14 @@ def test_update_company_sds_fail_with_other_company_user(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{j}",
                                     "deleted_at": None,
                                 }
-                                for j, cas in enumerate(material.sds_section3_cas_list)
+                                for j, cas in enumerate(material.cas_list)
                             ],
                         }
                         for i, material in enumerate(product.sds_section3.material_list)
@@ -4399,7 +4399,7 @@ def test_get_company_sds_success(
             assert section15["regulation3"] == "regulation3"
             assert section15["regulation4"] == "regulation4"
             assert section15["regulation5"] == "regulation5"
-            assert section15["applicable"] == True
+            assert section15["applicable"] is True
 
     assert response["sds"]["sds_section14"]["un_number"] == "1294"
 

@@ -102,7 +102,7 @@ export interface CreateAdminSdsProductResponse {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
-    sds_section3_cas_list: Array<{
+    cas_list: Array<{
       id: number;
       cas_number: string;
       sds_id: string;
@@ -346,7 +346,7 @@ export interface CreateAdminSdsSection3Response {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  sds_section3_cas_list: Array<{
+  cas_list: Array<{
     id: number;
     cas_number: string;
     sds_id: string;

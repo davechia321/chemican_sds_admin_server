@@ -896,7 +896,7 @@ def create_sds_completed() -> Sds:
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),
@@ -1169,7 +1169,7 @@ def create_sds_processed() -> Sds:
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),
@@ -1462,7 +1462,7 @@ def create_sds_second_check_processing() -> Sds:
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),
@@ -1699,7 +1699,7 @@ def create_sdses_assort_done():
                                 concentration_unit="%",
                                 concentration_min=2.5,
                                 concentration_max=90.5,
-                                sds_section3_cas_list=[
+                                cas_list=[
                                     schemas.sds_section3.SdsSection3CasCreate(
                                         cas_number="123-111-4444", deleted_at=None,
                                     ),
@@ -1992,7 +1992,7 @@ def create_sds_assort() -> Sds:
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),
@@ -2476,7 +2476,7 @@ def create_sds_first_check_processing():
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),
@@ -2761,7 +2761,7 @@ def create_sds_first_check_done():
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),
@@ -3067,7 +3067,7 @@ def create_sds_second_check_done() -> Sds:
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),
@@ -3424,7 +3424,7 @@ def create_sds_analisys_processed():
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),
@@ -3733,7 +3733,7 @@ def create_other_company_sds_assort_done():
                             concentration_unit="%",
                             concentration_min=2.5,
                             concentration_max=90.5,
-                            sds_section3_cas_list=[
+                            cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
                                     cas_number="123-111-4444", deleted_at=None,
                                 ),

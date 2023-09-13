@@ -702,7 +702,7 @@ export interface SdsProduct {
     concentration_max: number | null;
     sds_id: string;
     sds_product_id: number;
-    sds_section3_cas_list: Array<{
+    cas_list: Array<{
       id: number;
       cas_number: string;
       sds_id: string;
@@ -1151,7 +1151,7 @@ const addSection3 = (): void => {
     concentration_unit: '',
     concentration_min: 0,
     concentration_max: 0,
-    sds_section3_cas_list: [],
+    cas_list: [],
     created_at: '',
     updated_at: '',
     deleted_at: null,
@@ -1487,7 +1487,7 @@ const lastUpdatedAt = computed((): string => {
     updatedAtList.push(...product.sds_section9_list.map(x => x.updated_at));
 
     for (const section3 of product.sds_section3_list) {
-      updatedAtList.push(...section3.sds_section3_cas_list.map(x => x.updated_at));
+      updatedAtList.push(...section3.cas_list.map(x => x.updated_at));
       updatedAtList.push(section3.updated_at);
     }
 

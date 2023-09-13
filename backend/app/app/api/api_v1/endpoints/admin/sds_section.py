@@ -123,7 +123,7 @@ def create_sdses_product(
                     concentration_unit=section3.concentration_unit,
                     concentration_min=section3.concentration_min,
                     concentration_max=section3.concentration_max,
-                    sds_section3_cas_list=[
+                    cas_list=[
                         schemas.sds_section3.SdsSection3CasCreate(
                             id=None,
                             sds_id=sds_id,
@@ -131,7 +131,7 @@ def create_sdses_product(
                             cas_number=cas.cas_number,
                             deleted_at=None,
                         )
-                        for cas in section3.sds_section3_cas_list
+                        for cas in section3.cas_list
                     ],
                 )
                 for section3 in product.sds_section3.material_list
@@ -448,7 +448,7 @@ def create_sdses_product(
                         concentration_unit=section3.concentration_unit,
                         concentration_min=section3.concentration_min,
                         concentration_max=section3.concentration_max,
-                        sds_section3_cas_list=[
+                        cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
                                 id=section3.id,
                                 sds_id=sds_id,
@@ -456,7 +456,7 @@ def create_sdses_product(
                                 cas_number=cas.cas_number,
                                 deleted_at=None,
                             )
-                            for cas in section3.sds_section3_cas_list
+                            for cas in section3.cas_list
                         ],
                     )
                     for section3 in product.sds_section3.material_list

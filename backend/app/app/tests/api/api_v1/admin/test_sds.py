@@ -177,7 +177,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                             "encs_number": f"{i}{j}",
                             "ishl_number": f"{i}{j}",
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": 0,
                                     "sds_section3_material_id": 0,
@@ -481,9 +481,9 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert material.concentration_min == 9.5
             assert material.concentration_max == 80.5
 
-            assert len(material.sds_section3_cas_list) == 3
-            material.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
-            for k, cas in enumerate(material.sds_section3_cas_list):
+            assert len(material.cas_list) == 3
+            material.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(material.cas_list):
                 assert cas.cas_number == f"{i}{j}{k}"
 
         assert len(product.sds_section8_acgih_list) == 3
@@ -572,7 +572,6 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 assert boiling_point.boiling_point_inequarity_sign_min == f"{i}{j}{k}"
                 assert boiling_point.boiling_point_inequarity_sign_max == f"{i}{j}{k}"
                 assert boiling_point.measurement_method == f"{i}{j}{k}"
-
 
         assert len(product.sds_section15_list) == 3
         product.sds_section15_list.sort(key=lambda x: x.id)
@@ -749,14 +748,14 @@ def test_admin_update_admin_sds_fail_with_completed(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{j}",
                                     "deleted_at": None,
                                 }
-                                for j, cas in enumerate(material.sds_section3_cas_list)
+                                for j, cas in enumerate(material.cas_list)
                             ],
                         }
                         for i, material in enumerate(product.sds_section3.material_list)
@@ -1112,14 +1111,14 @@ def test_admin_update_admin_sds_fail_with_processed(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
                                 }
-                                for k, cas in enumerate(material.sds_section3_cas_list)
+                                for k, cas in enumerate(material.cas_list)
                             ],
                         }
                         for j, material in enumerate(product.sds_section3.material_list)
@@ -1476,14 +1475,14 @@ def test_admin_update_admin_sds_success_with_admin_user(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
                                 }
-                                for k, cas in enumerate(material.sds_section3_cas_list)
+                                for k, cas in enumerate(material.cas_list)
                             ],
                         }
                         for j, material in enumerate(product.sds_section3.material_list)
@@ -1887,9 +1886,9 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section3.concentration_min == 9.5
             assert section3.concentration_max == 80.5
 
-            assert len(section3.sds_section3_cas_list) == 1
-            section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
-            for k, cas in enumerate(section3.sds_section3_cas_list):
+            assert len(section3.cas_list) == 1
+            section3.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(section3.cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
         assert len(product.sds_section8_acgih_list) == 1
@@ -2205,14 +2204,14 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
                                 }
-                                for k, cas in enumerate(material.sds_section3_cas_list)
+                                for k, cas in enumerate(material.cas_list)
                             ],
                         }
                         for j, material in enumerate(product.sds_section3.material_list)
@@ -2615,9 +2614,9 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert section3.concentration_min == 9.5
             assert section3.concentration_max == 80.5
 
-            assert len(section3.sds_section3_cas_list) == 1
-            section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
-            for k, cas in enumerate(section3.sds_section3_cas_list):
+            assert len(section3.cas_list) == 1
+            section3.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(section3.cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
         assert len(product.sds_section8_acgih_list) == 1
@@ -2932,14 +2931,14 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
                                 }
-                                for k, cas in enumerate(material.sds_section3_cas_list)
+                                for k, cas in enumerate(material.cas_list)
                             ],
                         }
                         for j, material in enumerate(product.sds_section3.material_list)
@@ -3342,9 +3341,9 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert section3.concentration_min == 9.5
             assert section3.concentration_max == 80.5
 
-            assert len(section3.sds_section3_cas_list) == 1
-            section3.sds_section3_cas_list.sort(key=lambda x: x.cas_number)
-            for k, cas in enumerate(section3.sds_section3_cas_list):
+            assert len(section3.cas_list) == 1
+            section3.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(section3.cas_list):
                 assert cas.cas_number == f"12-{i}{j}-{j}{k}"
 
         assert len(product.sds_section8_acgih_list) == 1
@@ -3660,14 +3659,14 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
                             "deleted_at": None,
-                            "sds_section3_cas_list": [
+                            "cas_list": [
                                 {
                                     "id": cas.id,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
                                 }
-                                for k, cas in enumerate(material.sds_section3_cas_list)
+                                for k, cas in enumerate(material.cas_list)
                             ],
                         }
                         for j, material in enumerate(product.sds_section3.material_list)

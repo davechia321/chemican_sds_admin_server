@@ -208,7 +208,7 @@ export interface Sds {
       concentration_max: number | null;
       sds_id: string;
       sds_product_id: number;
-      sds_section3_cas_list: Array<{
+      cas_list: Array<{
         id: number;
         cas_number: string;
         sds_id: string;

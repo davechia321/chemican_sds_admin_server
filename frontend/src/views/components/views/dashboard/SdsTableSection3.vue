@@ -225,7 +225,7 @@
                   }}<br />
                   CAS番号:
                   {{
-                    data.sds_section3_cas_list
+                    data.cas_list
                       .map((x) => x.cas_number)
                       .join(', ')
                   }}<br />
@@ -295,7 +295,7 @@
           <td>
             <v-combobox
               :readonly="!isEditing"
-              :value="bindCas(data.sds_section3_cas_list)"
+              :value="bindCas(data.cas_list)"
               :rules="[hasNoNullTextArray, isNumberAndAlphabetsAndHyphenArray]"
               :items="casFormItems"
               @input="updateCas($event), updateCasList($event)"
@@ -366,7 +366,7 @@ export interface SdsSection3 {
   concentration_max: number | null;
   sds_id: string;
   sds_product_id: number;
-  sds_section3_cas_list: Array<SdsSection3Cas>;
+  cas_list: Array<SdsSection3Cas>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -591,7 +591,7 @@ const updateCas = (e: Array<string | FormItem>) => {
       deleted_at: null,
     };
   });
-  data.sds_section3_cas_list = cas;
+  data.cas_list = cas;
   emits('update:data', data);
 };
 
@@ -620,7 +620,7 @@ const deleteData = (): void => {
 
   const deleted_at = DateTime.local().toString();
   data.deleted_at = deleted_at;
-  for (const cas of data.sds_section3_cas_list) {
+  for (const cas of data.cas_list) {
     cas.deleted_at = deleted_at;
   }
 

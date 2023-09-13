@@ -322,7 +322,7 @@ export interface SdsSection3 {
   ishl_number: string;
   sds_id: string;
   sds_product_id: number;
-  sds_section3_cas_list: Array<SdsSection3Cas>;
+  cas_list: Array<SdsSection3Cas>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

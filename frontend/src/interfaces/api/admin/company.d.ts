@@ -436,7 +436,7 @@ export interface SdsAdminShowResponseSdsSection3 {
   concentration_max: number | null;
   sds_id: string;
   sds_product_id: number;
-  sds_section3_cas_list: Array<SdsAdminShowResponseSdsSection3Cas>;
+  cas_list: Array<SdsAdminShowResponseSdsSection3Cas>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

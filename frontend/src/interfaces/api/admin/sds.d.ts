@@ -129,7 +129,7 @@ export interface IndexAdminSds {
         concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
-        sds_section3_cas_list: Array<{
+        cas_list: Array<{
           id: number;
           cas_number: string;
           sds_id: string;
@@ -493,7 +493,7 @@ export interface UpdateAdminSdsAssistantLogResponse {
         concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
-        sds_section3_cas_list: Array<{
+        cas_list: Array<{
           id: number;
           cas_number: string;
           sds_id: string;
@@ -808,7 +808,7 @@ export interface AdminUpdateSdsRequestBody {
       concentration_min: number | null;
       concentration_max: number | null;
       deleted_at: string | null;
-      sds_section3_cas_list: Array<{
+      cas_list: Array<{
         id: number;
         sds_section3_id: number;
         cas_number: string;
@@ -1056,7 +1056,7 @@ export interface AdminUpdateSdsResponse {
         concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
-        sds_section3_cas_list: Array<{
+        cas_list: Array<{
           id: number;
           cas_number: string;
           sds_id: string;

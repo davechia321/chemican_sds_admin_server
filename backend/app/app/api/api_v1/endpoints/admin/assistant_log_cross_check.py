@@ -39,7 +39,7 @@ class GetCrossCheckingLogsUnitSdsProductSection3(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
-    sds_section3_cas_list: List[GetCrossCheckingLogsUnitSdsProductSection3Cas]
+    cas_list: List[GetCrossCheckingLogsUnitSdsProductSection3Cas]
 
 
 class GetCrossCheckingLogsUnitSdsProduct(BaseModel):

@@ -329,7 +329,7 @@ def test_get_sds(
         assert len(product.sds_section1_manufacturers) == 1
         assert len(product.sds_section3.material_list) == 1
         for k, material in enumerate(product.sds_section3.material_list):
-            assert len(material.sds_section3_cas_list) == 1
+            assert len(material.cas_list) == 1
 
         assert len(product.sds_section8_acgih_list) == 1
         assert len(product.sds_section8_jsoh_list) == 1
@@ -400,7 +400,7 @@ def test_delete_company_sds(
     query = query.options(
         subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
             subqueryload(SdsSection3.material_list).options(
-                subqueryload(SdsSection3Material.sds_section3_cas_list)
+                subqueryload(SdsSection3Material.cas_list)
             )
         )
     )
@@ -472,7 +472,7 @@ def test_delete_company_sds(
 
             for material in product.sds_section3.material_list:
                 assert material.deleted_at is not None
-                for cas in material.sds_section3_cas_list:
+                for cas in material.cas_list:
                     assert cas.deleted_at is not None
             for section8_acgih in product.sds_section8_acgih_list:
                 assert section8_acgih.deleted_at is not None
