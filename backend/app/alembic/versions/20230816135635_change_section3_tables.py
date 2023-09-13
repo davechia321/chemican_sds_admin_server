@@ -90,7 +90,7 @@ def upgrade():
         """
     )
     op.execute(
-        "INSERT INTO sds_section3 (sds_id, sds_product_id, composition) SELECT sds_id, id, 'なし' FROM sds_product;"
+        "INSERT INTO sds_section3 (sds_id, sds_product_id, composition) SELECT sds_id, id, 'なし ; None' FROM sds_product;"
     )
 
     op.add_column(
