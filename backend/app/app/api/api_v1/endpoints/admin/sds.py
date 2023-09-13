@@ -612,8 +612,8 @@ class SdsUpdateBodyProduct(BaseModel):
     sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
     sds_section9_list: List[SdsUpdateBodySection9]
     sds_section15_list: List[SdsUpdateBodySection15]
-    importers: List[SdsUpdateBodyImporter]
-    manufacturers: List[SdsUpdateBodyManufacturer]
+    sds_section1_importers: List[SdsUpdateBodyImporter]
+    sds_section1_manufacturers: List[SdsUpdateBodyManufacturer]
     deleted_at: Optional[str]
 
 
@@ -1615,7 +1615,7 @@ async def update_sds(
                     deleted_at=parse_datetime_string(importer.deleted_at),
                 )
                 for i, product in enumerate(products)
-                for importer in product.importers
+                for importer in product.sds_section1_importers
             ],
         )
 
@@ -1634,7 +1634,7 @@ async def update_sds(
                     deleted_at=parse_datetime_string(manufacturer.deleted_at),
                 )
                 for i, product in enumerate(products)
-                for manufacturer in product.manufacturers
+                for manufacturer in product.sds_section1_manufacturers
             ],
         )
 
