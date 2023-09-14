@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy.orm import Session
 
 from app import crud, schemas
@@ -20,22 +22,31 @@ def init_db(db: Session) -> None:
     if not company:
         company_in = schemas.CompanyCreate(
             name="株式会社GoodMoneyger",
+            subscribed_at=None,
             customer_id="",
             subscription_id="",
             uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
             next_paid_at=None,
             renewed_at=None,
             plan_id=PlanId.FREE,
+            phone="",
+            deleted_at=None,
         )
         company = crud.company.create(db, obj_in=company_in)  # noqa: F841
     user = crud.user.get_by_email(db, email=settings.FIRST_SUPERUSER)
     if not user:
         user_in = schemas.UserCreate(
-            name="",
-            uuid="0a5fc9fe-9d3d-4eab-94f1-f1a373e2597b",
+            first_name="ケミカン",
+            middle_name="",
+            last_name="スーパーユーザー",
+            uuid=str(uuid.uuid4()),
             email=settings.FIRST_SUPERUSER,
             password=settings.FIRST_SUPERUSER_PASSWORD,
             company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
             role_id=RoleId.ADMIN,
+            department="開発",
+            position="エンジニア",
+            phone="03-1234-5678",
+            deleted_at=None,
         )
         user = crud.user.create(db, obj_in=user_in)  # noqa: F841
