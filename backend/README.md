@@ -39,7 +39,13 @@ poetry install
 ```
 ここでローカルのPythonのバージョンがpyproject.tomlと揃っていない場合はエラーが発生する。
 その場合はpyenvでローカルのPythonのバージョンを揃える。
-それでも解決しない場合は、poetry addで一つずつパッケージを追加する。
+Pythonのバージョンは3.9系で、仮想環境のバージョンしていは以下のようにして行う。
+
+```
+pyenv install 3.9.x
+poetry env use /path/to/python3.9
+poetry install
+```
 
 
 ```shell:sh
