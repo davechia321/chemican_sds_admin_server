@@ -271,7 +271,7 @@
                 >
               </v-card-text>
 
-              <SdsTableSection3
+              <SdsTableSection3NewUI
                 v-if="products.length"
                 :productIndex.sync="productIndex"
                 :products="products"
@@ -319,7 +319,7 @@
               </div>
               <!-- section8 exposure -->
 
-              <SdsTableSection8ExposureAdmin
+              <SdsTableSection8ExposureNewUI
                 v-if="products.length"
                 :acgihs="currentAcgihs"
                 :jsohs="currentJsohs"
@@ -343,7 +343,7 @@
                 >
               </v-card-text>
 
-              <SdsTableSection9Admin
+              <SdsTableSection9NewUI
                 v-if="products.length"
                 :productIndex.sync="productIndex"
                 :products="products"
@@ -373,7 +373,7 @@
 
               <!-- Section15 -->
               <div elevation="0" class="mx-auto mb-5 ml-5">
-                <SdsTableSection15Admin
+                <SdsTableSection15NewUI
                   v-if="products.length"
                   :section3="products[productIndex].sds_section3.material_list"
                   :productIndex.sync="productIndex"
@@ -410,6 +410,22 @@
 <script setup lang="ts">
 import { FormItem } from '@/interfaces/lib/model';
 import { RoleId } from '@/lib/enum';
+import {
+  Sds,
+  SdsSection1Importer,
+  SdsSection1Manufacturer,
+  SdsSection2Label,
+  SdsSection2GhsReproductiveToxicity,
+  SdsSection2Ghs,
+  SdsSection2GhsToxicityRepeatedExposure,
+  SdsSection2GhsToxicitySingleExposure,
+  SdsSection8,
+  SdsSection8ACGIH,
+  SdsSection8DNELDMEL,
+  SdsSection8JSOH,
+  SdsSection9,
+  SdsSection15,
+} from '@/interfaces/model/general/sds';
 import { pdfDisplayOptions } from '@/lib/formItem';
 import { formatToDateTime } from '@/lib/formatter';
 import { store } from '@/store/index';
@@ -420,45 +436,20 @@ import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
 import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
-import SdsTableSection15, {
-SdsSection15,
-} from '@/views/components/views/dashboard/SdsTableSection15.vue';
-import SdsTableSection1Importer, {
-SdsSection1Importer,
-} from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
-import SdsTableSection1Manufacturer, {
-SdsSection1Manufacturer,
-} from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
-import SdsTableSection2Ghs, {
-ReproductiveToxicity,
-SdsSection2Ghs,
-ToxicityRepeatedExposure,
-ToxicitySingleExposure,
-} from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
-import SdsTableSection2Label, {
-SdsSection2Label,
-} from '@/views/components/views/dashboard/SdsTableSection2Label.vue';
-import SdsTableSection3, {
-SdsSection3,
-} from '@/views/components/views/dashboard/SdsTableSection3Admin.vue';
-import SdsTableSection8, {
-SdsSection8,
-} from '@/views/components/views/dashboard/SdsTableSection8.vue';
-import SdsTableSection8ACGIH, {
-SdsSection8ACGIH,
-} from '@/views/components/views/dashboard/SdsTableSection8ACGIH.vue';
-import SdsTableSection8DNELDMEL, {
-SdsSection8DNELDMEL,
-} from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
-import SdsTableSection8JSOH, {
-SdsSection8JSOH,
-} from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
-import SdsTableSection8ExposureAdmin from '@/views/components/views/dashboard/SdsTableSection8ExposureAdmin.vue';
-import SdsTableSection9, {
-SdsSection9,
-} from '@/views/components/views/dashboard/SdsTableSection9.vue';
-import SdsTableSection9Admin from '@/views/components/views/dashboard/SdsTableSection9Admin.vue';
-import SdsTableSection15Admin from '@/views/components/views/dashboard/SdsTableSection15Admin.vue';
+import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
+import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
+import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
+import SdsTableSection2Ghs from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
+import SdsTableSection2Label from '@/views/components/views/dashboard/SdsTableSection2Label.vue';
+import SdsTableSection3NewUI from '@/views/components/views/dashboard/SdsTableSection3NewUI.vue';
+import SdsTableSection8 from '@/views/components/views/dashboard/SdsTableSection8.vue';
+import SdsTableSection8ACGIH from '@/views/components/views/dashboard/SdsTableSection8ACGIH.vue';
+import SdsTableSection8DNELDMEL from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
+import SdsTableSection8JSOH from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
+import SdsTableSection8ExposureNewUI from '@/views/components/views/dashboard/SdsTableSection8ExposureNewUI.vue';
+import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
+import SdsTableSection9NewUI from '@/views/components/views/dashboard/SdsTableSection9NewUI.vue';
+import SdsTableSection15NewUI from '@/views/components/views/dashboard/SdsTableSection15NewUI.vue';
 import { DateTime } from 'luxon';
 import {
 PropType,
@@ -915,7 +906,7 @@ const updateSection2Label = (e: SdsSection2Label) => {
   emits('update:products', updatedData);
 };
 
-const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
+const updateReproductiveToxicities = (e: Array<SdsSection2GhsReproductiveToxicity>) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section2_ghs_reproductive_toxicities = e;
 
@@ -923,7 +914,7 @@ const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
 };
 
 const updateSpecificTargetOrganToxicitySingleExposures = (
-  e: Array<ToxicitySingleExposure>
+  e: Array<SdsSection2GhsToxicitySingleExposure>
 ) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section2_ghs_toxicity_single_exposures =
@@ -933,7 +924,7 @@ const updateSpecificTargetOrganToxicitySingleExposures = (
 };
 
 const updateSpecificTargetOrganToxicityRepeatedExposures = (
-  e: Array<ToxicityRepeatedExposure>
+  e: Array<SdsSection2GhsToxicityRepeatedExposure>
 ) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section2_ghs_toxicity_repeated_exposures =

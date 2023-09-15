@@ -24,15 +24,4 @@ export const NewSds: Sds = {
     updated_at: '',
     deleted_at: null,
   },
-  sds_type: {
-    id: 0,
-    sds_id: '',
-    fee: 0,
-    language_id: 0,
-    is_embedded: false,
-    comment: '',
-    created_at: '',
-    updated_at: '',
-    deleted_at: null,
-  },
 };
