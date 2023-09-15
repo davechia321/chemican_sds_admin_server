@@ -6,7 +6,7 @@
       >
         <div class="d-flex flex-row align-center">
           <div class="text-left my-1 text-subtitle-2">
-            <v-icon color="warning">mdi-alert</v-icon>
+            <v-icon color="info">mdi-information</v-icon>
             リストチェック完了：{{ lastCount }}件/{{
               uploadedTotal
             }}件、次回更新日時：{{ nextUpdateDate() }}
@@ -45,13 +45,22 @@
                 <v-textarea
                   v-model="description"
                   :rules="[required]"
+                  :disabled="!hasSubscription"
                   name="description"
                   type="text"
                   outlined
                   dense
+                  :class="{ 'custom-disabled': !hasSubscription }"
                 />
                 <p v-if="!hasSubscription" class="my-0 text-caption">
-                  ※ 有料プランでは、リスト作成依頼をすることができます。
+                  <span class="red--text"
+                    >※ 有料プランでは、リスト作成依頼をすることができます。<br />
+                    ※ 有料プランへのアップグレードは<a
+                      href="https://goodmoneyger.zendesk.com/hc/ja/requests/new"
+                      target="_blank"
+                      >こちら</a
+                    ></span
+                  >
                 </p>
               </v-card-text>
 
@@ -233,5 +242,9 @@ onMounted(async (): Promise<void> => {
   background-color: transparent;
   padding: 1px 5px;
   border-radius: 5px;
+}
+.custom-disabled ::v-deep .v-input__slot {
+  opacity: 0.5;
+  background-color: #e0e0e0;
 }
 </style>

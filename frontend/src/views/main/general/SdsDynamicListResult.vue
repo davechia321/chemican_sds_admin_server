@@ -25,7 +25,7 @@
           </div>
         </div>
         <div
-          class="mt-8"
+          class="mt-8 description-text"
           style="
             background-color: white;
             border-radius: 3px;
@@ -36,7 +36,7 @@
           {{ dynamicList.description }}
         </div>
         <div class="text-left mt-5 text-subtitle-2">
-          <v-icon color="warning">mdi-alert</v-icon>
+          <v-icon color="info">mdi-information</v-icon>
           リストチェック完了：{{ lastCount }}/{{
             uploadedTotal
           }}、次回更新日時：{{ nextUpdateDate() }}
@@ -1365,5 +1365,8 @@ export default defineComponent({
   font-size: 0.7rem;
   margin-right: 5px;
   border-radius: 5px;
+}
+.description-text {
+  white-space: pre-line;
 }
 </style>
