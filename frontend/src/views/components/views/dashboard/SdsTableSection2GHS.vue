@@ -1446,14 +1446,14 @@ const updateExplosives = (e: Array<string | FormItem>) => {
 };
 
 const flammableGasesValue = computed(() => {
-  let list = props.sdsSection2Ghs.flammableGases.split('|');
+  let list = props.sdsSection2Ghs.flammable_gases.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateFlammableGases = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.flammableGases = String(
+  updatedData.flammable_gases = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1476,14 +1476,14 @@ const updateAerosols = (e: Array<string | FormItem>) => {
 };
 
 const oxidizingGasesValue = computed(() => {
-  let list = props.sdsSection2Ghs.oxidizingGases.split('|');
+  let list = props.sdsSection2Ghs.oxidizing_gases.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateOxidizingGases = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.oxidizingGases = String(
+  updatedData.oxidizing_gases = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1491,14 +1491,14 @@ const updateOxidizingGases = (e: Array<string | FormItem>) => {
 };
 
 const gasesUnderPressureValue = computed(() => {
-  let list = props.sdsSection2Ghs.gasesUnderPressure.split('|');
+  let list = props.sdsSection2Ghs.gases_under_pressure.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateGasesUnderPressure = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.gasesUnderPressure = String(
+  updatedData.gases_under_pressure = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1506,14 +1506,14 @@ const updateGasesUnderPressure = (e: Array<string | FormItem>) => {
 };
 
 const flammableLiquidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.flammableLiquids.split('|');
+  let list = props.sdsSection2Ghs.flammable_liquids.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateFlammableLiquids = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.flammableLiquids = String(
+  updatedData.flammable_liquids = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1521,14 +1521,14 @@ const updateFlammableLiquids = (e: Array<string | FormItem>) => {
 };
 
 const flammableSolidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.flammableSolids.split('|');
+  let list = props.sdsSection2Ghs.flammable_solids.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateFlammableSolids = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.flammableSolids = String(
+  updatedData.flammable_solids = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1536,14 +1536,14 @@ const updateFlammableSolids = (e: Array<string | FormItem>) => {
 };
 
 const selfReactiveValue = computed(() => {
-  let list = props.sdsSection2Ghs.selfReactive.split('|');
+  let list = props.sdsSection2Ghs.self_reactive.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateSelfReactive = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.selfReactive = String(
+  updatedData.self_reactive = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1551,14 +1551,14 @@ const updateSelfReactive = (e: Array<string | FormItem>) => {
 };
 
 const pyrophoricLiquidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.pyrophoricLiquids.split('|');
+  let list = props.sdsSection2Ghs.pyrophoric_liquids.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updatePyrophoricLiquids = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.pyrophoricLiquids = String(
+  updatedData.pyrophoric_liquids = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1566,14 +1566,14 @@ const updatePyrophoricLiquids = (e: Array<string | FormItem>) => {
 };
 
 const pyrophoricSolidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.pyrophoricSolids.split('|');
+  let list = props.sdsSection2Ghs.pyrophoric_solids.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updatePyrophoricSolids = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.pyrophoricSolids = String(
+  updatedData.pyrophoric_solids = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1581,14 +1581,14 @@ const updatePyrophoricSolids = (e: Array<string | FormItem>) => {
 };
 
 const selfHeatingValue = computed(() => {
-  let list = props.sdsSection2Ghs.selfHeating.split('|');
+  let list = props.sdsSection2Ghs.self_heating.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateSelfHeating = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.selfHeating = String(
+  updatedData.self_heating = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1596,14 +1596,14 @@ const updateSelfHeating = (e: Array<string | FormItem>) => {
 };
 
 const substancesAndMixturesValue = computed(() => {
-  let list = props.sdsSection2Ghs.substancesAndMixtures.split('|');
+  let list = props.sdsSection2Ghs.substances_and_mixtures.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateSubstancesAndMixtures = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.substancesAndMixtures = String(
+  updatedData.substances_and_mixtures = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1611,14 +1611,14 @@ const updateSubstancesAndMixtures = (e: Array<string | FormItem>) => {
 };
 
 const oxidizingLiquidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.oxidizingLiquids.split('|');
+  let list = props.sdsSection2Ghs.oxidizing_liquids.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateOxidizingLiquids = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.oxidizingLiquids = String(
+  updatedData.oxidizing_liquids = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1626,14 +1626,14 @@ const updateOxidizingLiquids = (e: Array<string | FormItem>) => {
 };
 
 const oxidizingSolidsValue = computed(() => {
-  let list = props.sdsSection2Ghs.oxidizingSolids.split('|');
+  let list = props.sdsSection2Ghs.oxidizing_solids.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateOxidizingSolids = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.oxidizingSolids = String(
+  updatedData.oxidizing_solids = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1641,14 +1641,14 @@ const updateOxidizingSolids = (e: Array<string | FormItem>) => {
 };
 
 const organicPeroxidesValue = computed(() => {
-  let list = props.sdsSection2Ghs.organicPeroxides.split('|');
+  let list = props.sdsSection2Ghs.organic_peroxides.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateOrganicPeroxides = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.organicPeroxides = String(
+  updatedData.organic_peroxides = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1656,14 +1656,14 @@ const updateOrganicPeroxides = (e: Array<string | FormItem>) => {
 };
 
 const corrosiveToMetalsValue = computed(() => {
-  let list = props.sdsSection2Ghs.corrosiveToMetals.split('|');
+  let list = props.sdsSection2Ghs.corrosive_to_metals.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateCorrosiveToMetals = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.corrosiveToMetals = String(
+  updatedData.corrosive_to_metals = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1671,14 +1671,14 @@ const updateCorrosiveToMetals = (e: Array<string | FormItem>) => {
 };
 
 const desensitizedExplosivesValue = computed(() => {
-  let list = props.sdsSection2Ghs.desensitizedExplosives.split('|');
+  let list = props.sdsSection2Ghs.desensitized_explosives.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateDesensitizedExplosives = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.desensitizedExplosives = String(
+  updatedData.desensitized_explosives = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1686,14 +1686,14 @@ const updateDesensitizedExplosives = (e: Array<string | FormItem>) => {
 };
 
 const acuteToxicityOralValue = computed(() => {
-  let list = props.sdsSection2Ghs.acuteToxicityOral.split('|');
+  let list = props.sdsSection2Ghs.acute_toxicity_oral.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateAcuteToxicityOral = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acuteToxicityOral = String(
+  updatedData.acute_toxicity_oral = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1701,14 +1701,14 @@ const updateAcuteToxicityOral = (e: Array<string | FormItem>) => {
 };
 
 const acuteToxicityDermalValue = computed(() => {
-  let list = props.sdsSection2Ghs.acuteToxicityDermal.split('|');
+  let list = props.sdsSection2Ghs.acute_toxicity_dermal.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateAcuteToxicityDermal = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acuteToxicityDermal = String(
+  updatedData.acute_toxicity_dermal = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1716,14 +1716,14 @@ const updateAcuteToxicityDermal = (e: Array<string | FormItem>) => {
 };
 
 const acuteToxicityInhalationGasesValue = computed(() => {
-  let list = props.sdsSection2Ghs.acuteToxicityInhalationGases.split('|');
+  let list = props.sdsSection2Ghs.acute_toxicity_inhalation_gases.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateAcuteToxicityInhalationGases = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acuteToxicityInhalationGases = String(
+  updatedData.acute_toxicity_inhalation_gases = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1731,14 +1731,14 @@ const updateAcuteToxicityInhalationGases = (e: Array<string | FormItem>) => {
 };
 
 const acuteToxicityInhalationVapoursValue = computed(() => {
-  let list = props.sdsSection2Ghs.acuteToxicityInhalationVapours.split('|');
+  let list = props.sdsSection2Ghs.acute_toxicity_inhalation_vapours.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateAcuteToxicityInhalationVapours = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acuteToxicityInhalationVapours = String(
+  updatedData.acute_toxicity_inhalation_vapours = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1746,14 +1746,14 @@ const updateAcuteToxicityInhalationVapours = (e: Array<string | FormItem>) => {
 };
 
 const acuteToxicityInhalationDustsValue = computed(() => {
-  let list = props.sdsSection2Ghs.acuteToxicityInhalationDusts.split('|');
+  let list = props.sdsSection2Ghs.acute_toxicity_inhalation_dusts.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateAcuteToxicityInhalationDusts = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acuteToxicityInhalationDusts = String(
+  updatedData.acute_toxicity_inhalation_dusts = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1761,14 +1761,14 @@ const updateAcuteToxicityInhalationDusts = (e: Array<string | FormItem>) => {
 };
 
 const acuteToxicityInhalationMistsValue = computed(() => {
-  let list = props.sdsSection2Ghs.acuteToxicityInhalationMists.split('|');
+  let list = props.sdsSection2Ghs.acute_toxicity_inhalation_mists.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateAcuteToxicityInhalationMists = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.acuteToxicityInhalationMists = String(
+  updatedData.acute_toxicity_inhalation_mists = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1776,14 +1776,14 @@ const updateAcuteToxicityInhalationMists = (e: Array<string | FormItem>) => {
 };
 
 const skinCorrosionIrritationValue = computed(() => {
-  let list = props.sdsSection2Ghs.skinCorrosionIrritation.split('|');
+  let list = props.sdsSection2Ghs.skin_corrosion_irritation.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateSkinCorrosionIrritation = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.skinCorrosionIrritation = String(
+  updatedData.skin_corrosion_irritation = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1791,14 +1791,14 @@ const updateSkinCorrosionIrritation = (e: Array<string | FormItem>) => {
 };
 
 const seriousEyeDamageIrritationValue = computed(() => {
-  let list = props.sdsSection2Ghs.seriousEyeDamageIrritation.split('|');
+  let list = props.sdsSection2Ghs.serious_eye_damage_irritation.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateSeriousEyeDamageIrritation = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.seriousEyeDamageIrritation = String(
+  updatedData.serious_eye_damage_irritation = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1806,14 +1806,14 @@ const updateSeriousEyeDamageIrritation = (e: Array<string | FormItem>) => {
 };
 
 const respiratorySensitizationValue = computed(() => {
-  let list = props.sdsSection2Ghs.respiratorySensitization.split('|');
+  let list = props.sdsSection2Ghs.respiratory_sensitization.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateRespiratorySensitization = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.respiratorySensitization = String(
+  updatedData.respiratory_sensitization = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1821,14 +1821,14 @@ const updateRespiratorySensitization = (e: Array<string | FormItem>) => {
 };
 
 const skinSensitizationValue = computed(() => {
-  let list = props.sdsSection2Ghs.skinSensitization.split('|');
+  let list = props.sdsSection2Ghs.skin_sensitization.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateSkinSensitization = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.skinSensitization = String(
+  updatedData.skin_sensitization = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1836,14 +1836,14 @@ const updateSkinSensitization = (e: Array<string | FormItem>) => {
 };
 
 const germCellMutagenicityValue = computed(() => {
-  let list = props.sdsSection2Ghs.germCellMutagenicity.split('|');
+  let list = props.sdsSection2Ghs.germ_cell_mutagenicity.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateGermCellMutagenicity = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.germCellMutagenicity = String(
+  updatedData.germ_cell_mutagenicity = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1866,14 +1866,14 @@ const updateCarcinogenicity = (e: Array<string | FormItem>) => {
 };
 
 const aspirationHazardValue = computed(() => {
-  let list = props.sdsSection2Ghs.aspirationHazard.split('|');
+  let list = props.sdsSection2Ghs.aspiration_hazard.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateAspirationHazard = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.aspirationHazard = String(
+  updatedData.aspiration_hazard = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1882,7 +1882,7 @@ const updateAspirationHazard = (e: Array<string | FormItem>) => {
 
 const hazardousToTheAquaticEnvironmentAcuteValue = computed(() => {
   let list =
-    props.sdsSection2Ghs.hazardousToTheAquaticEnvironmentAcute.split('|');
+    props.sdsSection2Ghs.hazardous_to_the_aquatic_environment_acute.split('|');
 
   return list.filter((x) => x !== '');
 });
@@ -1891,7 +1891,7 @@ const updateHazardousToTheAquaticEnvironmentAcute = (
   e: Array<string | FormItem>
 ) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.hazardousToTheAquaticEnvironmentAcute = String(
+  updatedData.hazardous_to_the_aquatic_environment_acute = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1900,7 +1900,7 @@ const updateHazardousToTheAquaticEnvironmentAcute = (
 
 const hazardousToTheAquaticEnvironmentLongTermValue = computed(() => {
   let list =
-    props.sdsSection2Ghs.hazardousToTheAquaticEnvironmentLongTerm.split('|');
+    props.sdsSection2Ghs.hazardous_to_the_aquatic_environment_long_term.split('|');
 
   return list.filter((x) => x !== '');
 });
@@ -1909,7 +1909,7 @@ const updateHazardousToTheAquaticEnvironmentLongTerm = (
   e: Array<string | FormItem>
 ) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.hazardousToTheAquaticEnvironmentLongTerm = String(
+  updatedData.hazardous_to_the_aquatic_environment_long_term = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 
@@ -1917,14 +1917,14 @@ const updateHazardousToTheAquaticEnvironmentLongTerm = (
 };
 
 const hazardousToTheOzoneLayerValue = computed(() => {
-  let list = props.sdsSection2Ghs.hazardousToTheOzoneLayer.split('|');
+  let list = props.sdsSection2Ghs.hazardous_to_the_ozone_layer.split('|');
 
   return list.filter((x) => x !== '');
 });
 
 const updateHazardousToTheOzoneLayer = (e: Array<string | FormItem>) => {
   const updatedData = { ...props.sdsSection2Ghs };
-  updatedData.hazardousToTheOzoneLayer = String(
+  updatedData.hazardous_to_the_ozone_layer = String(
     e.map((v) => (typeof v === 'string' ? v : v.value)).join('|')
   );
 

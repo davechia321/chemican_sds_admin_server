@@ -119,17 +119,21 @@ class GetPaymentMethods(BaseModel):
 
 class SdsUpdateBodySection14(BaseModel):
     id: int
+    sds_id: str
     un_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8(BaseModel):
     id: int
+    sds_id: str
     skin_protection: str
     deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8ACGIHCas(BaseModel):
     id: int
+    sds_id: str
     sds_section8_acgih_material_id: int
     cas_number: str
     deleted_at: Optional[str]
@@ -137,6 +141,7 @@ class SdsUpdateBodySection8ACGIHCas(BaseModel):
 
 class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
     id: int
+    sds_id: str
     material_name: str
     sds_section8_acgih_id: int
     deleted_at: Optional[str]
@@ -145,6 +150,7 @@ class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
 
 class SdsUpdateBodySection8ACGIH(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     category: str
     concentration: Optional[float]
@@ -160,6 +166,7 @@ class SdsUpdateBodySection8ACGIH(BaseModel):
 
 class SdsUpdateBodySection8DNELDMELCas(BaseModel):
     id: int
+    sds_id: str
     sds_section8_dnel_dmel_material_id: int
     cas_number: str
     deleted_at: Optional[str]
@@ -167,6 +174,7 @@ class SdsUpdateBodySection8DNELDMELCas(BaseModel):
 
 class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
     id: int
+    sds_id: str
     sds_section8_dnel_dmel_id: int
     material_name: str
     deleted_at: Optional[str]
@@ -175,6 +183,7 @@ class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
 
 class SdsUpdateBodySection8DNELDMEL(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     category_user: str
     category_term: str
@@ -193,6 +202,7 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
 
 class SdsUpdateBodySection8JSOHCas(BaseModel):
     id: int
+    sds_id: str
     sds_section8_jsoh_material_id: int
     cas_number: str
     deleted_at: Optional[str]
@@ -200,6 +210,7 @@ class SdsUpdateBodySection8JSOHCas(BaseModel):
 
 class SdsUpdateBodySection8JSOHMaterial(BaseModel):
     id: int
+    sds_id: str
     sds_section8_jsoh_id: int
     material_name: str
     deleted_at: Optional[str]
@@ -208,6 +219,7 @@ class SdsUpdateBodySection8JSOHMaterial(BaseModel):
 
 class SdsUpdateBodySection8JSOH(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     category_concentration: str
     category_dust: str
@@ -225,26 +237,26 @@ class SdsUpdateBodySection8JSOH(BaseModel):
 
 # Properties to receive via API on update
 class SdsSection15CasUpdate(BaseModel):
-    id: Optional[int]
-    sds_id: Optional[str]
-    sds_section15_material_id: Optional[int]
+    id: int
+    sds_id: str
+    sds_section15_material_id: int
     cas_number: str
     deleted_at: Optional[str] = None
 
 
 class SdsSection15MaterialUpdate(BaseModel):
-    id: Optional[int]
-    sds_id: Optional[str]
-    sds_section15_id: Optional[int]
+    id: int
+    sds_id: str
+    sds_section15_id: int
     material_name: str
     cas_list: List[SdsSection15CasUpdate]
     deleted_at: Optional[str] = None
 
 
 class SdsUpdateBodySection15(BaseModel):
-    id: Optional[int]
-    sds_id: Optional[str]
-    sds_product_id: Optional[int]
+    id: int
+    sds_id: str
+    sds_product_id: int
     law: str
     regulation1: str
     regulation2: str
@@ -258,6 +270,7 @@ class SdsUpdateBodySection15(BaseModel):
 
 class SdsUpdateBodySection3Cas(BaseModel):
     id: int
+    sds_id: str
     sds_section3_material_id: int
     cas_number: str
     deleted_at: Optional[str]
@@ -265,6 +278,7 @@ class SdsUpdateBodySection3Cas(BaseModel):
 
 class SdsUpdateBodySection3Material(BaseModel):
     id: int
+    sds_id: str
     sds_section3_id: int
     material_name: str
     concentration: str
@@ -290,6 +304,7 @@ class SdsUpdateBodySection3(BaseModel):
 
 class SdsUpdateBodySection9BoilingPoint(BaseModel):
     id: int
+    sds_id: str
     sds_section9_id: int
     boiling_point: str
     boiling_point_unit: str
@@ -303,6 +318,7 @@ class SdsUpdateBodySection9BoilingPoint(BaseModel):
 
 class SdsUpdateBodySection9FlashPoint(BaseModel):
     id: int
+    sds_id: str
     sds_section9_id: int
     flash_point: str
     flash_point_unit: str
@@ -316,6 +332,7 @@ class SdsUpdateBodySection9FlashPoint(BaseModel):
 
 class SdsUpdateBodySection9(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     condition: str
     flash_point: str
@@ -329,6 +346,7 @@ class SdsUpdateBodySection9(BaseModel):
 
 class SdsUpdateBodyImporter(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     name: str
     address: str
@@ -339,6 +357,7 @@ class SdsUpdateBodyImporter(BaseModel):
 
 class SdsUpdateBodyManufacturer(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     name: str
     address: str
@@ -349,6 +368,7 @@ class SdsUpdateBodyManufacturer(BaseModel):
 
 class SdsUpdateBodySection2Label(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     bomb: bool
     fire: bool
@@ -365,6 +385,7 @@ class SdsUpdateBodySection2Label(BaseModel):
 
 class SdsUpdateBodySection2Ghs(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     oxidizing_gases: str
     substances_and_mixtures: str
@@ -404,6 +425,7 @@ class SdsUpdateBodySection2Ghs(BaseModel):
 
 class SdsUpdateBodyReproductiveToxicity(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     text: str
     deleted_at: Optional[str]
@@ -411,6 +433,7 @@ class SdsUpdateBodyReproductiveToxicity(BaseModel):
 
 class SdsUpdateBodyToxicitySingleExposure(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     text: str
     deleted_at: Optional[str]
@@ -418,6 +441,7 @@ class SdsUpdateBodyToxicitySingleExposure(BaseModel):
 
 class SdsUpdateBodyToxicityRepeatedExposure(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     text: str
     deleted_at: Optional[str]
@@ -425,8 +449,11 @@ class SdsUpdateBodyToxicityRepeatedExposure(BaseModel):
 
 class SdsUpdateBodyProduct(BaseModel):
     id: int
+    sds_id: str
     name: str
     deleted_at: Optional[str]
+    sds_section1_importers: List[SdsUpdateBodyImporter]
+    sds_section1_manufacturers: List[SdsUpdateBodyManufacturer]
     sds_section2_label: SdsUpdateBodySection2Label
     sds_section2_ghs: SdsUpdateBodySection2Ghs
     sds_section2_ghs_reproductive_toxicities: List[SdsUpdateBodyReproductiveToxicity]
@@ -442,8 +469,6 @@ class SdsUpdateBodyProduct(BaseModel):
     sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
     sds_section9_list: List[SdsUpdateBodySection9]
     sds_section15_list: List[SdsUpdateBodySection15]
-    importers: List[SdsUpdateBodyImporter]
-    manufacturers: List[SdsUpdateBodyManufacturer]
 
 
 class GetSdsExportUnit(BaseModel):
@@ -2012,7 +2037,7 @@ async def update_sds(
                     deleted_at=parse_datetime_string(importer.deleted_at),
                 )
                 for i, product in enumerate(products)
-                for importer in product.importers
+                for importer in product.sds_section1_importers
             ],
         )
 
@@ -2031,7 +2056,7 @@ async def update_sds(
                     deleted_at=parse_datetime_string(manufacturer.deleted_at),
                 )
                 for i, product in enumerate(products)
-                for manufacturer in product.manufacturers
+                for manufacturer in product.sds_section1_manufacturers
             ],
         )
 
@@ -2172,6 +2197,7 @@ async def update_sds(
                         schemas.SdsSection3MaterialUpdate(
                             id=material.id,
                             sds_id=sds_id,
+                            sds_product_id=orm_products[i].id,
                             sds_section3_id=material.sds_section3_id,
                             material_name=material.material_name,
                             concentration=material.concentration,

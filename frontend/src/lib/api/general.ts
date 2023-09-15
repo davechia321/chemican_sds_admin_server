@@ -19,6 +19,7 @@ import {
   CreateCompanySdsRequestUnit,
   DeleteCompanySdsesRequestBody,
   UpdateCompanySdsRequestBody,
+  CompanySdsIndexResponse,
 } from '@/interfaces/api/general/company';
 import { GetDynamicLists } from '@/interfaces/api/general/dynamicList';
 import {
@@ -217,7 +218,7 @@ export const generalApi = {
       { indices: false }
     );
 
-    return axios.get<SdsAdminShowResponse>(
+    return axios.get<CompanySdsIndexResponse>(
       `${apiUrl}/api/v1/companies/${companyId}/sdses?${query}`,
       authHeaders(token)
     );
