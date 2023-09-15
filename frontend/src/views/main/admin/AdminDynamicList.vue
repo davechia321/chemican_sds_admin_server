@@ -136,6 +136,7 @@ import {
   dispatchAdminGetDynamicLists,
 } from '@/store/main/actionsAdmin';
 import { useCompanyComposable } from '@/views/composables/main/admin/useCompany';
+import { StatusId } from '@/lib/enum';
 
 const { companyList, getCompanies } = useCompanyComposable();
 const highlightItems = [
@@ -458,26 +459,21 @@ const closeDynamicListEditDialog = () => {
 };
 
 const enhanceQuery = (query, companyId) => {
-  const filter = `sds.company_id = '${companyId}'`;
+  const filter = `sds.company_id = '${companyId}' AND (sds.status_id = ${StatusId.SECOND_CHECK_DONE.value} OR sds.status_id = ${StatusId.PROCESSED.value} OR sds.status_id = ${StatusId.COMPLETED.value})`;
 
   query = query.trim().endsWith(';') ? query.trim().slice(0, -1) : query.trim();
 
-  const fromSdsIndex = query.toLowerCase().indexOf('from sds');
-  if (fromSdsIndex === -1) {
-    return query + ';';
-  }
-
-  const afterFromSds = query.slice(fromSdsIndex);
-  const whereIndex = afterFromSds.toLowerCase().indexOf(' where ');
+  const whereIndex = query.toLowerCase().indexOf(' where ');
   if (whereIndex !== -1) {
     return (
-      query.slice(0, fromSdsIndex + whereIndex) +
-      ` where ${filter} and` +
-      afterFromSds.slice(whereIndex + 7) +
+      query.slice(0, whereIndex + 7) +
+      filter +
+      ' AND ' +
+      query.slice(whereIndex + 7) +
       ';'
     );
   } else {
-    return query + ` where ${filter};`;
+    return query + ` WHERE ${filter};`;
   }
 };
 

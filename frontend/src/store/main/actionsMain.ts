@@ -1247,6 +1247,33 @@ export const actionsMain = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionRequestDynamicList(
+    context: MainContext,
+    payload: {
+      companyName: string;
+      description: string;
+    }
+  ) {
+    try {
+      const data = {
+        company_name: payload.companyName,
+        description: payload.description,
+      };
+      const response = await generalApi.requestDynamicList(
+        context.state.token,
+        data
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'リスト作成を依頼しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
@@ -1350,4 +1377,7 @@ export const dispatchGetDynamicListResults = dispatch(
 );
 export const dispatchGetExportDynamicListResults = dispatch(
   actionsMain.actionGetExportDynamicListResults
+);
+export const dispatchRequestDynamicList = dispatch(
+  actionsMain.actionRequestDynamicList
 );

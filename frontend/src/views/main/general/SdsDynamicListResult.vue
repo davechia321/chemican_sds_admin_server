@@ -25,7 +25,7 @@
           </div>
         </div>
         <div
-          class="mt-8"
+          class="mt-8 description-text"
           style="
             background-color: white;
             border-radius: 3px;
@@ -34,6 +34,12 @@
           "
         >
           {{ dynamicList.description }}
+        </div>
+        <div class="text-left mt-5 text-subtitle-2">
+          <v-icon color="info">mdi-information</v-icon>
+          リストチェック完了：{{ lastCount }}/{{
+            uploadedTotal
+          }}、次回更新日時：{{ nextUpdateDate() }}
         </div>
         <div class="d-flex flex-row mt-8">
           <div class="mr-2 text-center">
@@ -179,6 +185,7 @@ export default defineComponent({
     SdsSearchForm,
     PdfViewer,
     dispatchGetDynamicList,
+    dispatchGetCompanySdsesCount,
     DynamicListResultTable,
     formatToDate,
   },
@@ -195,6 +202,30 @@ export default defineComponent({
     }
   },
   setup(props) {
+    const nextUpdateDate = () => {
+      const japanNow = new Date(
+        new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' })
+      );
+
+      japanNow.setDate(japanNow.getDate() + 1);
+      japanNow.setHours(0, 30, 0, 0);
+
+      const nextUpdateTime = new Date(
+        japanNow.toLocaleString('en-US', {
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        })
+      );
+
+      const year = nextUpdateTime.getFullYear();
+      const month = nextUpdateTime.getMonth() + 1;
+      const date = nextUpdateTime.getDate();
+      const hours = nextUpdateTime.getHours();
+      const minutes = nextUpdateTime.getMinutes();
+
+      return `${year}年${month}月${date}日${hours}時${minutes}分`;
+    };
+
+    const lastCount = ref<number>(0);
     const allSdsCheck = ref<boolean>(false);
     const showSdsDetailView = ref<boolean>(false);
     const selectedPdfDisplayOption = ref<string>('none');
@@ -206,6 +237,7 @@ export default defineComponent({
     const materialFormItems = ref<Array<FormItem>>([]);
     const casFormItems = ref<Array<FormItem>>([]);
     const total = ref<number>(0);
+    const uploadedTotal = ref<number>(0);
     const page = ref<number>(1);
     const limit = ref<number>(50);
     const isLoadingSdses = ref<boolean>(false);
@@ -213,6 +245,9 @@ export default defineComponent({
     const isEditing = ref<boolean>(false);
     const statusIdList = ref<Array<number>>([...StatusId.values()]);
     const dynamicList = ref([]);
+    const uploadingToCompletedStatusIdList = ref<Array<number>>([
+      ...StatusId.uploadingToCompletedValues(),
+    ]);
 
     watch(allSdsCheck, (next, prev) => {
       companyFiles.value.forEach((row) => (row.check = next));
@@ -223,6 +258,17 @@ export default defineComponent({
     });
 
     const sdsDetailItem = reactive<CompanySds>({ ...NewSds, check: false });
+
+    const fetchCompanySdsesCountWithAll = async (): Promise<void> => {
+      const res = await dispatchGetCompanySdsesCount(store, {
+        companyId: store.state.main.company.uuid,
+        keywordList: keywordList.value,
+        statusIdList: uploadingToCompletedStatusIdList.value,
+      });
+      if (res) {
+        uploadedTotal.value = res.data.total;
+      }
+    };
 
     const bindSdsData = (item: any): void => {
       sdsDetailItem.check = item.check;
@@ -1158,6 +1204,7 @@ export default defineComponent({
       });
       if (res && res.data) {
         dynamicList.value = res.data;
+        lastCount.value = res.data.last_count;
       }
     };
 
@@ -1224,6 +1271,7 @@ export default defineComponent({
       await fetchCompanySdsesCountWithCondition();
       await fetchDynamicList();
       await fetchDynamicListResults();
+      await fetchCompanySdsesCountWithAll();
 
       if (router.currentRoute.query.uuid) {
         currentIndex.value = companyFiles.value.findIndex(
@@ -1239,11 +1287,14 @@ export default defineComponent({
     });
 
     return {
+      nextUpdateDate,
+      lastCount,
       keywordList,
       pdfBlob,
       pdfName,
       limit,
       total,
+      uploadedTotal,
       page,
       statusList,
       sdsSelectedBottomSheetCheckedSum,
@@ -1275,6 +1326,7 @@ export default defineComponent({
       fetchCompanySdses,
       fetchCompanySdsesCount,
       fetchCompanySdsesCountWithCondition,
+      fetchCompanySdsesCountWithAll,
       fetchCompanySds,
       fetchPdfData,
       fetchDynamicList,
@@ -1282,6 +1334,7 @@ export default defineComponent({
       dynamicList,
       formatToDate,
       exportDynamicListResults,
+      uploadingToCompletedStatusIdList,
     };
   },
 });
@@ -1312,5 +1365,8 @@ export default defineComponent({
   font-size: 0.7rem;
   margin-right: 5px;
   border-radius: 5px;
+}
+.description-text {
+  white-space: pre-line;
 }
 </style>

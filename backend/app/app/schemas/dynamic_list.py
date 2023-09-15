@@ -12,6 +12,7 @@ class DynamicList(BaseModel):
     query: str
     highlight: Dict[str, Any] = {}
     company_id: str
+    last_count: int = 0
 
 
 # Properties to receive via API on creation
@@ -58,6 +59,7 @@ class DynamicList4User(BaseModel):
     created_by: str
     total: int
     updated_at: Optional[datetime] = None
+    last_count: int = 0
 
 
 class DynamicListInDBBase4User(DynamicList4User):

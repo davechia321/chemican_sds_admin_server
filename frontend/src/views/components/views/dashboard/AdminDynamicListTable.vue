@@ -18,11 +18,26 @@
         {{ `${item.name}` }}
       </template>
       <template v-slot:item.description="{ item }">
-        {{ `${item.description}` }}
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <span v-bind="attrs" v-on="on">
+              {{ omitString(item.description, 50) }}
+            </span>
+          </template>
+          <span>{{ item.description }}</span>
+        </v-tooltip>
       </template>
       <template v-slot:item.query="{ item }">
-        {{ item.query }}
+        <v-tooltip bottom>
+          <template v-slot:activator="{ on, attrs }">
+            <span v-bind="attrs" v-on="on">
+              {{ omitString(item.query, 50) }}
+            </span>
+          </template>
+          <span>{{ item.query }}</span>
+        </v-tooltip>
       </template>
+
       <template v-slot:item.companyName="{ item }">
         {{ item.companyName }}
       </template>
@@ -82,7 +97,7 @@
 
 <script setup lang="ts">
 import { store } from '@/store/index';
-
+import { omitString } from '@/lib/formatter';
 import { RoleId } from '@/lib/enum';
 
 export interface dynamicList {

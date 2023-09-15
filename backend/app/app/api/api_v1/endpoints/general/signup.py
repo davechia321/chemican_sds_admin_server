@@ -5,6 +5,7 @@ from typing import Any
 
 from app import crud, schemas
 from app.api import deps
+from app.background.add_dynamic_list import task_add_dynamic_list
 from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
@@ -162,6 +163,9 @@ URLの有効期限は24時間です。<br>
 
         db.commit()
         obj_in_company.users = [obj_in_user]
+
+        # 動的リストをバックグラウンドタスク登録する
+        task_add_dynamic_list(company_id=company_id)
 
         res = jsonable_encoder(obj_in_company)
         return JSONResponse(content=res)

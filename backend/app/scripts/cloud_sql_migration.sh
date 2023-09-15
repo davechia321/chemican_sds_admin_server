@@ -22,6 +22,12 @@ if [ "$1" = "prod" ]; then
   source ./config/load_env_prod.sh
 elif [ "$1" = "stg" ]; then
   source ./config/load_env_stg.sh
+elif [ "$1" = "preview" ]; then
+  source ./config/load_env_stg.sh
+  echo "データベース名を入力してください:"
+  read DB_NAME
+  export SDS_SCAN_DB_DATABASE=$DB_NAME
+  export ENV
 else
   echo "第一引数にはprodかstgを指定してください"
   exit 1

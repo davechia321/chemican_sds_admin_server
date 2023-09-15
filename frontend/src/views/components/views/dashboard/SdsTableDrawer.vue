@@ -41,7 +41,9 @@
           elevation="0"
           color="primary"
           class="ml-3"
-          @click="resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()"
+          @click="
+            resetProductIndex(), updatePdf(''), updateCompanySds(), endEdit()
+          "
           >保存</v-btn
         >
       </div>
@@ -115,6 +117,21 @@
             label=""
           >
           </v-select>
+        </div>
+      </div>
+      <div class="wrap-container d-flex flex-row mb-5">
+        <div class="row mx-3">
+          <div class="mr-1 text-caption">
+            URL：<a :href="textToCopy" target="_blank">{{ textToCopy }}</a>
+          </div>
+          <v-tooltip bottom>
+            <span>{{ tooltipMessage }}</span>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon @click="copyText" v-bind="attrs" v-on="on">
+                mdi-content-copy
+              </v-icon>
+            </template>
+          </v-tooltip>
         </div>
       </div>
       <div class="wrap-container d-flex flex-row">
@@ -594,6 +611,7 @@ import {
   PropType,
   computed,
   onBeforeMount,
+  onMounted,
   ref,
   watch,
   watchEffect,
@@ -1009,6 +1027,28 @@ const isValidSection14 = ref<boolean>(false);
 const isValidSection15 = ref<Array<Array<boolean>>>([]);
 const selectedPdfDisplayDetailViewOption = ref<string>('default');
 const productIndex = ref<number>(0);
+
+const textToCopy = ref<string>('');
+const tooltipMessage = ref<string>('コピーする');
+
+const generateUrl = (): string => {
+  const protocol = window.location.protocol;
+  const host = window.location.host;
+  const url = `${protocol}//${host}/#/dashboard/sds/index?uuid=${props.uuid}&name=${props.fileName}`;
+  return url;
+};
+
+const copyText = async () => {
+  try {
+    await navigator.clipboard.writeText(textToCopy.value);
+    tooltipMessage.value = 'コピーしました！';
+    setTimeout(() => {
+      tooltipMessage.value = 'コピーする';
+    }, 2000);
+  } catch (err) {
+    tooltipMessage.value = 'コピーに失敗しました。';
+  }
+};
 
 const getFilteredSection15List = (isApplicable) => {
   return (
@@ -1453,56 +1493,76 @@ const lastUpdatedAt = computed((): string => {
     updatedAtList.push(product.updated_at);
     updatedAtList.push(product.sds_section2_ghs.updated_at);
     updatedAtList.push(product.sds_section2_label.updated_at);
-    updatedAtList.push(...product.sds_section1_importers.map(x => x.updated_at));
-    updatedAtList.push(...product.sds_section1_manufacturers.map(x => x.updated_at));
-    updatedAtList.push(...product.sds_section2_ghs_reproductive_toxicities.map(x => x.updated_at));
-    updatedAtList.push(...product.sds_section2_ghs_toxicity_repeated_exposures.map(x => x.updated_at));
-    updatedAtList.push(...product.sds_section2_ghs_toxicity_single_exposures.map(x => x.updated_at));
-    updatedAtList.push(...product.sds_section9_list.map(x => x.updated_at));
+    updatedAtList.push(
+      ...product.sds_section1_importers.map((x) => x.updated_at)
+    );
+    updatedAtList.push(
+      ...product.sds_section1_manufacturers.map((x) => x.updated_at)
+    );
+    updatedAtList.push(
+      ...product.sds_section2_ghs_reproductive_toxicities.map(
+        (x) => x.updated_at
+      )
+    );
+    updatedAtList.push(
+      ...product.sds_section2_ghs_toxicity_repeated_exposures.map(
+        (x) => x.updated_at
+      )
+    );
+    updatedAtList.push(
+      ...product.sds_section2_ghs_toxicity_single_exposures.map(
+        (x) => x.updated_at
+      )
+    );
+    updatedAtList.push(...product.sds_section9_list.map((x) => x.updated_at));
 
     for (const section3 of product.sds_section3_list) {
-      updatedAtList.push(...section3.sds_section3_cas_list.map(x => x.updated_at));
+      updatedAtList.push(
+        ...section3.sds_section3_cas_list.map((x) => x.updated_at)
+      );
       updatedAtList.push(section3.updated_at);
     }
 
     for (const section8 of product.sds_section8_acgih_list) {
-      updatedAtList.push(...section8.material_list.map(x => x.updated_at));
+      updatedAtList.push(...section8.material_list.map((x) => x.updated_at));
       updatedAtList.push(section8.updated_at);
       for (const material of section8.material_list) {
-        updatedAtList.push(material.updated_at);  
-        updatedAtList.push(...material.cas_list.map(x => x.updated_at));  
+        updatedAtList.push(material.updated_at);
+        updatedAtList.push(...material.cas_list.map((x) => x.updated_at));
       }
     }
 
     for (const section8 of product.sds_section8_jsoh_list) {
-      updatedAtList.push(...section8.material_list.map(x => x.updated_at));
+      updatedAtList.push(...section8.material_list.map((x) => x.updated_at));
       updatedAtList.push(section8.updated_at);
       for (const material of section8.material_list) {
-        updatedAtList.push(material.updated_at);  
-        updatedAtList.push(...material.cas_list.map(x => x.updated_at));  
+        updatedAtList.push(material.updated_at);
+        updatedAtList.push(...material.cas_list.map((x) => x.updated_at));
       }
     }
 
     for (const section8 of product.sds_section8_dnel_dmel_list) {
-      updatedAtList.push(...section8.material_list.map(x => x.updated_at));
+      updatedAtList.push(...section8.material_list.map((x) => x.updated_at));
       updatedAtList.push(section8.updated_at);
       for (const material of section8.material_list) {
-        updatedAtList.push(material.updated_at);  
-        updatedAtList.push(...material.cas_list.map(x => x.updated_at));  
+        updatedAtList.push(material.updated_at);
+        updatedAtList.push(...material.cas_list.map((x) => x.updated_at));
       }
     }
-    
+
     for (const section15 of product.sds_section15_list) {
-      updatedAtList.push(...section15.material_list.map(x => x.updated_at));
+      updatedAtList.push(...section15.material_list.map((x) => x.updated_at));
       updatedAtList.push(section15.updated_at);
       for (const material of section15.material_list) {
-        updatedAtList.push(material.updated_at);  
-        updatedAtList.push(...material.cas_list.map(x => x.updated_at));  
+        updatedAtList.push(material.updated_at);
+        updatedAtList.push(...material.cas_list.map((x) => x.updated_at));
       }
     }
   }
-  updatedAtList.push(...props.sdsSection8List.map(x => x.updated_at));
-  const maxUpdatedAt = DateTime.max(...updatedAtList.map(x => DateTime.fromISO(x)));
+  updatedAtList.push(...props.sdsSection8List.map((x) => x.updated_at));
+  const maxUpdatedAt = DateTime.max(
+    ...updatedAtList.map((x) => DateTime.fromISO(x))
+  );
 
   return maxUpdatedAt.setZone('Asia/Tokyo').toFormat('yyyy/MM/dd HH:mm');
 });
@@ -1610,4 +1670,19 @@ watch(
   },
   { deep: true }
 );
+
+watch(
+  () => props.uuid,
+  (newUuid, oldUuid) => {
+    if (newUuid !== oldUuid) {
+      const url = generateUrl();
+      textToCopy.value = url;
+    }
+  }
+);
+
+onMounted(() => {
+  const url = generateUrl();
+  textToCopy.value = url;
+});
 </script>
