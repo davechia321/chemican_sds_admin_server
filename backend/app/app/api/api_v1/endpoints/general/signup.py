@@ -193,7 +193,7 @@ def activate_user(
         uuid = decrypted_token["sub"]
         expired_at = datetime.fromtimestamp(decrypted_token["exp"], timezone.utc)
         if expired_at < datetime.now(timezone.utc):
-            return JSONResponse(status_code=400, content="トークンの有効期限が切れています。再度アクティベーションのメールを送信してください。")
+            return JSONResponse(status_code=400, content="トークンの有効期限が切れています。再度アカウント登録完了メールを送信してください。")
 
         user = crud.user.get_by_uuid(db, uuid=uuid)
         if not user:
