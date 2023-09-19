@@ -672,9 +672,19 @@ export const actionsAdmin = {
     }
   },
 
-  async actionAdminGetCompanies(context: MainContext) {
+  async actionAdminGetCompanies(
+    context: MainContext,
+    payload: {
+      page: number;
+      limit: number;
+    }
+  ) {
     try {
-      const response = await adminApi.adminGetCompanies(context.state.token);
+      const response = await adminApi.adminGetCompanies(
+        context.state.token,
+        payload.page,
+        payload.limit
+      );
 
       return response;
     } catch (error) {

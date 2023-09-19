@@ -1,15 +1,15 @@
-import { ref, reactive } from 'vue';
-import { store } from '@/store/index';
 import { FormItem } from '@/interfaces/lib/model';
+import { store } from '@/store/index';
+import { reactive, ref } from 'vue';
 
 import {
-  dispatchAdminGetCompanies,
   dispatchAdminCreateCompany,
+  dispatchAdminGetCompanies,
 } from '@/store/main/actionsAdmin';
 
 import {
-  AdminGetCompaniesResponseUnit,
   AdminCreateCompanyRequestBody,
+  AdminGetCompaniesResponseUnit,
 } from '@/interfaces/api/admin/company';
 import { PlanId } from '@/lib/enum';
 
@@ -65,9 +65,17 @@ export const useCompanyComposable = (): any => {
   };
 
   const getCompanies = async (): Promise<void> => {
-    companyList.value.splice(0);
+    // 2023-09-19 一時的なコード 全権取得する
+    const page = 0;
+    const limit = 10000;
 
-    const res = await dispatchAdminGetCompanies(store);
+    companyList.value.splice(0);
+    const payload = {
+      page: page,
+      limit: limit,
+    };
+
+    const res = await dispatchAdminGetCompanies(store, payload);
     if (res && res.data) {
       companyList.value = [
         ...res.data.map((x: AdminGetCompaniesResponseUnit) => {
