@@ -1,5 +1,5 @@
 <template>
-  <v-form :value="isValidForm" @input="updateIsValidForm">
+  <v-form :value="isValidForm" @input="updateIsValidForm" ref="formRef">
     <p class="mb-0">メールアドレス</p>
     <v-text-field
       :value="email"
@@ -98,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import { formatPhoneNumber, parsePhone } from '@/lib/formatter';
 
 import {
@@ -147,6 +148,8 @@ defineProps({
   },
 });
 
+const formRef = ref(null);
+
 const emits = defineEmits<{
   (e: 'update:isValidForm', data: boolean): void;
   (e: 'update:firstName', data: string): void;
@@ -194,6 +197,12 @@ const updateDepartment = (e: string) => {
 const updatePosition = (e: string) => {
   emits('update:position', e);
 };
+
+onMounted(() => {
+  if (formRef.value) {
+    formRef.value.validate();
+  }
+});
 </script>
 
 <style></style>
