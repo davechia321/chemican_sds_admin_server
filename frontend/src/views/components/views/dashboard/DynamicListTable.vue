@@ -13,7 +13,10 @@
       :footer-props="footerProps"
     >
       <template v-slot:item="{ item }">
-        <tr @click="navigate(item.id)">
+        <tr
+          @click="item.total !== 0 ? navigate(item.id) : null"
+          :class="{ 'pointer-cursor': item.total !== 0 }"
+        >
           <td
             :style="{
               paddingTop: '20px !important',
@@ -22,7 +25,11 @@
           >
             <div class="font-bold d-flex flex-row align-start">
               <div
-                :class="newLabel(item.updated_at) ? 'new-label' : 'fake-label'"
+                :class="
+                  newJudge(item.created_at, item.updated_at, item.total)
+                    ? 'new-label'
+                    : 'fake-label'
+                "
               >
                 NEW
               </div>
@@ -156,7 +163,15 @@ const footerProps = {
   'items-per-page-text': '行/ページ:',
 };
 
-const newLabel = (updatedAt: string | undefined): boolean => {
+const newJudge = (
+  createdAt: string | undefined,
+  updatedAt: string | undefined,
+  total: number
+): boolean => {
+  if (total === 0) {
+    return false;
+  }
+
   if (!updatedAt) {
     return false;
   }
@@ -213,7 +228,6 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 ::v-deep .v-data-table__wrapper tbody tr td {
   padding: 10px !important;
-  cursor: pointer;
 }
 .fake-label {
   color: transparent;
@@ -226,7 +240,9 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 ::v-deep .v-data-table__wrapper tbody tr td {
   vertical-align: top; // 上詰めに設定
-  cursor: pointer;
   margin: 20px !important;
+}
+::v-deep .v-data-table__wrapper tbody .pointer-cursor {
+  cursor: pointer;
 }
 </style>
