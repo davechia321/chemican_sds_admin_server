@@ -64,6 +64,6 @@ export HUBSPOT_TOKEN=$(gcloud secrets versions access latest --secret="STG_HUBSP
 export HUBSPOT_COMPANY_ID=$(gcloud secrets versions access latest --secret="STG_HUBSPOT_COMPANY_ID")
 
 export EMAILS_FROM_EMAIL="info.stg@sdsocr.com"
-export EMAILS_FROM_NAME="SDS-OCR(staging)"
+export EMAILS_FROM_NAME="Chemican(staging)"
 
 export CLOUD_TASKS_DYNAMIC_LIST_QUEUE=$(gcloud secrets versions access latest --secret="STG_CLOUD_TASKS_DYNAMIC_LIST_QUEUE")

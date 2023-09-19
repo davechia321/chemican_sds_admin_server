@@ -99,12 +99,12 @@ export const actionsAdmin = {
     payload: { email: string }
   ) {
     const notificationActivating = {
-      content: 'アクティベーションメールを送信しています。',
+      content: 'アカウント登録完了メールを送信しています。',
       showProgress: true,
     };
     const notificationActivated = {
       content:
-        'アクティベーションメールの送信が完了しました。24時間以内にアカウントをアクティベーションをしてください。',
+        'アカウント登録完了メールの送信が完了しました。24時間以内にアカウント登録完了してください。',
       showProgress: false,
     };
     try {
