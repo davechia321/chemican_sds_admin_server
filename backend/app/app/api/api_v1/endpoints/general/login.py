@@ -39,7 +39,7 @@ def login_access_token(
                 "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
             })
         elif not user.is_active:
-            return JSONResponse(status_code=403, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
+            return JSONResponse(status_code=400, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
 
         db.commit()
 
