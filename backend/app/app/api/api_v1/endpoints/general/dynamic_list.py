@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Optional
 
 from app import crud
@@ -36,18 +36,37 @@ def read_dynamic_lists(
         dynamic_lists = crud.dynamic_list.get_multi_by_company_id(
             db=db, company_id=current_user.company_id, limit=limit, skip=skip
         )
+
         for dl in dynamic_lists:
             dl.total = crud.dynamic_list_result.get_dynamic_list_result_count_by_list_id(db=db, dynamic_list_id=dl.id, company_id=current_user.company_id)
-            dl.updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(db=db, dynamic_list_id=dl.id, company_id=current_user.company_id) or None
+            last_updated_at = crud.dynamic_list_result.get_latest_update_by_list_id(db=db, dynamic_list_id=dl.id, company_id=current_user.company_id)
+            
+            # updated_at を設定
+            if last_updated_at:
+                dl.updated_at = last_updated_at
 
         total = crud.dynamic_list.count(db=db, company_id=current_user.company_id)
-        dynamic_lists = sorted(dynamic_lists, key=lambda x: x.updated_at or datetime.min, reverse=True)
+
+        def custom_sort(dl):
+            two_weeks_ago = datetime.now() - timedelta(weeks=2)
+            
+            if dl.updated_at:
+                is_new = dl.total != 0 and dl.updated_at > two_weeks_ago
+            else:
+                is_new = False
+
+            new_sort = 1 if is_new else 2
+
+            return (new_sort, dl.updated_at or datetime.min, -dl.total)
+
+        dynamic_lists.sort(key=custom_sort)
 
         return DynamicListsWithTotal4User(total=total, items=dynamic_lists)
 
     except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
 
 
 @router.get("/{dynamic_list_id}", response_model=DynamicListInDBBase4User)
