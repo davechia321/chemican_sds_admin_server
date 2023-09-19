@@ -44,7 +44,7 @@
                   <v-card-actions>
                     <BaseButtonSubmit
                       class="px-2"
-                      text="登録してSDS OCRを無料で使う"
+                      text="ケミカンを無料で使う"
                       @click="submit"
                       :disabled="!isValidForm"
                       :isLoading="isLoading"

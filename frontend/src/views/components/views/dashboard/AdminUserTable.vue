@@ -17,12 +17,7 @@
       <template v-slot:item.name="{ item }">
         <v-tooltip v-if="item.isActive" bottom>
           <template v-slot:activator="{ on, attrs }">
-            <v-icon
-              color="primary"
-              v-bind="attrs"
-              v-on="on"
-              small
-            > 
+            <v-icon color="primary" v-bind="attrs" v-on="on" small>
               mdi-account-check
             </v-icon>
           </template>
@@ -30,16 +25,11 @@
         </v-tooltip>
         <v-tooltip v-else bottom>
           <template v-slot:activator="{ on, attrs }">
-            <v-icon
-              color="error"
-              v-bind="attrs"
-              v-on="on"
-              small
-            > 
+            <v-icon color="error" v-bind="attrs" v-on="on" small>
               mdi-alert
             </v-icon>
           </template>
-          <span>アカウントのアクティベーションが必要です</span>
+          <span>アカウントのアカウント登録完了が必要です</span>
         </v-tooltip>
 
         {{ `${item.lastName}${item.middleName}${item.firstName}` }}
@@ -77,23 +67,24 @@
                   <v-icon>mdi-account-sync</v-icon>
                 </v-btn>
               </template>
-              <span>このユーザーにアクティベーションメールを再送信する</span>
+              <span>このユーザーにアカウント登録完了メールを再送信する</span>
             </v-tooltip>
           </template>
 
           <v-card>
             <v-card-title class="text-h5 lighten-2">
-              アクティベーション用メールを再送信しますか？
+              アカウント登録完了用メールを再送信しますか？
             </v-card-title>
 
             <v-card-text>
-              「送信する」をクリックすると、以下のメールアドレスにアクティベーション用のメールが送信されます。<br>
-              <br>
-              企業: {{ item.company.name }}<br>
-              氏名: {{ `${item.lastName} ${item.middleName} ${item.firstName}` }}<br>
-              Email: {{ item.email }}<br>
-              <br>
-              ※ 送信後は24時間以内にアクティベーションを完了してください。<br>
+              「送信する」をクリックすると、以下のメールアドレスにアカウント登録完了用のメールが送信されます。<br />
+              <br />
+              企業: {{ item.company.name }}<br />
+              氏名: {{ `${item.lastName} ${item.middleName} ${item.firstName}`
+              }}<br />
+              Email: {{ item.email }}<br />
+              <br />
+              ※ 送信後は24時間以内にアカウント登録を完了してください。<br />
             </v-card-text>
 
             <v-divider></v-divider>
@@ -106,7 +97,10 @@
               <v-btn
                 color="primary"
                 text
-                @click="regenerateActivationMail(item.email), closeActivationDialog(item)"
+                @click="
+                  regenerateActivationMail(item.email),
+                    closeActivationDialog(item)
+                "
               >
                 送信する
               </v-btn>
