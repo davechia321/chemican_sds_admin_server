@@ -57,7 +57,6 @@ export const useSdsComposable = (): any => {
     companyId: string;
     sdsId: string;
   }): Promise<void> => {
-    console.log(data);
     const res = await dispatchGetCompanySdsPdf(store, {
         companyId: data.companyId,
         fileUuid: data.sdsId,

@@ -71,3 +71,20 @@ export const remainingDateWarning = (dateTime: string | undefined): string => {
 export const formatToHtml = (text: string): string => {
   return text.replace(/\n/g, '<br>');
 };
+
+export const formatInequality = (inequality: string): string => {
+  switch (inequality) {
+    case '=':
+      return 'と等しい(=)';
+    case '<':
+      return '未満(<)';
+    case '≦':
+      return '以下(≦)';
+    case '≧':
+      return '以上(≧)';
+    case '>':
+      return 'より大きい(>)';
+    default:
+      return '';
+  }
+};

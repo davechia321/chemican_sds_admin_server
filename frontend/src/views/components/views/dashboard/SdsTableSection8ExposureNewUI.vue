@@ -65,16 +65,12 @@
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-concentration"
                       >
-                        {{
-                          acgih.concentration
-                            ? acgih.concentration + acgih.concentration_unit
-                            : ''
-                        }}
+                        {{ parseConcentration(acgih) }}
                       </td>
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-amount"
                       >
-                        {{ acgih.amount ? acgih.amount + acgih.amount_unit : '' }}
+                        {{ parseAmount(acgih) }}
                       </td>
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-acgih-other"
@@ -201,16 +197,12 @@
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-concentration"
                       >
-                        {{
-                          jsoh.concentration
-                            ? jsoh.concentration + jsoh.concentration_unit
-                            : ''
-                        }}
+                        {{ parseConcentration(jsoh) }}
                       </td>
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-amount"
                       >
-                        {{ jsoh.amount ? jsoh.amount + jsoh.amount_unit : '' }}
+                        {{ parseAmount(jsoh) }}
                       </td>
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-jsoh-other"
@@ -353,20 +345,12 @@
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-concentration"
                       >
-                        {{
-                          dnelDmel.concentration
-                            ? dnelDmel.concentration + dnelDmel.concentration_unit
-                            : ''
-                        }}
+                        {{ parseConcentration(dnelDmel) }}
                       </td>
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-amount"
                       >
-                        {{
-                          dnelDmel.amount
-                            ? dnelDmel.amount + dnelDmel.amount_unit
-                            : ''
-                        }}
+                        {{ parseAmount(dnelDmel) }}
                       </td>
                       <td
                         data-cy="sds_table_section8_admin_section8__data-table__section8-dnel-dmel-other"
@@ -1121,6 +1105,28 @@ const emits = defineEmits<{
   (e: 'update:dnelDmel', data: SdsSection8DNELDMEL, index: number): void;
   (e: 'update:acgih', data: SdsSection8ACGIH, index: number): void;
 }>();
+
+const parseConcentration = (section8: SdsSection8ACGIH | SdsSection8DNELDMEL | SdsSection8JSOH): string => {
+  let text = '';
+  if (!!section8.concentration) {
+    text += section8.concentration ?? '';
+    text += section8.concentration_unit ?? '';
+  } else {
+    text += section8.concentration_note;
+  } 
+  return text;
+};
+
+const parseAmount = (section8: SdsSection8ACGIH | SdsSection8DNELDMEL | SdsSection8JSOH): string => {
+  let text = '';
+  if (!!section8.amount) {
+    text += section8.amount ?? '';
+    text += section8.amount_unit ?? '';
+  } else {
+    text += section8.amount_note;
+  }
+  return text;
+};
 
 const parseSection8Acgih = (item: SdsSection8ACGIH): void => {
   if (!!item.material_list.length) {

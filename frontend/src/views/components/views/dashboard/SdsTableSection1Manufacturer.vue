@@ -214,7 +214,6 @@ const phoneValue = computed((): Array<string> => {
 });
 const emailValue = computed((): Array<string> => {
   const email = props.manufacturer.email;
-  console.log(email);
 
   return email.split('|').filter((x) => x !== '');
 });

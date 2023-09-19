@@ -79,37 +79,8 @@
               }"
               data-cy="sds_table_section1_admin_section3__data-table__section3-material-concentration"
             >
-              <div
-                v-if="
-                  material.concentration_min == null && material.concentration_max == null
-                "
-              >
-                非公開
-              </div>
-              <div
-                v-else-if="
-                  material.concentration_inequarity_sign_min === '='
-                "
-              >
-                {{ material.concentration_min }}
-                {{ material.concentration_unit }}
-                と等しい
-              </div>
-              <div v-else>
-                {{ material.concentration_min }}
-                {{ material.concentration_unit }}
-                {{
-                  formatInequality(
-                    material.concentration_inequarity_sign_min
-                  )
-                }}
-                {{ material.concentration_max }}
-                {{ material.concentration_unit }}
-                {{
-                  formatInequality(
-                    material.concentration_inequarity_sign_max
-                  )
-                }}
+              <div>
+                {{ concentrationText(material) }}
               </div>
             </td>
             <td
@@ -529,6 +500,21 @@ const bindCas = (casList: Array<SdsSection3Cas>): Array<string> => {
   return casList.map((x: SdsSection3Cas) => {
     return x.cas_number;
   });
+};
+
+const concentrationText = (material: SdsSection3Material): string => {
+  let text = '';
+
+  text += material.concentration;
+  if (material.concentration_min == null && material.concentration_max == null) {
+    text += '非公開';
+  } else if (material.concentration_inequarity_sign_min === '=') {
+    text += material.concentration_min + material.concentration_unit + 'と等しい';
+  } else {
+    text += material.concentration_min + material.concentration_unit + formatInequality(material.concentration_inequarity_sign_min) + material.concentration_max + material.concentration_unit + formatInequality(material.concentration_inequarity_sign_max)
+  };
+
+  return text;
 };
 
 const bindMaterialInequality = (material: SdsSection3Material) => {

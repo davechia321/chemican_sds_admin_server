@@ -37,6 +37,7 @@ from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate
 from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_section15 import SdsSection15Update
+from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
@@ -1745,11 +1746,14 @@ async def post_sdses(
                 status_id=StatusId.ASSORT,
                 note=note,
                 sds_products=[],
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section8_list=[],
-                sds_section15_list=[],
+                sds_section8_list=[
+                    SdsSection8Create(
+                        id=None,
+                        sds_id=sds_uuid,
+                        skin_protection='-',
+                        deleted_at=None,
+                    ),
+                ],
                 sds_section14=SdsSection14Create(
                     sds_id=sds_uuid, un_number="", deleted_at=None
                 ),

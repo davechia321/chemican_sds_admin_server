@@ -309,13 +309,19 @@
                       </td>
                       <td>{{ s9.form }}</td>
                       <td>
+                        <div v-for="(x, j) in parseFlashPointNote(s9)">
+                          {{ j+1 }}: {{ x }}
+                        </div>
                         <div v-for="(x, j) in s9.flash_point_list">
-                          {{ j+1 }}: {{ parseFlashPoint(x) }}
+                          {{ parseFlashPointNote(s9).length + j+1 }}: {{ parseFlashPoint(x) }}
                         </div>
                       </td>
                       <td>
+                        <div v-for="(x, j) in parseMeasurementMethodNote(s9)">
+                          {{ j+1 }}: {{ x }}
+                        </div>
                         <div v-for="(x, j) in s9.flash_point_list">
-                          {{ j+1 }}: {{ x.measurement_method }}
+                          {{ parseMeasurementMethodNote(s9).length + j+1 }}: {{ x.measurement_method }}
                         </div>
                       </td>
                       <td>
@@ -744,7 +750,7 @@ import {
   SdsSection9FlashPoint,
   SdsSection9BoilingPoint,
 } from '@/interfaces/model/admin/sds';
-import { NewSdsSection9 } from '@/lib/constructor/model/admin/sds';
+import { NewSdsSection9 } from '@/lib/constructor/model/general/sds';
 import { formatInequality } from '@/lib/formatter';
 import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 import { FormItem } from '@/interfaces/lib/model';
@@ -1299,6 +1305,14 @@ const parseBoilingPoint = (bp: SdsSection9BoilingPoint):string => {
     }
   }
   return parsedBoilingPoint;
+};
+
+const parseFlashPointNote = (fp: SdsSection9): Array<string> => {
+  return fp.flash_point.split('|').filter((note: string) => note != '');
+};
+
+const parseMeasurementMethodNote = (fp: SdsSection9): Array<string> => {
+  return fp.measurement_method.split('|').filter((note: string) => note != '');
 };
 
 onMounted((): void => {
