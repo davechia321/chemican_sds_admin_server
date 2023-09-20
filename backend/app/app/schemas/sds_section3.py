@@ -76,7 +76,7 @@ class SdsSection3MaterialBase(BaseModel):
 class SdsSection3MaterialCreate(SdsSection3MaterialBase):
     id: Optional[int] = None
     sds_id: Optional[str] = None
-    sds_product_id: Optional[int] = None
+    sds_section3_id: Optional[int] = None
     material_name: str
     concentration: str
     encs_number: str
@@ -94,7 +94,7 @@ class SdsSection3MaterialCreate(SdsSection3MaterialBase):
 class SdsSection3MaterialUpdate(SdsSection3MaterialBase):
     id: Optional[int]
     sds_id: str
-    sds_product_id: Optional[int]
+    sds_section3_id: Optional[int]
     material_name: str
     concentration: str
     encs_number: str
