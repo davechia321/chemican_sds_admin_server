@@ -1,7 +1,7 @@
 """add_email_column_to_section1
 
 Revision ID: 1b183dd16b0b
-Revises: 3e753a343290
+Revises: 4a9ccb28e1a9
 Create Date: 2023-06-06 16:18:36.469963
 
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = "1b183dd16b0b"
-down_revision = "3e753a343290"
+down_revision = "4a9ccb28e1a9"
 branch_labels = None
 depends_on = None
 
