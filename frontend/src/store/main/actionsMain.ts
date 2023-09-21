@@ -100,7 +100,7 @@ export const actionsMain = {
       await generalApi.signUp(payload);
       commitAddNotification(context, {
         content:
-          '入力されたメールアドレスにアクティベーション用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアクティベーションをお願いいたします。',
+          '入力されたメールアドレスにアカウント登録完了用のメールを送信しました。メールボックスをご確認いただき、24時間以内にアカウント登録完了をお願いいたします。',
         color: 'success',
       });
       await dispatchLogOut(context);
@@ -510,12 +510,11 @@ export const actionsMain = {
   },
   async actionActivateUser(context: MainContext, payload: { token: string }) {
     const notificationActivating = {
-      content: 'アカウントをアクティベーションしています。',
+      content: 'アカウント登録完了しています。',
       showProgress: true,
     };
     const notificationActivated = {
-      content:
-        'アカウントのアクティベーションが完了しました。ログインをお願いいたします。',
+      content: 'アカウント登録完了が完了しました。ログインをお願いいたします。',
       showProgress: false,
     };
     try {
@@ -537,12 +536,12 @@ export const actionsMain = {
     payload: { email: string }
   ) {
     const notificationActivating = {
-      content: 'アクティベーションメールを送信しています。',
+      content: 'アカウント登録完了メールを送信しています。',
       showProgress: true,
     };
     const notificationActivated = {
       content:
-        'アクティベーションメールの送信が完了しました。24時間以内にアカウントをアクティベーションをしてください。',
+        'アカウント登録完了メールの送信が完了しました。24時間以内にアカウントをアカウント登録完了をしてください。',
       showProgress: false,
     };
     try {
@@ -1247,6 +1246,33 @@ export const actionsMain = {
       await dispatchCheckApiError(context, error);
     }
   },
+  async actionRequestDynamicList(
+    context: MainContext,
+    payload: {
+      companyName: string;
+      description: string;
+    }
+  ) {
+    try {
+      const data = {
+        company_name: payload.companyName,
+        description: payload.description,
+      };
+      const response = await generalApi.requestDynamicList(
+        context.state.token,
+        data
+      );
+      if (response) {
+        commitAddNotification(context, {
+          content: 'リスト作成を依頼しました',
+          color: 'success',
+        });
+      }
+    } catch (error) {
+      // @ts-ignore
+      await dispatchCheckApiError(context, error);
+    }
+  },
 };
 const { dispatch } = getStoreAccessors<MainState | any, State>('');
 
@@ -1350,4 +1376,7 @@ export const dispatchGetDynamicListResults = dispatch(
 );
 export const dispatchGetExportDynamicListResults = dispatch(
   actionsMain.actionGetExportDynamicListResults
+);
+export const dispatchRequestDynamicList = dispatch(
+  actionsMain.actionRequestDynamicList
 );

@@ -318,10 +318,10 @@
             <p class="price--cose--detail">10枚まで</p>
 
             <h4>ご利用可能ユーザー数</h4>
-            <p class="price--cose--detail">10名まで</p>
+            <p class="price--cose--detail">上限なし</p>
 
             <h4>SDS保存期間</h4>
-            <p class="price--cose--detail">２週間</p>
+            <p class="price--cose--detail">無期限</p>
 
             <p class="price--cose--button">
               <router-link to="/signup" class="button"

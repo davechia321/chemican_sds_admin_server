@@ -5,6 +5,7 @@ from typing import Any
 
 from app import crud, schemas
 from app.api import deps
+from app.background.add_dynamic_list import task_add_dynamic_list
 from app.constant.enum import PlanId, RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
@@ -163,6 +164,9 @@ URLの有効期限は24時間です。<br>
         db.commit()
         obj_in_company.users = [obj_in_user]
 
+        # 動的リストをバックグラウンドタスク登録する
+        task_add_dynamic_list(company_id=company_id)
+
         res = jsonable_encoder(obj_in_company)
         return JSONResponse(content=res)
 
@@ -189,7 +193,7 @@ def activate_user(
         uuid = decrypted_token["sub"]
         expired_at = datetime.fromtimestamp(decrypted_token["exp"], timezone.utc)
         if expired_at < datetime.now(timezone.utc):
-            return JSONResponse(status_code=400, content="トークンの有効期限が切れています。再度アクティベーションのメールを送信してください。")
+            return JSONResponse(status_code=400, content="トークンの有効期限が切れています。再度アカウント登録完了メールを送信してください。")
 
         user = crud.user.get_by_uuid(db, uuid=uuid)
         if not user:
@@ -222,7 +226,7 @@ def activate_user(
 <br>
 お世話になります。<br>
 ケミカンのご登録が完了いたしました。<br>
-本日から2週間、SDSは10枚までなら無料でデータ化できます。<br>
+SDSは10枚までなら無料でデータ化できます。<br>
 ログインして、ぜひSDSをスキャンしてみてください。<br>
 <br>
 ——<br>

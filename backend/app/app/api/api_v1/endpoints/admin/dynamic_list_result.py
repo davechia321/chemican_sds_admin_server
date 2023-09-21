@@ -4,8 +4,10 @@ from typing import Any, Dict, List, Optional
 
 from app import crud
 from app.api import deps
+from app.constant.enum import StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
+from app.schemas.dynamic_list import DynamicListUpdate
 from app.schemas.dynamic_list_result import (DynamicListResultCreate,
                                              DynamicListResultInDBBase,
                                              DynamicListResultQuery,
@@ -70,6 +72,18 @@ def create_dynamic_list_result(
                     company_id=result.company_id,
                 )
                 crud.dynamic_list_result.create(db, obj_in=new_obj)
+
+        last_count = crud.sds.count_sdses(db, company_id=obj_in.company_id, status_id_list=[StatusId.SECOND_CHECK_DONE, StatusId.PROCESSED, StatusId.COMPLETED])
+        dynamic_list_db_obj = crud.dynamic_list.get_by_id(db=db, id=obj_in.dynamic_list_id)
+        dynamic_list_obj_in = DynamicListUpdate(
+            id=dynamic_list_db_obj.id,
+            name=dynamic_list_db_obj.name,
+            query=dynamic_list_db_obj.query,
+            company_id=dynamic_list_db_obj.company_id,
+            last_count=last_count,
+            created_by=dynamic_list_db_obj.created_by,
+        )
+        crud.dynamic_list.update(db=db, obj_in=dynamic_list_obj_in, db_obj=dynamic_list_db_obj)
 
         db.commit()
         return JSONResponse(status_code=200, content="OK",)

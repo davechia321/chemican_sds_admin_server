@@ -384,4 +384,14 @@ export const generalApi = {
       }
     );
   },
+  async requestDynamicList(
+    token: string,
+    data: { company_name: string; description: string }
+  ) {
+    return axios.post(
+      `${apiUrl}/api/v1/dynamic_lists/request`,
+      data,
+      authHeaders(token)
+    );
+  },
 };

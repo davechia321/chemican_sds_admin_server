@@ -63,5 +63,5 @@ def test_export_dynamic_list_result_success(
     workbook = load_workbook(excel_file)
     worksheet = workbook.active
 
-    # 例: シートのA1セルの値を確認
-    assert worksheet["A2"].value == "test.pdf"
+    # 例: シートのB2セルの値を確認
+    assert worksheet["B2"].value == "test.pdf"

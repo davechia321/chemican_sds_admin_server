@@ -143,7 +143,14 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, onMounted, reactive, ref, watch } from 'vue';
+import {
+  computed,
+  defineComponent,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
@@ -168,6 +175,7 @@ import CompanySdsTable from '@/views/components/views/dashboard/CompanySdsTable.
 import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
 import SdsSearchForm from '@/views/components/views/dashboard/SdsSearchForm.vue';
 import SdsTableDrawer from '@/views/components/views/dashboard/SdsTableDrawer.vue';
+import router from '@/router';
 
 export default defineComponent({
   components: {
@@ -175,11 +183,13 @@ export default defineComponent({
     CompanySdsTable,
     SdsTableDrawer,
     SdsSearchForm,
-    PdfViewer
+    PdfViewer,
   },
   beforeRouteLeave(to: Route, from: Route, next: NavigationGuardNext): void {
     if (this.isEditing) {
-      const isAllowed: boolean = window.confirm('編集中の作業は保存されませんが、よろしいですか？');
+      const isAllowed: boolean = window.confirm(
+        '編集中の作業は保存されませんが、よろしいですか？'
+      );
       if (isAllowed) {
         next();
       }
@@ -302,7 +312,9 @@ export default defineComponent({
     };
 
     const pdpageScalefApp = computed((): string => {
-      return selectedPdfDisplayOption.value == 'max' ? 'page-width' : 'page-fit';
+      return selectedPdfDisplayOption.value == 'max'
+        ? 'page-width'
+        : 'page-fit';
     });
 
     const doFetchPdf = async (sdsId: string): Promise<void> => {
@@ -806,16 +818,35 @@ export default defineComponent({
     const confirmSave = (event): void => {
       if (isEditing.value) {
         event.preventDefault();
-        event.returnValue = "編集中の作業は保存されませんが、よろしいですか？";
+        event.returnValue = '編集中の作業は保存されませんが、よろしいですか？';
       }
     };
 
     onMounted(async (): Promise<void> => {
       downloadExportData();
       window.onbeforeunload = confirmSave;
-      await doFetchCompanySdses();
-      await doFetchCompanySdsesCount();
-      await doFetchCompanySdsesCountWithCondition();
+
+      if (router.currentRoute.query.uuid && router.currentRoute.query.name) {
+        keywordList.value.push(router.currentRoute.query.name);
+
+        await doFetchCompanySdses();
+        await doFetchCompanySdsesCount();
+        await doFetchCompanySdsesCountWithCondition();
+
+        currentIndex.value = companyFiles.value.findIndex(
+          (x) => x.uuid === router.currentRoute.query.uuid
+        );
+        const item = companyFiles.value.find(
+          (x) => x.uuid === router.currentRoute.query.uuid
+        );
+        if (item) {
+          showSdsDetail(item, companyFiles.value.indexOf(item));
+        }
+      } else {
+        await doFetchCompanySdses();
+        await doFetchCompanySdsesCount();
+        await doFetchCompanySdsesCountWithCondition();
+      }
     });
 
     return {

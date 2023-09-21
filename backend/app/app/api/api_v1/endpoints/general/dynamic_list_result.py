@@ -22,7 +22,7 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-def export_to_excel(data: List[DynamicListResultInDBBaseForUser]) -> BytesIO:
+def export_to_excel(dynamic_list_name: str, data: List[DynamicListResultInDBBaseForUser]) -> BytesIO:
     template_path = "list_export.xlsx"
     wb = load_workbook(template_path)
     ws = wb.active
@@ -31,12 +31,13 @@ def export_to_excel(data: List[DynamicListResultInDBBaseForUser]) -> BytesIO:
     row_num = 2
     for item in data:
         # データのマッピング
-        ws[f"A{row_num}"] = item.sds.name
-        ws[f"B{row_num}"] = " | ".join([product.name for product in item.sds.sds_products])
-        ws[f"C{row_num}"] = item.sds.note
-        ws[f"D{row_num}"] = item.sds.revised_at
-        ws[f"E{row_num}"] = item.updated_at
-        ws[f"F{row_num}"] = f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}"
+        ws[f"A{row_num}"] = dynamic_list_name
+        ws[f"B{row_num}"] = item.sds.name
+        ws[f"C{row_num}"] = " | ".join([product.name for product in item.sds.sds_products])
+        ws[f"D{row_num}"] = item.sds.note
+        ws[f"E{row_num}"] = item.sds.revised_at
+        ws[f"F{row_num}"] = item.updated_at
+        ws[f"G{row_num}"] = f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}"
         
         row_num += 1
 
@@ -74,12 +75,13 @@ def export_dynamic_list_result(
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
 ) -> Any:
     try:
+        dynamic_list = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
         dynamic_list_results = crud.dynamic_list_result.get_multi_by_dynamic_list_id_and_company_id(db=db, dynamic_list_id=dynamic_list_id, company_id=current_user.company_id)
 
         if not dynamic_list_results:
             raise ValueError("指定されたIDのDynamicListResultは存在しません。")
 
-        excel_data = export_to_excel(dynamic_list_results)
+        excel_data = export_to_excel(dynamic_list_name=dynamic_list.name, data=dynamic_list_results)
         filename = f"dynamic_list_result_{dynamic_list_id}.xlsx"
 
         return StreamingResponse(excel_data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f"attachment; filename={filename}"})

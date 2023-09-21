@@ -30,7 +30,7 @@
       outlined
       dense
     />
-    <p class="mb-0">連絡先</p>
+    <p class="mb-0">連絡先電話番号</p>
     <v-text-field
       :value="parsePhone(phone, 'JP')"
       @input="updatePhone(formatPhoneNumber($event, 'JP'))"
@@ -38,7 +38,7 @@
       type="text"
       outlined
       dense
-      :rules="[phoneNumber]"
+      :rules="[required, phoneNumber]"
     />
 
     <p class="mb-0">プラン</p>

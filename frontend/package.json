@@ -5,6 +5,7 @@
   "scripts": {
     "serve": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service serve ",
     "build:dev": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service build --mode development",
+    "build:preview": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service build --mode preview && cp _redirects functions/dist/_redirects",
     "build:stg": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service build --mode staging",
     "build:prod": "export NODE_OPTIONS=--openssl-legacy-provider && npm run move-pdfjs-express-static && vue-cli-service build --mode production",
     "test:unit": "vue-cli-service test:unit",

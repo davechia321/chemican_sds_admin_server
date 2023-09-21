@@ -13,11 +13,23 @@
       :footer-props="footerProps"
     >
       <template v-slot:item="{ item }">
-        <tr @click="navigate(item.id)">
-          <td>
+        <tr
+          @click="item.total !== 0 ? navigate(item.id) : null"
+          :class="{ 'pointer-cursor': item.total !== 0 }"
+        >
+          <td
+            :style="{
+              paddingTop: '20px !important',
+              paddingBottom: '20px !important',
+            }"
+          >
             <div class="font-bold d-flex flex-row align-start">
               <div
-                :class="newLabel(item.updated_at) ? 'new-label' : 'fake-label'"
+                :class="
+                  newJudge(item.created_at, item.updated_at, item.total)
+                    ? 'new-label'
+                    : 'fake-label'
+                "
               >
                 NEW
               </div>
@@ -26,10 +38,40 @@
               </div>
             </div>
           </td>
-          <td>{{ item.total }}</td>
-          <td>{{ item.description }}</td>
-          <td>{{ formatToDate(item.updated_at) }}</td>
-          <td>ケミカン運営</td>
+          <td
+            :style="{
+              paddingTop: '20px !important',
+              paddingBottom: '20px !important',
+              textAlign: 'center',
+            }"
+          >
+            {{ item.total }}
+          </td>
+          <td
+            class="description-text"
+            :style="{
+              paddingTop: '20px !important',
+              paddingBottom: '20px !important',
+            }"
+          >
+            {{ item.description }}
+          </td>
+          <td
+            :style="{
+              paddingTop: '20px !important',
+              paddingBottom: '20px !important',
+            }"
+          >
+            {{ formatToDate(item.updated_at) }}
+          </td>
+          <td
+            :style="{
+              paddingTop: '20px !important',
+              paddingBottom: '20px !important',
+            }"
+          >
+            ケミカン運営
+          </td>
         </tr>
       </template>
       <template v-slot:footer.page-text>
@@ -110,10 +152,10 @@ const headers = [
     value: 'name',
     width: '200px',
   },
-  { text: '対象SDS', value: 'total', width: '80px' },
-  { text: '概要', value: 'description', width: '300px' },
-  { text: '最終更新日', value: 'updated_at', width: '150px' },
-  { text: '作成者', value: 'created_by', width: '150px' },
+  { text: '対象SDS', value: 'total', width: '65px' },
+  { text: '概要', value: 'description', width: '400px' },
+  { text: '最終更新日', value: 'updated_at', width: '100px' },
+  { text: '作成者', value: 'created_by', width: '90px' },
 ];
 
 const footerProps = {
@@ -121,7 +163,15 @@ const footerProps = {
   'items-per-page-text': '行/ページ:',
 };
 
-const newLabel = (updatedAt: string | undefined): boolean => {
+const newJudge = (
+  createdAt: string | undefined,
+  updatedAt: string | undefined,
+  total: number
+): boolean => {
+  if (total === 0) {
+    return false;
+  }
+
   if (!updatedAt) {
     return false;
   }
@@ -178,12 +228,21 @@ const pageSelectItems = computed((): Array<FormItem> => {
 }
 ::v-deep .v-data-table__wrapper tbody tr td {
   padding: 10px !important;
-  cursor: pointer;
 }
 .fake-label {
   color: transparent;
   background-color: transparent;
   padding: 1px 5px;
   border-radius: 5px;
+}
+::v-deep .description-text {
+  white-space: pre-line !important;
+}
+::v-deep .v-data-table__wrapper tbody tr td {
+  vertical-align: top; // 上詰めに設定
+  margin: 20px !important;
+}
+::v-deep .v-data-table__wrapper tbody .pointer-cursor {
+  cursor: pointer;
 }
 </style>

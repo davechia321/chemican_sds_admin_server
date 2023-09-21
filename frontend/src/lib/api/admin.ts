@@ -74,9 +74,14 @@ export const adminApi = {
 
     return axios.post(`${apiUrl}/api/v1/admin/login/access-token`, params);
   },
-  async adminGetCompanies(token: string) {
+  async adminGetCompanies(token: string, page: number, limit: number) {
+    const query = qs.stringify(
+      { page: page, limit: limit },
+      { indices: false }
+    );
+
     return axios.get<Array<AdminGetCompaniesResponseUnit>>(
-      `${apiUrl}/api/v1/admin/companies`,
+      `${apiUrl}/api/v1/admin/companies?${query}`,
       authHeaders(token)
     );
   },

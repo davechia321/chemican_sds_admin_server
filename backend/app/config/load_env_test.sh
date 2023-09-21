@@ -58,6 +58,6 @@ export HUBSPOT_TOKEN=$(gcloud secrets versions access latest --secret="TEST_HUBS
 export HUBSPOT_COMPANY_ID=$(gcloud secrets versions access latest --secret="TEST_HUBSPOT_COMPANY_ID")
 
 export EMAILS_FROM_EMAIL="info.dev@sdsocr.com"
-export EMAILS_FROM_NAME="SDS-OCR(test)"
+export EMAILS_FROM_NAME="Chemican(test)"
 
 export CLOUD_TASKS_DYNAMIC_LIST_QUEUE=$(gcloud secrets versions access latest --secret="TEST_CLOUD_TASKS_DYNAMIC_LIST_QUEUE")
