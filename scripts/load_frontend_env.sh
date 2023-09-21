@@ -17,7 +17,7 @@ export VUE_APP_PDFJS_EXPRESS_VIEWER_API_KEY=$(gcloud secrets versions access lat
  
 export VUE_APP_UPLOAD_EXCEL_TEMPLATE=https://docs.google.com/spreadsheets/d/1p07_8Woto1Pmv8WT4sthZa4jMbYeF9H4OEBiT9tmdCA/edit?usp=sharing
  
-export VUE_APP_SERVICE_HELP_DOCUMENT="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/view?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton"
+export VUE_APP_SERVICE_HELP_DOCUMENT="https://file.sdsocr.com/how_to_use_chemican.pdf"
  
 export VUE_APP_CONTACT_PAGE=https://goodmoneyger.zendesk.com/hc/ja/requests/new
 
