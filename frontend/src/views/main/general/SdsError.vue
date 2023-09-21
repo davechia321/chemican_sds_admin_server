@@ -658,9 +658,14 @@ export default defineComponent({
                 return {
                   material_name: s3.material_name,
                   concentration: s3.concentration,
+                  concentration_inequarity_sign_min: s3.concentration_inequarity_sign_min,
+                  concentration_inequarity_sign_max: s3.concentration_inequarity_sign_max,
+                  concentration_unit: s3.concentration_unit,
+                  concentration_min: s3.concentration_min,
+                  concentration_max: s3.concentration_max,
                   encs_number: s3.encs_number,
                   ishl_number: s3.ishl_number,
-                  sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+                  cas_list: s3.cas_list.map((cas) => {
                     return {
                       cas_number: cas.cas_number,
                     };
@@ -681,6 +686,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                 };
               }),
               manufacturers: x.sds_section1_manufacturers.map((im) => {
@@ -688,6 +694,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                 };
               }),
             };

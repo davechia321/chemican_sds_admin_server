@@ -1,62 +1,40 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import Sequence
-from sqlalchemy.orm import Session, subqueryload
-from sqlalchemy.dialects.postgresql import insert
-
 from app.crud.base import CRUDBase
-from app.models import (
-    Sds,
-    SdsProduct,
-    SdsSection1Importer,
-    SdsSection1Manufacturer,
-    SdsSection2Ghs,
-    SdsSection2GhsReproductiveToxicity,
-    SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure,
-    SdsSection2Label,
-    SdsSection3,
-    SdsSection3Cas,
-    SdsSection8,
-    SdsSection8ACGIH,
-    SdsSection8ACGIHCas,
-    SdsSection8ACGIHMaterial,
-    SdsSection8DNELDMEL,
-    SdsSection8DNELDMELCas,
-    SdsSection8DNELDMELMaterial,
-    SdsSection8JSOH,
-    SdsSection8JSOHCas,
-    SdsSection8JSOHMaterial,
-    SdsSection9,
-    SdsSection14,
-    SdsSection15,
-    SdsSection15Cas,
-    SdsSection15Material,
-)
+from app.models import (Sds, SdsProduct, SdsSection1Importer,
+                        SdsSection1Manufacturer, SdsSection2Ghs,
+                        SdsSection2GhsReproductiveToxicity,
+                        SdsSection2GhsToxicityRepeatedExposure,
+                        SdsSection2GhsToxicitySingleExposure, SdsSection2Label,
+                        SdsSection3, SdsSection3Cas, SdsSection3Material,
+                        SdsSection8, SdsSection8ACGIH, SdsSection8ACGIHCas,
+                        SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
+                        SdsSection8DNELDMELCas, SdsSection8DNELDMELMaterial,
+                        SdsSection8JSOH, SdsSection8JSOHCas,
+                        SdsSection8JSOHMaterial, SdsSection9,
+                        SdsSection9BoilingPoint, SdsSection9FlashPoint,
+                        SdsSection14, SdsSection15, SdsSection15Cas,
+                        SdsSection15Material)
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductCreate, SdsProductUpdate
-from app.schemas.sds_section1 import (
-    SdsSection1ImporterUpdate,
-    SdsSection1ManufacturerUpdate,
-)
+from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
+                                      SdsSection1ManufacturerUpdate)
 from app.schemas.sds_section2_ghs import (
     SdsSection2GhsReproductiveToxicityUpdate,
     SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
-)
+    SdsSection2GhsToxicitySingleExposureUpdate, SdsSection2GhsUpdate)
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
 from app.schemas.sds_section3 import SdsSection3Update
-from app.schemas.sds_section8 import (
-    SdsSection8ACGIHUpdate,
-    SdsSection8DNELDMELUpdate,
-    SdsSection8JSOHUpdate,
-    SdsSection8Update,
-)
+from app.schemas.sds_section8 import (SdsSection8ACGIHUpdate,
+                                      SdsSection8DNELDMELUpdate,
+                                      SdsSection8JSOHUpdate, SdsSection8Update)
 from app.schemas.sds_section9 import SdsSection9Update
 from app.schemas.sds_section14 import SdsSection14Update
 from app.schemas.sds_section15 import SdsSection15Update
+from sqlalchemy import Sequence
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm import Session, subqueryload
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -133,8 +111,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
         if has_section3 is True:
             query = query.options(
-                subqueryload(SdsProduct.sds_section3_list).options(
-                    subqueryload(SdsSection3.sds_section3_cas_list)
+                subqueryload(SdsProduct.sds_section3).options(
+                    subqueryload(SdsSection3.material_list).options(
+                    subqueryload(SdsSection3Material.cas_list)
+                )
                 )
             )
         if has_section8_acgih is True:
@@ -264,7 +244,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.filter(SdsSection3.deleted_at.is_(None))
 
         sds_section3 = (
-            query.options(subqueryload(SdsSection3.sds_section3_cas_list))
+            query.options(
+                subqueryload(SdsSection3.material_list).options(
+                    subqueryload(SdsSection3Material.cas_list)
+                )
+            )
             .filter(SdsSection3.sds_id == uuid)
             .all()
         )
@@ -435,7 +419,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if is_archived is False:
             query = query.filter(SdsSection9.deleted_at.is_(None))
 
-        sds_section9 = query.filter(SdsSection9.sds_id == uuid).all()
+        sds_section9 = query.filter(SdsSection9.sds_id == uuid).options(
+            subqueryload(SdsSection9.flash_point_list)
+        ).options(
+            subqueryload(SdsSection9.flash_point_list)
+        ).all()
         return sds_section9
 
     def get_sds_section14(
@@ -588,26 +576,37 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
                 for t in obj_in.sds_section2_ghs_toxicity_repeated_exposures
             ],
-            sds_section3_list=[
-                SdsSection3(
-                    sds_id=sds_id,
-                    sds_product_id=0,
-                    material_name=ss3.material_name,
-                    concentration=ss3.concentration,
-                    encs_number=ss3.encs_number,
-                    ishl_number=ss3.ishl_number,
-                    sds_section3_cas_list=[
-                        SdsSection3Cas(
-                            sds_id=sds_id,
-                            sds_section3_id=0,
-                            cas_number=c.cas_number,
-                            deleted_at=None,
-                        )
-                        for c in ss3.sds_section3_cas_list
-                    ],
-                )
-                for ss3 in obj_in.sds_section3_list
-            ],
+            sds_section3=SdsSection3(
+                id=obj_in.sds_section3.id,
+                sds_id=obj_in.sds_section3.sds_id,
+                sds_product_id=obj_in.sds_section3.sds_product_id,
+                composition=obj_in.sds_section3.composition,
+                material_list=[
+                    SdsSection3Material(
+                        sds_id=sds_id,
+                        sds_section3_id=ss3.sds_section3_id,
+                        material_name=ss3.material_name,
+                        concentration=ss3.concentration,
+                        encs_number=ss3.encs_number,
+                        ishl_number=ss3.ishl_number,
+                        concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
+                        concentration_unit=ss3.concentration_unit,
+                        concentration_min=ss3.concentration_min,
+                        concentration_max=ss3.concentration_max,
+                        cas_list=[
+                            SdsSection3Cas(
+                                sds_id=sds_id,
+                                sds_section3_material_id=0,
+                                cas_number=c.cas_number,
+                                deleted_at=None,
+                            )
+                            for c in ss3.cas_list
+                        ],
+                    )
+                    for ss3 in obj_in.sds_section3.material_list
+                ],
+            ),
             sds_section1_importers=[
                 SdsSection1Importer(
                     sds_id=sds_id,
@@ -615,6 +614,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     name=ssi.name,
                     address=ssi.address,
                     phone=ssi.phone,
+                    email=ssi.email,
                     deleted_at=None,
                 )
                 for ssi in obj_in.sds_section1_importers
@@ -626,6 +626,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     name=ssm.name,
                     address=ssm.address,
                     phone=ssm.phone,
+                    email=ssm.email,
                     deleted_at=None,
                 )
                 for ssm in obj_in.sds_section1_manufacturers
@@ -637,8 +638,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     category_concentration=section8.category_concentration,
                     category_dust=section8.category_dust,
                     category_dust_respirable=section8.category_dust_respirable,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     material_list=[
                         SdsSection8JSOHMaterial(
@@ -667,8 +672,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     category_term=section8.category_term,
                     category_dust_route=section8.category_dust_route,
                     category_measurement=section8.category_measurement,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     material_list=[
                         SdsSection8DNELDMELMaterial(
@@ -694,8 +703,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     sds_id=sds_id,
                     sds_product_id=None,
                     category=section8.category,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     material_list=[
                         SdsSection8ACGIHMaterial(
@@ -725,6 +738,36 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
+                    flash_point_list=[
+                        SdsSection9FlashPoint(
+                            sds_section9_id=0,
+                            sds_id=sds_id,
+                            flash_point=flash_point.flash_point,
+                            flash_point_unit=flash_point.flash_point_unit,
+                            flash_point_min=flash_point.flash_point_min,
+                            flash_point_max=flash_point.flash_point_max,
+                            flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                            flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                            measurement_method=flash_point.measurement_method,
+                            deleted_at=None,
+                        )
+                        for flash_point in section9.flash_point_list
+                    ],
+                    boiling_point_list=[
+                        SdsSection9BoilingPoint(
+                            sds_section9_id=0,
+                            sds_id=sds_id,
+                            boiling_point=boiling_point.boiling_point,
+                            boiling_point_unit=boiling_point.boiling_point_unit,
+                            boiling_point_min=boiling_point.boiling_point_min,
+                            boiling_point_max=boiling_point.boiling_point_max,
+                            boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                            boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                            measurement_method=boiling_point.measurement_method,
+                            deleted_at=None,
+                        )
+                        for boiling_point in section9.boiling_point_list
+                    ],
                     deleted_at=None,
                 )
                 for section9 in obj_in.sds_section9_list
@@ -775,6 +818,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             name="-",
             address="-",
             phone="-",
+            email="-",
             deleted_at=None,
         )
 
@@ -792,6 +836,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             name="-",
             address="-",
             phone="-",
+            email="-",
             deleted_at=None,
         )
 
@@ -836,29 +881,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return toxicity
 
-    def create_section3(
-        self, db: Session, sds_id: str, sds_product_id: int,
-    ) -> SdsSection3:
-        sds_section3 = SdsSection3(
-            sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            material_name="-",
-            concentration="-",
-            encs_number="-",
-            ishl_number="-",
-            sds_section3_cas_list=[],
-        )
-        db.add(sds_section3)
-
-        db.flush()
-
-        return sds_section3
 
     def create_section3_cas(
-        self, db: Session, sds_id: str, sds_section3_id: int,
+        self, db: Session, sds_id: str, sds_section3_material_id: int,
     ) -> SdsSection3Cas:
         sds_section3_cas = SdsSection3Cas(
-            sds_id=sds_id, sds_section3_id=sds_section3_id, cas_number="-",
+            sds_id=sds_id, sds_section3_material_id=sds_section3_material_id, cas_number="-",
         )
         db.add(sds_section3_cas)
 
@@ -881,8 +909,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds_id=sds_id,
             sds_product_id=sds_product_id,
             category="-",
-            ppm="-",
-            amount="-",
+            concentration=0,
+            concentration_note="-",
+            concentration_unit="-",
+            amount=0,
+            amount_note="-",
+            amount_unit="-",
             other="-",
             material_list=[],
         )
@@ -930,8 +962,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             category_concentration="-",
             category_dust="-",
             category_dust_respirable="-",
-            ppm="-",
-            amount="-",
+            concentration=0,
+            concentration_note="-",
+            concentration_unit="-",
+            amount=0,
+            amount_note="-",
+            amount_unit="-",
             other="-",
             material_list=[],
         )
@@ -980,8 +1016,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             category_term="-",
             category_dust_route="-",
             category_measurement="-",
-            ppm="-",
-            amount="-",
+            concentration=0,
+            concentration_note="-",
+            concentration_unit="-",
+            amount=0,
+            amount_note="-",
+            amount_unit="-",
             other="-",
             material_list=[],
         )
@@ -1031,6 +1071,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             physical_condition="-",
             form="-",
             measurement_method="-",
+            flash_point_list=[],
+            boiling_point_list=[],
         )
         db.add(sds_section9)
 
@@ -1133,7 +1175,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_section2_ghs_toxicity_repeated_exposures=[],
                 sds_section1_manufacturers=[],
                 sds_section1_importers=[],
-                sds_section3_list=[],
+                sds_section3=None,
                 sds_section8_jsoh_list=[],
                 sds_section8_dnel_dmel_list=[],
                 sds_section8_acgih_list=[],
@@ -1163,6 +1205,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 name=stmt.excluded.name,
                 address=stmt.excluded.address,
                 phone=stmt.excluded.phone,
+                email=stmt.excluded.email,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -1180,6 +1223,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     name=manufacturer.name,
                     address=manufacturer.address,
                     phone=manufacturer.phone,
+                    email=manufacturer.email,
                     deleted_at=manufacturer.deleted_at,
                 )
             )
@@ -1195,6 +1239,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 name=manufacturer.name,
                 address=manufacturer.address,
                 phone=manufacturer.phone,
+                email=manufacturer.email,
                 deleted_at=manufacturer.deleted_at,
             )
             for manufacturer in obj_in_manufacturer
@@ -1220,6 +1265,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 name=stmt.excluded.name,
                 address=stmt.excluded.address,
                 phone=stmt.excluded.phone,
+                email=stmt.excluded.email,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -1239,6 +1285,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     name=importer.name,
                     address=importer.address,
                     phone=importer.phone,
+                    email=importer.email,
                     deleted_at=importer.deleted_at,
                 )
             )
@@ -1254,6 +1301,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 name=importer.name,
                 address=importer.address,
                 phone=importer.phone,
+                email=importer.email,
                 deleted_at=importer.deleted_at,
             )
             for importer in obj_in_importers
@@ -1659,10 +1707,26 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt.excluded.sds_id,
                 sds_product_id=stmt.excluded.sds_product_id,
+                composition=stmt.excluded.composition,
+                deleted_at=stmt.excluded.deleted_at,
+            ),
+        )
+
+        stmt = insert(SdsSection3Material)
+        update_stmt_material = stmt.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt.excluded.sds_id,
+                sds_section3_id=stmt.excluded.sds_section3_id,
                 material_name=stmt.excluded.material_name,
                 concentration=stmt.excluded.concentration,
                 encs_number=stmt.excluded.encs_number,
                 ishl_number=stmt.excluded.ishl_number,
+                concentration_inequarity_sign_min=stmt.excluded.concentration_inequarity_sign_min,
+                concentration_inequarity_sign_max=stmt.excluded.concentration_inequarity_sign_max,
+                concentration_unit=stmt.excluded.concentration_unit,
+                concentration_min=stmt.excluded.concentration_min,
+                concentration_max=stmt.excluded.concentration_max,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -1672,14 +1736,15 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_cas.excluded.sds_id,
-                sds_section3_id=stmt_cas.excluded.sds_section3_id,
+                sds_section3_material_id=stmt_cas.excluded.sds_section3_material_id,
                 cas_number=stmt_cas.excluded.cas_number,
                 deleted_at=stmt_cas.excluded.deleted_at,
             ),
         )
 
         sds_section3_list = []
-        sds_section3_cas_list = []
+        sds_section3_material_list = []
+        cas_list = []
 
         for section3 in obj_in:
             section3_id = section3.id
@@ -1691,53 +1756,94 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     id=section3_id,
                     sds_id=sds_id,
                     sds_product_id=section3.sds_product_id,
-                    material_name=section3.material_name,
-                    concentration=section3.concentration,
-                    encs_number=section3.encs_number,
-                    ishl_number=section3.ishl_number,
+                    composition=section3.composition,
                     deleted_at=section3.deleted_at,
                 )
             )
-            for cas in section3.sds_section3_cas_list:
-                seq_cas = Sequence("sds_section3_cas_id_seq", start=1)
-                cas_id = db.execute(seq_cas)
 
-                sds_section3_cas_list.append(
+            for material in section3.material_list:
+                material_id = material.id
+                if material_id == 0:
+                    seq_section3_material = Sequence("sds_section3_material_id_seq", start=1)
+                    material_id = db.execute(seq_section3_material)
+                sds_section3_material_list.append(
                     dict(
-                        id=cas_id,
+                        id=material_id,
                         sds_id=sds_id,
                         sds_section3_id=section3_id,
-                        cas_number=cas.cas_number,
-                        deleted_at=cas.deleted_at,
+                        material_name=material.material_name,
+                        concentration=material.concentration,
+                        encs_number=material.encs_number,
+                        ishl_number=material.ishl_number,
+                        concentration_inequarity_sign_min=material.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=material.concentration_inequarity_sign_max,
+                        concentration_unit=material.concentration_unit,
+                        concentration_min=material.concentration_min,
+                        concentration_max=material.concentration_max,
+                        deleted_at=material.deleted_at,
                     )
                 )
-        db.execute(update_stmt, sds_section3_list)
-        db.flush()
+                for cas in material.cas_list:
+                    seq_cas = Sequence("sds_section3_cas_id_seq", start=1)
+                    cas_id = db.execute(seq_cas)
 
-        if len(sds_section3_cas_list) > 0:
-            db.execute(update_stmt_cas, sds_section3_cas_list)
+                    cas_list.append(
+                        dict(
+                            id=cas_id,
+                            sds_id=sds_id,
+                            sds_section3_material_id=material_id,
+                            cas_number=cas.cas_number,
+                            deleted_at=cas.deleted_at,
+                        )
+                    )
+
+        if len(sds_section3_list) > 0:
+            db.execute(update_stmt, sds_section3_list)
+            db.flush()
+
+        if len(sds_section3_material_list) > 0:
+            db.execute(update_stmt_material, sds_section3_material_list)
+            db.flush()
+
+        if len(cas_list) > 0:
+            db.execute(update_stmt_cas, cas_list)
             db.flush()
 
         section3_list = [
             SdsSection3(
                 id=section3.id,
-                sds_id=sds_id,
+                sds_id=section3.sds_id,
                 sds_product_id=section3.sds_product_id,
-                material_name=section3.material_name,
-                concentration=section3.concentration,
-                encs_number=section3.encs_number,
-                ishl_number=section3.ishl_number,
+                composition=section3.composition,
                 deleted_at=section3.deleted_at,
-                sds_section3_cas_list=[
-                    SdsSection3Cas(
-                        id=c.id,
+                material_list=[
+                    SdsSection3Material(
+                        id=material.id,
                         sds_id=sds_id,
-                        sds_section3_id=c.sds_section3_id,
-                        cas_number=c.cas_number,
-                        deleted_at=c.deleted_at,
+                        sds_section3_id=material.sds_section3_id,
+                        material_name=material.material_name,
+                        concentration=material.concentration,
+                        encs_number=material.encs_number,
+                        ishl_number=material.ishl_number,
+                        concentration_inequarity_sign_min=material.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=material.concentration_inequarity_sign_max,
+                        concentration_unit=material.concentration_unit,
+                        concentration_min=material.concentration_min,
+                        concentration_max=material.concentration_max,
+                        deleted_at=material.deleted_at,
+                        cas_list=[
+                            SdsSection3Cas(
+                                id=c.id,
+                                sds_id=sds_id,
+                                sds_section3_material_id=c.sds_section3_material_id,
+                                cas_number=c.cas_number,
+                                deleted_at=c.deleted_at,
+                            )
+                            for c in material.cas_list
+                        ],
                     )
-                    for c in section3.sds_section3_cas_list
-                ],
+                    for material in section3.material_list
+                ]
             )
             for section3 in obj_in
         ]
@@ -1807,8 +1913,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=stmt_section8.excluded.sds_id,
                 sds_product_id=stmt_section8.excluded.sds_product_id,
                 category=stmt_section8.excluded.category,
-                ppm=stmt_section8.excluded.ppm,
+                concentration=stmt_section8.excluded.concentration,
+                concentration_note=stmt_section8.excluded.concentration_note,
+                concentration_unit=stmt_section8.excluded.concentration_unit,
                 amount=stmt_section8.excluded.amount,
+                amount_note=stmt_section8.excluded.amount_note,
+                amount_unit=stmt_section8.excluded.amount_unit,
                 other=stmt_section8.excluded.other,
                 deleted_at=stmt_section8.excluded.deleted_at,
             ),
@@ -1850,8 +1960,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     sds_id=sds_id,
                     sds_product_id=section8.sds_product_id,
                     category=section8.category,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=section8.deleted_at,
                 )
@@ -1902,8 +2016,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=sds_id,
                 sds_product_id=section8.sds_product_id,
                 category=section8.category,
-                ppm=section8.ppm,
+                concentration=section8.concentration,
+                concentration_note=section8.concentration_note,
+                concentration_unit=section8.concentration_unit,
                 amount=section8.amount,
+                amount_note=section8.amount_note,
+                amount_unit=section8.amount_unit,
                 other=section8.other,
                 deleted_at=section8.deleted_at,
                 material_list=[
@@ -1942,30 +2060,34 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ).delete()
         db.flush()
 
-        stmt = insert(SdsSection8JSOH)
-        update_stmt = stmt.on_conflict_do_update(
+        stmt_section8 = insert(SdsSection8JSOH)
+        update_stmt = stmt_section8.on_conflict_do_update(
             index_elements=["id"],
             set_=dict(
-                sds_id=stmt.excluded.sds_id,
-                sds_product_id=stmt.excluded.sds_product_id,
-                category_concentration=stmt.excluded.category_concentration,
-                category_dust=stmt.excluded.category_dust,
-                category_dust_respirable=stmt.excluded.category_dust_respirable,
-                ppm=stmt.excluded.ppm,
-                amount=stmt.excluded.amount,
-                other=stmt.excluded.other,
-                deleted_at=stmt.excluded.deleted_at,
+                sds_id=stmt_section8.excluded.sds_id,
+                sds_product_id=stmt_section8.excluded.sds_product_id,
+                category_concentration=stmt_section8.excluded.category_concentration,
+                category_dust=stmt_section8.excluded.category_dust,
+                category_dust_respirable=stmt_section8.excluded.category_dust_respirable,
+                concentration=stmt_section8.excluded.concentration,
+                concentration_note=stmt_section8.excluded.concentration_note,
+                concentration_unit=stmt_section8.excluded.concentration_unit,
+                amount=stmt_section8.excluded.amount,
+                amount_note=stmt_section8.excluded.amount_note,
+                amount_unit=stmt_section8.excluded.amount_unit,
+                other=stmt_section8.excluded.other,
+                deleted_at=stmt_section8.excluded.deleted_at,
             ),
         )
 
-        stmt = insert(SdsSection8JSOHMaterial)
-        update_stmt_material = stmt.on_conflict_do_update(
+        stmt_material = insert(SdsSection8JSOHMaterial)
+        update_stmt_material = stmt_material.on_conflict_do_update(
             index_elements=["id"],
             set_=dict(
-                sds_id=stmt.excluded.sds_id,
-                sds_section8_jsoh_id=stmt.excluded.sds_section8_jsoh_id,
-                material_name=stmt.excluded.material_name,
-                deleted_at=stmt.excluded.deleted_at,
+                sds_id=stmt_material.excluded.sds_id,
+                sds_section8_jsoh_id=stmt_material.excluded.sds_section8_jsoh_id,
+                material_name=stmt_material.excluded.material_name,
+                deleted_at=stmt_material.excluded.deleted_at,
             ),
         )
 
@@ -1996,8 +2118,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     category_concentration=section8.category_concentration,
                     category_dust=section8.category_dust,
                     category_dust_respirable=section8.category_dust_respirable,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=section8.deleted_at,
                 )
@@ -2049,8 +2175,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 category_concentration=section8.category_concentration,
                 category_dust=section8.category_dust,
                 category_dust_respirable=section8.category_dust_respirable,
-                ppm=section8.ppm,
+                concentration=section8.concentration,
+                concentration_note=section8.concentration_note,
+                concentration_unit=section8.concentration_unit,
                 amount=section8.amount,
+                amount_note=section8.amount_note,
+                amount_unit=section8.amount_unit,
                 other=section8.other,
                 deleted_at=section8.deleted_at,
                 material_list=[
@@ -2090,20 +2220,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ).delete()
         db.flush()
 
-        stmt = insert(SdsSection8DNELDMEL)
-        update_stmt = stmt.on_conflict_do_update(
+        stmt_section8 = insert(SdsSection8DNELDMEL)
+        update_stmt = stmt_section8.on_conflict_do_update(
             index_elements=["id"],
             set_=dict(
-                sds_id=stmt.excluded.sds_id,
-                sds_product_id=stmt.excluded.sds_product_id,
-                category_user=stmt.excluded.category_user,
-                category_term=stmt.excluded.category_term,
-                category_dust_route=stmt.excluded.category_dust_route,
-                category_measurement=stmt.excluded.category_measurement,
-                ppm=stmt.excluded.ppm,
-                amount=stmt.excluded.amount,
-                other=stmt.excluded.other,
-                deleted_at=stmt.excluded.deleted_at,
+                sds_id=stmt_section8.excluded.sds_id,
+                sds_product_id=stmt_section8.excluded.sds_product_id,
+                category_user=stmt_section8.excluded.category_user,
+                category_term=stmt_section8.excluded.category_term,
+                category_dust_route=stmt_section8.excluded.category_dust_route,
+                category_measurement=stmt_section8.excluded.category_measurement,
+                concentration=stmt_section8.excluded.concentration,
+                concentration_note=stmt_section8.excluded.concentration_note,
+                concentration_unit=stmt_section8.excluded.concentration_unit,
+                amount=stmt_section8.excluded.amount,
+                amount_note=stmt_section8.excluded.amount_note,
+                amount_unit=stmt_section8.excluded.amount_unit,
+                other=stmt_section8.excluded.other,
+                deleted_at=stmt_section8.excluded.deleted_at,
             ),
         )
 
@@ -2147,8 +2281,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     category_term=section8.category_term,
                     category_dust_route=section8.category_dust_route,
                     category_measurement=section8.category_measurement,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=section8.deleted_at,
                 )
@@ -2202,8 +2340,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 category_term=section8.category_term,
                 category_dust_route=section8.category_dust_route,
                 category_measurement=section8.category_measurement,
-                ppm=section8.ppm,
+                concentration=section8.concentration,
+                concentration_note=section8.concentration_note,
+                concentration_unit=section8.concentration_unit,
                 amount=section8.amount,
+                amount_note=section8.amount_note,
+                amount_unit=section8.amount_unit,
                 other=section8.other,
                 deleted_at=section8.deleted_at,
                 material_list=[
@@ -2238,6 +2380,40 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(obj_in) == 0:
             return []
 
+        stmt_flash_point = insert(SdsSection9FlashPoint)
+        update_stmt_flash_point = stmt_flash_point.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_flash_point.excluded.sds_id,
+                sds_section9_id=stmt_flash_point.excluded.sds_section9_id,
+                flash_point=stmt_flash_point.excluded.flash_point,
+                flash_point_unit=stmt_flash_point.excluded.flash_point_unit,
+                flash_point_min=stmt_flash_point.excluded.flash_point_min,
+                flash_point_max=stmt_flash_point.excluded.flash_point_max,
+                flash_point_inequarity_sign_min=stmt_flash_point.excluded.flash_point_inequarity_sign_min,
+                flash_point_inequarity_sign_max=stmt_flash_point.excluded.flash_point_inequarity_sign_max,
+                measurement_method=stmt_flash_point.excluded.measurement_method,
+                deleted_at=stmt_flash_point.excluded.deleted_at,
+            ),
+        )
+
+        stmt_boiling_point = insert(SdsSection9BoilingPoint)
+        update_stmt_boiling_point = stmt_boiling_point.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_boiling_point.excluded.sds_id,
+                sds_section9_id=stmt_boiling_point.excluded.sds_section9_id,
+                boiling_point=stmt_boiling_point.excluded.boiling_point,
+                boiling_point_unit=stmt_boiling_point.excluded.boiling_point_unit,
+                boiling_point_min=stmt_boiling_point.excluded.boiling_point_min,
+                boiling_point_max=stmt_boiling_point.excluded.boiling_point_max,
+                boiling_point_inequarity_sign_min=stmt_boiling_point.excluded.boiling_point_inequarity_sign_min,
+                boiling_point_inequarity_sign_max=stmt_boiling_point.excluded.boiling_point_inequarity_sign_max,
+                measurement_method=stmt_boiling_point.excluded.measurement_method,
+                deleted_at=stmt_boiling_point.excluded.deleted_at,
+            ),
+        )
+
         stmt = insert(SdsSection9)
         update_stmt = stmt.on_conflict_do_update(
             index_elements=["id"],
@@ -2253,6 +2429,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
 
+        sds_section9_boiling_point_list = []
+        sds_section9_flash_point_list = []
         sds_section9_list = []
         for section9 in obj_in:
             id = section9.id
@@ -2272,9 +2450,56 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     deleted_at=section9.deleted_at,
                 )
             )
+            for flash_point in section9.flash_point_list:
+                flash_point_id = flash_point.id
+                if flash_point_id == 0:
+                    seq_flash_point = Sequence("sds_section9_flash_point_id_seq", start=1)
+                    flash_point_id = db.execute(seq_flash_point)
+                sds_section9_flash_point_list.append(
+                    dict(
+                        id=flash_point_id,
+                        sds_id=sds_id,
+                        sds_section9_id=id,
+                        flash_point=flash_point.flash_point,
+                        flash_point_unit=flash_point.flash_point_unit,
+                        flash_point_min=flash_point.flash_point_min,
+                        flash_point_max=flash_point.flash_point_max,
+                        flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                        flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                        measurement_method=flash_point.measurement_method,
+                        deleted_at=flash_point.deleted_at,
+                    )
+                )
+            for boiling_point in section9.boiling_point_list:
+                boiling_point_id = boiling_point.id
+                if boiling_point_id == 0:
+                    seq_boiling_point = Sequence("sds_section9_boiling_point_id_seq", start=1)
+                    boiling_point_id = db.execute(seq_boiling_point)
+                sds_section9_boiling_point_list.append(
+                    dict(
+                        id=boiling_point_id,
+                        sds_id=sds_id,
+                        sds_section9_id=id,
+                        boiling_point=boiling_point.boiling_point,
+                        boiling_point_unit=boiling_point.boiling_point_unit,
+                        boiling_point_min=boiling_point.boiling_point_min,
+                        boiling_point_max=boiling_point.boiling_point_max,
+                        boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                        boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                        measurement_method=boiling_point.measurement_method,
+                        deleted_at=boiling_point.deleted_at,
+                    )
+                )
+
         db.execute(update_stmt, sds_section9_list)
         db.flush()
+        if len(sds_section9_flash_point_list) > 0:
+            db.execute(update_stmt_flash_point, sds_section9_flash_point_list)
+            db.flush()
 
+        if len(sds_section9_boiling_point_list) > 0:
+            db.execute(update_stmt_boiling_point, sds_section9_boiling_point_list)
+            db.flush()
         sds_section9_list = [
             SdsSection9(
                 id=section9.id,
@@ -2286,6 +2511,38 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 form=section9.form,
                 measurement_method=section9.measurement_method,
                 deleted_at=section9.deleted_at,
+                flash_point_list=[
+                    SdsSection9FlashPoint(
+                        id=flash_point.id,
+                        sds_id=sds_id,
+                        sds_section9_id=flash_point.sds_section9_id,
+                        flash_point=flash_point.flash_point,
+                        flash_point_unit=flash_point.flash_point_unit,
+                        flash_point_min=flash_point.flash_point_min,
+                        flash_point_max=flash_point.flash_point_max,
+                        flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                        flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                        measurement_method=flash_point.measurement_method,
+                        deleted_at=flash_point.deleted_at,
+                    )
+                    for flash_point in section9.flash_point_list
+                ],
+                boiling_point_list=[
+                    SdsSection9BoilingPoint(
+                        id=boiling_point.id,
+                        sds_id=sds_id,
+                        sds_section9_id=boiling_point.sds_section9_id,
+                        boiling_point=boiling_point.boiling_point,
+                        boiling_point_unit=boiling_point.boiling_point_unit,
+                        boiling_point_min=boiling_point.boiling_point_min,
+                        boiling_point_max=boiling_point.boiling_point_max,
+                        boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                        boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                        measurement_method=boiling_point.measurement_method,
+                        deleted_at=boiling_point.deleted_at,
+                    )
+                    for boiling_point in section9.boiling_point_list
+                ],
             )
             for section9 in obj_in
         ]
@@ -2469,11 +2726,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
             )
             .options(
-                subqueryload(SdsProduct.sds_section3_list).options(
-                    subqueryload(SdsSection3.sds_section3_cas_list)
+                subqueryload(SdsProduct.sds_section3).options(
+                    subqueryload(SdsSection3.material_list).options(
+                        subqueryload(SdsSection3Material.cas_list)
+                    )
                 )
             )
-            .options(subqueryload(SdsProduct.sds_section9_list))
+            .options(subqueryload(SdsProduct.sds_section9_list).options(
+                subqueryload(SdsSection9.flash_point_list)
+            ).options(
+                subqueryload(SdsSection9.boiling_point_list)
+            ))
             .options(subqueryload(SdsProduct.sds_section1_manufacturers))
             .options(subqueryload(SdsProduct.sds_section1_importers))
             .options(
@@ -2518,9 +2781,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             exposure.deleted_at = deleted_at
         for exposure in product.sds_section2_ghs_toxicity_single_exposures:
             exposure.deleted_at = deleted_at
-        for section3 in product.sds_section3_list:
-            section3.deleted_at = deleted_at
-            for cas in section3.sds_section3_cas_list:
+        product.sds_section3.deleted_at = deleted_at
+        for material in product.sds_section3.material_list:
+            material.deleted_at = deleted_at
+            for cas in material.cas_list:
                 cas.deleted_at = deleted_at
         for manufacturer in product.sds_section1_manufacturers:
             manufacturer.deleted_at = deleted_at
@@ -2546,6 +2810,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     cas.deleted_at = deleted_at
         for section9 in product.sds_section9_list:
             section9.deleted_at = deleted_at
+            for flash_point in section9.flash_point_list:
+                flash_point.deleted_at = deleted_at
+            for boiling_point in section9.boiling_point_list:
+                boiling_point.deleted_at = deleted_at
         for section15 in product.sds_section15_list:
             section15.deleted_at = deleted_at
             for material in section15.material_list:
@@ -2627,13 +2895,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         section3 = (
             db.query(SdsSection3)
             .filter(SdsSection3.id == id)
-            .options(subqueryload(SdsSection3.sds_section3_cas_list))
+            .options(subqueryload(SdsSection3.cas_list))
             .first()
         )
 
         deleted_at = datetime.now()
         section3.deleted_at = deleted_at
-        for cas in section3.sds_section3_cas_list:
+        for cas in section3.cas_list:
             cas.deleted_at = deleted_at
 
         db.flush()
@@ -2769,10 +3037,20 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return material
 
     def delete_section9(self, db: Session, id: int,) -> SdsSection9:
-        section9 = db.query(SdsSection9).filter(SdsSection9.id == id).first()
+        section9 = (db
+            .query(SdsSection9)
+            .filter(SdsSection9.id == id)
+            .options(subqueryload(SdsSection9.flash_point_list))
+            .options(subqueryload(SdsSection9.boiling_point_list))
+            .first()
+        )
 
         deleted_at = datetime.now()
         section9.deleted_at = deleted_at
+        for flash_point in section9.flash_point_list:
+            flash_point.deleted_at = deleted_at
+        for boiling_point in section9.boiling_point_list:
+            boiling_point.deleted_at = deleted_at
 
         db.flush()
         return section9

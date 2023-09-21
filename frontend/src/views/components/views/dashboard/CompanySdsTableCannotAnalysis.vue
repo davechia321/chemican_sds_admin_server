@@ -214,6 +214,7 @@ export interface SdsProduct {
     name: string;
     address: string;
     phone: string;
+    email: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -225,6 +226,7 @@ export interface SdsProduct {
     name: string;
     address: string;
     phone: string;
+    email: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -235,9 +237,11 @@ export interface SdsProduct {
     sds_product_id: number;
     sds_section3_cas_id: string;
     category: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
     other: string;
+    concentration_unit: string;
+    amount_unit: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -250,9 +254,11 @@ export interface SdsProduct {
     category_concentration: string;
     category_dust: string;
     category_dust_respirable: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
     other: string;
+    concentration_unit: string;
+    amount_unit: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -266,9 +272,11 @@ export interface SdsProduct {
     category_term: string;
     category_dust_route: string;
     category_measurement: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
     other: string;
+    concentration_unit: string;
+    amount_unit: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -314,7 +322,7 @@ export interface SdsSection3 {
   ishl_number: string;
   sds_id: string;
   sds_product_id: number;
-  sds_section3_cas_list: Array<SdsSection3Cas>;
+  cas_list: Array<SdsSection3Cas>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

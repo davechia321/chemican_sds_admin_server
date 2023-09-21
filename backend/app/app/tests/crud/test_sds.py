@@ -6,12 +6,14 @@ from app.models import (
     Sds,
     SdsProduct,
     SdsSection3,
+    SdsSection3Material,
     SdsSection8ACGIH,
     SdsSection8ACGIHMaterial,
     SdsSection8DNELDMEL,
     SdsSection8DNELDMELMaterial,
     SdsSection8JSOH,
     SdsSection8JSOHMaterial,
+    SdsSection9,
     SdsSection15,
     SdsSection15Material,
 )
@@ -325,14 +327,17 @@ def test_get_sds(
     for j, product in enumerate(sds.sds_products):
         assert len(product.sds_section1_importers) == 1
         assert len(product.sds_section1_manufacturers) == 1
-        assert len(product.sds_section3_list) == 1
-        for k, section3 in enumerate(product.sds_section3_list):
-            assert len(section3.sds_section3_cas_list) == 1
+        assert len(product.sds_section3.material_list) == 1
+        for k, material in enumerate(product.sds_section3.material_list):
+            assert len(material.cas_list) == 1
 
         assert len(product.sds_section8_acgih_list) == 1
         assert len(product.sds_section8_jsoh_list) == 1
         assert len(product.sds_section8_dnel_dmel_list) == 1
         assert len(product.sds_section9_list) == 2
+        for section9 in product.sds_section9_list:
+            assert len(section9.flash_point_list) == 3
+            assert len(section9.boiling_point_list) == 3
 
         assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
@@ -393,8 +398,10 @@ def test_delete_company_sds(
         )
     )
     query = query.options(
-        subqueryload(Sds.sds_products, SdsProduct.sds_section3_list).options(
-            subqueryload(SdsSection3.sds_section3_cas_list)
+        subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
+            subqueryload(SdsSection3.material_list).options(
+                subqueryload(SdsSection3Material.cas_list)
+            )
         )
     )
     query = query.options(subqueryload(Sds.sds_section8_list))
@@ -426,7 +433,11 @@ def test_delete_company_sds(
         )
     )
     query = query.options(
-        subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
+        subqueryload(Sds.sds_products, SdsProduct.sds_section9_list).options(
+            subqueryload(SdsSection9.flash_point_list)
+        ).options(
+            subqueryload(SdsSection9.boiling_point_list)
+        )
     )
     query = query.options(subqueryload(Sds.sds_section14))
     query = query.options(
@@ -456,9 +467,12 @@ def test_delete_company_sds(
                 assert section1.deleted_at is not None
             for section1 in product.sds_section1_manufacturers:
                 assert section1.deleted_at is not None
-            for section3 in product.sds_section3_list:
-                assert section3.deleted_at is not None
-                for cas in section3.sds_section3_cas_list:
+
+            assert product.sds_section3.deleted_at is not None
+
+            for material in product.sds_section3.material_list:
+                assert material.deleted_at is not None
+                for cas in material.cas_list:
                     assert cas.deleted_at is not None
             for section8_acgih in product.sds_section8_acgih_list:
                 assert section8_acgih.deleted_at is not None
@@ -480,6 +494,10 @@ def test_delete_company_sds(
                         assert cas.deleted_at is not None
             for section9 in product.sds_section9_list:
                 assert section9.deleted_at is not None
+                for flash_point in section9.flash_point_list:
+                    assert flash_point.deleted_at is not None
+                for boiling_point in section9.boiling_point_list:
+                    assert boiling_point.deleted_at is not None
             for section15 in product.sds_section15_list:
                 assert section15.deleted_at is not None
                 for material in section15.material_list:

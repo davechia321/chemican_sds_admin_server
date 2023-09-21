@@ -122,9 +122,14 @@ export interface IndexAdminSds {
         concentration: string;
         encs_number: string;
         ishl_number: string;
+        concentration_inequarity_sign_min: string;
+        concentration_inequarity_sign_max: string;
+        concentration_unit: string;
+        concentration_min: number | null;
+        concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
-        sds_section3_cas_list: Array<{
+        cas_list: Array<{
           id: number;
           cas_number: string;
           sds_id: string;
@@ -155,6 +160,7 @@ export interface IndexAdminSds {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -166,6 +172,7 @@ export interface IndexAdminSds {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -177,9 +184,11 @@ export interface IndexAdminSds {
         sds_id: string;
         sds_product_id: number;
         category: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -209,9 +218,11 @@ export interface IndexAdminSds {
         category_concentration: string;
         category_dust: string;
         category_dust_respirable: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -242,9 +253,11 @@ export interface IndexAdminSds {
         category_term: string;
         category_dust_route: string;
         category_measurement: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -473,9 +486,14 @@ export interface UpdateAdminSdsAssistantLogResponse {
         concentration: string;
         encs_number: string;
         ishl_number: string;
+        concentration_inequarity_sign_min: string;
+        concentration_inequarity_sign_max: string;
+        concentration_unit: string;
+        concentration_min: number | null;
+        concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
-        sds_section3_cas_list: Array<{
+        cas_list: Array<{
           id: number;
           cas_number: string;
           sds_id: string;
@@ -506,9 +524,11 @@ export interface UpdateAdminSdsAssistantLogResponse {
         sds_id: string;
         sds_product_id: number;
         category: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -538,9 +558,11 @@ export interface UpdateAdminSdsAssistantLogResponse {
         category_concentration: string;
         category_dust: string;
         category_dust_respirable: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -571,9 +593,11 @@ export interface UpdateAdminSdsAssistantLogResponse {
         category_term: string;
         category_dust_route: string;
         category_measurement: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -634,6 +658,7 @@ export interface UpdateAdminSdsAssistantLogResponse {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -645,6 +670,7 @@ export interface UpdateAdminSdsAssistantLogResponse {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -776,8 +802,13 @@ export interface AdminUpdateSdsRequestBody {
       concentration: string;
       encs_number: string;
       ishl_number: string;
+      concentration_inequarity_sign_min: string;
+      concentration_inequarity_sign_max: string;
+      concentration_unit: string;
+      concentration_min: number | null;
+      concentration_max: number | null;
       deleted_at: string | null;
-      sds_section3_cas_list: Array<{
+      cas_list: Array<{
         id: number;
         sds_section3_id: number;
         cas_number: string;
@@ -788,9 +819,11 @@ export interface AdminUpdateSdsRequestBody {
       id: number;
       sds_product_id: number;
       category: string;
-      ppm: string;
-      amount: string;
+      ppm: number;
+      amount: number;
       other: string;
+      concentration_unit: string;
+      amount_unit: string;
       deleted_at: string | null;
       material_list: Array<{
         id: number;
@@ -811,8 +844,10 @@ export interface AdminUpdateSdsRequestBody {
       category_concentration: string;
       category_dust: string;
       category_dust_respirable: string;
-      ppm: string;
-      amount: string;
+      ppm: number;
+      amount: number;
+      concentration_unit: string;
+      amount_unit: string;
       other: string;
       deleted_at: string | null;
       material_list: Array<{
@@ -835,9 +870,11 @@ export interface AdminUpdateSdsRequestBody {
       category_term: string;
       category_dust_route: string;
       category_measurement: string;
-      ppm: string;
-      amount: string;
+      ppm: number;
+      amount: number;
       other: string;
+      concentration_unit: string;
+      amount_unit: string;
       deleted_at: string | null;
       material_list: Array<{
         id: number;
@@ -1012,9 +1049,14 @@ export interface AdminUpdateSdsResponse {
         concentration: string;
         encs_number: string;
         ishl_number: string;
+        concentration_inequarity_sign_min: string;
+        concentration_inequarity_sign_max: string;
+        concentration_unit: string;
+        concentration_min: number | null;
+        concentration_max: number | null;
         sds_id: string;
         sds_product_id: number;
-        sds_section3_cas_list: Array<{
+        cas_list: Array<{
           id: number;
           cas_number: string;
           sds_id: string;
@@ -1045,9 +1087,11 @@ export interface AdminUpdateSdsResponse {
         sds_id: string;
         sds_product_id: number;
         category: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -1077,9 +1121,11 @@ export interface AdminUpdateSdsResponse {
         category_concentration: string;
         category_dust: string;
         category_dust_respirable: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -1110,9 +1156,11 @@ export interface AdminUpdateSdsResponse {
         category_term: string;
         category_dust_route: string;
         category_measurement: string;
-        ppm: string;
-        amount: string;
+        ppm: number;
+        amount: number;
         other: string;
+        concentration_unit: string;
+        amount_unit: string;
         created_at: string;
         updated_at: string;
         deleted_at: string | null;
@@ -1173,6 +1221,7 @@ export interface AdminUpdateSdsResponse {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;
@@ -1184,6 +1233,7 @@ export interface AdminUpdateSdsResponse {
         name: string;
         address: string;
         phone: string;
+        email: string;
         sds_id: string;
         sds_product_id: number;
         created_at: string;

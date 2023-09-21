@@ -102,7 +102,7 @@ export interface CreateAdminSdsProductResponse {
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
-    sds_section3_cas_list: Array<{
+    cas_list: Array<{
       id: number;
       cas_number: string;
       sds_id: string;
@@ -132,6 +132,7 @@ export interface CreateAdminSdsProductResponse {
     phone: string;
     sds_id: string;
     sds_product_id: number;
+    email: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -143,6 +144,7 @@ export interface CreateAdminSdsProductResponse {
     phone: string;
     sds_id: string;
     sds_product_id: number;
+    email: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -284,6 +286,7 @@ export interface CreateAdminSdsSection1ManufacturerResponse {
   phone: string;
   sds_id: string;
   sds_product_id: number;
+  email: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -296,6 +299,7 @@ export interface CreateAdminSdsSection1ImporterResponse {
   phone: string;
   sds_id: string;
   sds_product_id: number;
+  email: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -342,7 +346,7 @@ export interface CreateAdminSdsSection3Response {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
-  sds_section3_cas_list: Array<{
+  cas_list: Array<{
     id: number;
     cas_number: string;
     sds_id: string;

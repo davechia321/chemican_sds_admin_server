@@ -287,19 +287,14 @@
                   >製品を選択すると入力できるようになります</v-chip
                 >
               </v-card-text>
-              <SdsTableSection3
-                :isValid.sync="isValidSection3[productIndex][index]"
-                v-for="(section3, index) in products[productIndex]
-                  ?.sds_section3_list ?? []"
-                :data="section3"
+
+              <SdsTableSection3NewUI
+                v-if="products.length"
+                :productIndex.sync="productIndex"
+                :products="products"
+                :section3="products[productIndex].sds_section3"
                 :isEditing="isEditing"
-                :length="products[productIndex].sds_section3_list.length"
-                :materialFormItems="materialFormItems"
-                :casFormItems="casFormItems"
-                :index="index"
-                @update:materialFormItems="updateMaterialFormItems"
-                @update:casFormItems="updateCasFormItems"
-                @update:data="updateSection3($event, index)"
+                @update:section3="updateSection3"
               />
               <v-card-actions class="d-flex justify-center">
                 <v-btn
@@ -339,102 +334,22 @@
                   </v-btn>
                 </div>
               </div>
+              <!-- section8 exposure -->
 
-              <!-- Section8ACGIH -->
-              <div elevation="0" class="mx-auto mb-5 ml-5">
-                <div class="text-subtitle-1">ACGIH・ACGIH OEL</div>
-                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                  >製品を選択すると入力できるようになります</v-chip
-                >
-                <SdsTableSection8ACGIH
-                  :isValid.sync="isValidSection8ACGIH[productIndex][index]"
-                  v-for="(section8, index) in products[productIndex]
-                    ?.sds_section8_acgih_list ?? []"
-                  :section8ACGIH="section8"
-                  :isEditing="isEditing"
-                  :materialFormItems="materialFormItems"
-                  :casFormItems="casFormItems"
-                  :index="index"
-                  @update:section8ACGIH="updateSection8ACGIH($event, index)"
-                  @update:materialFormItems="updateMaterialFormItems"
-                  @update:casFormItems="updateCasFormItems"
-                />
-                <div class="d-flex justify-center">
-                  <v-btn
-                    fab
-                    color="primary"
-                    v-if="isEditing && products.length"
-                    x-small
-                    @click="addSection8ACGIH"
-                  >
-                    <v-icon> mdi-plus </v-icon>
-                  </v-btn>
-                </div>
-              </div>
+              <SdsTableSection8ExposureNewUI
+                v-if="products.length"
+                :acgihs="currentAcgihs"
+                :jsohs="currentJsohs"
+                :dnelDmels="currentDnelDmels"
+                :products="products"
+                :productIndex.sync="productIndex"
+                :isEditing="isEditing"
+                @update:acgih="updateSection8ACGIH"
+                @update:jsoh="updateSection8JSOH"
+                @update:dnelDmel="updateSection8DNELDMEL"
+              />
+              <!--  -->
 
-              <!-- Section8JSOH -->
-              <div elevation="0" class="mx-auto mb-5 ml-5">
-                <div class="text-subtitle-1">日本産業衛生学会（産衛学会）</div>
-                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                  >製品を選択すると入力できるようになります</v-chip
-                >
-                <SdsTableSection8JSOH
-                  :isValid.sync="isValidSection8JSOH[productIndex][index]"
-                  v-for="(section8, index) in products[productIndex]
-                    ?.sds_section8_jsoh_list ?? []"
-                  :section8JSOH="section8"
-                  :isEditing="isEditing"
-                  :materialFormItems="materialFormItems"
-                  :casFormItems="casFormItems"
-                  :index="index"
-                  @update:section8JSOH="updateSection8JSOH($event, index)"
-                  @update:materialFormItems="updateMaterialFormItems"
-                  @update:casFormItems="updateCasFormItems"
-                />
-                <div class="d-flex justify-center">
-                  <v-btn
-                    fab
-                    color="primary"
-                    v-if="isEditing && products.length"
-                    x-small
-                    @click="addSection8JSOH"
-                  >
-                    <v-icon> mdi-plus </v-icon>
-                  </v-btn>
-                </div>
-              </div>
-              <div elevation="0" tile class="mx-auto mb-5 ml-5">
-                <div class="text-subtitle-1">DNEL・DMEL</div>
-                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                  >製品を選択すると入力できるようになります</v-chip
-                >
-                <SdsTableSection8DNELDMEL
-                  :isValid.sync="isValidSection8DNELDMEL[productIndex][index]"
-                  v-for="(section8, index) in products[productIndex]
-                    ?.sds_section8_dnel_dmel_list ?? []"
-                  :section8DNELDMEL="section8"
-                  :isEditing="isEditing"
-                  :materialFormItems="materialFormItems"
-                  :casFormItems="casFormItems"
-                  :index="index"
-                  @update:section8DNELDMEL="
-                    updateSection8DNELDMEL($event, index)
-                  "
-                  @update:materialFormItems="updateMaterialFormItems"
-                  @update:casFormItems="updateCasFormItems"
-                />
-                <div class="d-flex justify-center">
-                  <v-btn
-                    fab
-                    color="primary"
-                    v-if="isEditing && products.length"
-                    x-small
-                    @click="addSection8DNELDMEL"
-                  >
-                    <v-icon> mdi-plus </v-icon>
-                  </v-btn>
-                </div>
-              </div>
             </v-card>
 
             <v-card elevation="0" class="mx-auto sds-detail-table mb-5">
@@ -444,27 +359,15 @@
                   >製品を選択すると入力できるようになります</v-chip
                 >
               </v-card-text>
-              <SdsTableSection9
-                v-for="(section9, index) in products[productIndex]
-                  ?.sds_section9_list ?? []"
-                :isValid.sync="isValidSection9[productIndex][index]"
-                :data="section9"
+
+              <SdsTableSection9NewUI
+                v-if="products.length"
+                :productIndex.sync="productIndex"
+                :products="products"
+                :section9="products[productIndex].sds_section9_list"
                 :isEditing="isEditing"
-                :length="products[productIndex].sds_section9_list.length"
-                :index="index"
-                @update:data="updateSection9($event, index)"
+                @update:section9="updateSection9"
               />
-              <v-card-actions class="d-flex justify-center">
-                <v-btn
-                  fab
-                  color="primary"
-                  v-if="isEditing && products.length"
-                  x-small
-                  @click="addSection9"
-                >
-                  <v-icon> mdi-plus </v-icon>
-                </v-btn>
-              </v-card-actions>
             </v-card>
 
             <!-- Section14 -->
@@ -487,53 +390,15 @@
 
               <!-- Section15 -->
               <div elevation="0" class="mx-auto mb-5 ml-5">
-                <v-chip label small class="primary body-1 my-1" v-if="isEditing"
-                  >製品を選択すると入力できるようになります</v-chip
-                >
-                <div class="font-weight-bold ml-3">該当</div>
-                <SdsTableSection15
-                  :isValid.sync="isValidSection15[productIndex][index]"
-                  v-for="(section15, index) in getFilteredSection15List(true)"
-                  :section15="section15"
+                <SdsTableSection15NewUI
+                  v-if="products.length"
+                  :section3="products[productIndex].sds_section3.material_list"
+                  :productIndex.sync="productIndex"
+                  :products="products"
+                  :section15="currentSection15"
                   :isEditing="isEditing"
-                  :materialFormItems="materialFormItems"
-                  :casFormItems="casFormItems"
-                  :index="index"
-                  @update:section15="updateSection15($event, index)"
-                  @update:materialFormItems="updateMaterialFormItems"
-                  @update:casFormItems="updateCasFormItems"
+                  @update:section15="updateSection15"
                 />
-                <div class="d-flex justify-center">
-                  <v-btn
-                    color="primary"
-                    v-if="isEditing && products.length"
-                    @click="addSection15(1)"
-                  >
-                    <v-icon> mdi-plus </v-icon>該当を追加
-                  </v-btn>
-                </div>
-                <div class="font-weight-bold ml-3">非該当</div>
-                <SdsTableSection15
-                  :isValid.sync="isValidSection15[productIndex][index]"
-                  v-for="(section15, index) in getFilteredSection15List(false)"
-                  :section15="section15"
-                  :isEditing="isEditing"
-                  :materialFormItems="materialFormItems"
-                  :casFormItems="casFormItems"
-                  :index="index"
-                  @update:section15="updateSection15($event, index)"
-                  @update:materialFormItems="updateMaterialFormItems"
-                  @update:casFormItems="updateCasFormItems"
-                />
-                <div class="d-flex justify-center">
-                  <v-btn
-                    color="primary"
-                    v-if="isEditing && products.length"
-                    @click="addSection15(0)"
-                  >
-                    <v-icon> mdi-plus </v-icon>非該当を追加
-                  </v-btn>
-                </div>
               </div>
             </v-card>
           </div>
@@ -560,53 +425,6 @@
 </template>
 
 <script setup lang="ts">
-import { FormItem } from '@/interfaces/lib/model';
-import { RoleId } from '@/lib/enum';
-import { pdfDisplayOptions } from '@/lib/formItem';
-import { formatToDateTime } from '@/lib/formatter';
-import { store } from '@/store/index';
-import { readUserProfile, readIsAssistantAndMore } from '@/store/main/getters';
-import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
-import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
-import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
-import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
-import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
-import SdsTableSection15, {
-  SdsSection15,
-} from '@/views/components/views/dashboard/SdsTableSection15.vue';
-import SdsTableSection1Importer, {
-  SdsSection1Importer,
-} from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
-import SdsTableSection1Manufacturer, {
-  SdsSection1Manufacturer,
-} from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
-import SdsTableSection2Ghs, {
-  ReproductiveToxicity,
-  SdsSection2Ghs,
-  ToxicityRepeatedExposure,
-  ToxicitySingleExposure,
-} from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
-import SdsTableSection2Label, {
-  SdsSection2Label,
-} from '@/views/components/views/dashboard/SdsTableSection2Label.vue';
-import SdsTableSection3, {
-  SdsSection3,
-} from '@/views/components/views/dashboard/SdsTableSection3.vue';
-import SdsTableSection8, {
-  SdsSection8,
-} from '@/views/components/views/dashboard/SdsTableSection8.vue';
-import SdsTableSection8ACGIH, {
-  SdsSection8ACGIH,
-} from '@/views/components/views/dashboard/SdsTableSection8ACGIH.vue';
-import SdsTableSection8DNELDMEL, {
-  SdsSection8DNELDMEL,
-} from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
-import SdsTableSection8JSOH, {
-  SdsSection8JSOH,
-} from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
-import SdsTableSection9, {
-  SdsSection9,
-} from '@/views/components/views/dashboard/SdsTableSection9.vue';
 import {
   PropType,
   computed,
@@ -617,284 +435,49 @@ import {
   watchEffect,
 } from 'vue';
 import { DateTime } from 'luxon';
-export interface SdsProduct {
-  id: number;
-  name: string;
-  sds_id: string;
-  sds_section2_ghs: {
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    explosives: string;
-    flammableGases: string;
-    aerosols: string;
-    oxidizingGases: string;
-    gasesUnderPressure: string;
-    flammableLiquids: string;
-    flammableSolids: string;
-    selfReactive: string;
-    pyrophoricLiquids: string;
-    pyrophoricSolids: string;
-    selfHeating: string;
-    substancesAndMixtures: string;
-    oxidizingLiquids: string;
-    oxidizingSolids: string;
-    organicPeroxides: string;
-    corrosiveToMetals: string;
-    desensitizedExplosives: string;
-    acuteToxicityOral: string;
-    acuteToxicityDermal: string;
-    acuteToxicityInhalationGases: string;
-    acuteToxicityInhalationVapours: string;
-    acuteToxicityInhalationDusts: string;
-    acuteToxicityInhalationMists: string;
-    skinCorrosionIrritation: string;
-    seriousEyeDamageIrritation: string;
-    respiratorySensitization: string;
-    skinSensitization: string;
-    germCellMutagenicity: string;
-    carcinogenicity: string;
-    aspirationHazard: string;
-    hazardousToTheAquaticEnvironmentAcute: string;
-    hazardousToTheAquaticEnvironmentLongTerm: string;
-    hazardousToTheOzoneLayer: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  };
-  sds_section2_label: {
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    bomb: boolean;
-    fire: boolean;
-    fire_circle: boolean;
-    gas: boolean;
-    toxic: boolean;
-    corrosion: boolean;
-    exclamation: boolean;
-    health: boolean;
-    environment: boolean;
-    signal_words: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  };
-  sds_section2_ghs_reproductive_toxicities: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section2_ghs_toxicity_single_exposures: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section2_ghs_toxicity_repeated_exposures: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    text: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section3_list: Array<{
-    id: number;
-    material_name: string;
-    concentration: string;
-    encs_number: string;
-    ishl_number: string;
-    sds_id: string;
-    sds_product_id: number;
-    sds_section3_cas_list: Array<{
-      id: number;
-      cas_number: string;
-      sds_id: string;
-      sds_section3_id: number;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section1_manufacturers: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    name: string;
-    address: string;
-    phone: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section1_importers: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    name: string;
-    address: string;
-    phone: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  sds_section8_acgih_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    category: string;
-    ppm: string;
-    amount: string;
-    other: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section8_acgih_id: number;
-      material_name: string;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section8_acgih_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-  }>;
-  sds_section8_jsoh_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    category_concentration: string;
-    category_dust: string;
-    category_dust_respirable: string;
-    ppm: string;
-    amount: string;
-    other: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section8_jsoh_id: number;
-      material_name: string;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section8_jsoh_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-  }>;
-  sds_section8_dnel_dmel_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    category_user: string;
-    category_term: string;
-    category_dust_route: string;
-    category_measurement: string;
-    ppm: string;
-    amount: string;
-    other: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section8_dnel_dmel_id: number;
-      material_name: string;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section8_dnel_dmel_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-  }>;
-  sds_section15_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    law: string;
-    regulation1: string;
-    regulation2: string;
-    regulation3: string;
-    regulation4: string;
-    regulation5: string;
-    applicable: boolean;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-    material_list: Array<{
-      id: number;
-      sds_id: string;
-      sds_section15_id: number;
-      material_name: string;
-      cas_list: Array<{
-        id: number;
-        sds_id: string;
-        sds_section15_material_id: number;
-        cas_number: string;
-        created_at: string;
-        updated_at: string;
-        deleted_at: string | null;
-      }>;
-      created_at: string;
-      updated_at: string;
-      deleted_at: string | null;
-    }>;
-  }>;
-  sds_section9_list: Array<{
-    id: number;
-    sds_id: string;
-    sds_product_id: number;
-    condition: string;
-    flash_point: string;
-    physical_condition: string;
-    form: string;
-    measurement_method: string;
-    created_at: string;
-    updated_at: string;
-    deleted_at: string | null;
-  }>;
-  created_at: string;
-  updated_at: string;
-  deleted_at: string | null;
-}
+
+import { FormItem } from '@/interfaces/lib/model';
+import { RoleId } from '@/lib/enum';
+import {
+  Sds,
+  SdsSection1Importer,
+  SdsSection1Manufacturer,
+  SdsSection2Label,
+  SdsSection2GhsReproductiveToxicity,
+  SdsSection2Ghs,
+  SdsSection2GhsToxicityRepeatedExposure,
+  SdsSection2GhsToxicitySingleExposure,
+  SdsSection8,
+  SdsSection8ACGIH,
+  SdsSection8DNELDMEL,
+  SdsSection8JSOH,
+  SdsSection9,
+  SdsSection15,
+} from '@/interfaces/model/general/sds';
+import { pdfDisplayOptions } from '@/lib/formItem';
+import { formatToDateTime } from '@/lib/formatter';
+import { store } from '@/store/index';
+import { SdsProduct } from '@/interfaces/model/general/sds';
+import { readUserProfile, readIsAssistantAndMore } from '@/store/main/getters';
+import BaseCardAction from '@/views/components/base/BaseCardAction.vue';
+import BaseFormCard from '@/views/components/base/BaseFormCard.vue';
+import PdfViewer from '@/views/components/views/dashboard/PdfViewer.vue';
+import SdsTableSection0 from '@/views/components/views/dashboard/SdsTableSection0.vue';
+import SdsTableSection14 from '@/views/components/views/dashboard/SdsTableSection14.vue';
+import SdsTableSection15 from '@/views/components/views/dashboard/SdsTableSection15.vue';
+import SdsTableSection1Importer from '@/views/components/views/dashboard/SdsTableSection1Importer.vue';
+import SdsTableSection1Manufacturer from '@/views/components/views/dashboard/SdsTableSection1Manufacturer.vue';
+import SdsTableSection2Ghs from '@/views/components/views/dashboard/SdsTableSection2GHS.vue';
+import SdsTableSection2Label from '@/views/components/views/dashboard/SdsTableSection2Label.vue';
+import SdsTableSection3NewUI from '@/views/components/views/dashboard/SdsTableSection3NewUI.vue';
+import SdsTableSection8 from '@/views/components/views/dashboard/SdsTableSection8.vue';
+import SdsTableSection8ACGIH from '@/views/components/views/dashboard/SdsTableSection8ACGIH.vue';
+import SdsTableSection8DNELDMEL from '@/views/components/views/dashboard/SdsTableSection8DNELDMEL.vue';
+import SdsTableSection8JSOH from '@/views/components/views/dashboard/SdsTableSection8JSOH.vue';
+import SdsTableSection8ExposureNewUI from '@/views/components/views/dashboard/SdsTableSection8ExposureNewUI.vue';
+import SdsTableSection9 from '@/views/components/views/dashboard/SdsTableSection9.vue';
+import SdsTableSection9NewUI from '@/views/components/views/dashboard/SdsTableSection9NewUI.vue';
+import SdsTableSection15NewUI from '@/views/components/views/dashboard/SdsTableSection15NewUI.vue';
 
 const props = defineProps({
   productFormItems: {
@@ -1095,6 +678,22 @@ const findIndexOfApplicable = (data, index, applicable) => {
   return -1;
 };
 
+const currentAcgihs = computed((): Array<SdsSection8ACGIH> => {
+  return props.products[productIndex.value]?.sds_section8_acgih_list;
+});
+
+const currentJsohs = computed((): Array<SdsSection8JSOH> => {
+  return props.products[productIndex.value]?.sds_section8_jsoh_list;
+});
+
+const currentDnelDmels = computed((): Array<SdsSection8DNELDMEL> => {
+  return props.products[productIndex.value]?.sds_section8_dnel_dmel_list;
+});
+
+const currentSection15 = computed((): Array<SdsSection15> => {
+  return props.products[productIndex.value]?.sds_section15_list;
+});
+
 const showPrevSds = () => {
   emits('showPrevSds');
 };
@@ -1134,6 +733,7 @@ const addSection1Manufacturer = (): void => {
     name: '',
     address: '',
     phone: '',
+    email: '',
     created_at: '',
     updated_at: '',
     deleted_at: null,
@@ -1152,6 +752,7 @@ const addSection1Importer = (): void => {
     name: '',
     address: '',
     phone: '',
+    email: '',
     created_at: '',
     updated_at: '',
     deleted_at: null,
@@ -1171,7 +772,12 @@ const addSection3 = (): void => {
     concentration: '',
     encs_number: '',
     ishl_number: '',
-    sds_section3_cas_list: [],
+    concentration_inequarity_sign_min: '',
+    concentration_inequarity_sign_max: '',
+    concentration_unit: '',
+    concentration_min: 0,
+    concentration_max: 0,
+    cas_list: [],
     created_at: '',
     updated_at: '',
     deleted_at: null,
@@ -1203,9 +809,11 @@ const addSection8ACGIH = (): void => {
     sds_id: props.uuid,
     sds_product_id: updatedData[productIndex.value].id,
     category: '',
-    ppm: '',
-    amount: '',
+    ppm: 0,
+    amount: 0,
     other: '',
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
     material_list: [],
     created_at: '',
     updated_at: '',
@@ -1226,8 +834,10 @@ const addSection8DNELDMEL = (): void => {
     category_term: '',
     category_dust_route: '',
     category_measurement: '',
-    ppm: '',
-    amount: '',
+    ppm: 0,
+    amount: 0,
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
     other: '',
     material_list: [],
     created_at: '',
@@ -1248,8 +858,10 @@ const addSection8JSOH = (): void => {
     category_concentration: '',
     category_dust: '',
     category_dust_respirable: '',
-    ppm: '',
-    amount: '',
+    ppm: 0,
+    amount: 0,
+    concentration_unit: 'ppm',
+    amount_unit: 'mg/m3',
     other: '',
     material_list: [],
     created_at: '',
@@ -1335,7 +947,7 @@ const updateSection2Label = (e: SdsSection2Label) => {
   emits('update:products', updatedData);
 };
 
-const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
+const updateReproductiveToxicities = (e: Array<SdsSection2GhsReproductiveToxicity>) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section2_ghs_reproductive_toxicities = e;
 
@@ -1343,7 +955,7 @@ const updateReproductiveToxicities = (e: Array<ReproductiveToxicity>) => {
 };
 
 const updateSpecificTargetOrganToxicitySingleExposures = (
-  e: Array<ToxicitySingleExposure>
+  e: Array<SdsSection2GhsToxicitySingleExposure>
 ) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section2_ghs_toxicity_single_exposures =
@@ -1353,7 +965,7 @@ const updateSpecificTargetOrganToxicitySingleExposures = (
 };
 
 const updateSpecificTargetOrganToxicityRepeatedExposures = (
-  e: Array<ToxicityRepeatedExposure>
+  e: Array<SdsSection2GhsToxicityRepeatedExposure>
 ) => {
   const updatedData = [...props.products];
   updatedData[productIndex.value].sds_section2_ghs_toxicity_repeated_exposures =
@@ -1516,11 +1128,9 @@ const lastUpdatedAt = computed((): string => {
     );
     updatedAtList.push(...product.sds_section9_list.map((x) => x.updated_at));
 
-    for (const section3 of product.sds_section3_list) {
-      updatedAtList.push(
-        ...section3.sds_section3_cas_list.map((x) => x.updated_at)
-      );
-      updatedAtList.push(section3.updated_at);
+    for (const material of product.sds_section3.material_list) {
+      updatedAtList.push(...material.cas_list.map(x => x.updated_at));
+      updatedAtList.push(material.updated_at);
     }
 
     for (const section8 of product.sds_section8_acgih_list) {
@@ -1585,7 +1195,7 @@ onBeforeMount(() => {
     return true;
   });
   isValidSection3.value = props.products.map((product) => {
-    return product.sds_section3_list.map((acgih) => {
+    return product.sds_section3.material_list.map((acgih) => {
       return true;
     });
   });
@@ -1637,7 +1247,7 @@ watch(
         return true;
       });
       isValidSection3.value = next.map((product) => {
-        return product.sds_section3_list.map((x) => {
+        return product.sds_section3.material_list.map((x) => {
           return true;
         });
       });

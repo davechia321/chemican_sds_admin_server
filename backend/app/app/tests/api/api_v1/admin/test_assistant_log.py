@@ -54,7 +54,6 @@ def test_get_assistant_logs_with_sds_status_assistant_done(
         assert log["sds"]["id"] == create_sds_first_check_done.id
         assert len(log["sds"]["sds_products"]) == 0
         assert len(log["sds"]["assistant_logs"]) == 0
-        assert len(log["sds"]["sds_section3_list"]) == 0
         assert len(log["sds"]["sds_section9_list"]) == 0
 
 

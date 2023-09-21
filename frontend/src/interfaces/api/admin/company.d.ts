@@ -263,9 +263,11 @@ export interface SdsAdminShowResponseSdsProduct {
     sds_id: string;
     sds_product_id: number;
     category: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
     other: string;
+    concentration_unit: string;
+    amount_unit: string;
     material_list: Array<{
       id: number;
       sds_id: string;
@@ -295,9 +297,11 @@ export interface SdsAdminShowResponseSdsProduct {
     category_concentration: string;
     category_dust: string;
     category_dust_respirable: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
     other: string;
+    concentration_unit: string;
+    amount_unit: string;
     material_list: Array<{
       id: number;
       sds_id: string;
@@ -328,9 +332,11 @@ export interface SdsAdminShowResponseSdsProduct {
     category_term: string;
     category_dust_route: string;
     category_measurement: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
     other: string;
+    concentration_unit: string;
+    amount_unit: string;
     material_list: Array<{
       id: number;
       sds_id: string;
@@ -398,6 +404,7 @@ export interface SdsAdminShowResponseSdsSection1Manufacturer {
   phone: string;
   sds_id: string;
   sds_product_id: number;
+  email: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -410,6 +417,7 @@ export interface SdsAdminShowResponseSdsSection1Importer {
   phone: string;
   sds_id: string;
   sds_product_id: number;
+  email: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -421,9 +429,14 @@ export interface SdsAdminShowResponseSdsSection3 {
   concentration: string;
   encs_number: string;
   ishl_number: string;
+  concentration_inequarity_sign_min: string;
+  concentration_inequarity_sign_max: string;
+  concentration_unit: string;
+  concentration_min: number | null;
+  concentration_max: number | null;
   sds_id: string;
   sds_product_id: number;
-  sds_section3_cas_list: Array<SdsAdminShowResponseSdsSection3Cas>;
+  cas_list: Array<SdsAdminShowResponseSdsSection3Cas>;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

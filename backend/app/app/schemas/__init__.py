@@ -1,3 +1,5 @@
+from pydantic import BaseModel
+
 from .assistant_log import (AssistantLogBase, AssistantLogCreate,  # noqa; noqa
                             AssistantLogUpdate)
 from .assistant_log_assort import AssistantLogAssortBase  # noqa; noqa
@@ -69,59 +71,111 @@ from .sds_section2_ghs import (SdsSection2Ghs, SdsSection2GhsBase,  # noqa
                                SdsSection2GhsToxicitySingleExposureUpdate,
                                SdsSection2GhsUpdate)
 from .sds_section2_label import SdsSection2Label  # noqa; noqa
-from .sds_section2_label import (SdsSection2LabelBase, SdsSection2LabelCreate,
-                                 SdsSection2LabelDelete, SdsSection2LabelInDB,
-                                 SdsSection2LabelInDBBase,
-                                 SdsSection2LabelUpdate)
-from .sds_section3 import (SdsSection3, SdsSection3Base,  # noqa
-                           SdsSection3Cas, SdsSection3CasBase,
-                           SdsSection3CasCreate, SdsSection3CasDelete,
-                           SdsSection3CasInDB, SdsSection3CasInDBBase,
-                           SdsSection3CasUpdate, SdsSection3Create,
-                           SdsSection3Delete, SdsSection3InDB,
-                           SdsSection3InDBBase, SdsSection3Update)
-from .sds_section8 import SdsSection8ACGIHBase  # noqa
-from .sds_section8 import (SdsSection8ACGIHCasBase, SdsSection8ACGIHCasCreate,
-                           SdsSection8ACGIHCasDelete,
-                           SdsSection8ACGIHCasUpdate, SdsSection8ACGIHCreate,
-                           SdsSection8ACGIHMaterialBase,
-                           SdsSection8ACGIHMaterialCreate,
-                           SdsSection8ACGIHMaterialDelete,
-                           SdsSection8ACGIHMaterialUpdate,
-                           SdsSection8ACGIHUpdate, SdsSection8Base,
-                           SdsSection8Create, SdsSection8Delete,
-                           SdsSection8DNELDMELBase, SdsSection8DNELDMELCasBase,
-                           SdsSection8DNELDMELCasCreate,
-                           SdsSection8DNELDMELCasDelete,
-                           SdsSection8DNELDMELCasUpdate,
-                           SdsSection8DNELDMELCreate,
-                           SdsSection8DNELDMELDelete,
-                           SdsSection8DNELDMELMaterialBase,
-                           SdsSection8DNELDMELMaterialCreate,
-                           SdsSection8DNELDMELMaterialDelete,
-                           SdsSection8DNELDMELMaterialUpdate,
-                           SdsSection8DNELDMELUpdate, SdsSection8JSOHBase,
-                           SdsSection8JSOHCasBase, SdsSection8JSOHCasCreate,
-                           SdsSection8JSOHCasDelete, SdsSection8JSOHCasUpdate,
-                           SdsSection8JSOHCreate, SdsSection8JSOHDelete,
-                           SdsSection8JSOHMaterialBase,
-                           SdsSection8JSOHMaterialCreate,
-                           SdsSection8JSOHMaterialDelete,
-                           SdsSection8JSOHMaterialUpdate,
-                           SdsSection8JSOHUpdate, SdsSection8Update)
-from .sds_section9 import (SdsSection9, SdsSection9Base,  # noqa
-                           SdsSection9Create, SdsSection9Delete,
-                           SdsSection9InDB, SdsSection9InDBBase,
-                           SdsSection9Update)
-from .sds_section14 import (SdsSection14, SdsSection14Base,  # noqa
-                            SdsSection14Create, SdsSection14InDB,
-                            SdsSection14InDBBase, SdsSection14Update)
-from .sds_section15 import SdsSection15CasCreate  # noqa
-from .sds_section15 import (SdsSection15CasDelete, SdsSection15CasUpdate,
-                            SdsSection15Create, SdsSection15Delete,
-                            SdsSection15MaterialCreate,
-                            SdsSection15MaterialDelete,
-                            SdsSection15MaterialUpdate, SdsSection15Update)
+from .sds_section2_label import (
+    SdsSection2LabelBase,
+    SdsSection2LabelCreate,
+    SdsSection2LabelDelete,
+    SdsSection2LabelInDB,
+    SdsSection2LabelInDBBase,
+    SdsSection2LabelUpdate,
+)
+from .sds_section3 import (  # noqa
+    SdsSection3,
+    SdsSection3Base,
+    SdsSection3Cas,
+    SdsSection3CasBase,
+    SdsSection3CasCreate,
+    SdsSection3CasDelete,
+    SdsSection3CasInDB,
+    SdsSection3CasInDBBase,
+    SdsSection3CasUpdate,
+    SdsSection3Create,
+    SdsSection3Delete,
+    SdsSection3InDB,
+    SdsSection3InDBBase,
+    SdsSection3Update,
+    SdsSection3MaterialBase,
+    SdsSection3MaterialCreate,
+    SdsSection3MaterialUpdate,
+    SdsSection3MaterialDelete,
+)
+from .sds_section8 import (  # noqa
+    SdsSection8ACGIHBase,
+    SdsSection8ACGIHCasBase,
+    SdsSection8ACGIHCasCreate,
+    SdsSection8ACGIHCasDelete,
+    SdsSection8ACGIHCasUpdate,
+    SdsSection8ACGIHCreate,
+    SdsSection8ACGIHMaterialBase,
+    SdsSection8ACGIHMaterialCreate,
+    SdsSection8ACGIHMaterialDelete,
+    SdsSection8ACGIHMaterialUpdate,
+    SdsSection8ACGIHUpdate,
+    SdsSection8Base,
+    SdsSection8Create,
+    SdsSection8Delete,
+    SdsSection8DNELDMELBase,
+    SdsSection8DNELDMELCasBase,
+    SdsSection8DNELDMELCasCreate,
+    SdsSection8DNELDMELCasDelete,
+    SdsSection8DNELDMELCasUpdate,
+    SdsSection8DNELDMELCreate,
+    SdsSection8DNELDMELDelete,
+    SdsSection8DNELDMELMaterialBase,
+    SdsSection8DNELDMELMaterialCreate,
+    SdsSection8DNELDMELMaterialDelete,
+    SdsSection8DNELDMELMaterialUpdate,
+    SdsSection8DNELDMELUpdate,
+    SdsSection8JSOHBase,
+    SdsSection8JSOHCasBase,
+    SdsSection8JSOHCasCreate,
+    SdsSection8JSOHCasDelete,
+    SdsSection8JSOHCasUpdate,
+    SdsSection8JSOHCreate,
+    SdsSection8JSOHDelete,
+    SdsSection8JSOHMaterialBase,
+    SdsSection8JSOHMaterialCreate,
+    SdsSection8JSOHMaterialDelete,
+    SdsSection8JSOHMaterialUpdate,
+    SdsSection8JSOHUpdate,
+    SdsSection8Update,
+)
+from .sds_section9 import (  # noqa
+    SdsSection9,
+    SdsSection9Base,
+    SdsSection9Create,
+    SdsSection9Delete,
+    SdsSection9InDB,
+    SdsSection9InDBBase,
+    SdsSection9Update,
+    SdsSection9FlashPointBase,
+    SdsSection9FlashPointCreate,
+    SdsSection9FlashPointDelete,
+    SdsSection9FlashPointUpdate,
+    SdsSection9BoilingPointBase,
+    SdsSection9BoilingPointCreate,
+    SdsSection9BoilingPointDelete,
+    SdsSection9BoilingPointUpdate,
+)
+from .sds_section14 import (  # noqa
+    SdsSection14,
+    SdsSection14Base,
+    SdsSection14Create,
+    SdsSection14InDB,
+    SdsSection14InDBBase,
+    SdsSection14Update,
+)
+from .sds_section15 import (  # noqa
+    SdsSection15CasCreate,
+    SdsSection15CasDelete,
+    SdsSection15CasUpdate,
+    SdsSection15Create,
+    SdsSection15MaterialCreate,
+    SdsSection15MaterialDelete,
+    SdsSection15MaterialUpdate,
+    SdsSection15Update,
+    SdsSection15Delete,
+)
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
 from .stripe import Stripe, StripeCreate  # noqa
 from .token import Token, TokenPayload  # noqa

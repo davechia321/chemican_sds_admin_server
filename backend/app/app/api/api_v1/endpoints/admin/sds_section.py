@@ -1,16 +1,13 @@
 import traceback
 from typing import Any
 
+from app import crud, schemas
+from app.api import deps
+from app.models.user import User
 from fastapi import APIRouter, Depends, Form
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
-
-from app import crud
-from app.api import deps
-from app.models.user import User
-from app import schemas
-
 
 router = APIRouter()
 
@@ -118,7 +115,12 @@ def create_sdses_product(
                     concentration=section3.concentration,
                     encs_number=section3.encs_number,
                     ishl_number=section3.ishl_number,
-                    sds_section3_cas_list=[
+                    concentration_inequarity_sign_min=section3.concentration_inequarity_sign_min,
+                    concentration_inequarity_sign_max=section3.concentration_inequarity_sign_max,
+                    concentration_unit=section3.concentration_unit,
+                    concentration_min=section3.concentration_min,
+                    concentration_max=section3.concentration_max,
+                    cas_list=[
                         schemas.sds_section3.SdsSection3CasCreate(
                             id=None,
                             sds_id=sds_id,
@@ -126,10 +128,10 @@ def create_sdses_product(
                             cas_number=cas.cas_number,
                             deleted_at=None,
                         )
-                        for cas in section3.sds_section3_cas_list
+                        for cas in section3.cas_list
                     ],
                 )
-                for section3 in product.sds_section3_list
+                for section3 in product.sds_section3.material_list
             ],
             sds_section1_importers=[
                 schemas.sds_section1.SdsSection1ImporterCreate(
@@ -139,6 +141,7 @@ def create_sdses_product(
                     name=importer.name,
                     address=importer.address,
                     phone=importer.phone,
+                    email=importer.email,
                 )
                 for importer in product.sds_section1_importers
             ],
@@ -150,6 +153,7 @@ def create_sdses_product(
                     name=manufacturer.name,
                     address=manufacturer.address,
                     phone=manufacturer.phone,
+                    email=manufacturer.email,
                 )
                 for manufacturer in product.sds_section1_manufacturers
             ],
@@ -161,8 +165,12 @@ def create_sdses_product(
                     category_concentration=section8.category_concentration,
                     category_dust=section8.category_dust,
                     category_dust_respirable=section8.category_dust_respirable,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     material_list=[
                         schemas.sds_section8.SdsSection8JSOHMaterialCreate(
@@ -194,8 +202,12 @@ def create_sdses_product(
                     category_term=section8.category_term,
                     category_dust_route=section8.category_dust_route,
                     category_measurement=section8.category_measurement,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     material_list=[
                         schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
@@ -223,8 +235,12 @@ def create_sdses_product(
                     sds_id=sds_id,
                     sds_product_id=None,
                     category=section8.category,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     material_list=[
                         schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
@@ -256,6 +272,38 @@ def create_sdses_product(
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
+                    flash_point_list=[
+                        schemas.sds_section9.SdsSection9FlashPointCreate(
+                            id=0,
+                            sds_id=sds_id,
+                            sds_section9_id=0,
+                            flash_point=flash_point.flash_point,
+                            flash_point_unit=flash_point.flash_point_unit,
+                            flash_point_min=flash_point.flash_point_min,
+                            flash_point_max=flash_point.flash_point_max,
+                            flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                            flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                            measurement_method=flash_point.measurement_method,
+                            deleted_at=flash_point.deleted_at,
+                        )
+                        for flash_point in section9.flash_point_list
+                    ],
+                    boiling_point_list=[
+                        schemas.sds_section9.SdsSection9BoilingPointCreate(
+                            id=0,
+                            sds_id=sds_id,
+                            sds_section9_id=0,
+                            boiling_point=boiling_point.boiling_point,
+                            boiling_point_unit=boiling_point.boiling_point_unit,
+                            boiling_point_min=boiling_point.boiling_point_min,
+                            boiling_point_max=boiling_point.boiling_point_max,
+                            boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                            boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                            measurement_method=boiling_point.measurement_method,
+                            deleted_at=boiling_point.deleted_at,
+                        )
+                        for boiling_point in section9.boiling_point_list
+                    ],
                 )
                 for section9 in product.sds_section9_list
             ],
@@ -392,7 +440,12 @@ def create_sdses_product(
                         concentration=section3.concentration,
                         encs_number=section3.encs_number,
                         ishl_number=section3.ishl_number,
-                        sds_section3_cas_list=[
+                        concentration_inequarity_sign_min=section3.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=section3.concentration_inequarity_sign_max,
+                        concentration_unit=section3.concentration_unit,
+                        concentration_min=section3.concentration_min,
+                        concentration_max=section3.concentration_max,
+                        cas_list=[
                             schemas.sds_section3.SdsSection3CasCreate(
                                 id=section3.id,
                                 sds_id=sds_id,
@@ -400,10 +453,10 @@ def create_sdses_product(
                                 cas_number=cas.cas_number,
                                 deleted_at=None,
                             )
-                            for cas in section3.sds_section3_cas_list
+                            for cas in section3.cas_list
                         ],
                     )
-                    for section3 in product.sds_section3_list
+                    for section3 in product.sds_section3.material_list
                 ],
                 sds_section1_importers=[
                     schemas.sds_section1.SdsSection1ImporterCreate(
@@ -413,6 +466,7 @@ def create_sdses_product(
                         name=importer.name,
                         address=importer.address,
                         phone=importer.phone,
+                        email=importer.email,
                     )
                     for importer in product.sds_section1_importers
                 ],
@@ -424,6 +478,7 @@ def create_sdses_product(
                         name=manufacturer.name,
                         address=manufacturer.address,
                         phone=manufacturer.phone,
+                        email=manufacturer.email,
                     )
                     for manufacturer in product.sds_section1_manufacturers
                 ],
@@ -435,8 +490,12 @@ def create_sdses_product(
                         category_concentration=section8.category_concentration,
                         category_dust=section8.category_dust,
                         category_dust_respirable=section8.category_dust_respirable,
-                        ppm=section8.ppm,
+                        concentration=section8.concentration,
+                        concentration_note=section8.concentration_note,
+                        concentration_unit=section8.concentration_unit,
                         amount=section8.amount,
+                        amount_note=section8.amount_note,
+                        amount_unit=section8.amount_unit,
                         other=section8.other,
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
@@ -468,8 +527,12 @@ def create_sdses_product(
                         category_term=section8.category_term,
                         category_dust_route=section8.category_dust_route,
                         category_measurement=section8.category_measurement,
-                        ppm=section8.ppm,
+                        concentration=section8.concentration,
+                        concentration_note=section8.concentration_note,
+                        concentration_unit=section8.concentration_unit,
                         amount=section8.amount,
+                        amount_note=section8.amount_note,
+                        amount_unit=section8.amount_unit,
                         other=section8.other,
                         material_list=[
                             schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
@@ -498,8 +561,12 @@ def create_sdses_product(
                         sds_id=section8.sds_id,
                         sds_product_id=section8.sds_product_id,
                         category=section8.category,
-                        ppm=section8.ppm,
+                        concentration=section8.concentration,
+                        concentration_note=section8.concentration_note,
+                        concentration_unit=section8.concentration_unit,
                         amount=section8.amount,
+                        amount_note=section8.amount_note,
+                        amount_unit=section8.amount_unit,
                         other=section8.other,
                         material_list=[
                             schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
@@ -532,6 +599,38 @@ def create_sdses_product(
                         physical_condition=section9.physical_condition,
                         form=section9.form,
                         measurement_method=section9.measurement_method,
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                id=flash_point.id,
+                                sds_id=flash_point.sds_id,
+                                sds_section9_id=flash_point.sds_section9_id,
+                                flash_point=flash_point.flash_point,
+                                flash_point_unit=flash_point.flash_point_unit,
+                                flash_point_min=flash_point.flash_point_min,
+                                flash_point_max=flash_point.flash_point_max,
+                                flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                                flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                                measurement_method=flash_point.measurement_method,
+                                deleted_at=flash_point.deleted_at,
+                            )
+                            for flash_point in section9.flash_point_list
+                        ],
+                        boiling_point_list=[
+                            schemas.sds_section9.SdsSection9BoilingPointCreate(
+                                id=boiling_point.id,
+                                sds_id=boiling_point.sds_id,
+                                sds_section9_id=boiling_point.sds_section9_id,
+                                boiling_point=boiling_point.boiling_point,
+                                boiling_point_unit=boiling_point.boiling_point_unit,
+                                boiling_point_min=boiling_point.boiling_point_min,
+                                boiling_point_max=boiling_point.boiling_point_max,
+                                boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                                boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                                measurement_method=boiling_point.measurement_method,
+                                deleted_at=boiling_point.deleted_at,
+                            )
+                            for boiling_point in section9.boiling_point_list
+                        ],
                     )
                     for section9 in product.sds_section9_list
                 ],
@@ -605,6 +704,7 @@ def create_sdses_section1_importer(
                 name=importer.name,
                 phone=importer.phone,
                 address=importer.address,
+                email=importer.email,
                 deleted_at=importer.deleted_at,
             )
         )
@@ -642,6 +742,7 @@ def create_sdses_section1_manufacturer(
                 name=manufacturer.name,
                 phone=manufacturer.phone,
                 address=manufacturer.address,
+                email=manufacturer.email,
                 deleted_at=manufacturer.deleted_at,
             )
         )
@@ -787,11 +888,8 @@ def create_sdses_section3(
                 id=section3.id,
                 sds_id=section3.sds_id,
                 sds_product_id=section3.sds_product_id,
-                material_name=section3.material_name,
-                concentration=section3.concentration,
-                encs_number=section3.encs_number,
-                ishl_number=section3.ishl_number,
-                sds_section3_cas_list=[],
+                composition=section3.composition,
+                material_list=[],
                 created_at=section3.created_at,
                 updated_at=section3.updated_at,
                 deleted_at=section3.deleted_at,
@@ -899,8 +997,12 @@ def create_sdses_section8_acgih(
                 sds_id=section8.sds_id,
                 sds_product_id=section8.sds_product_id,
                 category=section8.category,
-                ppm=section8.ppm,
+                concentration=section8.concentration,
+                concentration_note=section8.concentration_note,
+                concentration_unit=section8.concentration_unit,
                 amount=section8.amount,
+                amount_note=section8.amount_note,
+                amount_unit=section8.amount_unit,
                 other=section8.other,
                 material_list=[],
                 created_at=section8.created_at,
@@ -1019,8 +1121,12 @@ def create_sdses_section8_jsoh(
                 category_concentration=section8.category_concentration,
                 category_dust=section8.category_dust,
                 category_dust_respirable=section8.category_dust_respirable,
-                ppm=section8.ppm,
+                concentration=section8.concentration,
+                concentration_note=section8.concentration_note,
+                concentration_unit=section8.concentration_unit,
                 amount=section8.amount,
+                amount_note=section8.amount_note,
+                amount_unit=section8.amount_unit,
                 other=section8.other,
                 material_list=[],
                 created_at=section8.created_at,
@@ -1140,8 +1246,12 @@ def create_sdses_section8_dnel_dmel(
                 category_term=section8.category_term,
                 category_dust_route=section8.category_dust_route,
                 category_measurement=section8.category_measurement,
-                ppm=section8.ppm,
+                concentration=section8.concentration,
+                concentration_note=section8.concentration_note,
+                concentration_unit=section8.concentration_unit,
                 amount=section8.amount,
+                amount_note=section8.amount_note,
+                amount_unit=section8.amount_unit,
                 other=section8.other,
                 material_list=[],
                 created_at=section8.created_at,
@@ -1262,6 +1372,7 @@ def create_sdses_section9(
                 physical_condition=section9.physical_condition,
                 form=section9.form,
                 measurement_method=section9.measurement_method,
+                material_list=[],
                 created_at=section9.created_at,
                 updated_at=section9.updated_at,
                 deleted_at=section9.deleted_at,

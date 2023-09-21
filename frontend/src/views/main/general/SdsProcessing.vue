@@ -255,6 +255,7 @@ export default defineComponent({
               name: im.name,
               phone: im.phone,
               address: im.address,
+              email: im.email,
               created_at: im.created_at,
               updated_at: im.updated_at,
               deleted_at: im.deleted_at,
@@ -268,6 +269,7 @@ export default defineComponent({
               name: im.name,
               phone: im.phone,
               address: im.address,
+              email: im.email,
               created_at: im.created_at,
               updated_at: im.updated_at,
               deleted_at: im.deleted_at,
@@ -385,10 +387,15 @@ export default defineComponent({
               concentration: s3.concentration,
               encs_number: s3.encs_number,
               ishl_number: s3.ishl_number,
+              concentration_inequarity_sign_min: s3.concentration_inequarity_sign_min,
+              concentration_inequarity_sign_max: s3.concentration_inequarity_sign_max,
+              concentration_unit: s3.concentration_unit,
+              concentration_min: s3.concentration_min,
+              concentration_max: s3.concentration_max,
               created_at: s3.created_at,
               updated_at: s3.updated_at,
               deleted_at: s3.deleted_at,
-              sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+              cas_list: s3.cas_list.map((cas) => {
                 return {
                   id: cas.id,
                   sds_id: cas.sds_id,
@@ -409,6 +416,8 @@ export default defineComponent({
               category: section8.category,
               ppm: section8.ppm,
               amount: section8.amount,
+              concentration_unit: section8.concentration_unit,
+              amount_unit: section8.amount_unit,
               other: section8.other,
               created_at: section8.created_at,
               updated_at: section8.updated_at,
@@ -448,6 +457,8 @@ export default defineComponent({
               category_dust_respirable: section8.category_dust_respirable,
               ppm: section8.ppm,
               amount: section8.amount,
+              concentration_unit: section8.concentration_unit,
+              amount_unit: section8.amount_unit,
               other: section8.other,
               created_at: section8.created_at,
               updated_at: section8.updated_at,
@@ -489,6 +500,8 @@ export default defineComponent({
                 category_measurement: section8.category_measurement,
                 ppm: section8.ppm,
                 amount: section8.amount,
+                concentration_unit: section8.concentration_unit,
+                amount_unit: section8.amount_unit,
                 other: section8.other,
                 created_at: section8.created_at,
                 updated_at: section8.updated_at,
@@ -633,7 +646,7 @@ export default defineComponent({
             text: section3.material_name,
             value: section3.material_name,
           });
-          for (const cas of section3.sds_section3_cas_list) {
+          for (const cas of section3.cas_list) {
             casFormItems.value.push({
               text: cas.cas_number,
               value: cas.cas_number,
@@ -776,6 +789,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                   deleted_at: im.deleted_at,
                 };
               }),
@@ -786,6 +800,7 @@ export default defineComponent({
                   name: im.name,
                   phone: im.phone,
                   address: im.address,
+                  email: im.email,
                   deleted_at: im.deleted_at,
                 };
               }),
@@ -885,10 +900,15 @@ export default defineComponent({
                   sds_product_id: s3.sds_product_id,
                   material_name: s3.material_name,
                   concentration: s3.concentration,
+                  concentration_inequarity_sign_min: s3.concentration_inequarity_sign_min,
+                  concentration_inequarity_sign_max: s3.concentration_inequarity_sign_max,
+                  concentration_unit: s3.concentration_unit,
+                  concentration_min: s3.concentration_min,
+                  concentration_max: s3.concentration_max,
                   encs_number: s3.encs_number,
                   ishl_number: s3.ishl_number,
                   deleted_at: s3.deleted_at,
-                  sds_section3_cas_list: s3.sds_section3_cas_list.map((cas) => {
+                  cas_list: s3.cas_list.map((cas) => {
                     return {
                       id: cas.id,
                       sds_section3_id: cas.sds_section3_id,
@@ -918,6 +938,8 @@ export default defineComponent({
                   category: section8.category,
                   ppm: section8.ppm,
                   amount: section8.amount,
+                  concentration_unit: section8.concentration_unit,
+                  amount_unit: section8.amount_unit,
                   other: section8.other,
                   deleted_at: section8.deleted_at,
                   material_list: section8.material_list.map((material) => {
@@ -949,6 +971,8 @@ export default defineComponent({
                   category_dust_respirable: section8.category_dust_respirable,
                   ppm: section8.ppm,
                   amount: section8.amount,
+                  concentration_unit: section8.concentration_unit,
+                  amount_unit: section8.amount_unit,
                   other: section8.other,
                   deleted_at: section8.deleted_at,
                   material_list: section8.material_list.map((material) => {
@@ -981,6 +1005,8 @@ export default defineComponent({
                     category_measurement: section8.category_measurement,
                     ppm: section8.ppm,
                     amount: section8.amount,
+                    concentration_unit: section8.concentration_unit,
+                    amount_unit: section8.amount_unit,
                     other: section8.other,
                     deleted_at: section8.deleted_at,
                     material_list: section8.material_list.map((material) => {
@@ -1082,7 +1108,7 @@ export default defineComponent({
             text: section3.material_name,
             value: section3.material_name,
           });
-          for (const cas of section3.sds_section3_cas_list) {
+          for (const cas of section3.cas_list) {
             casFormItems.value.push({
               text: cas.cas_number,
               value: cas.cas_number,

@@ -109,6 +109,25 @@
             />
           </td>
         </tr>
+        <tr>
+          <td class="col-1" v-if="isEditing"></td>
+          <td class="content-item-title col-4">製造者または輸入者のEmail</td>
+          <td>
+            <v-combobox
+              :readonly="!isEditing"
+              :items="textFormList"
+              :value="emailValue"
+              @change="updateEmail"
+              :rules="[requiredSelection]"
+              name="email"
+              label="製造者または輸入者のEmail(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
+              hint="製造者または輸入者のEmail(キーボード入力後、Enterキーを押すと複数の値を入力できます)"
+              chips
+              multiple
+              deletable-chips
+            />
+          </td>
+        </tr>
       </tbody>
     </v-simple-table>
   </v-form>
@@ -133,6 +152,7 @@ export interface SdsSection1Manufacturer {
   name: string;
   address: string;
   phone: string;
+  email: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -192,6 +212,11 @@ const phoneValue = computed((): Array<string> => {
 
   return phone.split('|').filter((x) => x !== '');
 });
+const emailValue = computed((): Array<string> => {
+  const email = props.manufacturer.email;
+
+  return email.split('|').filter((x) => x !== '');
+});
 
 const updatePhone = (e: Array<null | FormItem | string>) => {
   const phone = e.map((item) => {
@@ -211,6 +236,26 @@ const updatePhone = (e: Array<null | FormItem | string>) => {
 
   emits('update:manufacturer', data);
 };
+
+const updateEmail = (e: Array<null | FormItem | string>) => {
+  const email = e.map((item) => {
+    if (item == null) {
+      return '-';
+    } else if (typeof item == 'string') {
+      return item;
+    } else if (item?.value) {
+      return item.value;
+    } else {
+      return '-';
+    }
+  });
+
+  const data = { ...props.manufacturer };
+  data.email = email.join('|');
+
+  emits('update:manufacturer', data);
+};
+
 const deleteData = (): void => {
   const data = { ...props.manufacturer };
   data.deleted_at = DateTime.local().toString();

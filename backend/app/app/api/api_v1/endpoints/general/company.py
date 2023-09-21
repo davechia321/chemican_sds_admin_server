@@ -37,6 +37,7 @@ from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.sds import SdsCreate
 from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_section15 import SdsSection15Update
+from app.schemas.sds_section8 import SdsSection8Create
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
@@ -119,17 +120,21 @@ class GetPaymentMethods(BaseModel):
 
 class SdsUpdateBodySection14(BaseModel):
     id: int
+    sds_id: str
     un_number: str
+    deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8(BaseModel):
     id: int
+    sds_id: str
     skin_protection: str
     deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection8ACGIHCas(BaseModel):
     id: int
+    sds_id: str
     sds_section8_acgih_material_id: int
     cas_number: str
     deleted_at: Optional[str]
@@ -137,6 +142,7 @@ class SdsUpdateBodySection8ACGIHCas(BaseModel):
 
 class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
     id: int
+    sds_id: str
     material_name: str
     sds_section8_acgih_id: int
     deleted_at: Optional[str]
@@ -145,10 +151,15 @@ class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
 
 class SdsUpdateBodySection8ACGIH(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     category: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8ACGIHMaterial]
@@ -156,6 +167,7 @@ class SdsUpdateBodySection8ACGIH(BaseModel):
 
 class SdsUpdateBodySection8DNELDMELCas(BaseModel):
     id: int
+    sds_id: str
     sds_section8_dnel_dmel_material_id: int
     cas_number: str
     deleted_at: Optional[str]
@@ -163,6 +175,7 @@ class SdsUpdateBodySection8DNELDMELCas(BaseModel):
 
 class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
     id: int
+    sds_id: str
     sds_section8_dnel_dmel_id: int
     material_name: str
     deleted_at: Optional[str]
@@ -171,13 +184,18 @@ class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
 
 class SdsUpdateBodySection8DNELDMEL(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     category_user: str
     category_term: str
     category_dust_route: str
     category_measurement: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8DNELDMELMaterial]
@@ -185,6 +203,7 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
 
 class SdsUpdateBodySection8JSOHCas(BaseModel):
     id: int
+    sds_id: str
     sds_section8_jsoh_material_id: int
     cas_number: str
     deleted_at: Optional[str]
@@ -192,6 +211,7 @@ class SdsUpdateBodySection8JSOHCas(BaseModel):
 
 class SdsUpdateBodySection8JSOHMaterial(BaseModel):
     id: int
+    sds_id: str
     sds_section8_jsoh_id: int
     material_name: str
     deleted_at: Optional[str]
@@ -200,12 +220,17 @@ class SdsUpdateBodySection8JSOHMaterial(BaseModel):
 
 class SdsUpdateBodySection8JSOH(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     deleted_at: Optional[str]
     material_list: List[SdsUpdateBodySection8JSOHMaterial]
@@ -213,26 +238,26 @@ class SdsUpdateBodySection8JSOH(BaseModel):
 
 # Properties to receive via API on update
 class SdsSection15CasUpdate(BaseModel):
-    id: Optional[int]
-    sds_id: Optional[str]
-    sds_section15_material_id: Optional[int]
+    id: int
+    sds_id: str
+    sds_section15_material_id: int
     cas_number: str
     deleted_at: Optional[str] = None
 
 
 class SdsSection15MaterialUpdate(BaseModel):
-    id: Optional[int]
-    sds_id: Optional[str]
-    sds_section15_id: Optional[int]
+    id: int
+    sds_id: str
+    sds_section15_id: int
     material_name: str
     cas_list: List[SdsSection15CasUpdate]
     deleted_at: Optional[str] = None
 
 
 class SdsUpdateBodySection15(BaseModel):
-    id: Optional[int]
-    sds_id: Optional[str]
-    sds_product_id: Optional[int]
+    id: int
+    sds_id: str
+    sds_product_id: int
     law: str
     regulation1: str
     regulation2: str
@@ -246,53 +271,105 @@ class SdsUpdateBodySection15(BaseModel):
 
 class SdsUpdateBodySection3Cas(BaseModel):
     id: int
-    sds_section3_id: int
+    sds_id: str
+    sds_section3_material_id: int
     cas_number: str
     deleted_at: Optional[str]
 
 
-class SdsUpdateBodySection3(BaseModel):
+class SdsUpdateBodySection3Material(BaseModel):
     id: int
-    sds_product_id: int
+    sds_id: str
+    sds_section3_id: int
     material_name: str
     concentration: str
     encs_number: str
     ishl_number: str
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: float
+    concentration_max: float
     deleted_at: Optional[str]
-    sds_section3_cas_list: List[SdsUpdateBodySection3Cas]
+    cas_list: List[SdsUpdateBodySection3Cas]
+
+
+class SdsUpdateBodySection3(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: int
+    composition: str
+    deleted_at: Optional[str]
+    material_list: List[SdsUpdateBodySection3Material]
+
+
+class SdsUpdateBodySection9BoilingPoint(BaseModel):
+    id: int
+    sds_id: str
+    sds_section9_id: int
+    boiling_point: str
+    boiling_point_unit: str
+    boiling_point_min: float
+    boiling_point_max: float
+    boiling_point_inequarity_sign_min: str
+    boiling_point_inequarity_sign_max: str
+    measurement_method: str
+    deleted_at: Optional[datetime.datetime]
+
+
+class SdsUpdateBodySection9FlashPoint(BaseModel):
+    id: int
+    sds_id: str
+    sds_section9_id: int
+    flash_point: str
+    flash_point_unit: str
+    flash_point_min: float
+    flash_point_max: float
+    flash_point_inequarity_sign_min: str
+    flash_point_inequarity_sign_max: str
+    measurement_method: str
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection9(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     condition: str
     flash_point: str
     physical_condition: str
     form: str
     measurement_method: str
+    flash_point_list: List[SdsUpdateBodySection9FlashPoint]
+    boiling_point_list: List[SdsUpdateBodySection9BoilingPoint]
     deleted_at: Optional[str]
 
 
 class SdsUpdateBodyImporter(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[str]
 
 
 class SdsUpdateBodyManufacturer(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[str]
 
 
 class SdsUpdateBodySection2Label(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     bomb: bool
     fire: bool
@@ -309,6 +386,7 @@ class SdsUpdateBodySection2Label(BaseModel):
 
 class SdsUpdateBodySection2Ghs(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     oxidizing_gases: str
     substances_and_mixtures: str
@@ -348,6 +426,7 @@ class SdsUpdateBodySection2Ghs(BaseModel):
 
 class SdsUpdateBodyReproductiveToxicity(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     text: str
     deleted_at: Optional[str]
@@ -355,6 +434,7 @@ class SdsUpdateBodyReproductiveToxicity(BaseModel):
 
 class SdsUpdateBodyToxicitySingleExposure(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     text: str
     deleted_at: Optional[str]
@@ -362,6 +442,7 @@ class SdsUpdateBodyToxicitySingleExposure(BaseModel):
 
 class SdsUpdateBodyToxicityRepeatedExposure(BaseModel):
     id: int
+    sds_id: str
     sds_product_id: int
     text: str
     deleted_at: Optional[str]
@@ -369,8 +450,11 @@ class SdsUpdateBodyToxicityRepeatedExposure(BaseModel):
 
 class SdsUpdateBodyProduct(BaseModel):
     id: int
+    sds_id: str
     name: str
     deleted_at: Optional[str]
+    sds_section1_importers: List[SdsUpdateBodyImporter]
+    sds_section1_manufacturers: List[SdsUpdateBodyManufacturer]
     sds_section2_label: SdsUpdateBodySection2Label
     sds_section2_ghs: SdsUpdateBodySection2Ghs
     sds_section2_ghs_reproductive_toxicities: List[SdsUpdateBodyReproductiveToxicity]
@@ -380,14 +464,12 @@ class SdsUpdateBodyProduct(BaseModel):
     sds_section2_ghs_toxicity_repeated_exposures: List[
         SdsUpdateBodyToxicityRepeatedExposure
     ]
-    sds_section3_list: List[SdsUpdateBodySection3]
+    sds_section3: SdsUpdateBodySection3
     sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
     sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
     sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
     sds_section9_list: List[SdsUpdateBodySection9]
     sds_section15_list: List[SdsUpdateBodySection15]
-    importers: List[SdsUpdateBodyImporter]
-    manufacturers: List[SdsUpdateBodyManufacturer]
 
 
 class GetSdsExportUnit(BaseModel):
@@ -429,8 +511,12 @@ class GetSdsSection8ACGIHMaterial(BaseModel):
 
 class GetSdsSection8ACGIH(BaseModel):
     category: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[GetSdsSection8ACGIHMaterial]
 
@@ -461,8 +547,12 @@ class GetSdsSection8DNELDMEL(BaseModel):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[GetSdsSection8DNELDMELMaterial]
 
@@ -492,8 +582,12 @@ class GetSdsSection8JSOH(BaseModel):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[GetSdsSection8JSOHMaterial]
 
@@ -511,7 +605,7 @@ class GetSdsSdsProductSection3Cas(BaseModel):
     sds_section8_jsoh_list: List[GetSdsSection8JSOH]
 
 
-class GetSdsSdsProductSection3(BaseModel):
+class GetSdsSdsProductSection3Material(BaseModel):
     id: int
     material_name: str
     concentration: str
@@ -519,7 +613,52 @@ class GetSdsSdsProductSection3(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
-    sds_section3_cas_list: List[GetSdsSdsProductSection3Cas]
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
+    concentration_unit: str
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
+    cas_list: List[GetSdsSdsProductSection3Cas]
+
+
+class GetSdsSdsProductSection3(BaseModel):
+    id: int
+    composition: str
+    sds_id: str
+    sds_product_id: str
+    material_list: List[GetSdsSdsProductSection3Material]
+
+
+class GetSdsSdsProductSection9BoilingPoint(BaseModel):
+    id: int
+    sds_id: str
+    sds_section9_id: int
+    boiling_point: str
+    boiling_point_unit: str
+    boiling_point_min: float
+    boiling_point_max: float
+    boiling_point_inequarity_sign_min: str
+    boiling_point_inequarity_sign_max: str
+    measurement_method: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
+
+
+class GetSdsSdsProductSection9FlashPoint(BaseModel):
+    id: int
+    sds_id: str
+    sds_section9_id: int
+    flash_point: str
+    flash_point_unit: str
+    flash_point_min: float
+    flash_point_max: float
+    flash_point_inequarity_sign_min: str
+    flash_point_inequarity_sign_max: str
+    measurement_method: str
+    created_at: str
+    updated_at: str
+    deleted_at: Optional[datetime.datetime]
 
 
 class GetSdsSdsProductSection9(BaseModel):
@@ -531,6 +670,8 @@ class GetSdsSdsProductSection9(BaseModel):
     physical_condition: str
     form: str
     measurement_method: str
+    flash_point_list: List[GetSdsSdsProductSection9FlashPoint]
+    boiling_point_list: List[GetSdsSdsProductSection9BoilingPoint]
     created_at: str
     updated_at: str
     deleted_at: Optional[datetime.datetime]
@@ -646,6 +787,44 @@ class GetSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
     deleted_at: Optional[datetime.datetime]
 
 
+class GetSdsSdsProductSection15Cas(BaseModel):
+    id: int
+    sds_id: str
+    sds_section15_material_id: int
+    cas_number: str
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: datetime.datetime
+
+
+class GetSdsSdsProductSection15Material(BaseModel):
+    id: int
+    sds_id: str
+    sds_section15_id: int
+    material_name: str
+    cas_list: List[GetSdsSdsProductSection15Cas]
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: datetime.datetime
+
+
+class GetSdsSdsProductSection15(BaseModel):
+    id: int
+    sds_id: str
+    sds_product_id: int
+    law: str
+    regulation1: str
+    regulation2: str
+    regulation3: str
+    regulation4: str
+    regulation5: str
+    applicable: bool
+    material_list: List[GetSdsSdsProductSection15Material]
+    created_at: datetime.datetime
+    updated_at: datetime.datetime
+    deleted_at: datetime.datetime
+
+
 class GetSdsSdsProduct(BaseModel):
     id: int
     name: str
@@ -661,10 +840,11 @@ class GetSdsSdsProduct(BaseModel):
     sds_section2_ghs_toxicity_repeated_exposures: List[
         GetSdsSdsSection2GhsToxicityRepeatedExposure
     ]
-    sds_section3_list: List[GetSdsSdsProductSection3]
+    sds_section3: GetSdsSdsProductSection3
     sds_section9_list: List[GetSdsSdsProductSection9]
     sds_section1_importers: List[GetSdsSdsProductSection1Importer]
     sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
+    sds_section15_list: List[GetSdsSdsProductSection15]
     created_at: datetime.datetime
     updated_at: datetime.datetime
     deleted_at: Optional[datetime.datetime]
@@ -1566,11 +1746,14 @@ async def post_sdses(
                 status_id=StatusId.ASSORT,
                 note=note,
                 sds_products=[],
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section8_list=[],
-                sds_section15_list=[],
+                sds_section8_list=[
+                    SdsSection8Create(
+                        id=None,
+                        sds_id=sds_uuid,
+                        skin_protection='-',
+                        deleted_at=None,
+                    ),
+                ],
                 sds_section14=SdsSection14Create(
                     sds_id=sds_uuid, un_number="", deleted_at=None
                 ),
@@ -1833,7 +2016,7 @@ async def update_sds(
                     sds_section2_ghs_reproductive_toxicities=[],
                     sds_section2_ghs_toxicity_single_exposures=[],
                     sds_section2_ghs_toxicity_repeated_exposures=[],
-                    sds_section3_list=[],
+                    sds_section3=None,
                     sds_section8_jsoh_list=[],
                     sds_section8_dnel_dmel_list=[],
                     sds_section8_acgih_list=[],
@@ -1854,10 +2037,11 @@ async def update_sds(
                     name=importer.name,
                     address=importer.address,
                     phone=importer.phone,
+                    email=importer.email,
                     deleted_at=parse_datetime_string(importer.deleted_at),
                 )
                 for i, product in enumerate(products)
-                for importer in product.importers
+                for importer in product.sds_section1_importers
             ],
         )
 
@@ -1872,10 +2056,11 @@ async def update_sds(
                     name=manufacturer.name,
                     address=manufacturer.address,
                     phone=manufacturer.phone,
+                    email=manufacturer.email,
                     deleted_at=parse_datetime_string(manufacturer.deleted_at),
                 )
                 for i, product in enumerate(products)
-                for manufacturer in product.manufacturers
+                for manufacturer in product.sds_section1_manufacturers
             ],
         )
 
@@ -2007,27 +2192,42 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=[
                 schemas.SdsSection3Update(
-                    id=sec3.id,
+                    id=product.sds_section3.id,
                     sds_id=sds_id,
-                    sds_product_id=orm_products[i].id,
-                    material_name=sec3.material_name,
-                    concentration=sec3.concentration,
-                    encs_number=sec3.encs_number,
-                    ishl_number=sec3.ishl_number,
-                    deleted_at=parse_datetime_string(sec3.deleted_at),
-                    sds_section3_cas_list=[
-                        schemas.SdsSection3CasUpdate(
-                            id=cas.id,
-                            sds_section3_id=cas.sds_section3_id,
-                            cas_number=cas.cas_number,
-                            deleted_at=parse_datetime_string(cas.deleted_at),
+                    sds_product_id=product.sds_section3.sds_product_id,
+                    deleted_at=parse_datetime_string(product.sds_section3.deleted_at),
+                    composition=product.sds_section3.composition,
+                    material_list=[
+                        schemas.SdsSection3MaterialUpdate(
+                            id=material.id,
+                            sds_id=sds_id,
+                            sds_product_id=orm_products[i].id,
+                            sds_section3_id=material.sds_section3_id,
+                            material_name=material.material_name,
+                            concentration=material.concentration,
+                            encs_number=material.encs_number,
+                            ishl_number=material.ishl_number,
+                            concentration_inequarity_sign_min=material.concentration_inequarity_sign_min,
+                            concentration_inequarity_sign_max=material.concentration_inequarity_sign_max,
+                            concentration_unit=material.concentration_unit,
+                            concentration_min=material.concentration_min,
+                            concentration_max=material.concentration_max,
+                            deleted_at=parse_datetime_string(material.deleted_at),
+                            cas_list=[
+                                schemas.SdsSection3CasUpdate(
+                                    id=cas.id,
+                                    sds_section3_material_id=cas.sds_section3_material_id,
+                                    cas_number=cas.cas_number,
+                                    deleted_at=parse_datetime_string(cas.deleted_at),
+                                )
+                                for cas in material.cas_list
+                            ],
                         )
-                        for cas in sec3.sds_section3_cas_list
+                        for material in product.sds_section3.material_list
                     ],
                 )
                 for i, product in enumerate(products)
-                for sec3 in product.sds_section3_list
-            ],
+            ]
         )
 
         crud.sds_section.update_section8(
@@ -2053,8 +2253,12 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     category=section8.category,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
@@ -2094,8 +2298,12 @@ async def update_sds(
                     category_concentration=section8.category_concentration,
                     category_dust=section8.category_dust,
                     category_dust_respirable=section8.category_dust_respirable,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
@@ -2136,8 +2344,12 @@ async def update_sds(
                     category_term=section8.category_term,
                     category_dust_route=section8.category_dust_route,
                     category_measurement=section8.category_measurement,
-                    ppm=section8.ppm,
+                    concentration=section8.concentration,
+                    concentration_note=section8.concentration_note,
+                    concentration_unit=section8.concentration_unit,
                     amount=section8.amount,
+                    amount_note=section8.amount_note,
+                    amount_unit=section8.amount_unit,
                     other=section8.other,
                     deleted_at=parse_datetime_string(section8.deleted_at),
                     material_list=[
@@ -2180,6 +2392,38 @@ async def update_sds(
                     form=section9.form,
                     measurement_method=section9.measurement_method,
                     deleted_at=parse_datetime_string(section9.deleted_at),
+                    flash_point_list=[
+                        schemas.SdsSection9FlashPointUpdate(
+                            id=flash_point.id,
+                            sds_id=sds_id,
+                            sds_section9_id=flash_point.sds_section9_id,
+                            flash_point=flash_point.flash_point,
+                            flash_point_unit=flash_point.flash_point_unit,
+                            flash_point_min=flash_point.flash_point_min,
+                            flash_point_max=flash_point.flash_point_max,
+                            flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                            flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                            measurement_method=flash_point.measurement_method,
+                            deleted_at=flash_point.deleted_at,
+                        )
+                        for flash_point in section9.flash_point_list
+                    ],
+                    boiling_point_list=[
+                        schemas.SdsSection9BoilingPointUpdate(
+                            id=boiling_point.id,
+                            sds_id=sds_id,
+                            sds_section9_id=boiling_point.sds_section9_id,
+                            boiling_point=boiling_point.boiling_point,
+                            boiling_point_unit=boiling_point.boiling_point_unit,
+                            boiling_point_min=boiling_point.boiling_point_min,
+                            boiling_point_max=boiling_point.boiling_point_max,
+                            boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                            boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                            measurement_method=boiling_point.measurement_method,
+                            deleted_at=boiling_point.deleted_at,
+                        )
+                        for boiling_point in section9.boiling_point_list
+                    ],
                 )
                 for i, product in enumerate(products)
                 for section9 in product.sds_section9_list

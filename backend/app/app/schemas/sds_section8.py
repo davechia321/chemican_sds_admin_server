@@ -114,8 +114,12 @@ class SdsSection8ACGIHBase(BaseModel):
     sds_id: Optional[str]
     sds_product_id: Optional[int]
     category: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8ACGIHMaterialBase]
     deleted_at: Optional[datetime] = None
@@ -127,8 +131,12 @@ class SdsSection8ACGIHCreate(SdsSection8ACGIHBase):
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
     category: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8ACGIHMaterialCreate]
     deleted_at: Optional[datetime] = None
@@ -140,8 +148,12 @@ class SdsSection8ACGIHUpdate(SdsSection8ACGIHBase):
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
     category: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8ACGIHMaterialUpdate]
     deleted_at: Optional[datetime] = None
@@ -153,8 +165,12 @@ class SdsSection8ACGIHDelete(SdsSection8ACGIHBase):
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
     category: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8ACGIHMaterialDelete]
     deleted_at: Optional[datetime] = None
@@ -241,8 +257,12 @@ class SdsSection8JSOHBase(BaseModel):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8JSOHMaterialBase]
     deleted_at: Optional[datetime] = None
@@ -256,8 +276,12 @@ class SdsSection8JSOHCreate(SdsSection8JSOHBase):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8JSOHMaterialCreate]
     deleted_at: Optional[datetime] = None
@@ -271,8 +295,12 @@ class SdsSection8JSOHUpdate(SdsSection8JSOHBase):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8JSOHMaterialUpdate]
     deleted_at: Optional[datetime] = None
@@ -286,8 +314,12 @@ class SdsSection8JSOHDelete(SdsSection8JSOHBase):
     category_concentration: str
     category_dust: str
     category_dust_respirable: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8JSOHMaterialDelete]
     deleted_at: Optional[datetime] = None
@@ -375,8 +407,12 @@ class SdsSection8DNELDMELBase(BaseModel):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8DNELDMELMaterialBase]
     deleted_at: Optional[datetime] = None
@@ -391,8 +427,12 @@ class SdsSection8DNELDMELCreate(SdsSection8DNELDMELBase):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8DNELDMELMaterialCreate]
     deleted_at: Optional[datetime] = None
@@ -407,8 +447,12 @@ class SdsSection8DNELDMELUpdate(SdsSection8DNELDMELBase):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8DNELDMELMaterialUpdate]
     deleted_at: Optional[datetime] = None
@@ -423,8 +467,12 @@ class SdsSection8DNELDMELDelete(SdsSection8DNELDMELBase):
     category_term: str
     category_dust_route: str
     category_measurement: str
-    ppm: str
-    amount: str
+    concentration: Optional[float]
+    concentration_note: str
+    concentration_unit: str
+    amount: Optional[float]
+    amount_note: str
+    amount_unit: str
     other: str
     material_list: List[SdsSection8DNELDMELMaterialDelete]
     deleted_at: Optional[datetime] = None

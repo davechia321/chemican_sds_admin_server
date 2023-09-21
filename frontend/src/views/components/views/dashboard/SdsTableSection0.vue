@@ -349,14 +349,14 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon';
-import { computed, onMounted, PropType, ref } from 'vue';
 import { cloneDeep } from 'lodash';
+import { computed, onMounted, PropType, ref } from 'vue';
 
-import { readHasAdminAccess } from '@/store/main/getters';
 import { StatusId } from '@/lib/enum';
 import { hasNoNullTextItem } from '@/lib/rule';
 import { formatToDate } from '@/lib/formatter';
 import store from '@/store';
+import { readHasAdminAccess } from '@/store/main/getters';
 
 export interface SdsProduct {
   id: number;
@@ -454,9 +454,14 @@ export interface SdsProduct {
     concentration: string;
     encs_number: string;
     ishl_number: string;
+    concentration_inequarity_sign_min: string;
+    concentration_inequarity_sign_max: string;
+    concentration_unit: string;
+    concentration_min: number | null;
+    concentration_max: number | null;
     sds_id: string;
     sds_product_id: number;
-    sds_section3_cas_list: Array<{
+    cas_list: Array<{
       id: number;
       cas_number: string;
       sds_id: string;
@@ -476,6 +481,7 @@ export interface SdsProduct {
     name: string;
     address: string;
     phone: string;
+    email: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -487,6 +493,7 @@ export interface SdsProduct {
     name: string;
     address: string;
     phone: string;
+    email: string;
     created_at: string;
     updated_at: string;
     deleted_at: string | null;
@@ -496,8 +503,10 @@ export interface SdsProduct {
     sds_id: string;
     sds_product_id: number;
     category: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
+    concentration_unit: string;
+    amount_unit: string;
     other: string;
     material_list: Array<{
       id: number;
@@ -528,8 +537,10 @@ export interface SdsProduct {
     category_concentration: string;
     category_dust: string;
     category_dust_respirable: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
+    concentration_unit: string;
+    amount_unit: string;
     other: string;
     material_list: Array<{
       id: number;
@@ -561,8 +572,10 @@ export interface SdsProduct {
     category_term: string;
     category_dust_route: string;
     category_measurement: string;
-    ppm: string;
-    amount: string;
+    ppm: number;
+    amount: number;
+    concentration_unit: string;
+    amount_unit: string;
     other: string;
     material_list: Array<{
       id: number;
@@ -798,7 +811,7 @@ const addProduct = (): void => {
       x.id = 0;
       x.sds_product_id = 0;
       x.deleted_at = null;
-      for (const y of x.sds_section3_cas_list) {
+      for (const y of x.cas_list) {
         y.id = 0;
         y.sds_section3_id = 0;
         y.deleted_at = null;
@@ -994,7 +1007,7 @@ const deleteProduct = (): void => {
   }
   for (const x of updatedData[selectedProductIndex.value].sds_section3_list) {
     x.deleted_at = DateTime.local().toString();
-    for (const y of x.sds_section3_cas_list) {
+    for (const y of x.cas_list) {
       y.deleted_at = DateTime.local().toString();
     }
   }

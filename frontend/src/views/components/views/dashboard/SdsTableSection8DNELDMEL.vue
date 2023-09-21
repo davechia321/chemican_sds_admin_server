@@ -255,36 +255,70 @@
           <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">ppm</td>
           <td>
-            <v-combobox
-              :rules="[hasNoNullText, required]"
-              :items="textFormList"
-              :value="section8DNELDMEL.ppm"
-              @change="updatePpm"
-              hide-selected
-              name="ppm"
-              label="ppm"
-              type="text"
-              chips
-              :readonly="!isEditing"
-            />
+            <v-row>
+              <v-col cols="9">
+                <v-text-field
+                  :items="textFormList"
+                  :value="section8DNELDMEL.ppm"
+                  :readonly="!isEditing"
+                  @change="updatePpm"
+                  hide-selected
+                  name="ppm"
+                  label="ppm"
+                  type="number"
+                  step="0.0001"
+                  min="0"
+                />
+              </v-col>
+              <v-col cols="3">
+                <v-combobox
+                  :rules="[hasNoNullText, required]"
+                  :items="unitList"
+                  :value="section8DNELDMEL.concentration_unit"
+                  @change="updateConcentrationUnit"
+                  hide-selected
+                  name="concentrationUnit"
+                  label="単位"
+                  type="text"
+                  :readonly="!isEditing"
+                />
+              </v-col>
+            </v-row>
           </td>
         </tr>
         <tr>
           <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">mg/m3</td>
           <td>
-            <v-combobox
-              :rules="[hasNoNullText, required]"
-              :items="textFormList"
-              :value="section8DNELDMEL.amount"
-              @change="updateAmount"
-              hide-selected
-              name="amount"
-              label="mg/m3"
-              type="text"
-              chips
-              :readonly="!isEditing"
-            />
+            <v-row>
+              <v-col cols="9">
+                <v-text-field
+                  :items="textFormList"
+                  :value="section8DNELDMEL.amount"
+                  :readonly="!isEditing"
+                  @change="updateAmount"
+                  hide-selected
+                  name="amount"
+                  label="許容量"
+                  type="number"
+                  step="0.0001"
+                  min="0"
+                />
+              </v-col>
+              <v-col cols="3">
+                <v-combobox
+                  :rules="[hasNoNullText, required]"
+                  :items="unitList"
+                  :value="section8DNELDMEL.amount_unit"
+                  @change="updateAmountUnit"
+                  hide-selected
+                  name="amountUnit"
+                  label="単位"
+                  type="text"
+                  :readonly="!isEditing"
+                />
+              </v-col>
+            </v-row>
           </td>
         </tr>
         <tr>
@@ -367,17 +401,17 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, ref, onMounted, onUpdated } from 'vue';
 import { uniqBy } from 'lodash';
 import { DateTime } from 'luxon';
+import { PropType, onMounted, onUpdated, ref } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
 import {
-  section8DNELDMELCateoryDustRouteList,
-  section8DNELDMELCateoryMeasurementList,
-  section8DNELDMELCateoryTermList,
-  section8DNELDMELCateoryUserList,
-  textFormList,
+section8DNELDMELCateoryDustRouteList,
+section8DNELDMELCateoryMeasurementList,
+section8DNELDMELCateoryTermList,
+section8DNELDMELCateoryUserList,
+textFormList, unitList,
 } from '@/lib/formItem';
 import { isNumberAndAlphabetsAndHyphenArray, required, hasNoNullText, hasNoNullTextArray } from '@/lib/rule';
 
@@ -389,9 +423,11 @@ export interface SdsSection8DNELDMEL {
   category_term: string;
   category_dust_route: string;
   category_measurement: string;
-  ppm: string;
-  amount: string;
+  ppm: number;
+  amount: number;
   other: string;
+  concentration_unit: string;
+  amount_unit: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -671,32 +707,16 @@ const updateCategoryMeasurement = (e: null | string | FormItem) => {
   emits('update:section8DNELDMEL', data);
 };
 
-const updatePpm = (e: null | string | FormItem) => {
+const updatePpm = (e: null | string) => {
   const data = { ...props.section8DNELDMEL };
-  if (e == null) {
-    data.ppm = '-';
-  } else if (typeof e == 'string') {
-    data.ppm = e;
-  } else if (e?.text) {
-    data.ppm = e.text;
-  } else {
-    data.ppm = '-';
-  }
+  data.ppm = Number(e ?? 0);
 
   emits('update:section8DNELDMEL', data);
 };
 
-const updateAmount = (e: null | string | FormItem) => {
+const updateAmount = (e: null | string) => {
   const data = { ...props.section8DNELDMEL };
-  if (e == null) {
-    data.amount = '-';
-  } else if (typeof e == 'string') {
-    data.amount = e;
-  } else if (e?.text) {
-    data.amount = e.text;
-  } else {
-    data.amount = '-';
-  }
+  data.amount = Number(e ?? 0);
 
   emits('update:section8DNELDMEL', data);
 };
@@ -712,6 +732,22 @@ const updateOther = (e: null | string | FormItem) => {
   } else {
     data.other = '-';
   }
+
+  emits('update:section8DNELDMEL', data);
+};
+
+const updateConcentrationUnit = (e: null | string | FormItem) => {
+  const data = { ...props.section8DNELDMEL };
+  // @ts-ignore
+  data.concentration_unit = e?.value ?? '';
+
+  emits('update:section8DNELDMEL', data);
+};
+
+const updateAmountUnit = (e: null | string | FormItem) => {
+  const data = { ...props.section8DNELDMEL };
+  // @ts-ignore
+  data.amount_unit = e?.value ?? '';
 
   emits('update:section8DNELDMEL', data);
 };

@@ -11,6 +11,7 @@ class SdsSection1ManufacturerBase(BaseModel):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[datetime] = None
 
 
@@ -22,6 +23,7 @@ class SdsSection1ManufacturerCreate(SdsSection1ManufacturerBase):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[datetime] = None
 
 
@@ -33,7 +35,9 @@ class SdsSection1ManufacturerUpdate(SdsSection1ManufacturerBase):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[datetime] = None
+
 
 # Properties to receive via API on creation
 class SdsSection1ManufacturerDelete(SdsSection1ManufacturerBase):
@@ -43,8 +47,8 @@ class SdsSection1ManufacturerDelete(SdsSection1ManufacturerBase):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[datetime] = None
-
 
 
 class SdsSection1ManufacturerInDBBase(SdsSection1ManufacturerBase):
@@ -71,6 +75,7 @@ class SdsSection1ImporterBase(BaseModel):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[datetime] = None
 
 
@@ -82,6 +87,7 @@ class SdsSection1ImporterCreate(SdsSection1ImporterBase):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[datetime] = None
 
 
@@ -93,7 +99,9 @@ class SdsSection1ImporterUpdate(SdsSection1ImporterBase):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[datetime] = None
+
 
 # Properties to receive via API on creation
 class SdsSection1ImporterDelete(SdsSection1ImporterBase):
@@ -103,8 +111,8 @@ class SdsSection1ImporterDelete(SdsSection1ImporterBase):
     name: str
     address: str
     phone: str
+    email: str
     deleted_at: Optional[datetime] = None
-
 
 
 class SdsSection1ImporterInDBBase(SdsSection1ImporterBase):

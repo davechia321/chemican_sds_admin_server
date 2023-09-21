@@ -3,17 +3,15 @@ import re
 from itertools import zip_longest
 from typing import List, Optional
 
-from dateutil.relativedelta import relativedelta
-
 from app.constant.enum import StatusId
 from app.models.sds import Sds
-from app.models.sds_section1 import SdsSection1Importer, SdsSection1Manufacturer
+from app.models.sds_section1 import (SdsSection1Importer,
+                                     SdsSection1Manufacturer)
 from app.models.sds_section2_ghs import (
-    SdsSection2GhsReproductiveToxicity,
-    SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure,
-)
+    SdsSection2GhsReproductiveToxicity, SdsSection2GhsToxicityRepeatedExposure,
+    SdsSection2GhsToxicitySingleExposure)
 from app.models.sds_section3 import SdsSection3Cas
+from dateutil.relativedelta import relativedelta
 
 
 def illegal_char_remover(data):
@@ -1092,16 +1090,16 @@ def parseSdsSection3(
             product.name,
             section3.material_name,
             section3.concentration,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 0).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 1).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 2).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 3).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 4).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 5).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 6).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 7).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 8).cas_number,
-            get_section3_cas_from_list(section3.sds_section3_cas_list, 9).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 0).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 1).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 2).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 3).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 4).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 5).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 6).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 7).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 8).cas_number,
+            get_section3_cas_from_list(section3.cas_list, 9).cas_number,
             get_item_from_list(section3.encs_number.split("|"), 0),
             get_item_from_list(section3.encs_number.split("|"), 1),
             get_item_from_list(section3.encs_number.split("|"), 2),
@@ -1115,7 +1113,7 @@ def parseSdsSection3(
         ]
         for i, sds in enumerate(sdses)
         for product in sds.sds_products
-        for section3 in product.sds_section3_list
+        for section3 in product.sds_section3.material_list
     ]
     for i in range(len(section3)):
         section3[i][0] = start_row + i + 1

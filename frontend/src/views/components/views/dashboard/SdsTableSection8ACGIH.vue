@@ -142,17 +142,34 @@
           <td class="col-1" v-if="isEditing"></td>
           <td class="content-item-title col-4">ppm</td>
           <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :rules="[hasNoNullText, required]"
-              :items="textFormList"
-              :value="section8ACGIH.ppm"
-              @change="updatePpm"
-              hide-selected
-              name="ppm"
-              label="ppm"
-              chips
-            />
+            <v-row>
+              <v-col cols="9">
+                <v-text-field
+                  :readonly="!isEditing"
+                  :items="textFormList"
+                  :value="section8ACGIH.ppm"
+                  @change="updatePpm"
+                  hide-selected
+                  name="ppm"
+                  label="濃度"
+                  type="number"
+                  step="0.0001"
+                  min="0"
+                />
+              </v-col>
+              <v-col cols="3">
+                <v-combobox
+                  :readonly="!isEditing"
+                  :rules="[hasNoNullText, required]"
+                  :items="unitList"
+                  :value="section8ACGIH.concentration_unit"
+                  @change="updateConcentrationUnit"
+                  hide-selected
+                  name="ppm"
+                  label="単位"
+                />
+              </v-col>
+            </v-row>
           </td>
         </tr>
         <tr>
@@ -216,18 +233,35 @@
           </td>
           <td class="content-item-title col-4">mg/m3</td>
           <td>
-            <v-combobox
-              :readonly="!isEditing"
-              :rules="[hasNoNullText, required]"
-              :items="textFormList"
-              :value="section8ACGIH.amount"
-              @change="updateAmount"
-              hide-selected
-              name="amount"
-              label="mg/m3"
-              type="text"
-              chips
-            />
+            <v-row>
+              <v-col cols="9">
+                <v-text-field
+                  :readonly="!isEditing"
+                  :items="textFormList"
+                  :value="section8ACGIH.amount"
+                  @change="updateAmount"
+                  hide-selected
+                  name="amount"
+                  label="mg/m3"
+                  type="number"
+                  step="0.0001"
+                  min="0"
+                />
+              </v-col>
+              <v-col cols="3">
+                <v-combobox
+                  :readonly="!isEditing"
+                  :rules="[hasNoNullText, required]"
+                  :items="unitList"
+                  :value="section8ACGIH.amount_unit"
+                  @change="updateAmountUnit"
+                  hide-selected
+                  name="amountUnit"
+                  label="単位"
+                  type="text"
+                />
+              </v-col>
+            </v-row>
           </td>
         </tr>
         <tr>
@@ -309,12 +343,12 @@
 </template>
 
 <script setup lang="ts">
-import { PropType, onMounted, onUpdated, ref } from 'vue';
 import { uniqBy } from 'lodash';
 import { DateTime } from 'luxon';
+import { PropType, onMounted, onUpdated, ref } from 'vue';
 
 import { FormItem } from '@/interfaces/lib/model';
-import { section8ACGIHCateoryList, textFormList } from '@/lib/formItem';
+import { section8ACGIHCateoryList, textFormList, unitList } from '@/lib/formItem';
 import { isNumberAndAlphabetsAndHyphenArray, required, hasNoNullText, hasNoNullTextArray } from '@/lib/rule';
 
 export interface SdsSection8ACGIH {
@@ -322,9 +356,11 @@ export interface SdsSection8ACGIH {
   sds_id: string;
   sds_product_id: number;
   category: string;
-  ppm: string;
-  amount: string;
+  ppm: number;
+  amount: number;
   other: string;
+  concentration_unit: string;
+  amount_unit: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -557,32 +593,16 @@ const deleteMaterial = (i: number): void => {
   emits('update:section8ACGIH', data);
 };
 
-const updatePpm = (e: null | string | FormItem) => {
+const updatePpm = (e: null | string) => {
   const data = { ...props.section8ACGIH };
-  if (e == null) {
-    data.ppm = '-';
-  } else if (typeof e == 'string') {
-    data.ppm = e;
-  } else if (e?.text) {
-    data.ppm = e.text;
-  } else {
-    data.ppm = '-';
-  }
+  data.ppm = Number(e ?? 0);
 
   emits('update:section8ACGIH', data);
 };
 
-const updateAmount = (e: null | string | FormItem) => {
+const updateAmount = (e: null | string) => {
   const data = { ...props.section8ACGIH };
-  if (e == null) {
-    data.amount = '-';
-  } else if (typeof e == 'string') {
-    data.amount = e;
-  } else if (e?.text) {
-    data.amount = e.text;
-  } else {
-    data.amount = '-';
-  }
+  data.amount = Number(e ?? 0);
 
   emits('update:section8ACGIH', data);
 };
@@ -598,6 +618,22 @@ const updateOther = (e: null | string | FormItem) => {
   } else {
     data.other = '-';
   }
+
+  emits('update:section8ACGIH', data);
+};
+
+const updateConcentrationUnit = (e: null | string | FormItem) => {
+  const data = { ...props.section8ACGIH };
+  // @ts-ignore
+  data.concentration_unit = e?.value ?? '';
+
+  emits('update:section8ACGIH', data);
+};
+
+const updateAmountUnit = (e: null | string | FormItem) => {
+  const data = { ...props.section8ACGIH };
+  // @ts-ignore
+  data.amount_unit = e?.value ?? '';
 
   emits('update:section8ACGIH', data);
 };
