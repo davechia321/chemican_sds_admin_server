@@ -47,46 +47,6 @@ def upgrade():
         "sds_section3",
         sa.Column("concentration_max", sa.Float(), nullable=True, server_default=None),
     )
-    op.execute(
-        """
-UPDATE sds_section3 SET
-concentration_min = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(concentration, '([0-9]+(?:\.[0-9]+)?)', 'g'))[1] i)t)[1]::float, 0),
-concentration_max = coalesce(
-    (SELECT array_agg(i) FROM (SELECT (regexp_matches(concentration, '([0-9]+(?:\.[0-9]+)?)', 'g'))[1] i)t)[2]::float,
-    coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(concentration, '([0-9]+(?:\.[0-9]+)?)', 'g'))[1] i)t)[1]::float, 0)
-),
-concentration_unit = coalesce((SELECT (regexp_matches(concentration, '(%)', 'g'))[1] LIMIT 1), ''),
-concentration_inequarity_sign_min = CASE
-    WHEN SUBSTRING(concentration, '((>=)|(＞＝)|>|＞)') = '>=' THEN '≦'
-    WHEN SUBSTRING(concentration, '((>=)|(＞＝)|>|＞)') = '＞＝' THEN '≦'
-    WHEN SUBSTRING(concentration, '((>=)|(＞＝)|>|＞)') = '＞' THEN '<'
-    WHEN SUBSTRING(concentration, '((>=)|(＞＝)|>|＞)') = '>' THEN '<'
-    WHEN SUBSTRING(concentration, '≧') = '≧' THEN '≦'
-    WHEN SUBSTRING(concentration, '≥') = '≥' THEN '≦'
-    WHEN SUBSTRING(concentration, '-') = '-' THEN '<'
-    WHEN SUBSTRING(concentration, '~') = '~' THEN '<'
-    WHEN SUBSTRING(concentration, '～') = '～' THEN '<'
-    WHEN SUBSTRING(concentration, '以上') = '以上' THEN '≦'
-    WHEN SUBSTRING(concentration, '(min)') ~ 'min' THEN '>'
-    ELSE '='
-END,
-concentration_inequarity_sign_max = CASE
-    WHEN SUBSTRING(concentration, '(<|＜|(<=)|(＜＝))') = '<=' THEN '≦'
-    WHEN SUBSTRING(concentration, '(<|＜|(<=)|(＜＝))') = '＜＝' THEN '≦'
-    WHEN SUBSTRING(concentration, '(<|＜|(<=)|(＜＝))') = '<' THEN '<'
-    WHEN SUBSTRING(concentration, '(<|＜|(<=)|(＜＝))') = '＜' THEN '<'
-    WHEN SUBSTRING(concentration, '≦') = '≦' THEN '≦'
-    WHEN SUBSTRING(concentration, '-') = '-' THEN '<'
-    WHEN SUBSTRING(concentration, '~') = '~' THEN '<'
-    WHEN SUBSTRING(concentration, '～') = '～' THEN '<'
-    WHEN SUBSTRING(concentration, '以下') = '以下' THEN '≦'
-    WHEN SUBSTRING(concentration, '未満') = '未満' THEN '<'
-    WHEN SUBSTRING(concentration, '(max)') ~ 'max' THEN '≦'
-    ELSE '='
-END;
-"""
-    )
-
     pass
 
 

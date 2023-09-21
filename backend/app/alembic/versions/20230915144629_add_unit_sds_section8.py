@@ -121,27 +121,6 @@ def upgrade():
     op.execute(
         "UPDATE sds_section8_dnel_dmel SET concentration_unit = 'ppm', amount_unit = 'mg/m3';"
     )
-    op.execute(
-        """
-        UPDATE sds_section8_acgih SET
-        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(concentration_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL),
-        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL);
-        """
-    )
-    op.execute(
-        """
-        UPDATE sds_section8_jsoh SET
-        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(concentration_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL),
-        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL);
-        """
-    )
-    op.execute(
-        """
-        UPDATE sds_section8_dnel_dmel SET
-        concentration = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(concentration_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL),
-        amount = coalesce((SELECT array_agg(i) FROM (SELECT (regexp_matches(REGEXP_REPLACE(REVERSE(REGEXP_REPLACE(REVERSE(amount_note), ',', '.')), ',', ''), '([0-9][0-9.]*)', 'g'))[1] i)t)[1]::double precision, NULL);
-        """
-    )
 
     pass
 
