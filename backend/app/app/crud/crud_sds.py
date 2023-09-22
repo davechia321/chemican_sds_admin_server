@@ -20,7 +20,7 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsType, User)
 from app.schemas.sds import SdsCreate, SdsUpdate
-from fastapi.encoders import jsonable_encoder
+from app.libs.query import generateRegex
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.expression import and_, case
@@ -225,7 +225,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         *,
         skip: int = 0,
         limit: int = 15,
-        query: str = ".*",
+        keywordList: List[str] = [],
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
         show_deleted_sds: bool = False,
@@ -245,6 +245,27 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_assistant_cannot_assort: bool = False,
         has_sds_type: bool = False,
     ) -> List[Sds]:
+        # 検索条件に合致するSDSのUUIDを取得する
+        commonUuidList = set()
+        for i, keyword in enumerate(keywordList):
+            sdsUuidList = set()
+            sdsListFromSds = db.query(Sds).filter((func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
+            for sds in sdsListFromSds:
+                sdsUuidList.add(sds.uuid)
+            sdsListFromSdsProduct = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all() # noqa
+            for product in sdsListFromSdsProduct:
+                sdsUuidList.add(product.sds_id)
+            sdsListFromMaterial = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all() # noqa
+            for material in sdsListFromMaterial:
+                sdsUuidList.add(material.sds_id)
+            sdsListCas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all() # noqa
+            for cas in sdsListCas:
+                sdsUuidList.add(cas.sds_id)
+            if i == 0:
+                commonUuidList |= sdsUuidList
+            else:
+                commonUuidList &= sdsUuidList
+
         subquery = (
             db.query(Sds)
             .join(Sds.company)
@@ -253,27 +274,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_products))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
-            .options(noload(Sds.sds_section15_list))
-            .options(joinedload(Sds.sds_type))
-            .options(joinedload(Sds.assistant_log_cannot_analysis))
             .filter(Sds.status_id.in_(status_id_list))
         )
-
-        # テーブルのフルスキャン+JOINが走るため極力regexを使わない
-        if query != ".*":
-            subquery = (
-                subquery.join(Sds.sds_products, isouter=True)
-                .join(SdsProduct.sds_section3, isouter=True)
-                .join(SdsSection3.material_list, isouter=True)
-                .filter(
-                    (
-                        coalesce(func.lower(Sds.name), "")
-                        + coalesce(func.lower(SdsProduct.name), "")
-                        + coalesce(func.lower(SdsSection3Material.material_name), "")
-                        + coalesce(func.lower(SdsSection3Cas.cas_number), "")
-                    ).regexp_match(query)
-                )
-            )
+        if len(keywordList) > 0:
+            subquery = subquery.filter(Sds.uuid.in_(commonUuidList))
 
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
@@ -517,10 +521,31 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db: Session,
         *,
         status_id_list: list[int] = StatusId.to_list(),
-        query: str = ".*",
         company_id: str = "",
+        keywordList: List[str] = [],
         show_deleted_sds: bool = False,
     ) -> int:
+        # 検索条件に合致するSDSのUUIDを取得する
+        commonUuidList = set()
+        for i, keyword in enumerate(keywordList):
+            sdsUuidList = set()
+            sdsListFromSds = db.query(Sds).filter((func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
+            for sds in sdsListFromSds:
+                sdsUuidList.add(sds.uuid)
+            sdsListFromSdsProduct = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all() # noqa
+            for product in sdsListFromSdsProduct:
+                sdsUuidList.add(product.sds_id)
+            sdsListFromMaterial = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all() # noqa
+            for material in sdsListFromMaterial:
+                sdsUuidList.add(material.sds_id)
+            sdsListCas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all() # noqa
+            for cas in sdsListCas:
+                sdsUuidList.add(cas.sds_id)
+            if i == 0:
+                commonUuidList |= sdsUuidList
+            else:
+                commonUuidList &= sdsUuidList
+
         subquery = (
             db.query(Sds)
             .options(noload(Sds.assistant_log_cross_checks))
@@ -528,25 +553,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_products))
             .options(noload(Sds.sds_section8_list))
             .options(noload(Sds.sds_section14))
-            .options(joinedload(Sds.sds_type))
             .filter(Sds.status_id.in_(status_id_list))
         )
-
-        # テーブルのフルスキャン+JOINが走るため極力regexを使わない
-        if query != ".*":
-            subquery = (
-                subquery.join(Sds.sds_products, isouter=True)
-                .join(SdsProduct.sds_section3, isouter=True)
-                .join(SdsSection3.material_list, isouter=True)
-                .filter(
-                    (
-                        coalesce(func.lower(Sds.name), "")
-                        + coalesce(func.lower(SdsProduct.name), "")
-                        + coalesce(func.lower(SdsSection3Material.material_name), "")
-                        + coalesce(func.lower(SdsSection3Cas.cas_number), "")
-                    ).regexp_match(query)
-                )
-            )
+        if len(keywordList) > 0:
+            subquery = subquery.filter(Sds.uuid.in_(commonUuidList))
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
         if show_deleted_sds is False:
