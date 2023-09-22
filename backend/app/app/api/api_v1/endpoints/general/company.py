@@ -24,7 +24,6 @@ from app.crud.crud_stripe import (stripe_billing_portal_session_create,
                                   stripe_subscription_schedule_show,
                                   stripe_subscription_schedule_update,
                                   stripe_subscription_show)
-from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
@@ -2540,7 +2539,6 @@ def get_company_sdses(
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
         keywordList = [re.escape(k.lower()) for k in keywordList]
-        query = generateRegexQuery(keywordList)
 
         sdses = crud.sds.get_sdses(
             db,
@@ -2548,7 +2546,7 @@ def get_company_sdses(
             status_id_list=status_id_list,
             limit=limit,
             skip=page * limit,
-            query=query,
+            keywordList=keywordList,
             has_product=True,
             has_section1=False,
             has_section2=False,
@@ -2590,10 +2588,12 @@ def get_company_sdses_count(
             status_id_list = StatusId.to_list()
 
         keywordList = [re.escape(k.lower()) for k in keywordList]
-        query = generateRegexQuery(keywordList)
 
         count = crud.sds.count_sdses(
-            db, company_id=company_id, status_id_list=status_id_list, query=query
+            db,
+            company_id=company_id,
+            status_id_list=status_id_list,
+            keywordList=keywordList,
         )
 
         res = jsonable_encoder({"total": count,})

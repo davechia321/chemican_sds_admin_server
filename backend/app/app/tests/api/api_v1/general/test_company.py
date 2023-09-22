@@ -1669,8 +1669,6 @@ def test_analyze_sds_success(
 
         assert r.status_code == 200
 
-    time.sleep(5)
-
     sdses = crud.sds.get_sdses(
         db=db,
         company_id=create_company.uuid,

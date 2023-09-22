@@ -10,3 +10,9 @@ def generateRegexQuery(keywordList: List[str] = []) -> str:
     query += ".*$"
 
     return query
+
+
+def generateRegex(keyword: str = '') -> str:
+    query = f"^(?=.*{keyword}).*$"
+
+    return query
