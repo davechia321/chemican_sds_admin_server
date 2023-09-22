@@ -8,7 +8,6 @@ from app.api import deps
 from app.constant.constant import LIMIT
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
-from app.libs.query import generateRegexQuery
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.dateparser import parse_datetime_string
@@ -1376,37 +1375,36 @@ def get_sdses(
             page = 0
 
         keywordList = [re.escape(k.lower()) for k in keywordList]
-        query = generateRegexQuery(keywordList)
 
         sdses = crud.sds.get_sdses(
             db=db,
             skip=page * limit,
             limit=limit,
             status_id_list=status_id_list,
-            query=query,
             show_deleted_sds=show_deleted_sds,
+            keywordList=keywordList,
             has_product=True,
-            has_section1=True,
-            has_section2=True,
+            has_section1=False,
+            has_section2=False,
             has_section3=True,
-            has_section8=True,
-            has_section8_acgih=True,
-            has_section8_jsoh=True,
-            has_section8_dnel_dmel=True,
-            has_section9=True,
-            has_section14=True,
-            has_section15=True,
-            has_assistant_log=True,
-            has_assistant_log_cross_check=True,
-            has_assistant_cannot_assort=True,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_cannot_assort=False,
             has_sds_type=True,
         )
 
         total = crud.sds.count_sdses(
             db=db,
             status_id_list=status_id_list,
-            query=query,
             show_deleted_sds=show_deleted_sds,
+            keywordList=keywordList,
         )
 
         res = jsonable_encoder({"sdses": sdses, "total": total,})
