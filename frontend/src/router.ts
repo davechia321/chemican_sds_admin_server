@@ -149,7 +149,7 @@ export default new Router({
         if (isLoggedIn) {
           next();
         } else {
-          next({ name: 'login' });
+          next({ name: 'login', query: { redirect: to.fullPath } });
         }
       },
       children: [
