@@ -2053,6 +2053,7 @@ async def update_sds(
                             flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
                             flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
                             measurement_method=flash_point.measurement_method,
+                            deleted_at=flash_point.deleted_at,
                         )
                         for flash_point in section9.flash_point_list
                     ],
