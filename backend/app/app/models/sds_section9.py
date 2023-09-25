@@ -164,10 +164,18 @@ class SdsSection9(Base):
         "SdsProduct", back_populates="sds_section9_list", lazy="noload"
     )
     flash_point_list = relationship(
-        "SdsSection9FlashPoint", back_populates="sds_section9", lazy="noload", uselist=True
+        "SdsSection9FlashPoint",
+        back_populates="sds_section9",
+        lazy="noload",
+        uselist=True,
+        primaryjoin="and_(SdsSection9.id==SdsSection9FlashPoint.sds_section9_id, SdsSection9FlashPoint.deleted_at.is_(None))",  # noqa: E501
     )
     boiling_point_list = relationship(
-        "SdsSection9BoilingPoint", back_populates="sds_section9", lazy="noload", uselist=True
+        "SdsSection9BoilingPoint",
+        back_populates="sds_section9",
+        lazy="noload",
+        uselist=True,
+        primaryjoin="and_(SdsSection9.id==SdsSection9BoilingPoint.sds_section9_id, SdsSection9BoilingPoint.deleted_at.is_(None))",  # noqa: E501
     )
 
     def __init__(
