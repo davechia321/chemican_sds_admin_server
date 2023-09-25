@@ -379,7 +379,7 @@ import { TEMPERATURE_MINIMUM, TEMPERATURE_MAXIMUM } from '@/lib/constant';
 import { FormItem } from '@/interfaces/lib/model';
 import { formatInequality } from '@/lib/formatter';
 import { SdsSection3, SdsSection3Material, SdsSection3Cas } from '@/interfaces/model/admin/sds';
-import { NewSdsSection3Material } from '@/lib/constructor/model/admin/sds';
+import { NewSdsSection3Material } from '@/lib/constructor/model/general/sds';
 import {
   textFormList,
   compositionList,
