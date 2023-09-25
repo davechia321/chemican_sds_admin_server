@@ -986,7 +986,7 @@ import {
   NewSdsSection8ACGIH,
   NewSdsSection8JSOH,
   NewSdsSection8DNELDMEL,
-} from '@/lib/constructor/model/admin/sds'
+} from '@/lib/constructor/model/general/sds'
 
 import {
   textFormList,

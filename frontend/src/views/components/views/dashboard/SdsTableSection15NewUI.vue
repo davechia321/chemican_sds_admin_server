@@ -477,7 +477,7 @@ import {
   SdsSection15Cas,
   SdsSection15Material,
 } from '@/interfaces/model/admin/sds';
-import { NewSdsSection15 } from '@/lib/constructor/model/admin/sds';
+import { NewSdsSection15 } from '@/lib/constructor/model/general/sds';
 import { SdsSection3 } from '@/views/components/views/dashboard/SdsTableSection3Admin.vue';
 import {
   textFormList,

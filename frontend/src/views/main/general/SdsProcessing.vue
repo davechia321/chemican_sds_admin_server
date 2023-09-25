@@ -147,7 +147,7 @@ import { NavigationGuardNext, Route } from 'vue-router';
 
 import { FormItem } from '@/interfaces/lib/model';
 import { Sds } from '@/interfaces/model/general/sds';
-import { NewSds } from '@/lib/constructor/model/admin/sds';
+import { NewSds } from '@/lib/constructor/model/general/sds';
 import { StatusId } from '@/lib/enum';
 import { pdfDisplayOptions, statusList } from '@/lib/formItem';
 import { store } from '@/store/index';

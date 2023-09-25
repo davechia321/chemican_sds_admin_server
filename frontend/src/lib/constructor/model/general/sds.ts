@@ -1,4 +1,16 @@
-import { Sds, SdsSection9 } from '@/interfaces/model/general/sds';
+import {
+  Sds,
+  SdsSection1Importer,
+  SdsSection1Manufacturer,
+  SdsSection15,
+  SdsSection3,
+  SdsSection3Material,
+  SdsSection8,
+  SdsSection8ACGIH,
+  SdsSection8DNELDMEL,
+  SdsSection8JSOH,
+  SdsSection9,
+} from '@/interfaces/model/general/sds';
 
 export const NewSds: Sds = {
   id: 0,
@@ -26,6 +38,130 @@ export const NewSds: Sds = {
   },
 };
 
+export const NewSdsSection1Manufacturer: SdsSection1Manufacturer = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  name: '',
+  address: '',
+  phone: '',
+  email: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection1Importer: SdsSection1Importer = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  name: '',
+  address: '',
+  phone: '',
+  email: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection3: SdsSection3 = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  composition: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+  material_list: [],
+}
+
+export const NewSdsSection3Material: SdsSection3Material = {
+  id: 0,
+  sds_id: '',
+  sds_section3_id: 0,
+  material_name: '',
+  concentration: '',
+  encs_number: '',
+  ishl_number: '',
+  concentration_inequarity_sign_min: '',
+  concentration_inequarity_sign_max: '',
+  concentration_min: 0,
+  concentration_max: 0,
+  concentration_unit: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+  cas_list: [],
+}
+
+export const NewSdsSection8: SdsSection8 = {
+  id: 0,
+  sds_id: '',
+  skin_protection: '',
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection8ACGIH: SdsSection8ACGIH = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  category: '',
+  concentration: null,
+  concentration_unit: '',
+  concentration_note: '',
+  amount: null,
+  amount_unit: '',
+  amount_note: '',
+  other: '',
+  material_list: [],
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection8JSOH: SdsSection8JSOH = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  category_dust: '',
+  category_dust_respirable: '',
+  category_concentration: '',
+  concentration: null,
+  concentration_unit: '',
+  concentration_note: '',
+  amount: null,
+  amount_unit: '',
+  amount_note: '',
+  other: '',
+  material_list: [],
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection8DNELDMEL: SdsSection8DNELDMEL = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  category_user: '',
+  category_term: '',
+  category_dust_route: '',
+  category_measurement: '',
+  concentration: null,
+  concentration_unit: '',
+  concentration_note: '',
+  amount: null,
+  amount_unit: '',
+  amount_note: '',
+  other: '',
+  material_list: [],
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
 export const NewSdsSection9: SdsSection9 = {
   id: 0,
   sds_id: '',
@@ -37,6 +173,23 @@ export const NewSdsSection9: SdsSection9 = {
   measurement_method: '',
   flash_point_list: [],
   boiling_point_list: [],
+  created_at: '',
+  updated_at: '',
+  deleted_at: null,
+}
+
+export const NewSdsSection15: SdsSection15 = {
+  id: 0,
+  sds_id: '',
+  sds_product_id: 0,
+  applicable: false,
+  law: '',
+  regulation1: '',
+  regulation2: '',
+  regulation3: '',
+  regulation4: '',
+  regulation5: '',
+  material_list: [],
   created_at: '',
   updated_at: '',
   deleted_at: null,
