@@ -130,3 +130,15 @@ export const hasNoNullTextItem = (value: FormItem): boolean | string => {
 
   return true;
 };
+
+export const isFloat = (value: any): boolean | string =>
+  !!String(value).match(/^[-]?\d+(\.\d+)?$/) ||
+  '半角数字(小数を含む)のみ使用可能です';
+export const isFloatOrNull = (value: any): boolean | string => {
+  if (value == null) {
+    return true;
+  }
+  return !!String(value).match(/^[-]?\d+(\.\d+)?$/) ||
+  !!value == null ||
+  '半角数字(小数を含む)のみ使用可能です';
+}

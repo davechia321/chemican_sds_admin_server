@@ -139,6 +139,10 @@ export const skinProtectionList: Array<FormItem> = [
   { value: 'あり', text: 'あり' },
 ];
 
+export const materialNameList: Array<FormItem> = [
+  { value: '物質選択なし', text: '物質選択なし' },
+];
+
 export const section8ACGIHCateoryList: Array<FormItem> = [
   { value: '-', text: '-' },
   { value: 'TLV-TWA', text: 'TLV-TWA' },
@@ -215,6 +219,51 @@ export const section8JSOHCategoryDustRespirableList: Array<FormItem> = [
     value: 'その他 ; Other',
     text: 'その他 ; Other',
   },
+];
+
+export const section9FlashPointList: Array<FormItem> = [
+  { value: '℃', text: '℃（摂氏）' },
+  { value: '℉', text: '℉（華氏）' },
+  { value: 'K', text: 'K（ケルビン）' },
+];
+
+export const section9BoilingPointList: Array<FormItem> = [
+  { value: '℃', text: '℃（摂氏）' },
+  { value: '℉', text: '℉（華氏）' },
+  { value: 'K', text: 'K（ケルビン）' },
+];
+
+export const section9InequarityList: Array<FormItem> = [
+  { value: 1, text: 'と等しい(=)' },
+  { value: 2, text: '以上(≧)' },
+  { value: 3, text: 'より大きい(>)' },
+  { value: 4, text: '以下(≦)' },
+  { value: 5, text: '未満(<)' },
+  { value: 6, text: '以上(≧)、以下(≦)' },
+  { value: 7, text: '以上(≧)、未満(<)' },
+  { value: 8, text: 'より大きい(>)、以下(≦)' },
+  { value: 9, text: 'より大きい(>)、未満(<)' },
+];
+
+export const section15TypeList: Array<FormItem> = [
+  { value: true, text: '該当する' },
+  { value: false, text: '該当しない（非該当）' },
+];
+
+export const concentrationUnitList: Array<FormItem> = [
+  { value: '%', text: '%' },
+];
+
+export const concentrationInequarityList: Array<FormItem> = [
+  { value: 1, text: 'と等しい(=)' },
+  { value: 2, text: '以上(≧)' },
+  { value: 3, text: 'より大きい(>)' },
+  { value: 4, text: '以下(≦)' },
+  { value: 5, text: '未満(<)' },
+  { value: 6, text: '以上(≧)、以下(≦)' },
+  { value: 7, text: '以上(≧)、未満(<)' },
+  { value: 8, text: 'より大きい(>)、以下(≦)' },
+  { value: 9, text: 'より大きい(>)、未満(<)' },
 ];
 
 export const section2GhsBombList: Array<FormItem> = [

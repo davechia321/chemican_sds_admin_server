@@ -267,176 +267,176 @@ export default new Router({
         },
       ],
     },
-    {
-      path: '/admin',
-      component: () => import('./views/components/common/AdminLP.vue'),
-      children: [
-        {
-          path: 'login',
-          name: 'admin-login',
-          // route level code-splitting
-          // this generates a separate chunk (about.[hash].js) for this route
-          // which is lazy-loaded when the route is visited.
-          component: () =>
-            import(
-              /* webpackChunkName: "login" */ './views/main/admin/Login.vue'
-            ),
-        },
-      ],
-    },
-    {
-      path: '/admin/dashboard',
-      name: 'adminDashboard',
-      component: () => import('./views/main/admin/Dashboard.vue'),
-      beforeEnter: async (to: Route, from: Route, next) => {
-        const isLoggedIn = await isLogin();
-        const hasAdminOrAssistantRole = await readIsAssistantAndMore(store);
+    // {
+    //   path: '/admin',
+    //   component: () => import('./views/components/common/AdminLP.vue'),
+    //   children: [
+    //     {
+    //       path: 'login',
+    //       name: 'admin-login',
+    //       // route level code-splitting
+    //       // this generates a separate chunk (about.[hash].js) for this route
+    //       // which is lazy-loaded when the route is visited.
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "login" */ './views/main/admin/Login.vue'
+    //         ),
+    //     },
+    //   ],
+    // },
+    // {
+    //   path: '/admin/dashboard',
+    //   name: 'adminDashboard',
+    //   component: () => import('./views/main/admin/Dashboard.vue'),
+    //   beforeEnter: async (to: Route, from: Route, next) => {
+    //     const isLoggedIn = await isLogin();
+    //     const hasAdminOrAssistantRole = await readIsAssistantAndMore(store);
 
-        if (isLoggedIn && hasAdminOrAssistantRole) {
-          next();
-        } else {
-          next({ name: 'sdsList' });
-        }
-      },
-      children: [
-        {
-          path: 'users',
-          name: 'adminUsers',
-          beforeEnter: async (to: Route, from: Route, next) => {
-            const hasAdminRole = await readIsAdmin(store);
+    //     if (isLoggedIn && hasAdminOrAssistantRole) {
+    //       next();
+    //     } else {
+    //       next({ name: 'sdsList' });
+    //     }
+    //   },
+    //   children: [
+    //     {
+    //       path: 'users',
+    //       name: 'adminUsers',
+    //       beforeEnter: async (to: Route, from: Route, next) => {
+    //         const hasAdminRole = await readIsAdmin(store);
 
-            if (hasAdminRole) {
-              next();
-            } else {
-              next({ name: 'adminSdsBeforeStart' });
-            }
-          },
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/AdminUsers.vue'
-            ),
-        },
-        {
-          path: 'sds/index/assort',
-          name: 'adminSdsAssort',
-          beforeEnter: async (to: Route, from: Route, next) => {
-            const hasRole = await readIsAssistantAndMore(store);
+    //         if (hasAdminRole) {
+    //           next();
+    //         } else {
+    //           next({ name: 'adminSdsBeforeStart' });
+    //         }
+    //       },
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/AdminUsers.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/assort',
+    //       name: 'adminSdsAssort',
+    //       beforeEnter: async (to: Route, from: Route, next) => {
+    //         const hasRole = await readIsAssistantAndMore(store);
 
-            if (hasRole) {
-              next();
-            } else {
-              next({ name: 'adminSdsBeforeStart' });
-            }
-          },
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAssort.vue'
-            ),
-        },
-        {
-          path: 'sds/index/before-start',
-          name: 'adminSdsBeforeStart',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListBeforeStart.vue'
-            ),
-        },
-        {
-          path: 'sds/index/processing',
-          name: 'adminSdsProcessing',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListProcessing.vue'
-            ),
-        },
-        {
-          path: 'sds/index/completed',
-          name: 'adminSdsCompleted',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCompleted.vue'
-            ),
-        },
-        {
-          path: 'sds/upload/:fileUuid',
-          name: 'adminSdsUpload',
-          props: true,
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsUpload.vue'
-            ),
-        },
-        {
-          path: 'sds/completed/:fileUuid',
-          name: 'adminSdsCompletedDetail',
-          props: true,
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCompleted.vue'
-            ),
-        },
-        {
-          path: 'sds/index/crosscheck',
-          name: 'adminSdsCrossCheckBeforeStart',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListBeforeCrossCheck.vue'
-            ),
-        },
-        {
-          path: 'sds/index/crosscheck/processing',
-          name: 'adminSdsCrossCheckProcessing',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCrossCheckProcessing.vue'
-            ),
-        },
-        {
-          path: 'sds/index/crosscheck/completed',
-          name: 'adminSdsCrossCheckCompleted',
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCrossCheckCompleted.vue'
-            ),
-        },
-        {
-          path: 'sds/index/crosscheck/processing/:sdsId',
-          name: 'adminSdsCrossCheckDetail',
-          props: true,
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCrossCheckDetail.vue'
-            ),
-        },
-        {
-          path: 'dynamiclist',
-          name: 'adminDynamicList',
-          props: true,
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/AdminDynamicList.vue'
-            ),
-        },
-        {
-          path: 'sds/index/all',
-          name: 'adminSdsList',
-          props: true,
-          component: () =>
-            import(
-              /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAdmin.vue'
-            ),
-          beforeEnter: async (to: Route, from: Route, next) => {
-            const hasAdminRole = await readIsManagerAndMore(store);
+    //         if (hasRole) {
+    //           next();
+    //         } else {
+    //           next({ name: 'adminSdsBeforeStart' });
+    //         }
+    //       },
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAssort.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/before-start',
+    //       name: 'adminSdsBeforeStart',
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListBeforeStart.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/processing',
+    //       name: 'adminSdsProcessing',
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListProcessing.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/completed',
+    //       name: 'adminSdsCompleted',
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCompleted.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/upload/:fileUuid',
+    //       name: 'adminSdsUpload',
+    //       props: true,
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsUpload.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/completed/:fileUuid',
+    //       name: 'adminSdsCompletedDetail',
+    //       props: true,
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCompleted.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/crosscheck',
+    //       name: 'adminSdsCrossCheckBeforeStart',
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListBeforeCrossCheck.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/crosscheck/processing',
+    //       name: 'adminSdsCrossCheckProcessing',
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCrossCheckProcessing.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/crosscheck/completed',
+    //       name: 'adminSdsCrossCheckCompleted',
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListCrossCheckCompleted.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/crosscheck/processing/:sdsId',
+    //       name: 'adminSdsCrossCheckDetail',
+    //       props: true,
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsCrossCheckDetail.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'dynamiclist',
+    //       name: 'adminDynamicList',
+    //       props: true,
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/AdminDynamicList.vue'
+    //         ),
+    //     },
+    //     {
+    //       path: 'sds/index/all',
+    //       name: 'adminSdsList',
+    //       props: true,
+    //       component: () =>
+    //         import(
+    //           /* webpackChunkName: "sds-list" */ './views/main/admin/SdsListAdmin.vue'
+    //         ),
+    //       beforeEnter: async (to: Route, from: Route, next) => {
+    //         const hasAdminRole = await readIsManagerAndMore(store);
 
-            if (hasAdminRole) {
-              next();
-            } else {
-              next({ name: 'adminSdsBeforeStart' });
-            }
-          },
-        },
-      ],
-    },
+    //         if (hasAdminRole) {
+    //           next();
+    //         } else {
+    //           next({ name: 'adminSdsBeforeStart' });
+    //         }
+    //       },
+    //     },
+    //   ],
+    // },
     {
       path: '/*',
       redirect: '/',
