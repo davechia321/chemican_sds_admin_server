@@ -1360,6 +1360,7 @@ def get_sdses(
     page: Optional[int] = Query(None),
     keywordList: List[str] = Query(default=[]),
     status_id_list: Optional[List[int]] = Query(None),
+    company_id: str = Query(default=""),
     show_deleted_sds: bool = Query(default=False),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
@@ -1383,6 +1384,7 @@ def get_sdses(
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
             keywordList=keywordList,
+            company_id=company_id,
             has_product=True,
             has_section1=False,
             has_section2=False,
@@ -1402,6 +1404,7 @@ def get_sdses(
 
         total = crud.sds.count_sdses(
             db=db,
+            company_id=company_id,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
             keywordList=keywordList,
