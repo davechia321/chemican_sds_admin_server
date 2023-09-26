@@ -1404,6 +1404,7 @@ def get_sdses(
 
         total = crud.sds.count_sdses(
             db=db,
+            company_id=company_id,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
             keywordList=keywordList,
