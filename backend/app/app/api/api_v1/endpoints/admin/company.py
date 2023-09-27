@@ -79,11 +79,6 @@ def get_companies(
             limit=limit,
         )
 
-        # ASSISTANTは企業名が見えないようにする
-        if current_user.role_id == RoleId.ASSISTANT:
-            for i in range(len(companies)):
-                companies[i].name = ""
-
         return JSONResponse(content=jsonable_encoder(companies))
 
     except Exception as e:
