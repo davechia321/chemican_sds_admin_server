@@ -70,7 +70,7 @@ def test_get_companies_as_assistant_success(
     assert len(response) == 2
 
     for company in response:
-        assert company["name"] == ""
+        assert company["name"] != ""
 
 
 def test_get_admin_company_sds_data_success(
