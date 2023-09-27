@@ -833,14 +833,14 @@ export default defineComponent({
         await doFetchCompanySdsesCount();
         await doFetchCompanySdsesCountWithCondition();
 
-        currentIndex.value = companyFiles.value.findIndex(
+        currentIndex.value = sdses.value.findIndex(
           (x) => x.uuid === router.currentRoute.query.uuid
         );
-        const item = companyFiles.value.find(
+        const item = sdses.value.find(
           (x) => x.uuid === router.currentRoute.query.uuid
         );
         if (item) {
-          showSdsDetail(item, companyFiles.value.indexOf(item));
+          showSdsDetail(item, sdses.value.indexOf(item));
         }
       } else {
         await doFetchCompanySdses();
