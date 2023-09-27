@@ -434,7 +434,13 @@ export const actionsMain = {
       router.currentRoute.path === '/login' ||
       router.currentRoute.path === '/signup'
     ) {
-      router.push({ name: 'sdsUpload' });
+
+      const redirect = router.currentRoute.query.redirect
+      if (typeof redirect === 'string' && redirect.startsWith('/')) {
+        router.push({ path: redirect })
+      } else {
+        router.push({ name: 'sdsUpload' })
+      }
     }
   },
   async removeNotification(
