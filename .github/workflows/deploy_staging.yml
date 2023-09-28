@@ -187,7 +187,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `sds_scanのStagingへのデプロイが完了しました。結果は ${{ job.status }}! \n\n[最新のコミットメッセージ]\n ${{ env.COMMIT_MESSAGE }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}`,
+                text: '${{ job.status }}' === 'success' ? `sds_scanのStagingへのデプロイが成功しました。\nVPN接続して https://stg.sdsocr.com の確認を行ってください。 \n\n[最新のコミットメッセージ]\n ${{ env.COMMIT_MESSAGE }} \n[コミット内容]\n https://github.com/${{ github.repository }}/commit/${{ github.sha }}` : `sds_scanのStagingへのデプロイが失敗しました！\nGithub ActionsのURL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`
               }]
             }
         env:
