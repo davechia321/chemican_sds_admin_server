@@ -178,7 +178,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `<!here> sds_scanのProductionへのデプロイが完了しました。結果は ${{ job.status }}! \n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}`,
+                text: '${{ job.status }}' === 'success' ? `<!here> sds_scanのProductionへのデプロイが成功しました。\n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}` : `sds_scanのProductionへのデプロイが失敗しました！\nGithub ActionsのURL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`
               }]
             }
         env:
