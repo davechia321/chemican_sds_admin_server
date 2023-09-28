@@ -31,6 +31,16 @@ jobs:
         with:
           fetch-depth: 0  # fetch all history so we can access tags
 
+      # リリース名を取得するために、リリースAPIを呼び出す
+      - id: get_release_info
+        run: |
+          release_info=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+                      "https://api.github.com/repos/${{ github.repository }}/releases/latest")
+          release_name=$(echo "$release_info" | jq -r '.name')
+          release_tag=$(echo "$release_info" | jq -r '.tag_name')
+          echo "RELEASE_NAME=$release_name" >> $GITHUB_ENV
+          echo "RELEASE_URL=https://github.com/${{ github.repository }}/releases/tag/$release_tag" >> $GITHUB_ENV
+
       # どのフォルダに変更があったかを検知
       - name: Check changes in directories
         id: diff
@@ -55,6 +65,7 @@ jobs:
           # GCP Service Accountの認証
           gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
           gcloud config set project sds-scan
+
       # SLACK_WEBHOOK_URLを環境変数にセット
       - name: 'Get WEBHOOK_URL from Google Cloud Secret Manager'
         run: echo "SLACK_WEBHOOK_URL=$(gcloud secrets versions access latest --secret='SLACK_WEBHOOK_URL_ENG')" >> $GITHUB_ENV
@@ -155,17 +166,6 @@ jobs:
       - name: Deploy to Google Cloud Run
         run: |
           ./scripts/deploy.backend.sh prod
-      
-      # リリース名を取得するために、リリースAPIを呼び出す
-      - id: get_release_info
-        run: |
-          release_info=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-                      "https://api.github.com/repos/${{ github.repository }}/releases/latest")
-          release_name=$(echo "$release_info" | jq -r '.name')
-          release_tag=$(echo "$release_info" | jq -r '.tag_name')
-          echo "RELEASE_NAME=$release_name" >> $GITHUB_ENV
-          echo "RELEASE_URL=https://github.com/${{ github.repository }}/releases/tag/$release_tag" >> $GITHUB_ENV
-
       
       # Slackに通知
       - name: Notify Slack

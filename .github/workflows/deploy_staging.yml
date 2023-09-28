@@ -31,6 +31,12 @@ jobs:
         with:
           fetch-depth: 0  # fetch all history so we can access tags
 
+      # 最新のコミットメッセージを取得
+      - id: get_commit
+        run: |
+          msg=$(git log --format=%B -n 1 | sed 's/[\/&: ]/\\&/g' | tr '\n' ' ')
+          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
+      
       # どのフォルダに変更があったかを検知
       - name: Check changes in directories
         id: diff
@@ -169,12 +175,6 @@ jobs:
           ./scripts/deploy.backend.sh stg
         env:
           BACKEND_CHANGED: ${{ env.BACKEND_CHANGED }}
-      
-      # 最新のコミットメッセージを取得
-      - id: get_commit
-        run: |
-          msg=$(git log --format=%B -n 1 | sed 's/[\/&: ]/\\&/g' | tr '\n' ' ')
-          echo "COMMIT_MESSAGE=${msg}" >> $GITHUB_ENV
       
       # Slackに通知
       - name: Notify Slack
