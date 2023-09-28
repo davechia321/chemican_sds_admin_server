@@ -69,44 +69,11 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `リリースタグが作成されたので、Productionへデプロイを開始します。`,
+                text: `sds_scanリポジトリにリリースタグが作成されたので、Productionへデプロイを開始します。`,
               }]
             }
         env:
           SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
-
-      #frontend依存関係のインストール
-      - name: Set up Node.js 18.14.0
-        uses: actions/setup-node@v2
-        with:
-          node-version: 18.14.0
-
-      - name: Install dependencies
-        run: |
-          cd frontend
-          npm ci
-
-      #frontend用のGCP Service Accountの認証
-      - name: 'GCP Service Account Authorization for Firebase'
-        id: auth_firebase
-        uses: 'google-github-actions/auth@v1'
-        with:
-          credentials_json: '${{ secrets.GCP_FIREBASE_PROD_SA_KEY }}'
-
-      - name: 'Set up Cloud SDK'
-        uses: 'google-github-actions/setup-gcloud@v1'
-
-      #frontendをfirebaseにデプロイ
-      - name: Install Firebase CLI
-        run: npm install -g firebase-tools
-
-      - name: Build and Deploy to Firebase
-        run: |
-          # GCP Service Accountの認証
-          gcloud auth activate-service-account --key-file="$GOOGLE_APPLICATION_CREDENTIALS"
-         
-          # 環境変数の読み込みとデプロイ
-          ./scripts/deploy.frontend.sh prod
 
       # backend用のGCP Service Accountの認証
       - name: 'GCP Service Account Authorization for Backend'
@@ -202,6 +169,7 @@ jobs:
       
       # Slackに通知
       - name: Notify Slack
+        if: ${{ always() }}
         uses: 8398a7/action-slack@v3
         with:
           status: custom
@@ -210,7 +178,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `<!here> Productionへのデプロイが完了しました。結果は ${{ job.status }}! \n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}`,
+                text: `<!here> sds_scanのProductionへのデプロイが完了しました。結果は ${{ job.status }}! \n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}`,
               }]
             }
         env:
