@@ -80,7 +80,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: `sds_scanリポジトリにリリースタグが作成されたので、Productionへデプロイを開始します。`,
+                text: `sds_scanリポジトリにリリースタグが作成されたので、Productionへデプロイを開始します。\nデプロイ中のジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`,
               }]
             }
         env:
@@ -178,7 +178,7 @@ jobs:
             {
               attachments: [{
                 color: '${{ job.status }}' === 'success' ? 'good' : '${{ job.status }}' === 'failure' ? 'danger' : 'warning',
-                text: '${{ job.status }}' === 'success' ? `<!here> sds_scanのProductionへのデプロイが成功しました。\n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}` : `<!here> sds_scanのProductionへのデプロイが失敗しました！\n失敗したjob: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }} \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}`
+                text: '${{ job.status }}' === 'success' ? `<!here> sds_scanのProductionへのデプロイが成功しました。\n今すぐ https://sdsocr.com の確認を行ってください! \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}` : `<!here> sds_scanのProductionへのデプロイが失敗しました！\n失敗したジョブ: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }} \n\n[リリース名]\n ${{ env.RELEASE_NAME }} \n[リリース内容]\n ${{ env.RELEASE_URL }}`
               }]
             }
         env:
