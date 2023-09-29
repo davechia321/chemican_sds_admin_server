@@ -17,7 +17,8 @@ from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_section as admin_sds_section
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
 from app.api.api_v1.endpoints.admin import users as admin_user
-from app.api.api_v1.endpoints.general import (company, dynamic_list,
+from app.api.api_v1.endpoints.general import (company, create_simple,
+                                              dynamic_list,
                                               dynamic_list_result, info, login,
                                               sds, signup, stripe, users,
                                               utils)
@@ -26,6 +27,9 @@ from fastapi import APIRouter
 
 api_router = APIRouter()
 # general用API
+api_router.include_router(
+    create_simple.router, prefix="/create_simple", tags=["create_simple"]
+)
 api_router.include_router(signup.router, prefix="/signup", tags=["signup"])
 api_router.include_router(info.router, prefix="/info", tags=["info"])
 api_router.include_router(login.router, tags=["login"])
