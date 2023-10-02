@@ -12,7 +12,7 @@ from app.core.config import settings
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -50,12 +50,19 @@ def get_create_simple_files(
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
     current_user: User = Depends(deps.get_current_active_user),
+    client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
     try:
         temp_dir = tempfile.mkdtemp(dir="/tmp")
         os.makedirs(temp_dir, exist_ok=True)
         
         sds = crud.sds.get_sds(db=db, uuid=sds_id, has_product=True, has_section3=True)
+
+        if sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
+        if current_user.company_id != sds.company_id:
+            return JSONResponse(status_code=403, content="Not Authenticated",)
 
         cas_count = 0
         cannot_create_count = 0

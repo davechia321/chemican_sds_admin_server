@@ -7,8 +7,7 @@ import boto3
 import pytest
 import requests
 from app import crud, schemas
-from app.constant.enum import (LanguageId, PlanId, RoleId,
-                               StatusId)
+from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
@@ -3284,6 +3283,376 @@ def create_sds_second_check_done() -> Sds:
                                         sds_id=None,
                                         sds_section8_acgih_material_id=None,
                                         cas_number="123-111-4444",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+            ),
+        ],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                sds_id=customer_company_sds_uuid, skin_protection="あり",
+            )
+        ],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+        ),
+        sds_type=schemas.sds_type.SdsTypeCreate(
+            sds_id=customer_company_sds_uuid,
+            language_id=LanguageId.JA,
+            fee=0,
+            is_embedded=False,
+            deleted_at=None,
+        ),
+    )
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_cannot_assort=True,
+        has_sds_type=True,
+    )  # noqa: F841
+    res = copy.deepcopy(sds)
+
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_sds_second_check_done2() -> Sds:
+    session = SessionLocal()
+    sds_in = schemas.sds.SdsCreate(
+        uuid=customer_company_sds_uuid,
+        company_id=customer_company_uuid,
+        deleted_at=None,
+        name=customer_company_sds_name,
+        timestamp=customer_company_sds_timestamp,
+        updated_by=customer_company_user_uuid,
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
+        status_id=StatusId.SECOND_CHECK_DONE,
+        note=customer_company_sds_note,
+        sds_products=[
+            schemas.sds_product.SdsProductCreate(
+                name="customer_company_sds_uuid",
+                sds_id=customer_company_sds_uuid,
+                deleted_at=None,
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    bomb=False,
+                    fire=False,
+                    fire_circle=False,
+                    gas=False,
+                    toxic=False,
+                    corrosion=False,
+                    exclamation=False,
+                    health=False,
+                    environment=False,
+                    signal_words="",
+                ),
+                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    deleted_at=None,
+                    explosives="",
+                    flammable_gases="",
+                    aerosols="",
+                    oxidizing_gases="",
+                    gases_under_pressure="",
+                    flammable_liquids="",
+                    flammable_solids="",
+                    self_reactive="",
+                    pyrophoric_liquids="",
+                    pyrophoric_solids="",
+                    self_heating="",
+                    substances_and_mixtures="",
+                    oxidizing_liquids="",
+                    oxidizing_solids="",
+                    organic_peroxides="",
+                    corrosive_to_metals="",
+                    desensitized_explosives="",
+                    acute_toxicity_oral="",
+                    acute_toxicity_dermal="",
+                    acute_toxicity_inhalation_gases="",
+                    acute_toxicity_inhalation_vapours="",
+                    acute_toxicity_inhalation_dusts="",
+                    acute_toxicity_inhalation_mists="",
+                    skin_corrosion_irritation="",
+                    serious_eye_damage_irritation="",
+                    respiratory_sensitization="",
+                    skin_sensitization="",
+                    germ_cell_mutagenicity="",
+                    carcinogenicity="",
+                    aspiration_hazard="",
+                    hazardous_to_the_aquatic_environment_acute="",
+                    hazardous_to_the_aquatic_environment_long_term="",
+                    hazardous_to_the_ozone_layer="",
+                ),
+                sds_section2_ghs_reproductive_toxicities=[
+                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section2_ghs_toxicity_repeated_exposures=[
+                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section2_ghs_toxicity_single_exposures=[
+                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                    )
+                ],
+                sds_section3=schemas.sds_section3.SdsSection3Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    deleted_at=None,
+                    composition="単一成分",
+                    material_list=[
+                        schemas.sds_section3.SdsSection3MaterialCreate(
+                            id=0,
+                            sds_id=customer_company_sds_uuid,
+                            sds_section3_id=0,
+                            material_name="エタノール",
+                            concentration="10% >",
+                            encs_number="1234",
+                            ishl_number="9876",
+                            concentration_inequarity_sign_min="<",
+                            concentration_inequarity_sign_max="<",
+                            concentration_unit="%",
+                            concentration_min=2.5,
+                            concentration_max=90.5,
+                            cas_list=[
+                                schemas.sds_section3.SdsSection3CasCreate(
+                                    cas_number="50-00-0", deleted_at=None,
+                                ),
+                            ],
+                        )
+                    ],
+                ),
+                sds_section1_importers=[
+                    schemas.sds_section1.SdsSection1ImporterCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="田中商事株式会社",
+                        address="東京都中央区築地1-2-3",
+                        phone="012-333-333",
+                        email="example@example.com",
+                    ),
+                ],
+                sds_section1_manufacturers=[
+                    schemas.sds_section1.SdsSection1ManufacturerCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        name="富士陶業株式会社",
+                        address="静岡県大和1-3-3",
+                        phone="084-587-8201",
+                        email="example@example.com",
+                    ),
+                ],
+                sds_section8_jsoh_list=[
+                    schemas.sds_section8.SdsSection8JSOHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_concentration="許容濃度の記載あり",
+                        category_dust="第1種粉塵",
+                        category_dust_respirable="吸引性粉塵・粉塵",
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_jsoh_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_jsoh_material_id=None,
+                                        cas_number="50-00-0",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section8_dnel_dmel_list=[
+                    schemas.sds_section8.SdsSection8DNELDMELCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category_user="作業者",
+                        category_term="Long-term",
+                        category_dust_route="経皮 / Dermal",
+                        category_measurement="Systemic",
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="その他",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
+                                sds_id=None,
+                                sds_section8_dnel_dmel_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
+                                        sds_id=None,
+                                        sds_section8_dnel_dmel_material_id=None,
+                                        cas_number="50-00-0",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section8_acgih_list=[
+                    schemas.sds_section8.SdsSection8ACGIHCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        category="TLV-TWA",
+                        concentration=200,
+                        concentration_note="許容濃度の記載あり",
+                        concentration_unit="ppm",
+                        amount=20,
+                        amount_note="許容濃度の記載あり",
+                        amount_unit="mg/m3",
+                        other="コメント",
+                        material_list=[
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="50-00-0",
+                                    )
+                                ],
+                            ),
+                        ],
+                    )
+                ],
+                sds_section9_list=[
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
+                        boiling_point_list=[
+                            schemas.sds_section9.SdsSection9BoilingPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                boiling_point=f"{k}",
+                                boiling_point_unit=f"{k}",
+                                boiling_point_min=k,
+                                boiling_point_max=k,
+                                boiling_point_inequarity_sign_min=f"{k}",
+                                boiling_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
+                    ),
+                    schemas.sds_section9.SdsSection9Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        condition="気体",
+                        flash_point="1200℃",
+                        physical_condition="気体",
+                        form="気体",
+                        measurement_method="COC",
+                        flash_point_list=[
+                            schemas.sds_section9.SdsSection9FlashPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                flash_point=f"{k}",
+                                flash_point_unit=f"{k}",
+                                flash_point_min=k,
+                                flash_point_max=k,
+                                flash_point_inequarity_sign_min=f"{k}",
+                                flash_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
+                        boiling_point_list=[
+                            schemas.sds_section9.SdsSection9BoilingPointCreate(
+                                sds_id=customer_company_sds_uuid,
+                                sds_section9_id=0,
+                                boiling_point=f"{k}",
+                                boiling_point_unit=f"{k}",
+                                boiling_point_min=k,
+                                boiling_point_max=k,
+                                boiling_point_inequarity_sign_min=f"{k}",
+                                boiling_point_inequarity_sign_max=f"{k}",
+                                measurement_method=f"{k}",
+                            )
+                            for k in range(3)
+                        ],
+                    ),
+                ],
+                sds_section15_list=[
+                    schemas.sds_section15.SdsSection15Create(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=None,
+                        law="law",
+                        regulation1="regulation1",
+                        regulation2="regulation2",
+                        regulation3="regulation3",
+                        regulation4="regulation4",
+                        regulation5="regulation5",
+                        applicable=True,
+                        material_list=[
+                            schemas.sds_section15.SdsSection15MaterialCreate(
+                                sds_id=None,
+                                sds_section8_acgih_id=None,
+                                material_name="エタノール",
+                                cas_list=[
+                                    schemas.sds_section15.SdsSection15CasCreate(
+                                        sds_id=None,
+                                        sds_section8_acgih_material_id=None,
+                                        cas_number="50-00-0",
                                     )
                                 ],
                             ),
