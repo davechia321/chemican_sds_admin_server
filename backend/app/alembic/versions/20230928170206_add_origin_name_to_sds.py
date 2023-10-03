@@ -5,9 +5,8 @@ Revises: 9d525020f525
 Create Date: 2023-09-28 17:02:06.074816
 
 """
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = '72645c8d19bc'
@@ -18,15 +17,15 @@ depends_on = None
 
 def upgrade():
     op.add_column(
-        "sds", sa.Column("original_name", sa.String(), server_default="",),
+        "sds", sa.Column("replaced_name", sa.String(), server_default="",),
     )
-    op.create_index(op.f("idx_original_name"), "sds", ["original_name"], unique=False)
+    op.create_index(op.f("idx_replaced_name"), "sds", ["replaced_name"], unique=False)
     op.execute(
-        'UPDATE sds SET original_name = name;'  # noqa
+        'UPDATE sds SET replaced_name = name;'  # noqa
     )
     pass
 
 
 def downgrade():
-    op.drop_column("sds", "original_name")
+    op.drop_column("sds", "replaced_name")
     pass
