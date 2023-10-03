@@ -287,8 +287,8 @@ class SdsUpdateBodySection3Material(BaseModel):
     concentration_inequarity_sign_min: str
     concentration_inequarity_sign_max: str
     concentration_unit: str
-    concentration_min: float
-    concentration_max: float
+    concentration_min: Optional[float]
+    concentration_max: Optional[float]
     deleted_at: Optional[str]
     cas_list: List[SdsUpdateBodySection3Cas]
 
