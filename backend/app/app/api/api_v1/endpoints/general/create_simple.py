@@ -70,27 +70,30 @@ def get_create_simple_files(
 
         for product in sds.sds_products:
             for section3 in product.sds_section3.material_list:
-                for cas in section3.cas_list:
-
-                    # CAS番号の形式をチェック
-                    if not re.match(CAS_REGEX, cas.cas_number):
-                        continue
-                    name = remove_last_pdf_extension(sds.name)
-                    output_file_name = f"{cas.cas_number}_{name}.xlsm"
-                    output_file_path = os.path.join(temp_dir, output_file_name)
-
-                    shutil.copy("create_simple.xlsm", output_file_path)
-
-                    workbook = openpyxl.load_workbook(output_file_path, keep_vba=True)
-                    sheet = workbook["リスクアセスメントシート"]
-                    sheet["D10"] = product.name
-                    sheet["D12"] = cas.cas_number
-                    workbook.save(output_file_path)
-
-                    cas_count += 1
-
+                
+                # CAS番号が一つもない場合はスキップ
                 if all(not re.search(CAS_REGEX, cas.cas_number) for cas in section3.cas_list):
                     cannot_create_count += 1
+                    continue
+
+                for cas in section3.cas_list:
+
+                    # CAS番号の形式をチェック -> エクセル出力
+                    if re.match(CAS_REGEX, cas.cas_number):
+                        name = remove_last_pdf_extension(sds.name)
+                        output_file_name = f"{cas.cas_number}_{name}.xlsm"
+                        output_file_path = os.path.join(temp_dir, output_file_name)
+
+                        shutil.copy("create_simple.xlsm", output_file_path)
+
+                        workbook = openpyxl.load_workbook(output_file_path, keep_vba=True)
+                        sheet = workbook["リスクアセスメントシート"]
+                        sheet["D10"] = product.name
+                        sheet["D12"] = cas.cas_number
+                        workbook.save(output_file_path)
+
+                        cas_count += 1
+
 
         create_work_step_txt(temp_dir, sds, cas_count, cannot_create_count)
 
