@@ -4,14 +4,6 @@ import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
-from dateutil.relativedelta import relativedelta
-from fastapi import APIRouter, Body, Depends, Query, status
-from fastapi.encoders import jsonable_encoder
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from pydantic.networks import EmailStr
-from sqlalchemy.orm import Session
-
 from app import crud, schemas
 from app.api import deps
 from app.constant.enum import PlanId, RoleId
@@ -19,11 +11,18 @@ from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
+from app.plugin.cloud_logger import CloudLogger
 from app.plugin.dateparser import parse_datetime_string
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
-from app.plugin.cloud_logger import CloudLogger
+from dateutil.relativedelta import relativedelta
+from fastapi import APIRouter, Body, Depends, Query, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from pydantic.networks import EmailStr
+from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -132,11 +131,10 @@ def get_admin_company_sds_pdf(
                 content="Bad Request",
             )
 
-        filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
-        filename = f"{sds.timestamp}.{sds.name}"
+        filepath = f"sds/{company_id}/{sds.timestamp}.{sds.replaced_name}"
 
         # Cloud Storageから署名付きURLを取得
-        content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
+        content = crud.crud_storage.get_file(filepath=filepath)
 
         res = jsonable_encoder(
             {
