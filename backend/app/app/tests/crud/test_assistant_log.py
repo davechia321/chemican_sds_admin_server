@@ -80,6 +80,7 @@ def test_update_assistant_log(
 
         assert log.sds.uuid == create_sds_assort.uuid
         assert log.sds.name == create_sds_assort.name
+        assert log.sds.replaced_name == create_sds_assort.replaced_name
         assert log.sds.timestamp == create_sds_assort.timestamp
         assert log.sds.company_id == create_sds_assort.company_id
         assert log.sds.published_at == create_sds_assort.published_at
@@ -117,6 +118,7 @@ def test_get_assistant_logs(
 
         assert log.sds.uuid == create_sds_assort.uuid
         assert log.sds.name == create_sds_assort.name
+        assert log.sds.replaced_name == create_sds_assort.replaced_name
         assert log.sds.timestamp == create_sds_assort.timestamp
         assert log.sds.company_id == create_sds_assort.company_id
         assert log.sds.published_at == create_sds_assort.published_at

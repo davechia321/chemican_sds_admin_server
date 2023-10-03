@@ -297,6 +297,7 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
     assert sds.status_id != create_sds_assort.status_id
     assert sds.uuid == create_sds_assort.uuid
     assert sds.name == create_sds_assort.name
+    assert sds.replaced_name == create_sds_assort.replaced_name
     assert sds.timestamp == create_sds_assort.timestamp
     assert sds.company_id == create_sds_assort.company_id
     assert sds.updated_by == create_sds_assort.updated_by

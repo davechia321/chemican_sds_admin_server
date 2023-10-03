@@ -8,7 +8,8 @@ import pytest
 from app import crud
 from app.constant.enum import PlanId, RoleId, StatusId
 from app.core.config import settings
-from app.models import Company, Sds, SdsProduct, SdsSection3, SdsSection3Material, SdsSection9, User
+from app.models import (Company, Sds, SdsProduct, SdsSection3,
+                        SdsSection3Material, SdsSection9, User)
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_department,
@@ -1335,6 +1336,7 @@ def test_post_sds_get_signed_url_success(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "upload_filename": upload_filename,
             "timestamp": timestamp,
             "note": customer_company_sds_note,
@@ -1376,6 +1378,7 @@ def test_post_sds_get_signed_url_fail_with_storage_api(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1410,6 +1413,7 @@ def test_post_sds_get_signed_url_success_with_free_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1444,6 +1448,7 @@ def test_post_sds_get_signed_url_fail_with_free_and_over_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1478,6 +1483,7 @@ def test_post_sds_get_signed_url_success_with_starter_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1511,6 +1517,7 @@ def test_post_sds_get_signed_url_fail_with_starter_and_over_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1545,6 +1552,7 @@ def test_post_sds_get_signed_url_success_with_business_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1579,6 +1587,7 @@ def test_post_sds_get_signed_url_fail_with_business_and_over_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1613,6 +1622,7 @@ def test_post_sds_get_signed_url_success_with_enterprise_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1656,6 +1666,7 @@ def test_analyze_sds_success(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1694,6 +1705,7 @@ def test_analyze_sds_success(
     for sds in sdses:
         assert sds.uuid == sds_uuid
         assert sds.name == filename
+        assert sds.replaced_name == filename
         assert sds.company_id == create_company.uuid
         assert sds.updated_by == create_user.uuid
         assert sds.deleted_at is None
@@ -1731,6 +1743,7 @@ def test_analyze_sds_fail_with_request_from_other_company(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1786,6 +1799,7 @@ def test_analyze_sds_success_with_free_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1820,6 +1834,7 @@ def test_analyze_sds_fail_with_free_and_over_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1854,6 +1869,7 @@ def test_analyze_sds_success_with_growth_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1888,6 +1904,7 @@ def test_analyze_sds_fail_with_growth_and_over_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1922,6 +1939,7 @@ def test_analyze_sds_success_with_starter_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1956,6 +1974,7 @@ def test_analyze_sds_fail_with_starter_and_over_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -1990,6 +2009,7 @@ def test_analyze_sds_fail_with_password_error(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -2061,6 +2081,7 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -2107,6 +2128,7 @@ def test_analyze_sds_fail_with_business_and_over_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -2141,6 +2163,7 @@ def test_analyze_sds_success_with_enterprise_and_pass_maximum(
         sds = {
             "sds_uuid": sds_uuid,
             "filename": filename,
+            "replaced_name": filename,
             "timestamp": timestamp,
             "upload_filename": upload_filename,
             "note": customer_company_sds_note,
@@ -2399,6 +2422,7 @@ def test_delete_company_sdses_success_with_analisys_completed(
         assert sds.id == create_sds_assort.id
         assert sds.uuid == create_sds_assort.uuid
         assert sds.name == create_sds_assort.name
+        assert sds.replaced_name == create_sds_assort.replaced_name
         assert sds.timestamp == create_sds_assort.timestamp
         assert sds.company_id == create_sds_assort.company_id
         assert sds.updated_by == create_sds_assort.updated_by
@@ -2408,10 +2432,7 @@ def test_delete_company_sdses_success_with_analisys_completed(
 
         # deleted_atだけは更新されている
         assert sds.deleted_at == now
-
         assert sds.status_id == create_sds_assort.status_id
-        assert sds.timestamp == create_sds_assort.timestamp
-        assert sds.name == create_sds_assort.name
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -2541,6 +2562,7 @@ def test_delete_company_sdses_success_with_processed(
         assert sds.id == create_sds_analisys_processed.id
         assert sds.uuid == create_sds_analisys_processed.uuid
         assert sds.name == create_sds_analisys_processed.name
+        assert sds.replaced_name == create_sds_analisys_processed.replaced_name
         assert sds.timestamp == create_sds_analisys_processed.timestamp
         assert sds.company_id == create_sds_analisys_processed.company_id
         assert sds.updated_by == create_sds_analisys_processed.updated_by
@@ -2552,8 +2574,6 @@ def test_delete_company_sdses_success_with_processed(
         assert sds.deleted_at == now
 
         assert sds.status_id == create_sds_analisys_processed.status_id
-        assert sds.timestamp == create_sds_analisys_processed.timestamp
-        assert sds.name == create_sds_analisys_processed.name
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
@@ -2616,6 +2636,7 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         assert sds.id == create_sds_assort.id
         assert sds.uuid == create_sds_assort.uuid
         assert sds.name == create_sds_assort.name
+        assert sds.replaced_name == create_sds_assort.replaced_name
         assert sds.timestamp == create_sds_assort.timestamp
         assert sds.company_id == create_sds_assort.company_id
         assert sds.updated_by == create_sds_assort.updated_by
@@ -2635,6 +2656,7 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
     for sds in other_company_sdses:
         assert sds.uuid == create_other_company_sds_assort_done.uuid
         assert sds.name == create_other_company_sds_assort_done.name
+        assert sds.replaced_name == create_other_company_sds_assort_done.replaced_name
         assert sds.timestamp == create_other_company_sds_assort_done.timestamp
         assert sds.company_id == create_other_company_sds_assort_done.company_id
         assert sds.updated_by == create_other_company_sds_assort_done.updated_by
@@ -2695,6 +2717,7 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.id == create_sds_assort.id
         assert sds.uuid == create_sds_assort.uuid
         assert sds.name == create_sds_assort.name
+        assert sds.replaced_name == create_sds_assort.replaced_name
         assert sds.timestamp == create_sds_assort.timestamp
         assert sds.company_id == create_sds_assort.company_id
         assert sds.updated_by == create_sds_assort.updated_by
@@ -2714,6 +2737,7 @@ def test_delete_company_sdses_fail_request_from_other_company(
     for sds in other_company_sdses:
         assert sds.uuid == create_other_company_sds_assort_done.uuid
         assert sds.name == create_other_company_sds_assort_done.name
+        assert sds.replaced_name == create_other_company_sds_assort_done.replaced_name
         assert sds.timestamp == create_other_company_sds_assort_done.timestamp
         assert sds.company_id == create_other_company_sds_assort_done.company_id
         assert sds.updated_by == create_other_company_sds_assort_done.updated_by
@@ -2758,6 +2782,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
         assert sds.id == create_sds_assort.id
         assert sds.uuid == create_sds_assort.uuid
         assert sds.name == create_sds_assort.name
+        assert sds.replaced_name == create_sds_assort.replaced_name
         assert sds.timestamp == create_sds_assort.timestamp
         assert sds.company_id == create_sds_assort.company_id
         assert sds.updated_by == create_sds_assort.updated_by
@@ -2801,6 +2826,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
         assert sds.id == create_sds_assort.id
         assert sds.uuid == create_sds_assort.uuid
         assert sds.name == create_sds_assort.name
+        assert sds.replaced_name == create_sds_assort.replaced_name
         assert sds.timestamp == create_sds_assort.timestamp
         assert sds.company_id == create_sds_assort.company_id
         assert sds.updated_by == create_sds_assort.updated_by
@@ -2825,6 +2851,7 @@ def test_update_company_sds_success(
     teardown,
 ) -> None:
     data = {
+        "name": create_sds_second_check_done.replaced_name,
         "note": "test",
         "status_id": StatusId.PROCESSED,
         "product_name": "商品名",
@@ -3244,6 +3271,7 @@ def test_update_company_sds_success(
     assert sds.id == create_sds_second_check_done.id
     assert sds.uuid == create_sds_second_check_done.uuid
     assert sds.name == create_sds_second_check_done.name
+    assert sds.replaced_name == create_sds_second_check_done.replaced_name
     assert sds.timestamp == create_sds_second_check_done.timestamp
     assert sds.company_id == create_sds_second_check_done.company_id
     assert sds.updated_by == create_user.uuid
@@ -3556,6 +3584,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
     teardown,
 ) -> None:
     data = {
+        "name": create_sds_assort.name,
         "note": "test",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
@@ -3952,6 +3981,7 @@ def test_update_company_sds_fail_with_other_company_user(
     teardown,
 ) -> None:
     data = {
+        "name": create_sds_assort.replaced_name,
         "note": "test",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
