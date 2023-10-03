@@ -10,7 +10,6 @@ from app.models.sds_section1 import (SdsSection1Importer,
 from app.models.sds_section2_ghs import (
     SdsSection2GhsReproductiveToxicity, SdsSection2GhsToxicityRepeatedExposure,
     SdsSection2GhsToxicitySingleExposure)
-from app.models.sds_section3 import SdsSection3
 from app.models.sds_section8 import (SdsSection8, SdsSection8ACGIH,
                                      SdsSection8DNELDMEL, SdsSection8JSOH)
 from app.models.sds_section9 import SdsSection9
@@ -27,6 +26,7 @@ class Sds(Base):
     uuid = Column(String, primary_key=True, index=True, nullable=False)
     company_id = Column(String, ForeignKey("company.uuid"))
     name = Column(String, index=True)
+    replaced_name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
     updated_by = Column(String, ForeignKey("user.uuid"))
     status_id = Column(
@@ -122,6 +122,7 @@ class Sds(Base):
         uuid: Optional[str] = None,
         company_id: Optional[str] = None,
         name: Optional[str] = None,
+        replaced_name: str = "",
         timestamp: Optional[int] = None,
         updated_by: Optional[str] = None,
         status_id: Optional[int] = None,
@@ -152,6 +153,7 @@ class Sds(Base):
         self.uuid = uuid
         self.company_id = company_id
         self.name = name
+        self.replaced_name = replaced_name
         self.timestamp = timestamp
         self.updated_by = updated_by
         self.status_id = status_id
