@@ -8,6 +8,7 @@ from app.constant.enum import RoleId, StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.assistant_log import AssistantLogUpdate
+from app.schemas.assistant_log_cross_check import AssistantLogCrossCheckCreate
 from app.schemas.sds import SdsUpdateStatusId
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
@@ -135,8 +136,24 @@ def update_admin_sds_assistant_log_end(
         crud.sds.update_sds_status_id(
             db=db,
             sds_id=prev_assitant_log.sds_id,
-            obj_in=SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_DONE),
+            obj_in=SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_DONE), # type: ignore
         )
+
+        # 仕分け者レベル以上は、2次チェック完了とする
+        if current_user.role_id >= RoleId.SUPERVISOR:
+            crud.sds.update_sds_status_id(
+                db=db,
+                sds_id=prev_assitant_log.sds_id,
+                obj_in=SdsUpdateStatusId(status_id=StatusId.SECOND_CHECK_DONE), # type: ignore
+            )
+
+            obj_in_assistant_cross_check_log = AssistantLogCrossCheckCreate(
+                sds_id=prev_assitant_log.sds_id,
+                user_id=current_user.uuid,
+                started_at=datetime.now(),
+                ended_at=datetime.now()
+            ) # type: ignore
+            crud.assistant_log_cross_check.create(db=db, obj_in=obj_in_assistant_cross_check_log)
 
         db.commit()
 
@@ -154,10 +171,11 @@ def update_admin_sds_assistant_log_end(
         return JSONResponse(content=res)
 
     except Exception as e:
+        print(e)
         db.rollback()
         cloud_logger.log_exception(e)
         raise HTTPException(
-            status_code=400, detail="Bad Request",
+            status_code=400, detail=f"{e}",
         )
 
 
