@@ -3349,6 +3349,7 @@ def create_sds_second_check_done2() -> Sds:
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
+        replaced_name=customer_company_sds_name,
         name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
