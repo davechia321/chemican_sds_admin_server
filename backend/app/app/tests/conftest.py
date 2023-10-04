@@ -4382,6 +4382,56 @@ def create_assistant_log() -> AssistantLog:
 
 
 @pytest.fixture(scope="function")
+def create_assistant_log_with_supervisor() -> AssistantLog:
+    session = SessionLocal()
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=supervisor_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    res = copy.deepcopy(assistant_log)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_assistant_log_with_manager() -> AssistantLog:
+    session = SessionLocal()
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=manager_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    res = copy.deepcopy(assistant_log)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_assistant_log_with_admin() -> AssistantLog:
+    session = SessionLocal()
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=super_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    res = copy.deepcopy(assistant_log)
+    session.commit()
+    return res
+
+@pytest.fixture(scope="function")
 def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
     session = SessionLocal()
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
