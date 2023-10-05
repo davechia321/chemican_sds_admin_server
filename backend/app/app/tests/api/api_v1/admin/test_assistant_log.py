@@ -3,8 +3,10 @@ from typing import Optional
 
 import pytest
 from app import crud
+from app.constant.enum import StatusId
 from app.core.config import settings
 from app.models.assistant_log import AssistantLog
+from app.models.assistant_log_cross_check import AssistantLogCrossCheck
 from fastapi.testclient import TestClient
 
 
@@ -295,7 +297,7 @@ def test_delete_assistant_logs_with_done(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_update_assistant_logs_end_success(
+def test_update_assistant_logs_end_success_with_assistant_user(
     client: TestClient,
     teardown_before_test,
     create_company,
@@ -326,6 +328,150 @@ def test_update_assistant_logs_end_success(
     assert assistant_log.user_id == create_assistant_log.user_id
     assert assistant_log.started_at == create_assistant_log.started_at
     assert assistant_log.ended_at == datetime.datetime.now()
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_assistant_logs_end_success_with_supervisor(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_first_check_processing,
+    create_admin_company,
+    create_supervisor_user,
+    create_assistant_log_with_supervisor,
+    supervisor_user_token_headers,
+    teardown,
+    db,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_supervisor.id}/end",  # noqa
+        headers=supervisor_user_token_headers,
+    )
+
+    assert r.status_code == 200
+    assistant_log: Optional[AssistantLog] = (
+        db.query(AssistantLog)
+        .filter(AssistantLog.id == create_assistant_log_with_supervisor.id)
+        .first()
+    )
+    if assistant_log is None:
+        raise Exception("AssistantLog not found")
+    assert assistant_log.id == create_assistant_log_with_supervisor.id
+    assert assistant_log.sds_id == create_assistant_log_with_supervisor.sds_id
+    assert assistant_log.user_id == create_assistant_log_with_supervisor.user_id
+    assert assistant_log.started_at == create_assistant_log_with_supervisor.started_at
+    assert assistant_log.ended_at == datetime.datetime.now()
+
+    assistant_log_cross_checks:Optional[AssistantLogCrossCheck] = crud.assistant_log_cross_check.get_by_sds_id(
+        db=db, sds_id=create_assistant_log_with_supervisor.sds_id
+    ) # type: ignore
+    assert assistant_log_cross_checks is not None
+    assistant_log_cross_check = assistant_log_cross_checks[0]
+    assert assistant_log_cross_check.sds_id == create_assistant_log_with_supervisor.sds_id
+    assert assistant_log_cross_check.user_id == create_assistant_log_with_supervisor.user_id
+    assert assistant_log_cross_check.started_at == datetime.datetime.now()
+    assert assistant_log_cross_check.ended_at == datetime.datetime.now()
+
+    sds = crud.sds.get_sds(db=db, uuid=create_assistant_log_with_supervisor.sds_id)
+    assert sds is not None
+    assert sds.status_id == StatusId.SECOND_CHECK_DONE
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_assistant_logs_end_success_with_manager(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_first_check_processing,
+    create_admin_company,
+    create_manager_user,
+    create_assistant_log_with_manager,
+    manager_user_token_headers,
+    teardown,
+    db,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_manager.id}/end",  # noqa
+        headers=manager_user_token_headers,
+    )
+
+    assert r.status_code == 200
+    assistant_log: Optional[AssistantLog] = (
+        db.query(AssistantLog)
+        .filter(AssistantLog.id == create_assistant_log_with_manager.id)
+        .first()
+    )
+    if assistant_log is None:
+        raise Exception("AssistantLog not found")
+    assert assistant_log.id == create_assistant_log_with_manager.id
+    assert assistant_log.sds_id == create_assistant_log_with_manager.sds_id
+    assert assistant_log.user_id == create_assistant_log_with_manager.user_id
+    assert assistant_log.started_at == create_assistant_log_with_manager.started_at
+    assert assistant_log.ended_at == datetime.datetime.now()
+
+    assistant_log_cross_checks:Optional[AssistantLogCrossCheck] = crud.assistant_log_cross_check.get_by_sds_id(
+        db=db, sds_id=create_assistant_log_with_manager.sds_id
+    ) # type: ignore
+    assert assistant_log_cross_checks is not None
+    assistant_log_cross_check = assistant_log_cross_checks[0]
+    assert assistant_log_cross_check.sds_id == create_assistant_log_with_manager.sds_id
+    assert assistant_log_cross_check.user_id == create_assistant_log_with_manager.user_id
+    assert assistant_log_cross_check.started_at == datetime.datetime.now()
+    assert assistant_log_cross_check.ended_at == datetime.datetime.now()
+
+    sds = crud.sds.get_sds(db=db, uuid=create_assistant_log_with_manager.sds_id)
+    assert sds is not None
+    assert sds.status_id == StatusId.SECOND_CHECK_DONE
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_update_assistant_logs_end_success_with_admin(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_first_check_processing,
+    create_admin_company,
+    create_admin_user,
+    create_assistant_log_with_admin,
+    superuser_token_headers,
+    teardown,
+    db,
+) -> None:
+    r = client.put(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/assistant/logs/{create_assistant_log_with_admin.id}/end",  # noqa
+        headers=superuser_token_headers,
+    )
+
+    assert r.status_code == 200
+    assistant_log: Optional[AssistantLog] = (
+        db.query(AssistantLog)
+        .filter(AssistantLog.id == create_assistant_log_with_admin.id)
+        .first()
+    )
+    if assistant_log is None:
+        raise Exception("AssistantLog not found")
+    assert assistant_log.id == create_assistant_log_with_admin.id
+    assert assistant_log.sds_id == create_assistant_log_with_admin.sds_id
+    assert assistant_log.user_id == create_assistant_log_with_admin.user_id
+    assert assistant_log.started_at == create_assistant_log_with_admin.started_at
+    assert assistant_log.ended_at == datetime.datetime.now()
+
+    assistant_log_cross_checks:Optional[AssistantLogCrossCheck] = crud.assistant_log_cross_check.get_by_sds_id(
+        db=db, sds_id=create_assistant_log_with_admin.sds_id
+    ) # type: ignore
+    assert assistant_log_cross_checks is not None
+    assistant_log_cross_check = assistant_log_cross_checks[0]
+    assert assistant_log_cross_check.sds_id == create_assistant_log_with_admin.sds_id
+    assert assistant_log_cross_check.user_id == create_assistant_log_with_admin.user_id
+    assert assistant_log_cross_check.started_at == datetime.datetime.now()
+    assert assistant_log_cross_check.ended_at == datetime.datetime.now()
+
+    sds = crud.sds.get_sds(db=db, uuid=create_assistant_log_with_admin.sds_id)
+    assert sds is not None
+    assert sds.status_id == StatusId.SECOND_CHECK_DONE
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
