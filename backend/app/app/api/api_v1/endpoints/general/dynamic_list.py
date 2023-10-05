@@ -57,7 +57,7 @@ def read_dynamic_lists(
 
             new_sort = 1 if is_new else 2
 
-            return (new_sort, dl.updated_at or datetime.min, -dl.total)
+            return (new_sort, -dl.updated_at.timestamp() or datetime.min.timestamp(), -dl.created_at.timestamp(), -dl.total)
 
         dynamic_lists.sort(key=custom_sort)
 
