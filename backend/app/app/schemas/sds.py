@@ -32,6 +32,7 @@ class SdsBase(BaseModel):
 # Properties to receive via API on creation
 class SdsCreate(SdsBase):
     name: str
+    replaced_name: str
     timestamp: int
     company_id: str
     updated_by: str
@@ -49,6 +50,7 @@ class SdsCreate(SdsBase):
 # Properties to receive via API on update
 class SdsUpdate(SdsBase):
     name: str
+    replaced_name: str
     timestamp: int
     company_id: str
     updated_by: str
@@ -70,6 +72,7 @@ class SdsUpdateStatusId(BaseModel):
 class SdsFile(BaseModel):
     sds_uuid: str
     filename: str
+    replaced_name: str
     upload_filename: str
     timestamp: int
     gcs_signed_url: Optional[str] = None
@@ -108,6 +111,7 @@ class SdsProductForUser(BaseModel):
 class SdsForUser(BaseModel):
     uuid: str
     name: str
+    replaced_name: str
     timestamp: int
     company_id: str
     updated_by: str

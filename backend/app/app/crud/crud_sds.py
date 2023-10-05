@@ -4,6 +4,7 @@ from typing import List, Optional
 
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
+from app.libs.query import generateRegex
 from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2Ghs,
@@ -20,11 +21,9 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material, SdsType, User)
 from app.schemas.sds import SdsCreate, SdsUpdate
-from app.libs.query import generateRegex
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
-from sqlalchemy.sql.expression import and_, case
-from sqlalchemy.sql.functions import coalesce
+from sqlalchemy.sql.expression import case
 
 
 class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
@@ -567,6 +566,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db_obj = Sds(
             uuid=obj_in.uuid,
             name=obj_in.name,
+            replaced_name=obj_in.replaced_name,
             timestamp=obj_in.timestamp,
             company_id=obj_in.company_id,
             status_id=obj_in.status_id,
@@ -906,6 +906,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             Sds(
                 uuid=obj_in.uuid,
                 name=obj_in.name,
+                replaced_name=obj_in.replaced_name,
                 timestamp=obj_in.timestamp,
                 company_id=obj_in.company_id,
                 status_id=obj_in.status_id,
@@ -1372,6 +1373,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.flush()
 
         sds.name = obj_in.name
+        # replaced_nameはupdateしない
         sds.company_id = obj_in.company_id
         sds.updated_by = obj_in.updated_by
         sds.timestamp = obj_in.timestamp

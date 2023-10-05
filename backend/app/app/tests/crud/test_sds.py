@@ -1,24 +1,13 @@
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from app import crud
-from app.models import (
-    Sds,
-    SdsProduct,
-    SdsSection3,
-    SdsSection3Material,
-    SdsSection8ACGIH,
-    SdsSection8ACGIHMaterial,
-    SdsSection8DNELDMEL,
-    SdsSection8DNELDMELMaterial,
-    SdsSection8JSOH,
-    SdsSection8JSOHMaterial,
-    SdsSection9,
-    SdsSection15,
-    SdsSection15Material,
-)
-
 import pytest
+from app import crud
+from app.models import (Sds, SdsProduct, SdsSection3, SdsSection3Material,
+                        SdsSection8ACGIH, SdsSection8ACGIHMaterial,
+                        SdsSection8DNELDMEL, SdsSection8DNELDMELMaterial,
+                        SdsSection8JSOH, SdsSection8JSOHMaterial, SdsSection9,
+                        SdsSection15, SdsSection15Material)
 from sqlalchemy.orm import Session, subqueryload
 
 
@@ -55,6 +44,7 @@ def test_get_sds(
     assert sds.id == create_sds_second_check_done.id
     assert sds.uuid == create_sds_second_check_done.uuid
     assert sds.name == create_sds_second_check_done.name
+    assert sds.replaced_name == create_sds_second_check_done.replaced_name
     assert sds.timestamp == create_sds_second_check_done.timestamp
     assert sds.company_id == create_sds_second_check_done.company_id
     assert sds.updated_by == create_sds_second_check_done.updated_by
