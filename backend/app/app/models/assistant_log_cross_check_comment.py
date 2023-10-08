@@ -29,5 +29,5 @@ class AssistantLogCrossCheckComment(Base):
     assistant_log_cross_checks = relationship(
         "AssistantLogCrossCheck", back_populates="assistant_log_cross_check_comment", uselist=True
     )
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
+    created_at = Column(DateTime, default=datetime.now, nullable=False)
     comment = Column(String, default="", nullable=False)

@@ -29,10 +29,10 @@ class AssistantLog(Base):
     user = relationship("User", back_populates="assistant_logs", uselist=False)
     started_at = Column(DateTime, default=None, nullable=True)
     ended_at = Column(DateTime, default=None, nullable=True)
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
+    created_at = Column(DateTime, default=datetime.now, nullable=False)
     updated_at = Column(
         DateTime,
-        default=datetime.now(),
+        default=datetime.now,
         onupdate=current_timestamp(),
         nullable=False,
     )

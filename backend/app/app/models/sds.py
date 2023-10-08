@@ -35,9 +35,9 @@ class Sds(Base):
     note = Column(Text, nullable=False, default="")
     published_at = Column(Date, default=None, nullable=True)
     revised_at = Column(Date, default=None, nullable=True)
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
+    created_at = Column(DateTime, default=datetime.now, nullable=False)
     updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=current_timestamp(), nullable=False,
+        DateTime, default=datetime.now, onupdate=current_timestamp(), nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
 

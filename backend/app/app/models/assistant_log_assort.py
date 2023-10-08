@@ -25,5 +25,5 @@ class AssistantLogAssort(Base):
     user_id = Column(String, ForeignKey("user.uuid"))
     user = relationship("User", back_populates="assistant_log_assort", uselist=False)
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
+    created_at = Column(DateTime, default=datetime.now, nullable=False)
     comment = Column(String, default="", nullable=False)
