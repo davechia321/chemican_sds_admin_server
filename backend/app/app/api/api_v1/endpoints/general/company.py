@@ -15,7 +15,6 @@ from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.core.security import generate_jwt_token, get_random_password_string
 from app.crud.crud_stripe import (stripe_billing_portal_session_create,
-                                  stripe_customer_create,
                                   stripe_payment_method_delete,
                                   stripe_payment_method_index,
                                   stripe_promotion_index,
@@ -32,11 +31,10 @@ from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
 from app.plugin.storage_check import check_sds_exists_and_password_protected
-from app.schemas.company import CompanyCreate, CompanyUpdate
+from app.schemas.company import CompanyUpdate
 from app.schemas.sds import SdsCreate
-from app.schemas.sds_section14 import SdsSection14Create
-from app.schemas.sds_section15 import SdsSection15Update
 from app.schemas.sds_section8 import SdsSection8Create
+from app.schemas.sds_section14 import SdsSection14Create
 from app.schemas.sds_type import SdsTypeCreate
 from app.schemas.user import UserCreate
 from app.schemas.whitelist_ip import WhitelistIpCreate
@@ -862,6 +860,7 @@ class GetSdsSds(BaseModel):
     id: int
     uuid: str
     name: str
+    replaced_name: str
     note: str
     status_id: int
     timestamp: int
@@ -1727,7 +1726,6 @@ async def post_sdses(
         obj_in_list: list[SdsCreate] = []
         for sds in sds_list:
             # アップロードするデータを初期化
-            filename: str = sds.filename
             sds_uuid: str = sds.sds_uuid
             timestamp: int = sds.timestamp
             note: str = sds.note
@@ -1737,7 +1735,8 @@ async def post_sdses(
                 uuid=sds_uuid,
                 company_id=company_id,
                 deleted_at=None,
-                name=filename,
+                name=sds.filename,
+                replaced_name=sds.replaced_name,
                 timestamp=timestamp,
                 updated_by=current_user.uuid,
                 published_at=None,
@@ -1868,14 +1867,15 @@ async def post_sds_get_signed_url(
             }
             gcs_signed_url = crud.crud_storage.put_signed_url(
                 metadata=metadata,
-                filepath=f"sds/{company_id}/{sds.upload_filename}",
-                filename=f"{sds.upload_filename}",
+                filepath=f"sds/{company_id}/{sds.timestamp}.{sds.replaced_name}",
+                filename=f"{sds.replaced_name}",
             )
             sds.gcs_signed_url = gcs_signed_url
             res.append(sds)
         return res
 
     except Exception as e:
+        print(e)
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
@@ -1928,6 +1928,7 @@ async def update_sds(
     db: Session = Depends(deps.get_db),
     company_id: str = "",
     sds_id: str = "",
+    name: str = Body(default=""),
     note: str = Body(default=""),
     status_id: int = Body(default=0),
     published_at: str = Body(default=None),
@@ -1986,7 +1987,8 @@ async def update_sds(
                 uuid=sds_id,
                 company_id=prev_sds.company_id,
                 deleted_at=None,
-                name=prev_sds.name,
+                name=name,
+                replaced_name=prev_sds.replaced_name,
                 timestamp=prev_sds.timestamp,
                 updated_by=updated_by,
                 published_at=published_at,
@@ -2508,11 +2510,10 @@ def get_company_sds_pdf(
         if sds is None:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        filepath = f"sds/{company_id}/{sds.timestamp}.{sds.name}"
-        filename = f"{sds.timestamp}.{sds.name}"
+        filepath = f"sds/{company_id}/{sds.timestamp}.{sds.replaced_name}"
 
         # Cloud Storageから署名付きURLを取得
-        content = crud.crud_storage.get_file(filepath=filepath, filename=filename)
+        content = crud.crud_storage.get_file(filepath=filepath)
 
         res = jsonable_encoder({"data": base64.b64encode(content),})
         return JSONResponse(content=res)

@@ -487,6 +487,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             raise Exception
 
         sds.name = obj_in.name
+        # replaced_nameはupdateしない
         sds.company_id = obj_in.company_id
         sds.updated_by = obj_in.updated_by
         sds.timestamp = obj_in.timestamp

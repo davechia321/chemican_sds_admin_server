@@ -813,6 +813,7 @@ def create_sds_completed() -> Sds:
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
@@ -1086,6 +1087,7 @@ def create_sds_processed() -> Sds:
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
@@ -1379,6 +1381,7 @@ def create_sds_second_check_processing() -> Sds:
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
@@ -1655,6 +1658,7 @@ def create_sdses_assort_done():
             company_id=customer_company_uuid,
             deleted_at=None,
             name=customer_company_sds_name,
+            replaced_name=customer_company_sds_name,
             timestamp=customer_company_sds_timestamp,
             updated_by=customer_company_user_uuid,
             published_at=datetime.date(2015, 4, 14),
@@ -1949,6 +1953,7 @@ def create_sds_assort() -> Sds:
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
@@ -2320,6 +2325,7 @@ def create_sds_first_check_processing_nodata():
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=None,
@@ -2373,6 +2379,7 @@ def create_sds_first_check_processing():
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
@@ -2666,6 +2673,7 @@ def create_sds_first_check_done():
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
@@ -2971,6 +2979,7 @@ def create_sds_second_check_done() -> Sds:
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
@@ -3340,6 +3349,7 @@ def create_sds_second_check_done2() -> Sds:
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
+        replaced_name=customer_company_sds_name,
         name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
@@ -3711,6 +3721,7 @@ def create_sds_analisys_processed():
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14),
@@ -4004,6 +4015,7 @@ def create_sds_uploading():
         company_id=customer_company_uuid,
         deleted_at=None,
         name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
         published_at=None,
@@ -4061,6 +4073,7 @@ def create_other_company_sds_assort_done():
         company_id=other_customer_company_uuid,
         deleted_at=None,
         name=other_customer_company_sds_name,
+        replaced_name=other_customer_company_sds_name,
         timestamp=other_customer_company_sds_timestamp,
         updated_by=other_customer_company_user_uuid,
         published_at=None,
@@ -4380,6 +4393,56 @@ def create_assistant_log() -> AssistantLog:
     session.commit()
     return res
 
+
+@pytest.fixture(scope="function")
+def create_assistant_log_with_supervisor() -> AssistantLog:
+    session = SessionLocal()
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=supervisor_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    res = copy.deepcopy(assistant_log)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_assistant_log_with_manager() -> AssistantLog:
+    session = SessionLocal()
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=manager_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    res = copy.deepcopy(assistant_log)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_assistant_log_with_admin() -> AssistantLog:
+    session = SessionLocal()
+    assistant_log_in = schemas.assistant_log.AssistantLogCreate(
+        id=None,
+        user_id=super_user_uuid,
+        sds_id=customer_company_sds_uuid,
+        started_at=datetime.datetime.now(),
+        ended_at=None,
+        deleted_at=None,
+    )
+    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    res = copy.deepcopy(assistant_log)
+    session.commit()
+    return res
 
 @pytest.fixture(scope="function")
 def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:

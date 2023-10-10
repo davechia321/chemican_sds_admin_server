@@ -293,6 +293,7 @@ class GetSdsesSds(BaseModel):
     id: int
     uuid: str
     name: str
+    replaced_name: str
     note: str
     status_id: int
     timestamp: int
@@ -939,6 +940,7 @@ class UpdateSdsSds(BaseModel):
     id: int
     uuid: str
     name: str
+    replaced_name: str
     note: str
     status_id: int
     timestamp: int
@@ -1333,6 +1335,7 @@ class GetSdsSds(BaseModel):
     id: int
     uuid: str
     name: str
+    replaced_name: str
     note: str
     status_id: int
     timestamp: int
@@ -1583,6 +1586,7 @@ async def update_sds(
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
     note: str = Body(default=""),
+    name: str = Body(default=""),
     status_id: str = Body(default=""),
     published_at: str = Body(default=None),
     revised_at: str = Body(default=None),
@@ -1629,9 +1633,10 @@ async def update_sds(
         if prev_sds.status_id >= StatusId.PROCESSED:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        # Admin以外はステータス変更をできなくする
+        # Admin以外はステータス変更とファイル名変更をできなくする
         if supervisor.role_id <= RoleId.SUPERVISOR:
             status_id = prev_sds.status_id
+            name = prev_sds.name
 
         crud.sds_section.update_section0(
             db=db,
@@ -1641,7 +1646,8 @@ async def update_sds(
                 uuid=sds_id,
                 company_id=prev_sds.company_id,
                 deleted_at=None,
-                name=prev_sds.name,
+                name=name,
+                replaced_name=prev_sds.replaced_name,
                 timestamp=prev_sds.timestamp,
                 updated_by=updated_by,
                 published_at=published_at,

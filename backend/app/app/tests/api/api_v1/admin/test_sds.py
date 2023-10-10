@@ -409,6 +409,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
     assert sds.id == create_sds_first_check_processing_nodata.id
     assert sds.uuid == create_sds_first_check_processing_nodata.uuid
     assert sds.name == create_sds_first_check_processing_nodata.name
+    assert sds.replaced_name == create_sds_first_check_processing_nodata.replaced_name
     assert sds.timestamp == create_sds_first_check_processing_nodata.timestamp
     assert sds.company_id == create_sds_first_check_processing_nodata.company_id
     assert sds.updated_by == create_assistant_user.uuid
@@ -1334,6 +1335,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
     teardown,
 ) -> None:
     data = {
+        "name": create_sds_assort.name,
         "note": "test",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
@@ -1708,6 +1710,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
     assert sds.id == create_sds_assort.id
     assert sds.uuid == create_sds_assort.uuid
     assert sds.name == create_sds_assort.name
+    assert sds.replaced_name == create_sds_assort.replaced_name
     assert sds.timestamp == create_sds_assort.timestamp
     assert sds.company_id == create_sds_assort.company_id
     assert sds.updated_by == create_admin_user.uuid
@@ -2436,6 +2439,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
     assert sds.id == create_sds_assort.id
     assert sds.uuid == create_sds_assort.uuid
     assert sds.name == create_sds_assort.name
+    assert sds.replaced_name == create_sds_assort.replaced_name
     assert sds.timestamp == create_sds_assort.timestamp
     assert sds.company_id == create_sds_assort.company_id
     assert sds.updated_by == create_supervisor_user.uuid
@@ -3163,6 +3167,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
     assert sds.id == create_sds_assort.id
     assert sds.uuid == create_sds_assort.uuid
     assert sds.name == create_sds_assort.name
+    assert sds.replaced_name == create_sds_assort.replaced_name
     assert sds.timestamp == create_sds_assort.timestamp
     assert sds.company_id == create_sds_assort.company_id
     assert sds.updated_by == create_assistant_user.uuid
@@ -3921,6 +3926,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     assert sds.status_id != create_sds_assort.status_id
     assert sds.uuid == create_sds_assort.uuid
     assert sds.name == create_sds_assort.name
+    assert sds.replaced_name == create_sds_assort.replaced_name
     assert sds.timestamp == create_sds_assort.timestamp
     assert sds.company_id == create_sds_assort.company_id
     assert sds.updated_by == create_sds_assort.updated_by

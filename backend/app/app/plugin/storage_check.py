@@ -1,17 +1,13 @@
 import datetime
 import os
-import re
-import time
 
-from app import crud, schemas
+from app import crud
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.plugin.aws import send_email
 from app.plugin.slack import sendSlackNotification
 from google.cloud import storage
 from PyPDF2 import PdfReader
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
 
 
 def check_pdf_exists(blob) -> bool:
@@ -41,14 +37,13 @@ def check_sds_exists_and_password_protected(sdses, company, user):
         invalid_pdfs = []
 
         for sds in sdses:
-            blob = bucket.blob(f"sds/{sds.company_id}/{sds.timestamp}.{sds.name}")
+            blob = bucket.blob(f"sds/{sds.company_id}/{sds.timestamp}.{sds.replaced_name}")
             if not check_pdf_exists(blob):
-                invalid_pdfs.append((sds.uuid, sds.name, "正常にアップロードできませんでした"))
+                invalid_pdfs.append((sds.uuid, sds.replaced_name, "正常にアップロードできませんでした"))
                 continue
 
             if is_pdf_password_protected(blob):
-                invalid_pdfs.append((sds.uuid, sds.name, "パスワード保護されています"))
-
+                invalid_pdfs.append((sds.uuid, sds.replaced_name, "パスワード保護されています"))
         if invalid_pdfs:
             sds_uuid_list = [uuid for uuid, name, reason in invalid_pdfs]
             crud.sds.updateDeletedAtBulk(
@@ -63,7 +58,7 @@ def check_sds_exists_and_password_protected(sdses, company, user):
             )
             send_email(
                 toList=[user.email],
-                subject=f"[ケミカン]SDSアップロードエラー",
+                subject="[ケミカン]SDSアップロードエラー",
                 files=[],
                 content=f"""
     {user.last_name}様
@@ -100,6 +95,7 @@ def check_sds_exists_and_password_protected(sdses, company, user):
             )
 
     except Exception as e:
+        print(e)
         db.rollback()
         raise
 

@@ -64,9 +64,7 @@ def put_signed_url(
     return url
 
 
-def get_file(
-    filepath: str = "path/to/file.pdf", filename: str = "timestamp.filename.pdf"
-) -> bytes:
+def get_file(filepath: str = "path/to/file.pdf") -> bytes:
     storage_client = storage.Client()
     bucket = storage_client.bucket(settings.GOOGLE_STORAGE_BUCKET)
 
