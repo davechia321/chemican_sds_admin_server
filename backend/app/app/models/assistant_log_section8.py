@@ -6,10 +6,10 @@ from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 
-class AssistantLogSection8(Base):
+class AssistantLogSection8(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "assistant_log_section8"
@@ -31,10 +31,6 @@ class AssistantLogSection8(Base):
     )
     started_at = Column(DateTime, default=None, nullable=True)
     ended_at = Column(DateTime, default=None, nullable=True)
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
-    updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=current_timestamp(), nullable=False,
-    )
     deleted_at = Column(DateTime, default=None, nullable=True)
 
     def __init__(

@@ -2,8 +2,8 @@ from datetime import date, datetime
 from typing import List, Optional
 
 from app.constant.enum import StatusId
-from app.db.base_class import Base
 from app.models.assistant_log_section8 import AssistantLogSection8
+from app.models.base_model import BaseModel
 from app.models.sds_product import SdsProduct
 from app.models.sds_section1 import (SdsSection1Importer,
                                      SdsSection1Manufacturer)
@@ -21,7 +21,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
 
-class Sds(Base):
+class Sds(BaseModel):
     id = Column(Integer, Sequence("sds_id_seq", start=1), autoincrement=True)
     uuid = Column(String, primary_key=True, index=True, nullable=False)
     company_id = Column(String, ForeignKey("company.uuid"))
@@ -35,10 +35,6 @@ class Sds(Base):
     note = Column(Text, nullable=False, default="")
     published_at = Column(Date, default=None, nullable=True)
     revised_at = Column(Date, default=None, nullable=True)
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
-    updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=current_timestamp(), nullable=False,
-    )
     deleted_at = Column(DateTime, default=None, nullable=True)
 
     company = relationship("Company", back_populates="sdses")

@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from app.constant.enum import PlanId
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 from app.models.m_plan import MPlan  # noqa
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.orm import relationship
@@ -11,15 +11,8 @@ from sqlalchemy.sql.functions import current_timestamp
 # from .sds import Sds  # noqa: F401
 
 
-class DynamicListResult(Base):
+class DynamicListResult(BaseModel):
     __tablename__ = "dynamic_list_result"
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
-    updated_at = Column(
-        DateTime,
-        default=datetime.now(),
-        onupdate=current_timestamp(),
-        nullable=False,
-    )
     deleted_at = Column(DateTime, default=None, nullable=True)
     id = Column(
         Integer,

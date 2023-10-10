@@ -7,23 +7,19 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
 from app.constant.enum import RoleId
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 # from .assistant_log import AssistantLog  # noqa: F401
 # from .m_role import MRole  # noqa: F401
 # from .sds import Sds  # noqa: F401
 
 
-class User(Base):
+class User(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "user"
 
     uuid = Column(String, primary_key=True, index=True)
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
-    updated_at = Column(
-        DateTime, default=datetime.now(), onupdate=current_timestamp(), nullable=False,
-    )
     deleted_at = Column(DateTime, default=None, nullable=True)
     first_name = Column(String, index=True)
     last_name = Column(String, index=True)
