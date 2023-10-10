@@ -11,10 +11,10 @@ class MRole(Base):
     __tablename__ = "m_role"
 
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    created_at = Column(DateTime, default=datetime.now, nullable=False)
+    created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
         DateTime,
-        default=datetime.now,
+        default=datetime.now(),
         onupdate=current_timestamp(),
         nullable=False,
     )

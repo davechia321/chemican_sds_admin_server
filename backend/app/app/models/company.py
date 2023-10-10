@@ -14,10 +14,10 @@ from app.models.m_plan import MPlan  # noqa
 
 class Company(Base):
     __tablename__ = "company"
-    created_at = Column(DateTime, default=datetime.now, nullable=False)
+    created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
         DateTime,
-        default=datetime.now,
+        default=datetime.now(),
         onupdate=current_timestamp(),
         nullable=False,
     )

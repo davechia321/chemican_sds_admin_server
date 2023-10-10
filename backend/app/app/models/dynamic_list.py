@@ -14,10 +14,10 @@ from sqlalchemy.sql.functions import current_timestamp
 
 class DynamicList(Base):
     __tablename__ = "dynamic_list"
-    created_at = Column(DateTime, default=datetime.now, nullable=False)
+    created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
         DateTime,
-        default=datetime.now,
+        default=datetime.now(),
         onupdate=current_timestamp(),
         nullable=False,
     )

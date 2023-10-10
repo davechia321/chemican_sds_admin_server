@@ -20,9 +20,9 @@ class User(Base):
         return "user"
 
     uuid = Column(String, primary_key=True, index=True)
-    created_at = Column(DateTime, default=datetime.now, nullable=False)
+    created_at = Column(DateTime, default=datetime.now(), nullable=False)
     updated_at = Column(
-        DateTime, default=datetime.now, onupdate=current_timestamp(), nullable=False,
+        DateTime, default=datetime.now(), onupdate=current_timestamp(), nullable=False,
     )
     deleted_at = Column(DateTime, default=None, nullable=True)
     first_name = Column(String, index=True)
