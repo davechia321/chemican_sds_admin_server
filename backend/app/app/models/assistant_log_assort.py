@@ -4,13 +4,13 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 # from .user import User  # noqa: F401
 # from .sds import Sds  # noqa: F401
 
 
-class AssistantLogAssort(Base):
+class AssistantLogAssort(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "assistant_log_assort"
@@ -25,5 +25,4 @@ class AssistantLogAssort(Base):
     user_id = Column(String, ForeignKey("user.uuid"))
     user = relationship("User", back_populates="assistant_log_assort", uselist=False)
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
     comment = Column(String, default="", nullable=False)

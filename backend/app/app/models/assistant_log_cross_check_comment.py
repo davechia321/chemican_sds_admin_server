@@ -4,13 +4,13 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 # from .user import User  # noqa: F401
 # from .sds import Sds  # noqa: F401
 
 
-class AssistantLogCrossCheckComment(Base):
+class AssistantLogCrossCheckComment(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "assistant_log_cross_check_comment"
@@ -29,5 +29,4 @@ class AssistantLogCrossCheckComment(Base):
     assistant_log_cross_checks = relationship(
         "AssistantLogCrossCheck", back_populates="assistant_log_cross_check_comment", uselist=True
     )
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
     comment = Column(String, default="", nullable=False)

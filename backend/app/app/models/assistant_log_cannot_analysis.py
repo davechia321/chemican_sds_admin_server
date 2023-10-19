@@ -4,13 +4,13 @@ from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 # from .user import User  # noqa: F401
 # from .sds import Sds  # noqa: F401
 
 
-class AssistantLogCannotAnalysis(Base):
+class AssistantLogCannotAnalysis(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "assistant_log_cannot_analysis"
@@ -25,5 +25,4 @@ class AssistantLogCannotAnalysis(Base):
     user_id = Column(String, ForeignKey("user.uuid"))
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds = relationship("Sds", back_populates="assistant_log_cannot_analysis", uselist=True)
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
     comment = Column(String, default="", nullable=False)

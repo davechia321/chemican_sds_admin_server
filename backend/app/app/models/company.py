@@ -5,22 +5,15 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
 from app.constant.enum import PlanId
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 from app.models.m_plan import MPlan  # noqa
 
 # from .user import User  # noqa: F401
 # from .sds import Sds  # noqa: F401
 
 
-class Company(Base):
+class Company(BaseModel):
     __tablename__ = "company"
-    created_at = Column(DateTime, default=datetime.now(), nullable=False)
-    updated_at = Column(
-        DateTime,
-        default=datetime.now(),
-        onupdate=current_timestamp(),
-        nullable=False,
-    )
     deleted_at = Column(DateTime, default=None, nullable=True)
     uuid = Column(String, primary_key=True, index=True)
     name = Column(String, index=True)
