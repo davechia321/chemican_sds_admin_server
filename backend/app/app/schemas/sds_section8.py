@@ -6,31 +6,31 @@ from pydantic import BaseModel
 
 # Shared properties
 class SdsSection8Base(BaseModel):
-    sds_id: Optional[str]
+    sds_id: str
     skin_protection: str
     deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on creation
 class SdsSection8Create(SdsSection8Base):
-    id: Optional[int] = None
-    sds_id: Optional[str]
+    id: int
+    sds_id: str
     skin_protection: str
     deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on update
 class SdsSection8Update(SdsSection8Base):
-    id: Optional[int]
-    sds_id: Optional[str] = None
+    id: int
+    sds_id: str
     skin_protection: str
     deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on creation
 class SdsSection8Delete(SdsSection8Base):
-    id: Optional[int] = None
-    sds_id: Optional[str]
+    id: int
+    sds_id: str
     skin_protection: str
     deleted_at: Optional[datetime] = None
 
