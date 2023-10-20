@@ -1,7 +1,9 @@
-from app.db.base_class import Base
 from sqlalchemy import Column
 from sqlalchemy.dialects.postgresql import TIMESTAMP
 from sqlalchemy.sql.functions import current_timestamp
+from sqlalchemy.ext.declarative import declarative_base
+
+Base = declarative_base()
 
 
 class BaseModel(Base):
