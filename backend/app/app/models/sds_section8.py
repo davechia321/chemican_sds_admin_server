@@ -1,14 +1,14 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import Optional
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
 
-class SdsSection8(Base):
+class SdsSection8(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8"
@@ -46,7 +46,7 @@ class SdsSection8(Base):
         self.deleted_at = deleted_at
 
 
-class SdsSection8ACGIHCas(Base):
+class SdsSection8ACGIHCas(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_acgih_cas"
@@ -76,22 +76,8 @@ class SdsSection8ACGIHCas(Base):
         "SdsSection8ACGIHMaterial", back_populates="cas_list", lazy="noload"
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section8_acgih_material_id: Optional[int],
-        cas_number: str,
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section8_acgih_material_id = sds_section8_acgih_material_id
-        self.cas_number = cas_number
-        self.deleted_at = deleted_at
 
-
-class SdsSection8ACGIHMaterial(Base):
+class SdsSection8ACGIHMaterial(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_acgih_material"
@@ -127,24 +113,8 @@ class SdsSection8ACGIHMaterial(Base):
         primaryjoin="and_(SdsSection8ACGIHMaterial.id==SdsSection8ACGIHCas.sds_section8_acgih_material_id, SdsSection8ACGIHCas.deleted_at.is_(None))",  # noqa: E501
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section8_acgih_id: Optional[int],
-        material_name: str,
-        cas_list: List[SdsSection8ACGIHCas],
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section8_acgih_id = sds_section8_acgih_id
-        self.material_name = material_name
-        self.cas_list = cas_list
-        self.deleted_at = deleted_at
 
-
-class SdsSection8ACGIH(Base):
+class SdsSection8ACGIH(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_acgih"
@@ -186,38 +156,8 @@ class SdsSection8ACGIH(Base):
         primaryjoin="and_(SdsSection8ACGIH.id==SdsSection8ACGIHMaterial.sds_section8_acgih_id, SdsSection8ACGIHMaterial.deleted_at.is_(None))",  # noqa: E501
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: Optional[int],
-        category: str,
-        concentration: Optional[float],
-        concentration_unit: str,
-        concentration_note: str,
-        amount: Optional[float],
-        amount_unit: str,
-        amount_note: str,
-        other: str,
-        material_list: List[SdsSection8ACGIHMaterial],
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.category = category
-        self.concentration = concentration
-        self.concentration_unit = concentration_unit
-        self.concentration_note = concentration_note
-        self.amount = amount
-        self.amount_unit = amount_unit
-        self.amount_note = amount_note
-        self.other = other
-        self.material_list = material_list
-        self.deleted_at = deleted_at
 
-
-class SdsSection8JSOHCas(Base):
+class SdsSection8JSOHCas(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_jsoh_cas"
@@ -247,22 +187,8 @@ class SdsSection8JSOHCas(Base):
         "SdsSection8JSOHMaterial", back_populates="cas_list", lazy="noload"
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section8_jsoh_material_id: Optional[int],
-        cas_number: str,
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section8_jsoh_material_id = sds_section8_jsoh_material_id
-        self.cas_number = cas_number
-        self.deleted_at = deleted_at
 
-
-class SdsSection8JSOHMaterial(Base):
+class SdsSection8JSOHMaterial(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_jsoh_material"
@@ -298,24 +224,8 @@ class SdsSection8JSOHMaterial(Base):
         primaryjoin="and_(SdsSection8JSOHMaterial.id==SdsSection8JSOHCas.sds_section8_jsoh_material_id, SdsSection8JSOHCas.deleted_at.is_(None))",  # noqa: E501
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section8_jsoh_id: Optional[int],
-        material_name: str,
-        cas_list: List[SdsSection8JSOHCas],
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section8_jsoh_id = sds_section8_jsoh_id
-        self.material_name = material_name
-        self.cas_list = cas_list
-        self.deleted_at = deleted_at
 
-
-class SdsSection8JSOH(Base):
+class SdsSection8JSOH(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_jsoh"
@@ -359,42 +269,8 @@ class SdsSection8JSOH(Base):
         primaryjoin="and_(SdsSection8JSOH.id==SdsSection8JSOHMaterial.sds_section8_jsoh_id, SdsSection8JSOHMaterial.deleted_at.is_(None))",  # noqa: E501
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: Optional[int],
-        category_concentration: str,
-        category_dust: str,
-        category_dust_respirable: str,
-        concentration: Optional[float],
-        concentration_unit: str,
-        concentration_note: str,
-        amount: Optional[float],
-        amount_unit: str,
-        amount_note: str,
-        other: str,
-        material_list: List[SdsSection8JSOHMaterial],
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.category_concentration = category_concentration
-        self.category_dust = category_dust
-        self.category_dust_respirable = category_dust_respirable
-        self.concentration = concentration
-        self.concentration_unit = concentration_unit
-        self.concentration_note = concentration_note
-        self.amount = amount
-        self.amount_unit = amount_unit
-        self.amount_note = amount_note
-        self.other = other
-        self.material_list = material_list
-        self.deleted_at = deleted_at
 
-
-class SdsSection8DNELDMELCas(Base):
+class SdsSection8DNELDMELCas(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_dnel_dmel_cas"
@@ -424,22 +300,8 @@ class SdsSection8DNELDMELCas(Base):
         "SdsSection8DNELDMELMaterial", back_populates="cas_list", lazy="noload"
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section8_dnel_dmel_material_id: Optional[int],
-        cas_number: str,
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section8_dnel_dmel_material_id = sds_section8_dnel_dmel_material_id
-        self.cas_number = cas_number
-        self.deleted_at = deleted_at
 
-
-class SdsSection8DNELDMELMaterial(Base):
+class SdsSection8DNELDMELMaterial(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_dnel_dmel_material"
@@ -475,24 +337,8 @@ class SdsSection8DNELDMELMaterial(Base):
         primaryjoin="and_(SdsSection8DNELDMELMaterial.id==SdsSection8DNELDMELCas.sds_section8_dnel_dmel_material_id, SdsSection8DNELDMELCas.deleted_at.is_(None))",  # noqa: E501
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section8_dnel_dmel_id: Optional[int],
-        material_name: str,
-        cas_list: List[SdsSection8DNELDMELCas],
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section8_dnel_dmel_id = sds_section8_dnel_dmel_id
-        self.material_name = material_name
-        self.cas_list = cas_list
-        self.deleted_at = deleted_at
 
-
-class SdsSection8DNELDMEL(Base):
+class SdsSection8DNELDMEL(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section8_dnel_dmel"
@@ -538,39 +384,3 @@ class SdsSection8DNELDMEL(Base):
         lazy="noload",
         primaryjoin="and_(SdsSection8DNELDMEL.id==SdsSection8DNELDMELMaterial.sds_section8_dnel_dmel_id, SdsSection8DNELDMELMaterial.deleted_at.is_(None))",  # noqa: E501
     )
-
-    def __init__(
-        self,
-        sds_id: Optional[str],
-        sds_product_id: Optional[int],
-        category_user: str,
-        category_term: str,
-        category_dust_route: str,
-        category_measurement: str,
-        concentration: Optional[float],
-        concentration_unit: str,
-        concentration_note: str,
-        amount: Optional[float],
-        amount_unit: str,
-        amount_note: str,
-        other: str,
-        material_list: List[SdsSection8DNELDMELMaterial],
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.category_user = category_user
-        self.category_term = category_term
-        self.category_dust_route = category_dust_route
-        self.category_measurement = category_measurement
-        self.concentration = concentration
-        self.concentration_unit = concentration_unit
-        self.concentration_note = concentration_note
-        self.amount = amount
-        self.amount_unit = amount_unit
-        self.amount_note = amount_note
-        self.other = other
-        self.material_list = material_list
-        self.deleted_at = deleted_at

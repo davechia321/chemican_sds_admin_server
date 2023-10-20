@@ -1,14 +1,8 @@
-from datetime import datetime
-
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.functions import current_timestamp
 
 from app.models.base_model import BaseModel
-
-# from .user import User  # noqa: F401
-# from .sds import Sds  # noqa: F401
 
 
 class AssistantLog(BaseModel):

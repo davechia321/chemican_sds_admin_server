@@ -1,15 +1,12 @@
-from typing import Optional
-from datetime import datetime
-
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String, Float
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 
-class SdsSection9BoilingPoint(Base):
+class SdsSection9BoilingPoint(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section9_boiling_point"
@@ -43,34 +40,8 @@ class SdsSection9BoilingPoint(Base):
         "SdsSection9", back_populates="boiling_point_list", lazy="noload", uselist=False
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section9_id: int,
-        boiling_point: str,
-        boiling_point_unit: str,
-        boiling_point_min: Optional[float],
-        boiling_point_max: Optional[float],
-        boiling_point_inequarity_sign_min: str,
-        boiling_point_inequarity_sign_max: str,
-        measurement_method: str,
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section9_id = sds_section9_id
-        self.boiling_point = boiling_point
-        self.boiling_point_unit = boiling_point_unit
-        self.boiling_point_min = boiling_point_min
-        self.boiling_point_max = boiling_point_max
-        self.boiling_point_inequarity_sign_min = boiling_point_inequarity_sign_min
-        self.boiling_point_inequarity_sign_max = boiling_point_inequarity_sign_max
-        self.measurement_method = measurement_method
-        self.deleted_at = deleted_at
 
-
-class SdsSection9FlashPoint(Base):
+class SdsSection9FlashPoint(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section9_flash_point"
@@ -104,34 +75,8 @@ class SdsSection9FlashPoint(Base):
         "SdsSection9", back_populates="flash_point_list", lazy="noload", uselist=False
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section9_id: int,
-        flash_point: str,
-        flash_point_unit: str,
-        flash_point_min: Optional[float],
-        flash_point_max: Optional[float],
-        flash_point_inequarity_sign_min: str,
-        flash_point_inequarity_sign_max: str,
-        measurement_method: str,
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section9_id = sds_section9_id
-        self.flash_point = flash_point
-        self.flash_point_unit = flash_point_unit
-        self.flash_point_min = flash_point_min
-        self.flash_point_max = flash_point_max
-        self.flash_point_inequarity_sign_min = flash_point_inequarity_sign_min
-        self.flash_point_inequarity_sign_max = flash_point_inequarity_sign_max
-        self.measurement_method = measurement_method
-        self.deleted_at = deleted_at
 
-
-class SdsSection9(Base):
+class SdsSection9(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section9"
@@ -177,29 +122,3 @@ class SdsSection9(Base):
         uselist=True,
         primaryjoin="and_(SdsSection9.id==SdsSection9BoilingPoint.sds_section9_id, SdsSection9BoilingPoint.deleted_at.is_(None))",  # noqa: E501
     )
-
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: int,
-        condition: str,
-        flash_point: str,
-        physical_condition: str,
-        form: str,
-        measurement_method: str,
-        flash_point_list: list[SdsSection9FlashPoint],
-        boiling_point_list: list[SdsSection9BoilingPoint],
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.condition = condition
-        self.flash_point = flash_point
-        self.physical_condition = physical_condition
-        self.form = form
-        self.measurement_method = measurement_method
-        self.flash_point_list = flash_point_list
-        self.boiling_point_list = boiling_point_list
-        self.deleted_at = deleted_at

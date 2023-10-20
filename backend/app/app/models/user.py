@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.ext.declarative import declared_attr
@@ -8,10 +7,6 @@ from sqlalchemy.sql.functions import current_timestamp
 
 from app.constant.enum import RoleId
 from app.models.base_model import BaseModel
-
-# from .assistant_log import AssistantLog  # noqa: F401
-# from .m_role import MRole  # noqa: F401
-# from .sds import Sds  # noqa: F401
 
 
 class User(BaseModel):
@@ -47,33 +42,3 @@ class User(BaseModel):
     assistant_log_section8_list = relationship(
         "AssistantLogSection8", back_populates="user", uselist=True
     )
-
-    def __init__(
-        self,
-        uuid: str,
-        first_name: str,
-        last_name: str,
-        middle_name: str,
-        email: str,
-        department: str,
-        position: str,
-        phone: str,
-        is_active: bool,
-        company_id: str,
-        role_id: int,
-        hashed_password: Optional[str] = "",
-        deleted_at: Optional[str] = None,
-    ):
-        self.uuid = uuid
-        self.first_name = first_name
-        self.last_name = last_name
-        self.middle_name = middle_name
-        self.email = email
-        self.department = department
-        self.position = position
-        self.phone = phone
-        self.is_active = is_active
-        self.company_id = company_id
-        self.role_id = role_id
-        self.hashed_password = hashed_password
-        self.deleted_at = deleted_at

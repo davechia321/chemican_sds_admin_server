@@ -966,8 +966,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             germ_cell_mutagenicity=p.sds_section2_ghs.germ_cell_mutagenicity,
                             carcinogenicity=p.sds_section2_ghs.carcinogenicity,
                             aspiration_hazard=p.sds_section2_ghs.aspiration_hazard,
-                            hazardous_to_the_aquatic_environment_acute=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-                            hazardous_to_the_aquatic_environment_long_term=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
+                            hazardous_to_the_aquatic_environment_acute=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa E501
+                            hazardous_to_the_aquatic_environment_long_term=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa E501
                             hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
                             deleted_at=None,
                         ),

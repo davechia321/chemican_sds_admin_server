@@ -1,10 +1,6 @@
-from datetime import datetime
-from typing import Optional
-
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.functions import current_timestamp
 
 from app.models.base_model import BaseModel
 
@@ -32,17 +28,3 @@ class AssistantLogSection8(BaseModel):
     started_at = Column(DateTime, default=None, nullable=True)
     ended_at = Column(DateTime, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)
-
-    def __init__(
-        self,
-        sds_id: str = "",
-        user_id: str = "",
-        started_at: Optional[datetime] = None,
-        ended_at: Optional[datetime] = None,
-        deleted_at: Optional[datetime] = None,
-    ):
-        self.sds_id = sds_id
-        self.user_id = user_id
-        self.started_at = started_at
-        self.ended_at = ended_at
-        self.deleted_at = deleted_at
