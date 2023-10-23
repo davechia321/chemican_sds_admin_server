@@ -29,7 +29,7 @@ from app.schemas.sds_section3 import SdsSection3Update
 from app.schemas.sds_section8 import (SdsSection8ACGIHUpdate,
                                       SdsSection8DNELDMELUpdate,
                                       SdsSection8JSOHUpdate, SdsSection8Update)
-from app.schemas.sds_section9 import SdsSection9Update
+from app.schemas.sds_section9 import SdsSection9Update, SdsSection9FlashPointUpdate, SdsSection9BoilingPointUpdate
 from app.schemas.sds_section14 import SdsSection14Update
 from app.schemas.sds_section15 import SdsSection15Update
 from sqlalchemy import Sequence
@@ -419,11 +419,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if is_archived is False:
             query = query.filter(SdsSection9.deleted_at.is_(None))
 
-        sds_section9 = query.filter(SdsSection9.sds_id == uuid).options(
-            subqueryload(SdsSection9.flash_point_list)
-        ).options(
-            subqueryload(SdsSection9.flash_point_list)
-        ).all()
+        sds_section9 = query.filter(SdsSection9.sds_id == uuid).all()
         return sds_section9
 
     def get_sds_section14(
@@ -739,39 +735,39 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
-                    flash_point_list=[
-                        SdsSection9FlashPoint(
-                            sds_section9_id=0,
-                            sds_id=sds_id,
-                            flash_point=flash_point.flash_point,
-                            flash_point_unit=flash_point.flash_point_unit,
-                            flash_point_min=flash_point.flash_point_min,
-                            flash_point_max=flash_point.flash_point_max,
-                            flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
-                            flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
-                            measurement_method=flash_point.measurement_method,
-                            deleted_at=None,
-                        )
-                        for flash_point in section9.flash_point_list
-                    ],
-                    boiling_point_list=[
-                        SdsSection9BoilingPoint(
-                            sds_section9_id=0,
-                            sds_id=sds_id,
-                            boiling_point=boiling_point.boiling_point,
-                            boiling_point_unit=boiling_point.boiling_point_unit,
-                            boiling_point_min=boiling_point.boiling_point_min,
-                            boiling_point_max=boiling_point.boiling_point_max,
-                            boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
-                            boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
-                            measurement_method=boiling_point.measurement_method,
-                            deleted_at=None,
-                        )
-                        for boiling_point in section9.boiling_point_list
-                    ],
                     deleted_at=None,
                 )
                 for section9 in obj_in.sds_section9_list
+            ],
+            sds_section9_flash_point_list=[
+                SdsSection9FlashPoint(
+                    sds_product_id=0,
+                    sds_id=sds_id,
+                    flash_point=flash_point.flash_point,
+                    flash_point_unit=flash_point.flash_point_unit,
+                    flash_point_min=flash_point.flash_point_min,
+                    flash_point_max=flash_point.flash_point_max,
+                    flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                    flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                    measurement_method=flash_point.measurement_method,
+                    deleted_at=None,
+                )
+                for flash_point in obj_in.sds_section9_flash_point_list
+            ],
+            sds_section9_boiling_point_list=[
+                SdsSection9BoilingPoint(
+                    sds_product_id=0,
+                    sds_id=sds_id,
+                    boiling_point=boiling_point.boiling_point,
+                    boiling_point_unit=boiling_point.boiling_point_unit,
+                    boiling_point_min=boiling_point.boiling_point_min,
+                    boiling_point_max=boiling_point.boiling_point_max,
+                    boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                    boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                    measurement_method=boiling_point.measurement_method,
+                    deleted_at=None,
+                )
+                for boiling_point in obj_in.sds_section9_boiling_point_list
             ],
             sds_section15_list=[
                 SdsSection15(
@@ -1072,8 +1068,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             physical_condition="-",
             form="-",
             measurement_method="-",
-            flash_point_list=[],
-            boiling_point_list=[],
         )
         db.add(sds_section9)
 
@@ -2381,40 +2375,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(obj_in) == 0:
             return []
 
-        stmt_flash_point = insert(SdsSection9FlashPoint)
-        update_stmt_flash_point = stmt_flash_point.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt_flash_point.excluded.sds_id,
-                sds_section9_id=stmt_flash_point.excluded.sds_section9_id,
-                flash_point=stmt_flash_point.excluded.flash_point,
-                flash_point_unit=stmt_flash_point.excluded.flash_point_unit,
-                flash_point_min=stmt_flash_point.excluded.flash_point_min,
-                flash_point_max=stmt_flash_point.excluded.flash_point_max,
-                flash_point_inequarity_sign_min=stmt_flash_point.excluded.flash_point_inequarity_sign_min,
-                flash_point_inequarity_sign_max=stmt_flash_point.excluded.flash_point_inequarity_sign_max,
-                measurement_method=stmt_flash_point.excluded.measurement_method,
-                deleted_at=stmt_flash_point.excluded.deleted_at,
-            ),
-        )
-
-        stmt_boiling_point = insert(SdsSection9BoilingPoint)
-        update_stmt_boiling_point = stmt_boiling_point.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt_boiling_point.excluded.sds_id,
-                sds_section9_id=stmt_boiling_point.excluded.sds_section9_id,
-                boiling_point=stmt_boiling_point.excluded.boiling_point,
-                boiling_point_unit=stmt_boiling_point.excluded.boiling_point_unit,
-                boiling_point_min=stmt_boiling_point.excluded.boiling_point_min,
-                boiling_point_max=stmt_boiling_point.excluded.boiling_point_max,
-                boiling_point_inequarity_sign_min=stmt_boiling_point.excluded.boiling_point_inequarity_sign_min,
-                boiling_point_inequarity_sign_max=stmt_boiling_point.excluded.boiling_point_inequarity_sign_max,
-                measurement_method=stmt_boiling_point.excluded.measurement_method,
-                deleted_at=stmt_boiling_point.excluded.deleted_at,
-            ),
-        )
-
         stmt = insert(SdsSection9)
         update_stmt = stmt.on_conflict_do_update(
             index_elements=["id"],
@@ -2430,8 +2390,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ),
         )
 
-        sds_section9_boiling_point_list = []
-        sds_section9_flash_point_list = []
         sds_section9_list = []
         for section9 in obj_in:
             id = section9.id
@@ -2451,56 +2409,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     deleted_at=section9.deleted_at,
                 )
             )
-            for flash_point in section9.flash_point_list:
-                flash_point_id = flash_point.id
-                if flash_point_id == 0:
-                    seq_flash_point = Sequence("sds_section9_flash_point_id_seq", start=1)
-                    flash_point_id = db.execute(seq_flash_point)
-                sds_section9_flash_point_list.append(
-                    dict(
-                        id=flash_point_id,
-                        sds_id=sds_id,
-                        sds_section9_id=id,
-                        flash_point=flash_point.flash_point,
-                        flash_point_unit=flash_point.flash_point_unit,
-                        flash_point_min=flash_point.flash_point_min,
-                        flash_point_max=flash_point.flash_point_max,
-                        flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
-                        flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
-                        measurement_method=flash_point.measurement_method,
-                        deleted_at=flash_point.deleted_at,
-                    )
-                )
-            for boiling_point in section9.boiling_point_list:
-                boiling_point_id = boiling_point.id
-                if boiling_point_id == 0:
-                    seq_boiling_point = Sequence("sds_section9_boiling_point_id_seq", start=1)
-                    boiling_point_id = db.execute(seq_boiling_point)
-                sds_section9_boiling_point_list.append(
-                    dict(
-                        id=boiling_point_id,
-                        sds_id=sds_id,
-                        sds_section9_id=id,
-                        boiling_point=boiling_point.boiling_point,
-                        boiling_point_unit=boiling_point.boiling_point_unit,
-                        boiling_point_min=boiling_point.boiling_point_min,
-                        boiling_point_max=boiling_point.boiling_point_max,
-                        boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
-                        boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
-                        measurement_method=boiling_point.measurement_method,
-                        deleted_at=boiling_point.deleted_at,
-                    )
-                )
 
         db.execute(update_stmt, sds_section9_list)
         db.flush()
-        if len(sds_section9_flash_point_list) > 0:
-            db.execute(update_stmt_flash_point, sds_section9_flash_point_list)
-            db.flush()
 
-        if len(sds_section9_boiling_point_list) > 0:
-            db.execute(update_stmt_boiling_point, sds_section9_boiling_point_list)
-            db.flush()
         sds_section9_list = [
             SdsSection9(
                 id=section9.id,
@@ -2512,40 +2424,144 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 form=section9.form,
                 measurement_method=section9.measurement_method,
                 deleted_at=section9.deleted_at,
-                flash_point_list=[
-                    SdsSection9FlashPoint(
-                        id=flash_point.id,
-                        sds_id=sds_id,
-                        sds_section9_id=flash_point.sds_section9_id,
-                        flash_point=flash_point.flash_point,
-                        flash_point_unit=flash_point.flash_point_unit,
-                        flash_point_min=flash_point.flash_point_min,
-                        flash_point_max=flash_point.flash_point_max,
-                        flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
-                        flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
-                        measurement_method=flash_point.measurement_method,
-                        deleted_at=flash_point.deleted_at,
-                    )
-                    for flash_point in section9.flash_point_list
-                ],
-                boiling_point_list=[
-                    SdsSection9BoilingPoint(
-                        id=boiling_point.id,
-                        sds_id=sds_id,
-                        sds_section9_id=boiling_point.sds_section9_id,
-                        boiling_point=boiling_point.boiling_point,
-                        boiling_point_unit=boiling_point.boiling_point_unit,
-                        boiling_point_min=boiling_point.boiling_point_min,
-                        boiling_point_max=boiling_point.boiling_point_max,
-                        boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
-                        boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
-                        measurement_method=boiling_point.measurement_method,
-                        deleted_at=boiling_point.deleted_at,
-                    )
-                    for boiling_point in section9.boiling_point_list
-                ],
             )
             for section9 in obj_in
+        ]
+
+        return sds_section9_list
+
+    def update_section9_flash_point(
+        self, db: Session, sds_id: str, obj_in: List[SdsSection9FlashPointUpdate],
+    ) -> List[SdsSection9FlashPoint]:
+        if len(obj_in) == 0:
+            return []
+
+        stmt_flash_point = insert(SdsSection9FlashPoint)
+        update_stmt_flash_point = stmt_flash_point.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_flash_point.excluded.sds_id,
+                sds_product_id=stmt_flash_point.excluded.sds_product_id,
+                flash_point=stmt_flash_point.excluded.flash_point,
+                flash_point_unit=stmt_flash_point.excluded.flash_point_unit,
+                flash_point_min=stmt_flash_point.excluded.flash_point_min,
+                flash_point_max=stmt_flash_point.excluded.flash_point_max,
+                flash_point_inequarity_sign_min=stmt_flash_point.excluded.flash_point_inequarity_sign_min,
+                flash_point_inequarity_sign_max=stmt_flash_point.excluded.flash_point_inequarity_sign_max,
+                measurement_method=stmt_flash_point.excluded.measurement_method,
+                deleted_at=stmt_flash_point.excluded.deleted_at,
+            ),
+        )
+
+        sds_section9_flash_point_list = []
+        for flash_point in obj_in:
+            flash_point_id = flash_point.id
+            if flash_point_id == 0:
+                seq_flash_point = Sequence("sds_section9_flash_point_id_seq", start=1)
+                flash_point_id = db.execute(seq_flash_point)
+            sds_section9_flash_point_list.append(
+                dict(
+                    id=flash_point_id,
+                    sds_id=sds_id,
+                    sds_product_id=flash_point.sds_product_id,
+                    flash_point=flash_point.flash_point,
+                    flash_point_unit=flash_point.flash_point_unit,
+                    flash_point_min=flash_point.flash_point_min,
+                    flash_point_max=flash_point.flash_point_max,
+                    flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                    flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                    measurement_method=flash_point.measurement_method,
+                    deleted_at=flash_point.deleted_at,
+                )
+            )
+
+        db.flush()
+        if len(sds_section9_flash_point_list) > 0:
+            db.execute(update_stmt_flash_point, sds_section9_flash_point_list)
+            db.flush()
+
+        flash_point_list = [
+            SdsSection9FlashPoint(
+                id=flash_point.id,
+                sds_id=sds_id,
+                sds_product_id=flash_point.sds_product_id,
+                flash_point=flash_point.flash_point,
+                flash_point_unit=flash_point.flash_point_unit,
+                flash_point_min=flash_point.flash_point_min,
+                flash_point_max=flash_point.flash_point_max,
+                flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                measurement_method=flash_point.measurement_method,
+                deleted_at=flash_point.deleted_at,
+            )
+            for flash_point in obj_in
+        ]
+
+        return flash_point_list
+
+    def update_section9_boiling_point(
+        self, db: Session, sds_id: str, obj_in: List[SdsSection9BoilingPointUpdate],
+    ) -> List[SdsSection9BoilingPoint]:
+        if len(obj_in) == 0:
+            return []
+
+        stmt_boiling_point = insert(SdsSection9BoilingPoint)
+        update_stmt_boiling_point = stmt_boiling_point.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_boiling_point.excluded.sds_id,
+                sds_product_id=stmt_boiling_point.excluded.sds_product_id,
+                boiling_point=stmt_boiling_point.excluded.boiling_point,
+                boiling_point_unit=stmt_boiling_point.excluded.boiling_point_unit,
+                boiling_point_min=stmt_boiling_point.excluded.boiling_point_min,
+                boiling_point_max=stmt_boiling_point.excluded.boiling_point_max,
+                boiling_point_inequarity_sign_min=stmt_boiling_point.excluded.boiling_point_inequarity_sign_min,
+                boiling_point_inequarity_sign_max=stmt_boiling_point.excluded.boiling_point_inequarity_sign_max,
+                measurement_method=stmt_boiling_point.excluded.measurement_method,
+                deleted_at=stmt_boiling_point.excluded.deleted_at,
+            ),
+        )
+
+        sds_section9_boiling_point_list = []
+        for boiling_point in obj_in:
+            boiling_point_id = boiling_point.id
+            if boiling_point_id == 0:
+                seq_boiling_point = Sequence("sds_section9_boiling_point_id_seq", start=1)
+                boiling_point_id = db.execute(seq_boiling_point)
+            sds_section9_boiling_point_list.append(
+                dict(
+                    id=boiling_point_id,
+                    sds_id=sds_id,
+                    sds_product_id=boiling_point.sds_product_id,
+                    boiling_point=boiling_point.boiling_point,
+                    boiling_point_unit=boiling_point.boiling_point_unit,
+                    boiling_point_min=boiling_point.boiling_point_min,
+                    boiling_point_max=boiling_point.boiling_point_max,
+                    boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                    boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                    measurement_method=boiling_point.measurement_method,
+                    deleted_at=boiling_point.deleted_at,
+                )
+            )
+        
+        if len(sds_section9_boiling_point_list) > 0:
+            db.execute(update_stmt_boiling_point, sds_section9_boiling_point_list)
+            db.flush()
+        sds_section9_list = [
+            SdsSection9BoilingPoint(
+                id=boiling_point.id,
+                sds_id=sds_id,
+                sds_product_id=boiling_point.sds_product_id,
+                boiling_point=boiling_point.boiling_point,
+                boiling_point_unit=boiling_point.boiling_point_unit,
+                boiling_point_min=boiling_point.boiling_point_min,
+                boiling_point_max=boiling_point.boiling_point_max,
+                boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                measurement_method=boiling_point.measurement_method,
+                deleted_at=boiling_point.deleted_at,
+            )
+            for boiling_point in obj_in
         ]
 
         return sds_section9_list

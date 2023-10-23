@@ -153,11 +153,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
         if has_section9 is True:
             query = query.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section9_list).options(
-                    subqueryload(SdsSection9.flash_point_list)
-                ).options(
-                    subqueryload(SdsSection9.boiling_point_list)
-                )
+                subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
+            ).options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section9_flash_point_list)
+            ).options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section9_boiling_point_list)
             )
         if has_section14 is True:
             query = query.options(subqueryload(Sds.sds_section14))
@@ -207,9 +207,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 for material in dnel_dmel.material_list:
                     material.cas_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
             product.sds_section9_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            for section9 in product.sds_section9_list:
-                section9.flash_point_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-                section9.boiling_point_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section9_flash_point_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section9_boiling_point_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
             product.sds_section15_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
             for section15 in product.sds_section15_list:
                 section15.material_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
@@ -395,11 +394,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
         if has_section9 is True:
             getQuery = getQuery.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section9_list).options(
-                    subqueryload(SdsSection9.flash_point_list)
-                ).options(
-                    subqueryload(SdsSection9.boiling_point_list)
-                )
+                subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
+            ).options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section9_flash_point_list)
+            ).options(
+                subqueryload(Sds.sds_products, SdsProduct.sds_section9_boiling_point_list)
             )
         if has_section14 is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_section14))
@@ -810,39 +809,39 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             physical_condition=section9.physical_condition,
                             form=section9.form,
                             measurement_method=section9.measurement_method,
-                            flash_point_list=[
-                                SdsSection9FlashPoint(
-                                    sds_section9_id=0,
-                                    sds_id=obj_in.uuid,
-                                    flash_point=flash_point.flash_point,
-                                    flash_point_unit=flash_point.flash_point_unit,
-                                    flash_point_min=flash_point.flash_point_min,
-                                    flash_point_max=flash_point.flash_point_max,
-                                    flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
-                                    flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
-                                    measurement_method=flash_point.measurement_method,
-                                    deleted_at=None,
-                                )
-                                for flash_point in section9.flash_point_list
-                            ],
-                            boiling_point_list=[
-                                SdsSection9BoilingPoint(
-                                    sds_section9_id=0,
-                                    sds_id=obj_in.uuid,
-                                    boiling_point=boiling_point.boiling_point,
-                                    boiling_point_unit=boiling_point.boiling_point_unit,
-                                    boiling_point_min=boiling_point.boiling_point_min,
-                                    boiling_point_max=boiling_point.boiling_point_max,
-                                    boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
-                                    boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
-                                    measurement_method=boiling_point.measurement_method,
-                                    deleted_at=None,
-                                )
-                                for boiling_point in section9.boiling_point_list
-                            ],
                             deleted_at=None,
                         )
                         for section9 in p.sds_section9_list
+                    ],
+                    sds_section9_flash_point_list=[
+                        SdsSection9FlashPoint(
+                            sds_product_id=0,
+                            sds_id=obj_in.uuid,
+                            flash_point=flash_point.flash_point,
+                            flash_point_unit=flash_point.flash_point_unit,
+                            flash_point_min=flash_point.flash_point_min,
+                            flash_point_max=flash_point.flash_point_max,
+                            flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                            flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                            measurement_method=flash_point.measurement_method,
+                            deleted_at=None,
+                        )
+                        for flash_point in p.sds_section9_flash_point_list
+                    ],
+                    sds_section9_boiling_point_list=[
+                        SdsSection9BoilingPoint(
+                            sds_product_id=0,
+                            sds_id=obj_in.uuid,
+                            boiling_point=boiling_point.boiling_point,
+                            boiling_point_unit=boiling_point.boiling_point_unit,
+                            boiling_point_min=boiling_point.boiling_point_min,
+                            boiling_point_max=boiling_point.boiling_point_max,
+                            boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                            boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                            measurement_method=boiling_point.measurement_method,
+                            deleted_at=None,
+                        )
+                        for boiling_point in p.sds_section9_boiling_point_list
                     ],
                     sds_section15_list=[
                         SdsSection15(
@@ -1180,39 +1179,39 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                                 physical_condition=section9.physical_condition,
                                 form=section9.form,
                                 measurement_method=section9.measurement_method,
-                                flash_point_list=[
-                                    SdsSection9FlashPoint(
-                                        sds_section9_id=0,
-                                        sds_id=obj_in.uuid,
-                                        flash_point=flash_point.flash_point,
-                                        flash_point_unit=flash_point.flash_point_unit,
-                                        flash_point_min=flash_point.flash_point_min,
-                                        flash_point_max=flash_point.flash_point_max,
-                                        flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
-                                        flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
-                                        measurement_method=flash_point.measurement_method,
-                                        deleted_at=None,
-                                    )
-                                    for flash_point in section9.flash_point_list
-                                ],
-                                boiling_point_list=[
-                                    SdsSection9BoilingPoint(
-                                        sds_section9_id=0,
-                                        sds_id=obj_in.uuid,
-                                        boiling_point=boiling_point.boiling_point,
-                                        boiling_point_unit=boiling_point.boiling_point_unit,
-                                        boiling_point_min=boiling_point.boiling_point_min,
-                                        boiling_point_max=boiling_point.boiling_point_max,
-                                        boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
-                                        boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
-                                        measurement_method=boiling_point.measurement_method,
-                                        deleted_at=None,
-                                    )
-                                    for boiling_point in section9.boiling_point_list
-                                ],
                                 deleted_at=None,
                             )
                             for section9 in p.sds_section9_list
+                        ],
+                        sds_section9_flash_point_list=[
+                            SdsSection9FlashPoint(
+                                sds_product_id=0,
+                                sds_id=obj_in.uuid,
+                                flash_point=flash_point.flash_point,
+                                flash_point_unit=flash_point.flash_point_unit,
+                                flash_point_min=flash_point.flash_point_min,
+                                flash_point_max=flash_point.flash_point_max,
+                                flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                                flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                                measurement_method=flash_point.measurement_method,
+                                deleted_at=None,
+                            )
+                            for flash_point in p.sds_section9_flash_point_list
+                        ],
+                        sds_section9_boiling_point_list=[
+                            SdsSection9BoilingPoint(
+                                sds_product_id=0,
+                                sds_id=obj_in.uuid,
+                                boiling_point=boiling_point.boiling_point,
+                                boiling_point_unit=boiling_point.boiling_point_unit,
+                                boiling_point_min=boiling_point.boiling_point_min,
+                                boiling_point_max=boiling_point.boiling_point_max,
+                                boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                                boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                                measurement_method=boiling_point.measurement_method,
+                                deleted_at=None,
+                            )
+                            for boiling_point in p.sds_section9_boiling_point_list
                         ],
                     )
                     for p in obj_in.sds_products
@@ -1270,11 +1269,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
                 )
-                .options(subqueryload(SdsProduct.sds_section9_list).options(
-                    subqueryload(SdsSection9.flash_point_list))
-                ).options(
-                    subqueryload(SdsSection9.boiling_point_list)
-                )
+                .options(subqueryload(SdsProduct.sds_section9_list))
+                .options(subqueryload(SdsProduct.sds_section9_flash_point_list))
+                .options(subqueryload(SdsProduct.sds_section9_boiling_point_list))
                 .options(subqueryload(SdsProduct.sds_section1_manufacturers))
                 .options(subqueryload(SdsProduct.sds_section1_importers))
                 .options(
@@ -1618,38 +1615,38 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         form=section9.form,
                         measurement_method=section9.measurement_method,
                         deleted_at=None,
-                        flash_point_list=[
-                            SdsSection9FlashPoint(
-                                sds_id=obj_in.uuid,
-                                sds_section9_id=0,
-                                flash_point=flash_point.flash_point,
-                                flash_point_unit=flash_point.flash_point_unit,
-                                flash_point_min=flash_point.flash_point_min,
-                                flash_point_max=flash_point.flash_point_max,
-                                flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
-                                flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
-                                measurement_method=flash_point.measurement_method,
-                                deleted_at=flash_point.deleted_at,
-                            )
-                            for flash_point in section9.flash_point_list
-                        ],
-                        boiling_point_list=[
-                            SdsSection9BoilingPoint(
-                                sds_section9_id=0,
-                                sds_id=obj_in.uuid,
-                                boiling_point=boiling_point.boiling_point,
-                                boiling_point_unit=boiling_point.boiling_point_unit,
-                                boiling_point_min=boiling_point.boiling_point_min,
-                                boiling_point_max=boiling_point.boiling_point_max,
-                                boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
-                                boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
-                                measurement_method=boiling_point.measurement_method,
-                                deleted_at=boiling_point.deleted_at,
-                            )
-                            for boiling_point in section9.boiling_point_list
-                        ],
                     )
                     for section9 in p.sds_section9_list
+                ],
+                sds_section9_flash_point_list=[
+                    SdsSection9FlashPoint(
+                        sds_id=obj_in.uuid,
+                        sds_product_id=0,
+                        flash_point=flash_point.flash_point,
+                        flash_point_unit=flash_point.flash_point_unit,
+                        flash_point_min=flash_point.flash_point_min,
+                        flash_point_max=flash_point.flash_point_max,
+                        flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                        flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                        measurement_method=flash_point.measurement_method,
+                        deleted_at=flash_point.deleted_at,
+                    )
+                    for flash_point in p.sds_section9_flash_point_list
+                ],
+                sds_section9_boiling_point_list=[
+                    SdsSection9BoilingPoint(
+                        sds_product_id=0,
+                        sds_id=obj_in.uuid,
+                        boiling_point=boiling_point.boiling_point,
+                        boiling_point_unit=boiling_point.boiling_point_unit,
+                        boiling_point_min=boiling_point.boiling_point_min,
+                        boiling_point_max=boiling_point.boiling_point_max,
+                        boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                        boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                        measurement_method=boiling_point.measurement_method,
+                        deleted_at=boiling_point.deleted_at,
+                    )
+                    for boiling_point in p.sds_section9_boiling_point_list
                 ],
                 sds_section15_list=[
                     SdsSection15(
@@ -1747,11 +1744,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
                 )
-                .options(joinedload(SdsProduct.sds_section9_list).options(
-                    subqueryload(SdsSection9.flash_point_list)
-                ).options(
-                    subqueryload(SdsSection9.boiling_point_list)
-                ))
+                .options(joinedload(SdsProduct.sds_section9_list))
+                .options(joinedload(SdsProduct.sds_section9_boiling_point_list))
+                .options(joinedload(SdsProduct.sds_section9_flash_point_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
                 .options(
@@ -1834,10 +1829,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             cas.deleted_at = deleted_at
                 for section9 in sds_product.sds_section9_list:
                     section9.deleted_at = deleted_at
-                    for flash_point in section9.flash_point_list:
-                        flash_point.deleted_at = deleted_at
-                    for boiling_point in section9.boiling_point_list:
-                        boiling_point.deleted_at = deleted_at
+                for flash_point in sds_product.sds_section9_flash_point_list:
+                    flash_point.deleted_at = deleted_at
+                for boiling_point in sds_product.sds_section9_boiling_point_list:
+                    boiling_point.deleted_at = deleted_at
                 for section15 in sds_product.sds_section15_list:
                     section15.deleted_at = deleted_at
                     for material in section15.material_list:
@@ -1878,11 +1873,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         )
                     )
                 )
-                .options(joinedload(SdsProduct.sds_section9_list).options(
-                    subqueryload(SdsSection9.flash_point_list)
-                ).options(
-                    subqueryload(SdsSection9.boiling_point_list)
-                ))
+                .options(joinedload(SdsProduct.sds_section9_list))
+                .options(joinedload(SdsProduct.sds_section9_flash_point_list))
+                .options(joinedload(SdsProduct.sds_section9_boiling_point_list))
                 .options(joinedload(SdsProduct.sds_section1_manufacturers))
                 .options(joinedload(SdsProduct.sds_section1_importers))
                 .options(
@@ -1965,10 +1958,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             cas.deleted_at = deleted_at
                 for section9 in sds_product.sds_section9_list:
                     section9.deleted_at = deleted_at
-                    for flash_point in section9.flash_point_list:
-                        flash_point.deleted_at = deleted_at
-                    for boiling_point in section9.boiling_point_list:
-                        boiling_point.deleted_at = deleted_at
+                for flash_point in sds_product.sds_section9_flash_point_list:
+                    flash_point.deleted_at = deleted_at
+                for boiling_point in sds_product.sds_section9_boiling_point_list:
+                    boiling_point.deleted_at = deleted_at
                 for section15 in sds_product.sds_section15_list:
                     section15.deleted_at = deleted_at
                     for material in section15.material_list:
