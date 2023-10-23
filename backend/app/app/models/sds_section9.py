@@ -19,7 +19,7 @@ class SdsSection9BoilingPoint(BaseModel):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_section9_id = Column(Integer, ForeignKey("sds_section9.id"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     boiling_point = Column(String, server_default="", nullable=False)
     boiling_point_unit = Column(String, server_default="", nullable=False)
     boiling_point_min = Column(Float, server_default=None, nullable=True)
@@ -36,8 +36,8 @@ class SdsSection9BoilingPoint(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds_section9 = relationship(
-        "SdsSection9", back_populates="boiling_point_list", lazy="noload", uselist=False
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section9_boiling_point_list", lazy="noload", uselist=False
     )
 
 
@@ -54,7 +54,7 @@ class SdsSection9FlashPoint(BaseModel):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_section9_id = Column(Integer, ForeignKey("sds_section9.id"))
+    sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
     flash_point = Column(String, server_default="", nullable=False)
     flash_point_unit = Column(String, server_default="", nullable=False)
     flash_point_min = Column(Float, server_default=None, nullable=True)
@@ -71,8 +71,8 @@ class SdsSection9FlashPoint(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds_section9 = relationship(
-        "SdsSection9", back_populates="flash_point_list", lazy="noload", uselist=False
+    sds_product = relationship(
+        "SdsProduct", back_populates="sds_section9_flash_point_list", lazy="noload", uselist=False
     )
 
 
@@ -107,18 +107,4 @@ class SdsSection9(BaseModel):
     sds = relationship("Sds", back_populates="sds_section9_list", lazy="noload")
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section9_list", lazy="noload"
-    )
-    flash_point_list = relationship(
-        "SdsSection9FlashPoint",
-        back_populates="sds_section9",
-        lazy="noload",
-        uselist=True,
-        primaryjoin="and_(SdsSection9.id==SdsSection9FlashPoint.sds_section9_id, SdsSection9FlashPoint.deleted_at.is_(None))",  # noqa: E501
-    )
-    boiling_point_list = relationship(
-        "SdsSection9BoilingPoint",
-        back_populates="sds_section9",
-        lazy="noload",
-        uselist=True,
-        primaryjoin="and_(SdsSection9.id==SdsSection9BoilingPoint.sds_section9_id, SdsSection9BoilingPoint.deleted_at.is_(None))",  # noqa: E501
     )
