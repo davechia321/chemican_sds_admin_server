@@ -1026,36 +1026,37 @@ def create_sds_completed() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     )
                 ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                    
             ),
         ],
         sds_section8_list=[
@@ -1302,36 +1303,37 @@ def create_sds_processed() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     )
                 ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                    
             ),
         ],
         sds_section8_list=[
@@ -1598,35 +1600,35 @@ def create_sds_second_check_processing() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     )
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
                 ],
             ),
         ],
@@ -1876,35 +1878,35 @@ def create_sdses_assort_done():
                             physical_condition="気体",
                             form="気体",
                             measurement_method="COC",
-                            flash_point_list=[
-                                schemas.sds_section9.SdsSection9FlashPointCreate(
-                                    sds_id=customer_company_sds_uuid,
-                                    sds_section9_id=0,
-                                    flash_point=f"{k}",
-                                    flash_point_unit=f"{k}",
-                                    flash_point_min=k,
-                                    flash_point_max=k,
-                                    flash_point_inequarity_sign_min=f"{k}",
-                                    flash_point_inequarity_sign_max=f"{k}",
-                                    measurement_method=f"{k}",
-                                )
-                                for k in range(3)
-                            ],
-                            boiling_point_list=[
-                                schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                    sds_id=customer_company_sds_uuid,
-                                    sds_section9_id=0,
-                                    boiling_point=f"{k}",
-                                    boiling_point_unit=f"{k}",
-                                    boiling_point_min=k,
-                                    boiling_point_max=k,
-                                    boiling_point_inequarity_sign_min=f"{k}",
-                                    boiling_point_inequarity_sign_max=f"{k}",
-                                    measurement_method=f"{k}",
-                                )
-                                for k in range(3)
-                            ],
                         )
+                    ],
+                    sds_section9_flash_point_list=[
+                        schemas.sds_section9.SdsSection9FlashPointCreate(
+                            sds_id=customer_company_sds_uuid,
+                            sds_product_id=0,
+                            flash_point=f"{k}",
+                            flash_point_unit=f"{k}",
+                            flash_point_min=k,
+                            flash_point_max=k,
+                            flash_point_inequarity_sign_min=f"{k}",
+                            flash_point_inequarity_sign_max=f"{k}",
+                            measurement_method=f"{k}",
+                        )
+                        for k in range(3)
+                    ],
+                    sds_section9_boiling_point_list=[
+                        schemas.sds_section9.SdsSection9BoilingPointCreate(
+                            sds_id=customer_company_sds_uuid,
+                            sds_product_id=0,
+                            boiling_point=f"{k}",
+                            boiling_point_unit=f"{k}",
+                            boiling_point_min=k,
+                            boiling_point_max=k,
+                            boiling_point_inequarity_sign_min=f"{k}",
+                            boiling_point_inequarity_sign_max=f"{k}",
+                            measurement_method=f"{k}",
+                        )
+                        for k in range(3)
                     ],
                 )
             ],
@@ -2218,34 +2220,6 @@ def create_sds_assort() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -2255,35 +2229,35 @@ def create_sds_assort() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     ),
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
                 ],
             ),
         ],
@@ -2607,35 +2581,35 @@ def create_sds_first_check_processing():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     )
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
                 ],
             ),
         ],
@@ -2918,35 +2892,35 @@ def create_sds_first_check_done():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     )
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
                 ],
             ),
         ],
@@ -3230,34 +3204,6 @@ def create_sds_second_check_done() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -3267,35 +3213,35 @@ def create_sds_second_check_done() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     ),
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
                 ],
                 sds_section15_list=[
                     schemas.sds_section15.SdsSection15Create(
@@ -3608,34 +3554,6 @@ def create_sds_second_check_done2() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     ),
                     schemas.sds_section9.SdsSection9Create(
                         sds_id=customer_company_sds_uuid,
@@ -3645,35 +3563,35 @@ def create_sds_second_check_done2() -> Sds:
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     ),
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
                 ],
                 sds_section15_list=[
                     schemas.sds_section15.SdsSection15Create(
@@ -3968,35 +3886,35 @@ def create_sds_analisys_processed():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     )
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
                 ],
             ),
         ],
@@ -4345,35 +4263,35 @@ def create_other_company_sds_assort_done():
                         physical_condition="気体",
                         form="気体",
                         measurement_method="COC",
-                        flash_point_list=[
-                            schemas.sds_section9.SdsSection9FlashPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                flash_point=f"{k}",
-                                flash_point_unit=f"{k}",
-                                flash_point_min=k,
-                                flash_point_max=k,
-                                flash_point_inequarity_sign_min=f"{k}",
-                                flash_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
-                        boiling_point_list=[
-                            schemas.sds_section9.SdsSection9BoilingPointCreate(
-                                sds_id=customer_company_sds_uuid,
-                                sds_section9_id=0,
-                                boiling_point=f"{k}",
-                                boiling_point_unit=f"{k}",
-                                boiling_point_min=k,
-                                boiling_point_max=k,
-                                boiling_point_inequarity_sign_min=f"{k}",
-                                boiling_point_inequarity_sign_max=f"{k}",
-                                measurement_method=f"{k}",
-                            )
-                            for k in range(3)
-                        ],
                     )
+                ],
+                sds_section9_flash_point_list=[
+                    schemas.sds_section9.SdsSection9FlashPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        flash_point=f"{k}",
+                        flash_point_unit=f"{k}",
+                        flash_point_min=k,
+                        flash_point_max=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
+                ],
+                sds_section9_boiling_point_list=[
+                    schemas.sds_section9.SdsSection9BoilingPointCreate(
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        boiling_point=f"{k}",
+                        boiling_point_unit=f"{k}",
+                        boiling_point_min=k,
+                        boiling_point_max=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
+                        measurement_method=f"{k}",
+                    )
+                    for k in range(3)
                 ],
             )
         ],
