@@ -1818,11 +1818,6 @@ async def post_sdses(
 
         db.commit()
 
-        # PDFアップロード及びパスワードロックについてチェック
-        background_tasks.add_task(
-            check_sds_exists_and_password_protected, sdses, company, current_user
-        )
-
         return JSONResponse(content=jsonable_encoder({}))
 
     except Exception as e:
