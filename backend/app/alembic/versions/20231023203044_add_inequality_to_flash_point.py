@@ -55,7 +55,7 @@ END;
 
 def downgrade():
     op.add_column(
-        "sds_section3",
+        "sds_section3_material",
         sa.Column(
             "concentration_inequarity_sign_min",
             sa.String(),
@@ -65,7 +65,7 @@ def downgrade():
         ),
     )
     op.add_column(
-        "sds_section3",
+        "sds_section3_material",
         sa.Column(
             "concentration_inequarity_sign_max",
             sa.String(),
@@ -77,33 +77,37 @@ def downgrade():
     op.execute("""
 UPDATE sds_section3_material SET
 concentration_inequarity_sign_min = CASE
-    WHEN concentration_inequarity_sign = 0 THEN NULL
-    WHEN concentration_inequarity_sign = 1 THEN '='
-    WHEN concentration_inequarity_sign = 2 THEN '≧'
-    WHEN concentration_inequarity_sign = 3 THEN '>'
-    WHEN concentration_inequarity_sign = 4 THEN '≧'
-    WHEN concentration_inequarity_sign = 5 THEN '≧'
-    WHEN concentration_inequarity_sign = 6 THEN '≧'
-    WHEN concentration_inequarity_sign = 7 THEN '≧'
-    WHEN concentration_inequarity_sign = 8 THEN '>'
-    WHEN concentration_inequarity_sign = 9 THEN '>'
+    WHEN concentration_inequality_sign = 0 THEN NULL
+    WHEN concentration_inequality_sign = 1 THEN '='
+    WHEN concentration_inequality_sign = 2 THEN '≧'
+    WHEN concentration_inequality_sign = 3 THEN '>'
+    WHEN concentration_inequality_sign = 4 THEN '≧'
+    WHEN concentration_inequality_sign = 5 THEN '≧'
+    WHEN concentration_inequality_sign = 6 THEN '≧'
+    WHEN concentration_inequality_sign = 7 THEN '≧'
+    WHEN concentration_inequality_sign = 8 THEN '>'
+    WHEN concentration_inequality_sign = 9 THEN '>'
     ELSE NULL
 END;
     """)
     op.execute("""
 UPDATE sds_section3_material SET
 concentration_inequarity_sign_max = CASE
-    WHEN concentration_inequarity_sign = 0 THEN NULL
-    WHEN concentration_inequarity_sign = 1 THEN '='
-    WHEN concentration_inequarity_sign = 2 THEN '≦'
-    WHEN concentration_inequarity_sign = 3 THEN 'v'
-    WHEN concentration_inequarity_sign = 4 THEN '≦'
-    WHEN concentration_inequarity_sign = 5 THEN '<'
-    WHEN concentration_inequarity_sign = 6 THEN '≦'
-    WHEN concentration_inequarity_sign = 7 THEN '<'
-    WHEN concentration_inequarity_sign = 8 THEN '≦'
-    WHEN concentration_inequarity_sign = 9 THEN '<'
+    WHEN concentration_inequality_sign = 0 THEN NULL
+    WHEN concentration_inequality_sign = 1 THEN '='
+    WHEN concentration_inequality_sign = 2 THEN '≦'
+    WHEN concentration_inequality_sign = 3 THEN 'v'
+    WHEN concentration_inequality_sign = 4 THEN '≦'
+    WHEN concentration_inequality_sign = 5 THEN '<'
+    WHEN concentration_inequality_sign = 6 THEN '≦'
+    WHEN concentration_inequality_sign = 7 THEN '<'
+    WHEN concentration_inequality_sign = 8 THEN '≦'
+    WHEN concentration_inequality_sign = 9 THEN '<'
     ELSE NULL
 END;
     """)
+    op.drop_column(
+        "sds_section3_material",
+        "concentration_inequality_sign",
+    )
     pass
