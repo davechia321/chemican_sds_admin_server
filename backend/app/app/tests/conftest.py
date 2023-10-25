@@ -122,6 +122,7 @@ from app.tests.utils.utils import get_superuser_token_headers
 from botocore import stub
 from fastapi.testclient import TestClient
 from jose import jwt
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 
@@ -260,6 +261,88 @@ def create_superuser():
         "user": copy.deepcopy(user),
         "company": copy.deepcopy(user),
     }
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_expired_unactivated_user():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name=super_company_name,
+        customer_id="",
+        phone=super_company_phone,
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+
+    user_in = schemas.UserCreate(
+        uuid=super_user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=settings.FIRST_SUPERUSER,
+        password="password",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.ADMIN,
+        phone=super_user_phone,
+        position=super_user_position,
+        department=super_user_department,
+        is_active=False,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+
+    two_weeks_ago = datetime.datetime.now() - datetime.timedelta(weeks=2)
+    stmt = (
+        update(User.__table__)
+        .where(User.uuid == user.uuid)
+        .values(created_at=two_weeks_ago)
+    )
+    session.execute(stmt)
+
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_recent_unactivated_user():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name=super_company_name,
+        customer_id="",
+        phone=super_company_phone,
+        uuid=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        next_paid_at=None,
+        plan_id=PlanId.FREE,
+        subscription_id="",
+        renewed_at=None,
+        subscribed_at=None,
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+
+    user_in = schemas.UserCreate(
+        uuid=super_user_uuid,
+        first_name="",
+        last_name="",
+        middle_name="",
+        email=settings.FIRST_SUPERUSER,
+        password="password",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.ADMIN,
+        phone=super_user_phone,
+        position=super_user_position,
+        department=super_user_department,
+        is_active=False,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+
+    res = copy.deepcopy(user)
     session.commit()
     return res
 
