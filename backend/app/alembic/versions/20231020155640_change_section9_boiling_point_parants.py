@@ -30,9 +30,9 @@ def upgrade():
     op.execute(
         """
         UPDATE sds_section9_boiling_point
-        SET sds_product_id = s9.sds_product_id
-        FROM sds_section9_boiling_point AS s9b
-        LEFT JOIN sds_section9 AS s9 ON s9.id = s9b.sds_section9_id
+        SET sds_product_id = sds_section9.sds_product_id
+        FROM sds_section9
+        WHERE sds_section9_boiling_point.sds_section9_id = sds_section9.id;
         """
     )
     op.drop_column("sds_section9_boiling_point", "sds_section9_id")
@@ -53,9 +53,9 @@ def downgrade():
     op.execute(
         """
         UPDATE sds_section9_boiling_point
-        SET sds_section9_id = s9.id
-        FROM sds_section9_boiling_point AS s9b
-        LEFT JOIN sds_section9 AS s9 ON s9.sds_product_id = s9b.sds_product_id
+        SET sds_section9_id = sds_section9.id
+        FROM sds_section9
+        WHERE sds_section9_boiling_point.sds_product_id = sds_section9.sds_product_id;
         """
     )
     op.drop_column("sds_section9_boiling_point", "sds_product_id")
