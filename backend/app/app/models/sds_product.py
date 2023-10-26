@@ -120,6 +120,22 @@ class SdsProduct(BaseModel):
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection9.sds_product_id, SdsSection9.deleted_at.is_(None))",
     )
+    sds_section9_flash_point_list = relationship(
+        "SdsSection9FlashPoint",
+        back_populates="sds_product",
+        uselist=True,
+        cascade="all, delete-orphan",
+        lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection9FlashPoint.sds_product_id, SdsSection9FlashPoint.deleted_at.is_(None))",
+    )
+    sds_section9_boiling_point_list = relationship(
+        "SdsSection9BoilingPoint",
+        back_populates="sds_product",
+        uselist=True,
+        cascade="all, delete-orphan",
+        lazy="noload",
+        primaryjoin="and_(SdsProduct.id==SdsSection9BoilingPoint.sds_product_id, SdsSection9BoilingPoint.deleted_at.is_(None))",
+    )
     sds_section15_list = relationship(
         "SdsSection15",
         back_populates="sds_product",

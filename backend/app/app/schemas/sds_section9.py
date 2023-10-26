@@ -8,7 +8,7 @@ from pydantic import BaseModel
 class SdsSection9BoilingPointBase(BaseModel):
     id: Optional[int] = None
     sds_id: str
-    sds_section9_id: int
+    sds_product_id: int
     boiling_point: str
     boiling_point_unit: str
     boiling_point_min: Optional[float]
@@ -38,7 +38,7 @@ class SdsSection9BoilingPointDelete(SdsSection9BoilingPointBase):
 class SdsSection9FlashPointBase(BaseModel):
     id: Optional[int] = None
     sds_id: str
-    sds_section9_id: int
+    sds_product_id: int
     flash_point: str
     flash_point_unit: str
     flash_point_min: Optional[float]
@@ -73,8 +73,6 @@ class SdsSection9Base(BaseModel):
     physical_condition: str
     form: str
     measurement_method: str
-    flash_point_list: list[SdsSection9FlashPointBase] = []
-    boiling_point_list: list[SdsSection9BoilingPointBase] = []
     deleted_at: Optional[datetime] = None
 
 
@@ -88,8 +86,6 @@ class SdsSection9Create(SdsSection9Base):
     physical_condition: str
     form: str
     measurement_method: str
-    flash_point_list: list[SdsSection9FlashPointCreate] = []
-    boiling_point_list: list[SdsSection9BoilingPointCreate] = []
     deleted_at: Optional[datetime] = None
 
 
@@ -103,8 +99,6 @@ class SdsSection9Update(SdsSection9Base):
     physical_condition: str
     form: str
     measurement_method: str
-    flash_point_list: list[SdsSection9FlashPointUpdate] = []
-    boiling_point_list: list[SdsSection9BoilingPointUpdate] = []
     deleted_at: Optional[datetime] = None
 
 
@@ -118,8 +112,6 @@ class SdsSection9Delete(SdsSection9Base):
     physical_condition: str
     form: str
     measurement_method: str
-    flash_point_list: list[SdsSection9FlashPointDelete] = []
-    boiling_point_list: list[SdsSection9BoilingPointDelete] = []
     deleted_at: Optional[datetime] = None
 
 
