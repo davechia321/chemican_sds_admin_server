@@ -150,7 +150,7 @@ class SdsUpdateBodySection8ACGIH(BaseModel):
     id: int
     sds_id: str
     sds_product_id: int
-    category: str
+    category_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -183,10 +183,10 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
     id: int
     sds_id: str
     sds_product_id: int
-    category_user: str
-    category_term: str
-    category_dust_route: str
-    category_measurement: str
+    category_user_id: int
+    category_term_id: int
+    category_dust_route_id: int
+    category_measurement_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -219,9 +219,9 @@ class SdsUpdateBodySection8JSOH(BaseModel):
     id: int
     sds_id: str
     sds_product_id: int
-    category_concentration: str
-    category_dust: str
-    category_dust_respirable: str
+    category_concentration_id: int
+    category_dust_id: int
+    category_dust_respirable_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -506,7 +506,7 @@ class GetSdsSection8ACGIHMaterial(BaseModel):
 
 
 class GetSdsSection8ACGIH(BaseModel):
-    category: str
+    category_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -539,10 +539,10 @@ class GetSdsSection8DNELDMELMaterial(BaseModel):
 
 
 class GetSdsSection8DNELDMEL(BaseModel):
-    category_user: str
-    category_term: str
-    category_dust_route: str
-    category_measurement: str
+    category_user_id: int
+    category_term_id: int
+    category_dust_route_id: int
+    category_measurement_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -575,9 +575,9 @@ class GetSdsSection8JSOHMaterial(BaseModel):
 
 
 class GetSdsSection8JSOH(BaseModel):
-    category_concentration: str
-    category_dust: str
-    category_dust_respirable: str
+    category_concentration_id: int
+    category_dust_id: int
+    category_dust_respirable_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
