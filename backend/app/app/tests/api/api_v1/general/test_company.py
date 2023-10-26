@@ -3111,8 +3111,7 @@ def test_update_company_sds_success(
                         "flash_point_unit": f"{i}",
                         "flash_point_min": i,
                         "flash_point_max": i,
-                        "flash_point_inequarity_sign_min": f"{i}",
-                        "flash_point_inequarity_sign_max": f"{i}",
+                        "flash_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -3126,8 +3125,7 @@ def test_update_company_sds_success(
                         "boiling_point_unit": f"{i}",
                         "boiling_point_min": i,
                         "boiling_point_max": i,
-                        "boiling_point_inequarity_sign_min": f"{i}",
-                        "boiling_point_inequarity_sign_max": f"{i}",
+                        "boiling_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -3499,8 +3497,7 @@ def test_update_company_sds_success(
             assert flash_point.flash_point_unit == f"{j}"
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
-            assert flash_point.flash_point_inequarity_sign_min == f"{j}"
-            assert flash_point.flash_point_inequarity_sign_max == f"{j}"
+            assert flash_point.flash_point_inequality_sign == j
             assert flash_point.measurement_method == f"{j}"
 
         assert len(product.sds_section15_list) == 1
@@ -3843,8 +3840,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "flash_point_unit": f"{i}",
                         "flash_point_min": i,
                         "flash_point_max": i,
-                        "flash_point_inequarity_sign_min": f"{i}",
-                        "flash_point_inequarity_sign_max": f"{i}",
+                        "flash_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -3858,8 +3854,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "boiling_point_unit": f"{i}",
                         "boiling_point_min": i,
                         "boiling_point_max": i,
-                        "boiling_point_inequarity_sign_min": f"{i}",
-                        "boiling_point_inequarity_sign_max": f"{i}",
+                        "boiling_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -4239,8 +4234,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "flash_point_unit": f"{i}",
                         "flash_point_min": i,
                         "flash_point_max": i,
-                        "flash_point_inequarity_sign_min": f"{i}",
-                        "flash_point_inequarity_sign_max": f"{i}",
+                        "flash_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -4254,8 +4248,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "boiling_point_unit": f"{i}",
                         "boiling_point_min": i,
                         "boiling_point_max": i,
-                        "boiling_point_inequarity_sign_min": f"{i}",
-                        "boiling_point_inequarity_sign_max": f"{i}",
+                        "boiling_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -4456,8 +4449,7 @@ def test_get_company_sds_success(
             assert flash_point["flash_point_unit"] == f"{k}"
             assert flash_point["flash_point_min"] == k
             assert flash_point["flash_point_max"] == k
-            assert flash_point["flash_point_inequarity_sign_min"] == f"{k}"
-            assert flash_point["flash_point_inequarity_sign_max"] == f"{k}"
+            assert flash_point["flash_point_inequality_sign"] == k
             assert flash_point["measurement_method"] == f"{k}"
 
         for section15 in product["sds_section15_list"]:
