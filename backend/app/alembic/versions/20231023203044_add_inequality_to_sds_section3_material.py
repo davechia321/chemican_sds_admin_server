@@ -62,7 +62,7 @@ def downgrade():
             "concentration_inequarity_sign_min",
             sa.String(),
             nullable=False,
-            server_default=None,
+            server_default='',
             index=True,
         ),
     )
@@ -72,14 +72,14 @@ def downgrade():
             "concentration_inequarity_sign_max",
             sa.String(),
             nullable=False,
-            server_default=None,
+            server_default='',
             index=True,
         ),
     )
     op.execute("""
 UPDATE sds_section3_material SET
 concentration_inequarity_sign_min = CASE
-    WHEN concentration_inequality_sign = 0 THEN NULL
+    WHEN concentration_inequality_sign = 0 THEN ''
     WHEN concentration_inequality_sign = 1 THEN '='
     WHEN concentration_inequality_sign = 2 THEN '≧'
     WHEN concentration_inequality_sign = 3 THEN '>'
@@ -95,7 +95,7 @@ END;
     op.execute("""
 UPDATE sds_section3_material SET
 concentration_inequarity_sign_max = CASE
-    WHEN concentration_inequality_sign = 0 THEN NULL
+    WHEN concentration_inequality_sign = 0 THEN ''
     WHEN concentration_inequality_sign = 1 THEN '='
     WHEN concentration_inequality_sign = 2 THEN '≦'
     WHEN concentration_inequality_sign = 3 THEN 'v'
