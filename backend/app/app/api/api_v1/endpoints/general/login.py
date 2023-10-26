@@ -1,9 +1,11 @@
+import os
 import traceback
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from app import crud, models, schemas
 from app.api import deps
+from app.constant.constant import LIMITED_LOGIN_WEEKS
 from app.constant.regex import PASSWORD_PATTERN
 from app.core import security
 from app.core.config import settings
@@ -11,6 +13,8 @@ from app.core.security import (generate_jwt_token, get_password_hash,
                                verify_jwt_token)
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
+from app.plugin.hubspot import api_search_contact_by_email
+from app.plugin.slack import sendSlackNotification
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -38,7 +42,7 @@ def login_access_token(
             return JSONResponse(status_code=400, content={
                 "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
             })
-        elif not user.is_active:
+        elif not user.is_active and (datetime.now() - user.created_at > timedelta(weeks=LIMITED_LOGIN_WEEKS)):
             return JSONResponse(status_code=400, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
 
         db.commit()
@@ -160,7 +164,7 @@ def reset_password(
                 content="The user with this username does not exist in the system.",
             )
 
-        elif not user.is_active:
+        elif not user.is_active and (datetime.now() - user.created_at > timedelta(weeks=LIMITED_LOGIN_WEEKS)):
             return JSONResponse(status_code=400, content="Inactive user")
 
         hashed_password = get_password_hash(new_password)
@@ -247,6 +251,24 @@ https://timerex.net/s/t-shimizu_3545_314c/a9707360
         )
 
         db.commit()
+
+        contact = api_search_contact_by_email(email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            )
+        else:
+            hubspot_url = "Error：詳細を確認してください"
+
+        company = crud.company.get_by_uuid(db=db, uuid=user.company_id)
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
+            text=f"アクティベーションリンクが再生成されました\n企業名: {company.name}\n氏名: {user.last_name + user.first_name}\nEmail: {user.email}\n部署名: {user.department}\n役職: {user.position}\n電話番号: {user.phone}\nHubspot URL: {hubspot_url}",  # noqa
+        )
 
         return JSONResponse(content={})
 

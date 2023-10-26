@@ -1,8 +1,7 @@
 from typing import Dict
 
-from fastapi.testclient import TestClient
-
 from app.core.config import settings
+from fastapi.testclient import TestClient
 
 
 def test_get_access_token(client: TestClient, teardown_before_test, create_superuser, teardown) -> None:
@@ -73,15 +72,32 @@ def test_login_fail_with_invalid_password(
     assert r.status_code == 400
 
 
-def test_fail_login_with_deactivated_user(
+def test_login_success_with_unactivated_recent_user(
     client: TestClient,
     teardown_before_test,
-    create_company,
-    create_deactivate_user,
+    create_recent_unactivated_user,
     teardown,
 ) -> None:
     login_data = {
-        "username": create_deactivate_user.email,
+        "username": create_recent_unactivated_user.email,
+        "password": "password",
+    }
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=login_data
+    )
+
+    assert r.status_code == 200
+    assert "access_token" in r.json()
+
+
+def test_login_fail_with_unactivated_expired_user(
+    client: TestClient,
+    teardown_before_test,
+    create_expired_unactivated_user,
+    teardown,
+) -> None:
+    login_data = {
+        "username": create_expired_unactivated_user.email,
         "password": "password",
     }
     r = client.post(
@@ -89,4 +105,3 @@ def test_fail_login_with_deactivated_user(
     )
 
     assert r.status_code == 400
-
