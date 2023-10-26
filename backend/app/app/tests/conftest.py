@@ -7,6 +7,7 @@ import boto3
 import pytest
 import requests
 from app import crud, schemas
+from app.constant.constant import LIMITED_LOGIN_WEEKS
 from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
 from app.core.config import settings
 from app.db.session import SessionLocal
@@ -297,7 +298,7 @@ def create_expired_unactivated_user():
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
-    two_weeks_ago = datetime.datetime.now() - datetime.timedelta(weeks=2)
+    two_weeks_ago = datetime.datetime.now() - datetime.timedelta(weeks=LIMITED_LOGIN_WEEKS)
     stmt = (
         update(User.__table__)
         .where(User.uuid == user.uuid)

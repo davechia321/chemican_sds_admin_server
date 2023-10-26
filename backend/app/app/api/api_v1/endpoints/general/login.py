@@ -4,6 +4,7 @@ from typing import Any
 
 from app import crud, models, schemas
 from app.api import deps
+from app.constant.constant import LIMITED_LOGIN_WEEKS
 from app.constant.regex import PASSWORD_PATTERN
 from app.core import security
 from app.core.config import settings
@@ -38,7 +39,7 @@ def login_access_token(
             return JSONResponse(status_code=400, content={
                 "detail": "ログインに失敗しました。メールアドレスまたはパスワードを再度ご確認ください。",
             })
-        elif not user.is_active and (datetime.now() - user.created_at > timedelta(weeks=2)):
+        elif not user.is_active and (datetime.now() - user.created_at > timedelta(weeks=LIMITED_LOGIN_WEEKS)):
             return JSONResponse(status_code=400, content={"detail": "アカウント登録が未完了であるためログインができません。「[ケミカン]アカウントの登録完了をお願いします」というメールを開き、アカウント登録を完了してください。"})
 
         db.commit()
@@ -160,7 +161,7 @@ def reset_password(
                 content="The user with this username does not exist in the system.",
             )
 
-        elif not user.is_active and (datetime.now() - user.created_at > timedelta(weeks=2)):
+        elif not user.is_active and (datetime.now() - user.created_at > timedelta(weeks=LIMITED_LOGIN_WEEKS)):
             return JSONResponse(status_code=400, content="Inactive user")
 
         hashed_password = get_password_hash(new_password)
