@@ -46,6 +46,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_assistant_log: bool = False,
         has_assistant_log_cross_check: bool = False,
         has_assistant_cannot_assort: bool = False,
+        has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
         is_order_by_desc: bool = False,
     ) -> Optional[Sds]:
@@ -169,6 +170,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
+        if has_user_reanalysis_comment is True:
+            query = query.options(subqueryload(Sds.user_reanalysis_comment))
         if has_sds_type is True:
             query = query.options(subqueryload(Sds.sds_type))
 
@@ -241,6 +244,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_assistant_log: bool = False,
         has_assistant_log_cross_check: bool = False,
         has_assistant_cannot_assort: bool = False,
+        has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
@@ -410,6 +414,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
+        if has_user_reanalysis_comment is True:
+            getQuery = getQuery.options(subqueryload(Sds.user_reanalysis_comment))
         if has_sds_type is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_type))
         sdses = getQuery.order_by(
