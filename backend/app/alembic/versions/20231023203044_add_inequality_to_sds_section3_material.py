@@ -1,7 +1,7 @@
-"""add_inequality_to_flash_point
+"""add_inequality_to_section3_material
 
 Revision ID: 8bfea97cfbd2
-Revises: da231126feb6
+Revises: 75b61dd1bdc1
 Create Date: 2023-10-23 20:30:44.926265
 
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '8bfea97cfbd2'
-down_revision = 'da231126feb6'
+down_revision = '75b61dd1bdc1'
 branch_labels = None
 depends_on = None
 
@@ -22,6 +22,8 @@ def upgrade():
         sa.Column(
             "concentration_inequality_sign",
             sa.Integer(),
+            sa.ForeignKey("m_inequality_sign.id"),
+            index=True,
             server_default="0",
             nullable=False,
         ),
@@ -59,7 +61,7 @@ def downgrade():
         sa.Column(
             "concentration_inequarity_sign_min",
             sa.String(),
-            nullable=True,
+            nullable=False,
             server_default=None,
             index=True,
         ),
@@ -69,7 +71,7 @@ def downgrade():
         sa.Column(
             "concentration_inequarity_sign_max",
             sa.String(),
-            nullable=True,
+            nullable=False,
             server_default=None,
             index=True,
         ),
