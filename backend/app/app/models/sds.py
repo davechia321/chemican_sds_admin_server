@@ -28,6 +28,9 @@ class Sds(BaseModel):
 
     company = relationship("Company", back_populates="sdses")
     user = relationship("User", back_populates="sdses", uselist=False)
+    user_reanalysis_comment = relationship(
+        "UserReanalysisComment", back_populates="sds", uselist=True, lazy="noload",
+    )
     assistant_logs = relationship(
         "AssistantLog",
         back_populates="sds",
