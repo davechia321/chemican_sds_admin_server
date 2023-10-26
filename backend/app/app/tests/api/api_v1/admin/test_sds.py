@@ -194,7 +194,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                     {
                         "id": 0,
                         "sds_product_id": 0,
-                        "category": f"{i}{j}",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -228,10 +228,10 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                     {
                         "id": 0,
                         "sds_product_id": 0,
-                        "category_user": f"{i}{j}",
-                        "category_term": f"{i}{j}",
-                        "category_dust_route": f"{i}{j}",
-                        "category_measurement": f"{i}{j}",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -265,9 +265,9 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                     {
                         "id": 0,
                         "sds_product_id": 0,
-                        "category_concentration": f"{i}{j}",
-                        "category_dust": f"{i}{j}",
-                        "category_dust_respirable": f"{i}{j}",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -489,7 +489,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
 
         assert len(product.sds_section8_acgih_list) == 3
         for j, section8 in enumerate(product.sds_section8_acgih_list):
-            assert section8.category == f"{i}{j}"
+            assert section8.category_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -506,10 +506,10 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
 
         assert len(product.sds_section8_dnel_dmel_list) == 3
         for j, section8 in enumerate(product.sds_section8_dnel_dmel_list):
-            assert section8.category_user == f"{i}{j}"
-            assert section8.category_term == f"{i}{j}"
-            assert section8.category_dust_route == f"{i}{j}"
-            assert section8.category_measurement == f"{i}{j}"
+            assert section8.category_user_id == 200 + j
+            assert section8.category_term_id == 200 + j
+            assert section8.category_dust_route_id == 200 + j
+            assert section8.category_measurement_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -526,9 +526,9 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
 
         assert len(product.sds_section8_jsoh_list) == 3
         for j, section8 in enumerate(product.sds_section8_jsoh_list):
-            assert section8.category_concentration == f"{i}{j}"
-            assert section8.category_dust == f"{i}{j}"
-            assert section8.category_dust_respirable == f"{i}{j}"
+            assert section8.category_concentration_id == 200 + j
+            assert section8.category_dust_id == 200 + j
+            assert section8.category_dust_respirable_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -766,7 +766,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -800,10 +800,10 @@ def test_admin_update_admin_sds_fail_with_completed(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -837,9 +837,9 @@ def test_admin_update_admin_sds_fail_with_completed(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -1130,7 +1130,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -1164,10 +1164,10 @@ def test_admin_update_admin_sds_fail_with_processed(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -1201,9 +1201,9 @@ def test_admin_update_admin_sds_fail_with_processed(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -1495,7 +1495,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -1529,10 +1529,10 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -1566,9 +1566,9 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -1900,7 +1900,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert (
                 section8.id == data["products"][i]["sds_section8_acgih_list"][j]["id"]
             )
-            assert section8.category == "TLV-TWA"
+            assert section8.category_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -1927,10 +1927,10 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 section8.id
                 == data["products"][i]["sds_section8_dnel_dmel_list"][j]["id"]
             )
-            assert section8.category_user == "作業者"
-            assert section8.category_term == "Long-term"
-            assert section8.category_dust_route == "経皮 / Dermal"
-            assert section8.category_measurement == "Systemic"
+            assert section8.category_user_id == 200 + j
+            assert section8.category_term_id == 200 + j
+            assert section8.category_dust_route_id == 200 + j
+            assert section8.category_measurement_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -1954,9 +1954,9 @@ def test_admin_update_admin_sds_success_with_admin_user(
         assert len(product.sds_section8_jsoh_list) == 1
         for j, section8 in enumerate(product.sds_section8_jsoh_list):
             assert section8.id == data["products"][i]["sds_section8_jsoh_list"][j]["id"]
-            assert section8.category_concentration == "許容濃度"
-            assert section8.category_dust == "第1種粉塵"
-            assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
+            assert section8.category_concentration_id == 200 + j
+            assert section8.category_dust_id == 200 + j
+            assert section8.category_dust_respirable_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -2225,7 +2225,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -2259,10 +2259,10 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -2296,9 +2296,9 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -2629,7 +2629,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert (
                 section8.id == data["products"][i]["sds_section8_acgih_list"][j]["id"]
             )
-            assert section8.category == "TLV-TWA"
+            assert section8.category_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -2655,10 +2655,10 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 section8.id
                 == data["products"][i]["sds_section8_dnel_dmel_list"][j]["id"]
             )
-            assert section8.category_user == "作業者"
-            assert section8.category_term == "Long-term"
-            assert section8.category_dust_route == "経皮 / Dermal"
-            assert section8.category_measurement == "Systemic"
+            assert section8.category_user_id == 200 + j
+            assert section8.category_term_id == 200 + j
+            assert section8.category_dust_route_id == 200 + j
+            assert section8.category_measurement_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -2681,9 +2681,9 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         assert len(product.sds_section8_jsoh_list) == 1
         for j, section8 in enumerate(product.sds_section8_jsoh_list):
             assert section8.id == data["products"][i]["sds_section8_jsoh_list"][j]["id"]
-            assert section8.category_concentration == "許容濃度"
-            assert section8.category_dust == "第1種粉塵"
-            assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
+            assert section8.category_concentration_id == 200 + j
+            assert section8.category_dust_id == 200 + j
+            assert section8.category_dust_respirable_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -2953,7 +2953,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -2987,10 +2987,10 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -3024,9 +3024,9 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -3357,7 +3357,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert (
                 section8.id == data["products"][i]["sds_section8_acgih_list"][j]["id"]
             )
-            assert section8.category == "TLV-TWA"
+            assert section8.category_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -3384,10 +3384,10 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 section8.id
                 == data["products"][i]["sds_section8_dnel_dmel_list"][j]["id"]
             )
-            assert section8.category_user == "作業者"
-            assert section8.category_term == "Long-term"
-            assert section8.category_dust_route == "経皮 / Dermal"
-            assert section8.category_measurement == "Systemic"
+            assert section8.category_user_id == 200 + j
+            assert section8.category_term_id == 200 + j
+            assert section8.category_dust_route_id == 200 + j
+            assert section8.category_measurement_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -3411,9 +3411,9 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         assert len(product.sds_section8_jsoh_list) == 1
         for j, section8 in enumerate(product.sds_section8_jsoh_list):
             assert section8.id == data["products"][i]["sds_section8_jsoh_list"][j]["id"]
-            assert section8.category_concentration == "許容濃度"
-            assert section8.category_dust == "第1種粉塵"
-            assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
+            assert section8.category_concentration_id == 200 + j
+            assert section8.category_dust_id == 200 + j
+            assert section8.category_dust_respirable_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{i}{j}"
             assert section8.concentration_unit == f"{i}{j}"
@@ -3682,7 +3682,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -3716,10 +3716,10 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
@@ -3753,9 +3753,9 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     {
                         "id": section8.id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{i}{j}",
                         "concentration_unit": f"{i}{j}",
