@@ -809,6 +809,7 @@ def create_whitelist_ip():
 def create_sds_completed() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -816,8 +817,8 @@ def create_sds_completed() -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.COMPLETED,
         note=customer_company_sds_note,
         sds_products=[
@@ -1059,6 +1060,7 @@ def create_sds_completed() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -1083,6 +1085,7 @@ def create_sds_completed() -> Sds:
 def create_sds_processed() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -1090,8 +1093,8 @@ def create_sds_processed() -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.PROCESSED,
         note=customer_company_sds_note,
         sds_products=[
@@ -1333,6 +1336,7 @@ def create_sds_processed() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -1377,6 +1381,7 @@ def create_sds_processed() -> Sds:
 def create_sds_second_check_processing() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -1384,8 +1389,8 @@ def create_sds_second_check_processing() -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.SECOND_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
@@ -1627,6 +1632,7 @@ def create_sds_second_check_processing() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -1654,6 +1660,7 @@ def create_sdses_assort_done():
 
     sds_in_list = [
         schemas.sds.SdsCreate(
+            id=0,
             uuid=str(i),
             company_id=customer_company_uuid,
             deleted_at=None,
@@ -1661,7 +1668,7 @@ def create_sdses_assort_done():
             replaced_name=customer_company_sds_name,
             timestamp=customer_company_sds_timestamp,
             updated_by=customer_company_user_uuid,
-            published_at=datetime.date(2015, 4, 14),
+            published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
             status_id=StatusId.ASSORT_DONE,
             note=customer_company_sds_note,
             sds_products=[
@@ -1903,6 +1910,7 @@ def create_sdses_assort_done():
             ],
             sds_section8_list=[
                 schemas.sds_section8.SdsSection8Create(
+                    id=0,
                     sds_id=customer_company_sds_uuid, skin_protection="あり",
                 )
             ],
@@ -1949,6 +1957,7 @@ def create_sdses_assort_done():
 def create_sds_assort() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -1956,8 +1965,8 @@ def create_sds_assort() -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.ASSORT,
         note=customer_company_sds_note,
         sds_products=[
@@ -2067,16 +2076,19 @@ def create_sds_assort() -> Sds:
                 ),
                 sds_section2_ghs_reproductive_toxicities=[
                     schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
                 sds_section2_ghs_toxicity_repeated_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
                 sds_section2_ghs_toxicity_single_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
@@ -2183,12 +2195,13 @@ def create_sds_assort() -> Sds:
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
                                 sds_id=None,
-                                sds_section8_acgih_id=None,
+                                sds_section15_id=None,
                                 material_name="エタノール",
                                 cas_list=[
                                     schemas.sds_section15.SdsSection15CasCreate(
+                                        id=0,
                                         sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                        sds_section15_material_id=None,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2276,6 +2289,7 @@ def create_sds_assort() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -2321,6 +2335,7 @@ def create_sds_assort() -> Sds:
 def create_sds_first_check_processing_nodata():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -2375,6 +2390,7 @@ def create_sds_first_check_processing_nodata():
 def create_sds_first_check_processing():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -2382,8 +2398,8 @@ def create_sds_first_check_processing():
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.FIRST_CHECK_PROCESSING,
         note=customer_company_sds_note,
         sds_products=[
@@ -2625,6 +2641,7 @@ def create_sds_first_check_processing():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -2669,6 +2686,7 @@ def create_sds_first_check_processing():
 def create_sds_first_check_done():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -2676,8 +2694,8 @@ def create_sds_first_check_done():
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.FIRST_CHECK_DONE,
         note=customer_company_sds_note,
         sds_products=[
@@ -2739,16 +2757,19 @@ def create_sds_first_check_done():
                 ),
                 sds_section2_ghs_reproductive_toxicities=[
                     schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
                 sds_section2_ghs_toxicity_repeated_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
                 sds_section2_ghs_toxicity_single_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
@@ -2931,6 +2952,7 @@ def create_sds_first_check_done():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -2975,6 +2997,7 @@ def create_sds_first_check_done():
 def create_sds_second_check_done() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -2982,8 +3005,8 @@ def create_sds_second_check_done() -> Sds:
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
         sds_products=[
@@ -3045,16 +3068,19 @@ def create_sds_second_check_done() -> Sds:
                 ),
                 sds_section2_ghs_reproductive_toxicities=[
                     schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
                 sds_section2_ghs_toxicity_repeated_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
                 sds_section2_ghs_toxicity_single_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
@@ -3284,13 +3310,15 @@ def create_sds_second_check_done() -> Sds:
                         applicable=True,
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
+                                id=0,
                                 sds_id=None,
-                                sds_section8_acgih_id=None,
+                                sds_section15_id=None,
                                 material_name="エタノール",
                                 cas_list=[
                                     schemas.sds_section15.SdsSection15CasCreate(
+                                        id=0,
                                         sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                        sds_section15_material_id=None,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -3302,6 +3330,7 @@ def create_sds_second_check_done() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -3346,6 +3375,7 @@ def create_sds_second_check_done() -> Sds:
 def create_sds_second_check_done2() -> Sds:
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -3353,8 +3383,8 @@ def create_sds_second_check_done2() -> Sds:
         name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
         sds_products=[
@@ -3416,16 +3446,19 @@ def create_sds_second_check_done2() -> Sds:
                 ),
                 sds_section2_ghs_reproductive_toxicities=[
                     schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
                 sds_section2_ghs_toxicity_repeated_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
                 sds_section2_ghs_toxicity_single_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        id=0,
                         sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
                     )
                 ],
@@ -3656,12 +3689,12 @@ def create_sds_second_check_done2() -> Sds:
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
                                 sds_id=None,
-                                sds_section8_acgih_id=None,
+                                sds_section15_id=None,
                                 material_name="エタノール",
                                 cas_list=[
                                     schemas.sds_section15.SdsSection15CasCreate(
                                         sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                        sds_section15_material_id=None,
                                         cas_number="50-00-0",
                                     )
                                 ],
@@ -3673,6 +3706,7 @@ def create_sds_second_check_done2() -> Sds:
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -3717,6 +3751,7 @@ def create_sds_second_check_done2() -> Sds:
 def create_sds_analisys_processed():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -3724,8 +3759,8 @@ def create_sds_analisys_processed():
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14),
-        revised_at=datetime.date(2020, 4, 14),
+        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.PROCESSED,
         note=customer_company_sds_note,
         sds_products=[
@@ -3967,6 +4002,7 @@ def create_sds_analisys_processed():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -4011,6 +4047,7 @@ def create_sds_analisys_processed():
 def create_sds_uploading():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=customer_company_sds_uuid,
         company_id=customer_company_uuid,
         deleted_at=None,
@@ -4025,6 +4062,7 @@ def create_sds_uploading():
         sds_products=[],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],
@@ -4069,6 +4107,7 @@ def create_sds_uploading():
 def create_other_company_sds_assort_done():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
+        id=0,
         uuid=other_customer_company_sds_uuid,
         company_id=other_customer_company_uuid,
         deleted_at=None,
@@ -4186,6 +4225,7 @@ def create_other_company_sds_assort_done():
                 ),
                 sds_section2_ghs_reproductive_toxicities=[
                     schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                        id=0,
                         text="",
                         sds_id=other_customer_company_sds_uuid,
                         sds_product_id=None,
@@ -4193,6 +4233,7 @@ def create_other_company_sds_assort_done():
                 ],
                 sds_section2_ghs_toxicity_repeated_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
+                        id=0,
                         text="",
                         sds_id=other_customer_company_sds_uuid,
                         sds_product_id=None,
@@ -4200,6 +4241,7 @@ def create_other_company_sds_assort_done():
                 ],
                 sds_section2_ghs_toxicity_single_exposures=[
                     schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
+                        id=0,
                         text="",
                         sds_id=other_customer_company_sds_uuid,
                         sds_product_id=None,
@@ -4337,6 +4379,7 @@ def create_other_company_sds_assort_done():
         ],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
+                id=0,
                 sds_id=customer_company_sds_uuid, skin_protection="あり",
             )
         ],

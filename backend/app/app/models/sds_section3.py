@@ -1,6 +1,4 @@
-from typing import List, Optional
-
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 from sqlalchemy import (Column, DateTime, Float, ForeignKey, Integer, Sequence,
                         String)
 from sqlalchemy.ext.declarative import declared_attr
@@ -8,7 +6,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
 
-class SdsSection3Cas(Base):
+class SdsSection3Cas(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section3_cas"
@@ -36,22 +34,8 @@ class SdsSection3Cas(Base):
         "SdsSection3Material", back_populates="cas_list", lazy="noload"
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section3_material_id: int,
-        cas_number: str,
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section3_material_id = sds_section3_material_id
-        self.cas_number = cas_number
-        self.deleted_at = deleted_at
 
-
-class SdsSection3Material(Base):
+class SdsSection3Material(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section3_material"
@@ -88,43 +72,11 @@ class SdsSection3Material(Base):
     )
     cas_list = relationship(
         "SdsSection3Cas", back_populates="sds_section3_material", uselist=True, lazy="joined",
-        primaryjoin="and_(SdsSection3Material.id==SdsSection3Cas.sds_section3_material_id, SdsSection3Cas.deleted_at.is_(None))", # noqa: E501
+        primaryjoin="and_(SdsSection3Material.id==SdsSection3Cas.sds_section3_material_id, SdsSection3Cas.deleted_at.is_(None))",  # noqa: E501
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_section3_id: int,
-        material_name: str,
-        concentration: str,
-        encs_number: str,
-        ishl_number: str,
-        concentration_inequarity_sign_min: str,
-        concentration_inequarity_sign_max: str,
-        concentration_unit: str,
-        concentration_min: Optional[float],
-        concentration_max: Optional[float],
-        cas_list: List[SdsSection3Cas],
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_section3_id = sds_section3_id
-        self.material_name = material_name
-        self.concentration = concentration
-        self.encs_number = encs_number
-        self.ishl_number = ishl_number
-        self.concentration_inequarity_sign_min = concentration_inequarity_sign_min
-        self.concentration_inequarity_sign_max = concentration_inequarity_sign_max
-        self.concentration_unit = concentration_unit
-        self.concentration_min = concentration_min
-        self.concentration_max = concentration_max
-        self.cas_list = cas_list
-        self.deleted_at = deleted_at
 
-
-class SdsSection3(Base):
+class SdsSection3(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section3"
@@ -155,19 +107,3 @@ class SdsSection3(Base):
         "SdsSection3Material", back_populates="sds_section3", uselist=True, lazy="joined",
         primaryjoin="and_(SdsSection3.id==SdsSection3Material.sds_section3_id, SdsSection3Material.deleted_at.is_(None))",  # noqa: E501
     )
-
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: int,
-        composition: str,
-        material_list: List[SdsSection3Material],
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.composition = composition
-        self.material_list = material_list
-        self.deleted_at = deleted_at

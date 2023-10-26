@@ -1,14 +1,12 @@
-from typing import Optional
-
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 
-class SdsSection2Ghs(Base):
+class SdsSection2Ghs(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section2_ghs"
@@ -135,90 +133,8 @@ class SdsSection2Ghs(Base):
         "SdsProduct", back_populates="sds_section2_ghs", uselist=False,
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: int,
-        explosives: str,
-        flammable_gases: str,
-        aerosols: str,
-        oxidizing_gases: str,
-        gases_under_pressure: str,
-        flammable_liquids: str,
-        flammable_solids: str,
-        self_reactive: str,
-        pyrophoric_liquids: str,
-        pyrophoric_solids: str,
-        self_heating: str,
-        substances_and_mixtures: str,
-        oxidizing_liquids: str,
-        oxidizing_solids: str,
-        organic_peroxides: str,
-        corrosive_to_metals: str,
-        desensitized_explosives: str,
-        acute_toxicity_oral: str,
-        acute_toxicity_dermal: str,
-        acute_toxicity_inhalation_gases: str,
-        acute_toxicity_inhalation_vapours: str,
-        acute_toxicity_inhalation_dusts: str,
-        acute_toxicity_inhalation_mists: str,
-        skin_corrosion_irritation: str,
-        serious_eye_damage_irritation: str,
-        respiratory_sensitization: str,
-        skin_sensitization: str,
-        germ_cell_mutagenicity: str,
-        carcinogenicity: str,
-        aspiration_hazard: str,
-        hazardous_to_the_aquatic_environment_acute: str,
-        hazardous_to_the_aquatic_environment_long_term: str,
-        hazardous_to_the_ozone_layer: str,
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.explosives = explosives
-        self.flammable_gases = flammable_gases
-        self.aerosols = aerosols
-        self.oxidizing_gases = oxidizing_gases
-        self.gases_under_pressure = gases_under_pressure
-        self.flammable_liquids = flammable_liquids
-        self.flammable_solids = flammable_solids
-        self.self_reactive = self_reactive
-        self.pyrophoric_liquids = pyrophoric_liquids
-        self.pyrophoric_solids = pyrophoric_solids
-        self.self_heating = self_heating
-        self.substances_and_mixtures = substances_and_mixtures
-        self.oxidizing_liquids = oxidizing_liquids
-        self.oxidizing_solids = oxidizing_solids
-        self.organic_peroxides = organic_peroxides
-        self.corrosive_to_metals = corrosive_to_metals
-        self.desensitized_explosives = desensitized_explosives
-        self.acute_toxicity_oral = acute_toxicity_oral
-        self.acute_toxicity_dermal = acute_toxicity_dermal
-        self.acute_toxicity_inhalation_gases = acute_toxicity_inhalation_gases
-        self.acute_toxicity_inhalation_vapours = acute_toxicity_inhalation_vapours
-        self.acute_toxicity_inhalation_dusts = acute_toxicity_inhalation_dusts
-        self.acute_toxicity_inhalation_mists = acute_toxicity_inhalation_mists
-        self.skin_corrosion_irritation = skin_corrosion_irritation
-        self.serious_eye_damage_irritation = serious_eye_damage_irritation
-        self.respiratory_sensitization = respiratory_sensitization
-        self.skin_sensitization = skin_sensitization
-        self.germ_cell_mutagenicity = germ_cell_mutagenicity
-        self.carcinogenicity = carcinogenicity
-        self.aspiration_hazard = aspiration_hazard
-        self.hazardous_to_the_aquatic_environment_acute = (
-            hazardous_to_the_aquatic_environment_acute
-        )
-        self.hazardous_to_the_aquatic_environment_long_term = (
-            hazardous_to_the_aquatic_environment_long_term
-        )
-        self.hazardous_to_the_ozone_layer = hazardous_to_the_ozone_layer
-        self.deleted_at = deleted_at
 
-
-class SdsSection2GhsReproductiveToxicity(Base):
+class SdsSection2GhsReproductiveToxicity(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section2_ghs_reproductive_toxicity"
@@ -248,22 +164,8 @@ class SdsSection2GhsReproductiveToxicity(Base):
         uselist=True,
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: int,
-        text: str,
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.text = text
-        self.deleted_at = deleted_at
 
-
-class SdsSection2GhsToxicitySingleExposure(Base):
+class SdsSection2GhsToxicitySingleExposure(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section2_ghs_toxicity_single_exposure"
@@ -293,22 +195,8 @@ class SdsSection2GhsToxicitySingleExposure(Base):
         uselist=True,
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: int,
-        text: str,
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.text = text
-        self.deleted_at = deleted_at
 
-
-class SdsSection2GhsToxicityRepeatedExposure(Base):
+class SdsSection2GhsToxicityRepeatedExposure(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section2_ghs_toxicity_repeated_exposure"
@@ -337,17 +225,3 @@ class SdsSection2GhsToxicityRepeatedExposure(Base):
         back_populates="sds_section2_ghs_toxicity_repeated_exposures",
         uselist=True,
     )
-
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: int,
-        text: str,
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.text = text
-        self.deleted_at = deleted_at

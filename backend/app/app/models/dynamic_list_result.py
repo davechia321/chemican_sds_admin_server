@@ -1,18 +1,14 @@
-from datetime import datetime
-
-from app.constant.enum import PlanId
 from app.models.base_model import BaseModel
-from app.models.m_plan import MPlan  # noqa
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.functions import current_timestamp
-
-# from .user import User  # noqa: F401
-# from .sds import Sds  # noqa: F401
+from sqlalchemy.ext.declarative import declared_attr
 
 
 class DynamicListResult(BaseModel):
-    __tablename__ = "dynamic_list_result"
+    @declared_attr
+    def __tablename__(cls):
+        return "dynamic_list_result"
+
     deleted_at = Column(DateTime, default=None, nullable=True)
     id = Column(
         Integer,

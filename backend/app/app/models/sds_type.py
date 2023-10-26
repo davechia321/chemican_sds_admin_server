@@ -1,14 +1,12 @@
-from typing import Optional
-
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 
-class SdsType(Base):
+class SdsType(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_type"
@@ -35,17 +33,3 @@ class SdsType(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship("Sds", back_populates="sds_type", lazy="noload")
-
-    def __init__(
-        self,
-        sds_id: str,
-        is_embedded: bool = False,
-        language_id: int = 44,
-        fee: int = 0,
-        deleted_at: Optional[str] = None,
-    ):
-        self.sds_id = sds_id
-        self.is_embedded = is_embedded
-        self.language_id = language_id
-        self.fee = fee
-        self.deleted_at = deleted_at

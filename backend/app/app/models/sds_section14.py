@@ -1,14 +1,12 @@
-from typing import Optional
-
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 
-class SdsSection14(Base):
+class SdsSection14(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section14"
@@ -32,15 +30,3 @@ class SdsSection14(Base):
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
     sds = relationship("Sds", back_populates="sds_section14", lazy="noload")
-
-    def __init__(
-        self,
-        sds_id: str,
-        un_number: str,
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.un_number = un_number
-        self.deleted_at = deleted_at

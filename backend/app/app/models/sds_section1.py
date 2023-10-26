@@ -1,14 +1,12 @@
-from typing import Optional
-
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
-from app.db.base_class import Base
+from app.models.base_model import BaseModel
 
 
-class SdsSection1Manufacturer(Base):
+class SdsSection1Manufacturer(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section1_manufacturer"
@@ -42,28 +40,8 @@ class SdsSection1Manufacturer(Base):
         "SdsProduct", back_populates="sds_section1_manufacturers", lazy="noload"
     )
 
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: int,
-        name: str,
-        address: str,
-        phone: str,
-        email: str,
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.name = name
-        self.address = address
-        self.phone = phone
-        self.email = email
-        self.deleted_at = deleted_at
 
-
-class SdsSection1Importer(Base):
+class SdsSection1Importer(BaseModel):
     @declared_attr
     def __tablename__(cls):
         return "sds_section1_importer"
@@ -96,23 +74,3 @@ class SdsSection1Importer(Base):
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section1_importers", lazy="noload"
     )
-
-    def __init__(
-        self,
-        sds_id: str,
-        sds_product_id: int,
-        name: str,
-        address: str,
-        phone: str,
-        email: str,
-        deleted_at: Optional[str] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.sds_product_id = sds_product_id
-        self.name = name
-        self.address = address
-        self.phone = phone
-        self.email = email
-        self.deleted_at = deleted_at

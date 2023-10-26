@@ -1732,6 +1732,7 @@ async def post_sdses(
 
             # DBに保存
             sds = SdsCreate(
+                id=0,
                 uuid=sds_uuid,
                 company_id=company_id,
                 deleted_at=None,
@@ -1746,7 +1747,7 @@ async def post_sdses(
                 sds_products=[],
                 sds_section8_list=[
                     SdsSection8Create(
-                        id=None,
+                        id=0,
                         sds_id=sds_uuid,
                         skin_protection='-',
                         deleted_at=None,
@@ -1991,7 +1992,11 @@ async def update_sds(
                 status_id=status_id,
                 note=note,
                 sds_section8_list=[],
-                sds_section14=None,
+                sds_section14=schemas.SdsSection14Update(
+                    id=prev_sds.sds_section14.id,
+                    sds_id=sds_id,
+                    un_number=sds_section14.un_number,
+                ),
                 sds_products=[],
             ),
         )
@@ -2007,12 +2012,75 @@ async def update_sds(
                     sds_section15_list=[],
                     sds_section1_importers=[],
                     sds_section1_manufacturers=[],
-                    sds_section2_ghs=None,
-                    sds_section2_label=None,
+                    sds_section2_ghs=schemas.SdsSection2GhsUpdate(
+                        id=product.sds_section2_ghs.id,
+                        sds_id=sds_id,
+                        sds_product_id=product.id,
+                        explosives=product.sds_section2_ghs.explosives,
+                        flammable_gases=product.sds_section2_ghs.flammable_gases,
+                        aerosols=product.sds_section2_ghs.aerosols,
+                        oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
+                        gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
+                        flammable_liquids=product.sds_section2_ghs.flammable_liquids,
+                        flammable_solids=product.sds_section2_ghs.flammable_solids,
+                        self_reactive=product.sds_section2_ghs.self_reactive,
+                        pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
+                        pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
+                        self_heating=product.sds_section2_ghs.self_heating,
+                        substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
+                        oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
+                        oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
+                        organic_peroxides=product.sds_section2_ghs.organic_peroxides,
+                        corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
+                        desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
+                        acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
+                        acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
+                        acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
+                        acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
+                        acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
+                        acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
+                        skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
+                        serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
+                        respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
+                        skin_sensitization=product.sds_section2_ghs.skin_sensitization,
+                        germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
+                        carcinogenicity=product.sds_section2_ghs.carcinogenicity,
+                        aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
+                        hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
+                        hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
+                        hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
+                        deleted_at=parse_datetime_string(
+                            product.sds_section2_ghs.deleted_at
+                        ),
+                    ),
+                    sds_section2_label=schemas.SdsSection2LabelUpdate(
+                        id=product.sds_section2_label.id,
+                        sds_id=sds_id,
+                        sds_product_id=product.id,
+                        bomb=product.sds_section2_label.bomb,
+                        fire=product.sds_section2_label.fire,
+                        fire_circle=product.sds_section2_label.fire_circle,
+                        gas=product.sds_section2_label.gas,
+                        toxic=product.sds_section2_label.toxic,
+                        corrosion=product.sds_section2_label.corrosion,
+                        exclamation=product.sds_section2_label.exclamation,
+                        health=product.sds_section2_label.health,
+                        environment=product.sds_section2_label.environment,
+                        signal_words=product.sds_section2_label.signal_words,
+                        deleted_at=parse_datetime_string(
+                            product.sds_section2_label.deleted_at
+                        ),
+                    ),
                     sds_section2_ghs_reproductive_toxicities=[],
                     sds_section2_ghs_toxicity_single_exposures=[],
                     sds_section2_ghs_toxicity_repeated_exposures=[],
-                    sds_section3=None,
+                    sds_section3=schemas.SdsSection3Update(
+                        id=product.sds_section3.id,
+                        sds_id=sds_id,
+                        sds_product_id=product.id,
+                        composition=product.sds_section3.composition,
+                        material_list=[],
+                    ),
                     sds_section8_jsoh_list=[],
                     sds_section8_dnel_dmel_list=[],
                     sds_section8_acgih_list=[],
@@ -2101,8 +2169,8 @@ async def update_sds(
                     germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
                     carcinogenicity=product.sds_section2_ghs.carcinogenicity,
                     aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
-                    hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-                    hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
+                    hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa E501
+                    hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa E501
                     hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
                 )
                 for i, product in enumerate(products)
@@ -2197,7 +2265,6 @@ async def update_sds(
                         schemas.SdsSection3MaterialUpdate(
                             id=material.id,
                             sds_id=sds_id,
-                            sds_product_id=orm_products[i].id,
                             sds_section3_id=material.sds_section3_id,
                             material_name=material.material_name,
                             concentration=material.concentration,

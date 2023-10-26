@@ -1,19 +1,16 @@
-from datetime import datetime
-
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.functions import current_timestamp
+from sqlalchemy.ext.declarative import declared_attr
 
 from app.constant.enum import PlanId
 from app.models.base_model import BaseModel
-from app.models.m_plan import MPlan  # noqa
-
-# from .user import User  # noqa: F401
-# from .sds import Sds  # noqa: F401
 
 
 class Company(BaseModel):
-    __tablename__ = "company"
+    @declared_attr
+    def __tablename__(cls):
+        return "company"
+
     deleted_at = Column(DateTime, default=None, nullable=True)
     uuid = Column(String, primary_key=True, index=True)
     name = Column(String, index=True)

@@ -1,29 +1,18 @@
-from datetime import date, datetime
-from typing import List, Optional
-
 from app.constant.enum import StatusId
-from app.models.assistant_log_section8 import AssistantLogSection8
 from app.models.base_model import BaseModel
-from app.models.sds_product import SdsProduct
-from app.models.sds_section1 import (SdsSection1Importer,
-                                     SdsSection1Manufacturer)
-from app.models.sds_section2_ghs import (
-    SdsSection2GhsReproductiveToxicity, SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure)
-from app.models.sds_section8 import (SdsSection8, SdsSection8ACGIH,
-                                     SdsSection8DNELDMEL, SdsSection8JSOH)
-from app.models.sds_section9 import SdsSection9
-from app.models.sds_section14 import SdsSection14
-from app.models.sds_type import SdsType
+
 from sqlalchemy import (Column, Date, DateTime, ForeignKey, Integer, Sequence,
                         String, Text)
+from sqlalchemy.ext.declarative import declared_attr
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.functions import current_timestamp
 
 
 class Sds(BaseModel):
+    @declared_attr
+    def __tablename__(cls):
+        return "sds"
     id = Column(Integer, Sequence("sds_id_seq", start=1), autoincrement=True)
-    uuid = Column(String, primary_key=True, index=True, nullable=False)
+    uuid = Column(String(), primary_key=True, index=True, nullable=False)
     company_id = Column(String, ForeignKey("company.uuid"))
     name = Column(String, index=True)
     replaced_name = Column(String, index=True)
@@ -111,69 +100,3 @@ class Sds(BaseModel):
     dynamic_list_result = relationship(
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload",
     )
-
-    def __init__(
-        self,
-        sds_section14: SdsSection14,
-        uuid: Optional[str] = None,
-        company_id: Optional[str] = None,
-        name: Optional[str] = None,
-        replaced_name: str = "",
-        timestamp: Optional[int] = None,
-        updated_by: Optional[str] = None,
-        status_id: Optional[int] = None,
-        note: Optional[str] = None,
-        published_at: Optional[date] = None,
-        revised_at: Optional[date] = None,
-        deleted_at: Optional[datetime] = None,
-        sds_products: List[SdsProduct] = [],
-        assistant_log_section8_list: List[AssistantLogSection8] = [],
-        sds_section1_manufacturers: List[SdsSection1Manufacturer] = [],
-        sds_section1_importers: List[SdsSection1Importer] = [],
-        sds_section2_ghs_reproductive_toxicities: List[
-            SdsSection2GhsReproductiveToxicity
-        ] = [],
-        sds_section2_ghs_toxicity_single_exposures: List[
-            SdsSection2GhsToxicitySingleExposure
-        ] = [],
-        sds_section2_ghs_toxicity_repeated_exposures: List[
-            SdsSection2GhsToxicityRepeatedExposure
-        ] = [],
-        sds_section8_list: List[SdsSection8] = [],
-        sds_section8_jsoh_list: List[SdsSection8JSOH] = [],
-        sds_section8_dnel_dmel_list: List[SdsSection8DNELDMEL] = [],
-        sds_section8_acgih_list: List[SdsSection8ACGIH] = [],
-        sds_section9_list: List[SdsSection9] = [],
-        sds_type: Optional[SdsType] = None,
-    ):
-        self.uuid = uuid
-        self.company_id = company_id
-        self.name = name
-        self.replaced_name = replaced_name
-        self.timestamp = timestamp
-        self.updated_by = updated_by
-        self.status_id = status_id
-        self.note = note
-        self.published_at = published_at
-        self.revised_at = revised_at
-        self.deleted_at = deleted_at
-        self.assistant_log_section8_list = assistant_log_section8_list
-        self.sds_products = sds_products
-        self.sds_section1_manufacturers = sds_section1_manufacturers
-        self.sds_section1_importers = sds_section1_importers
-        self.sds_section2_ghs_toxicity_repeated_exposures = (
-            sds_section2_ghs_toxicity_repeated_exposures
-        )
-        self.sds_section2_ghs_toxicity_single_exposures = (
-            sds_section2_ghs_toxicity_single_exposures
-        )
-        self.sds_section2_ghs_reproductive_toxicities = (
-            sds_section2_ghs_reproductive_toxicities
-        )
-        self.sds_section8_list = sds_section8_list
-        self.sds_section8_jsoh_list = sds_section8_jsoh_list
-        self.sds_section8_dnel_dmel_list = sds_section8_dnel_dmel_list
-        self.sds_section8_acgih_list = sds_section8_acgih_list
-        self.sds_section9_list = sds_section9_list
-        self.sds_section14 = sds_section14
-        self.sds_type = sds_type

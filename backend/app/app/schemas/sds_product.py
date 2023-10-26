@@ -82,7 +82,7 @@ class SdsProductBase(BaseModel):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureBase
     ]
-    sds_section3: Optional[SdsSection3Base]
+    sds_section3: SdsSection3Base
     sds_section9_list: List[SdsSection9Base]
     sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
     sds_section1_importers: List[SdsSection1ImporterBase]
@@ -109,7 +109,7 @@ class SdsProductCreate(SdsProductBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureCreate
     ]
-    sds_section3: Optional[SdsSection3Create]
+    sds_section3: SdsSection3Create
     sds_section9_list: List[SdsSection9Create]
     sds_section1_manufacturers: List[SdsSection1ManufacturerCreate]
     sds_section1_importers: List[SdsSection1ImporterCreate]
@@ -125,8 +125,8 @@ class SdsProductUpdate(SdsProductBase):
     id: Optional[int]
     name: str
     sds_id: str
-    sds_section2_label: Optional[SdsSection2LabelUpdate]
-    sds_section2_ghs: Optional[SdsSection2GhsUpdate]
+    sds_section2_label: SdsSection2LabelUpdate
+    sds_section2_ghs: SdsSection2GhsUpdate
     sds_section2_ghs_reproductive_toxicities: List[
         SdsSection2GhsReproductiveToxicityUpdate
     ]
@@ -136,7 +136,7 @@ class SdsProductUpdate(SdsProductBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureUpdate
     ]
-    sds_section3: Optional[SdsSection3Update]
+    sds_section3: SdsSection3Update
     sds_section9_list: List[SdsSection9Update]
     sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate]
     sds_section1_importers: List[SdsSection1ImporterUpdate]
@@ -163,7 +163,7 @@ class SdsProductDelete(SdsProductBase):
     sds_section2_ghs_toxicity_single_exposures: List[
         SdsSection2GhsToxicitySingleExposureDelete
     ]
-    sds_section3: Optional[SdsSection3Delete]
+    sds_section3: SdsSection3Delete
     sds_section9_list: List[SdsSection9Delete]
     sds_section1_manufacturers: List[SdsSection1ManufacturerDelete]
     sds_section1_importers: List[SdsSection1ImporterDelete]
