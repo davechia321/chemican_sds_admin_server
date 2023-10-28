@@ -1739,6 +1739,7 @@ async def post_sdses(
                 name=sds.filename,
                 replaced_name=sds.replaced_name,
                 timestamp=timestamp,
+                created_by=current_user.uuid,
                 updated_by=current_user.uuid,
                 published_at=None,
                 revised_at=None,

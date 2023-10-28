@@ -17,6 +17,7 @@ class Sds(BaseModel):
     name = Column(String, index=True)
     replaced_name = Column(String, index=True)
     timestamp = Column(Integer, nullable=False)
+    created_by = Column(String, ForeignKey("user.uuid"), nullable=True)
     updated_by = Column(String, ForeignKey("user.uuid"))
     status_id = Column(
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"
@@ -27,7 +28,8 @@ class Sds(BaseModel):
     deleted_at = Column(DateTime, default=None, nullable=True)
 
     company = relationship("Company", back_populates="sdses")
-    user = relationship("User", back_populates="sdses", uselist=False)
+    created_user = relationship("User", back_populates="created_sdses", uselist=False, foreign_keys=[created_by], lazy="joined")
+    updated_user = relationship("User", back_populates="updated_sdses", uselist=False, foreign_keys=[updated_by], lazy="joined")
     assistant_logs = relationship(
         "AssistantLog",
         back_populates="sds",
