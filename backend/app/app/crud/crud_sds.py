@@ -439,13 +439,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.commit()
         return res
 
-    def get_sds_by_timestamp_and_name(
-        self, db: Session, *, timestamp: int = 0, name: str = "",
+    def get_sds_by_timestamp_and_replaced_name(
+        self, db: Session, *, timestamp: int = 0, replaced_name: str = "",
     ) -> Sds:
         return (
             db.query(Sds)
             .filter(Sds.deleted_at.is_(None))
-            .filter(Sds.name == name)
+            .filter(Sds.replaced_name == replaced_name)
             .filter(Sds.timestamp == timestamp)
             .first()
         )
