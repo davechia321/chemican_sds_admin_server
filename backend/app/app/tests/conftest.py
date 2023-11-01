@@ -1119,7 +1119,8 @@ def create_sds_completed() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1132,7 +1133,8 @@ def create_sds_completed() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1393,7 +1395,8 @@ def create_sds_processed() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1406,7 +1409,8 @@ def create_sds_processed() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1687,7 +1691,8 @@ def create_sds_second_check_processing() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1700,7 +1705,8 @@ def create_sds_second_check_processing() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1962,7 +1968,8 @@ def create_sdses_assort_done():
                             flash_point_unit=f"{k}",
                             flash_point_min=k,
                             flash_point_max=k,
-                            flash_point_inequality_sign=k,
+                            flash_point_inequarity_sign_min=f"{k}",
+                            flash_point_inequarity_sign_max=f"{k}",
                             measurement_method=f"{k}",
                         )
                         for k in range(3)
@@ -1975,7 +1982,8 @@ def create_sdses_assort_done():
                             boiling_point_unit=f"{k}",
                             boiling_point_min=k,
                             boiling_point_max=k,
-                            boiling_point_inequality_sign=k,
+                            boiling_point_inequarity_sign_min=f"{k}",
+                            boiling_point_inequarity_sign_max=f"{k}",
                             measurement_method=f"{k}",
                         )
                         for k in range(3)
@@ -2310,7 +2318,8 @@ def create_sds_assort() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2323,7 +2332,8 @@ def create_sds_assort() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2659,7 +2669,8 @@ def create_sds_first_check_processing():
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2672,7 +2683,8 @@ def create_sds_first_check_processing():
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2967,7 +2979,8 @@ def create_sds_first_check_done():
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2980,7 +2993,8 @@ def create_sds_first_check_done():
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3285,7 +3299,8 @@ def create_sds_second_check_done() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3298,7 +3313,8 @@ def create_sds_second_check_done() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3632,7 +3648,8 @@ def create_sds_second_check_done2() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3645,7 +3662,8 @@ def create_sds_second_check_done2() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3952,7 +3970,8 @@ def create_sds_analisys_processed():
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3965,7 +3984,8 @@ def create_sds_analisys_processed():
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -4326,7 +4346,8 @@ def create_other_company_sds_assort_done():
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequality_sign=k,
+                        flash_point_inequarity_sign_min=f"{k}",
+                        flash_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -4339,7 +4360,8 @@ def create_other_company_sds_assort_done():
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequality_sign=k,
+                        boiling_point_inequarity_sign_min=f"{k}",
+                        boiling_point_inequarity_sign_max=f"{k}",
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
