@@ -113,7 +113,7 @@ class SdsSection8ACGIHMaterialDelete(SdsSection8ACGIHMaterialBase):
 class SdsSection8ACGIHBase(BaseModel):
     sds_id: Optional[str]
     sds_product_id: Optional[int]
-    category_id: int
+    category: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -130,7 +130,7 @@ class SdsSection8ACGIHCreate(SdsSection8ACGIHBase):
     id: Optional[int] = None
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_id: int
+    category: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -147,7 +147,7 @@ class SdsSection8ACGIHUpdate(SdsSection8ACGIHBase):
     id: Optional[int]
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_id: int
+    category: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -164,7 +164,7 @@ class SdsSection8ACGIHDelete(SdsSection8ACGIHBase):
     id: Optional[int] = None
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_id: int
+    category: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -254,9 +254,9 @@ class SdsSection8JSOHMaterialDelete(SdsSection8JSOHMaterialBase):
 class SdsSection8JSOHBase(BaseModel):
     sds_id: Optional[str]
     sds_product_id: Optional[int]
-    category_concentration_id: int
-    category_dust_id: int
-    category_dust_respirable_id: int
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -273,9 +273,9 @@ class SdsSection8JSOHCreate(SdsSection8JSOHBase):
     id: Optional[int] = None
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_concentration_id: int
-    category_dust_id: int
-    category_dust_respirable_id: int
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -292,9 +292,9 @@ class SdsSection8JSOHUpdate(SdsSection8JSOHBase):
     id: Optional[int]
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_concentration_id: int
-    category_dust_id: int
-    category_dust_respirable_id: int
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -311,9 +311,9 @@ class SdsSection8JSOHDelete(SdsSection8JSOHBase):
     id: Optional[int] = None
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_concentration_id: int
-    category_dust_id: int
-    category_dust_respirable_id: int
+    category_concentration: str
+    category_dust: str
+    category_dust_respirable: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -403,10 +403,10 @@ class SdsSection8DNELDMELMaterialDelete(SdsSection8DNELDMELMaterialBase):
 class SdsSection8DNELDMELBase(BaseModel):
     sds_id: Optional[str]
     sds_product_id: Optional[int]
-    category_user_id: int
-    category_term_id: int
-    category_dust_route_id: int
-    category_measurement_id: int
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -423,10 +423,10 @@ class SdsSection8DNELDMELCreate(SdsSection8DNELDMELBase):
     id: Optional[int] = None
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_user_id: int
-    category_term_id: int
-    category_dust_route_id: int
-    category_measurement_id: int
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -443,10 +443,10 @@ class SdsSection8DNELDMELUpdate(SdsSection8DNELDMELBase):
     id: Optional[int]
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_user_id: int
-    category_term_id: int
-    category_dust_route_id: int
-    category_measurement_id: int
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -463,10 +463,10 @@ class SdsSection8DNELDMELDelete(SdsSection8DNELDMELBase):
     id: Optional[int] = None
     sds_id: Optional[str] = None
     sds_product_id: Optional[int] = None
-    category_user_id: int
-    category_term_id: int
-    category_dust_route_id: int
-    category_measurement_id: int
+    category_user: str
+    category_term: str
+    category_dust_route: str
+    category_measurement: str
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
