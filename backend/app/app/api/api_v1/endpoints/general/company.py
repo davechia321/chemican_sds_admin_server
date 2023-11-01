@@ -282,7 +282,8 @@ class SdsUpdateBodySection3Material(BaseModel):
     concentration: str
     encs_number: str
     ishl_number: str
-    concentration_inequality_sign: int
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
@@ -609,7 +610,8 @@ class GetSdsSdsProductSection3Material(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
-    concentration_inequality_sign: int
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
@@ -2268,7 +2270,8 @@ async def update_sds(
                             concentration=material.concentration,
                             encs_number=material.encs_number,
                             ishl_number=material.ishl_number,
-                            concentration_inequality_sign=material.concentration_inequality_sign,
+                            concentration_inequarity_sign_min=material.concentration_inequarity_sign_min,
+                            concentration_inequarity_sign_max=material.concentration_inequarity_sign_max,
                             concentration_unit=material.concentration_unit,
                             concentration_min=material.concentration_min,
                             concentration_max=material.concentration_max,
