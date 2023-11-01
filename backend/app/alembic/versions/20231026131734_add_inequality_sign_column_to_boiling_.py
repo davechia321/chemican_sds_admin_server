@@ -97,7 +97,7 @@ boiling_point_inequarity_sign_max = CASE
     WHEN boiling_point_inequality_sign = 0 THEN ''
     WHEN boiling_point_inequality_sign = 1 THEN '='
     WHEN boiling_point_inequality_sign = 2 THEN '≦'
-    WHEN boiling_point_inequality_sign = 3 THEN 'v'
+    WHEN boiling_point_inequality_sign = 3 THEN '<'
     WHEN boiling_point_inequality_sign = 4 THEN '≦'
     WHEN boiling_point_inequality_sign = 5 THEN '<'
     WHEN boiling_point_inequality_sign = 6 THEN '≦'
