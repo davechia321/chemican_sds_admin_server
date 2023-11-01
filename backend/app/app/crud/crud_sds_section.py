@@ -29,9 +29,7 @@ from app.schemas.sds_section3 import SdsSection3Update
 from app.schemas.sds_section8 import (SdsSection8ACGIHUpdate,
                                       SdsSection8DNELDMELUpdate,
                                       SdsSection8JSOHUpdate, SdsSection8Update)
-from app.schemas.sds_section9 import (SdsSection9BoilingPointUpdate,
-                                      SdsSection9FlashPointUpdate,
-                                      SdsSection9Update)
+from app.schemas.sds_section9 import SdsSection9Update, SdsSection9FlashPointUpdate, SdsSection9BoilingPointUpdate
 from app.schemas.sds_section14 import SdsSection14Update
 from app.schemas.sds_section15 import SdsSection15Update
 from sqlalchemy import Sequence
@@ -588,7 +586,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=ss3.concentration,
                         encs_number=ss3.encs_number,
                         ishl_number=ss3.ishl_number,
-                        concentration_inequality_sign=ss3.concentration_inequality_sign,
+                        concentration_inequarity_sign_min=ss3.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=ss3.concentration_inequarity_sign_max,
                         concentration_unit=ss3.concentration_unit,
                         concentration_min=ss3.concentration_min,
                         concentration_max=ss3.concentration_max,
@@ -1716,7 +1715,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 concentration=stmt.excluded.concentration,
                 encs_number=stmt.excluded.encs_number,
                 ishl_number=stmt.excluded.ishl_number,
-                concentration_inequality_sign=stmt.excluded.concentration_inequality_sign,
+                concentration_inequarity_sign_min=stmt.excluded.concentration_inequarity_sign_min,
+                concentration_inequarity_sign_max=stmt.excluded.concentration_inequarity_sign_max,
                 concentration_unit=stmt.excluded.concentration_unit,
                 concentration_min=stmt.excluded.concentration_min,
                 concentration_max=stmt.excluded.concentration_max,
@@ -1768,7 +1768,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
-                        concentration_inequality_sign=material.concentration_inequality_sign,
+                        concentration_inequarity_sign_min=material.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=material.concentration_inequarity_sign_max,
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,
                         concentration_max=material.concentration_max,
@@ -1817,7 +1818,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
-                        concentration_inequality_sign=material.concentration_inequality_sign,
+                        concentration_inequarity_sign_min=material.concentration_inequarity_sign_min,
+                        concentration_inequarity_sign_max=material.concentration_inequarity_sign_max,
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,
                         concentration_max=material.concentration_max,

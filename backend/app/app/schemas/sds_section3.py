@@ -63,7 +63,8 @@ class SdsSection3MaterialBase(BaseModel):
     concentration: str
     encs_number: str
     ishl_number: str
-    concentration_inequality_sign: int
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
@@ -80,7 +81,8 @@ class SdsSection3MaterialCreate(SdsSection3MaterialBase):
     concentration: str
     encs_number: str
     ishl_number: str
-    concentration_inequality_sign: int
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
@@ -97,7 +99,8 @@ class SdsSection3MaterialUpdate(SdsSection3MaterialBase):
     concentration: str
     encs_number: str
     ishl_number: str
-    concentration_inequality_sign: int
+    concentration_inequarity_sign_min: str
+    concentration_inequarity_sign_max: str
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
