@@ -98,7 +98,7 @@ concentration_inequarity_sign_max = CASE
     WHEN concentration_inequality_sign = 0 THEN ''
     WHEN concentration_inequality_sign = 1 THEN '='
     WHEN concentration_inequality_sign = 2 THEN '≦'
-    WHEN concentration_inequality_sign = 3 THEN 'v'
+    WHEN concentration_inequality_sign = 3 THEN '<'
     WHEN concentration_inequality_sign = 4 THEN '≦'
     WHEN concentration_inequality_sign = 5 THEN '<'
     WHEN concentration_inequality_sign = 6 THEN '≦'
