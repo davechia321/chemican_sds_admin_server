@@ -4,91 +4,76 @@ import uuid
 from typing import Any
 
 import requests
+from app import crud
+from app.api import deps
+from app.constant.constant import MAX_FILE_SIZE
+from app.constant.enum import StatusId
+from app.core.config import settings
+from app.models.user import User
+from app.plugin.cloud_logger import CloudLogger
+from app.schemas.sds import SdsReanalysis, SdsUpdateStatusId
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from app import crud, schemas
-from app.api import deps
-from app.constant.constant import MAX_FILE_SIZE
-from app.core.config import settings
-from app.plugin.cloud_logger import CloudLogger
-
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-@router.post("/demo", response_model=schemas.Company)
-async def post_sds_for_demonstration(
+
+
+@router.post("/{sds_id}/reanalysis", response_model=str)
+def reanalysis(
     *,
     db: Session = Depends(deps.get_db),
-    file: UploadFile = File(...),
+    sds_id: str = "",
+    sds_reanalysis_obj_in: SdsReanalysis,
+    current_user: User = Depends(deps.get_current_active_user),
+    client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
-    """
-    Args: company_id(str): companyテーブルのuuid。
-    Form: sds(UploadFile): スキャンするファイルのデータ
-
-    Returns: None
-
-    Note:
-        Cloud Storageに読み取るSDSをアップロードする(demo用フォルダに保存)
-    """
     try:
-        filename = file.filename
-        pdf_bytes = file.file.read()
-        if len(pdf_bytes) > MAX_FILE_SIZE:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+        sds = crud.sds.get_sds(db=db, uuid=sds_id, has_assistant_log=True, has_assistant_log_cross_check=True)
+        
+        if sds is None or sds.status_id is None:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-        # アップロードするデータを初期化
-        file_uuid: str = str(uuid.uuid4())
-        sds_uuid: str = str(uuid.uuid4())
-        timestamp: int = int(datetime.datetime.now().timestamp())
-        upload_filename = f"{timestamp}.{filename}"  # 例: 1665318031.filename.pdf
-        file_path = f"{settings.ENV}/{upload_filename}"  # demo用のフォルダに保存する
+        if sds.company_id != current_user.company_id:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-        # ファイルをstorageにアップロード
-        crud.crud_storage.upload(
-            bucket="sds-scan-demo",
-            filebytes=pdf_bytes,
-            path=file_path,
-            metadata={
-                "file_uuid": file_uuid,
-                "sds_uuid": sds_uuid,
-                "filename": filename,
-                "upload_filename": upload_filename,
-                "timestamp": timestamp,
-            },
-            content_type=file.content_type,
+        if sds.status_id != StatusId.SECOND_CHECK_DONE and sds.status_id != StatusId.PROCESSED and sds.status_id != StatusId.COMPLETED and sds.status_id != StatusId.ERROR:
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+        for log in sds.assistant_logs:
+            crud.assistant_log.delete(db=db, id=log.id)
+
+        for cross_check_log in sds.assistant_log_cross_checks:
+            crud.assistant_log_cross_check.delete(db=db, id=cross_check_log.id)
+
+        for cannot_analysis_log in sds.assistant_log_cannot_analysis:
+            crud.assistant_log_cannot_analysis.delete(db=db, id=cannot_analysis_log.id)
+
+        crud.sds.update_sds_status_id(
+            db=db,
+            sds_id=sds.uuid, # type: ignore
+            obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT), # type: ignore
         )
 
-        url = settings.SDS_SCAN_API
-        response = requests.post(
-            url,
-            headers={},
-            json={"data": base64.b64encode(pdf_bytes).decode("ascii")},
+        crud.user_reanalysis_comment.create(
+            db=db,
+            obj_in={
+                "user_id": current_user.uuid,
+                "sds_id": sds.uuid,
+                "comment": sds_reanalysis_obj_in.comment,
+            }, # type: ignore
         )
 
-        if response.status_code != 200:
-            return JSONResponse(
-                status_code=400,
-                content="Bad Request",
-            )
+        db.commit()
 
-        return JSONResponse(
-            content=jsonable_encoder(
-                {
-                    "data": response.json(),
-                }
-            )
-        )
+        res = "reanalysis done"
+        return res
 
     except Exception as e:
+        db.rollback()
         cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
+        return JSONResponse(status_code=400, content="Bad Request",)
