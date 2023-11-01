@@ -66,8 +66,8 @@ def create_sds_type(
         timestamp, name = file_name.split(".", 1)
         timestamp = int(timestamp)
 
-        sds = crud.sds.get_sds_by_timestamp_and_name(
-            db=db, timestamp=timestamp, name=name
+        sds = crud.sds.get_sds_by_timestamp_and_replaced_name(
+            db=db, timestamp=timestamp, replaced_name=name
         )
         if sds is None:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)

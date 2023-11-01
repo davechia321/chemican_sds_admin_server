@@ -60,7 +60,7 @@ def test_admin_create_en_sds_type_success(
     timestamp = create_sds_assort.timestamp
     name = create_sds_assort.name
 
-    sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
+    sds = crud.sds.get_sds_by_timestamp_and_replaced_name(db=db, timestamp=timestamp, replaced_name=name)
     assert sds.status_id == StatusId.ASSORT_DONE
 
 
@@ -116,7 +116,7 @@ def test_admin_create_ja_sds_type_success(
     timestamp = create_sds_assort.timestamp
     name = create_sds_assort.name
 
-    sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
+    sds = crud.sds.get_sds_by_timestamp_and_replaced_name(db=db, timestamp=timestamp, replaced_name=name)
     assert sds.status_id == StatusId.ASSORT_DONE
 
 
@@ -172,7 +172,7 @@ def test_admin_create_cn_sds_type_success_dont_change_status(
     timestamp = create_sds_assort.timestamp
     name = create_sds_assort.name
 
-    sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
+    sds = crud.sds.get_sds_by_timestamp_and_replaced_name(db=db, timestamp=timestamp, replaced_name=name)
     assert sds.status_id == StatusId.ASSORT
 
 
@@ -228,7 +228,7 @@ def test_admin_create_kr_sds_type_success_dont_change_status(
     timestamp = create_sds_assort.timestamp
     name = create_sds_assort.name
 
-    sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
+    sds = crud.sds.get_sds_by_timestamp_and_replaced_name(db=db, timestamp=timestamp, replaced_name=name)
     assert sds.status_id == StatusId.ASSORT
 
 
@@ -284,7 +284,7 @@ def test_admin_create_es_sds_type_success_dont_change_status(
     timestamp = create_sds_assort.timestamp
     name = create_sds_assort.name
 
-    sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
+    sds = crud.sds.get_sds_by_timestamp_and_replaced_name(db=db, timestamp=timestamp, replaced_name=name)
     assert sds.status_id == StatusId.ASSORT
 
 
@@ -340,7 +340,7 @@ def test_admin_create_de_sds_type_success_dont_change_status(
     timestamp = create_sds_assort.timestamp
     name = create_sds_assort.name
 
-    sds = crud.sds.get_sds_by_timestamp_and_name(db=db, timestamp=timestamp, name=name)
+    sds = crud.sds.get_sds_by_timestamp_and_replaced_name(db=db, timestamp=timestamp, replaced_name=name)
     assert sds.status_id == StatusId.ASSORT
 
 
