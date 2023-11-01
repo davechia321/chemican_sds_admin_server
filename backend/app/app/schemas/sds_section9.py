@@ -13,8 +13,7 @@ class SdsSection9BoilingPointBase(BaseModel):
     boiling_point_unit: str
     boiling_point_min: Optional[float]
     boiling_point_max: Optional[float]
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime] = None
 
@@ -43,8 +42,7 @@ class SdsSection9FlashPointBase(BaseModel):
     flash_point_unit: str
     flash_point_min: Optional[float]
     flash_point_max: Optional[float]
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime] = None
 
