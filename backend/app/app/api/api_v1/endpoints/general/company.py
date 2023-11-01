@@ -307,7 +307,8 @@ class SdsUpdateBodySection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequality_sign: int
+    boiling_point_inequarity_sign_min: str
+    boiling_point_inequarity_sign_max: str
     measurement_method: str
     deleted_at: Optional[datetime.datetime]
 
@@ -320,7 +321,8 @@ class SdsUpdateBodySection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequality_sign: int
+    flash_point_inequarity_sign_min: str
+    flash_point_inequarity_sign_max: str
     measurement_method: str
     deleted_at: Optional[datetime.datetime]
 
@@ -630,7 +632,8 @@ class GetSdsSdsProductSection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequality_sign: int
+    boiling_point_inequarity_sign_min: str
+    boiling_point_inequarity_sign_max: str
     measurement_method: str
     created_at: str
     updated_at: str
@@ -645,7 +648,8 @@ class GetSdsSdsProductSection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequality_sign: int
+    flash_point_inequarity_sign_min: str
+    flash_point_inequarity_sign_max: str
     measurement_method: str
     created_at: str
     updated_at: str
@@ -2466,7 +2470,8 @@ async def update_sds(
                     flash_point_unit=flash_point.flash_point_unit,
                     flash_point_min=flash_point.flash_point_min,
                     flash_point_max=flash_point.flash_point_max,
-                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,
+                    flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
+                    flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
                     measurement_method=flash_point.measurement_method,
                     deleted_at=flash_point.deleted_at,
                 )
@@ -2487,7 +2492,8 @@ async def update_sds(
                     boiling_point_unit=boiling_point.boiling_point_unit,
                     boiling_point_min=boiling_point.boiling_point_min,
                     boiling_point_max=boiling_point.boiling_point_max,
-                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,
+                    boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
+                    boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
                     measurement_method=boiling_point.measurement_method,
                     deleted_at=boiling_point.deleted_at,
                 )
