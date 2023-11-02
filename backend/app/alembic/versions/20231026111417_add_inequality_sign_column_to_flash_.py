@@ -32,14 +32,14 @@ UPDATE sds_section9_flash_point SET
 flash_point_inequality_sign = CASE
     WHEN flash_point_min IS NULL AND flash_point_max IS NULL THEN 0
     WHEN flash_point_inequarity_sign_min = '=' AND flash_point_inequarity_sign_max = '=' THEN 1
-    WHEN flash_point_min = -1000000 AND flash_point_inequarity_sign_max = '<' THEN 2
-    WHEN flash_point_min = -1000000 AND flash_point_inequarity_sign_max = '≦' THEN 3
-    WHEN flash_point_max = 1000000 AND flash_point_inequarity_sign_min = '>' THEN 4
-    WHEN flash_point_max = 1000000 AND flash_point_inequarity_sign_min = '≧' THEN 5
-    WHEN flash_point_inequarity_sign_min = '>' AND flash_point_inequarity_sign_max = '<' THEN 6
-    WHEN flash_point_inequarity_sign_min = '≧' AND flash_point_inequarity_sign_max = '<' THEN 7
+    WHEN flash_point_max = 1000000 AND flash_point_inequarity_sign_min = '≧' THEN 2
+    WHEN flash_point_max = 1000000 AND flash_point_inequarity_sign_min = '>' THEN 3
+    WHEN flash_point_min = -1000000 AND flash_point_inequarity_sign_max = '≦' THEN 4
+    WHEN flash_point_min = -1000000 AND flash_point_inequarity_sign_max = '<' THEN 5
+    WHEN flash_point_inequarity_sign_min = '≧' AND flash_point_inequarity_sign_max = '<' THEN 6
+    WHEN flash_point_inequarity_sign_min = '≧' AND flash_point_inequarity_sign_max = '≦' THEN 7
     WHEN flash_point_inequarity_sign_min = '>' AND flash_point_inequarity_sign_max = '≦' THEN 8
-    WHEN flash_point_inequarity_sign_min = '≧' AND flash_point_inequarity_sign_max = '≦' THEN 9
+    WHEN flash_point_inequarity_sign_min = '>' AND flash_point_inequarity_sign_max = '<' THEN 9
     ELSE 0
 END;
     """)
@@ -97,7 +97,7 @@ flash_point_inequarity_sign_max = CASE
     WHEN flash_point_inequality_sign = 0 THEN ''
     WHEN flash_point_inequality_sign = 1 THEN '='
     WHEN flash_point_inequality_sign = 2 THEN '≦'
-    WHEN flash_point_inequality_sign = 3 THEN '<'
+    WHEN flash_point_inequality_sign = 3 THEN '≦'
     WHEN flash_point_inequality_sign = 4 THEN '≦'
     WHEN flash_point_inequality_sign = 5 THEN '<'
     WHEN flash_point_inequality_sign = 6 THEN '≦'
