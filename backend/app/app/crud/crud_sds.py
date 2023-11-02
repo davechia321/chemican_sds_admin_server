@@ -570,6 +570,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             company_id=obj_in.company_id,
             status_id=obj_in.status_id,
             note=obj_in.note,
+            admin_note=obj_in.admin_note,
             updated_by=obj_in.updated_by,
             published_at=obj_in.published_at,
             revised_at=obj_in.revised_at,
@@ -910,6 +911,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 company_id=obj_in.company_id,
                 status_id=obj_in.status_id,
                 note=obj_in.note,
+                admin_note=obj_in.admin_note,
                 updated_by=obj_in.updated_by,
                 published_at=obj_in.published_at,
                 revised_at=obj_in.revised_at,
@@ -1379,6 +1381,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.status_id = obj_in.status_id
         sds.deleted_at = obj_in.deleted_at
         sds.note = obj_in.note
+        sds.admin_note = obj_in.admin_note
         sds.sds_products = [
             SdsProduct(
                 name=p.name,

@@ -1745,6 +1745,7 @@ async def post_sdses(
                 revised_at=None,
                 status_id=StatusId.ASSORT,
                 note=note,
+                admin_note="",
                 sds_products=[],
                 sds_section8_list=[
                     SdsSection8Create(
@@ -1992,6 +1993,7 @@ async def update_sds(
                 revised_at=revised_at,
                 status_id=status_id,
                 note=note,
+                admin_note=prev_sds.admin_note,
                 sds_section8_list=[],
                 sds_section14=schemas.SdsSection14Update(
                     id=prev_sds.sds_section14.id,
