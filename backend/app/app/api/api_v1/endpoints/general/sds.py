@@ -41,7 +41,7 @@ def reanalysis(
         if sds.company_id != current_user.company_id:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
-        if sds.status_id != StatusId.SECOND_CHECK_DONE and sds.status_id != StatusId.PROCESSED and sds.status_id != StatusId.COMPLETED and sds.status_id != StatusId.ERROR:
+        if sds.status_id != StatusId.SECOND_CHECK_DONE and sds.status_id != StatusId.PROCESSED and sds.status_id != StatusId.COMPLETED:
             return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
         for log in sds.assistant_logs:
@@ -49,9 +49,6 @@ def reanalysis(
 
         for cross_check_log in sds.assistant_log_cross_checks:
             crud.assistant_log_cross_check.delete(db=db, id=cross_check_log.id)
-
-        for cannot_analysis_log in sds.assistant_log_cannot_analysis:
-            crud.assistant_log_cannot_analysis.delete(db=db, id=cannot_analysis_log.id)
 
         crud.sds.update_sds_status_id(
             db=db,
