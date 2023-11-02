@@ -1,7 +1,7 @@
 """add_m_inequality_sign
 
 Revision ID: 75b61dd1bdc1
-Revises: da231126feb6
+Revises: 5ab2af2d1f11
 Create Date: 2023-10-23 11:19:34.634157
 
 """
@@ -11,7 +11,7 @@ from sqlalchemy.sql.functions import current_timestamp
 
 # revision identifiers, used by Alembic.
 revision = '75b61dd1bdc1'
-down_revision = 'da231126feb6'
+down_revision = '5ab2af2d1f11'
 branch_labels = None
 depends_on = None
 
