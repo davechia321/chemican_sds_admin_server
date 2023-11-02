@@ -33,10 +33,10 @@ UPDATE sds_section3_material SET
 concentration_inequality_sign = CASE
     WHEN concentration_min IS NULL AND concentration_max IS NULL THEN 0
     WHEN concentration_inequarity_sign_min = '=' AND concentration_inequarity_sign_max = '=' THEN 1
-    WHEN concentration_min = 0 AND concentration_inequarity_sign_max = '<' THEN 2
-    WHEN concentration_min = 0 AND concentration_inequarity_sign_max = '≦' THEN 3
-    WHEN concentration_max = 100 AND concentration_inequarity_sign_min = '>' THEN 4
-    WHEN concentration_max = 100 AND concentration_inequarity_sign_min = '≧' THEN 5
+    WHEN concentration_max = 100 AND concentration_inequarity_sign_min = '≧' THEN 2
+    WHEN concentration_max = 100 AND concentration_inequarity_sign_min = '>' THEN 3
+    WHEN concentration_min = 0 AND concentration_inequarity_sign_max = '≦' THEN 4
+    WHEN concentration_min = 0 AND concentration_inequarity_sign_max = '<' THEN 5
     WHEN concentration_inequarity_sign_min = '>' AND concentration_inequarity_sign_max = '<' THEN 6
     WHEN concentration_inequarity_sign_min = '≧' AND concentration_inequarity_sign_max = '<' THEN 7
     WHEN concentration_inequarity_sign_min = '>' AND concentration_inequarity_sign_max = '≦' THEN 8
@@ -98,7 +98,7 @@ concentration_inequarity_sign_max = CASE
     WHEN concentration_inequality_sign = 0 THEN ''
     WHEN concentration_inequality_sign = 1 THEN '='
     WHEN concentration_inequality_sign = 2 THEN '≦'
-    WHEN concentration_inequality_sign = 3 THEN '<'
+    WHEN concentration_inequality_sign = 3 THEN '≦'
     WHEN concentration_inequality_sign = 4 THEN '≦'
     WHEN concentration_inequality_sign = 5 THEN '<'
     WHEN concentration_inequality_sign = 6 THEN '≦'
