@@ -51,6 +51,7 @@ def test_get_sds(
     assert sds.published_at == create_sds_second_check_done.published_at
     assert sds.revised_at == create_sds_second_check_done.revised_at
     assert sds.note == create_sds_second_check_done.note
+    assert sds.admin_note == create_sds_second_check_done.admin_note
     assert sds.deleted_at is None
 
     assert sds.status_id == create_sds_second_check_done.status_id

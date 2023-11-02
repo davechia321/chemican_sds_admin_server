@@ -905,6 +905,7 @@ def create_sds_completed() -> Sds:
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.COMPLETED,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="手のひら用消毒液",
@@ -1182,6 +1183,7 @@ def create_sds_processed() -> Sds:
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.PROCESSED,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="手のひら用消毒液",
@@ -1479,6 +1481,7 @@ def create_sds_second_check_processing() -> Sds:
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.SECOND_CHECK_PROCESSING,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="手のひら用消毒液",
@@ -1757,6 +1760,7 @@ def create_sdses_assort_done():
             published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
             status_id=StatusId.ASSORT_DONE,
             note=customer_company_sds_note,
+            admin_note="管理者用メモ",
             sds_products=[
                 schemas.sds_product.SdsProductCreate(
                     name=f"product_{str(i)}",
@@ -2055,6 +2059,7 @@ def create_sds_assort() -> Sds:
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.ASSORT,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="手のひら用消毒液",
@@ -2405,6 +2410,7 @@ def create_sds_first_check_processing_nodata():
         revised_at=None,
         status_id=StatusId.FIRST_CHECK_PROCESSING,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[],
         sds_section8_list=[],
         sds_section14=schemas.sds_section14.SdsSection14Create(
@@ -2460,6 +2466,7 @@ def create_sds_first_check_processing():
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.FIRST_CHECK_PROCESSING,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="customer_company_sds_uuid",
@@ -2756,6 +2763,7 @@ def create_sds_first_check_done():
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.FIRST_CHECK_DONE,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="customer_company_sds_uuid",
@@ -3067,6 +3075,7 @@ def create_sds_second_check_done() -> Sds:
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="customer_company_sds_uuid",
@@ -3417,6 +3426,7 @@ def create_sds_second_check_done2() -> Sds:
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="customer_company_sds_uuid",
@@ -3765,6 +3775,7 @@ def create_sds_analisys_processed():
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
         status_id=StatusId.PROCESSED,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="customer_company_sds_uuid",
@@ -4061,6 +4072,7 @@ def create_sds_uploading():
         revised_at=None,
         status_id=StatusId.UPLOADING,
         note=customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[],
         sds_section8_list=[
             schemas.sds_section8.SdsSection8Create(
@@ -4121,6 +4133,7 @@ def create_other_company_sds_assort_done():
         revised_at=None,
         status_id=StatusId.ASSORT_DONE,
         note=other_customer_company_sds_note,
+        admin_note="管理者用メモ",
         sds_products=[
             schemas.sds_product.SdsProductCreate(
                 name="product",
