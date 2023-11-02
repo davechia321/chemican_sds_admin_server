@@ -862,6 +862,7 @@ class GetSdsSds(BaseModel):
     name: str
     replaced_name: str
     note: str
+    admin_note: str
     status_id: int
     timestamp: int
     updated_by: str

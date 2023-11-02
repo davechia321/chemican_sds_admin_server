@@ -20,6 +20,7 @@ class SdsBase(BaseModel):
     company_id: str
     updated_by: str
     note: str
+    admin_note: str
     status_id: int
     sds_products: List[SdsProductBase]
     sds_section8_list: List[SdsSection8Base]
@@ -38,6 +39,7 @@ class SdsCreate(SdsBase):
     company_id: str
     updated_by: str
     note: str
+    admin_note: str
     status_id: int
     sds_products: List[SdsProductCreate]
     sds_section8_list: List[SdsSection8Create]
@@ -56,6 +58,7 @@ class SdsUpdate(SdsBase):
     company_id: str
     updated_by: str
     note: str
+    admin_note: str
     status_id: int
     sds_products: List[SdsProductUpdate]
     sds_section8_list: List[SdsSection8Update]
