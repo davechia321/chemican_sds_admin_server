@@ -576,6 +576,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             company_id=obj_in.company_id,
             status_id=obj_in.status_id,
             note=obj_in.note,
+            created_by=obj_in.created_by,
+            created_department=obj_in.created_department,
             updated_by=obj_in.updated_by,
             published_at=obj_in.published_at,
             revised_at=obj_in.revised_at,
@@ -917,6 +919,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 status_id=obj_in.status_id,
                 note=obj_in.note,
                 created_by=obj_in.created_by,
+                created_department=obj_in.created_department,
                 updated_by=obj_in.updated_by,
                 published_at=obj_in.published_at,
                 revised_at=obj_in.revised_at,
@@ -1380,6 +1383,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         # replaced_nameはupdateしない
         sds.company_id = obj_in.company_id
         # created_byはupdateしない
+        # created_departmentはupdateしない
         sds.updated_by = obj_in.updated_by
         sds.timestamp = obj_in.timestamp
         sds.published_at = obj_in.published_at

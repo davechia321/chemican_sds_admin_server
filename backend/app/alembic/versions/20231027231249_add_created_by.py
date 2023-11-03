@@ -18,9 +18,11 @@ depends_on = None
 
 def upgrade():
     op.add_column('sds', sa.Column('created_by', sa.String(), nullable=True))
+    op.add_column('sds', sa.Column('created_department', sa.String(), nullable=True))
     pass
 
 
 def downgrade():
     op.drop_column('sds', 'created_by')
+    op.drop_column('sds', 'created_department')
     pass
