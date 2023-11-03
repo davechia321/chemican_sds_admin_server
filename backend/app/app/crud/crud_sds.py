@@ -49,7 +49,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_sds_type: bool = False,
         is_order_by_desc: bool = False,
     ) -> Optional[Sds]:
-        query = db.query(Sds).filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None))
+        query = (db.query(Sds)
+                 .options(joinedload(Sds.created_user))
+                 .options(joinedload(Sds.updated_user))
+                 .filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None)))
 
         if has_assistant_log is True:
             query = query.options(
@@ -290,8 +293,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         id_list = [x.uuid for x in subquery[skip : skip + limit]]
         db.commit()
 
-        getQuery = db.query(Sds).join(Sds.company).filter(Sds.uuid.in_(id_list))
-
+        getQuery = (db.query(Sds)
+                    .join(Sds.company)
+                    .options(joinedload(Sds.created_user))
+                    .options(joinedload(Sds.updated_user))
+                    .filter(Sds.uuid.in_(id_list)))
         if has_assistant_log is True:
             getQuery = getQuery.options(
                 subqueryload(Sds.assistant_logs).options(

@@ -28,8 +28,8 @@ class Sds(BaseModel):
     deleted_at = Column(DateTime, default=None, nullable=True)
 
     company = relationship("Company", back_populates="sdses")
-    created_user = relationship("User", back_populates="created_sdses", uselist=False, foreign_keys=[created_by], lazy="joined")
-    updated_user = relationship("User", back_populates="updated_sdses", uselist=False, foreign_keys=[updated_by], lazy="joined")
+    created_user = relationship("User", back_populates="created_sdses", uselist=False, foreign_keys=[created_by], lazy="noload")
+    updated_user = relationship("User", back_populates="updated_sdses", uselist=False, foreign_keys=[updated_by], lazy="noload",)
     assistant_logs = relationship(
         "AssistantLog",
         back_populates="sds",
