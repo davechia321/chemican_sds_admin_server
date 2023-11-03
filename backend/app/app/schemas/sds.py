@@ -56,6 +56,7 @@ class SdsUpdate(SdsBase):
     replaced_name: str
     timestamp: int
     company_id: str
+    created_by: Optional[str] = None
     updated_by: str
     note: str
     status_id: int

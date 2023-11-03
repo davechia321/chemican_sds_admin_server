@@ -1379,6 +1379,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.name = obj_in.name
         # replaced_nameはupdateしない
         sds.company_id = obj_in.company_id
+        # created_byはupdateしない
         sds.updated_by = obj_in.updated_by
         sds.timestamp = obj_in.timestamp
         sds.published_at = obj_in.published_at
