@@ -45,7 +45,7 @@ class CRUDAssistantLogCrossCheck(
             db.query(AssistantLogCrossCheck)
             .filter(Sds.status_id.in_(status_id_list))
             .join(Sds, Sds.uuid == AssistantLogCrossCheck.sds_id)
-            .join(User, User.uuid == Sds.updated_by)
+            .join(User, User.uuid == AssistantLogCrossCheck.user_id)
             .options(joinedload(AssistantLogCrossCheck.sds))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_products))
             .options(noload(AssistantLogCrossCheck.sds, Sds.sds_section9_list))
