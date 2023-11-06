@@ -16,7 +16,8 @@ class DynamicListResult(BaseModel):
     dynamic_list_id: int
     sds_id: str
     company_id: str
-
+    user_id: Optional[str] = None
+    source: Optional[str] = None
 
 # Properties to receive via API on creation
 class DynamicListResultCreate(DynamicListResult):
@@ -26,6 +27,7 @@ class DynamicListResultCreate(DynamicListResult):
 # Properties to receive via API on update
 class DynamicListResultUpdate(DynamicListResult):
     id: int
+    deleted_at: Optional[datetime] = None
 
 
 class DynamicListResultDelete(DynamicListResult):

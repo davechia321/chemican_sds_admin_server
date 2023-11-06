@@ -55,13 +55,14 @@ def create_dynamic_list_result(
         previous_results = crud.dynamic_list_result.get_all_by_dynamic_list_id(db, dynamic_list_id=obj_in.dynamic_list_id)
         current_sds_ids = [r.uuid for r in results]
 
-        # 現在の結果に存在しない前回の結果についてdeleted_atを設定
+        # 「現在の結果に存在しない前回の結果、かつsource="batch"のもの」についてdeleted_atを設定
         for previous_result in previous_results:
-            if previous_result.sds_id not in current_sds_ids:
+            if previous_result.sds_id not in current_sds_ids and previous_result.source == "batch":
                 crud.dynamic_list_result.delete(db=db, id=previous_result.id)
 
         for result in results:
-            db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db, dynamic_list_id = obj_in.dynamic_list_id, sds_id = result.uuid)
+            # ユーザーがすでに削除登録したものを復活させない
+            db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db, dynamic_list_id = obj_in.dynamic_list_id, sds_id = result.uuid, show_deleted_at=True, source="user")
 
             if db_obj:
                 pass
