@@ -28,6 +28,8 @@ class UserInDB(BaseModel):
 class UserReanalysisCommentInDB(UserReanalysisCommentBase):
     id: int
     created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime]
     user: UserInDB
 
     class Config:
