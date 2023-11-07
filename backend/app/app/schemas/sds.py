@@ -86,6 +86,10 @@ class SdsFile(BaseModel):
     note: Optional[str] = None
 
 
+class SdsReanalysis(BaseModel):
+    comment: str
+
+
 class SdsFileResponse(SdsFile):
     class Config:
         orm_mode = True

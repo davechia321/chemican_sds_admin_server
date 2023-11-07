@@ -29,6 +29,10 @@ class Sds(BaseModel):
     deleted_at = Column(DateTime, default=None, nullable=True)
 
     company = relationship("Company", back_populates="sdses")
+    user = relationship("User", back_populates="sdses", uselist=False)
+    user_reanalysis_comment = relationship(
+        "UserReanalysisComment", back_populates="sds", uselist=True, lazy="noload",
+    )
     created_user = relationship("User", back_populates="created_sdses", uselist=False, foreign_keys=[created_by], lazy="noload")
     updated_user = relationship("User", back_populates="updated_sdses", uselist=False, foreign_keys=[updated_by], lazy="noload",)
     assistant_logs = relationship(

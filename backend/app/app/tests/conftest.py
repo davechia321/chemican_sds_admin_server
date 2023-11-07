@@ -48,6 +48,7 @@ from app.models.sds_section15 import (SdsSection15, SdsSection15Cas,
                                       SdsSection15Material)
 from app.models.sds_type import SdsType
 from app.models.user import User
+from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.models.whitelist_ip import WhitelistIp
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (assistant_user2_department,
@@ -4596,6 +4597,10 @@ def create_assistant_log_assort() -> AssistantLogAssort:
 @pytest.fixture(scope="function")
 def teardown_before_test():
     session = SessionLocal()
+    session.query(UserReanalysisComment).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(DynamicListResult).delete()
     session.commit()
 
@@ -4767,6 +4772,10 @@ def teardown_before_test():
 @pytest.fixture(scope="function")
 def teardown():
     yield
+    session = SessionLocal()
+    session.query(UserReanalysisComment).delete()
+    session.commit()
+
     session = SessionLocal()
     session.query(DynamicListResult).delete()
     session.commit()
