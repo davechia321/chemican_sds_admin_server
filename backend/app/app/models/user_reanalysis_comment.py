@@ -20,7 +20,7 @@ class UserReanalysisComment(BaseModel):
     )
     user_id = Column(String, ForeignKey("user.uuid"))
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds = relationship("Sds", back_populates="user_reanalysis_comment", uselist=True)
+    sds = relationship("Sds", back_populates="user_reanalysis_comment", uselist=True, foreign_keys=sds_id)
     comment = Column(String, default="", nullable=False, server_default="")
 
     deleted_at = Column(DateTime, default=None, nullable=True)
