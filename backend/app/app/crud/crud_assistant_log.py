@@ -47,8 +47,8 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         subquery = (
             db.query(AssistantLog)
             .filter(Sds.status_id.in_(status_id_list))
-            .join(Sds)
-            .join(User)
+            .join(Sds, Sds.uuid == AssistantLog.sds_id)
+            .join(User, User.uuid == AssistantLog.user_id)
             .options(joinedload(AssistantLog.sds))
             .options(noload(AssistantLog.sds, Sds.assistant_logs))
             .options(noload(AssistantLog.sds, Sds.sds_products))
