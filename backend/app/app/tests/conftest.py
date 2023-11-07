@@ -48,6 +48,7 @@ from app.models.sds_section15 import (SdsSection15, SdsSection15Cas,
                                       SdsSection15Material)
 from app.models.sds_type import SdsType
 from app.models.user import User
+from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.models.whitelist_ip import WhitelistIp
 from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (assistant_user2_department,
@@ -900,6 +901,8 @@ def create_sds_completed() -> Sds:
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -1178,6 +1181,8 @@ def create_sds_processed() -> Sds:
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -1476,6 +1481,8 @@ def create_sds_second_check_processing() -> Sds:
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -1756,6 +1763,8 @@ def create_sdses_assort_done():
             name=customer_company_sds_name,
             replaced_name=customer_company_sds_name,
             timestamp=customer_company_sds_timestamp,
+            created_by=customer_company_user_uuid,
+            created_department=customer_company_user_department,
             updated_by=customer_company_user_uuid,
             published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
             status_id=StatusId.ASSORT_DONE,
@@ -2054,6 +2063,8 @@ def create_sds_assort() -> Sds:
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -2405,6 +2416,8 @@ def create_sds_first_check_processing_nodata():
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
@@ -2461,6 +2474,8 @@ def create_sds_first_check_processing():
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -2758,6 +2773,8 @@ def create_sds_first_check_done():
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -3070,6 +3087,8 @@ def create_sds_second_check_done() -> Sds:
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -3421,6 +3440,8 @@ def create_sds_second_check_done2() -> Sds:
         replaced_name=customer_company_sds_name,
         name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -3770,6 +3791,8 @@ def create_sds_analisys_processed():
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+                created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -4067,6 +4090,8 @@ def create_sds_uploading():
         name=customer_company_sds_name,
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=None,
         revised_at=None,
@@ -4128,6 +4153,8 @@ def create_other_company_sds_assort_done():
         name=other_customer_company_sds_name,
         replaced_name=other_customer_company_sds_name,
         timestamp=other_customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
         updated_by=other_customer_company_user_uuid,
         published_at=None,
         revised_at=None,
@@ -4583,6 +4610,10 @@ def create_assistant_log_assort() -> AssistantLogAssort:
 @pytest.fixture(scope="function")
 def teardown_before_test():
     session = SessionLocal()
+    session.query(UserReanalysisComment).delete()
+    session.commit()
+
+    session = SessionLocal()
     session.query(DynamicListResult).delete()
     session.commit()
 
@@ -4754,6 +4785,10 @@ def teardown_before_test():
 @pytest.fixture(scope="function")
 def teardown():
     yield
+    session = SessionLocal()
+    session.query(UserReanalysisComment).delete()
+    session.commit()
+
     session = SessionLocal()
     session.query(DynamicListResult).delete()
     session.commit()

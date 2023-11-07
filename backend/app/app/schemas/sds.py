@@ -18,6 +18,8 @@ class SdsBase(BaseModel):
     name: str
     timestamp: int
     company_id: str
+    created_by: str
+    created_department: str
     updated_by: str
     note: str
     admin_note: str
@@ -37,6 +39,8 @@ class SdsCreate(SdsBase):
     replaced_name: str
     timestamp: int
     company_id: str
+    created_by: str
+    created_department: str
     updated_by: str
     note: str
     admin_note: str
@@ -56,6 +60,8 @@ class SdsUpdate(SdsBase):
     replaced_name: str
     timestamp: int
     company_id: str
+    created_by: Optional[str] = None
+    created_department: Optional[str] = None
     updated_by: str
     note: str
     admin_note: str
@@ -81,6 +87,10 @@ class SdsFile(BaseModel):
     timestamp: int
     gcs_signed_url: Optional[str] = None
     note: Optional[str] = None
+
+
+class SdsReanalysis(BaseModel):
+    comment: str
 
 
 class SdsFileResponse(SdsFile):

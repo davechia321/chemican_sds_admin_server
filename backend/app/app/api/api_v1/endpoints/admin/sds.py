@@ -1402,6 +1402,7 @@ def get_sdses(
             has_assistant_log=True,
             has_assistant_log_cross_check=True,
             has_assistant_cannot_assort=True,
+            has_user_reanalysis_comment=True,
             has_sds_type=True,
         )
 
@@ -1474,6 +1475,7 @@ def get_sds(
             has_assistant_log=True,
             has_assistant_log_cross_check=True,
             has_assistant_cannot_assort=True,
+            has_user_reanalysis_comment=True,
             has_sds_type=True,
         )
         if sds is None:
@@ -1626,6 +1628,7 @@ async def update_sds(
             has_assistant_log=False,
             has_assistant_log_cross_check=False,
             has_assistant_cannot_assort=False,
+            has_user_reanalysis_comment=False,
             has_sds_type=False,
         )
         if prev_sds is None:
