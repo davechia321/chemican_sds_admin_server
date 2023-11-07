@@ -1,17 +1,16 @@
 """add_admin_note_sds_table
 
 Revision ID: 5ab2af2d1f11
-Revises: da231126feb6
+Revises: 5b61055c7407
 Create Date: 2023-11-02 14:55:45.765641
 
 """
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = '5ab2af2d1f11'
-down_revision = 'da231126feb6'
+down_revision = '5b61055c7407'
 branch_labels = None
 depends_on = None
 
