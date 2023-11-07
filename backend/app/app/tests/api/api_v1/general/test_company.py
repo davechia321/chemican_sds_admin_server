@@ -63,6 +63,7 @@ def test_get_company_sdses_success_with_keyword_from_name_column(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -101,6 +102,7 @@ def test_get_company_sdses_success_with_keyword_from_cas_number_column(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -139,6 +141,7 @@ def test_get_company_sdses_success_with_keyword_from_chemical_name_column(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -177,6 +180,7 @@ def test_get_company_sdses_success_with_keyword_from_filename_column(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -215,6 +219,7 @@ def test_get_company_sdses_success_with_filename_material_name_keyword(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -253,6 +258,7 @@ def test_get_company_sdses_success_with_filename_cas_keyword(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -291,6 +297,7 @@ def test_get_company_sdses_success_with_filename_product_name_keyword(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -329,6 +336,7 @@ def test_get_company_sdses_success_with_cas_material_name_keyword(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -367,6 +375,7 @@ def test_get_company_sdses_success_with_cas_product_name_keyword(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -405,6 +414,7 @@ def test_get_company_sdses_success_with_product_name_material_name_keyword(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -1711,6 +1721,7 @@ def test_analyze_sds_success(
         assert sds.deleted_at is None
         assert sds.published_at is None
         assert sds.note == customer_company_sds_note
+        assert sds.admin_note == ""
         assert sds.status_id == StatusId.ASSORT
 
         assert sds.id != 0
@@ -2223,6 +2234,7 @@ def test_get_company_sdses_success(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -2279,6 +2291,7 @@ def test_get_company_sdses_success_without_assistant_log(
         assert sds["updated_by"] == create_sds_assort.updated_by
         assert sds["status_id"] == create_sds_assort.status_id
         assert sds["note"] == create_sds_assort.note
+        assert sds["admin_note"] == create_sds_assort.admin_note
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
@@ -2357,6 +2370,7 @@ def test_delete_company_sdses_success_with_analisys_completed(
         assert sds.published_at == create_sds_assort.published_at
         assert sds.revised_at == create_sds_assort.revised_at
         assert sds.note == create_sds_assort.note
+        assert sds.admin_note == create_sds_assort.admin_note
 
         # deleted_atだけは更新されている
         assert sds.deleted_at == now
@@ -2395,6 +2409,7 @@ def test_delete_company_sdses_success_with_cross_checking_done(
         assert sds.published_at == create_sds_second_check_done.published_at
         assert sds.revised_at == create_sds_second_check_done.revised_at
         assert sds.note == create_sds_second_check_done.note
+        assert sds.admin_note == create_sds_second_check_done.admin_note
 
         # deleted_atだけは更新されている
         assert sds.deleted_at == now
@@ -2497,6 +2512,7 @@ def test_delete_company_sdses_success_with_processed(
         assert sds.published_at == create_sds_analisys_processed.published_at
         assert sds.revised_at == create_sds_analisys_processed.revised_at
         assert sds.note == create_sds_analisys_processed.note
+        assert sds.admin_note == create_sds_analisys_processed.admin_note
 
         # deleted_atだけは更新されている
         assert sds.deleted_at == now
@@ -2571,6 +2587,7 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         assert sds.published_at == create_sds_assort.published_at
         assert sds.revised_at == create_sds_assort.revised_at
         assert sds.note == create_sds_assort.note
+        assert sds.admin_note == create_sds_assort.admin_note
         assert sds.id == create_sds_assort.id
         assert sds.status_id == create_sds_assort.status_id
         assert sds.timestamp == create_sds_assort.timestamp
@@ -2593,6 +2610,7 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         )
         assert sds.revised_at == create_other_company_sds_assort_done.revised_at
         assert sds.note == create_other_company_sds_assort_done.note
+        assert sds.admin_note == create_other_company_sds_assort_done.admin_note
 
         # 他の企業のdeleted_atは更新されない
         assert sds.deleted_at is None
@@ -2652,6 +2670,7 @@ def test_delete_company_sdses_fail_request_from_other_company(
         assert sds.published_at == create_sds_assort.published_at
         assert sds.revised_at == create_sds_assort.revised_at
         assert sds.note == create_sds_assort.note
+        assert sds.admin_note == create_sds_assort.admin_note
 
         # deleted_atは更新されない
         assert sds.deleted_at is None
@@ -2674,6 +2693,7 @@ def test_delete_company_sdses_fail_request_from_other_company(
         )
         assert sds.revised_at == create_other_company_sds_assort_done.revised_at
         assert sds.note == create_other_company_sds_assort_done.note
+        assert sds.admin_note == create_other_company_sds_assort_done.admin_note
         assert sds.status_id == create_other_company_sds_assort_done.status_id
 
         # 他の企業のdeleted_atは更新されない
@@ -2717,6 +2737,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_empty(
         assert sds.published_at == create_sds_assort.published_at
         assert sds.revised_at == create_sds_assort.revised_at
         assert sds.note == create_sds_assort.note
+        assert sds.admin_note == create_sds_assort.admin_note
         assert sds.status_id == create_sds_assort.status_id
         assert len(sds.sds_products) == 1
 
@@ -2761,6 +2782,7 @@ def test_delete_company_sdses_fail_request_sds_uuid_list_is_None(
         assert sds.published_at == create_sds_assort.published_at
         assert sds.revised_at == create_sds_assort.revised_at
         assert sds.note == create_sds_assort.note
+        assert sds.admin_note == create_sds_assort.admin_note
         assert len(sds.sds_products) == 1
 
         # deleted_atは更新されない
@@ -3210,6 +3232,7 @@ def test_update_company_sds_success(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]
+    assert sds.admin_note == "管理者用メモ"
     assert sds.deleted_at is None
 
     assert sds.status_id == data["status_id"]
@@ -4324,6 +4347,7 @@ def test_get_company_sds_success(
     assert response["sds"]["updated_by"] == create_sds_assort.updated_by
     assert response["sds"]["status_id"] == create_sds_assort.status_id
     assert response["sds"]["note"] == create_sds_assort.note
+    assert response["sds"]["admin_note"] == "管理者用メモ"
 
     assert len(response["sds"]["assistant_logs"]) == 0
     assert len(response["sds"]["sds_section8_list"]) == 1

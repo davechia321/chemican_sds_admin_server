@@ -294,6 +294,7 @@ class GetSdsesSds(BaseModel):
     name: str
     replaced_name: str
     note: str
+    admin_note: str
     status_id: int
     timestamp: int
     updated_by: str
@@ -939,6 +940,7 @@ class UpdateSdsSds(BaseModel):
     name: str
     replaced_name: str
     note: str
+    admin_note: str
     status_id: int
     timestamp: int
     updated_by: str
@@ -1334,6 +1336,7 @@ class GetSdsSds(BaseModel):
     name: str
     replaced_name: str
     note: str
+    admin_note: str
     status_id: int
     timestamp: int
     updated_by: str
@@ -1585,6 +1588,7 @@ async def update_sds(
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
     note: str = Body(default=""),
+    admin_note: str = Body(default=""),
     name: str = Body(default=""),
     status_id: int = Body(default=""),
     published_at: str = Body(default=None),
@@ -1654,6 +1658,7 @@ async def update_sds(
                 revised_at=revised_at,
                 status_id=status_id,
                 note=note,
+                admin_note=admin_note,
                 sds_section8_list=[],
                 sds_section14=schemas.SdsSection14Update(
                     id=prev_sds.sds_section14.id,

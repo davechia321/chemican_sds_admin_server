@@ -24,6 +24,7 @@ class Sds(BaseModel):
         "status_id", Integer, ForeignKey("m_status.id"), default=f"{StatusId.DEFAULT}"
     )
     note = Column(Text, nullable=False, default="")
+    admin_note = Column(Text, nullable=False, default="")
     published_at = Column(Date, default=None, nullable=True)
     revised_at = Column(Date, default=None, nullable=True)
     deleted_at = Column(DateTime, default=None, nullable=True)

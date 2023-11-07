@@ -28,6 +28,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
 ) -> None:
     data = {
         "note": "test",
+        "admin_note": "ダブルチェック時のコメント",
         "status_id": create_sds_first_check_processing_nodata.status_id,
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -420,6 +421,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]
+    assert sds.admin_note == data["admin_note"]
     assert sds.deleted_at is None
 
     assert sds.status_id == create_sds_first_check_processing_nodata.status_id
@@ -609,6 +611,7 @@ def test_admin_update_admin_sds_fail_with_completed(
 ) -> None:
     data = {
         "note": "test",
+        "admin_note": "ダブルチェック時のコメント",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -974,6 +977,7 @@ def test_admin_update_admin_sds_fail_with_processed(
 ) -> None:
     data = {
         "note": "test",
+        "admin_note": "ダブルチェック時のコメント",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -1338,6 +1342,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
     data = {
         "name": create_sds_assort.name,
         "note": "test",
+        "admin_note": "ダブルチェック時のコメント",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -1722,6 +1727,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]
+    assert sds.admin_note == data["admin_note"]
     assert sds.deleted_at is None
 
     assert sds.status_id == data["status_id"]
@@ -2068,6 +2074,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
 ) -> None:
     data = {
         "note": "test",
+        "admin_note": "ダブルチェック時のコメント",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -2451,6 +2458,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]
+    assert sds.admin_note == data["admin_note"]
     assert sds.deleted_at is None
 
     assert sds.status_id == create_sds_assort.status_id
@@ -2796,6 +2804,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
 ) -> None:
     data = {
         "note": "test",
+        "admin_note": "ダブルチェック時のコメント",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -3179,6 +3188,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         "%Y-%m-%d"
     )
     assert sds.note == data["note"]
+    assert sds.admin_note == data["admin_note"]
     assert sds.deleted_at is None
 
     assert sds.status_id == create_sds_assort.status_id
@@ -3525,6 +3535,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
 ) -> None:
     data = {
         "note": "test",
+        "admin_note": "ダブルチェック時のコメント",
         "status_id": StatusId.FIRST_CHECK_DONE,
         "product_name": "商品名",
         "published_at": datetime.datetime.now().strftime("%Y-%m-%d"),
@@ -3935,6 +3946,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
     assert sds.published_at == create_sds_assort.published_at
     assert sds.revised_at == create_sds_assort.revised_at
     assert sds.note == create_sds_assort.note
+    assert sds.admin_note == create_sds_assort.admin_note
 
     assert len(sds.sds_products) == len(create_sds_assort.sds_products)
     assert (

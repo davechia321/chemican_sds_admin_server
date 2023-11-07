@@ -492,6 +492,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds.status_id = obj_in.status_id
         sds.deleted_at = obj_in.deleted_at
         sds.note = obj_in.note
+        sds.admin_note = obj_in.admin_note
 
         db.flush()
 
