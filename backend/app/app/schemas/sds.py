@@ -18,6 +18,8 @@ class SdsBase(BaseModel):
     name: str
     timestamp: int
     company_id: str
+    created_by: str
+    created_department: str
     updated_by: str
     note: str
     status_id: int
@@ -36,6 +38,8 @@ class SdsCreate(SdsBase):
     replaced_name: str
     timestamp: int
     company_id: str
+    created_by: str
+    created_department: str
     updated_by: str
     note: str
     status_id: int
@@ -54,6 +58,8 @@ class SdsUpdate(SdsBase):
     replaced_name: str
     timestamp: int
     company_id: str
+    created_by: Optional[str] = None
+    created_department: Optional[str] = None
     updated_by: str
     note: str
     status_id: int

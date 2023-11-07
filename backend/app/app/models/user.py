@@ -6,6 +6,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import current_timestamp
 
 from app.constant.enum import RoleId
+from app.models import Sds
 from app.models.base_model import BaseModel
 
 
@@ -28,7 +29,8 @@ class User(BaseModel):
     company_id = Column(String, ForeignKey("company.uuid"))
     role_id = Column(Integer, ForeignKey("m_role.id"), default=f"{RoleId.DEFAULT}")
     company = relationship("Company", back_populates="users")
-    sdses = relationship("Sds", back_populates="user")
+    created_sdses = relationship("Sds", back_populates="created_user", foreign_keys=[Sds.created_by])
+    updated_sdses = relationship("Sds", back_populates="updated_user", foreign_keys=[Sds.updated_by])
     assistant_logs = relationship("AssistantLog", back_populates="user", uselist=True)
     assistant_log_cross_checks = relationship(
         "AssistantLogCrossCheck", back_populates="user", uselist=True
