@@ -28,5 +28,6 @@ class DynamicListResult(BaseModel):
     user_id = Column(
         String, ForeignKey("user.uuid", ondelete="CASCADE"), nullable=True
     )
+    cause = Column(String, nullable=False, server_default="")
 
     sds = relationship("Sds", back_populates="dynamic_list_result")
