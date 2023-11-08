@@ -1019,9 +1019,9 @@ def create_sds_completed() -> Sds:
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1049,10 +1049,10 @@ def create_sds_completed() -> Sds:
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1080,7 +1080,7 @@ def create_sds_completed() -> Sds:
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1123,8 +1123,7 @@ def create_sds_completed() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1137,8 +1136,7 @@ def create_sds_completed() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1298,9 +1296,9 @@ def create_sds_processed() -> Sds:
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1328,10 +1326,10 @@ def create_sds_processed() -> Sds:
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1359,7 +1357,7 @@ def create_sds_processed() -> Sds:
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1402,8 +1400,7 @@ def create_sds_processed() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1416,8 +1413,7 @@ def create_sds_processed() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1597,9 +1593,9 @@ def create_sds_second_check_processing() -> Sds:
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1627,10 +1623,10 @@ def create_sds_second_check_processing() -> Sds:
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1658,7 +1654,7 @@ def create_sds_second_check_processing() -> Sds:
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -1701,8 +1697,7 @@ def create_sds_second_check_processing() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1715,8 +1710,7 @@ def create_sds_second_check_processing() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -1877,9 +1871,9 @@ def create_sdses_assort_done():
                         schemas.sds_section8.SdsSection8JSOHCreate(
                             sds_id=customer_company_sds_uuid,
                             sds_product_id=None,
-                            category_concentration="許容濃度の記載あり",
-                            category_dust="第1種粉塵",
-                            category_dust_respirable="吸引性粉塵・粉塵",
+                            category_concentration_id=200,
+                            category_dust_id=200,
+                            category_dust_respirable_id=200,
                             concentration=200,
                             concentration_note="許容濃度の記載あり",
                             concentration_unit="ppm",
@@ -1907,10 +1901,10 @@ def create_sdses_assort_done():
                         schemas.sds_section8.SdsSection8DNELDMELCreate(
                             sds_id=customer_company_sds_uuid,
                             sds_product_id=None,
-                            category_user="作業者",
-                            category_term="Long-term",
-                            category_dust_route="経皮 / Dermal",
-                            category_measurement="Systemic",
+                            category_user_id=200,
+                            category_term_id=200,
+                            category_dust_route_id=200,
+                            category_measurement_id=200,
                             concentration=200,
                             concentration_note="許容濃度の記載あり",
                             concentration_unit="ppm",
@@ -1938,7 +1932,7 @@ def create_sdses_assort_done():
                         schemas.sds_section8.SdsSection8ACGIHCreate(
                             sds_id=customer_company_sds_uuid,
                             sds_product_id=None,
-                            category="TLV-TWA",
+                            category_id=200,
                             concentration=200,
                             concentration_note="許容濃度の記載あり",
                             concentration_unit="ppm",
@@ -1981,8 +1975,7 @@ def create_sdses_assort_done():
                             flash_point_unit=f"{k}",
                             flash_point_min=k,
                             flash_point_max=k,
-                            flash_point_inequarity_sign_min=f"{k}",
-                            flash_point_inequarity_sign_max=f"{k}",
+                            flash_point_inequality_sign=k,
                             measurement_method=f"{k}",
                         )
                         for k in range(3)
@@ -1995,8 +1988,7 @@ def create_sdses_assort_done():
                             boiling_point_unit=f"{k}",
                             boiling_point_min=k,
                             boiling_point_max=k,
-                            boiling_point_inequarity_sign_min=f"{k}",
-                            boiling_point_inequarity_sign_max=f"{k}",
+                            boiling_point_inequality_sign=k,
                             measurement_method=f"{k}",
                         )
                         for k in range(3)
@@ -2193,9 +2185,9 @@ def create_sds_assort() -> Sds:
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -2223,10 +2215,10 @@ def create_sds_assort() -> Sds:
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -2254,7 +2246,7 @@ def create_sds_assort() -> Sds:
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -2334,8 +2326,7 @@ def create_sds_assort() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2348,8 +2339,7 @@ def create_sds_assort() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2587,9 +2577,9 @@ def create_sds_first_check_processing():
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -2617,10 +2607,10 @@ def create_sds_first_check_processing():
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -2648,7 +2638,7 @@ def create_sds_first_check_processing():
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -2691,8 +2681,7 @@ def create_sds_first_check_processing():
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2705,8 +2694,7 @@ def create_sds_first_check_processing():
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -2900,9 +2888,9 @@ def create_sds_first_check_done():
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -2930,10 +2918,10 @@ def create_sds_first_check_done():
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -2961,7 +2949,7 @@ def create_sds_first_check_done():
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3004,8 +2992,7 @@ def create_sds_first_check_done():
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3018,8 +3005,7 @@ def create_sds_first_check_done():
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3214,9 +3200,9 @@ def create_sds_second_check_done() -> Sds:
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3244,10 +3230,10 @@ def create_sds_second_check_done() -> Sds:
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3275,7 +3261,7 @@ def create_sds_second_check_done() -> Sds:
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3327,8 +3313,7 @@ def create_sds_second_check_done() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3341,8 +3326,7 @@ def create_sds_second_check_done() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3566,9 +3550,9 @@ def create_sds_second_check_done2() -> Sds:
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_dust_id=200,
+                        category_concentration_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3596,10 +3580,10 @@ def create_sds_second_check_done2() -> Sds:
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3627,7 +3611,7 @@ def create_sds_second_check_done2() -> Sds:
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3679,8 +3663,7 @@ def create_sds_second_check_done2() -> Sds:
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3693,8 +3676,7 @@ def create_sds_second_check_done2() -> Sds:
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -3900,9 +3882,9 @@ def create_sds_analisys_processed():
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3930,10 +3912,10 @@ def create_sds_analisys_processed():
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -3961,7 +3943,7 @@ def create_sds_analisys_processed():
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -4004,8 +3986,7 @@ def create_sds_analisys_processed():
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -4018,8 +3999,7 @@ def create_sds_analisys_processed():
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -4282,9 +4262,9 @@ def create_other_company_sds_assort_done():
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_concentration="許容濃度の記載あり",
-                        category_dust="第1種粉塵",
-                        category_dust_respirable="吸引性粉塵・粉塵",
+                        category_concentration_id=200,
+                        category_dust_id=200,
+                        category_dust_respirable_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -4312,10 +4292,10 @@ def create_other_company_sds_assort_done():
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category_user="作業者",
-                        category_term="Long-term",
-                        category_dust_route="経皮 / Dermal",
-                        category_measurement="Systemic",
+                        category_user_id=200,
+                        category_term_id=200,
+                        category_dust_route_id=200,
+                        category_measurement_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -4343,7 +4323,7 @@ def create_other_company_sds_assort_done():
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        category="TLV-TWA",
+                        category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
                         concentration_unit="ppm",
@@ -4386,8 +4366,7 @@ def create_other_company_sds_assort_done():
                         flash_point_unit=f"{k}",
                         flash_point_min=k,
                         flash_point_max=k,
-                        flash_point_inequarity_sign_min=f"{k}",
-                        flash_point_inequarity_sign_max=f"{k}",
+                        flash_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)
@@ -4400,8 +4379,7 @@ def create_other_company_sds_assort_done():
                         boiling_point_unit=f"{k}",
                         boiling_point_min=k,
                         boiling_point_max=k,
-                        boiling_point_inequarity_sign_min=f"{k}",
-                        boiling_point_inequarity_sign_max=f"{k}",
+                        boiling_point_inequality_sign=k,
                         measurement_method=f"{k}",
                     )
                     for k in range(3)

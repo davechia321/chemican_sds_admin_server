@@ -24,8 +24,7 @@ class SdsSection9BoilingPoint(BaseModel):
     boiling_point_unit = Column(String, server_default="", nullable=False)
     boiling_point_min = Column(Float, server_default=None, nullable=True)
     boiling_point_max = Column(Float, server_default=None, nullable=True)
-    boiling_point_inequarity_sign_min = Column(String, server_default="", nullable=False)
-    boiling_point_inequarity_sign_max = Column(String, server_default="", nullable=False)
+    boiling_point_inequality_sign = Column(Integer, ForeignKey("m_inequality_sign.id"), server_default="0", nullable=False)
     measurement_method = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
@@ -59,8 +58,7 @@ class SdsSection9FlashPoint(BaseModel):
     flash_point_unit = Column(String, server_default="", nullable=False)
     flash_point_min = Column(Float, server_default=None, nullable=True)
     flash_point_max = Column(Float, server_default=None, nullable=True)
-    flash_point_inequarity_sign_min = Column(String, server_default="", nullable=False)
-    flash_point_inequarity_sign_max = Column(String, server_default="", nullable=False)
+    flash_point_inequality_sign = Column(Integer, ForeignKey("m_inequality_sign.id"), server_default="0", nullable=False)
     measurement_method = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(

@@ -13,6 +13,7 @@ from .m_inequality_sign import MInequalitySign  # noqa
 from .m_plan import MPlan  # noqa
 from .m_role import MRole  # noqa
 from .m_status import MStatus  # noqa
+from .m_sds_section8_category import MSdsSection8Category  # noqa
 from .sds import Sds  # noqa
 from .sds_product import SdsProduct  # noqa
 from .sds_section1 import SdsSection1Importer, SdsSection1Manufacturer  # noqa
