@@ -7,7 +7,7 @@ Create Date: 2023-10-23 11:19:34.634157
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.sql.functions import current_timestamp
+from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = '75b61dd1bdc1'
@@ -22,17 +22,21 @@ def upgrade():
         sa.Column("id", sa.Integer(), nullable=False, autoincrement=True, index=True),
         sa.Column("name", sa.String(), nullable=False, server_default=""),
         sa.Column(
-            "created_at",
-            sa.DateTime(),
+            'created_at',
+            postgresql.TIMESTAMP(),
+            server_default=sa.text('CURRENT_TIMESTAMP'),
             nullable=False,
-            server_default=current_timestamp(),
+            comment='登録日時'
         ),
         sa.Column(
-            "updated_at",
-            sa.DateTime(),
+            'updated_at',
+            postgresql.TIMESTAMP(),
+            server_default=sa.text('CURRENT_TIMESTAMP'),
             nullable=False,
-            server_default=current_timestamp(),
+            comment='最終更新日時'
+            ,
         ),
+        sa.Column('deleted_at', postgresql.TIMESTAMP(), nullable=True),
         sa.PrimaryKeyConstraint("id"),
     )
     if m_inequality_sign is None:
