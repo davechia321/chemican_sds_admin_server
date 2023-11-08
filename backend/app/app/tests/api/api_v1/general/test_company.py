@@ -2953,8 +2953,7 @@ def test_update_company_sds_success(
                             "concentration": f"0{i}%",
                             "encs_number": f"190{i}",
                             "ishl_number": f"190{i}",
-                            "concentration_inequarity_sign_min": "≦",
-                            "concentration_inequarity_sign_max": "≦",
+                            "concentration_inequality_sign": 9,
                             "concentration_unit": "%",
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
@@ -2978,7 +2977,7 @@ def test_update_company_sds_success(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -3015,10 +3014,10 @@ def test_update_company_sds_success(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -3055,9 +3054,9 @@ def test_update_company_sds_success(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -3112,8 +3111,7 @@ def test_update_company_sds_success(
                         "flash_point_unit": f"{i}",
                         "flash_point_min": i,
                         "flash_point_max": i,
-                        "flash_point_inequarity_sign_min": f"{i}",
-                        "flash_point_inequarity_sign_max": f"{i}",
+                        "flash_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -3127,8 +3125,7 @@ def test_update_company_sds_success(
                         "boiling_point_unit": f"{i}",
                         "boiling_point_min": i,
                         "boiling_point_max": i,
-                        "boiling_point_inequarity_sign_min": f"{i}",
-                        "boiling_point_inequarity_sign_max": f"{i}",
+                        "boiling_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -3395,8 +3392,7 @@ def test_update_company_sds_success(
             assert section3.concentration == f"{i}{j}%"
             assert section3.encs_number == f"19{i}{j}"
             assert section3.ishl_number == f"19{i}{j}"
-            assert section3.concentration_inequarity_sign_min == "≦"
-            assert section3.concentration_inequarity_sign_max == "≦"
+            assert section3.concentration_inequality_sign == 9
             assert section3.concentration_unit == "%"
             assert section3.concentration_min == 9.5
             assert section3.concentration_max == 80.5
@@ -3411,7 +3407,7 @@ def test_update_company_sds_success(
             assert (
                 section8.id == data["products"][i]["sds_section8_acgih_list"][j]["id"]
             )
-            assert section8.category == "TLV-TWA"
+            assert section8.category_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{j}"
             assert section8.concentration_unit == f"{j}"
@@ -3437,10 +3433,10 @@ def test_update_company_sds_success(
                 section8.id
                 == data["products"][i]["sds_section8_dnel_dmel_list"][j]["id"]
             )
-            assert section8.category_user == "作業者"
-            assert section8.category_term == "Long-term"
-            assert section8.category_dust_route == "経皮 / Dermal"
-            assert section8.category_measurement == "Systemic"
+            assert section8.category_user_id == 200 + j
+            assert section8.category_term_id == 200 + j
+            assert section8.category_dust_route_id == 200 + j
+            assert section8.category_measurement_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{j}"
             assert section8.concentration_unit == f"{j}"
@@ -3463,9 +3459,9 @@ def test_update_company_sds_success(
         assert len(product.sds_section8_jsoh_list) == 1
         for j, section8 in enumerate(product.sds_section8_jsoh_list):
             assert section8.id == data["products"][i]["sds_section8_jsoh_list"][j]["id"]
-            assert section8.category_concentration == "許容濃度"
-            assert section8.category_dust == "第1種粉塵"
-            assert section8.category_dust_respirable == "吸入性粉塵・粉塵"
+            assert section8.category_concentration_id == 200 + j
+            assert section8.category_dust_id == 200 + j
+            assert section8.category_dust_respirable_id == 200 + j
             assert section8.concentration == j
             assert section8.concentration_note == f"{j}"
             assert section8.concentration_unit == f"{j}"
@@ -3501,8 +3497,7 @@ def test_update_company_sds_success(
             assert flash_point.flash_point_unit == f"{j}"
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
-            assert flash_point.flash_point_inequarity_sign_min == f"{j}"
-            assert flash_point.flash_point_inequarity_sign_max == f"{j}"
+            assert flash_point.flash_point_inequality_sign == j
             assert flash_point.measurement_method == f"{j}"
 
         assert len(product.sds_section15_list) == 1
@@ -3687,8 +3682,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                             "concentration": f"0{i}%",
                             "encs_number": f"190{i}",
                             "ishl_number": f"190{i}",
-                            "concentration_inequarity_sign_min": "≦",
-                            "concentration_inequarity_sign_max": "≦",
+                            "concentration_inequality_sign": 9,
                             "concentration_unit": "%",
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
@@ -3712,7 +3706,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -3749,10 +3743,10 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -3789,9 +3783,9 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -3846,8 +3840,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "flash_point_unit": f"{i}",
                         "flash_point_min": i,
                         "flash_point_max": i,
-                        "flash_point_inequarity_sign_min": f"{i}",
-                        "flash_point_inequarity_sign_max": f"{i}",
+                        "flash_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -3861,8 +3854,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "boiling_point_unit": f"{i}",
                         "boiling_point_min": i,
                         "boiling_point_max": i,
-                        "boiling_point_inequarity_sign_min": f"{i}",
-                        "boiling_point_inequarity_sign_max": f"{i}",
+                        "boiling_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -4084,8 +4076,7 @@ def test_update_company_sds_fail_with_other_company_user(
                             "concentration": f"0{i}%",
                             "encs_number": f"190{i}",
                             "ishl_number": f"190{i}",
-                            "concentration_inequarity_sign_min": "≦",
-                            "concentration_inequarity_sign_max": "≦",
+                            "concentration_inequality_sign": 9,
                             "concentration_unit": "%",
                             "concentration_min": 9.5,
                             "concentration_max": 80.5,
@@ -4109,7 +4100,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category": "TLV-TWA",
+                        "category_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -4146,10 +4137,10 @@ def test_update_company_sds_fail_with_other_company_user(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category_user": "作業者",
-                        "category_term": "Long-term",
-                        "category_dust_route": "経皮 / Dermal",
-                        "category_measurement": "Systemic",
+                        "category_user_id": 200 + j,
+                        "category_term_id": 200 + j,
+                        "category_dust_route_id": 200 + j,
+                        "category_measurement_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -4186,9 +4177,9 @@ def test_update_company_sds_fail_with_other_company_user(
                         "id": section8.id,
                         "sds_id": section8.sds_id,
                         "sds_product_id": product.id,
-                        "category_concentration": "許容濃度",
-                        "category_dust": "第1種粉塵",
-                        "category_dust_respirable": "吸入性粉塵・粉塵",
+                        "category_concentration_id": 200 + j,
+                        "category_dust_id": 200 + j,
+                        "category_dust_respirable_id": 200 + j,
                         "concentration": j,
                         "concentration_note": f"{j}",
                         "concentration_unit": f"{j}",
@@ -4243,8 +4234,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "flash_point_unit": f"{i}",
                         "flash_point_min": i,
                         "flash_point_max": i,
-                        "flash_point_inequarity_sign_min": f"{i}",
-                        "flash_point_inequarity_sign_max": f"{i}",
+                        "flash_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -4258,8 +4248,7 @@ def test_update_company_sds_fail_with_other_company_user(
                         "boiling_point_unit": f"{i}",
                         "boiling_point_min": i,
                         "boiling_point_max": i,
-                        "boiling_point_inequarity_sign_min": f"{i}",
-                        "boiling_point_inequarity_sign_max": f"{i}",
+                        "boiling_point_inequality_sign": i,
                         "measurement_method": f"{i}",
                     }
                     for i, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -4414,16 +4403,15 @@ def test_get_company_sds_success(
         assert product["sds_section2_ghs"]["hazardous_to_the_ozone_layer"] == ""
 
         for section3 in product["sds_section3"]["material_list"]:
-            assert section3["concentration_inequarity_sign_min"] == "<"
-            assert section3["concentration_inequarity_sign_max"] == "<"
+            assert section3["concentration_inequality_sign"] == 9
             assert section3["concentration_unit"] == "%"
             assert section3["concentration_min"] == 2.5
             assert section3["concentration_max"] == 90.5
 
         for j, section8 in enumerate(product["sds_section8_jsoh_list"]):
-            assert section8["category_concentration"] == "許容濃度の記載あり"
-            assert section8["category_dust"] == "第1種粉塵"
-            assert section8["category_dust_respirable"] == "吸引性粉塵・粉塵"
+            assert section8["category_concentration_id"] == 200 + j
+            assert section8["category_dust_id"] == 200 + j
+            assert section8["category_dust_respirable_id"] == 200 + j
             assert section8["concentration"] == 200
             assert section8["concentration_note"] == "許容濃度の記載あり"
             assert section8["concentration_unit"] == "ppm"
@@ -4433,10 +4421,10 @@ def test_get_company_sds_success(
             assert section8["other"] == "コメント"
         assert len(product["sds_section8_dnel_dmel_list"]) == 1
         for j, section8 in enumerate(product["sds_section8_dnel_dmel_list"]):
-            assert section8["category_user"] == "作業者"
-            assert section8["category_term"] == "Long-term"
-            assert section8["category_dust_route"] == "経皮 / Dermal"
-            assert section8["category_measurement"] == "Systemic"
+            assert section8["category_user_id"] == 200 + j
+            assert section8["category_term_id"] == 200 + j
+            assert section8["category_dust_route_id"] == 200 + j
+            assert section8["category_measurement_id"] == 200 + j
             assert section8["concentration"] == 200
             assert section8["concentration_note"] == "許容濃度の記載あり"
             assert section8["concentration_unit"] == "ppm"
@@ -4446,7 +4434,7 @@ def test_get_company_sds_success(
             assert section8["other"] == "その他"
         assert len(product["sds_section8_acgih_list"]) == 1
         for j, section8 in enumerate(product["sds_section8_acgih_list"]):
-            assert section8["category"] == "TLV-TWA"
+            assert section8["category_id"] == 200 + j
             assert section8["concentration"] == 200
             assert section8["concentration_note"] == "許容濃度の記載あり"
             assert section8["concentration_unit"] == "ppm"
@@ -4461,8 +4449,7 @@ def test_get_company_sds_success(
             assert flash_point["flash_point_unit"] == f"{k}"
             assert flash_point["flash_point_min"] == k
             assert flash_point["flash_point_max"] == k
-            assert flash_point["flash_point_inequarity_sign_min"] == f"{k}"
-            assert flash_point["flash_point_inequarity_sign_max"] == f"{k}"
+            assert flash_point["flash_point_inequality_sign"] == k
             assert flash_point["measurement_method"] == f"{k}"
 
         for section15 in product["sds_section15_list"]:

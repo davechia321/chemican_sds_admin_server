@@ -43,8 +43,7 @@ class GetSdsesSdsSdsProductSection3Material(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
-    concentration_inequarity_sign_min: str
-    concentration_inequarity_sign_max: str
+    concentration_inequality_sign: int
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
@@ -67,8 +66,7 @@ class GetSdsesSdsSdsProductSection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
@@ -83,8 +81,7 @@ class GetSdsesSdsSdsProductSection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
@@ -347,7 +344,7 @@ class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
 class SdsUpdateBodySection8ACGIH(BaseModel):
     id: int
     sds_product_id: int
-    category: str
+    category_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -376,10 +373,10 @@ class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
 class SdsUpdateBodySection8DNELDMEL(BaseModel):
     id: int
     sds_product_id: int
-    category_user: str
-    category_term: str
-    category_dust_route: str
-    category_measurement: str
+    category_user_id: int
+    category_term_id: int
+    category_dust_route_id: int
+    category_measurement_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -408,9 +405,9 @@ class SdsUpdateBodySection8JSOHMaterial(BaseModel):
 class SdsUpdateBodySection8JSOH(BaseModel):
     id: int
     sds_product_id: int
-    category_concentration: str
-    category_dust: str
-    category_dust_respirable: str
+    category_concentration_id: int
+    category_dust_id: int
+    category_dust_respirable_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -479,8 +476,7 @@ class SdsUpdateBodySection3Material(BaseModel):
     concentration: str
     encs_number: str
     ishl_number: str
-    concentration_inequarity_sign_min: str
-    concentration_inequarity_sign_max: str
+    concentration_inequality_sign: int
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
@@ -503,8 +499,7 @@ class SdsUpdateBodySection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime]
 
@@ -516,8 +511,7 @@ class SdsUpdateBodySection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime]
 
@@ -637,8 +631,7 @@ class UpdateSdsSdsProductSection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
@@ -653,8 +646,7 @@ class UpdateSdsSdsProductSection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
@@ -711,8 +703,7 @@ class UpdateSdsSdsProductSection3Material(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
-    concentration_inequarity_sign_min: str
-    concentration_inequarity_sign_max: str
+    concentration_inequality_sign: int
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
@@ -746,7 +737,7 @@ class UpdateSdsSection8(BaseModel):
 
 
 class UpdateSdsSection8ACGIH(BaseModel):
-    category: str
+    category_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -759,10 +750,10 @@ class UpdateSdsSection8ACGIH(BaseModel):
 
 
 class UpdateSdsSection8DNELDMEL(BaseModel):
-    category_user: str
-    category_term: str
-    category_dust_route: str
-    category_measurement: str
+    category_user_id: int
+    category_term_id: int
+    category_dust_route_id: int
+    category_measurement_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -775,9 +766,9 @@ class UpdateSdsSection8DNELDMEL(BaseModel):
 
 
 class UpdateSdsSection8JSOH(BaseModel):
-    category_concentration: str
-    category_dust: str
-    category_dust_respirable: str
+    category_concentration_id: int
+    category_dust_id: int
+    category_dust_respirable_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -978,8 +969,7 @@ class GetSdsSdsProductSection3(BaseModel):
     ishl_number: str
     sds_id: str
     sds_product_id: str
-    concentration_inequarity_sign_min: str
-    concentration_inequarity_sign_max: str
+    concentration_inequality_sign: int
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
@@ -1015,7 +1005,7 @@ class GetSdsSection8ACGIHMaterial(BaseModel):
 class GetSdsSection8ACGIH(BaseModel):
     id: int
     sds_product_id: int
-    category: str
+    category_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -1050,10 +1040,10 @@ class GetSdsSection8DNELDMELMaterial(BaseModel):
 class GetSdsSection8DNELDMEL(BaseModel):
     id: int
     sds_product_id: int
-    category_user: str
-    category_term: str
-    category_dust_route: str
-    category_measurement: str
+    category_user_id: int
+    category_term_id: int
+    category_dust_route_id: int
+    category_measurement_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -1088,9 +1078,9 @@ class GetSdsSection8JSOHMaterial(BaseModel):
 class GetSdsSection8JSOH(BaseModel):
     id: int
     sds_product_id: int
-    category_concentration: str
-    category_dust: str
-    category_dust_respirable: str
+    category_concentration_id: int
+    category_dust_id: int
+    category_dust_respirable_id: int
     concentration: Optional[float]
     concentration_note: str
     concentration_unit: str
@@ -1109,8 +1099,7 @@ class GetSdsSdsProductSection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime]
 
@@ -1123,8 +1112,7 @@ class GetSdsSdsProductSection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime]
 
@@ -1937,8 +1925,7 @@ async def update_sds(
                             concentration=material.concentration,
                             encs_number=material.encs_number,
                             ishl_number=material.ishl_number,
-                            concentration_inequarity_sign_min=material.concentration_inequarity_sign_min,
-                            concentration_inequarity_sign_max=material.concentration_inequarity_sign_max,
+                            concentration_inequality_sign=material.concentration_inequality_sign,
                             concentration_unit=material.concentration_unit,
                             concentration_min=material.concentration_min,
                             concentration_max=material.concentration_max,
@@ -1983,7 +1970,7 @@ async def update_sds(
                     id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    category=section8.category,
+                    category_id=section8.category_id,
                     concentration=section8.concentration,
                     concentration_note=section8.concentration_note,
                     concentration_unit=section8.concentration_unit,
@@ -2026,9 +2013,9 @@ async def update_sds(
                     id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    category_concentration=section8.category_concentration,
-                    category_dust=section8.category_dust,
-                    category_dust_respirable=section8.category_dust_respirable,
+                    category_concentration_id=section8.category_concentration_id,
+                    category_dust_id=section8.category_dust_id,
+                    category_dust_respirable_id=section8.category_dust_respirable_id,
                     concentration=section8.concentration,
                     concentration_note=section8.concentration_note,
                     concentration_unit=section8.concentration_unit,
@@ -2071,10 +2058,10 @@ async def update_sds(
                     id=section8.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    category_user=section8.category_user,
-                    category_term=section8.category_term,
-                    category_dust_route=section8.category_dust_route,
-                    category_measurement=section8.category_measurement,
+                    category_user_id=section8.category_user_id,
+                    category_term_id=section8.category_term_id,
+                    category_dust_route_id=section8.category_dust_route_id,
+                    category_measurement_id=section8.category_measurement_id,
                     concentration=section8.concentration,
                     concentration_note=section8.concentration_note,
                     concentration_unit=section8.concentration_unit,
@@ -2141,8 +2128,7 @@ async def update_sds(
                     flash_point_unit=flash_point.flash_point_unit,
                     flash_point_min=flash_point.flash_point_min,
                     flash_point_max=flash_point.flash_point_max,
-                    flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
-                    flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,
                     measurement_method=flash_point.measurement_method,
                     deleted_at=flash_point.deleted_at,
                 )
@@ -2163,8 +2149,7 @@ async def update_sds(
                     boiling_point_unit=boiling_point.boiling_point_unit,
                     boiling_point_min=boiling_point.boiling_point_min,
                     boiling_point_max=boiling_point.boiling_point_max,
-                    boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
-                    boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,
                     measurement_method=boiling_point.measurement_method,
                     deleted_at=boiling_point.deleted_at,
                 )
