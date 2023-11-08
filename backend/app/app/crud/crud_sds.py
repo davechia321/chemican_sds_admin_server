@@ -53,6 +53,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         query = (db.query(Sds)
                  .options(joinedload(Sds.created_user))
                  .options(joinedload(Sds.updated_user))
+                 .options(joinedload(Sds.dynamic_list_result))
                  .filter(Sds.uuid == uuid).filter(Sds.deleted_at.is_(None)))
 
         if has_assistant_log is True:
