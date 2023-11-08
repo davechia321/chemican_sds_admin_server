@@ -318,8 +318,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "flash_point_unit": f"{i}{j}",
                         "flash_point_min": j,
                         "flash_point_max": j,
-                        "flash_point_inequarity_sign_min": f"{i}{j}",
-                        "flash_point_inequarity_sign_max": f"{i}{j}",
+                        "flash_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j in range(3)
@@ -332,8 +331,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "boiling_point_unit": f"{i}{j}",
                         "boiling_point_min": j,
                         "boiling_point_max": j,
-                        "boiling_point_inequarity_sign_min": f"{i}{j}",
-                        "boiling_point_inequarity_sign_max": f"{i}{j}",
+                        "boiling_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j in range(3)
@@ -559,8 +557,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert flash_point.flash_point_unit == f"{i}{j}"
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
-            assert flash_point.flash_point_inequarity_sign_min == f"{i}{j}"
-            assert flash_point.flash_point_inequarity_sign_max == f"{i}{j}"
+            assert flash_point.flash_point_inequality_sign == j
             assert flash_point.measurement_method == f"{i}{j}"
         
         assert len(product.sds_section9_boiling_point_list) == 3
@@ -570,8 +567,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert boiling_point.boiling_point_unit == f"{i}{j}"
             assert boiling_point.boiling_point_min == j
             assert boiling_point.boiling_point_max == j
-            assert boiling_point.boiling_point_inequarity_sign_min == f"{i}{j}"
-            assert boiling_point.boiling_point_inequarity_sign_max == f"{i}{j}"
+            assert boiling_point.boiling_point_inequality_sign == j
             assert boiling_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section15_list) == 3
@@ -891,8 +887,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "flash_point_unit": f"{i}{j}",
                         "flash_point_min": j,
                         "flash_point_max": j,
-                        "flash_point_inequarity_sign_min": f"{i}{j}",
-                        "flash_point_inequarity_sign_max": f"{i}{j}",
+                        "flash_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -905,8 +900,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "boiling_point_unit": f"{i}{j}",
                         "boiling_point_min": j,
                         "boiling_point_max": j,
-                        "boiling_point_inequarity_sign_min": f"{i}{j}",
-                        "boiling_point_inequarity_sign_max": f"{i}{j}",
+                        "boiling_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -1254,8 +1248,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "flash_point_unit": f"{i}{j}",
                         "flash_point_min": j,
                         "flash_point_max": j,
-                        "flash_point_inequarity_sign_min": f"{i}{j}",
-                        "flash_point_inequarity_sign_max": f"{i}{j}",
+                        "flash_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -1268,8 +1261,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "boiling_point_unit": f"{i}{j}",
                         "boiling_point_min": j,
                         "boiling_point_max": j,
-                        "boiling_point_inequarity_sign_min": f"{i}{j}",
-                        "boiling_point_inequarity_sign_max": f"{i}{j}",
+                        "boiling_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -1619,8 +1611,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "flash_point_unit": f"{i}{j}",
                         "flash_point_min": j,
                         "flash_point_max": j,
-                        "flash_point_inequarity_sign_min": f"{i}{j}",
-                        "flash_point_inequarity_sign_max": f"{i}{j}",
+                        "flash_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -1633,8 +1624,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "boiling_point_unit": f"{i}{j}",
                         "boiling_point_min": j,
                         "boiling_point_max": j,
-                        "boiling_point_inequarity_sign_min": f"{i}{j}",
-                        "boiling_point_inequarity_sign_max": f"{i}{j}",
+                        "boiling_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -1994,8 +1984,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert flash_point.flash_point_unit == f"{i}{j}"
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
-            assert flash_point.flash_point_inequarity_sign_min == f"{i}{j}"
-            assert flash_point.flash_point_inequarity_sign_max == f"{i}{j}"
+            assert flash_point.flash_point_inequality_sign == j
             assert flash_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section9_boiling_point_list) == 3
@@ -2005,8 +1994,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert boiling_point.boiling_point_unit == f"{i}{j}"
             assert boiling_point.boiling_point_min == j
             assert boiling_point.boiling_point_max == j
-            assert boiling_point.boiling_point_inequarity_sign_min == f"{i}{j}"
-            assert boiling_point.boiling_point_inequarity_sign_max == f"{i}{j}"
+            assert boiling_point.boiling_point_inequality_sign == j
             assert boiling_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section15_list) == 1
@@ -2349,8 +2337,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "flash_point_unit": f"{i}{j}",
                         "flash_point_min": j,
                         "flash_point_max": j,
-                        "flash_point_inequarity_sign_min": f"{i}{j}",
-                        "flash_point_inequarity_sign_max": f"{i}{j}",
+                        "flash_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -2363,8 +2350,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "boiling_point_unit": f"{i}{j}",
                         "boiling_point_min": j,
                         "boiling_point_max": j,
-                        "boiling_point_inequarity_sign_min": f"{i}{j}",
-                        "boiling_point_inequarity_sign_max": f"{i}{j}",
+                        "boiling_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -2720,8 +2706,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert flash_point.flash_point_unit == f"{i}{j}"
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
-            assert flash_point.flash_point_inequarity_sign_min == f"{i}{j}"
-            assert flash_point.flash_point_inequarity_sign_max == f"{i}{j}"
+            assert flash_point.flash_point_inequality_sign == j
             assert flash_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section9_boiling_point_list) == 3
@@ -2731,8 +2716,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert boiling_point.boiling_point_unit == f"{i}{j}"
             assert boiling_point.boiling_point_min == j
             assert boiling_point.boiling_point_max == j
-            assert boiling_point.boiling_point_inequarity_sign_min == f"{i}{j}"
-            assert boiling_point.boiling_point_inequarity_sign_max == f"{i}{j}"
+            assert boiling_point.boiling_point_inequality_sign == j
             assert boiling_point.measurement_method == f"{i}{j}"
 
             
@@ -3077,8 +3061,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "flash_point_unit": f"{i}{j}",
                         "flash_point_min": j,
                         "flash_point_max": j,
-                        "flash_point_inequarity_sign_min": f"{i}{j}",
-                        "flash_point_inequarity_sign_max": f"{i}{j}",
+                        "flash_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -3091,8 +3074,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "boiling_point_unit": f"{i}{j}",
                         "boiling_point_min": j,
                         "boiling_point_max": j,
-                        "boiling_point_inequarity_sign_min": f"{i}{j}",
-                        "boiling_point_inequarity_sign_max": f"{i}{j}",
+                        "boiling_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, boiling_point in enumerate(product.sds_section9_boiling_point_list)
@@ -3451,8 +3433,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert flash_point.flash_point_unit == f"{i}{j}"
             assert flash_point.flash_point_min == j
             assert flash_point.flash_point_max == j
-            assert flash_point.flash_point_inequarity_sign_min == f"{i}{j}"
-            assert flash_point.flash_point_inequarity_sign_max == f"{i}{j}"
+            assert flash_point.flash_point_inequality_sign == j
             assert flash_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section9_boiling_point_list) == 3
@@ -3462,8 +3443,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert boiling_point.boiling_point_unit == f"{i}{j}"
             assert boiling_point.boiling_point_min == j
             assert boiling_point.boiling_point_max == j
-            assert boiling_point.boiling_point_inequarity_sign_min == f"{i}{j}"
-            assert boiling_point.boiling_point_inequarity_sign_max == f"{i}{j}"
+            assert boiling_point.boiling_point_inequality_sign == j
             assert boiling_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section15_list) == 1
@@ -3806,8 +3786,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "flash_point_unit": f"{i}{j}",
                         "flash_point_min": j,
                         "flash_point_max": j,
-                        "flash_point_inequarity_sign_min": f"{i}{j}",
-                        "flash_point_inequarity_sign_max": f"{i}{j}",
+                        "flash_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, flash_point in enumerate(product.sds_section9_flash_point_list)
@@ -3820,8 +3799,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "boiling_point_unit": f"{i}{j}",
                         "boiling_point_min": j,
                         "boiling_point_max": j,
-                        "boiling_point_inequarity_sign_min": f"{i}{j}",
-                        "boiling_point_inequarity_sign_max": f"{i}{j}",
+                        "boiling_point_inequality_sign": j,
                         "measurement_method": f"{i}{j}",
                     }
                     for j, boiling_point in enumerate(product.sds_section9_boiling_point_list)

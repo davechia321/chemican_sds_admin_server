@@ -66,8 +66,7 @@ class GetSdsesSdsSdsProductSection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
@@ -82,8 +81,7 @@ class GetSdsesSdsSdsProductSection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
@@ -501,8 +499,7 @@ class SdsUpdateBodySection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime]
 
@@ -514,8 +511,7 @@ class SdsUpdateBodySection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime]
 
@@ -635,8 +631,7 @@ class UpdateSdsSdsProductSection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
@@ -651,8 +646,7 @@ class UpdateSdsSdsProductSection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     created_at: Optional[datetime]
     updated_at: Optional[datetime]
@@ -1105,8 +1099,7 @@ class GetSdsSdsProductSection9BoilingPoint(BaseModel):
     boiling_point_unit: str
     boiling_point_min: float
     boiling_point_max: float
-    boiling_point_inequarity_sign_min: str
-    boiling_point_inequarity_sign_max: str
+    boiling_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime]
 
@@ -1119,8 +1112,7 @@ class GetSdsSdsProductSection9FlashPoint(BaseModel):
     flash_point_unit: str
     flash_point_min: float
     flash_point_max: float
-    flash_point_inequarity_sign_min: str
-    flash_point_inequarity_sign_max: str
+    flash_point_inequality_sign: int
     measurement_method: str
     deleted_at: Optional[datetime]
 
@@ -2136,8 +2128,7 @@ async def update_sds(
                     flash_point_unit=flash_point.flash_point_unit,
                     flash_point_min=flash_point.flash_point_min,
                     flash_point_max=flash_point.flash_point_max,
-                    flash_point_inequarity_sign_min=flash_point.flash_point_inequarity_sign_min,
-                    flash_point_inequarity_sign_max=flash_point.flash_point_inequarity_sign_max,
+                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,
                     measurement_method=flash_point.measurement_method,
                     deleted_at=flash_point.deleted_at,
                 )
@@ -2158,8 +2149,7 @@ async def update_sds(
                     boiling_point_unit=boiling_point.boiling_point_unit,
                     boiling_point_min=boiling_point.boiling_point_min,
                     boiling_point_max=boiling_point.boiling_point_max,
-                    boiling_point_inequarity_sign_min=boiling_point.boiling_point_inequarity_sign_min,
-                    boiling_point_inequarity_sign_max=boiling_point.boiling_point_inequarity_sign_max,
+                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,
                     measurement_method=boiling_point.measurement_method,
                     deleted_at=boiling_point.deleted_at,
                 )
