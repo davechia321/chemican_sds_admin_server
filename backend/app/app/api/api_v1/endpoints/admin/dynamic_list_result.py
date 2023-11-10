@@ -71,7 +71,11 @@ def create_dynamic_list_result(
                     dynamic_list_id=obj_in.dynamic_list_id,
                     sds_id=result.uuid,
                     company_id=result.company_id,
+                    source="batch",
                 )
+                result_dict = dict(result)
+                if result_dict.get("cause"):
+                    new_obj.cause = result.cause
                 crud.dynamic_list_result.create(db, obj_in=new_obj)
 
         last_count = crud.sds.count_sdses(db, company_id=obj_in.company_id, status_id_list=[StatusId.SECOND_CHECK_DONE, StatusId.PROCESSED, StatusId.COMPLETED])

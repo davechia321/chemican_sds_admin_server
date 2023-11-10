@@ -107,12 +107,14 @@ def create_dynamic_list_result(
         if dynamic_list_result:
             raise ValueError("すでに同じIDのDynamicListResultが存在します。")
 
+        today = datetime.now().strftime("%Y-%m-%d")
         obj_in = DynamicListResultCreate(
             dynamic_list_id=dynamic_list_id,
             sds_id=sds_id,
             company_id=current_user.company_id,
             user_id=current_user.uuid,
             source="user",
+            cause=f"{today} {current_user.last_name} {current_user.middle_name} {current_user.first_name} 追加",
         )
         dynamic_list_result = crud.dynamic_list_result.create(db=db, obj_in=obj_in)
         db.commit()
