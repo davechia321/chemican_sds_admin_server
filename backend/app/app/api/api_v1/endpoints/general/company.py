@@ -2635,6 +2635,14 @@ def get_company_sdses(
             has_sds_type=False,
         )
 
+        # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
+        for sds in sdses:
+            if sds.created_user:
+                sds.created_user.hashed_password = ""
+
+            if sds.updated_user:
+                sds.updated_user.hashed_password = ""
+
         res = jsonable_encoder({"sdses": sdses,})
         return JSONResponse(content=res)
 
@@ -2752,6 +2760,13 @@ def get_company_sds(
 
         sds.assistant_log_cross_checks = []
         sds.assistant_logs = []
+
+        # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
+        if sds.created_user:
+            sds.created_user.hashed_password = ""
+
+        if sds.updated_user:
+            sds.updated_user.hashed_password = ""
 
         res = jsonable_encoder({"sds": sds,})
         return JSONResponse(content=res)
