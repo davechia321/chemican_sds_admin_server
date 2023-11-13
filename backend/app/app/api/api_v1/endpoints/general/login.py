@@ -18,7 +18,9 @@ from app.plugin.slack import sendSlackNotification
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.security import (HTTPAuthorizationCredentials, HTTPBearer,
+                              OAuth2PasswordRequestForm)
+from jose import jwt
 from pydantic.networks import EmailStr
 from sqlalchemy.orm import Session
 
@@ -234,6 +236,137 @@ URLの有効期限は24時間です。<br>
 
         return JSONResponse(content={})
 
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
+@router.post("/activation/reminder", response_model=None)
+def activation_remind_email(
+    *,
+    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    try:
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
+        access_token = jwt.encode(
+            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+        )
+
+        if authorization.credentials != access_token:
+            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+        
+        days = int(LIMITED_LOGIN_WEEKS * 7 / 2)
+        remaining_days = int(LIMITED_LOGIN_WEEKS * 7 - days)
+        users = crud.user.get_inactive_users_of_exact_age(db, days=days)
+
+        for user in users:
+            activation_token = generate_jwt_token(uuid=user.uuid, delta=timedelta(hours=24))
+            send_email(
+                toList=[user.email],
+                subject=f"[ケミカン]アカウントの登録完了をお願いします - {user.last_name}様",
+                mime_type="html",
+                content=f"""
+{user.last_name}様<br>
+<br>
+お世話になります。<br>
+この度はケミカンにご登録いただきありがとうございます。<br>
+以下のURLをクリックして、登録の完了をお願いいたします。<br>
+あと{remaining_days}日以内に完了しない場合、ログインができなくなります。
+<br>
+{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}<br>
+<br>
+URLの有効期限は24時間です。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.net/<br>
+ケミカンウェブサイト： https://sdsocr.com/<br>
+お問い合わせ： n-mogi.r9i@chemican.net<br>
+===================================<br>"""
+            )
+
+        return JSONResponse(content={})
+        
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+    
+
+@router.post("/delete/inactive-users", response_model=None)
+def delete_inactive_users(
+    *,
+    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
+    db: Session = Depends(deps.get_db),
+) -> Any:
+    try:
+        access_payload = {
+            "token_type": "access_token",
+            "project": os.environ["PROJECT_NAME"],
+        }
+        access_token = jwt.encode(
+            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
+        )
+
+        if authorization.credentials != access_token:
+            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
+        
+        days = LIMITED_LOGIN_WEEKS * 7
+        users = crud.user.get_inactive_users_older_than(db, days=days)
+
+        for user in users:
+            crud.user.delete(db, email=user.email)
+
+            send_email(
+                toList=[user.email],
+                subject=f"[ケミカン]アカウントを削除しました - {user.last_name}様",
+                mime_type="html",
+                content=f"""
+{user.last_name}様<br>
+<br>
+お世話になります。<br>
+この度はケミカンにご登録いただきありがとうございました。<br>
+{days}日以内に登録が完了しなかったため、アカウントを削除いたしました。<br>
+再度ご利用いただく場合は、新規にアカウントを登録してくただくか、企業アカウント管理者にご連絡ください。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.net/<br>
+ケミカンウェブサイト： https://sdsocr.com/<br>
+お問い合わせ： n-mogi.r9i@chemican.net<br>
+===================================<br>"""
+            )
+            db.commit()
+
+        return JSONResponse(content={})
+        
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
