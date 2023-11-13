@@ -198,77 +198,39 @@ def regenerate_activation_email(
             )
 
         activation_token = generate_jwt_token(uuid=user.uuid, delta=timedelta(hours=24))
-
         send_email(
             toList=[email],
             subject=f"[ケミカン]アカウントの登録完了をお願いします - {user.last_name}様",
             mime_type="html",
             content=f"""
-{user.last_name}様
-
-お世話になります。ケミカンです。
-ケミカンに興味を持っていただき、大変ありがとうございます。
-概要資料を送付いたしますので、ご査収ください。
-
-ケミカンは、無料アカウントを作成いただくと、10枚までなら無料でSDSをデータ化できます。
-ぜひ無料アカウントを作成し、お試しくださいませ。
-
-無料アカウントを作成する
-{settings.ORIGIN_URL}/#/signup
-
-
-
-
-
------
-ケミカンの詳しい使い方については、<a href="https://www.canva.com/design/DAFZOAnwzW8/2N0suO5sUNr08XrC237fnA/edit?utm_content=DAFZOAnwzW8&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton">こちら</a>をご覧ください。
-
-なお、ケミカンは、AIがスキャンしたデータを専門スタッフが最終確認しております。
-そのため、データ化完了までに5～7営業日ほどかかるケースがありますので、あらかじめご了承ください。
-
-ケミカンについて、オンラインで詳しくご説明することも可能です。
-以下の日程調整ツールでご都合の良い日時を1つお選びください。
-
-https://timerex.net/s/t-shimizu_3545_314c/a9707360
-
-どうぞよろしくお願いいたします。
-
-※ このメールは ケミカン をご利用いただいているお客様に送信しています。
-送信専用アドレスのため、ご返信いただいてもお返事ができません。
-
-ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。
-
-===================================
-株式会社ケミカン
-〒104-0045
-東京都中央区築地 3-7-1
-
-会社ウェブサイト： https://chemican.net/
-ケミカンウェブサイト： https://sdsocr.com/
-お問い合わせ： n-mogi.r9i@chemican.net
-===================================
+{user.last_name}様<br>
+<br>
+お世話になります。<br>
+この度はケミカンにご登録いただきありがとうございます。<br>
+以下のURLをクリックして、登録の完了をお願いいたします。<br>
+<br>
+{settings.ORIGIN_URL}/#/signup/activation?token={activation_token}<br>
+<br>
+URLの有効期限は24時間です。<br>
+<br>
+※ このメールは ケミカン をご利用いただいているお客様に送信しています。<br>
+送信専用アドレスのため、ご返信いただいてもお返事ができません。<br>
+<br>
+ご不明点があれば、下記のお問い合わせ窓口までご連絡くださいますようお願い申し上げます。<br>
+<br>
+===================================<br>
+株式会社ケミカン<br>
+〒104-0045<br>
+東京都中央区築地 3-7-1<br>
+<br>
+会社ウェブサイト： https://chemican.net/<br>
+ケミカンウェブサイト： https://sdsocr.com/<br>
+お問い合わせ： n-mogi.r9i@chemican.net<br>
+===================================<br>
 """,
         )
 
         db.commit()
-
-        contact = api_search_contact_by_email(email)
-        contact_exists = contact.total > 0
-
-        if contact_exists:
-            contact_id = contact.results[0].id
-            hubspot_url = (
-                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
-            )
-        else:
-            hubspot_url = "Error：詳細を確認してください"
-
-        company = crud.company.get_by_uuid(db=db, uuid=user.company_id)
-
-        sendSlackNotification(
-            url=settings.SLACK_WEBHOOK_URL_REGISTRATION,
-            text=f"アクティベーションリンクが再生成されました\n企業名: {company.name}\n氏名: {user.last_name + user.first_name}\nEmail: {user.email}\n部署名: {user.department}\n役職: {user.position}\n電話番号: {user.phone}\nHubspot URL: {hubspot_url}",  # noqa
-        )
 
         return JSONResponse(content={})
 
