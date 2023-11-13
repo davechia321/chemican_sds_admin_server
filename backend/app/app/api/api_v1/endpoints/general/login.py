@@ -267,6 +267,8 @@ def activation_remind_email(
         remaining_days = int(LIMITED_LOGIN_WEEKS * 7 - days)
         users = crud.user.get_inactive_users_of_exact_age(db, days=days)
 
+        count = 0
+
         for user in users:
             activation_token = generate_jwt_token(uuid=user.uuid, delta=timedelta(hours=24))
             send_email(
@@ -300,8 +302,9 @@ URLの有効期限は24時間です。<br>
 お問い合わせ： n-mogi.r9i@chemican.net<br>
 ===================================<br>"""
             )
+            count += 1
 
-        return JSONResponse(content={})
+        return JSONResponse(content={"data": f"{count}件のメールを送信しました"})
         
     except Exception as e:
         db.rollback()
@@ -312,8 +315,8 @@ URLの有効期限は24時間です。<br>
         )
     
 
-@router.post("/delete/inactive-users", response_model=None)
-def delete_inactive_users(
+@router.post("/delete/expired_unactivated_users", response_model=None)
+def delete_expired_unactivated_users(
     *,
     authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
     db: Session = Depends(deps.get_db),
@@ -332,6 +335,8 @@ def delete_inactive_users(
         
         days = LIMITED_LOGIN_WEEKS * 7
         users = crud.user.get_inactive_users_older_than(db, days=days)
+
+        count = 0
 
         for user in users:
             crud.user.delete(db, email=user.email)
@@ -364,8 +369,9 @@ def delete_inactive_users(
 ===================================<br>"""
             )
             db.commit()
+            count += 1
 
-        return JSONResponse(content={})
+        return JSONResponse(content={"data": f"{count}件のユーザーを削除しました"})
         
     except Exception as e:
         db.rollback()
