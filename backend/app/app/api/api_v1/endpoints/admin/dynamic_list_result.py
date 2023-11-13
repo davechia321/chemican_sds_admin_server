@@ -61,8 +61,7 @@ def create_dynamic_list_result(
                 crud.dynamic_list_result.delete(db=db, id=previous_result.id)
 
         for result in results:
-            # ユーザーがすでに削除登録したものを復活させない
-            db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db, dynamic_list_id = obj_in.dynamic_list_id, sds_id = result.uuid, show_deleted_at=True, source="user")
+            db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db, dynamic_list_id = obj_in.dynamic_list_id, sds_id = result.uuid, show_deleted_at=True)
 
             if db_obj:
                 pass

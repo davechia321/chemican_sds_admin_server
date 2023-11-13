@@ -45,12 +45,10 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
         return None
 
 
-    def get_by_dynamic_list_id_and_sds_id(self, db: Session, dynamic_list_id: int, sds_id: str, show_deleted_at: bool = False, source: Union[str, None] = None) -> Optional[DynamicListResult]:
+    def get_by_dynamic_list_id_and_sds_id(self, db: Session, dynamic_list_id: int, sds_id: str, show_deleted_at: bool = False) -> Optional[DynamicListResult]:
         query = db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult.sds_id == sds_id)
         if show_deleted_at is False:
             query = query.filter(DynamicListResult.deleted_at.is_(None))
-        if source:
-            query = query.filter(DynamicListResult.source == source)
         return query.first()
 
 
