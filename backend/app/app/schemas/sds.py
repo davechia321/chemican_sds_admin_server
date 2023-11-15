@@ -30,7 +30,7 @@ class SdsBase(BaseModel):
     sds_type: Optional[SdsTypeBase] = None
     published_at: Optional[str] = None
     revised_at: Optional[str] = None
-    deleted_at: Optional[str] = None
+    deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on creation
@@ -51,7 +51,7 @@ class SdsCreate(SdsBase):
     sds_type: Optional[SdsTypeCreate] = None
     published_at: Optional[str] = None
     revised_at: Optional[str] = None
-    deleted_at: Optional[str] = None
+    deleted_at: Optional[datetime] = None
 
 
 # Properties to receive via API on update
@@ -72,7 +72,7 @@ class SdsUpdate(SdsBase):
     sds_type: Optional[SdsTypeUpdate] = None
     published_at: Optional[str] = None
     revised_at: Optional[str] = None
-    deleted_at: Optional[str] = None
+    deleted_at: Optional[datetime] = None
 
 
 class SdsUpdateStatusId(BaseModel):

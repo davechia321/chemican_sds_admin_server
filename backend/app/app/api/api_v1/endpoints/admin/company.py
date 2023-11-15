@@ -12,7 +12,6 @@ from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.dateparser import parse_datetime_string
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
@@ -158,8 +157,8 @@ def create_company(
     db: Session = Depends(deps.get_db),
     name: str = Body(...),
     plan_id: int = Body(...),
-    subscribed_at: str = Body(default=None),
-    renewed_at: str = Body(default=None),
+    subscribed_at: Optional[datetime] = Body(default=None),
+    renewed_at: Optional[datetime] = Body(default=None),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
@@ -171,8 +170,8 @@ def create_company(
             phone="",
             customer_id="",
             next_paid_at=None,
-            subscribed_at=parse_datetime_string(subscribed_at),
-            renewed_at=parse_datetime_string(renewed_at),
+            subscribed_at=subscribed_at,
+            renewed_at=renewed_at,
             plan_id=plan_id,
             subscription_id="",
         )
@@ -205,8 +204,8 @@ def create_company_with_user(
     department: str = Body(...),
     position: str = Body(...),
     phone: str = Body(...),
-    subscribed_at: str = Body(default=None),
-    renewed_at: str = Body(default=None),
+    subscribed_at: Optional[datetime] = Body(default=None),
+    renewed_at: Optional[datetime] = Body(default=None),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
@@ -231,8 +230,8 @@ def create_company_with_user(
             phone="",
             customer_id=customer["id"],
             next_paid_at=None,
-            subscribed_at=parse_datetime_string(subscribed_at),
-            renewed_at=parse_datetime_string(renewed_at),
+            subscribed_at=subscribed_at,
+            renewed_at=renewed_at,
             plan_id=plan_id,
             subscription_id="",
         )
@@ -272,8 +271,8 @@ def create_company_with_user(
                     customer_id=customer["id"],
                     plan_id=plan_id,
                     next_paid_at=None,
-                    renewed_at=parse_datetime_string(renewed_at),
-                    subscribed_at=parse_datetime_string(subscribed_at),
+                    renewed_at=renewed_at,
+                    subscribed_at=subscribed_at,
                     subscription_id="",
                     users=[
                         AdminCreateCompanyCompanyUser(
@@ -308,8 +307,8 @@ def update_company(
     company_id: str = "",
     name: str = Body(...),
     plan_id: int = Body(...),
-    subscribed_at: str = Body(default=None),
-    renewed_at: str = Body(default=None),
+    subscribed_at: Optional[datetime] = Body(default=None),
+    renewed_at: Optional[datetime] = Body(default=None),
     current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
@@ -329,8 +328,8 @@ def update_company(
             phone="",
             customer_id="",
             next_paid_at=None,
-            subscribed_at=parse_datetime_string(subscribed_at),
-            renewed_at=parse_datetime_string(renewed_at),
+            subscribed_at=subscribed_at,
+            renewed_at=renewed_at,
             plan_id=plan_id,
             subscription_id="",
         )
