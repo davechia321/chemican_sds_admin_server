@@ -4,6 +4,7 @@ from typing import Optional
 
 import pytest
 from app import crud
+from app.constant.enum import SourceTypeId
 from app.core.config import settings
 from app.models.assistant_log import AssistantLog
 from fastapi.testclient import TestClient
@@ -90,7 +91,7 @@ def test_post_dynamic_list_results_success_with_normal_user(
     assert r.json()["dynamic_list_id"] == create_dynamic_lists.id
     assert r.json()["company_id"] == create_company.uuid
     assert r.json()["sds_id"] == create_sds_second_check_done.uuid
-    assert r.json()["source"] == "user"
+    assert r.json()["source"] == SourceTypeId.USER.value
     # cause=f"{today} {current_user.last_name} {current_user.middle_name} {current_user.first_name} 追加"
     assert r.json()["cause"] == f"2022-09-10 {create_user.last_name} {create_user.middle_name} {create_user.first_name} 追加"
 
@@ -140,7 +141,7 @@ def test_delete_dynamic_list_results_success_with_normal_user(
     assert r.json()["dynamic_list_id"] == create_dynamic_list_results.dynamic_list_id
     assert r.json()["company_id"] == create_company.uuid
     assert r.json()["sds_id"] == create_sds_second_check_done.uuid
-    assert r.json()["source"] == "user"
+    assert r.json()["source"] == SourceTypeId.USER.value
     assert r.json()["cause"] == f"-"
     
     dynamic_list_result = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(

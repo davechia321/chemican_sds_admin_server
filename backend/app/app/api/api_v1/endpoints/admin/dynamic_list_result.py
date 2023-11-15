@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from app import crud
 from app.api import deps
-from app.constant.enum import StatusId
+from app.constant.enum import SourceTypeId, StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.dynamic_list import DynamicListUpdate
@@ -70,7 +70,7 @@ def create_dynamic_list_result(
                     dynamic_list_id=obj_in.dynamic_list_id,
                     sds_id=result.uuid,
                     company_id=result.company_id,
-                    source="batch",
+                    source=SourceTypeId.BATCH.value,
                 )
                 result_dict = dict(result)
                 if result_dict.get("cause"):

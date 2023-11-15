@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional
 
 from app import crud
 from app.api import deps
+from app.constant.enum import SourceTypeId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.dynamic_list_result import (DynamicListResultCreate,
@@ -113,7 +114,7 @@ def create_dynamic_list_result(
             sds_id=sds_id,
             company_id=current_user.company_id,
             user_id=current_user.uuid,
-            source="user",
+            source=SourceTypeId.USER.value,
             cause=f"{today} {current_user.last_name} {current_user.middle_name} {current_user.first_name} 追加",
         )
         dynamic_list_result = crud.dynamic_list_result.create(db=db, obj_in=obj_in)
@@ -146,7 +147,7 @@ def delete_dynamic_list_result(
             sds_id=sds_id,
             company_id=current_user.company_id,
             user_id=current_user.uuid,
-            source="user",
+            source=SourceTypeId.USER.value,
             deleted_at=datetime.now(),
         )
 
