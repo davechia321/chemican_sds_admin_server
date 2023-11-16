@@ -23,6 +23,26 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .all()
         )
 
+    def get_inactive_users_of_exact_age(self, db: Session, days: int) -> List[User]:
+        target_date = datetime.datetime.now() - datetime.timedelta(days=days)
+        return (
+            db.query(User)
+            .filter(User.is_active == False)
+            .filter(User.deleted_at.is_(None))
+            .filter(User.created_at >= target_date, User.created_at < target_date + datetime.timedelta(days=1))
+            .all()
+        )
+
+    def get_inactive_users_older_than(self, db: Session, days: int) -> List[User]:
+        target_date = datetime.datetime.now() - datetime.timedelta(days=days)
+        return (
+            db.query(User)
+            .filter(User.is_active == False)
+            .filter(User.deleted_at.is_(None))
+            .filter(User.created_at < target_date)
+            .all()
+        )
+
     def count(self, db: Session) -> int:
         return db.query(User).filter(User.deleted_at.is_(None)).count()
 
