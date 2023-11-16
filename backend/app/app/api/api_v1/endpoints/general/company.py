@@ -26,7 +26,6 @@ from app.crud.crud_stripe import (stripe_billing_portal_session_create,
 from app.models.user import User
 from app.plugin.aws import send_email
 from app.plugin.cloud_logger import CloudLogger
-from app.plugin.dateparser import parse_datetime_string
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
@@ -119,14 +118,14 @@ class SdsUpdateBodySection14(BaseModel):
     id: int
     sds_id: str
     un_number: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection8(BaseModel):
     id: int
     sds_id: str
     skin_protection: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection8ACGIHCas(BaseModel):
@@ -134,7 +133,7 @@ class SdsUpdateBodySection8ACGIHCas(BaseModel):
     sds_id: str
     sds_section8_acgih_material_id: int
     cas_number: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
@@ -142,7 +141,7 @@ class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
     sds_id: str
     material_name: str
     sds_section8_acgih_id: int
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     cas_list: List[SdsUpdateBodySection8ACGIHCas]
 
 
@@ -158,7 +157,7 @@ class SdsUpdateBodySection8ACGIH(BaseModel):
     amount_note: str
     amount_unit: str
     other: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     material_list: List[SdsUpdateBodySection8ACGIHMaterial]
 
 
@@ -167,7 +166,7 @@ class SdsUpdateBodySection8DNELDMELCas(BaseModel):
     sds_id: str
     sds_section8_dnel_dmel_material_id: int
     cas_number: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
@@ -175,7 +174,7 @@ class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
     sds_id: str
     sds_section8_dnel_dmel_id: int
     material_name: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     cas_list: List[SdsUpdateBodySection8DNELDMELCas]
 
 
@@ -194,7 +193,7 @@ class SdsUpdateBodySection8DNELDMEL(BaseModel):
     amount_note: str
     amount_unit: str
     other: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     material_list: List[SdsUpdateBodySection8DNELDMELMaterial]
 
 
@@ -203,7 +202,7 @@ class SdsUpdateBodySection8JSOHCas(BaseModel):
     sds_id: str
     sds_section8_jsoh_material_id: int
     cas_number: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection8JSOHMaterial(BaseModel):
@@ -211,7 +210,7 @@ class SdsUpdateBodySection8JSOHMaterial(BaseModel):
     sds_id: str
     sds_section8_jsoh_id: int
     material_name: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     cas_list: List[SdsUpdateBodySection8JSOHCas]
 
 
@@ -229,7 +228,7 @@ class SdsUpdateBodySection8JSOH(BaseModel):
     amount_note: str
     amount_unit: str
     other: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     material_list: List[SdsUpdateBodySection8JSOHMaterial]
 
 
@@ -239,7 +238,7 @@ class SdsSection15CasUpdate(BaseModel):
     sds_id: str
     sds_section15_material_id: int
     cas_number: str
-    deleted_at: Optional[str] = None
+    deleted_at: Optional[datetime.datetime] = None
 
 
 class SdsSection15MaterialUpdate(BaseModel):
@@ -248,7 +247,7 @@ class SdsSection15MaterialUpdate(BaseModel):
     sds_section15_id: int
     material_name: str
     cas_list: List[SdsSection15CasUpdate]
-    deleted_at: Optional[str] = None
+    deleted_at: Optional[datetime.datetime] = None
 
 
 class SdsUpdateBodySection15(BaseModel):
@@ -263,7 +262,7 @@ class SdsUpdateBodySection15(BaseModel):
     regulation5: str
     applicable: bool
     material_list: List[SdsSection15MaterialUpdate]
-    deleted_at: Optional[str] = None
+    deleted_at: Optional[datetime.datetime] = None
 
 
 class SdsUpdateBodySection3Cas(BaseModel):
@@ -271,7 +270,7 @@ class SdsUpdateBodySection3Cas(BaseModel):
     sds_id: str
     sds_section3_material_id: int
     cas_number: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection3Material(BaseModel):
@@ -286,7 +285,7 @@ class SdsUpdateBodySection3Material(BaseModel):
     concentration_unit: str
     concentration_min: Optional[float]
     concentration_max: Optional[float]
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     cas_list: List[SdsUpdateBodySection3Cas]
 
 
@@ -295,7 +294,7 @@ class SdsUpdateBodySection3(BaseModel):
     sds_id: str
     sds_product_id: int
     composition: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     material_list: List[SdsUpdateBodySection3Material]
 
 
@@ -334,7 +333,7 @@ class SdsUpdateBodySection9(BaseModel):
     physical_condition: str
     form: str
     measurement_method: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodyImporter(BaseModel):
@@ -345,7 +344,7 @@ class SdsUpdateBodyImporter(BaseModel):
     address: str
     phone: str
     email: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodyManufacturer(BaseModel):
@@ -356,7 +355,7 @@ class SdsUpdateBodyManufacturer(BaseModel):
     address: str
     phone: str
     email: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection2Label(BaseModel):
@@ -373,7 +372,7 @@ class SdsUpdateBodySection2Label(BaseModel):
     health: bool
     environment: bool
     signal_words: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodySection2Ghs(BaseModel):
@@ -413,7 +412,7 @@ class SdsUpdateBodySection2Ghs(BaseModel):
     hazardous_to_the_ozone_layer: str
     self_heating: str
     serious_eye_damage_irritation: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodyReproductiveToxicity(BaseModel):
@@ -421,7 +420,7 @@ class SdsUpdateBodyReproductiveToxicity(BaseModel):
     sds_id: str
     sds_product_id: int
     text: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodyToxicitySingleExposure(BaseModel):
@@ -429,7 +428,7 @@ class SdsUpdateBodyToxicitySingleExposure(BaseModel):
     sds_id: str
     sds_product_id: int
     text: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodyToxicityRepeatedExposure(BaseModel):
@@ -437,14 +436,14 @@ class SdsUpdateBodyToxicityRepeatedExposure(BaseModel):
     sds_id: str
     sds_product_id: int
     text: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
 
 
 class SdsUpdateBodyProduct(BaseModel):
     id: int
     sds_id: str
     name: str
-    deleted_at: Optional[str]
+    deleted_at: Optional[datetime.datetime]
     sds_section1_importers: List[SdsUpdateBodyImporter]
     sds_section1_manufacturers: List[SdsUpdateBodyManufacturer]
     sds_section2_label: SdsUpdateBodySection2Label
@@ -2048,9 +2047,7 @@ async def update_sds(
                         hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa
                         hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa
                         hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
-                        deleted_at=parse_datetime_string(
-                            product.sds_section2_ghs.deleted_at
-                        ),
+                        deleted_at=product.sds_section2_ghs.deleted_at,
                     ),
                     sds_section2_label=schemas.SdsSection2LabelUpdate(
                         id=product.sds_section2_label.id,
@@ -2066,9 +2063,7 @@ async def update_sds(
                         health=product.sds_section2_label.health,
                         environment=product.sds_section2_label.environment,
                         signal_words=product.sds_section2_label.signal_words,
-                        deleted_at=parse_datetime_string(
-                            product.sds_section2_label.deleted_at
-                        ),
+                        deleted_at=product.sds_section2_label.deleted_at,
                     ),
                     sds_section2_ghs_reproductive_toxicities=[],
                     sds_section2_ghs_toxicity_single_exposures=[],
@@ -2084,7 +2079,7 @@ async def update_sds(
                     sds_section8_dnel_dmel_list=[],
                     sds_section8_acgih_list=[],
                     sds_section9_list=[],
-                    deleted_at=parse_datetime_string(product.deleted_at),
+                    deleted_at=product.deleted_at,
                 )
                 for product in products
             ],
@@ -2101,7 +2096,7 @@ async def update_sds(
                     address=importer.address,
                     phone=importer.phone,
                     email=importer.email,
-                    deleted_at=parse_datetime_string(importer.deleted_at),
+                    deleted_at=importer.deleted_at,
                 )
                 for i, product in enumerate(products)
                 for importer in product.sds_section1_importers
@@ -2120,7 +2115,7 @@ async def update_sds(
                     address=manufacturer.address,
                     phone=manufacturer.phone,
                     email=manufacturer.email,
-                    deleted_at=parse_datetime_string(manufacturer.deleted_at),
+                    deleted_at=manufacturer.deleted_at,
                 )
                 for i, product in enumerate(products)
                 for manufacturer in product.sds_section1_manufacturers
@@ -2135,9 +2130,7 @@ async def update_sds(
                     id=product.sds_section2_ghs.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=parse_datetime_string(
-                        product.sds_section2_ghs.deleted_at
-                    ),
+                    deleted_at=product.sds_section2_ghs.deleted_at,
                     explosives=product.sds_section2_ghs.explosives,
                     flammable_gases=product.sds_section2_ghs.flammable_gases,
                     aerosols=product.sds_section2_ghs.aerosols,
@@ -2184,9 +2177,7 @@ async def update_sds(
                     id=product.sds_section2_label.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    deleted_at=parse_datetime_string(
-                        product.sds_section2_label.deleted_at
-                    ),
+                    deleted_at=product.sds_section2_label.deleted_at,
                     bomb=product.sds_section2_label.bomb,
                     fire=product.sds_section2_label.fire,
                     fire_circle=product.sds_section2_label.fire_circle,
@@ -2211,7 +2202,7 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     text=toxicity.text,
-                    deleted_at=parse_datetime_string(toxicity.deleted_at),
+                    deleted_at=toxicity.deleted_at,
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_reproductive_toxicities
@@ -2227,7 +2218,7 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     text=toxicity.text,
-                    deleted_at=parse_datetime_string(toxicity.deleted_at),
+                    deleted_at=toxicity.deleted_at,
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_toxicity_single_exposures
@@ -2243,7 +2234,7 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
                     text=toxicity.text,
-                    deleted_at=parse_datetime_string(toxicity.deleted_at),
+                    deleted_at=toxicity.deleted_at,
                 )
                 for i, product in enumerate(products)
                 for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
@@ -2258,7 +2249,7 @@ async def update_sds(
                     id=product.sds_section3.id,
                     sds_id=sds_id,
                     sds_product_id=product.sds_section3.sds_product_id,
-                    deleted_at=parse_datetime_string(product.sds_section3.deleted_at),
+                    deleted_at=product.sds_section3.deleted_at,
                     composition=product.sds_section3.composition,
                     material_list=[
                         schemas.SdsSection3MaterialUpdate(
@@ -2273,13 +2264,13 @@ async def update_sds(
                             concentration_unit=material.concentration_unit,
                             concentration_min=material.concentration_min,
                             concentration_max=material.concentration_max,
-                            deleted_at=parse_datetime_string(material.deleted_at),
+                            deleted_at=material.deleted_at,
                             cas_list=[
                                 schemas.SdsSection3CasUpdate(
                                     id=cas.id,
                                     sds_section3_material_id=cas.sds_section3_material_id,
                                     cas_number=cas.cas_number,
-                                    deleted_at=parse_datetime_string(cas.deleted_at),
+                                    deleted_at=cas.deleted_at,
                                 )
                                 for cas in material.cas_list
                             ],
@@ -2299,7 +2290,7 @@ async def update_sds(
                     id=section8.id,
                     sds_id=sds_id,
                     skin_protection=section8.skin_protection,
-                    deleted_at=parse_datetime_string(section8.deleted_at),
+                    deleted_at=section8.deleted_at,
                 )
                 for section8 in sds_section8_list
             ],
@@ -2321,21 +2312,21 @@ async def update_sds(
                     amount_note=section8.amount_note,
                     amount_unit=section8.amount_unit,
                     other=section8.other,
-                    deleted_at=parse_datetime_string(section8.deleted_at),
+                    deleted_at=section8.deleted_at,
                     material_list=[
                         schemas.SdsSection8ACGIHMaterialUpdate(
                             id=material.id,
                             sds_id=sds_id,
                             material_name=material.material_name,
                             sds_section8_acgih_id=material.sds_section8_acgih_id,
-                            deleted_at=parse_datetime_string(material.deleted_at),
+                            deleted_at=material.deleted_at,
                             cas_list=[
                                 schemas.SdsSection8ACGIHCasUpdate(
                                     id=cas.id,
                                     sds_id=sds_id,
                                     sds_section8_acgih_material_id=cas.sds_section8_acgih_material_id,
                                     cas_number=cas.cas_number,
-                                    deleted_at=parse_datetime_string(cas.deleted_at),
+                                    deleted_at=cas.deleted_at,
                                 )
                                 for cas in material.cas_list
                             ],
@@ -2366,21 +2357,21 @@ async def update_sds(
                     amount_note=section8.amount_note,
                     amount_unit=section8.amount_unit,
                     other=section8.other,
-                    deleted_at=parse_datetime_string(section8.deleted_at),
+                    deleted_at=section8.deleted_at,
                     material_list=[
                         schemas.SdsSection8JSOHMaterialUpdate(
                             id=material.id,
                             sds_id=sds_id,
                             material_name=material.material_name,
                             sds_section8_jsoh_id=material.sds_section8_jsoh_id,
-                            deleted_at=parse_datetime_string(material.deleted_at),
+                            deleted_at=material.deleted_at,
                             cas_list=[
                                 schemas.SdsSection8JSOHCasUpdate(
                                     id=cas.id,
                                     sds_id=sds_id,
                                     sds_section8_jsoh_material_id=cas.sds_section8_jsoh_material_id,
                                     cas_number=cas.cas_number,
-                                    deleted_at=parse_datetime_string(cas.deleted_at),
+                                    deleted_at=cas.deleted_at,
                                 )
                                 for cas in material.cas_list
                             ],
@@ -2412,21 +2403,21 @@ async def update_sds(
                     amount_note=section8.amount_note,
                     amount_unit=section8.amount_unit,
                     other=section8.other,
-                    deleted_at=parse_datetime_string(section8.deleted_at),
+                    deleted_at=section8.deleted_at,
                     material_list=[
                         schemas.SdsSection8DNELDMELMaterialUpdate(
                             id=material.id,
                             sds_id=sds_id,
                             sds_section8_dnel_dmel_id=material.sds_section8_dnel_dmel_id,
                             material_name=material.material_name,
-                            deleted_at=parse_datetime_string(material.deleted_at),
+                            deleted_at=material.deleted_at,
                             cas_list=[
                                 schemas.SdsSection8DNELDMELCasUpdate(
                                     id=cas.id,
                                     sds_id=sds_id,
                                     sds_section8_dnel_dmel_material_id=cas.sds_section8_dnel_dmel_material_id,
                                     cas_number=cas.cas_number,
-                                    deleted_at=parse_datetime_string(cas.deleted_at),
+                                    deleted_at=cas.deleted_at,
                                 )
                                 for cas in material.cas_list
                             ],
@@ -2452,7 +2443,7 @@ async def update_sds(
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
-                    deleted_at=parse_datetime_string(section9.deleted_at),
+                    deleted_at=section9.deleted_at,
                 )
                 for i, product in enumerate(products)
                 for section9 in product.sds_section9_list
@@ -2527,21 +2518,21 @@ async def update_sds(
                     regulation4=section15.regulation4,
                     regulation5=section15.regulation5,
                     applicable=section15.applicable,
-                    deleted_at=parse_datetime_string(section15.deleted_at),
+                    deleted_at=section15.deleted_at,
                     material_list=[
                         schemas.SdsSection15MaterialUpdate(
                             id=material.id,
                             sds_id=sds_id,
                             sds_section15_id=material.sds_section15_id,
                             material_name=material.material_name,
-                            deleted_at=parse_datetime_string(material.deleted_at),
+                            deleted_at=material.deleted_at,
                             cas_list=[
                                 schemas.SdsSection15CasUpdate(
                                     id=cas.id,
                                     sds_id=sds_id,
                                     sds_section15_material_id=cas.sds_section15_material_id,
                                     cas_number=cas.cas_number,
-                                    deleted_at=parse_datetime_string(cas.deleted_at),
+                                    deleted_at=cas.deleted_at,
                                 )
                                 for cas in material.cas_list
                             ],
