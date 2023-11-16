@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
+from app.constant.enum import SourceTypeId
 from app.schemas.sds import SdsForUser
 from pydantic import BaseModel
 
@@ -13,10 +14,12 @@ class DynamicListResultQuery(BaseModel):
 
 # Shared properties
 class DynamicListResult(BaseModel):
-    dynamic_list_id: int
-    sds_id: str
     company_id: str
-
+    sds_id: str
+    dynamic_list_id: int
+    user_id: Optional[str] = None
+    source: Optional[int] = None
+    cause: Optional[str] = None
 
 # Properties to receive via API on creation
 class DynamicListResultCreate(DynamicListResult):
@@ -26,6 +29,7 @@ class DynamicListResultCreate(DynamicListResult):
 # Properties to receive via API on update
 class DynamicListResultUpdate(DynamicListResult):
     id: int
+    deleted_at: Optional[datetime] = None
 
 
 class DynamicListResultDelete(DynamicListResult):

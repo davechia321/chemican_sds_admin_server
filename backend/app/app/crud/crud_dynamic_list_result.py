@@ -1,11 +1,12 @@
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from app.crud.base import CRUDBase
 from app.models.dynamic_list_result import DynamicListResult
 from app.models.sds import Sds
 from app.schemas.dynamic_list_result import (DynamicListResultCreate,
                                              DynamicListResultUpdate)
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session, joinedload
 
 
@@ -44,24 +45,32 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
         return None
 
 
-    def get_by_dynamic_list_id_and_sds_id(self, db: Session, dynamic_list_id: int, sds_id: str) -> Optional[DynamicListResult]:
-        return db.query(DynamicListResult).filter(
-            DynamicListResult.dynamic_list_id == dynamic_list_id,
-            DynamicListResult.sds_id == sds_id,
-            DynamicListResult.deleted_at.is_(None)
-        ).first()
+    def get_by_dynamic_list_id_and_sds_id(self, db: Session, dynamic_list_id: int, sds_id: str, show_deleted_at: bool = False) -> Optional[DynamicListResult]:
+        query = db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult.sds_id == sds_id)
+        if show_deleted_at is False:
+            query = query.filter(DynamicListResult.deleted_at.is_(None))
+        return query.first()
 
 
-    def update(self, db: Session, *, id: int) -> DynamicListResult:
-        obj = db.query(DynamicListResult).filter(DynamicListResult.id == id).first()
-        obj.updated_at = datetime.now()
-
-        if obj.deleted_at:
-            obj.deleted_at = None
-
+    def update(
+        self,
+        db: Session,
+        *,
+        db_obj: DynamicListResult,
+        obj_in: Dict[str, Any]
+    ) -> DynamicListResult:
+        obj_data = jsonable_encoder(db_obj)
+        if isinstance(obj_in, dict):
+            update_data = obj_in
+        else:
+            update_data = obj_in.dict(exclude_unset=True)
+        for field in obj_data:
+            if field in update_data:
+                setattr(db_obj, field, update_data[field])
+        db.add(db_obj)
         db.flush()
 
-        return obj
+        return db_obj
 
 
     def delete(self, db: Session, *, id: int) -> DynamicListResult:

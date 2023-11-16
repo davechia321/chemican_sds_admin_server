@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from app import crud
 from app.api import deps
-from app.constant.enum import StatusId
+from app.constant.enum import SourceTypeId, StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.dynamic_list import DynamicListUpdate
@@ -55,13 +55,13 @@ def create_dynamic_list_result(
         previous_results = crud.dynamic_list_result.get_all_by_dynamic_list_id(db, dynamic_list_id=obj_in.dynamic_list_id)
         current_sds_ids = [r.uuid for r in results]
 
-        # 現在の結果に存在しない前回の結果についてdeleted_atを設定
+        # 「現在の結果に存在しない前回の結果、かつsource="batch"のもの」についてdeleted_atを設定
         for previous_result in previous_results:
-            if previous_result.sds_id not in current_sds_ids:
+            if previous_result.sds_id not in current_sds_ids and previous_result.source == "batch":
                 crud.dynamic_list_result.delete(db=db, id=previous_result.id)
 
         for result in results:
-            db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db, dynamic_list_id = obj_in.dynamic_list_id, sds_id = result.uuid)
+            db_obj = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db, dynamic_list_id = obj_in.dynamic_list_id, sds_id = result.uuid, show_deleted_at=True)
 
             if db_obj:
                 pass
@@ -70,7 +70,11 @@ def create_dynamic_list_result(
                     dynamic_list_id=obj_in.dynamic_list_id,
                     sds_id=result.uuid,
                     company_id=result.company_id,
+                    source=SourceTypeId.BATCH.value,
                 )
+                result_dict = dict(result)
+                if result_dict.get("cause"):
+                    new_obj.cause = result.cause
                 crud.dynamic_list_result.create(db, obj_in=new_obj)
 
         last_count = crud.sds.count_sdses(db, company_id=obj_in.company_id, status_id_list=[StatusId.SECOND_CHECK_DONE, StatusId.PROCESSED, StatusId.COMPLETED])

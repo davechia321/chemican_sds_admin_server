@@ -107,5 +107,5 @@ class Sds(BaseModel):
         "SdsType", back_populates="sds", uselist=False, lazy="noload",
     )
     dynamic_list_result = relationship(
-        "DynamicListResult", back_populates="sds", uselist=True, lazy="noload",
+        "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
     )

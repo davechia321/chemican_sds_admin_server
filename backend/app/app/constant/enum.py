@@ -494,3 +494,8 @@ class LanguageId(IntEnum):
             return cls.ZU
         else:
             return cls.OTHER
+
+
+class SourceTypeId(IntEnum):
+    BATCH = 0
+    USER = 1

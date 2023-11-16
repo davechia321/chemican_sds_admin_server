@@ -5,9 +5,13 @@ from typing import Any, Dict, List, Optional
 
 from app import crud
 from app.api import deps
+from app.constant.enum import SourceTypeId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.schemas.dynamic_list_result import DynamicListResultInDBBaseForUser
+from app.schemas.dynamic_list_result import (DynamicListResultCreate,
+                                             DynamicListResultDelete,
+                                             DynamicListResultInDBBaseForUser,
+                                             DynamicListResultUpdate)
 from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -87,5 +91,72 @@ def export_dynamic_list_result(
         return StreamingResponse(excel_data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f"attachment; filename={filename}"})
 
     except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+    
+
+@router.post("/{dynamic_list_id}/{sds_id}", response_model=DynamicListResultInDBBaseForUser)
+def create_dynamic_list_result(
+    *,
+    dynamic_list_id: int,
+    sds_id: str,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+) -> Any:
+    try:
+        dynamic_list_result = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db=db, dynamic_list_id=dynamic_list_id, sds_id=sds_id)
+        if dynamic_list_result:
+            raise ValueError("すでに同じIDのDynamicListResultが存在します。")
+
+        today = datetime.now().strftime("%Y-%m-%d")
+        obj_in = DynamicListResultCreate(
+            dynamic_list_id=dynamic_list_id,
+            sds_id=sds_id,
+            company_id=current_user.company_id,
+            user_id=current_user.uuid,
+            source=SourceTypeId.USER.value,
+            cause=f"{today} {current_user.last_name} {current_user.middle_name} {current_user.first_name} 追加",
+        )
+        dynamic_list_result = crud.dynamic_list_result.create(db=db, obj_in=obj_in)
+        db.commit()
+
+        return dynamic_list_result
+    
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+    
+
+@router.delete("/{dynamic_list_id}/{sds_id}", response_model=DynamicListResultInDBBaseForUser)
+def delete_dynamic_list_result(
+    *,
+    dynamic_list_id: int,
+    sds_id: str,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+) -> Any:
+    try:
+        previous_dynamic_list_result = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db=db, dynamic_list_id=dynamic_list_id, sds_id=sds_id)
+        if not previous_dynamic_list_result:
+            raise ValueError("指定されたIDのDynamicListResultは存在しません。")
+
+        obj_in = DynamicListResultUpdate(
+            id=previous_dynamic_list_result.id,
+            dynamic_list_id=dynamic_list_id,
+            sds_id=sds_id,
+            company_id=current_user.company_id,
+            user_id=current_user.uuid,
+            source=SourceTypeId.USER.value,
+            deleted_at=datetime.now(),
+        )
+
+        dynamic_list_result = crud.dynamic_list_result.update(db=db, obj_in=obj_in, db_obj=previous_dynamic_list_result)
+        db.commit()
+
+        return dynamic_list_result
+    
+    except Exception as e:
+        db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)

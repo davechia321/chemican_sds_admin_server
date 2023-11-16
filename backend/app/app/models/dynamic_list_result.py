@@ -1,7 +1,8 @@
+from app.constant.enum import SourceTypeId
 from app.models.base_model import BaseModel
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, Sequence, String
-from sqlalchemy.orm import relationship
 from sqlalchemy.ext.declarative import declared_attr
+from sqlalchemy.orm import relationship
 
 
 class DynamicListResult(BaseModel):
@@ -17,12 +18,17 @@ class DynamicListResult(BaseModel):
         primary_key=True,
         nullable=False,
     )
-    dynamic_list_id = Column(
-        Integer, ForeignKey("dynamic_list.id", ondelete="CASCADE"), nullable=False
-    )
-    sds_id = Column(String, ForeignKey("sds.uuid", ondelete="CASCADE"), nullable=False)
     company_id = Column(
         String, ForeignKey("company.uuid", ondelete="CASCADE"), nullable=False
     )
+    user_id = Column(
+        String, ForeignKey("user.uuid", ondelete="CASCADE"), nullable=True
+    )
+    sds_id = Column(String, ForeignKey("sds.uuid", ondelete="CASCADE"), nullable=False)
+    dynamic_list_id = Column(
+        Integer, ForeignKey("dynamic_list.id", ondelete="CASCADE"), nullable=False
+    )
+    source = Column(Integer, nullable=False, server_default=str(SourceTypeId.BATCH.value))
+    cause = Column(String, nullable=False, server_default="")
 
     sds = relationship("Sds", back_populates="dynamic_list_result")
