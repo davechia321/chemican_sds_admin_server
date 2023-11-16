@@ -57,7 +57,7 @@ def create_dynamic_list_result(
 
         # 「現在の結果に存在しない前回の結果、かつsource="batch"のもの」についてdeleted_atを設定
         for previous_result in previous_results:
-            if previous_result.sds_id not in current_sds_ids and previous_result.source == "batch":
+            if previous_result.sds_id not in current_sds_ids and previous_result.source == SourceTypeId.BATCH.value:
                 crud.dynamic_list_result.delete(db=db, id=previous_result.id)
 
         for result in results:
