@@ -1,8 +1,8 @@
 """add source and user_id to dynamic_list_result
 
 Revision ID: fa2b33b2578e
-Revises: 20c37dbb5848
-Create Date: 2023-11-11 14:16:21.709935
+Revises: 05e3d25dd26c
+Create Date: 2023-11-16 14:16:21.709935
 
 """
 import sqlalchemy as sa
@@ -13,7 +13,7 @@ from sqlalchemy.sql import text
 
 # revision identifiers, used by Alembic.
 revision = 'fa2b33b2578e'
-down_revision = '20c37dbb5848'
+down_revision = '05e3d25dd26c'
 branch_labels = None
 depends_on = None
 
