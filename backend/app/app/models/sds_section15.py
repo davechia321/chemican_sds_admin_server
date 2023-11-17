@@ -86,12 +86,42 @@ class SdsSection15(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
-    law = Column(String, server_default="", nullable=False)
-    regulation1 = Column(String, server_default="", nullable=False)
-    regulation2 = Column(String, server_default="", nullable=False)
-    regulation3 = Column(String, server_default="", nullable=False)
-    regulation4 = Column(String, server_default="", nullable=False)
-    regulation5 = Column(String, server_default="", nullable=False)
+    law_id = Column(
+        Integer,
+        ForeignKey("m_law.id"),
+        server_default="0",
+        nullable=False,
+    )
+    regulation1_id = Column(
+        Integer,
+        ForeignKey("m_regulation.id"),
+        server_default="0",
+        nullable=False,
+    )
+    regulation2_id = Column(
+        Integer,
+        ForeignKey("m_regulation.id"),
+        server_default="0",
+        nullable=False,
+    )
+    regulation3_id = Column(
+        Integer,
+        ForeignKey("m_regulation.id"),
+        server_default="0",
+        nullable=False,
+    )
+    regulation4_id = Column(
+        Integer,
+        ForeignKey("m_regulation.id"),
+        server_default="0",
+        nullable=False,
+    )
+    regulation5_id = Column(
+        Integer,
+        ForeignKey("m_regulation.id"),
+        server_default="0",
+        nullable=False,
+    )
     applicable = Column(Boolean, server_default="False", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
