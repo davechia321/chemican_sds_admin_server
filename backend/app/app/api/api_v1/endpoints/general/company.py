@@ -254,12 +254,12 @@ class SdsUpdateBodySection15(BaseModel):
     id: int
     sds_id: str
     sds_product_id: int
-    law: str
-    regulation1: str
-    regulation2: str
-    regulation3: str
-    regulation4: str
-    regulation5: str
+    law_id: int
+    regulation1_id: int
+    regulation2_id: int
+    regulation3_id: int
+    regulation4_id: int
+    regulation5_id: int
     applicable: bool
     material_list: List[SdsSection15MaterialUpdate]
     deleted_at: Optional[datetime.datetime] = None
@@ -800,12 +800,12 @@ class GetSdsSdsProductSection15(BaseModel):
     id: int
     sds_id: str
     sds_product_id: int
-    law: str
-    regulation1: str
-    regulation2: str
-    regulation3: str
-    regulation4: str
-    regulation5: str
+    law_id: int
+    regulation1_id: int
+    regulation2_id: int
+    regulation3_id: int
+    regulation4_id: int
+    regulation5_id: int
     applicable: bool
     material_list: List[GetSdsSdsProductSection15Material]
     created_at: datetime.datetime
@@ -2511,12 +2511,12 @@ async def update_sds(
                     id=section15.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    law=section15.law,
-                    regulation1=section15.regulation1,
-                    regulation2=section15.regulation2,
-                    regulation3=section15.regulation3,
-                    regulation4=section15.regulation4,
-                    regulation5=section15.regulation5,
+                    law_id=section15.law_id,
+                    regulation1_id=section15.regulation1_id,
+                    regulation2_id=section15.regulation2_id,
+                    regulation3_id=section15.regulation3_id,
+                    regulation4_id=section15.regulation4_id,
+                    regulation5_id=section15.regulation5_id,
                     applicable=section15.applicable,
                     deleted_at=section15.deleted_at,
                     material_list=[
