@@ -13,6 +13,7 @@ from app.api.api_v1.endpoints.admin import dynamic_list as admin_dynamic_list
 from app.api.api_v1.endpoints.admin import \
     dynamic_list_result as admin_dynamic_list_result
 from app.api.api_v1.endpoints.admin import login as admin_login
+from app.api.api_v1.endpoints.admin import pdf_analysis as admin_pdf_analysis
 from app.api.api_v1.endpoints.admin import sds as admin_sds
 from app.api.api_v1.endpoints.admin import sds_section as admin_sds_section
 from app.api.api_v1.endpoints.admin import sds_type as admin_sds_type
@@ -85,4 +86,9 @@ api_router.include_router(
     admin_assistant_log_cannot_analysis.router,
     prefix="/admin/assistant/log/cannot/analysis",
     tags=["admin_assistant_log_cannot_analysis"],
+)
+api_router.include_router(
+    admin_pdf_analysis.router,
+    prefix="/admin/pdf/analysis",
+    tags=["admin_pdf_analysis"],
 )

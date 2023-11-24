@@ -7,6 +7,7 @@ NEED_CHECK = "確認してほしい"
 NO_CATEGORY_DATA = "区分外・分類できない・分類対象外・該当データなし ; Classification not possible・Not classified (Not applicable)"
 LIMIT = 100
 LIMITED_LOGIN_WEEKS = 2
+SPECIFIC_WITHIN_MINUTES = 10
 
 ERA_DICT = {
     "明治": 1868,

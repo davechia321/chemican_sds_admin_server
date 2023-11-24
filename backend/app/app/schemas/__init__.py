@@ -28,6 +28,7 @@ from .dynamic_list_result import (DynamicListResult, DynamicListResultCreate,
                                   DynamicListResultUpdate)
 from .ip_address import IpAddress  # noqa
 from .msg import Msg  # noqa
+from .pdf_analysis import AnalyzePdf  # noqa
 from .sds import SdsFileResponse  # noqa; noqa
 from .sds import (Sds, SdsBase, SdsCreate, SdsFile, SdsInDB, SdsInDBBase,
                   SdsReanalysis, SdsUpdate, SdsUpdateStatusId)
@@ -137,8 +138,8 @@ from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
 from .stripe import Stripe, StripeCreate  # noqa
 from .token import Token, TokenPayload  # noqa
 from .user import User, UserCreate, UserInDB, UserUpdate  # noqa
-from .user_reanalysis_comment import (UserReanalysisCommentBase,  # noqa; noqa
-                                      UserReanalysisCommentCreate,
+from .user_reanalysis_comment import UserReanalysisCommentBase  # noqa; noqa
+from .user_reanalysis_comment import (UserReanalysisCommentCreate,
                                       UserReanalysisCommentInDB)
 from .whitelist_ip import (WhitelistIp, WhitelistIpCreate,  # noqa
                            WhitelistIpInDB)
