@@ -2739,7 +2739,7 @@ def get_company_sds(
             has_section14=True,
             has_section15=True,
             has_assistant_log=False,
-            has_assistant_log_cross_check=False,
+            has_assistant_log_cross_check=True,
             has_assistant_cannot_assort=False,
             has_sds_type=False,
         )
@@ -2749,7 +2749,6 @@ def get_company_sds(
         if current_user.company_id != sds.company_id:
             return JSONResponse(status_code=400, content="Bad Request",)
 
-        sds.assistant_log_cross_checks = []
         sds.assistant_logs = []
 
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
