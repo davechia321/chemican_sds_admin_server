@@ -51,7 +51,7 @@ class GetSdsesSdsSdsProductSection3Material(BaseModel):
 
 class GetSdsesSdsSdsProductSection3(BaseModel):
     id: int
-    composition: str
+    composition_id: int
     sds_id: str
     sds_product_id: str
     material_list: List[GetSdsesSdsSdsProductSection3Material]
@@ -486,7 +486,7 @@ class SdsUpdateBodySection3Material(BaseModel):
 class SdsUpdateBodySection3(BaseModel):
     id: int
     sds_product_id: int
-    composition: str
+    composition_id: int
     material_list: List[SdsUpdateBodySection3Material]
     deleted_at: Optional[datetime]
 
@@ -711,7 +711,7 @@ class UpdateSdsSdsProductSection3Material(BaseModel):
 
 class UpdateSdsSdsProductSection3(BaseModel):
     id: int
-    composition: str
+    composition_id: int
     sds_id: str
     sds_product_id: str
     material_list: List[UpdateSdsSdsProductSection3Material]
@@ -1732,7 +1732,7 @@ async def update_sds(
                         id=product.sds_section3.id,
                         sds_id=sds_id,
                         sds_product_id=product.id,
-                        composition=product.sds_section3.composition,
+                        composition_id=product.sds_section3.composition_id,
                         material_list=[],
                     ),
                     sds_section8_jsoh_list=[],
@@ -1909,7 +1909,7 @@ async def update_sds(
                     id=product.sds_section3.id,
                     sds_id=sds_id,
                     sds_product_id=orm_products[i].id,
-                    composition=product.sds_section3.composition,
+                    composition_id=product.sds_section3.composition_id,
                     material_list=[
                         schemas.SdsSection3MaterialUpdate(
                             id=material.id,
