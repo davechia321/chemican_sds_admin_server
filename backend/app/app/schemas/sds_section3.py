@@ -122,19 +122,19 @@ class SdsSection3Base(BaseModel):
 
 # Properties to receive via API on creation
 class SdsSection3Create(SdsSection3Base):
-    composition: str
+    composition_id: int
     material_list: List[SdsSection3MaterialCreate]
 
 
 # Properties to receive via API on update
 class SdsSection3Update(SdsSection3Base):
-    composition: str
+    composition_id: int
     material_list: List[SdsSection3MaterialUpdate]
 
 
 # Properties to receive via API on creation
 class SdsSection3Delete(SdsSection3Base):
-    composition: str
+    composition_id: int
     material_list: List[SdsSection3MaterialDelete]
 
 
