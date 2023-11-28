@@ -132,6 +132,20 @@ class CreatedUser(BaseModel):
         orm_mode = True
 
 
+class DynamicListResult(BaseModel):
+    id: int
+    dynamic_list_id: int
+    sds_id: str
+    company_id: str
+    user_id: Optional[str] = None
+    source: Optional[int] = None
+    cause: Optional[str] = None
+    note: Optional[str] = None
+
+    class Config:
+        orm_mode = True
+
+
 class SdsForUser(BaseModel):
     uuid: str
     name: str
@@ -140,6 +154,7 @@ class SdsForUser(BaseModel):
     company_id: str
     created_department: Optional[str] = None
     created_user: Optional[CreatedUser] = None
+    dynamic_list_result: Optional[List[DynamicListResult]] = None
     updated_by: str
     note: str
     status_id: int
