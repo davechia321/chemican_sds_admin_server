@@ -20,6 +20,7 @@ class DynamicListResult(BaseModel):
     user_id: Optional[str] = None
     source: Optional[int] = None
     cause: Optional[str] = None
+    note: Optional[str] = None
 
 # Properties to receive via API on creation
 class DynamicListResultCreate(DynamicListResult):
