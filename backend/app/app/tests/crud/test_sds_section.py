@@ -78,7 +78,7 @@ def test_create_product(
                 id=0,
                 sds_id=create_sds_second_check_done.uuid,
                 sds_product_id=0,
-                composition="単一製品",
+                composition_id=100,
                 deleted_at=None,
                 material_list=[],
             ),
@@ -196,7 +196,8 @@ def test_create_section3_cas(
     crud.sds_section.create_section3_cas(
         db=db,
         sds_id=create_sds_second_check_done.uuid,
-        sds_section3_material_id=create_sds_second_check_done.sds_products[0].sds_section3.material_list[0].id,
+        sds_section3_material_id=create_sds_second_check_done.sds_products[
+            0].sds_section3.material_list[0].id,
     )
     db.commit()
 

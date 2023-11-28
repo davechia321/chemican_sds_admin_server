@@ -299,7 +299,8 @@ def create_expired_unactivated_user():
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
-    two_weeks_ago = datetime.datetime.now() - datetime.timedelta(weeks=LIMITED_LOGIN_WEEKS)
+    two_weeks_ago = datetime.datetime.now(
+    ) - datetime.timedelta(weeks=LIMITED_LOGIN_WEEKS)
     stmt = (
         update(User.__table__)
         .where(User.uuid == user.uuid)
@@ -344,7 +345,8 @@ def create_halfways_unactivated_user():
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
 
-    half_weeks_ago = datetime.datetime.now() - datetime.timedelta(days=LIMITED_LOGIN_WEEKS*7/2 - 1)
+    half_weeks_ago = datetime.datetime.now(
+    ) - datetime.timedelta(days=LIMITED_LOGIN_WEEKS*7/2 - 1)
     stmt = (
         update(User.__table__)
         .where(User.uuid == user.uuid)
@@ -574,6 +576,7 @@ def create_deactivated_assistant_user():
     session.commit()
     return res
 
+
 @pytest.fixture(scope="function")
 def create_assistant_user():
     session = SessionLocal()
@@ -693,8 +696,10 @@ def create_subscribed_starter_company():
         plan_id=PlanId.STARTER,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
@@ -713,8 +718,10 @@ def create_subscribed_growth_company():
         plan_id=PlanId.GROWTH,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
@@ -733,8 +740,10 @@ def create_subscribed_business_company():
         plan_id=PlanId.BUSINESS,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
@@ -753,8 +762,10 @@ def create_subscribed_enterprise_company():
         plan_id=PlanId.ENTERPRISE,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
-        subscribed_at=datetime.datetime.fromtimestamp(customer_company_subscribed_at,),
-        renewed_at=datetime.datetime.fromtimestamp(customer_company_renewed_at,),
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
     )
     company = crud.company.create(session, obj_in=company_in)  # noqa: F841
     res = copy.deepcopy(company)
@@ -1018,7 +1029,7 @@ def create_sds_completed() -> Sds:
                     id=0,
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
-                    composition="単一製品",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -1186,7 +1197,7 @@ def create_sds_completed() -> Sds:
                     )
                     for k in range(3)
                 ],
-                    
+
             ),
         ],
         sds_section8_list=[
@@ -1295,7 +1306,7 @@ def create_sds_processed() -> Sds:
                     id=0,
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
-                    composition="単一製品",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -1463,7 +1474,7 @@ def create_sds_processed() -> Sds:
                     )
                     for k in range(3)
                 ],
-                    
+
             ),
         ],
         sds_section8_list=[
@@ -1592,7 +1603,7 @@ def create_sds_second_check_processing() -> Sds:
                     id=0,
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
-                    composition="単一製品",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -1832,7 +1843,7 @@ def create_sdses_assort_done():
                         id=0,
                         sds_id=str(i),
                         sds_product_id=0,
-                        composition="単一製品",
+                        composition_id=0,
                         material_list=[
                             schemas.sds_section3.SdsSection3MaterialCreate(
                                 id=0,
@@ -2128,7 +2139,7 @@ def create_sds_assort() -> Sds:
                     id=0,
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
-                    composition="単一製品",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -2596,7 +2607,7 @@ def create_sds_first_check_processing():
                     id=0,
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
-                    composition="単一製品",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -2887,7 +2898,7 @@ def create_sds_first_check_done():
                     id=0,
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
-                    composition="単一製品",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -3199,7 +3210,7 @@ def create_sds_second_check_done() -> Sds:
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     deleted_at=None,
-                    composition="単一成分",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -3549,7 +3560,7 @@ def create_sds_second_check_done2() -> Sds:
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     deleted_at=None,
-                    composition="単一成分",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -3810,7 +3821,7 @@ def create_sds_analisys_processed():
         replaced_name=customer_company_sds_name,
         timestamp=customer_company_sds_timestamp,
         created_by=customer_company_user_uuid,
-                created_department=customer_company_user_department,
+        created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
         published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
         revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
@@ -3881,7 +3892,7 @@ def create_sds_analisys_processed():
                     id=0,
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
-                    composition="単一成分",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -4199,7 +4210,7 @@ def create_other_company_sds_assort_done():
                     id=0,
                     sds_id=other_customer_company_sds_uuid,
                     sds_product_id=0,
-                    composition="単一成分",
+                    composition_id=0,
                     material_list=[
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
@@ -4485,7 +4496,8 @@ def create_assistant_log() -> AssistantLog:
         ended_at=None,
         deleted_at=None,
     )
-    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    assistant_log = crud.assistant_log.create(
+        db=session, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
     session.commit()
     return res
@@ -4502,7 +4514,8 @@ def create_assistant_log_with_supervisor() -> AssistantLog:
         ended_at=None,
         deleted_at=None,
     )
-    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    assistant_log = crud.assistant_log.create(
+        db=session, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
     session.commit()
     return res
@@ -4519,7 +4532,8 @@ def create_assistant_log_with_manager() -> AssistantLog:
         ended_at=None,
         deleted_at=None,
     )
-    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    assistant_log = crud.assistant_log.create(
+        db=session, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
     session.commit()
     return res
@@ -4536,10 +4550,12 @@ def create_assistant_log_with_admin() -> AssistantLog:
         ended_at=None,
         deleted_at=None,
     )
-    assistant_log = crud.assistant_log.create(db=session, obj_in=assistant_log_in)
+    assistant_log = crud.assistant_log.create(
+        db=session, obj_in=assistant_log_in)
     res = copy.deepcopy(assistant_log)
     session.commit()
     return res
+
 
 @pytest.fixture(scope="function")
 def create_assistant_log_cross_check_admin() -> AssistantLogCrossCheck:
@@ -4596,7 +4612,8 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
         assistant_log_cross_check_id=assistant_log_cross_check.id,
         comment="Test comment",
     )
-    log = crud.assistant_log_cross_check_comment.create(db=session, obj_in=obj_in)
+    log = crud.assistant_log_cross_check_comment.create(
+        db=session, obj_in=obj_in)
     res = copy.deepcopy(log)
     session.commit()
     return res
@@ -6317,7 +6334,7 @@ def mock_webhook_payment_intent_succeed(mocker):
                                 "discounts": [],
                                 "livemode": False,
                                 "metadata": {},
-                                "period": {"end": 1665064032, "start": 1662472032,},
+                                "period": {"end": 1665064032, "start": 1662472032, },
                                 "plan": {
                                     "id": "price_1LewyAFfyrzQ8SuGayCt3YR6",
                                     "object": "plan",
