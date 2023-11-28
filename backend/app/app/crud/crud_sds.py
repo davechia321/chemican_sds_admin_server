@@ -82,14 +82,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_assistant_cannot_assort is True:
-            query = query.options(subqueryload(Sds.assistant_log_cannot_analysis))
+            query = query.options(subqueryload(
+                Sds.assistant_log_cannot_analysis))
         if has_product is True:
             query = query.options(subqueryload(Sds.sds_products))
         if has_section1 is True:
             query = query.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers,)
+                subqueryload(Sds.sds_products,
+                             SdsProduct.sds_section1_importers,)
             ).options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers,)
+                subqueryload(Sds.sds_products,
+                             SdsProduct.sds_section1_manufacturers,)
             )
         if has_section2 is True:
             query = (
@@ -160,9 +163,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             query = query.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
             ).options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section9_flash_point_list)
+                subqueryload(Sds.sds_products,
+                             SdsProduct.sds_section9_flash_point_list)
             ).options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section9_boiling_point_list)
+                subqueryload(Sds.sds_products,
+                             SdsProduct.sds_section9_boiling_point_list)
             )
         if has_section14 is True:
             query = query.options(subqueryload(Sds.sds_section14))
@@ -182,10 +187,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds = query.first()
 
         sds.sds_products.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-        sds.sds_section8_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+        sds.sds_section8_list.sort(
+            key=lambda x: x.id, reverse=is_order_by_desc)
         for product in sds.sds_products:
-            product.sds_section1_importers.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section1_manufacturers.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section1_importers.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section1_manufacturers.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
             product.sds_section2_ghs_reproductive_toxicities.sort(
                 key=lambda x: x.id, reverse=is_order_by_desc
             )
@@ -195,32 +203,49 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             product.sds_section2_ghs_toxicity_single_exposures.sort(
                 key=lambda x: x.id, reverse=is_order_by_desc
             )
-            product.sds_section3.material_list.sort(key=lambda x: x.material_name, reverse=is_order_by_desc)
+            product.sds_section3.material_list.sort(
+                key=lambda x: x.material_name, reverse=is_order_by_desc)
             for material in product.sds_section3.material_list:
-                material.cas_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_acgih_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                material.cas_list.sort(
+                    key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section8_acgih_list.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
             for acgih in product.sds_section8_acgih_list:
-                acgih.material_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                acgih.material_list.sort(
+                    key=lambda x: x.id, reverse=is_order_by_desc)
                 for material in acgih.material_list:
-                    material.cas_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_jsoh_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                    material.cas_list.sort(
+                        key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section8_jsoh_list.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
             for jsoh in product.sds_section8_jsoh_list:
-                jsoh.material_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                jsoh.material_list.sort(
+                    key=lambda x: x.id, reverse=is_order_by_desc)
                 for material in jsoh.material_list:
-                    material.cas_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section8_dnel_dmel_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                    material.cas_list.sort(
+                        key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section8_dnel_dmel_list.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
             for dnel_dmel in product.sds_section8_dnel_dmel_list:
-                dnel_dmel.material_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                dnel_dmel.material_list.sort(
+                    key=lambda x: x.id, reverse=is_order_by_desc)
                 for material in dnel_dmel.material_list:
-                    material.cas_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_flash_point_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section9_boiling_point_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section15_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                    material.cas_list.sort(
+                        key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section9_list.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section9_flash_point_list.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section9_boiling_point_list.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
+            product.sds_section15_list.sort(
+                key=lambda x: x.id, reverse=is_order_by_desc)
             for section15 in product.sds_section15_list:
-                section15.material_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                section15.material_list.sort(
+                    key=lambda x: x.id, reverse=is_order_by_desc)
                 for material in section15.material_list:
-                    material.cas_list.sort(key=lambda x: x.id, reverse=is_order_by_desc)
+                    material.cas_list.sort(
+                        key=lambda x: x.id, reverse=is_order_by_desc)
 
         return sds
 
@@ -255,16 +280,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         commonUuidList = set()
         for i, keyword in enumerate(keywordList):
             sdsUuidList = set()
-            sdsListFromSds = db.query(Sds).filter((func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
+            sdsListFromSds = db.query(Sds).filter(
+                (func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
             for sds in sdsListFromSds:
                 sdsUuidList.add(sds.uuid)
-            sdsListFromSdsProduct = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all() # noqa
+            sdsListFromSdsProduct = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all()  # noqa
             for product in sdsListFromSdsProduct:
                 sdsUuidList.add(product.sds_id)
-            sdsListFromMaterial = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all() # noqa
+            sdsListFromMaterial = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all()  # noqa
             for material in sdsListFromMaterial:
                 sdsUuidList.add(material.sds_id)
-            sdsListCas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all() # noqa
+            sdsListCas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
             for cas in sdsListCas:
                 sdsUuidList.add(cas.sds_id)
             if i == 0:
@@ -295,7 +321,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             Sds.created_at.asc(),
             Sds.id.asc(),
         ).all()
-        id_list = [x.uuid for x in subquery[skip : skip + limit]]
+        id_list = [x.uuid for x in subquery[skip: skip + limit]]
         db.commit()
 
         getQuery = (db.query(Sds)
@@ -329,14 +355,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_assistant_cannot_assort is True:
-            getQuery = getQuery.options(subqueryload(Sds.assistant_log_cannot_analysis))
+            getQuery = getQuery.options(subqueryload(
+                Sds.assistant_log_cannot_analysis))
         if has_product is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_products))
         if has_section1 is True:
             getQuery = getQuery.options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section1_importers)
+                subqueryload(Sds.sds_products,
+                             SdsProduct.sds_section1_importers)
             ).options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers)
+                subqueryload(Sds.sds_products,
+                             SdsProduct.sds_section1_manufacturers)
             )
         if has_section2 is True:
             getQuery = (
@@ -407,9 +436,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             getQuery = getQuery.options(
                 subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
             ).options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section9_flash_point_list)
+                subqueryload(Sds.sds_products,
+                             SdsProduct.sds_section9_flash_point_list)
             ).options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section9_boiling_point_list)
+                subqueryload(Sds.sds_products,
+                             SdsProduct.sds_section9_boiling_point_list)
             )
         if has_section14 is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_section14))
@@ -422,7 +453,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 )
             )
         if has_user_reanalysis_comment is True:
-            getQuery = getQuery.options(subqueryload(Sds.user_reanalysis_comment))
+            getQuery = getQuery.options(
+                subqueryload(Sds.user_reanalysis_comment))
         if has_sds_type is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_type))
         sdses = getQuery.order_by(
@@ -485,7 +517,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_type))
             .options(noload(Sds.assistant_log_cannot_analysis))
             .filter(
-                AssistantLog.started_at <= datetime.datetime.now() - datetime.timedelta(days=expired_days)
+                AssistantLog.started_at <= datetime.datetime.now(
+                ) - datetime.timedelta(days=expired_days)
             )
             .filter(Sds.status_id == status_id)
             .order_by(Sds.created_at.asc(), Sds.id.asc())
@@ -517,7 +550,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_type))
             .options(noload(Sds.assistant_log_cannot_analysis))
             .filter(
-                AssistantLogCrossCheck.started_at <= datetime.datetime.now() - datetime.timedelta(days=expired_days)
+                AssistantLogCrossCheck.started_at <= datetime.datetime.now() -
+                datetime.timedelta(days=expired_days)
             )
             .filter(Sds.status_id == status_id)
             .order_by(Sds.created_at.asc(), Sds.id.asc())
@@ -540,16 +574,17 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         commonUuidList = set()
         for i, keyword in enumerate(keywordList):
             sdsUuidList = set()
-            sdsListFromSds = db.query(Sds).filter((func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
+            sdsListFromSds = db.query(Sds).filter(
+                (func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
             for sds in sdsListFromSds:
                 sdsUuidList.add(sds.uuid)
-            sdsListFromSdsProduct = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all() # noqa
+            sdsListFromSdsProduct = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all()  # noqa
             for product in sdsListFromSdsProduct:
                 sdsUuidList.add(product.sds_id)
-            sdsListFromMaterial = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all() # noqa
+            sdsListFromMaterial = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all()  # noqa
             for material in sdsListFromMaterial:
                 sdsUuidList.add(material.sds_id)
-            sdsListCas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all() # noqa
+            sdsListCas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
             for cas in sdsListCas:
                 sdsUuidList.add(cas.sds_id)
             if i == 0:
@@ -666,7 +701,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     ],
                     sds_section3=SdsSection3(
                         sds_id=obj_in.uuid,
-                        composition=p.sds_section3.composition,
+                        composition_id=p.sds_section3.composition_id,
                         sds_product_id=0,
                         material_list=[
                             SdsSection3Material(
@@ -1006,7 +1041,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         ],
                         sds_section3=SdsSection3(
                             sds_id=obj_in.uuid,
-                            composition=p.sds_section3.composition,
+                            composition_id=p.sds_section3.composition_id,
                             sds_product_id=0,
                             material_list=[
                                 SdsSection3Material(
@@ -1265,7 +1300,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(subqueryload(SdsProduct.sds_section2_ghs))
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_reproductive_toxicities)
                 )
                 .options(
                     subqueryload(
@@ -1273,7 +1309,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
                     subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
@@ -1323,15 +1360,21 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if sds is None:
             raise Exception
 
-        db.query(SdsSection15Cas).filter(SdsSection15Cas.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection15Cas).filter(
+            SdsSection15Cas.sds_id == obj_in.uuid).delete()
         db.query(SdsSection15Material).filter(
             SdsSection15Material.sds_id == obj_in.uuid
         ).delete()
-        db.query(SdsSection15).filter(SdsSection15.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection9BoilingPoint).filter(SdsSection9BoilingPoint.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection9FlashPoint).filter(SdsSection9FlashPoint.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection9).filter(SdsSection9.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection8).filter(SdsSection8.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection15).filter(
+            SdsSection15.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection9BoilingPoint).filter(
+            SdsSection9BoilingPoint.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection9FlashPoint).filter(
+            SdsSection9FlashPoint.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection9).filter(
+            SdsSection9.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection8).filter(
+            SdsSection8.sds_id == obj_in.uuid).delete()
         db.query(SdsSection8ACGIHCas).filter(
             SdsSection8ACGIHCas.sds_id == obj_in.uuid
         ).delete()
@@ -1356,14 +1399,19 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.query(SdsSection8JSOHMaterial).filter(
             SdsSection8JSOHMaterial.sds_id == obj_in.uuid
         ).delete()
-        db.query(SdsSection8JSOH).filter(SdsSection8JSOH.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection3Material).filter(SdsSection3Material.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection3).filter(SdsSection3.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection8JSOH).filter(
+            SdsSection8JSOH.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection3Cas).filter(
+            SdsSection3Cas.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection3Material).filter(
+            SdsSection3Material.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection3).filter(
+            SdsSection3.sds_id == obj_in.uuid).delete()
         db.query(SdsSection2Label).filter(
             SdsSection2Label.sds_id == obj_in.uuid
         ).delete()
-        db.query(SdsSection2Ghs).filter(SdsSection2Ghs.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection2Ghs).filter(
+            SdsSection2Ghs.sds_id == obj_in.uuid).delete()
         db.query(SdsSection2GhsReproductiveToxicity).filter(
             SdsSection2GhsReproductiveToxicity.sds_id == obj_in.uuid
         ).delete()
@@ -1471,7 +1519,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 ],
                 sds_section3=SdsSection3(
                     sds_id=obj_in.uuid,
-                    composition=p.sds_section3.composition,
+                    composition_id=p.sds_section3.composition_id,
                     sds_product_id=0,
                     material_list=[
                         SdsSection3Material(
@@ -1696,7 +1744,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
 
         sds.sds_section8_list = [
-            SdsSection8(sds_id=obj_in.uuid, skin_protection=section8.skin_protection,)
+            SdsSection8(sds_id=obj_in.uuid,
+                        skin_protection=section8.skin_protection,)
             for section8 in obj_in.sds_section8_list
         ]
         sds.sds_section14.un_number = obj_in.sds_section14.un_number
@@ -1740,7 +1789,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(joinedload(SdsProduct.sds_section2_label))
                 .options(joinedload(SdsProduct.sds_section2_ghs))
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_reproductive_toxicities)
                 )
                 .options(
                     subqueryload(
@@ -1748,7 +1798,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
                     subqueryload(SdsProduct.sds_section3).options(
@@ -1869,7 +1920,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 .options(joinedload(SdsProduct.sds_section2_label))
                 .options(joinedload(SdsProduct.sds_section2_ghs))
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_reproductive_toxicities)
                 )
                 .options(
                     subqueryload(
@@ -1877,7 +1929,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
                     subqueryload(SdsProduct.sds_section3).options(
