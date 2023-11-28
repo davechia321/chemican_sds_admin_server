@@ -163,3 +163,39 @@ def delete_dynamic_list_result(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.put("/{dynamic_list_id}/{sds_id}", response_model=DynamicListResultInDBBaseForUser)
+def update_dynamic_list_result(
+    *,
+    dynamic_list_id: int,
+    sds_id: str,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+) -> Any:
+    try:
+        dynamic_list_result = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db=db, dynamic_list_id=dynamic_list_id, sds_id=sds_id)
+
+        if not dynamic_list_result:
+            raise ValueError("指定されたIDのDynamicListResultは存在しません。")
+        
+        obj_in = DynamicListResultUpdate(
+            id=dynamic_list_result.id,
+            dynamic_list_id=dynamic_list_id,
+            sds_id=sds_id,
+            company_id=current_user.company_id,
+            user_id=current_user.uuid,
+            source=SourceTypeId.USER.value,
+            note="",
+        )
+
+        dynamic_list_result = crud.dynamic_list_result.update(db=db, obj_in=obj_in, db_obj=dynamic_list_result)
+        db.commit()
+    
+        return dynamic_list_result
+    
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+    
