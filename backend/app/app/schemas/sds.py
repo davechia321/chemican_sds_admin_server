@@ -127,15 +127,10 @@ class CreatedUser(BaseModel):
     middle_name: str
     last_name: str
     department: str
-    
-    @classmethod
-    def from_orm(cls, db_user):
-        return cls(
-            first_name=db_user.first_name,
-            middle_name=db_user.middle_name,
-            last_name=db_user.last_name,
-            department=db_user.department
-        )
+
+    class Config:
+        orm_mode = True
+
 
 class SdsForUser(BaseModel):
     uuid: str
@@ -143,8 +138,8 @@ class SdsForUser(BaseModel):
     replaced_name: str
     timestamp: int
     company_id: str
-    created_department: str
-    created_user: Optional[Any] = None
+    created_department: Optional[str] = None
+    created_user: Optional[CreatedUser] = None
     updated_by: str
     note: str
     status_id: int
