@@ -170,6 +170,7 @@ def update_dynamic_list_result(
     *,
     dynamic_list_id: int,
     sds_id: str,
+    obj_in: DynamicListResultUpdate,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_whitelist_ip_return_user),
 ) -> Any:
@@ -178,16 +179,6 @@ def update_dynamic_list_result(
 
         if not dynamic_list_result:
             raise ValueError("指定されたIDのDynamicListResultは存在しません。")
-        
-        obj_in = DynamicListResultUpdate(
-            id=dynamic_list_result.id,
-            dynamic_list_id=dynamic_list_id,
-            sds_id=sds_id,
-            company_id=current_user.company_id,
-            user_id=current_user.uuid,
-            source=SourceTypeId.USER.value,
-            note="",
-        )
 
         dynamic_list_result = crud.dynamic_list_result.update(db=db, obj_in=obj_in, db_obj=dynamic_list_result)
         db.commit()
