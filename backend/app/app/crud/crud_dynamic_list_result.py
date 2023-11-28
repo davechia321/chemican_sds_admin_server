@@ -26,6 +26,8 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
             db.query(DynamicListResult)
             .options(
                 joinedload(DynamicListResult.sds)
+                .joinedload(Sds.dynamic_list_result),
+                joinedload(DynamicListResult.sds)
                 .subqueryload(Sds.created_user),
                 joinedload(DynamicListResult.sds)
                 .joinedload(Sds.sds_products)
