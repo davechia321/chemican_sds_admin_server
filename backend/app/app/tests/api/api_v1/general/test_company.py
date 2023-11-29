@@ -3147,12 +3147,12 @@ def test_update_company_sds_success(
                         "id": section15.id,
                         "sds_id": section15.sds_id,
                         "sds_product_id": product.id,
-                        "law_id": 1000000,
-                        "regulation1_id": 2000000,
-                        "regulation2_id": 2000000,
-                        "regulation3_id": 2000000,
-                        "regulation4_id": 2000000,
-                        "regulation5_id": 2000000,
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [
@@ -3518,12 +3518,12 @@ def test_update_company_sds_success(
         assert len(product.sds_section15_list) == 1
         for j, section15 in enumerate(product.sds_section15_list):
             assert section15.id == data["products"][i]["sds_section15_list"][j]["id"]
-            assert section15.law_id == 1000000
-            assert section15.regulation1_id == 2000000
-            assert section15.regulation2_id == 2000000
-            assert section15.regulation3_id == 2000000
-            assert section15.regulation4_id == 2000000
-            assert section15.regulation5_id == 2000000
+            assert section15.law_id == 100000000
+            assert section15.regulation1_id == 200000000
+            assert section15.regulation2_id == 200000000
+            assert section15.regulation3_id == 200000000
+            assert section15.regulation4_id == 200000000
+            assert section15.regulation5_id == 200000000
             assert section15.applicable == True
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
@@ -3879,12 +3879,12 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "id": section15.id,
                         "sds_id": section15.sds_id,
                         "sds_product_id": product.id,
-                        "law_id": 1000000,
-                        "regulation1_id": 2000000,
-                        "regulation2_id": 2000000,
-                        "regulation3_id": 2000000,
-                        "regulation4_id": 2000000,
-                        "regulation5_id": 2000000,
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "deleted_at": None,
                         "applicable": True,
                         "material_list": [
@@ -4273,12 +4273,12 @@ def test_update_company_sds_fail_with_other_company_user(
                         "id": section15.id,
                         "sds_id": section15.sds_id,
                         "sds_product_id": product.id,
-                        "law_id": 1000000,
-                        "regulation1_id": 2000000,
-                        "regulation2_id": 2000000,
-                        "regulation3_id": 2000000,
-                        "regulation4_id": 2000000,
-                        "regulation5_id": 2000000,
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "deleted_at": None,
                         "applicable": True,
                         "material_list": [
@@ -4469,12 +4469,12 @@ def test_get_company_sds_success(
             assert flash_point["measurement_method"] == f"{k}"
 
         for i, section15 in enumerate(product["sds_section15_list"]):
-            assert section15["law_id"] == 1000000
-            assert section15["regulation1_id"] == 2000000
-            assert section15["regulation2_id"] == 2000000
-            assert section15["regulation3_id"] == 2000000
-            assert section15["regulation4_id"] == 2000000
-            assert section15["regulation5_id"] == 2000000
+            assert section15["law_id"] == 100000000
+            assert section15["regulation1_id"] == 200000000
+            assert section15["regulation2_id"] == 200000000
+            assert section15["regulation3_id"] == 200000000
+            assert section15["regulation4_id"] == 200000000
+            assert section15["regulation5_id"] == 200000000
             assert section15["applicable"] is True
 
     assert response["sds"]["sds_section14"]["un_number"] == "1294"

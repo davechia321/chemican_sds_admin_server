@@ -2319,12 +2319,12 @@ def create_sds_assort() -> Sds:
                     schemas.sds_section15.SdsSection15Create(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        law_id=1000000,
-                        regulation1_id=2000000,
-                        regulation2_id=2000000,
-                        regulation3_id=2000000,
-                        regulation4_id=2000000,
-                        regulation5_id=2000000,
+                        law_id=100000000,
+                        regulation1_id=200000000,
+                        regulation2_id=200000000,
+                        regulation3_id=200000000,
+                        regulation4_id=200000000,
+                        regulation5_id=200000000,
                         applicable=True,
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
@@ -3380,12 +3380,12 @@ def create_sds_second_check_done() -> Sds:
                     schemas.sds_section15.SdsSection15Create(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        law_id=1000000,
-                        regulation1_id=2000000,
-                        regulation2_id=2000000,
-                        regulation3_id=2000000,
-                        regulation4_id=2000000,
-                        regulation5_id=2000000,
+                        law_id=100000000,
+                        regulation1_id=200000000,
+                        regulation2_id=200000000,
+                        regulation3_id=200000000,
+                        regulation4_id=200000000,
+                        regulation5_id=200000000,
                         applicable=True,
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
@@ -3730,12 +3730,12 @@ def create_sds_second_check_done2() -> Sds:
                     schemas.sds_section15.SdsSection15Create(
                         sds_id=customer_company_sds_uuid,
                         sds_product_id=None,
-                        law_id=1000000,
-                        regulation1_id=2000000,
-                        regulation2_id=2000000,
-                        regulation3_id=2000000,
-                        regulation4_id=2000000,
-                        regulation5_id=2000000,
+                        law_id=100000000,
+                        regulation1_id=200000000,
+                        regulation2_id=200000000,
+                        regulation3_id=200000000,
+                        regulation4_id=200000000,
+                        regulation5_id=200000000,
                         applicable=True,
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
