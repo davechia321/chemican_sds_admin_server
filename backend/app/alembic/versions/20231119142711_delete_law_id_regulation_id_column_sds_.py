@@ -299,7 +299,7 @@ def downgrade():
             WHEN regulation1_id = 200130004 THEN '第４号　可燃性物質類（可燃性物質、自然発火性物質、水反応可燃性物質） ; Class. 4 Combustible substances (combustible substances, spontaneous combustible substances, water-reactive combustible substances)'
             WHEN regulation1_id = 200130005 THEN '第５号　酸化性物質類（酸化性物質、有機過酸化物） ; Class. 5 Oxidizing substances (oxidizing substances, organic peroxides)'
             WHEN regulation1_id = 200130006 THEN '第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)'
-            WHEN regulation1_id = 200130007 THEN ''第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)'
+            WHEN regulation1_id = 200130007 THEN '第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)'
             WHEN regulation1_id = 200130008 THEN '第７号　放射性物質等 ; Class. 7 Radioactive substances, etc.'
             WHEN regulation1_id = 200130009 THEN '第８号　腐食性物質 ; Class. 8 Corrosive substances'
             WHEN regulation1_id = 200130010 THEN '第９号　その他の有害物件 ; Class. 9 Other harmful substances'
