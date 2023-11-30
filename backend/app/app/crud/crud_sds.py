@@ -1986,5 +1986,25 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sdses
 
+    def get_assort_sdses(
+            self, db: Session, specify_within_minutes: Optional[int] = None,
+    ) -> List[Sds]:
+        query = (
+            db.query(Sds)
+                .filter(Sds.status_id == StatusId.ASSORT)
+                .filter(Sds.deleted_at.is_(None))
+                .all()
+        )
+
+        if specify_within_minutes is not None:
+            target_datetime = datetime.datetime.now() - datetime.timedelta(minutes=specify_within_minutes)
+            query = db.query(Sds).filter(
+                Sds.status_id == StatusId.ASSORT,
+                Sds.created_at >= target_datetime,
+                Sds.deleted_at.is_(None),
+            ).all()
+
+        return query
+
 
 sds = CRUDSds(Sds)
