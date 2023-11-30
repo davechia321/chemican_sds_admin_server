@@ -289,18 +289,16 @@ UPDATE sds_section15
         WHEN law LIKE '%海洋汚染防止法%' AND regulation1 LIKE '%腐食性物質%' THEN 200110008
         WHEN law LIKE '%海洋汚染防止法%' AND regulation1 LIKE '%有害性物質%' THEN 200110009
         WHEN law LIKE '%海洋汚染防止法%' AND regulation1 LIKE '%危険物船舶運送及び貯蔵規則（危規則）%' THEN 200110010
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第３号　引火性液体%' THEN 200130000
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第１号　火薬類 ; Class. 1 Explosives%' THEN 200130001
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第２号　高圧ガス（引火性ガス、毒性ガス、その他のガス） ; Class. 2 High pressure gases (flammable gases, toxic gases, other gases)%' THEN 200130002
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第３号　引火性液体 ; Class. 3 Inflammable liquids%' THEN 200130003
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第４号　可燃性物質類（可燃性物質、自然発火性物質、水反応可燃性物質） ; Class. 4 Combustible substances (combustible substances, spontaneous combustible substances, water-reactive combustible substances)%' THEN 200130004
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第５号　酸化性物質類（酸化性物質、有機過酸化物） ; Class. 5 Oxidizing substances (oxidizing substances, organic peroxides)%' THEN 200130005
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)%' THEN 200130006
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)%' THEN 200130007
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第７号　放射性物質等 ; Class. 7 Radioactive substances, etc.%' THEN 200130008
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第８号　腐食性物質 ; Class. 8 Corrosive substances%' THEN 200130009
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第９号　その他の有害物件 ; Class. 9 Other harmful substances%' THEN 200130010
-        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第１０号　凶器 ; Class. 10 Weapons%' THEN 200130011
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第１号　火薬類 ; Class. 1 Explosives%' THEN 200130000
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第２号　高圧ガス（引火性ガス、毒性ガス、その他のガス） ; Class. 2 High pressure gases (flammable gases, toxic gases, other gases)%' THEN 200130001
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第３号　引火性液体 ; Class. 3 Inflammable liquids%' THEN 200130002
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第４号　可燃性物質類（可燃性物質、自然発火性物質、水反応可燃性物質） ; Class. 4 Combustible substances (combustible substances, spontaneous combustible substances, water-reactive combustible substances)%' THEN 200130003
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第５号　酸化性物質類（酸化性物質、有機過酸化物） ; Class. 5 Oxidizing substances (oxidizing substances, organic peroxides)%' THEN 200130004
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)%' THEN 200130005
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第７号　放射性物質等 ; Class. 7 Radioactive substances, etc.%' THEN 200130006
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第８号　腐食性物質 ; Class. 8 Corrosive substances%' THEN 200130007
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第９号　その他の有害物件 ; Class. 9 Other harmful substances%' THEN 200130008
+        WHEN law LIKE '%航空法%' AND regulation1 LIKE '%第１０号　凶器 ; Class. 10 Weapons%' THEN 200130009
         WHEN law LIKE '%港則法%' AND regulation1 LIKE '%その他の危険物・腐食性物質 ; Other Harmful or Corrosive Substances%' THEN 200140000
         WHEN law LIKE '%廃棄物処理法%' AND regulation1 LIKE '%特別管理産業廃棄物%' THEN 200150000
         WHEN law LIKE '%廃棄物処理法%' AND regulation1 LIKE '%産業廃棄物%' THEN 200150001
