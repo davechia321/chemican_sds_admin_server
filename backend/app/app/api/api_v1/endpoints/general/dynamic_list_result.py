@@ -1,7 +1,7 @@
 import os
 from datetime import datetime
 from io import BytesIO
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 from app import crud
 from app.api import deps
@@ -26,7 +26,18 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-def export_to_excel(dynamic_list_name: str, data: List[DynamicListResultInDBBaseForUser]) -> BytesIO:
+def find_dynamic_list_result_note(
+        dynamic_list_id: int,
+        dynamic_list_results: Union[List[DynamicListResultInDBBaseForUser], None] = None
+) -> str:
+    if dynamic_list_results:
+        for dynamic_list_result in dynamic_list_results:
+            if dynamic_list_result.dynamic_list_id == dynamic_list_id:
+                return dynamic_list_result.note
+    return ""
+
+
+def export_to_excel(dynamic_list_name: str, dynamic_list_id: int, data: List[DynamicListResultInDBBaseForUser]) -> BytesIO:
     template_path = "list_export.xlsx"
     wb = load_workbook(template_path)
     ws = wb.active
@@ -38,7 +49,7 @@ def export_to_excel(dynamic_list_name: str, data: List[DynamicListResultInDBBase
         ws[f"A{row_num}"] = dynamic_list_name
         ws[f"B{row_num}"] = item.sds.name
         ws[f"C{row_num}"] = " | ".join([product.name for product in item.sds.sds_products])
-        ws[f"D{row_num}"] = item.sds.note
+        ws[f"D{row_num}"] = find_dynamic_list_result_note(dynamic_list_id=dynamic_list_id, dynamic_list_results=item.sds.dynamic_list_result)
         ws[f"E{row_num}"] = item.cause
         ws[f"F{row_num}"] = item.sds.revised_at
         ws[f"G{row_num}"] = item.updated_at
@@ -88,7 +99,7 @@ def export_dynamic_list_result(
         if not dynamic_list_results:
             raise ValueError("指定されたIDのDynamicListResultは存在しません。")
 
-        excel_data = export_to_excel(dynamic_list_name=dynamic_list.name, data=dynamic_list_results)
+        excel_data = export_to_excel(dynamic_list_name=dynamic_list.name, dynamic_list_id=dynamic_list_id, data=dynamic_list_results)
         filename = f"dynamic_list_result_{dynamic_list_id}.xlsx"
 
         return StreamingResponse(excel_data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f"attachment; filename={filename}"})
@@ -163,3 +174,30 @@ def delete_dynamic_list_result(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
+
+
+@router.put("/{dynamic_list_id}/{sds_id}", response_model=DynamicListResultInDBBaseForUser)
+def update_dynamic_list_result(
+    *,
+    dynamic_list_id: int,
+    sds_id: str,
+    obj_in: DynamicListResultUpdate,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.is_whitelist_ip_return_user),
+) -> Any:
+    try:
+        dynamic_list_result = crud.dynamic_list_result.get_by_dynamic_list_id_and_sds_id(db=db, dynamic_list_id=dynamic_list_id, sds_id=sds_id)
+
+        if not dynamic_list_result:
+            raise ValueError("指定されたIDのDynamicListResultは存在しません。")
+
+        dynamic_list_result = crud.dynamic_list_result.update(db=db, obj_in=obj_in, db_obj=dynamic_list_result)
+        db.commit()
+    
+        return dynamic_list_result
+    
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(status_code=400, content="Bad Request",)
+    

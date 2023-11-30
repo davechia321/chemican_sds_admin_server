@@ -30,5 +30,6 @@ class DynamicListResult(BaseModel):
     )
     source = Column(Integer, nullable=False, server_default=str(SourceTypeId.BATCH.value))
     cause = Column(String, nullable=False, server_default="")
+    note = Column(String, nullable=False, server_default="")
 
     sds = relationship("Sds", back_populates="dynamic_list_result")
