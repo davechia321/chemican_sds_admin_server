@@ -142,6 +142,103 @@ https://timerex.net/s/t-shimizu_3545_314c/a9707360<br>
         )
 
 
+@router.post("/en/inquiry", response_model=schemas.Msg, status_code=201)
+def send_document(
+    first_name: str = Body(...),
+    last_name: str = Body(...),
+    middle_name: str = Body(...),
+    department: str = Body(...),
+    position: str = Body(...),
+    phone: str = Body(...),
+    company_name: str = Body(...),
+    email: EmailStr = Body(...),
+) -> Any:
+    """
+    Form:
+        user_name(str): お問い合わせした人の名前
+        company_name(str): お問い合わせした企業の名前
+        email(str): お問い合わせした人のemailアドレス
+        phone(str): お問い合わせした人の電話番号
+
+    Returns: メール送信の結果
+    """
+
+    try:
+        contact = api_search_contact_by_email(email)
+        contact_exists = contact.total > 0
+
+        if contact_exists:
+            contact_id = contact.results[0].id
+            hubspot_url = (
+                f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+            )
+        else:
+            service_name = "資料請求"
+            contact = create_new_contact(
+                mail=email,
+                company=company_name,
+                phone=phone,
+                firstname=first_name,
+                lastname=last_name,
+                service_name=service_name,
+            )
+
+            if contact is None:
+                hubspot_url = "Error：詳細を確認してください"
+            else:
+                contact_id = contact.id
+                hs_lead_status = contact.properties.get("hs_lead_status")
+                # hs_lead_statusがNoneの場合のみステータスをPAPERに変更する
+                if hs_lead_status is None:
+                    contact = api_update_contact_status(
+                        contact_id=contact_id, status="PAPER"
+                    )
+                hubspot_url = (
+                    f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
+                )
+
+        sendSlackNotification(
+            url=settings.SLACK_WEBHOOK_URL_INQUIRY,
+            text=f"サービス資料の問い合わせがありました\n企業名: {company_name}\n氏名: {last_name + first_name}\nEmail: {email}\n部署名: {department}\n役職: {position}\n電話番号: {phone}\nHubspot URL: {hubspot_url}",  # noqa
+        )
+        send_email(
+            toList=[email],
+            subject=f"Inquiry Regarding Chemican",
+            files=[],
+            mime_type="html",
+            content=f"""Dear {first_name}.<br>
+<br>
+I trust this message finds you well. <br>We recently received an inquiry through our website regarding Chemican, an AI-OCR for Safety Data Sheets. <br>I'm reaching out personally to address any queries and offer additional information.
+<br>
+<br>
+We take great pride in our ability to ensure precise data extraction and our advantage in identifying potential regulatory violations.<br>
+I would be thrilled to delve deeper into the capabilities of Chemican and provide answers to any questions you may have.<br>
+To facilitate this, we can schedule a brief (15-minute) online meeting at a time that suits you. <br>Please select a suitable date and time from my Calendly.<br>
+https://calendly.com/chemican_schedule/60min<br>
+<br>
+We eagerly anticipate the opportunity to assist you and deliver customized solutions that align with your requirements.<br>
+Best regards,
+<br>
+<br>
+---<br>
+Tosh Shimizu<br>
+CEO<br>
+Chemican Inc.<br>
+t-shimizu@chemican.net<br>
+""",
+        )
+
+        res = jsonable_encoder({"message": "success"})
+        return JSONResponse(content=res)
+
+    except Exception as e:
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=400,
+            content="Bad Request",
+        )
+
+
 @router.post("/quotation", response_model=schemas.Msg, status_code=201)
 def post_quotation(
     user_name: str = Body(..., min_length=1),
