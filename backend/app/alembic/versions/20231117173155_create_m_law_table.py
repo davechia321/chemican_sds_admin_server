@@ -1,7 +1,7 @@
 """create_m_law_table
 
 Revision ID: 5e1a348f12ff
-Revises: fa2b33b2578e
+Revises: gp2b33b8978e
 Create Date: 2023-11-17 17:31:55.547080
 
 """
@@ -12,7 +12,7 @@ from sqlalchemy.sql.functions import current_timestamp
 
 # revision identifiers, used by Alembic.
 revision = '5e1a348f12ff'
-down_revision = 'fa2b33b2578e'
+down_revision = 'gp2b33b8978e'
 branch_labels = None
 depends_on = None
 
