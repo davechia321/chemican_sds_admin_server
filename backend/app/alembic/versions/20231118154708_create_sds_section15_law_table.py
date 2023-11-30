@@ -311,42 +311,42 @@ UPDATE sds_section15
         WHEN law LIKE '%労働基準法%' AND regulation1 LIKE '%エポキシ樹脂の硬化剤による健康障害防止%' THEN 200250000
     ELSE 0 END,        
     regulation2_id = CASE
-        WHEN regulation2 LIKE '%発火性%' THEN 300020000
-        WHEN regulation2 LIKE '%酸化性%' THEN 300020001
-        WHEN regulation2 LIKE '%可燃性ガス%' THEN 300020002
-        WHEN regulation2 LIKE '%引火性%' THEN 300020003
-        WHEN regulation2 LIKE '%第一類特定化学物質%' THEN 300020004
-        WHEN regulation2 LIKE '%第二類特定化学物質%' THEN 300020005
-        WHEN regulation2 LIKE '%第三類特定化学物質%' THEN 300020006
-        WHEN regulation2 LIKE '%第一種有機溶剤%' THEN 300020007
-        WHEN regulation2 LIKE '%第二種有機溶剤%' THEN 300020008
-        WHEN regulation2 LIKE '%第三種有機溶剤%' THEN 300020009
-        WHEN regulation2 LIKE '%既存化学物質%' THEN 300020010
-        WHEN regulation2 LIKE '%新規届出化学物質%' THEN 300020011
-        WHEN regulation2 LIKE '%爆発性%' THEN 300020012
-        WHEN regulation2 LIKE '%自然発火性及び禁水性物質%' THEN 300040000
-        WHEN regulation2 LIKE '%自己反応性物質%' THEN 300040001
-        WHEN regulation2 LIKE '%酸化性固体%' THEN 300040002
-        WHEN regulation2 LIKE '%酸化性液体%' THEN 300040003
-        WHEN regulation2 LIKE '%可燃性固体%' THEN 300040004
-        WHEN regulation2 LIKE '%引火性液体%' THEN 300040005
-        WHEN regulation2 LIKE '%施行規則第194条危険物告示別表第1%' THEN 300130000
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%発火性%' THEN 300020000
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%酸化性%' THEN 300020001
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%可燃性ガス%' THEN 300020002
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%引火性%' THEN 300020003
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%第一類特定化学物質%' THEN 300020004
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%第二類特定化学物質%' THEN 300020005
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%第三類特定化学物質%' THEN 300020006
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%第一種有機溶剤%' THEN 300020007
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%第二種有機溶剤%' THEN 300020008
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%第三種有機溶剤%' THEN 300020009
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%既存化学物質%' THEN 300020010
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%新規届出化学物質%' THEN 300020011
+        WHEN law LIKE '%安衛法%' AND regulation2 LIKE '%爆発性%' THEN 300020012
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%自然発火性及び禁水性物質%' THEN 300040000
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%自己反応性物質%' THEN 300040001
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%酸化性固体%' THEN 300040002
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%酸化性液体%' THEN 300040003
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%可燃性固体%' THEN 300040004
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%引火性液体%' THEN 300040005
+        WHEN law LIKE '%航空法%' AND regulation2 LIKE '%施行規則第194条危険物告示別表第1%' THEN 300130000
     ELSE 0 END,        
     regulation3_id = CASE
-        WHEN regulation2 LIKE '%第1種%' THEN 400040000
-        WHEN regulation2 LIKE '%第2種%' THEN 400040001
-        WHEN regulation2 LIKE '%第3種%' THEN 400040002
-        WHEN regulation2 LIKE '%特殊引火物%' THEN 400040003
-        WHEN regulation2 LIKE '%アルコール類%' THEN 400040004
-        WHEN regulation2 LIKE '%第1石油類%' THEN 400040005
-        WHEN regulation2 LIKE '%第2石油類%' THEN 400040006
-        WHEN regulation2 LIKE '%第3石油類%' THEN 400040007
-        WHEN regulation2 LIKE '%第4石油類%' THEN 400040008
-        WHEN regulation2 LIKE '%動植物油類%' THEN 400040009
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%第1種%' THEN 400040000
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%第2種%' THEN 400040001
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%第3種%' THEN 400040002
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%特殊引火物%' THEN 400040003
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%アルコール類%' THEN 400040004
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%第1石油類%' THEN 400040005
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%第2石油類%' THEN 400040006
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%第3石油類%' THEN 400040007
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%第4石油類%' THEN 400040008
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%動植物油類%' THEN 400040009
     ELSE 0 END,        
     regulation4_id = CASE
-        WHEN regulation2 LIKE '%非水溶性%' THEN 500040000
-        WHEN regulation2 LIKE '%水溶性%' THEN 500040001
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%非水溶性%' THEN 500040000
+        WHEN law LIKE '%消防法%' AND regulation2 LIKE '%水溶性%' THEN 500040001
     ELSE 0 END, 
     regulation5_id = 0;
                """)
