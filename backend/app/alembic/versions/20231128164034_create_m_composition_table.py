@@ -1,7 +1,7 @@
 """create_m_composition_table
 
 Revision ID: aa03514743d2
-Revises: f10537a50fe4
+Revises: c7c4405e2b05
 Create Date: 2023-11-28 16:40:34.065869
 
 """
@@ -12,7 +12,7 @@ from sqlalchemy.sql.functions import current_timestamp
 
 # revision identifiers, used by Alembic.
 revision = 'aa03514743d2'
-down_revision = 'f10537a50fe4'
+down_revision = 'c7c4405e2b05'
 branch_labels = None
 depends_on = None
 
