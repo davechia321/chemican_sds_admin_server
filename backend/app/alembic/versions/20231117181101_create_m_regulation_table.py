@@ -690,50 +690,42 @@ def upgrade():
             },
             {
                 "id": 200130000,
-                "name": "第３号　引火性液体 ; Class. 3 Inflammable liquids",
-            },
-            {
-                "id": 200130001,
                 "name": "第１号　火薬類 ; Class. 1 Explosives",
             },
             {
-                "id": 200130002,
+                "id": 200130001,
                 "name": "第２号　高圧ガス（引火性ガス、毒性ガス、その他のガス） ; Class. 2 High pressure gases (flammable gases, toxic gases, other gases)",
             },
             {
-                "id": 200130003,
+                "id": 200130002,
                 "name": "第３号　引火性液体 ; Class. 3 Inflammable liquids",
             },
             {
-                "id": 200130004,
+                "id": 200130003,
                 "name": "第４号　可燃性物質類（可燃性物質、自然発火性物質、水反応可燃性物質） ; Class. 4 Combustible substances (combustible substances, spontaneous combustible substances, water-reactive combustible substances)",
             },
             {
-                "id": 200130005,
+                "id": 200130004,
                 "name": "第５号　酸化性物質類（酸化性物質、有機過酸化物） ; Class. 5 Oxidizing substances (oxidizing substances, organic peroxides)",
             },
             {
-                "id": 200130006,
+                "id": 200130005,
                 "name": "第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)",
             },
             {
-                "id": 200130007,
-                "name": "'第６号　毒物類（毒物、病毒を移しやすい物質） ; Class. 6 PoisoClassus substances (poisoClassus substances, substances that can easily transfer disease or poison)",
-            },
-            {
-                "id": 200130008,
+                "id": 200130006,
                 "name": "第７号　放射性物質等 ; Class. 7 Radioactive substances, etc.",
             },
             {
-                "id": 200130009,
+                "id": 200130007,
                 "name": "第８号　腐食性物質 ; Class. 8 Corrosive substances",
             },
             {
-                "id": 200130010,
+                "id": 200130008,
                 "name": "第９号　その他の有害物件 ; Class. 9 Other harmful substances",
             },
             {
-                "id": 200130011,
+                "id": 200130009,
                 "name": "第１０号　凶器 ; Class. 10 Weapons",
             },
             {
