@@ -79,12 +79,12 @@ class SdsSection15MaterialDelete(SdsSection15MaterialBase):
 class SdsSection15Base(BaseModel):
     sds_id: Optional[str]
     sds_product_id: Optional[int]
-    law: str
-    regulation1: str
-    regulation2: str
-    regulation3: str
-    regulation4: str
-    regulation5: str
+    law_id: int
+    regulation1_id: int
+    regulation2_id: int
+    regulation3_id: int
+    regulation4_id: int
+    regulation5_id: int
     applicable: bool
     material_list: List[SdsSection15MaterialBase]
     deleted_at: Optional[datetime] = None
@@ -95,12 +95,12 @@ class SdsSection15Create(SdsSection15Base):
     id: Optional[int] = None
     sds_id: Optional[str] = None
     sds_product_id: Optional[int]
-    law: str
-    regulation1: str
-    regulation2: str
-    regulation3: str
-    regulation4: str
-    regulation5: str
+    law_id: int
+    regulation1_id: int
+    regulation2_id: int
+    regulation3_id: int
+    regulation4_id: int
+    regulation5_id: int
     applicable: bool
     material_list: List[SdsSection15MaterialCreate]
     deleted_at: Optional[datetime] = None
@@ -111,12 +111,12 @@ class SdsSection15Update(SdsSection15Base):
     id: Optional[int]
     sds_id: Optional[str]
     sds_product_id: Optional[int]
-    law: str
-    regulation1: str
-    regulation2: str
-    regulation3: str
-    regulation4: str
-    regulation5: str
+    law_id: int
+    regulation1_id: int
+    regulation2_id: int
+    regulation3_id: int
+    regulation4_id: int
+    regulation5_id: int
     applicable: bool
     material_list: List[SdsSection15MaterialUpdate]
     deleted_at: Optional[datetime] = None
@@ -127,12 +127,12 @@ class SdsSection15Delete(SdsSection15Base):
     id: Optional[int] = None
     sds_id: Optional[str] = None
     sds_product_id: Optional[int]
-    law: str
-    regulation1: str
-    regulation2: str
-    regulation3: str
-    regulation4: str
-    regulation5: str
+    law_id: int
+    regulation1_id: int
+    regulation2_id: int
+    regulation3_id: int
+    regulation4_id: int
+    regulation5_id: int
     applicable: bool
     material_list: List[SdsSection15MaterialDelete]
     deleted_at: Optional[datetime] = None

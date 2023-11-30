@@ -593,7 +593,8 @@ def test_update_company_success(
         headers=normal_user_token_headers,
     )
 
-    updated_company = crud.company.get_by_uuid(db=db, uuid=create_company.uuid,)
+    updated_company = crud.company.get_by_uuid(
+        db=db, uuid=create_company.uuid,)
     if updated_company is None:
         raise Exception
 
@@ -781,10 +782,12 @@ def test_create_company_subscription_schedule_success_without_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert re.search(pattern_customer_id,
+                     updated_company.customer_id,) is not None
     assert updated_company.name == create_company.name
     assert updated_company.phone == create_company.phone
-    assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
+    assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(
+        1664005847)
     assert updated_company.plan_id == PlanId.FREE
     assert updated_company.deleted_at is None
     assert updated_company.subscription_id == customer_company_subscription_id
@@ -899,10 +902,12 @@ def test_create_company_subscription_schedule_success_with_coupon(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid) is not None
-    assert re.search(r"cus_[0-9a-zA-Z]{13}", updated_company.customer_id,) is not None
+    assert re.search(r"cus_[0-9a-zA-Z]{13}",
+                     updated_company.customer_id,) is not None
     assert updated_company.name == create_company.name
     assert updated_company.phone == create_company.phone
-    assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(1664005847)
+    assert updated_company.next_paid_at == datetime.datetime.fromtimestamp(
+        1664005847)
     assert updated_company.plan_id == PlanId.FREE
     assert updated_company.deleted_at is None
     assert updated_company.subscription_id == customer_company_subscription_id
@@ -1081,7 +1086,8 @@ def test_update_company_subscription_schedule_success_with_upgrade(
 
     assert r.status_code == 200
 
-    company = crud.company.get_by_uuid(db=db, uuid=create_subscribed_free_company.uuid,)
+    company = crud.company.get_by_uuid(
+        db=db, uuid=create_subscribed_free_company.uuid,)
     assert company is not None
 
     assert re.search(pattern_uuid, company.uuid,) is not None
@@ -1208,7 +1214,8 @@ def test_delete_company_success(
     )
 
     assert re.search(pattern_uuid, updated_company.uuid,) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert re.search(pattern_customer_id,
+                     updated_company.customer_id,) is not None
     assert updated_company.name == create_subscribed_free_company.name
     assert updated_company.phone == create_subscribed_free_company.phone
     assert updated_company.uuid == create_subscribed_free_company.uuid
@@ -1247,7 +1254,8 @@ def test_delete_company_success_with_payment_is_already_empty(
     assert 200 == r.status_code
 
     assert re.search(pattern_uuid, updated_company.uuid,) is not None
-    assert re.search(pattern_customer_id, updated_company.customer_id,) is not None
+    assert re.search(pattern_customer_id,
+                     updated_company.customer_id,) is not None
     assert updated_company.name == create_subscribed_free_company.name
     assert updated_company.phone == create_subscribed_free_company.phone
     assert updated_company.uuid == create_subscribed_free_company.uuid
@@ -2241,14 +2249,17 @@ def test_get_company_sdses_success(
         assert sds["sds_products"][0]["sds_section2_label"] is None
         assert sds["sds_products"][0]["sds_section2_ghs"] is None
         assert (
-            len(sds["sds_products"][0]["sds_section2_ghs_reproductive_toxicities"]) == 0
+            len(sds["sds_products"][0]
+                ["sds_section2_ghs_reproductive_toxicities"]) == 0
         )
         assert (
-            len(sds["sds_products"][0]["sds_section2_ghs_toxicity_repeated_exposures"])
+            len(sds["sds_products"][0]
+                ["sds_section2_ghs_toxicity_repeated_exposures"])
             == 0
         )
         assert (
-            len(sds["sds_products"][0]["sds_section2_ghs_toxicity_single_exposures"])
+            len(sds["sds_products"][0]
+                ["sds_section2_ghs_toxicity_single_exposures"])
             == 0
         )
 
@@ -2568,7 +2579,8 @@ def test_delete_company_sdses_success_no_effect_to_other_company_sds(
         headers=normal_user_token_headers,
     )
 
-    own_sdses = crud.sds.get_sdses(db, company_id=create_company.uuid, has_product=True)
+    own_sdses = crud.sds.get_sdses(
+        db, company_id=create_company.uuid, has_product=True)
     other_company_sdses = crud.sds.get_sdses(
         db, company_id=create_subscribed_free_other_company.uuid, has_product=True
     )
@@ -3135,12 +3147,12 @@ def test_update_company_sds_success(
                         "id": section15.id,
                         "sds_id": section15.sds_id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [
@@ -3148,23 +3160,23 @@ def test_update_company_sds_success(
                                 "id": material.id,
                                 "sds_id": material.sds_id,
                                 "sds_section15_id": material.sds_section15_id,
-                                "material_name": f"生石灰0{i}",
+                                "material_name": f"生石灰0{j}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
                                         "sds_id": cas.sds_id,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
-                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "cas_number": f"{k}{k}{k}-{k}{k}{k}-{k}{k}{k}",
                                         "deleted_at": None,
                                     }
-                                    for j, cas in enumerate(material.cas_list)
+                                    for k, cas in enumerate(material.cas_list)
                                 ],
                             }
-                            for i, material in enumerate(section15.material_list)
+                            for j, material in enumerate(section15.material_list)
                         ],
                     }
-                    for section15 in product.sds_section15_list
+                    for i, section15 in enumerate(product.sds_section15_list)
                 ],
             }
             for product in create_sds_second_check_done.sds_products
@@ -3185,10 +3197,12 @@ def test_update_company_sds_success(
             .options(subqueryload(SdsProduct.sds_section2_ghs))
             .options(subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities))
             .options(
-                subqueryload(SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
+                subqueryload(
+                    SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
             )
             .options(
-                subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                subqueryload(
+                    SdsProduct.sds_section2_ghs_toxicity_single_exposures)
             )
             .options(
                 subqueryload(SdsProduct.sds_section3).options(
@@ -3365,7 +3379,8 @@ def test_update_company_sds_success(
             == data["products"][i]["sds_section2_label"]["signal_words"]
         )
 
-        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        product.sds_section2_ghs_reproductive_toxicities.sort(
+            key=lambda x: x.id)
         assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert (
             product.sds_section2_ghs_reproductive_toxicities[0].text
@@ -3503,12 +3518,12 @@ def test_update_company_sds_success(
         assert len(product.sds_section15_list) == 1
         for j, section15 in enumerate(product.sds_section15_list):
             assert section15.id == data["products"][i]["sds_section15_list"][j]["id"]
-            assert section15.law == "化審法"
-            assert section15.regulation1 == "regulation1"
-            assert section15.regulation2 == "regulation2"
-            assert section15.regulation3 == "regulation3"
-            assert section15.regulation4 == "regulation4"
-            assert section15.regulation5 == "regulation5"
+            assert section15.law_id == 100000000
+            assert section15.regulation1_id == 200000000
+            assert section15.regulation2_id == 200000000
+            assert section15.regulation3_id == 200000000
+            assert section15.regulation4_id == 200000000
+            assert section15.regulation5_id == 200000000
             assert section15.applicable == True
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
@@ -3864,12 +3879,12 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                         "id": section15.id,
                         "sds_id": section15.sds_id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "deleted_at": None,
                         "applicable": True,
                         "material_list": [
@@ -3877,23 +3892,23 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                                 "id": material.id,
                                 "sds_id": material.sds_id,
                                 "sds_section15_id": material.sds_section15_id,
-                                "material_name": f"生石灰0{i}",
+                                "material_name": f"生石灰0{j}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
                                         "sds_id": cas.sds_id,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
-                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "cas_number": f"{k}{k}{k}-{k}{k}{k}-{k}{k}{k}",
                                         "deleted_at": None,
                                     }
-                                    for j, cas in enumerate(material.cas_list)
+                                    for k, cas in enumerate(material.cas_list)
                                 ],
                             }
-                            for i, material in enumerate(section15.material_list)
+                            for j, material in enumerate(section15.material_list)
                         ],
                     }
-                    for section15 in product.sds_section15_list
+                    for i, section15 in enumerate(product.sds_section15_list)
                 ],
             }
             for product in create_sds_assort.sds_products
@@ -4258,12 +4273,12 @@ def test_update_company_sds_fail_with_other_company_user(
                         "id": section15.id,
                         "sds_id": section15.sds_id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "deleted_at": None,
                         "applicable": True,
                         "material_list": [
@@ -4271,23 +4286,23 @@ def test_update_company_sds_fail_with_other_company_user(
                                 "id": material.id,
                                 "sds_id": material.sds_id,
                                 "sds_section15_id": material.sds_section15_id,
-                                "material_name": f"生石灰0{i}",
+                                "material_name": f"生石灰0{j}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
                                         "sds_id": cas.sds_id,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
-                                        "cas_number": f"{j}{j}{j}-{j}{j}{j}-{j}{j}{j}",
+                                        "cas_number": f"{k}{k}{k}-{k}{k}{k}-{k}{k}{k}",
                                         "deleted_at": None,
                                     }
-                                    for j, cas in enumerate(material.cas_list)
+                                    for k, cas in enumerate(material.cas_list)
                                 ],
                             }
-                            for i, material in enumerate(section15.material_list)
+                            for j, material in enumerate(section15.material_list)
                         ],
                     }
-                    for section15 in product.sds_section15_list
+                    for i, section15 in enumerate(product.sds_section15_list)
                 ],
             }
             for product in create_sds_assort.sds_products
@@ -4346,7 +4361,8 @@ def test_get_company_sds_success(
     for product in response["sds"]["sds_products"]:
         assert len(product["sds_section8_jsoh_list"]) == 1
         assert len(product["sds_section2_ghs_reproductive_toxicities"]) == 1
-        assert len(product["sds_section2_ghs_toxicity_repeated_exposures"]) == 1
+        assert len(
+            product["sds_section2_ghs_toxicity_repeated_exposures"]) == 1
         assert len(product["sds_section2_ghs_toxicity_single_exposures"]) == 1
 
         assert product["sds_section2_label"]["bomb"] == False
@@ -4452,13 +4468,13 @@ def test_get_company_sds_success(
             assert flash_point["flash_point_inequality_sign"] == k
             assert flash_point["measurement_method"] == f"{k}"
 
-        for section15 in product["sds_section15_list"]:
-            assert section15["law"] == "law"
-            assert section15["regulation1"] == "regulation1"
-            assert section15["regulation2"] == "regulation2"
-            assert section15["regulation3"] == "regulation3"
-            assert section15["regulation4"] == "regulation4"
-            assert section15["regulation5"] == "regulation5"
+        for i, section15 in enumerate(product["sds_section15_list"]):
+            assert section15["law_id"] == 100000000
+            assert section15["regulation1_id"] == 200000000
+            assert section15["regulation2_id"] == 200000000
+            assert section15["regulation3_id"] == 200000000
+            assert section15["regulation4_id"] == 200000000
+            assert section15["regulation5_id"] == 200000000
             assert section15["applicable"] is True
 
     assert response["sds"]["sds_section14"]["un_number"] == "1294"

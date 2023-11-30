@@ -340,12 +340,12 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                     {
                         "id": 0,
                         "sds_product_id": 0,
-                        "law": f"{i}{j}",
-                        "regulation1": f"{i}{j}",
-                        "regulation2": f"{i}{j}",
-                        "regulation3": f"{i}{j}",
-                        "regulation4": f"{i}{j}",
-                        "regulation5": f"{i}{j}",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [
@@ -573,12 +573,12 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
         assert len(product.sds_section15_list) == 3
         product.sds_section15_list.sort(key=lambda x: x.id)
         for j, section15 in enumerate(product.sds_section15_list):
-            assert section15.law == f"{i}{j}"
-            assert section15.regulation1 == f"{i}{j}"
-            assert section15.regulation2 == f"{i}{j}"
-            assert section15.regulation3 == f"{i}{j}"
-            assert section15.regulation4 == f"{i}{j}"
-            assert section15.regulation5 == f"{i}{j}"
+            assert section15.law_id == 100000000
+            assert section15.regulation1_id == 200000000
+            assert section15.regulation2_id == 200000000
+            assert section15.regulation3_id == 200000000
+            assert section15.regulation4_id == 200000000
+            assert section15.regulation5_id == 200000000
             assert section15.applicable is True
             section15.material_list.sort(key=lambda x: x.id)
             for k, material in enumerate(section15.material_list):
@@ -909,12 +909,12 @@ def test_admin_update_admin_sds_fail_with_completed(
                     {
                         "id": section15.id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [
@@ -1270,12 +1270,12 @@ def test_admin_update_admin_sds_fail_with_processed(
                     {
                         "id": section15.id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [
@@ -1633,12 +1633,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
                     {
                         "id": section15.id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [
@@ -2000,12 +2000,12 @@ def test_admin_update_admin_sds_success_with_admin_user(
         assert len(product.sds_section15_list) == 1
         for j, section15 in enumerate(product.sds_section15_list):
             assert section15.id == data["products"][i]["sds_section15_list"][j]["id"]
-            assert section15.law == "化審法"
-            assert section15.regulation1 == "regulation1"
-            assert section15.regulation2 == "regulation2"
-            assert section15.regulation3 == "regulation3"
-            assert section15.regulation4 == "regulation4"
-            assert section15.regulation5 == "regulation5"
+            assert section15.law_id == 100000000
+            assert section15.regulation1_id == 200000000
+            assert section15.regulation2_id == 200000000
+            assert section15.regulation3_id == 200000000
+            assert section15.regulation4_id == 200000000
+            assert section15.regulation5_id == 200000000
             assert section15.applicable == True
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
@@ -2359,12 +2359,12 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                     {
                         "id": section15.id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [
@@ -2724,12 +2724,12 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         assert len(product.sds_section15_list) == 1
         for j, section15 in enumerate(product.sds_section15_list):
             assert section15.id == data["products"][i]["sds_section15_list"][j]["id"]
-            assert section15.law == "化審法"
-            assert section15.regulation1 == "regulation1"
-            assert section15.regulation2 == "regulation2"
-            assert section15.regulation3 == "regulation3"
-            assert section15.regulation4 == "regulation4"
-            assert section15.regulation5 == "regulation5"
+            assert section15.law_id == 100000000
+            assert section15.regulation1_id == 200000000
+            assert section15.regulation2_id == 200000000
+            assert section15.regulation3_id == 200000000
+            assert section15.regulation4_id == 200000000
+            assert section15.regulation5_id == 200000000
             assert section15.applicable == True
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
@@ -3083,12 +3083,12 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                     {
                         "id": section15.id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [
@@ -3449,12 +3449,12 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         assert len(product.sds_section15_list) == 1
         for j, section15 in enumerate(product.sds_section15_list):
             assert section15.id == data["products"][i]["sds_section15_list"][j]["id"]
-            assert section15.law == "化審法"
-            assert section15.regulation1 == "regulation1"
-            assert section15.regulation2 == "regulation2"
-            assert section15.regulation3 == "regulation3"
-            assert section15.regulation4 == "regulation4"
-            assert section15.regulation5 == "regulation5"
+            assert section15.law_id == 100000000
+            assert section15.regulation1_id == 200000000
+            assert section15.regulation2_id == 200000000
+            assert section15.regulation3_id == 200000000
+            assert section15.regulation4_id == 200000000
+            assert section15.regulation5_id == 200000000
             assert section15.applicable == True
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
@@ -3808,12 +3808,12 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                     {
                         "id": section15.id,
                         "sds_product_id": product.id,
-                        "law": "化審法",
-                        "regulation1": "regulation1",
-                        "regulation2": "regulation2",
-                        "regulation3": "regulation3",
-                        "regulation4": "regulation4",
-                        "regulation5": "regulation5",
+                        "law_id": 100000000,
+                        "regulation1_id": 200000000,
+                        "regulation2_id": 200000000,
+                        "regulation3_id": 200000000,
+                        "regulation4_id": 200000000,
+                        "regulation5_id": 200000000,
                         "applicable": True,
                         "deleted_at": None,
                         "material_list": [

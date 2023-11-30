@@ -860,12 +860,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         SdsSection15(
                             sds_id=obj_in.uuid,
                             sds_product_id=0,
-                            law=section15.law,
-                            regulation1=section15.regulation1,
-                            regulation2=section15.regulation2,
-                            regulation3=section15.regulation3,
-                            regulation4=section15.regulation4,
-                            regulation5=section15.regulation5,
+                            law_id=section15.law_id,
+                            regulation1_id=section15.regulation1_id,
+                            regulation2_id=section15.regulation2_id,
+                            regulation3_id=section15.regulation3_id,
+                            regulation4_id=section15.regulation4_id,
+                            regulation5_id=section15.regulation5_id,
                             applicable=section15.applicable,
                             material_list=[
                                 SdsSection15Material(
@@ -1037,12 +1037,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection15(
                                 sds_id=obj_in.uuid,
                                 sds_product_id=0,
-                                law=section15.law,
-                                regulation1=section15.regulation1,
-                                regulation2=section15.regulation2,
-                                regulation3=section15.regulation3,
-                                regulation4=section15.regulation4,
-                                regulation5=section15.regulation5,
+                                law_id=section15.law_id,
+                                regulation1_id=section15.regulation1_id,
+                                regulation2_id=section15.regulation2_id,
+                                regulation3_id=section15.regulation3_id,
+                                regulation4_id=section15.regulation4_id,
+                                regulation5_id=section15.regulation5_id,
                                 applicable=section15.applicable,
                                 material_list=[
                                     SdsSection15Material(
@@ -1665,12 +1665,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     SdsSection15(
                         sds_id=obj_in.uuid,
                         sds_product_id=0,
-                        law=section15.law,
-                        regulation1=section15.regulation1,
-                        regulation2=section15.regulation2,
-                        regulation3=section15.regulation3,
-                        regulation4=section15.regulation4,
-                        regulation5=section15.regulation5,
+                        law_id=section15.law_id,
+                        regulation1_id=section15.regulation1_id,
+                        regulation2_id=section15.regulation2_id,
+                        regulation3_id=section15.regulation3_id,
+                        regulation4_id=section15.regulation4_id,
+                        regulation5_id=section15.regulation5_id,
                         applicable=section15.applicable,
                         material_list=[
                             SdsSection15Material(
