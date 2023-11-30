@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from app.schemas.sds_product import (SdsProductBase, SdsProductCreate,
                                      SdsProductUpdate)
@@ -122,12 +122,24 @@ class SdsProductForUser(BaseModel):
         orm_mode = True
 
 
+class CreatedUser(BaseModel):
+    first_name: str
+    middle_name: str
+    last_name: str
+    department: str
+
+    class Config:
+        orm_mode = True
+
+
 class SdsForUser(BaseModel):
     uuid: str
     name: str
     replaced_name: str
     timestamp: int
     company_id: str
+    created_department: Optional[str] = None
+    created_user: Optional[CreatedUser] = None
     updated_by: str
     note: str
     status_id: int

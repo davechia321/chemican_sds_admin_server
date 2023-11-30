@@ -7,7 +7,7 @@ from app.models.sds import Sds
 from app.schemas.dynamic_list_result import (DynamicListResultCreate,
                                              DynamicListResultUpdate)
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, subqueryload
 
 
 class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate, DynamicListResultUpdate]):
@@ -24,7 +24,12 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
     def get_multi_by_dynamic_list_id_and_company_id(self, db: Session, dynamic_list_id: int, company_id: str) -> List[DynamicListResult]:
         return (
             db.query(DynamicListResult)
-            .options(joinedload(DynamicListResult.sds).joinedload(Sds.sds_products))
+            .options(
+                joinedload(DynamicListResult.sds)
+                .subqueryload(Sds.created_user),
+                joinedload(DynamicListResult.sds)
+                .joinedload(Sds.sds_products)
+            )
             .filter(
                 DynamicListResult.dynamic_list_id == dynamic_list_id,
                 DynamicListResult.company_id == company_id,
