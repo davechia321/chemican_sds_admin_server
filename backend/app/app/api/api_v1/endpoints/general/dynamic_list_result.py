@@ -53,8 +53,8 @@ def export_to_excel(dynamic_list_name: str, dynamic_list_id: int, data: List[Dyn
         ws[f"E{row_num}"] = item.cause
         ws[f"F{row_num}"] = item.sds.revised_at
         ws[f"G{row_num}"] = item.updated_at
-        ws[f"H{row_num}"] = f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name}  部署: {item.sds.created_user.department}"
-        ws[f"I{row_num}"] = item.sds.created_department
+        ws[f"H{row_num}"] = f"{item.sds.created_user.last_name} {item.sds.created_user.middle_name} {item.sds.created_user.first_name}  部署: {item.sds.created_user.department}" if item.sds.created_user else ""
+        ws[f"I{row_num}"] = item.sds.created_department if item.sds.created_department else ""
         ws[f"J{row_num}"] = f"{os.getenv('ORIGIN_URL')}/#/dashboard/dynamic/list/{item.dynamic_list_id}?uuid={item.sds.uuid}"
         
         row_num += 1
