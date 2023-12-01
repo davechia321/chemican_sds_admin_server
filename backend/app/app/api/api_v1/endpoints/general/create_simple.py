@@ -25,6 +25,16 @@ def remove_last_pdf_extension(s: str) -> str:
     return s
 
 
+def zip_files(directory, zip_filename):
+    with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:
+        for root, _, files in os.walk(directory):
+            for file in files:
+                if file != os.path.basename(zip_filename):
+                    file_path = os.path.join(root, file)
+                    encoded_file_name = file.encode('cp932', 'ignore').decode('cp932')
+                    zipf.write(file_path, encoded_file_name)
+
+
 def create_work_step_txt(temp_dir, sds, cas_count, cannot_create_count):
     content = (
         "対象SDSのうちCAS番号が記載されているもののみを出力します。\n\n"
@@ -99,13 +109,7 @@ def get_create_simple_files(
 
         zip_filename = f"CREATE SIMPLE.zip"
         zip_path = os.path.join(temp_dir, zip_filename)
-        with zipfile.ZipFile(zip_path, 'w') as zipf:
-            for root, _, files in os.walk(temp_dir):
-                for file in files:
-                    if file != zip_filename:
-                        file_to_add = os.path.join(root, file)
-                        zipf.write(file_to_add, os.path.basename(file_to_add))
-
+        zip_files(temp_dir, zip_path)
 
         return FileResponse(zip_path, headers={"Content-Disposition": f"attachment; filename={zip_filename}"})
 
