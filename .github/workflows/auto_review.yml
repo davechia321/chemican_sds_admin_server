@@ -1,0 +1,37 @@
+name: Pull Request Review by OpenAI
+
+on:
+  push:
+    branches-ignore:
+      - develop
+    paths:
+      - server/**  
+  
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+    branches:
+      - master
+
+
+jobs:
+  review:
+    name: Auto Review by OpenAI
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      
+    steps:
+      - uses: actions/checkout@v3
+
+                      
+      - uses: freeedcom/ai-codereviewer@v2.7.0    
+        if: github.event_name == 'pull_request'
+        continue-on-error: false
+        with:
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            OPENAI_API_KEY: ${{ secrets.OPEN_AI_API_KEY }}
+            OPENAI_API_MODEL: "gpt-4" # Optional: defaults to "gpt-4"
