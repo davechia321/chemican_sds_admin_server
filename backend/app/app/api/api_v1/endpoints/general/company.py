@@ -2675,8 +2675,8 @@ def get_company_sdses_count(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-def request_export(url: str,):
-    res = requests.get(url)
+def request_export(url: str, sds_uuid_list: Optional[List[str]]):
+    res = requests.get(url, params=jsonable_encoder({"sds_uuid_list": sds_uuid_list}))
 
     return res
 
@@ -2692,8 +2692,25 @@ async def get_sds_export(
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
+    sds_uuid_list: Optional[List[str]] = Query(default=None)
 ) -> Any:
     try:
+        if sds_uuid_list is not None:
+            sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list)
+            for sds in sdses:
+                # 分析完了,編集中,完了のみエクスポート可
+                if sds.status_id in [
+                    StatusId.DEFAULT,
+                    StatusId.UPLOADING,
+                    StatusId.ASSORT,
+                    StatusId.ASSORT_DONE,
+                    StatusId.FIRST_CHECK_PROCESSING,
+                    StatusId.FIRST_CHECK_DONE,
+                    StatusId.SECOND_CHECK_PROCESSING,
+                    StatusId.ERROR,
+                ]:
+                    return JSONResponse(content={"detail": "分析完了していないデータはエクスポートできません"}, status_code=400)
+
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
         if current_user.company_id != company_id:
@@ -2702,6 +2719,7 @@ async def get_sds_export(
         background_tasks.add_task(
             request_export,
             f"{settings.SDS_GOLANG_API}/companies/{company_id}/users/{current_user.uuid}/export",
+            sds_uuid_list
         )
 
         res = jsonable_encoder(GetSdsExport(sdses=[]))
