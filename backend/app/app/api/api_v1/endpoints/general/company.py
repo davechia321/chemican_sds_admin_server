@@ -1107,7 +1107,10 @@ SDSのデータ化は簡単２ステップです。<br>
 ケミカンについて、オンラインで詳しくご説明することも可能です。<br>
 以下の日程調整ツールでご都合の良い日時を1つお選びください。<br>
 <br>
-https://timerex.net/s/t-shimizu_3545_314c/a9707360<br>
+（30min）<br>
+https://timerex.net/s/n-mogi.r9i_465f/17d58d5a<br>
+（60min）<br>
+https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 <br>
 どうぞよろしくお願いいたします。<br>
 <br>
