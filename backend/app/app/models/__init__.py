@@ -8,6 +8,7 @@ from .assistant_log_section8 import AssistantLogSection8  # noqa
 from .company import Company  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list_result import DynamicListResult  # noqa
+from .m_composition import MComposition  # noqa
 from .m_language import MLanguage  # noqa
 from .m_law import MLaw  # noqa
 from .m_inequality_sign import MInequalitySign  # noqa

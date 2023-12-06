@@ -163,7 +163,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section3": {
                     "id": 0,
                     "sds_product_id": 0,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": 0,
@@ -449,19 +449,22 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert manufacturer.phone == f"{i}{j}"
             assert manufacturer.email == f"{i}{j}"
 
-        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.text)
+        product.sds_section2_ghs_reproductive_toxicities.sort(
+            key=lambda x: x.text)
         assert len(product.sds_section2_ghs_reproductive_toxicities) == 3
         for j, toxicity in enumerate(product.sds_section2_ghs_reproductive_toxicities):
             assert toxicity.text == f"{i}{j}"
 
-        product.sds_section2_ghs_toxicity_single_exposures.sort(key=lambda x: x.text)
+        product.sds_section2_ghs_toxicity_single_exposures.sort(
+            key=lambda x: x.text)
         assert len(product.sds_section2_ghs_toxicity_single_exposures) == 3
         for j, toxicity in enumerate(
             product.sds_section2_ghs_toxicity_single_exposures
         ):
             assert toxicity.text == f"{i}{j}"
 
-        product.sds_section2_ghs_toxicity_repeated_exposures.sort(key=lambda x: x.text)
+        product.sds_section2_ghs_toxicity_repeated_exposures.sort(
+            key=lambda x: x.text)
         assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 3
         for j, toxicity in enumerate(
             product.sds_section2_ghs_toxicity_repeated_exposures
@@ -549,7 +552,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert section9.physical_condition == f"{i}{j}"
             assert section9.form == f"{i}{j}"
             assert section9.measurement_method == f"{i}{j}"
-        
+
         assert len(product.sds_section9_flash_point_list) == 3
         product.sds_section9_flash_point_list.sort(key=lambda x: x.flash_point)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
@@ -559,9 +562,10 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert flash_point.flash_point_max == j
             assert flash_point.flash_point_inequality_sign == j
             assert flash_point.measurement_method == f"{i}{j}"
-        
+
         assert len(product.sds_section9_boiling_point_list) == 3
-        product.sds_section9_boiling_point_list.sort(key=lambda x: x.boiling_point)
+        product.sds_section9_boiling_point_list.sort(
+            key=lambda x: x.boiling_point)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
             assert boiling_point.boiling_point == f"{i}{j}"
             assert boiling_point.boiling_point_unit == f"{i}{j}"
@@ -731,7 +735,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section3": {
                     "id": product.sds_section3.id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
@@ -875,7 +879,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "form": f"粉末0{i}",
                         "measurement_method": f"COC0{i}",
                         "deleted_at": None,
-                        
+
                     }
                     for i, section9 in enumerate(product.sds_section9_list)
                 ],
@@ -979,7 +983,7 @@ def test_admin_update_admin_sds_fail_with_processed(
         },
         "updated_by": create_supervisor_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
             for section8 in create_sds_processed.sds_section8_list
         ],
         "products": [
@@ -1093,7 +1097,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section3": {
                     "id": product.sds_section3.id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
@@ -1341,7 +1345,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         },
         "updated_by": create_admin_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
             for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
@@ -1456,7 +1460,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section3": {
                     "id": product.sds_section3.id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
@@ -1848,7 +1852,8 @@ def test_admin_update_admin_sds_success_with_admin_user(
             == data["products"][i]["sds_section2_label"]["signal_words"]
         )
 
-        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        product.sds_section2_ghs_reproductive_toxicities.sort(
+            key=lambda x: x.id)
         assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert (
             product.sds_section2_ghs_reproductive_toxicities[0].text
@@ -1988,7 +1993,8 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert flash_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section9_boiling_point_list) == 3
-        product.sds_section9_boiling_point_list.sort(key=lambda x: x.boiling_point)
+        product.sds_section9_boiling_point_list.sort(
+            key=lambda x: x.boiling_point)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
             assert boiling_point.boiling_point == f"{i}{j}"
             assert boiling_point.boiling_point_unit == f"{i}{j}"
@@ -2067,7 +2073,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         },
         "updated_by": create_supervisor_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
             for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
@@ -2182,7 +2188,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section3": {
                     "id": product.sds_section3.id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
@@ -2573,7 +2579,8 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             == data["products"][i]["sds_section2_label"]["signal_words"]
         )
 
-        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        product.sds_section2_ghs_reproductive_toxicities.sort(
+            key=lambda x: x.id)
         assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert (
             product.sds_section2_ghs_reproductive_toxicities[0].text
@@ -2698,7 +2705,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert section9.physical_condition == f"粉末{i}{j}"
             assert section9.form == f"粉末{i}{j}"
             assert section9.measurement_method == f"COC{i}{j}"
-          
+
         assert len(product.sds_section9_flash_point_list) == 3
         product.sds_section9_flash_point_list.sort(key=lambda x: x.flash_point)
         for j, flash_point in enumerate(product.sds_section9_flash_point_list):
@@ -2710,7 +2717,8 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert flash_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section9_boiling_point_list) == 3
-        product.sds_section9_boiling_point_list.sort(key=lambda x: x.boiling_point)
+        product.sds_section9_boiling_point_list.sort(
+            key=lambda x: x.boiling_point)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
             assert boiling_point.boiling_point == f"{i}{j}"
             assert boiling_point.boiling_point_unit == f"{i}{j}"
@@ -2718,8 +2726,6 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert boiling_point.boiling_point_max == j
             assert boiling_point.boiling_point_inequality_sign == j
             assert boiling_point.measurement_method == f"{i}{j}"
-
-            
 
         assert len(product.sds_section15_list) == 1
         for j, section15 in enumerate(product.sds_section15_list):
@@ -2791,7 +2797,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         },
         "updated_by": create_assistant_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
             for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
@@ -2906,7 +2912,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section3": {
                     "id": product.sds_section3.id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
@@ -3297,7 +3303,8 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             == data["products"][i]["sds_section2_label"]["signal_words"]
         )
 
-        product.sds_section2_ghs_reproductive_toxicities.sort(key=lambda x: x.id)
+        product.sds_section2_ghs_reproductive_toxicities.sort(
+            key=lambda x: x.id)
         assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
         assert (
             product.sds_section2_ghs_reproductive_toxicities[0].text
@@ -3437,7 +3444,8 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert flash_point.measurement_method == f"{i}{j}"
 
         assert len(product.sds_section9_boiling_point_list) == 3
-        product.sds_section9_boiling_point_list.sort(key=lambda x: x.boiling_point)
+        product.sds_section9_boiling_point_list.sort(
+            key=lambda x: x.boiling_point)
         for j, boiling_point in enumerate(product.sds_section9_boiling_point_list):
             assert boiling_point.boiling_point == f"{i}{j}"
             assert boiling_point.boiling_point_unit == f"{i}{j}"
@@ -3516,7 +3524,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None,}
+            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
             for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
@@ -3631,7 +3639,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section3": {
                     "id": product.sds_section3.id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
@@ -4452,7 +4460,7 @@ def test_admin_update_admin_sds_status_id_success_with_admin_user(
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
-        json={"status_id": int(StatusId.COMPLETED),},
+        json={"status_id": int(StatusId.COMPLETED), },
         headers=superuser_token_headers,
     )
 
@@ -4478,7 +4486,7 @@ def test_admin_update_admin_sds_status_id_success_with_manager_user(
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
-        json={"status_id": int(StatusId.COMPLETED),},
+        json={"status_id": int(StatusId.COMPLETED), },
         headers=manager_user_token_headers,
     )
 
@@ -4504,7 +4512,7 @@ def test_admin_update_admin_sds_status_id_success_with_superviser_user(
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
-        json={"status_id": int(StatusId.COMPLETED),},
+        json={"status_id": int(StatusId.COMPLETED), },
         headers=supervisor_user_token_headers,
     )
 
@@ -4530,7 +4538,7 @@ def test_admin_update_admin_sds_status_id_success_with_assistant_user(
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
-        json={"status_id": int(StatusId.COMPLETED),},
+        json={"status_id": int(StatusId.COMPLETED), },
         headers=assistant_user_token_headers,
     )
 
@@ -4559,7 +4567,7 @@ def test_admin_update_admin_sds_status_id_fail_with_normal_user(
 ) -> None:
     r = client.put(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_assort.uuid}/status_id",
-        json={"status_id": int(StatusId.COMPLETED),},
+        json={"status_id": int(StatusId.COMPLETED), },
         headers=normal_user_token_headers,
     )
 

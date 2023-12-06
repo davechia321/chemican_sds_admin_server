@@ -339,7 +339,8 @@ def create_sdses_product(
             ],
         )
 
-        product = crud.sds_section.create_product(db=db, sds_id=sds_id, obj_in=sds_in)
+        product = crud.sds_section.create_product(
+            db=db, sds_id=sds_id, obj_in=sds_in)
 
         res = jsonable_encoder(
             schemas.sds_product.SdsProductCreate(
@@ -882,7 +883,7 @@ def create_sdses_section3(
                 id=section3.id,
                 sds_id=section3.sds_id,
                 sds_product_id=section3.sds_product_id,
-                composition=section3.composition,
+                composition_id=section3.composition_id,
                 material_list=[],
                 created_at=section3.created_at,
                 updated_at=section3.updated_at,

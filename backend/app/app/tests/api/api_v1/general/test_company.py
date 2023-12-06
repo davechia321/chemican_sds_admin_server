@@ -2955,7 +2955,7 @@ def test_update_company_sds_success(
                     "id": product.sds_section3.id,
                     "sds_id": product.sds_section3.sds_id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
@@ -3687,7 +3687,7 @@ def test_update_company_sds_fail_with_invalid_sds_id(
                     "id": product.sds_section3.id,
                     "sds_id": product.sds_section3.sds_id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
@@ -4081,7 +4081,7 @@ def test_update_company_sds_fail_with_other_company_user(
                     "id": product.sds_section3.id,
                     "sds_id": product.sds_section3.sds_id,
                     "sds_product_id": product.sds_section3.sds_product_id,
-                    "composition": "単一製品",
+                    "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,

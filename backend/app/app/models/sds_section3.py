@@ -19,9 +19,11 @@ class SdsSection3Cas(BaseModel):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
-    sds_section3_material_id = Column(Integer, ForeignKey("sds_section3_material.id"))
+    sds_section3_material_id = Column(
+        Integer, ForeignKey("sds_section3_material.id"))
     cas_number = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -53,11 +55,13 @@ class SdsSection3Material(BaseModel):
     concentration = Column(String, server_default="", nullable=False)
     encs_number = Column(String, server_default="", nullable=False)
     ishl_number = Column(String, server_default="", nullable=False)
-    concentration_inequality_sign = Column(Integer, server_default="0", nullable=False)
+    concentration_inequality_sign = Column(
+        Integer, server_default="0", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
     concentration_min = Column(Float, server_default=None, nullable=True)
     concentration_max = Column(Float, server_default=None, nullable=True)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -89,8 +93,10 @@ class SdsSection3(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"))
     sds_product_id = Column(Integer, ForeignKey("sds_product.id"))
-    composition = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    composition_id = Column(Integer, ForeignKey(
+        "m_composition.id"), server_default="0", nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),

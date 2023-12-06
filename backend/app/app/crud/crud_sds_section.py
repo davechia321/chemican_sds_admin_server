@@ -59,7 +59,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if is_archived is False:
             query = query.filter(SdsSection1Importer.deleted_at.is_(None))
 
-        section1_importer = query.filter(SdsSection1Importer.sds_id == uuid).all()
+        section1_importer = query.filter(
+            SdsSection1Importer.sds_id == uuid).all()
         return section1_importer
 
     def get_sds_section1_manufacturer(
@@ -100,7 +101,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 query.options(subqueryload(SdsProduct.sds_section2_ghs))
                 .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities)
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_reproductive_toxicities)
                 )
                 .options(
                     subqueryload(
@@ -108,15 +110,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
                 .options(
-                    subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                    subqueryload(
+                        SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
             )
         if has_section3 is True:
             query = query.options(
                 subqueryload(SdsProduct.sds_section3).options(
                     subqueryload(SdsSection3.material_list).options(
-                    subqueryload(SdsSection3Material.cas_list)
-                )
+                        subqueryload(SdsSection3Material.cas_list)
+                    )
                 )
             )
         if has_section8_acgih is True:
@@ -393,7 +396,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         query = db.query(SdsSection8DNELDMELMaterial)
 
         if is_archived is False:
-            query = query.filter(SdsSection8DNELDMELMaterial.deleted_at.is_(None))
+            query = query.filter(
+                SdsSection8DNELDMELMaterial.deleted_at.is_(None))
 
         sds_section8_dnel_dmel_material_list = query.filter(
             SdsSection8DNELDMELMaterial.sds_id == uuid
@@ -475,7 +479,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if is_archived is False:
             query = query.filter(SdsSection15Cas.deleted_at.is_(None))
 
-        sds_section15_cas_list = query.filter(SdsSection15Cas.sds_id == uuid).all()
+        sds_section15_cas_list = query.filter(
+            SdsSection15Cas.sds_id == uuid).all()
         return sds_section15_cas_list
 
     def update_section0(self, db: Session, *, sds_id: str, obj_in: SdsUpdate) -> Sds:
@@ -580,7 +585,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 id=obj_in.sds_section3.id,
                 sds_id=obj_in.sds_section3.sds_id,
                 sds_product_id=obj_in.sds_section3.sds_product_id,
-                composition=obj_in.sds_section3.composition,
+                composition_id=obj_in.sds_section3.composition_id,
                 material_list=[
                     SdsSection3Material(
                         sds_id=sds_id,
@@ -877,7 +882,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.flush()
 
         return toxicity
-
 
     def create_section3_cas(
         self, db: Session, sds_id: str, sds_section3_material_id: int,
@@ -1553,7 +1557,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         for toxicity in obj_in:
             id = toxicity.id
             if id == 0:
-                seq = Sequence("sds_section2_ghs_reproductive_toxicity_id_seq", start=1)
+                seq = Sequence(
+                    "sds_section2_ghs_reproductive_toxicity_id_seq", start=1)
                 id = db.execute(seq)
             toxicity_list.append(
                 dict(
@@ -1693,7 +1698,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(obj_in) == 0:
             return []
 
-        db.query(SdsSection3Cas).filter(SdsSection3Cas.sds_id == sds_id).delete()
+        db.query(SdsSection3Cas).filter(
+            SdsSection3Cas.sds_id == sds_id).delete()
         db.flush()
 
         stmt = insert(SdsSection3)
@@ -1702,7 +1708,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt.excluded.sds_id,
                 sds_product_id=stmt.excluded.sds_product_id,
-                composition=stmt.excluded.composition,
+                composition_id=stmt.excluded.composition_id,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
@@ -1750,7 +1756,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     id=section3_id,
                     sds_id=sds_id,
                     sds_product_id=section3.sds_product_id,
-                    composition=section3.composition,
+                    composition_id=section3.composition_id,
                     deleted_at=section3.deleted_at,
                 )
             )
@@ -1758,7 +1764,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for material in section3.material_list:
                 material_id = material.id
                 if material_id == 0:
-                    seq_section3_material = Sequence("sds_section3_material_id_seq", start=1)
+                    seq_section3_material = Sequence(
+                        "sds_section3_material_id_seq", start=1)
                     material_id = db.execute(seq_section3_material)
                 sds_section3_material_list.append(
                     dict(
@@ -1807,7 +1814,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 id=section3.id,
                 sds_id=section3.sds_id,
                 sds_product_id=section3.sds_product_id,
-                composition=section3.composition,
+                composition_id=section3.composition_id,
                 deleted_at=section3.deleted_at,
                 material_list=[
                     SdsSection3Material(
@@ -1979,7 +1986,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
                 for cas in material.cas_list:
-                    seq_cas = Sequence("sds_section8_acgih_cas_id_seq", start=1)
+                    seq_cas = Sequence(
+                        "sds_section8_acgih_cas_id_seq", start=1)
                     cas_id = db.execute(seq_cas)
                     cas_list.append(
                         dict(
@@ -2262,7 +2270,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         for section8 in obj_in:
             section8_id = section8.id
             if section8_id == 0:
-                seq_section8 = Sequence("sds_section8_dnel_dmel_id_seq", start=1)
+                seq_section8 = Sequence(
+                    "sds_section8_dnel_dmel_id_seq", start=1)
                 section8_id = db.execute(seq_section8)
             sds_section8_dnel_dmel_list.append(
                 dict(
@@ -2300,7 +2309,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
                 for cas in material.cas_list:
-                    seq_cas = Sequence("sds_section8_dnel_dmel_cas_id_seq", start=1)
+                    seq_cas = Sequence(
+                        "sds_section8_dnel_dmel_cas_id_seq", start=1)
                     cas_id = db.execute(seq_cas)
                     cas_list.append(
                         dict(
@@ -2453,7 +2463,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         for flash_point in obj_in:
             flash_point_id = flash_point.id
             if flash_point_id == 0:
-                seq_flash_point = Sequence("sds_section9_flash_point_id_seq", start=1)
+                seq_flash_point = Sequence(
+                    "sds_section9_flash_point_id_seq", start=1)
                 flash_point_id = db.execute(seq_flash_point)
             sds_section9_flash_point_list.append(
                 dict(
@@ -2519,7 +2530,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         for boiling_point in obj_in:
             boiling_point_id = boiling_point.id
             if boiling_point_id == 0:
-                seq_boiling_point = Sequence("sds_section9_boiling_point_id_seq", start=1)
+                seq_boiling_point = Sequence(
+                    "sds_section9_boiling_point_id_seq", start=1)
                 boiling_point_id = db.execute(seq_boiling_point)
             sds_section9_boiling_point_list.append(
                 dict(
@@ -2535,9 +2547,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     deleted_at=boiling_point.deleted_at,
                 )
             )
-        
+
         if len(sds_section9_boiling_point_list) > 0:
-            db.execute(update_stmt_boiling_point, sds_section9_boiling_point_list)
+            db.execute(update_stmt_boiling_point,
+                       sds_section9_boiling_point_list)
             db.flush()
         sds_section9_list = [
             SdsSection9BoilingPoint(
@@ -2560,7 +2573,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def update_section14(
         self, db: Session, sds_id: str, obj_in: SdsSection14Update,
     ) -> SdsSection14:
-        section14 = db.query(SdsSection14).filter(SdsSection14.sds_id == sds_id).first()
+        section14 = db.query(SdsSection14).filter(
+            SdsSection14.sds_id == sds_id).first()
         if section14 is None:
             raise Exception
 
@@ -2575,7 +2589,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(obj_in) == 0:
             return []
 
-        db.query(SdsSection15Cas).filter(SdsSection15Cas.sds_id == sds_id).delete()
+        db.query(SdsSection15Cas).filter(
+            SdsSection15Cas.sds_id == sds_id).delete()
         db.flush()
 
         stmt = insert(SdsSection15)
@@ -2644,7 +2659,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for material in section15.material_list:
                 material_id = material.id
                 if material_id == 0:
-                    seq_material = Sequence("sds_section15_material_id_seq", start=1)
+                    seq_material = Sequence(
+                        "sds_section15_material_id_seq", start=1)
                     material_id = db.execute(seq_material)
 
                 material_list.append(
@@ -2728,10 +2744,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(subqueryload(SdsProduct.sds_section2_ghs))
             .options(subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities))
             .options(
-                subqueryload(SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
+                subqueryload(
+                    SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
             )
             .options(
-                subqueryload(SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                subqueryload(
+                    SdsProduct.sds_section2_ghs_toxicity_single_exposures)
             )
             .options(
                 subqueryload(SdsProduct.sds_section3).options(
@@ -2849,7 +2867,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
     def delete_section1_importers(self, db: Session, id: int,) -> SdsSection1Importer:
         importer = (
-            db.query(SdsSection1Importer).filter(SdsSection1Importer.id == id).first()
+            db.query(SdsSection1Importer).filter(
+                SdsSection1Importer.id == id).first()
         )
         importer.deleted_at = datetime.now()
 
@@ -3046,12 +3065,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
     def delete_section9(self, db: Session, id: int,) -> SdsSection9:
         section9 = (db
-            .query(SdsSection9)
-            .filter(SdsSection9.id == id)
-            .options(subqueryload(SdsSection9.flash_point_list))
-            .options(subqueryload(SdsSection9.boiling_point_list))
-            .first()
-        )
+                    .query(SdsSection9)
+                    .filter(SdsSection9.id == id)
+                    .options(subqueryload(SdsSection9.flash_point_list))
+                    .options(subqueryload(SdsSection9.boiling_point_list))
+                    .first()
+                    )
 
         deleted_at = datetime.now()
         section9.deleted_at = deleted_at

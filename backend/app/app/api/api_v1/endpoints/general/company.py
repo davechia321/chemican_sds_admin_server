@@ -293,7 +293,7 @@ class SdsUpdateBodySection3(BaseModel):
     id: int
     sds_id: str
     sds_product_id: int
-    composition: str
+    composition_id: int
     deleted_at: Optional[datetime.datetime]
     material_list: List[SdsUpdateBodySection3Material]
 
@@ -615,7 +615,7 @@ class GetSdsSdsProductSection3Material(BaseModel):
 
 class GetSdsSdsProductSection3(BaseModel):
     id: int
-    composition: str
+    composition_id: int
     sds_id: str
     sds_product_id: str
     material_list: List[GetSdsSdsProductSection3Material]
@@ -907,7 +907,8 @@ def get_company_payment_methods(
         company = crud.company.get_by_uuid(db=db, uuid=company_id,)
         if company is None:
             return JSONResponse(status_code=400, content="Bad Request",)
-        customer = stripe_payment_method_index(customer_id=company.customer_id,)
+        customer = stripe_payment_method_index(
+            customer_id=company.customer_id,)
 
         res = jsonable_encoder(customer)
         return JSONResponse(content=res)
@@ -1069,7 +1070,8 @@ def create_company_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        activation_token = generate_jwt_token(uuid=user_id, delta=datetime.timedelta(hours=24))
+        activation_token = generate_jwt_token(
+            uuid=user_id, delta=datetime.timedelta(hours=24))
 
         send_email(
             toList=[email],
@@ -1264,7 +1266,8 @@ def create_company_whitelist_ip(
         elif (
             client_ip != ip_address.exploded
             and len(
-                crud.whitelist_ip.get_multi_by_company_id(company_id=company_id, db=db)
+                crud.whitelist_ip.get_multi_by_company_id(
+                    company_id=company_id, db=db)
             )
             == 0
         ):
@@ -1407,13 +1410,14 @@ def create_company_subscription_schedule(
             phases=[
                 {
                     "items": [
-                        {"price": PlanId(plan_id).to_price_id(), "quantity": 1,},
+                        {"price": PlanId(plan_id).to_price_id(),
+                         "quantity": 1, },
                     ],
                     "iterations": settings.STRIPE_SUBSCRIPTION_ITERATION,
                 },
             ],
-            metadata={"company_id": company_id,},
-            default_settings={"description": description,},
+            metadata={"company_id": company_id, },
+            default_settings={"description": description, },
         )
 
         # クーポンのID(promo_xxxxxx)を取得
@@ -1427,7 +1431,8 @@ def create_company_subscription_schedule(
                 ]  # type: ignore
 
         # サブスクリプションのスケジュールを作成
-        schedule = stripe_subscription_schedule_create(obj_in_subscription_schedule,)
+        schedule = stripe_subscription_schedule_create(
+            obj_in_subscription_schedule,)
 
         # 作成したサブスクリプションのデータを取得し、current_period_end(次の支払日)を取得する
         subscription = stripe_subscription_show(
@@ -1645,9 +1650,11 @@ def delete_company(
             return JSONResponse(status_code=400, content="Bad Request",)
 
         if prev_company.subscription_id != "":
-            stripe_subscription_delete(subscription_id=prev_company.subscription_id,)
+            stripe_subscription_delete(
+                subscription_id=prev_company.subscription_id,)
 
-        payments = stripe_payment_method_index(customer_id=prev_company.customer_id)
+        payments = stripe_payment_method_index(
+            customer_id=prev_company.customer_id)
 
         for payment in payments["data"]:
             payment_id = payment["id"]
@@ -1801,7 +1808,7 @@ async def post_sdses(
                     f"https://app.hubspot.com/contacts/{os.getenv('HUBSPOT_COMPANY_ID')}/contact/{contact_id}"
                 )
 
-        text=f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}"  # noqa
+        text = f"SDSがアップロードされました\n企業名: {company.name}\n契約プラン: {PlanId(company.plan_id).to_string()}\nアップロードした件数: {len(sds_list)}件\n氏名: {current_user.last_name + current_user.first_name}\nHubspot URL: {hubspot_url}"  # noqa
 
         # 無料プランの場合はアップロードされたSDSを通知する
         if company.plan_id == PlanId.FREE:
@@ -2072,7 +2079,7 @@ async def update_sds(
                         id=product.sds_section3.id,
                         sds_id=sds_id,
                         sds_product_id=product.id,
-                        composition=product.sds_section3.composition,
+                        composition_id=product.sds_section3.composition_id,
                         material_list=[],
                     ),
                     sds_section8_jsoh_list=[],
@@ -2250,7 +2257,7 @@ async def update_sds(
                     sds_id=sds_id,
                     sds_product_id=product.sds_section3.sds_product_id,
                     deleted_at=product.sds_section3.deleted_at,
-                    composition=product.sds_section3.composition,
+                    composition_id=product.sds_section3.composition_id,
                     material_list=[
                         schemas.SdsSection3MaterialUpdate(
                             id=material.id,
@@ -2576,7 +2583,7 @@ def get_company_sds_pdf(
         # Cloud Storageから署名付きURLを取得
         content = crud.crud_storage.get_file(filepath=filepath)
 
-        res = jsonable_encoder({"data": base64.b64encode(content),})
+        res = jsonable_encoder({"data": base64.b64encode(content), })
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -2634,7 +2641,7 @@ def get_company_sdses(
             if sds.updated_user:
                 sds.updated_user.hashed_password = ""
 
-        res = jsonable_encoder({"sdses": sdses,})
+        res = jsonable_encoder({"sdses": sdses, })
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -2666,7 +2673,7 @@ def get_company_sdses_count(
             keywordList=keywordList,
         )
 
-        res = jsonable_encoder({"total": count,})
+        res = jsonable_encoder({"total": count, })
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -2758,11 +2765,10 @@ def get_company_sds(
         if sds.updated_user:
             sds.updated_user.hashed_password = ""
 
-        res = jsonable_encoder({"sds": sds,})
+        res = jsonable_encoder({"sds": sds, })
         return JSONResponse(content=res)
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
-
