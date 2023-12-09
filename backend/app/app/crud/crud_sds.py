@@ -19,9 +19,9 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsSection8JSOHMaterial, SdsSection9,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
-                        SdsSection15Material, SdsType, User)
+                        SdsSection15Material, SdsType, User, MLaw, MRegulation)
 from app.schemas.sds import SdsCreate, SdsUpdate
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.expression import case
 
@@ -274,6 +274,22 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
             for cas in sds_list_cas:
                 sds_uuid_list.add(cas.sds_id)
+
+            law_id_row_list = db.query(MLaw.id).filter(func.lower(MLaw.name).regexp_match(generateRegex(keyword))).all()
+            law_ids = set(x.id for x in law_id_row_list)
+            regulation_id_row_list = (db.query(MRegulation.id)
+                                      .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+            regulation_ids = set(x.id for x in regulation_id_row_list)
+            sds_list_from_section15 = (db.query(SdsSection15.sds_id)
+                                       .filter(or_(SdsSection15.law_id.in_(law_ids),
+                                                   SdsSection15.regulation1_id.in_(regulation_ids),
+                                                   SdsSection15.regulation2_id.in_(regulation_ids),
+                                                   SdsSection15.regulation3_id.in_(regulation_ids),
+                                                   SdsSection15.regulation4_id.in_(regulation_ids),
+                                                   SdsSection15.regulation5_id.in_(regulation_ids)))
+                                       .all())
+            for item in sds_list_from_section15:
+                sds_uuid_list.add(item.sds_id)
 
             if i == 0:
                 common_uuid_list |= sds_uuid_list
