@@ -253,34 +253,33 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             self,
             db: Session,
             *,
-            keywordList: List[str],
+            keyword_list: List[str],
     ):
-        # 検索条件に合致するSDSのUUIDを取得する
-        commonUuidList = set()
-        for i, keyword in enumerate(keywordList):
-            sdsUuidList = set()
+        common_uuid_list = set()
+        for i, keyword in enumerate(keyword_list):
+            sds_uuid_list = set()
 
-            sdsListFromSds = db.query(Sds).filter((func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
-            for sds in sdsListFromSds:
-                sdsUuidList.add(sds.uuid)
+            sds_list_from_sds = db.query(Sds).filter((func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
+            for sds in sds_list_from_sds:
+                sds_uuid_list.add(sds.uuid)
 
-            sdsListFromSdsProduct = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all()  # noqa
-            for product in sdsListFromSdsProduct:
-                sdsUuidList.add(product.sds_id)
+            sds_list_from_sds_product = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all()  # noqa
+            for product in sds_list_from_sds_product:
+                sds_uuid_list.add(product.sds_id)
 
-            sdsListFromMaterial = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all()  # noqa
-            for material in sdsListFromMaterial:
-                sdsUuidList.add(material.sds_id)
+            sds_list_from_material = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all()  # noqa
+            for material in sds_list_from_material:
+                sds_uuid_list.add(material.sds_id)
 
-            sdsListCas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
-            for cas in sdsListCas:
-                sdsUuidList.add(cas.sds_id)
+            sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
+            for cas in sds_list_cas:
+                sds_uuid_list.add(cas.sds_id)
 
             if i == 0:
-                commonUuidList |= sdsUuidList
+                common_uuid_list |= sds_uuid_list
             else:
-                commonUuidList &= sdsUuidList
-        return commonUuidList
+                common_uuid_list &= sds_uuid_list
+        return common_uuid_list
 
 
     def get_sdses(
@@ -311,7 +310,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_sds_type: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
-        commonUuidList = self.get_uuid_by_keywords(db, keywordList=keywordList)
+        commonUuidList = self.get_uuid_by_keywords(db, keyword_list=keywordList)
 
         subquery = (
             db.query(Sds)
@@ -586,7 +585,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         show_deleted_sds: bool = False,
     ) -> int:
         # 検索条件に合致するSDSのUUIDを取得する
-        commonUuidList = self.get_uuid_by_keywords(db, keywordList=keywordList)
+        commonUuidList = self.get_uuid_by_keywords(db, keyword_list=keywordList)
 
         subquery = (
             db.query(Sds)
