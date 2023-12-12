@@ -7,10 +7,9 @@ from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
 from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsProduct, SdsSection1Importer,
-                        SdsSection1Manufacturer, SdsSection2Ghs,
-                        SdsSection2GhsReproductiveToxicity,
-                        SdsSection2GhsToxicityRepeatedExposure,
-                        SdsSection2GhsToxicitySingleExposure, SdsSection2Label,
+                        SdsSection1Manufacturer, SdsSection2,
+                        SdsSection2Hazard,
+                        SdsSection2Label,
                         SdsSection3, SdsSection3Cas, SdsSection3Material,
                         SdsSection8, SdsSection8ACGIH, SdsSection8ACGIHCas,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
@@ -97,27 +96,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if has_section2 is True:
             query = (
                 query.options(
-                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_ghs)
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
+                        subqueryload(SdsSection2.sds_section2_hazard_list)
+                    )
                 )
                 .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
-                .options(
-                    subqueryload(
-                        Sds.sds_products,
-                        SdsProduct.sds_section2_ghs_reproductive_toxicities,
-                    )
-                )
-                .options(
-                    subqueryload(
-                        Sds.sds_products,
-                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures,
-                    )
-                )
-                .options(
-                    subqueryload(
-                        Sds.sds_products,
-                        SdsProduct.sds_section2_ghs_toxicity_single_exposures,
-                    )
-                )
             )
         if has_section3 is True:
             query = query.options(
@@ -194,15 +177,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 key=lambda x: x.id, reverse=is_order_by_desc)
             product.sds_section1_manufacturers.sort(
                 key=lambda x: x.id, reverse=is_order_by_desc)
-            product.sds_section2_ghs_reproductive_toxicities.sort(
+            product.sds_section2_list.sort(
                 key=lambda x: x.id, reverse=is_order_by_desc
             )
-            product.sds_section2_ghs_toxicity_repeated_exposures.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc
-            )
-            product.sds_section2_ghs_toxicity_single_exposures.sort(
-                key=lambda x: x.id, reverse=is_order_by_desc
-            )
+            for section2 in product.sds_section2_list:
+                section2.sds_section2_hazard_list.sort(
+                    key=lambda x: x.id, reverse=is_order_by_desc)
             product.sds_section3.material_list.sort(
                 key=lambda x: x.material_name, reverse=is_order_by_desc)
             for material in product.sds_section3.material_list:
@@ -370,25 +350,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if has_section2 is True:
             getQuery = (
                 getQuery.options(
-                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_ghs)
-                )
-                .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
-                .options(
-                    subqueryload(
-                        Sds.sds_products,
-                        SdsProduct.sds_section2_ghs_reproductive_toxicities,
-                    )
-                )
-                .options(
-                    subqueryload(
-                        Sds.sds_products,
-                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures,
-                    )
-                )
-                .options(
-                    subqueryload(
-                        Sds.sds_products,
-                        SdsProduct.sds_section2_ghs_toxicity_single_exposures,
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
+                        subqueryload(SdsSection2.sds_section2_hazard_list)
                     )
                 )
             )
@@ -643,61 +606,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         environment=p.sds_section2_label.environment,
                         signal_words=p.sds_section2_label.signal_words,
                     ),
-                    sds_section2_ghs=SdsSection2Ghs(
-                        sds_id=p.sds_section2_ghs.sds_id,
-                        sds_product_id=None,
-                        explosives=p.sds_section2_ghs.explosives,
-                        flammable_gases=p.sds_section2_ghs.flammable_gases,
-                        aerosols=p.sds_section2_ghs.aerosols,
-                        oxidizing_gases=p.sds_section2_ghs.oxidizing_gases,
-                        gases_under_pressure=p.sds_section2_ghs.gases_under_pressure,
-                        flammable_liquids=p.sds_section2_ghs.flammable_liquids,
-                        flammable_solids=p.sds_section2_ghs.flammable_solids,
-                        self_reactive=p.sds_section2_ghs.self_reactive,
-                        pyrophoric_liquids=p.sds_section2_ghs.pyrophoric_liquids,
-                        pyrophoric_solids=p.sds_section2_ghs.pyrophoric_solids,
-                        self_heating=p.sds_section2_ghs.self_heating,
-                        substances_and_mixtures=p.sds_section2_ghs.substances_and_mixtures,
-                        oxidizing_liquids=p.sds_section2_ghs.oxidizing_liquids,
-                        oxidizing_solids=p.sds_section2_ghs.oxidizing_solids,
-                        organic_peroxides=p.sds_section2_ghs.organic_peroxides,
-                        corrosive_to_metals=p.sds_section2_ghs.corrosive_to_metals,
-                        desensitized_explosives=p.sds_section2_ghs.desensitized_explosives,
-                        acute_toxicity_oral=p.sds_section2_ghs.acute_toxicity_oral,
-                        acute_toxicity_dermal=p.sds_section2_ghs.acute_toxicity_dermal,
-                        acute_toxicity_inhalation_gases=p.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                        acute_toxicity_inhalation_vapours=p.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                        acute_toxicity_inhalation_dusts=p.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                        acute_toxicity_inhalation_mists=p.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                        skin_corrosion_irritation=p.sds_section2_ghs.skin_corrosion_irritation,
-                        serious_eye_damage_irritation=p.sds_section2_ghs.serious_eye_damage_irritation,
-                        respiratory_sensitization=p.sds_section2_ghs.respiratory_sensitization,
-                        skin_sensitization=p.sds_section2_ghs.skin_sensitization,
-                        germ_cell_mutagenicity=p.sds_section2_ghs.germ_cell_mutagenicity,
-                        carcinogenicity=p.sds_section2_ghs.carcinogenicity,
-                        aspiration_hazard=p.sds_section2_ghs.aspiration_hazard,
-                        hazardous_to_the_aquatic_environment_acute=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-                        hazardous_to_the_aquatic_environment_long_term=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
-                        hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
-                        deleted_at=None,
-                    ),
-                    sds_section2_ghs_reproductive_toxicities=[
-                        SdsSection2GhsReproductiveToxicity(
-                            text=t.text, sds_id=p.sds_id, sds_product_id=None
+                    sds_section2_list=[
+                        SdsSection2(
+                            sds_id=section2.sds_id,
+                            sds_product_id=None,
+                            item_id=section2.item_id,
+                            category_id=section2.category_id,
+                            sds_section2_hazard_list=[
+                                SdsSection2Hazard(
+                                    sds_id=obj_in.uuid,
+                                    sds_section2_id=0,
+                                    hazard_id=hazard.hazard_id,
+                                    deleted_at=hazard.deleted_at,
+                                ) for hazard in section2.sds_section2_hazard_list
+                            ],
+                            deleted_at=None,
                         )
-                        for t in p.sds_section2_ghs_reproductive_toxicities
-                    ],
-                    sds_section2_ghs_toxicity_single_exposures=[
-                        SdsSection2GhsToxicitySingleExposure(
-                            text=t.text, sds_id=p.sds_id, sds_product_id=None
-                        )
-                        for t in p.sds_section2_ghs_toxicity_single_exposures
-                    ],
-                    sds_section2_ghs_toxicity_repeated_exposures=[
-                        SdsSection2GhsToxicityRepeatedExposure(
-                            text=t.text, sds_id=p.sds_id, sds_product_id=None
-                        )
-                        for t in p.sds_section2_ghs_toxicity_repeated_exposures
+                        for section2 in p.sds_section2_list
                     ],
                     sds_section3=SdsSection3(
                         sds_id=obj_in.uuid,
@@ -983,61 +908,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             environment=p.sds_section2_label.environment,
                             signal_words=p.sds_section2_label.signal_words,
                         ),
-                        sds_section2_ghs=SdsSection2Ghs(
-                            sds_id=p.sds_section2_ghs.sds_id,
-                            sds_product_id=None,
-                            explosives=p.sds_section2_ghs.explosives,
-                            flammable_gases=p.sds_section2_ghs.flammable_gases,
-                            aerosols=p.sds_section2_ghs.aerosols,
-                            oxidizing_gases=p.sds_section2_ghs.oxidizing_gases,
-                            gases_under_pressure=p.sds_section2_ghs.gases_under_pressure,
-                            flammable_liquids=p.sds_section2_ghs.flammable_liquids,
-                            flammable_solids=p.sds_section2_ghs.flammable_solids,
-                            self_reactive=p.sds_section2_ghs.self_reactive,
-                            pyrophoric_liquids=p.sds_section2_ghs.pyrophoric_liquids,
-                            pyrophoric_solids=p.sds_section2_ghs.pyrophoric_solids,
-                            self_heating=p.sds_section2_ghs.self_heating,
-                            substances_and_mixtures=p.sds_section2_ghs.substances_and_mixtures,
-                            oxidizing_liquids=p.sds_section2_ghs.oxidizing_liquids,
-                            oxidizing_solids=p.sds_section2_ghs.oxidizing_solids,
-                            organic_peroxides=p.sds_section2_ghs.organic_peroxides,
-                            corrosive_to_metals=p.sds_section2_ghs.corrosive_to_metals,
-                            desensitized_explosives=p.sds_section2_ghs.desensitized_explosives,
-                            acute_toxicity_oral=p.sds_section2_ghs.acute_toxicity_oral,
-                            acute_toxicity_dermal=p.sds_section2_ghs.acute_toxicity_dermal,
-                            acute_toxicity_inhalation_gases=p.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                            acute_toxicity_inhalation_vapours=p.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                            acute_toxicity_inhalation_dusts=p.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                            acute_toxicity_inhalation_mists=p.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                            skin_corrosion_irritation=p.sds_section2_ghs.skin_corrosion_irritation,
-                            serious_eye_damage_irritation=p.sds_section2_ghs.serious_eye_damage_irritation,
-                            respiratory_sensitization=p.sds_section2_ghs.respiratory_sensitization,
-                            skin_sensitization=p.sds_section2_ghs.skin_sensitization,
-                            germ_cell_mutagenicity=p.sds_section2_ghs.germ_cell_mutagenicity,
-                            carcinogenicity=p.sds_section2_ghs.carcinogenicity,
-                            aspiration_hazard=p.sds_section2_ghs.aspiration_hazard,
-                            hazardous_to_the_aquatic_environment_acute=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,  # noqa E501
-                            hazardous_to_the_aquatic_environment_long_term=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,  # noqa E501
-                            hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
-                            deleted_at=None,
-                        ),
-                        sds_section2_ghs_reproductive_toxicities=[
-                            SdsSection2GhsReproductiveToxicity(
-                                text=t.text, sds_id=p.sds_id, sds_product_id=None
+                        sds_section2_list=[
+                            SdsSection2(
+                                sds_id=section2.sds_id,
+                                sds_product_id=None,
+                                item_id=section2.item_id,
+                                category_id=section2.category_id,
+                                sds_section2_hazard_list=[
+                                    SdsSection2Hazard(
+                                        id=hazard.id,
+                                        sds_id=obj_in.uuid,
+                                        sds_section2_id=hazard.sds_section2_id,
+                                        hazard_id=hazard.hazard_id,
+                                        deleted_at=hazard.deleted_at,
+                                    ) for hazard in section2.sds_section2_hazard_list
+                                ],
+                                deleted_at=None,
                             )
-                            for t in p.sds_section2_ghs_reproductive_toxicities
-                        ],
-                        sds_section2_ghs_toxicity_single_exposures=[
-                            SdsSection2GhsToxicitySingleExposure(
-                                text=t.text, sds_id=p.sds_id, sds_product_id=None
-                            )
-                            for t in p.sds_section2_ghs_toxicity_single_exposures
-                        ],
-                        sds_section2_ghs_toxicity_repeated_exposures=[
-                            SdsSection2GhsToxicityRepeatedExposure(
-                                text=t.text, sds_id=p.sds_id, sds_product_id=None
-                            )
-                            for t in p.sds_section2_ghs_toxicity_repeated_exposures
+                            for section2 in p.sds_section2_list
                         ],
                         sds_section3=SdsSection3(
                             sds_id=obj_in.uuid,
@@ -1298,19 +1186,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(
                 subqueryload(Sds.sds_products)
                 .options(subqueryload(SdsProduct.sds_section2_label))
-                .options(subqueryload(SdsProduct.sds_section2_ghs))
                 .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_reproductive_toxicities)
-                )
-                .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
+                        subqueryload(SdsSection2.sds_section2_hazard_list)
                     )
-                )
-                .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
                     subqueryload(Sds.sds_products, SdsProduct.sds_section3).options(
@@ -1410,17 +1289,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.query(SdsSection2Label).filter(
             SdsSection2Label.sds_id == obj_in.uuid
         ).delete()
-        db.query(SdsSection2Ghs).filter(
-            SdsSection2Ghs.sds_id == obj_in.uuid).delete()
-        db.query(SdsSection2GhsReproductiveToxicity).filter(
-            SdsSection2GhsReproductiveToxicity.sds_id == obj_in.uuid
-        ).delete()
-        db.query(SdsSection2GhsToxicitySingleExposure).filter(
-            SdsSection2GhsToxicitySingleExposure.sds_id == obj_in.uuid
-        ).delete()
-        db.query(SdsSection2GhsToxicityRepeatedExposure).filter(
-            SdsSection2GhsToxicityRepeatedExposure.sds_id == obj_in.uuid
-        ).delete()
+        db.query(SdsSection2).filter(
+            SdsSection2.sds_id == obj_in.uuid).delete()
+        db.query(SdsSection2Hazard).filter(
+            SdsSection2Hazard.sds_id == obj_in.uuid).delete()
         db.query(SdsSection1Manufacturer).filter(
             SdsSection1Manufacturer.sds_id == obj_in.uuid
         ).delete()
@@ -1461,61 +1333,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     environment=p.sds_section2_label.environment,
                     signal_words=p.sds_section2_label.signal_words,
                 ),
-                sds_section2_ghs=SdsSection2Ghs(
-                    sds_id=p.sds_section2_ghs.sds_id,
-                    sds_product_id=None,
-                    explosives=p.sds_section2_ghs.explosives,
-                    flammable_gases=p.sds_section2_ghs.flammable_gases,
-                    aerosols=p.sds_section2_ghs.aerosols,
-                    oxidizing_gases=p.sds_section2_ghs.oxidizing_gases,
-                    gases_under_pressure=p.sds_section2_ghs.gases_under_pressure,
-                    flammable_liquids=p.sds_section2_ghs.flammable_liquids,
-                    flammable_solids=p.sds_section2_ghs.flammable_solids,
-                    self_reactive=p.sds_section2_ghs.self_reactive,
-                    pyrophoric_liquids=p.sds_section2_ghs.pyrophoric_liquids,
-                    pyrophoric_solids=p.sds_section2_ghs.pyrophoric_solids,
-                    self_heating=p.sds_section2_ghs.self_heating,
-                    substances_and_mixtures=p.sds_section2_ghs.substances_and_mixtures,
-                    oxidizing_liquids=p.sds_section2_ghs.oxidizing_liquids,
-                    oxidizing_solids=p.sds_section2_ghs.oxidizing_solids,
-                    organic_peroxides=p.sds_section2_ghs.organic_peroxides,
-                    corrosive_to_metals=p.sds_section2_ghs.corrosive_to_metals,
-                    desensitized_explosives=p.sds_section2_ghs.desensitized_explosives,
-                    acute_toxicity_oral=p.sds_section2_ghs.acute_toxicity_oral,
-                    acute_toxicity_dermal=p.sds_section2_ghs.acute_toxicity_dermal,
-                    acute_toxicity_inhalation_gases=p.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                    acute_toxicity_inhalation_vapours=p.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                    acute_toxicity_inhalation_dusts=p.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                    acute_toxicity_inhalation_mists=p.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                    skin_corrosion_irritation=p.sds_section2_ghs.skin_corrosion_irritation,
-                    serious_eye_damage_irritation=p.sds_section2_ghs.serious_eye_damage_irritation,
-                    respiratory_sensitization=p.sds_section2_ghs.respiratory_sensitization,
-                    skin_sensitization=p.sds_section2_ghs.skin_sensitization,
-                    germ_cell_mutagenicity=p.sds_section2_ghs.germ_cell_mutagenicity,
-                    carcinogenicity=p.sds_section2_ghs.carcinogenicity,
-                    aspiration_hazard=p.sds_section2_ghs.aspiration_hazard,
-                    hazardous_to_the_aquatic_environment_acute=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-                    hazardous_to_the_aquatic_environment_long_term=p.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
-                    hazardous_to_the_ozone_layer=p.sds_section2_ghs.hazardous_to_the_ozone_layer,
-                    deleted_at=None,
-                ),
-                sds_section2_ghs_reproductive_toxicities=[
-                    SdsSection2GhsReproductiveToxicity(
-                        text=t.text, sds_id=p.sds_id, sds_product_id=None
+                sds_section2_list=[
+                    SdsSection2(
+                        sds_id=section2.sds_id,
+                        sds_product_id=None,
+                        item_id=section2.item_id,
+                        category_id=section2.category_id,
+                        sds_section2_hazard_list=[
+                            SdsSection2Hazard(
+                                id=hazard.id,
+                                sds_id=obj_in.uuid,
+                                sds_section2_id=hazard.sds_section2_id,
+                                hazard_id=hazard.hazard_id,
+                                deleted_at=hazard.deleted_at,
+                            ) for hazard in section2.sds_section2_hazard_list
+                        ],
+                        deleted_at=None,
                     )
-                    for t in p.sds_section2_ghs_reproductive_toxicities
-                ],
-                sds_section2_ghs_toxicity_single_exposures=[
-                    SdsSection2GhsToxicitySingleExposure(
-                        text=t.text, sds_id=p.sds_id, sds_product_id=None
-                    )
-                    for t in p.sds_section2_ghs_toxicity_single_exposures
-                ],
-                sds_section2_ghs_toxicity_repeated_exposures=[
-                    SdsSection2GhsToxicityRepeatedExposure(
-                        text=t.text, sds_id=p.sds_id, sds_product_id=None
-                    )
-                    for t in p.sds_section2_ghs_toxicity_repeated_exposures
+                    for section2 in p.sds_section2_list
                 ],
                 sds_section3=SdsSection3(
                     sds_id=obj_in.uuid,
@@ -1787,19 +1622,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(
                 joinedload(Sds.sds_products)
                 .options(joinedload(SdsProduct.sds_section2_label))
-                .options(joinedload(SdsProduct.sds_section2_ghs))
                 .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_reproductive_toxicities)
-                )
-                .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    subqueryload(SdsProduct.sds_section2_list).options(
+                        subqueryload(SdsSection2.sds_section2_hazard_list)
                     )
-                )
-                .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
                     subqueryload(SdsProduct.sds_section3).options(
@@ -1855,15 +1681,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at
                 sds_product.sds_section2_label.deleted_at = deleted_at
-                sds_product.sds_section2_ghs.deleted_at = deleted_at
-                for toxicity in sds_product.sds_section2_ghs_reproductive_toxicities:
-                    toxicity.deleted_at = deleted_at
-                for (
-                    exposure
-                ) in sds_product.sds_section2_ghs_toxicity_repeated_exposures:
-                    exposure.deleted_at = deleted_at
-                for exposure in sds_product.sds_section2_ghs_toxicity_single_exposures:
-                    exposure.deleted_at = deleted_at
+                for section2 in sds_product.sds_section2_list:
+                    section2.deleted_at = deleted_at
+                    for hazard in section2.sds_section2_hazard_list:
+                        hazard.deleted_at = deleted_at
                 sds_product.sds_section3.deleted_at = deleted_at
                 for material in sds_product.sds_section3.material_list:
                     material.deleted_at = deleted_at
@@ -1918,19 +1739,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(
                 joinedload(Sds.sds_products)
                 .options(joinedload(SdsProduct.sds_section2_label))
-                .options(joinedload(SdsProduct.sds_section2_ghs))
                 .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_reproductive_toxicities)
-                )
-                .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    subqueryload(SdsProduct.sds_section2_list).options(
+                        subqueryload(SdsSection2.sds_section2_hazard_list)
                     )
-                )
-                .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
                 .options(
                     subqueryload(SdsProduct.sds_section3).options(
@@ -1986,15 +1798,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for sds_product in sds.sds_products:
                 sds_product.deleted_at = deleted_at
                 sds_product.sds_section2_label.deleted_at = deleted_at
-                sds_product.sds_section2_ghs.deleted_at = deleted_at
-                for toxicity in sds_product.sds_section2_ghs_reproductive_toxicities:
-                    toxicity.deleted_at = deleted_at
-                for (
-                    exposure
-                ) in sds_product.sds_section2_ghs_toxicity_repeated_exposures:
-                    exposure.deleted_at = deleted_at
-                for exposure in sds_product.sds_section2_ghs_toxicity_single_exposures:
-                    exposure.deleted_at = deleted_at
+                for section2 in sds_product.sds_section2_list:
+                    section2.deleted_at = deleted_at
+                    for hazard in section2.sds_section2_hazard_list:
+                        hazard.deleted_at = deleted_at
                 sds_product.sds_section3.deleted_at = deleted_at
                 for material in sds_product.sds_section3.material_list:
                     material.deleted_at = deleted_at
@@ -2044,13 +1851,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     ) -> List[Sds]:
         query = (
             db.query(Sds)
-                .filter(Sds.status_id == StatusId.ASSORT)
-                .filter(Sds.deleted_at.is_(None))
-                .all()
+            .filter(Sds.status_id == StatusId.ASSORT)
+            .filter(Sds.deleted_at.is_(None))
+            .all()
         )
 
         if specify_within_minutes is not None:
-            target_datetime = datetime.datetime.now() - datetime.timedelta(minutes=specify_within_minutes)
+            target_datetime = datetime.datetime.now(
+            ) - datetime.timedelta(minutes=specify_within_minutes)
             query = db.query(Sds).filter(
                 Sds.status_id == StatusId.ASSORT,
                 Sds.created_at >= target_datetime,
