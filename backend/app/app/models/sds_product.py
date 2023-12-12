@@ -54,34 +54,13 @@ class SdsProduct(BaseModel):
         lazy="noload",
         primaryjoin="and_(SdsProduct.id==SdsSection2Label.sds_product_id, SdsSection2Label.deleted_at.is_(None))",
     )
-    sds_section2_ghs = relationship(
-        "SdsSection2Ghs",
+    sds_section2_list = relationship(
+        "SdsSection2",
         back_populates="sds_product",
-        uselist=False,
+        uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection2Ghs.sds_product_id, SdsSection2Ghs.deleted_at.is_(None))",
-    )
-    sds_section2_ghs_reproductive_toxicities = relationship(
-        "SdsSection2GhsReproductiveToxicity",
-        back_populates="sds_product",
-        uselist=True,
-        lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection2GhsReproductiveToxicity.sds_product_id, SdsSection2GhsReproductiveToxicity.deleted_at.is_(None))",  # noqa: E501
-    )
-    sds_section2_ghs_toxicity_single_exposures = relationship(
-        "SdsSection2GhsToxicitySingleExposure",
-        back_populates="sds_product",
-        uselist=True,
-        lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection2GhsToxicitySingleExposure.sds_product_id, SdsSection2GhsToxicitySingleExposure.deleted_at.is_(None))",  # noqa: E501
-    )
-    sds_section2_ghs_toxicity_repeated_exposures = relationship(
-        "SdsSection2GhsToxicityRepeatedExposure",
-        back_populates="sds_product",
-        uselist=True,
-        lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection2GhsToxicityRepeatedExposure.sds_product_id, SdsSection2GhsToxicityRepeatedExposure.deleted_at.is_(None))",  # noqa: E501
+        primaryjoin="and_(SdsProduct.id==SdsSection2.sds_product_id, SdsSection2.deleted_at.is_(None))",
     )
     sds_section3 = relationship(
         "SdsSection3",
@@ -126,7 +105,7 @@ class SdsProduct(BaseModel):
         uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection9FlashPoint.sds_product_id, SdsSection9FlashPoint.deleted_at.is_(None))",
+        primaryjoin="and_(SdsProduct.id==SdsSection9FlashPoint.sds_product_id, SdsSection9FlashPoint.deleted_at.is_(None))",  # noqa
     )
     sds_section9_boiling_point_list = relationship(
         "SdsSection9BoilingPoint",
@@ -134,7 +113,7 @@ class SdsProduct(BaseModel):
         uselist=True,
         cascade="all, delete-orphan",
         lazy="noload",
-        primaryjoin="and_(SdsProduct.id==SdsSection9BoilingPoint.sds_product_id, SdsSection9BoilingPoint.deleted_at.is_(None))",
+        primaryjoin="and_(SdsProduct.id==SdsSection9BoilingPoint.sds_product_id, SdsSection9BoilingPoint.deleted_at.is_(None))",  # noqa
     )
     sds_section15_list = relationship(
         "SdsSection15",
