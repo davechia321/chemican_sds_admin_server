@@ -11,21 +11,11 @@ from app.schemas.sds_section1 import (SdsSection1ImporterBase,
                                       SdsSection1ManufacturerCreate,
                                       SdsSection1ManufacturerDelete,
                                       SdsSection1ManufacturerUpdate)
-from app.schemas.sds_section2_ghs import (
-    SdsSection2GhsBase, SdsSection2GhsCreate, SdsSection2GhsDelete,
-    SdsSection2GhsReproductiveToxicityBase,
-    SdsSection2GhsReproductiveToxicityCreate,
-    SdsSection2GhsReproductiveToxicityDelete,
-    SdsSection2GhsReproductiveToxicityUpdate,
-    SdsSection2GhsToxicityRepeatedExposureBase,
-    SdsSection2GhsToxicityRepeatedExposureCreate,
-    SdsSection2GhsToxicityRepeatedExposureDelete,
-    SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureBase,
-    SdsSection2GhsToxicitySingleExposureCreate,
-    SdsSection2GhsToxicitySingleExposureDelete,
-    SdsSection2GhsToxicitySingleExposureUpdate,
-    SdsSection2GhsUpdate,
+from app.schemas.sds_section2 import (
+    SdsSection2Base,
+    SdsSection2Create,
+    SdsSection2Delete,
+    SdsSection2Update,
 )
 from app.schemas.sds_section2_label import (
     SdsSection2LabelBase,
@@ -82,16 +72,7 @@ class SdsProductBase(BaseModel):
     sds_section1_manufacturers: List[SdsSection1ManufacturerBase]
     sds_section1_importers: List[SdsSection1ImporterBase]
     sds_section2_label: SdsSection2LabelBase
-    sds_section2_ghs: SdsSection2GhsBase
-    sds_section2_ghs_reproductive_toxicities: List[
-        SdsSection2GhsReproductiveToxicityBase
-    ]
-    sds_section2_ghs_toxicity_repeated_exposures: List[
-        SdsSection2GhsToxicityRepeatedExposureBase
-    ]
-    sds_section2_ghs_toxicity_single_exposures: List[
-        SdsSection2GhsToxicitySingleExposureBase
-    ]
+    sds_section2_list: List[SdsSection2Base]
     sds_section3: SdsSection3Base
     sds_section8_acgih_list: List[SdsSection8ACGIHBase] = []
     sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELBase] = []
@@ -111,16 +92,7 @@ class SdsProductCreate(SdsProductBase):
     sds_section1_manufacturers: List[SdsSection1ManufacturerCreate]
     sds_section1_importers: List[SdsSection1ImporterCreate]
     sds_section2_label: SdsSection2LabelCreate
-    sds_section2_ghs: SdsSection2GhsCreate
-    sds_section2_ghs_reproductive_toxicities: List[
-        SdsSection2GhsReproductiveToxicityCreate
-    ]
-    sds_section2_ghs_toxicity_repeated_exposures: List[
-        SdsSection2GhsToxicityRepeatedExposureCreate
-    ]
-    sds_section2_ghs_toxicity_single_exposures: List[
-        SdsSection2GhsToxicitySingleExposureCreate
-    ]
+    sds_section2_list: List[SdsSection2Create]
     sds_section3: SdsSection3Create
     sds_section8_acgih_list: List[SdsSection8ACGIHCreate] = []
     sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELCreate] = []
@@ -140,16 +112,7 @@ class SdsProductUpdate(SdsProductBase):
     sds_section1_manufacturers: List[SdsSection1ManufacturerUpdate]
     sds_section1_importers: List[SdsSection1ImporterUpdate]
     sds_section2_label: SdsSection2LabelUpdate
-    sds_section2_ghs: SdsSection2GhsUpdate
-    sds_section2_ghs_reproductive_toxicities: List[
-        SdsSection2GhsReproductiveToxicityUpdate
-    ]
-    sds_section2_ghs_toxicity_repeated_exposures: List[
-        SdsSection2GhsToxicityRepeatedExposureUpdate
-    ]
-    sds_section2_ghs_toxicity_single_exposures: List[
-        SdsSection2GhsToxicitySingleExposureUpdate
-    ]
+    sds_section2_list: List[SdsSection2Update]
     sds_section3: SdsSection3Update
     sds_section8_acgih_list: List[SdsSection8ACGIHUpdate] = []
     sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELUpdate] = []
@@ -169,16 +132,7 @@ class SdsProductDelete(SdsProductBase):
     sds_section1_manufacturers: List[SdsSection1ManufacturerDelete]
     sds_section1_importers: List[SdsSection1ImporterDelete]
     sds_section2_label: SdsSection2LabelDelete
-    sds_section2_ghs: SdsSection2GhsDelete
-    sds_section2_ghs_reproductive_toxicities: List[
-        SdsSection2GhsReproductiveToxicityDelete
-    ]
-    sds_section2_ghs_toxicity_repeated_exposures: List[
-        SdsSection2GhsToxicityRepeatedExposureDelete
-    ]
-    sds_section2_ghs_toxicity_single_exposures: List[
-        SdsSection2GhsToxicitySingleExposureDelete
-    ]
+    sds_section2_list: List[SdsSection2Delete]
     sds_section3: SdsSection3Delete
     sds_section8_acgih_list: List[SdsSection8ACGIHDelete] = []
     sds_section8_dnel_dmel_list: List[SdsSection8DNELDMELDelete] = []
