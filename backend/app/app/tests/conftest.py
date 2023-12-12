@@ -8,7 +8,8 @@ import pytest
 import requests
 from app import crud, schemas
 from app.constant.constant import LIMITED_LOGIN_WEEKS
-from app.constant.enum import LanguageId, PlanId, RoleId, StatusId
+from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSItemId,
+                               StatusId)
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
@@ -26,10 +27,7 @@ from app.models.sds import Sds
 from app.models.sds_product import SdsProduct
 from app.models.sds_section1 import (SdsSection1Importer,
                                      SdsSection1Manufacturer)
-from app.models.sds_section2_ghs import (
-    SdsSection2Ghs, SdsSection2GhsReproductiveToxicity,
-    SdsSection2GhsToxicityRepeatedExposure,
-    SdsSection2GhsToxicitySingleExposure)
+from app.models.sds_section2 import SdsSection2, SdsSection2Hazard
 from app.models.sds_section2_label import SdsSection2Label
 from app.models.sds_section3 import (SdsSection3, SdsSection3Cas,
                                      SdsSection3Material)
@@ -984,47 +982,29 @@ def create_sds_completed() -> Sds:
                     environment=False,
                     signal_words="",
                 ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
+                        id=0,
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=i,
+                        category_id=1000000 + i,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + i + j,
+                            ) for j in range(5) if i in [
+                                Section2GHSItemId.REPRODUCTIVE_TOXICITY,
+                                Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE,
+                                Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE
+                            ]
+                        ],
+                    )
+                    for i in range(1000000, 1035000, 1000)
+                ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
                     sds_id=customer_company_sds_uuid,
@@ -1261,47 +1241,25 @@ def create_sds_processed() -> Sds:
                     environment=False,
                     signal_words="",
                 ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
+                        id=0,
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=i,
+                        category_id=1000000 + i,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + i + j,
+                            ) for j in range(5) if i in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
+                    )
+                    for i in range(1000000, 1035000, 1000)
+                ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
                     sds_id=customer_company_sds_uuid,
@@ -1558,47 +1516,25 @@ def create_sds_second_check_processing() -> Sds:
                     environment=False,
                     signal_words="",
                 ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
+                        id=0,
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=i,
+                        category_id=1000000 + i,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + i + j,
+                            ) for j in range(5) if i in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
+                    )
+                    for i in range(1000000, 1035000, 1000)
+                ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
                     sds_id=customer_company_sds_uuid,
@@ -1836,9 +1772,25 @@ def create_sdses_assort_done():
                         environment=True,
                         signal_words="",
                     ),
-                    sds_section2_ghs_reproductive_toxicities=[],
-                    sds_section2_ghs_toxicity_repeated_exposures=[],
-                    sds_section2_ghs_toxicity_single_exposures=[],
+                    sds_section2_list=[
+                        schemas.sds_section2.SdsSection2Create(
+                            id=0,
+                            sds_id=str(i),
+                            sds_product_id=0,
+                            deleted_at=None,
+                            item_id=j,
+                            category_id=1000000 + j,
+                            sds_section2_hazard_list=[
+                                schemas.sds_section2.SdsSection2HazardCreate(
+                                    id=0,
+                                    sds_id=str(i),
+                                    sds_section2_id=0,
+                                    hazard_id=2000000 + i + j,
+                                ) for j in range(5) if i in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                            ],
+                        )
+                        for j in range(1000000, 1035000, 1000)
+                    ],
                     sds_section3=schemas.sds_section3.SdsSection3Create(
                         id=0,
                         sds_id=str(i),
@@ -1885,44 +1837,6 @@ def create_sdses_assort_done():
                             email="example@example.com",
                         ),
                     ],
-                    sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                        sds_id=str(i),
-                        sds_product_id=0,
-                        deleted_at=None,
-                        explosives="",
-                        flammable_gases="",
-                        aerosols="",
-                        oxidizing_gases="",
-                        gases_under_pressure="",
-                        flammable_liquids="",
-                        flammable_solids="",
-                        self_reactive="",
-                        pyrophoric_liquids="",
-                        pyrophoric_solids="",
-                        self_heating="",
-                        substances_and_mixtures="",
-                        oxidizing_liquids="",
-                        oxidizing_solids="",
-                        organic_peroxides="",
-                        corrosive_to_metals="",
-                        desensitized_explosives="",
-                        acute_toxicity_oral="",
-                        acute_toxicity_dermal="",
-                        acute_toxicity_inhalation_gases="",
-                        acute_toxicity_inhalation_vapours="",
-                        acute_toxicity_inhalation_dusts="",
-                        acute_toxicity_inhalation_mists="",
-                        skin_corrosion_irritation="",
-                        serious_eye_damage_irritation="",
-                        respiratory_sensitization="",
-                        skin_sensitization="",
-                        germ_cell_mutagenicity="",
-                        carcinogenicity="",
-                        aspiration_hazard="",
-                        hazardous_to_the_aquatic_environment_acute="",
-                        hazardous_to_the_aquatic_environment_long_term="",
-                        hazardous_to_the_ozone_layer="",
-                    ),
                     sds_section8_jsoh_list=[
                         schemas.sds_section8.SdsSection8JSOHCreate(
                             sds_id=customer_company_sds_uuid,
@@ -2181,61 +2095,24 @@ def create_sds_assort() -> Sds:
                         email="example@example.com",
                     ),
                 ],
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[
-                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
                         id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
                     )
-                ],
-                sds_section2_ghs_toxicity_repeated_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                        id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
-                    )
-                ],
-                sds_section2_ghs_toxicity_single_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                        id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
-                    )
+                    for j in range(1000000, 1035000, 1000)
                 ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
@@ -2562,47 +2439,25 @@ def create_sds_first_check_processing():
                         email="example@example.com",
                     ),
                 ],
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
+                        id=0,
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
+                    )
+                    for j in range(1000000, 1035000, 1000)
+                ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
                     sds_id=customer_company_sds_uuid,
@@ -2838,61 +2693,24 @@ def create_sds_first_check_done():
                     environment=False,
                     signal_words="",
                 ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[
-                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
                         id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
                     )
-                ],
-                sds_section2_ghs_toxicity_repeated_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                        id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
-                    )
-                ],
-                sds_section2_ghs_toxicity_single_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                        id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
-                    )
+                    for j in range(1000000, 1035000, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -3149,61 +2967,24 @@ def create_sds_second_check_done() -> Sds:
                     environment=False,
                     signal_words="",
                 ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[
-                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
                         id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
                     )
-                ],
-                sds_section2_ghs_toxicity_repeated_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                        id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
-                    )
-                ],
-                sds_section2_ghs_toxicity_single_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                        id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
-                    )
+                    for j in range(1000000, 1035000, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -3499,61 +3280,24 @@ def create_sds_second_check_done2() -> Sds:
                     environment=False,
                     signal_words="",
                 ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[
-                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
                         id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
                     )
-                ],
-                sds_section2_ghs_toxicity_repeated_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                        id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
-                    )
-                ],
-                sds_section2_ghs_toxicity_single_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                        id=0,
-                        sds_id=customer_company_sds_uuid, sds_product_id=0, text="-"
-                    )
+                    for j in range(1000000, 1035000, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -3847,47 +3591,25 @@ def create_sds_analisys_processed():
                     environment=False,
                     signal_words="",
                 ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
+                        id=0,
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
+                    )
+                    for j in range(1000000, 1035000, 1000)
+                ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
                     sds_id=customer_company_sds_uuid,
@@ -4252,67 +3974,24 @@ def create_other_company_sds_assort_done():
                         email="example@example.com",
                     ),
                 ],
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    sds_id=other_customer_company_sds_uuid,
-                    sds_product_id=0,
-                    deleted_at=None,
-                    explosives="",
-                    flammable_gases="",
-                    aerosols="",
-                    oxidizing_gases="",
-                    gases_under_pressure="",
-                    flammable_liquids="",
-                    flammable_solids="",
-                    self_reactive="",
-                    pyrophoric_liquids="",
-                    pyrophoric_solids="",
-                    self_heating="",
-                    substances_and_mixtures="",
-                    oxidizing_liquids="",
-                    oxidizing_solids="",
-                    organic_peroxides="",
-                    corrosive_to_metals="",
-                    desensitized_explosives="",
-                    acute_toxicity_oral="",
-                    acute_toxicity_dermal="",
-                    acute_toxicity_inhalation_gases="",
-                    acute_toxicity_inhalation_vapours="",
-                    acute_toxicity_inhalation_dusts="",
-                    acute_toxicity_inhalation_mists="",
-                    skin_corrosion_irritation="",
-                    serious_eye_damage_irritation="",
-                    respiratory_sensitization="",
-                    skin_sensitization="",
-                    germ_cell_mutagenicity="",
-                    carcinogenicity="",
-                    aspiration_hazard="",
-                    hazardous_to_the_aquatic_environment_acute="",
-                    hazardous_to_the_aquatic_environment_long_term="",
-                    hazardous_to_the_ozone_layer="",
-                ),
-                sds_section2_ghs_reproductive_toxicities=[
-                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
                         id=0,
-                        text="",
-                        sds_id=other_customer_company_sds_uuid,
-                        sds_product_id=None,
+                        sds_id=customer_company_sds_uuid,
+                        sds_product_id=0,
+                        deleted_at=None,
+                        item_id=j,
+                        category_id=1000000 + j,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=0,
+                                sds_id=customer_company_sds_uuid,
+                                sds_section2_id=0,
+                                hazard_id=2000000 + j + k,
+                            ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
+                        ],
                     )
-                ],
-                sds_section2_ghs_toxicity_repeated_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                        id=0,
-                        text="",
-                        sds_id=other_customer_company_sds_uuid,
-                        sds_product_id=None,
-                    )
-                ],
-                sds_section2_ghs_toxicity_single_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                        id=0,
-                        text="",
-                        sds_id=other_customer_company_sds_uuid,
-                        sds_product_id=None,
-                    )
+                    for j in range(1000000, 1035000, 1000)
                 ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
@@ -4759,19 +4438,11 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
-    session.query(SdsSection2GhsReproductiveToxicity).delete()
+    session.query(SdsSection2Hazard).delete()
     session.commit()
 
     session = SessionLocal()
-    session.query(SdsSection2GhsToxicityRepeatedExposure).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection2GhsToxicitySingleExposure).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection2Ghs).delete()
+    session.query(SdsSection2).delete()
     session.commit()
 
     session = SessionLocal()
@@ -4941,19 +4612,11 @@ def teardown():
     session.commit()
 
     session = SessionLocal()
-    session.query(SdsSection2GhsReproductiveToxicity).delete()
+    session.query(SdsSection2Hazard).delete()
     session.commit()
 
     session = SessionLocal()
-    session.query(SdsSection2GhsToxicityRepeatedExposure).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection2GhsToxicitySingleExposure).delete()
-    session.commit()
-
-    session = SessionLocal()
-    session.query(SdsSection2Ghs).delete()
+    session.query(SdsSection2).delete()
     session.commit()
 
     session = SessionLocal()
