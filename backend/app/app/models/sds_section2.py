@@ -85,19 +85,3 @@ class SdsSection2(BaseModel):
         uselist=True,
         primaryjoin="and_(SdsSection2.id==SdsSection2Hazard.sds_section2_id, SdsSection2Hazard.deleted_at.is_(None))",  # noqa E501
     )
-
-    def to_text_item(self, lang: str = "jp") -> str:
-        item = Section2GHSItemId(self.item_id)
-        if lang == "jp":
-            return item.to_text_jp()
-        if lang == "en":
-            return item.to_text_en()
-        return ""
-
-    def to_text_category(self, lang: str = "jp") -> str:
-        item = Section2GHSCategoryId(self.category_id)
-        if lang == "jp":
-            return item.to_text_jp()
-        if lang == "en":
-            return item.to_text_en()
-        return ""
