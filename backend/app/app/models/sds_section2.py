@@ -39,14 +39,6 @@ class SdsSection2Hazard(BaseModel):
         uselist=False,
     )
 
-    def to_text_hazard(self, lang: str = "jp") -> str:
-        hazard = Section2GHSHazardId(self.hazard_id)
-        if lang == "jp":
-            return hazard.to_text_jp()
-        if lang == "en":
-            return hazard.to_text_en()
-        return ""
-
 
 class SdsSection2(BaseModel):
     @declared_attr

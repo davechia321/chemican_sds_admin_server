@@ -161,6 +161,8 @@ def upgrade():
             {"id": 3030100, "name": '全身（吸入） ; Whole body (Inhalation)'},
             {"id": 3030101,
                 "name": '呼吸器（吸入） ; Respiratory Tract (Inhalation)'},
+            {"id": 3030102,
+                "name": '肺（吸入） ; Lung (Inhalation)'},
             # 特定標的臓器・全身毒性（反復ばく露） / Specific target organ toxicity - Repeated exposure
             {"id": 3031000, "name": "気道刺激性 ; Respiratory Tract Irritation"},
             {"id": 3031001, "name": "麻酔性 ; Anesthetic Properties"},
@@ -265,6 +267,8 @@ def upgrade():
             {"id": 3031100, "name": '全身（吸入） ; Whole body (Inhalation)'},
             {"id": 3031101,
                 "name": '呼吸器（吸入） ; Respiratory Tract (Inhalation)'},
+            {"id": 3031102,
+                "name": '肺（吸入） ; Lung (Inhalation)'},
         ]
     )
 

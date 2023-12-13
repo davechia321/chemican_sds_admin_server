@@ -280,6 +280,7 @@ AND ss2.sds_section2_ghs_text LIKE '%(-)%';
     op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 3030099 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1030000 AND ss2.sds_section2_ghs_text LIKE '%吸入%' AND ss2.sds_section2_ghs_text NOT LIKE '%全身（吸入）%' AND ss2.sds_section2_ghs_text NOT LIKE '%呼吸器（吸入）%';")  # noqa E501
     op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 3030100 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1030000 AND ss2.sds_section2_ghs_text LIKE '%全身（吸入）%';")  # noqa E501
     op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 3030101 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1030000 AND ss2.sds_section2_ghs_text LIKE '%呼吸器（吸入）%';")  # noqa E501
+    op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 3030102 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1030000 AND ss2.sds_section2_ghs_text LIKE '%肺（吸入）%';")  # noqa E501
     op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 0 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1030000 AND ss2.sds_section2_ghs_text LIKE '%(-)%';")  # noqa E501
 
     # 特定標的臓器・全身毒性（反復ばく露） / Specific target organ toxicity - Repeated exposure
@@ -385,6 +386,7 @@ AND ss2.sds_section2_ghs_text LIKE '%(-)%';
     op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 3031099 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1031000 AND ss2.sds_section2_ghs_text LIKE '%吸入%' AND ss2.sds_section2_ghs_text NOT LIKE '%全身（吸入）%' AND ss2.sds_section2_ghs_text NOT LIKE '%呼吸器（吸入）%';")  # noqa E501
     op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 3031100 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1031000 AND ss2.sds_section2_ghs_text LIKE '%全身（吸入）%';")  # noqa E501
     op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 3031101 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1031000 AND ss2.sds_section2_ghs_text LIKE '%呼吸器（吸入）%';")  # noqa E501
+    op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 3031102 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1031000 AND ss2.sds_section2_ghs_text LIKE '%肺（吸入）%';")  # noqa E501
     op.execute("INSERT INTO sds_section2_hazard (sds_id, sds_section2_id, hazard_id) SELECT ss2.sds_id, ss2.id, 0 FROM sds_section2 AS ss2 WHERE ss2.item_id = 1031000 AND ss2.sds_section2_ghs_text LIKE '%(-)%';")  # noqa E501
 
 
