@@ -3,6 +3,7 @@ from typing import Optional
 
 import pytest
 from app import crud
+from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
 from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3, SdsSection3Material,
                         SdsSection8ACGIH, SdsSection8ACGIHMaterial,
                         SdsSection8DNELDMEL, SdsSection8DNELDMELMaterial,
@@ -113,8 +114,8 @@ def test_get_sds(
 
     sds.sds_products[0].sds_section2_list.sort(key=lambda x: x.item_id)
     for j, section2 in enumerate(sds.sds_products[0].sds_section2_list):
-        assert section2.item_id == 1000000 + 1000 * j
-        assert section2.category_id == 200000 + 1000 * j
+        assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
+        assert section2.category_id == Section2GHSCategoryId.EXPLOSIVES_UNSTABLE_EXPLOSIVE + 1000 * j
 
     assert len(sds.sds_section8_list) == 1
 
@@ -210,9 +211,11 @@ def test_delete_company_sds(
     query = query.options(
         subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
     ).options(
-        subqueryload(Sds.sds_products, SdsProduct.sds_section9_flash_point_list)
+        subqueryload(Sds.sds_products,
+                     SdsProduct.sds_section9_flash_point_list)
     ).options(
-        subqueryload(Sds.sds_products, SdsProduct.sds_section9_boiling_point_list)
+        subqueryload(Sds.sds_products,
+                     SdsProduct.sds_section9_boiling_point_list)
     )
     query = query.options(subqueryload(Sds.sds_section14))
     query = query.options(

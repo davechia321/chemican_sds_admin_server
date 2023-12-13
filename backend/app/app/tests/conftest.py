@@ -9,7 +9,7 @@ import requests
 from app import crud, schemas
 from app.constant.constant import LIMITED_LOGIN_WEEKS
 from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSItemId,
-                               StatusId)
+                               Section2GHSCategoryId, StatusId)
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
@@ -989,7 +989,7 @@ def create_sds_completed() -> Sds:
                         sds_product_id=0,
                         deleted_at=None,
                         item_id=i,
-                        category_id=1000000 + i,
+                        category_id=Section2GHSCategoryId(1000000 + i),
                         sds_section2_hazard_list=[
                             schemas.sds_section2.SdsSection2HazardCreate(
                                 id=0,
@@ -1003,7 +1003,7 @@ def create_sds_completed() -> Sds:
                             ]
                         ],
                     )
-                    for i in range(1000000, 1035000, 1000)
+                    for i in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -1258,7 +1258,7 @@ def create_sds_processed() -> Sds:
                             ) for j in range(5) if i in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for i in range(1000000, 1035000, 1000)
+                    for i in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -1533,7 +1533,7 @@ def create_sds_second_check_processing() -> Sds:
                             ) for j in range(5) if i in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for i in range(1000000, 1035000, 1000)
+                    for i in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -1789,7 +1789,7 @@ def create_sdses_assort_done():
                                 ) for j in range(5) if i in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                             ],
                         )
-                        for j in range(1000000, 1035000, 1000)
+                        for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                     ],
                     sds_section3=schemas.sds_section3.SdsSection3Create(
                         id=0,
@@ -2112,7 +2112,7 @@ def create_sds_assort() -> Sds:
                             ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for j in range(1000000, 1035000, 1000)
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
@@ -2456,7 +2456,7 @@ def create_sds_first_check_processing():
                             ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for j in range(1000000, 1035000, 1000)
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -2710,7 +2710,7 @@ def create_sds_first_check_done():
                             ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for j in range(1000000, 1035000, 1000)
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -2984,7 +2984,7 @@ def create_sds_second_check_done() -> Sds:
                             ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for j in range(1000000, 1035000, 1000)
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -3297,7 +3297,7 @@ def create_sds_second_check_done2() -> Sds:
                             ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for j in range(1000000, 1035000, 1000)
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -3608,7 +3608,7 @@ def create_sds_analisys_processed():
                             ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for j in range(1000000, 1035000, 1000)
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section3=schemas.sds_section3.SdsSection3Create(
                     id=0,
@@ -3991,7 +3991,7 @@ def create_other_company_sds_assort_done():
                             ) for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     )
-                    for j in range(1000000, 1035000, 1000)
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(

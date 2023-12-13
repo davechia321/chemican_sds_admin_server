@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 from app import crud
-from app.constant.enum import PlanId, RoleId, Section2GHSItemId, StatusId
+from app.constant.enum import PlanId, RoleId, Section2GHSItemId, StatusId, Section2GHSCategoryId
 from app.core.config import settings
 from app.models import (Company, Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection3Material, SdsSection9, User)
@@ -2251,7 +2251,7 @@ def test_get_company_sdses_success(
         sds["sds_products"][0]["sds_section2_list"].sort(
             key=lambda x: x["item_id"])
         for j, section2 in enumerate(sds["sds_products"][0]["sds_section2_list"]):
-            assert section2["item_id"] == 1000000 + 1000 * j
+            assert section2["item_id"] == Section2GHSItemId.EXPLOSIVES + 1000 * j
             assert section2["category_id"] == 1000000 + 1000 * j
 
         assert sds["sds_section14"] is None
@@ -3215,8 +3215,8 @@ def test_update_company_sds_success(
 
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
-            assert section2.item_id == 1000000 + 1000 * j
-            assert section2.category_id == 9999999
+            assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
+            assert section2.category_id == Section2GHSCategoryId.NOT_CATEGORIZABLE
             section2.sds_section2_hazard_list.sort(key=lambda x: x.hazard_id)
             if section2.item_id in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]:
                 assert len(section2.sds_section2_hazard_list) == 5
@@ -4091,8 +4091,8 @@ def test_get_company_sds_success(
 
         product["sds_section2_list"].sort(key=lambda x: x["item_id"])
         for j, section2 in enumerate(product["sds_section2_list"]):
-            assert section2["item_id"] == 1000000 + 1000 * j
-            assert section2["category_id"] == 2000000 + 1000 * j
+            assert section2["item_id"] == Section2GHSItemId.EXPLOSIVES + 1000 * j
+            assert section2["category_id"] == Section2GHSCategoryId.EXPLOSIVES_UNSTABLE_EXPLOSIVE + 1000 * j
 
         for section3 in product["sds_section3"]["material_list"]:
             assert section3["concentration_inequality_sign"] == 9

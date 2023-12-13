@@ -3,7 +3,7 @@ from typing import Optional
 
 import pytest
 from app import crud
-from app.constant.enum import StatusId, Section2GHSItemId
+from app.constant.enum import StatusId, Section2GHSItemId, Section2GHSCategoryId
 from app.core.config import settings
 from app.models import Sds
 from fastapi.testclient import TestClient
@@ -113,7 +113,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                             for k in range(5) if j in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]
                         ],
                     }
-                    for j in range(1000000, 1035000, 1000)
+                    for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
                 ],
                 "sds_section3": {
                     "id": 0,
@@ -406,8 +406,8 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
 
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
-            assert section2.item_id == 1000000 + 1000 * j
-            assert section2.category_id == 9999999
+            assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
+            assert section2.category_id == Section2GHSCategoryId.NOT_CATEGORIZABLE
             section2.sds_section2_hazard_list.sort(key=lambda x: x.hazard_id)
             if section2.item_id in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]:
                 assert len(section2.sds_section2_hazard_list) == 5
@@ -1561,8 +1561,8 @@ def test_admin_update_admin_sds_success_with_admin_user(
 
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
-            assert section2.item_id == 1000000 + 1000 * j
-            assert section2.category_id == 9999999
+            assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
+            assert section2.category_id == Section2GHSCategoryId.NOT_CATEGORIZABLE
             section2.sds_section2_hazard_list.sort(key=lambda x: x.hazard_id)
             if section2.item_id in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]:
                 assert len(section2.sds_section2_hazard_list) == 5
@@ -2132,8 +2132,8 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
 
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
-            assert section2.item_id == 1000000 + 1000 * j
-            assert section2.category_id == 9999999
+            assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
+            assert section2.category_id == Section2GHSCategoryId.NOT_CATEGORIZABLE
             section2.sds_section2_hazard_list.sort(key=lambda x: x.hazard_id)
             if section2.item_id in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]:
                 assert len(section2.sds_section2_hazard_list) == 5
@@ -2682,8 +2682,8 @@ def test_admin_update_admin_sds_success_with_assistant_user(
 
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
-            assert section2.item_id == 1000000 + 1000 * j
-            assert section2.category_id == 9999999
+            assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
+            assert section2.category_id == Section2GHSCategoryId.NOT_CATEGORIZABLE
             section2.sds_section2_hazard_list.sort(key=lambda x: x.hazard_id)
             if section2.item_id in [Section2GHSItemId.REPRODUCTIVE_TOXICITY, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE, Section2GHSItemId.SPECIFIC_TARGET_ORGAN_TOXICITY_REPEATED_EXPOSURE]:
                 assert len(section2.sds_section2_hazard_list) == 5

@@ -1,4 +1,6 @@
 from app import crud, schemas
+from app.constant.enum import Section2GHSItemId
+
 from sqlalchemy.orm import Session
 
 
@@ -42,7 +44,7 @@ def test_create_product(
                     category_id=1000000 + j,
                     sds_section2_hazard_list=[],
                 )
-                for j in range(1000000, 1350000, 10000)
+                for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
             ],
             sds_section3=schemas.SdsSection3Create(
                 id=0,

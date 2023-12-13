@@ -2,7 +2,7 @@ import datetime
 
 import pytest
 from app import crud
-from app.constant.enum import StatusId
+from app.constant.enum import StatusId, Section2GHSItemId, Section2GHSCategoryId
 from app.core.config import settings
 from fastapi.testclient import TestClient
 
@@ -308,8 +308,8 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
 
     sds.sds_products[0].sds_section2_list.sort(key=lambda x: x.item_id)
     for j, section2 in enumerate(sds.sds_products[0].sds_section2_list):
-        assert section2.item_id == 1000000 + 1000 * j
-        assert section2.category_id == 2000000 + 1000 * j
+        assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
+        assert section2.category_id == Section2GHSCategoryId.EXPLOSIVES_UNSTABLE_EXPLOSIVE + 1000 * j
 
     assert len(sds.sds_products) == len(create_sds_assort.sds_products)
     assert (
