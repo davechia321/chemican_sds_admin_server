@@ -1,9 +1,7 @@
-from pydantic import BaseModel
-
 from .assistant_log import (AssistantLogBase, AssistantLogCreate,  # noqa; noqa
                             AssistantLogUpdate)
 from .assistant_log_assort import AssistantLogAssortBase  # noqa; noqa
-from .assistant_log_assort import (AssistantLogAssortCreate,
+from .assistant_log_assort import (AssistantLogAssortCreate,  # noqa
                                    AssistantLogAssortInDB)
 from .assistant_log_cannot_analysis import (  # noqa; noqa
     AssistantLogCannotAnalysisBase, AssistantLogCannotAnalysisCreate)
@@ -14,7 +12,7 @@ from .assistant_log_cross_check_comment import (  # noqa; noqa
     AssistantLogCrossCheckCommentBase, AssistantLogCrossCheckCommentCreate,
     AssistantLogCrossCheckCommentInDB)
 from .assistant_log_section8 import AssistantLogSection8Base  # noqa; noqa
-from .assistant_log_section8 import (AssistantLogSection8Create,
+from .assistant_log_section8 import (AssistantLogSection8Create,  # noqa
                                      AssistantLogSection8Update)
 from .company import (Company, CompanyCreate, CompanyInDBBase,  # noqa
                       CompanyUpdate)
@@ -22,7 +20,7 @@ from .dynamic_list import (DynamicList, DynamicList4User,  # noqa
                            DynamicListCreate, DynamicListInDBBase,
                            DynamicListInDBBase4User, DynamicListsWithTotal,
                            DynamicListsWithTotal4User, DynamicListUpdate)
-from .dynamic_list_result import (DynamicListResult, DynamicListResultCreate,
+from .dynamic_list_result import (DynamicListResult, DynamicListResultCreate,  # noqa
                                   DynamicListResultInDBBase,
                                   DynamicListResultQuery,
                                   DynamicListResultUpdate)
@@ -30,13 +28,13 @@ from .ip_address import IpAddress  # noqa
 from .msg import Msg  # noqa
 from .pdf_analysis import AnalyzePdf  # noqa
 from .sds import SdsFileResponse  # noqa; noqa
-from .sds import (Sds, SdsBase, SdsCreate, SdsFile, SdsInDB, SdsInDBBase,
+from .sds import (Sds, SdsBase, SdsCreate, SdsFile, SdsInDB, SdsInDBBase,  # noqa
                   SdsReanalysis, SdsUpdate, SdsUpdateStatusId)
 from .sds_product import SdsProductCreate  # noqa; noqa
-from .sds_product import (SdsProduct, SdsProductBase, SdsProductDelete,
+from .sds_product import (SdsProduct, SdsProductBase, SdsProductDelete,  # noqa
                           SdsProductInDB, SdsProductInDBBase, SdsProductUpdate)
 from .sds_section1 import SdsSection1Importer  # noqa
-from .sds_section1 import (SdsSection1ImporterBase, SdsSection1ImporterCreate,
+from .sds_section1 import (SdsSection1ImporterBase, SdsSection1ImporterCreate,  # noqa
                            SdsSection1ImporterDelete, SdsSection1ImporterInDB,
                            SdsSection1ImporterInDBBase,
                            SdsSection1ImporterUpdate, SdsSection1Manufacturer,
@@ -46,31 +44,18 @@ from .sds_section1 import (SdsSection1ImporterBase, SdsSection1ImporterCreate,
                            SdsSection1ManufacturerInDB,
                            SdsSection1ManufacturerInDBBase,
                            SdsSection1ManufacturerUpdate)
-from .sds_section2_ghs import (SdsSection2Ghs, SdsSection2GhsBase,  # noqa
-                               SdsSection2GhsCreate, SdsSection2GhsDelete,
-                               SdsSection2GhsInDB, SdsSection2GhsInDBBase,
-                               SdsSection2GhsReproductiveToxicity,
-                               SdsSection2GhsReproductiveToxicityBase,
-                               SdsSection2GhsReproductiveToxicityCreate,
-                               SdsSection2GhsReproductiveToxicityDelete,
-                               SdsSection2GhsReproductiveToxicityInDB,
-                               SdsSection2GhsReproductiveToxicityInDBBase,
-                               SdsSection2GhsReproductiveToxicityUpdate,
-                               SdsSection2GhsToxicityRepeatedExposure,
-                               SdsSection2GhsToxicityRepeatedExposureBase,
-                               SdsSection2GhsToxicityRepeatedExposureCreate,
-                               SdsSection2GhsToxicityRepeatedExposureDelete,
-                               SdsSection2GhsToxicityRepeatedExposureInDB,
-                               SdsSection2GhsToxicityRepeatedExposureInDBBase,
-                               SdsSection2GhsToxicityRepeatedExposureUpdate,
-                               SdsSection2GhsToxicitySingleExposure,
-                               SdsSection2GhsToxicitySingleExposureBase,
-                               SdsSection2GhsToxicitySingleExposureCreate,
-                               SdsSection2GhsToxicitySingleExposureDelete,
-                               SdsSection2GhsToxicitySingleExposureInDB,
-                               SdsSection2GhsToxicitySingleExposureInDBBase,
-                               SdsSection2GhsToxicitySingleExposureUpdate,
-                               SdsSection2GhsUpdate)
+from .sds_section2 import (  # noqa
+    SdsSection2,
+    SdsSection2Base,
+    SdsSection2Create,
+    SdsSection2Update,
+    SdsSection2Delete,
+    SdsSection2Hazard,
+    SdsSection2HazardBase,
+    SdsSection2HazardCreate,
+    SdsSection2HazardDelete,
+    SdsSection2HazardUpdate,
+)
 from .sds_section2_label import SdsSection2Label  # noqa; noqa
 from .sds_section2_label import (SdsSection2LabelBase, SdsSection2LabelCreate,
                                  SdsSection2LabelDelete, SdsSection2LabelInDB,

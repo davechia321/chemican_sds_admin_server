@@ -51,61 +51,26 @@ def create_sdses_product(
                 environment=product.sds_section2_label.environment,
                 signal_words=product.sds_section2_label.signal_words,
             ),
-            sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                sds_id=sds_id,
-                sds_product_id=0,
-                deleted_at=None,
-                explosives=product.sds_section2_ghs.explosives,
-                flammable_gases=product.sds_section2_ghs.flammable_gases,
-                aerosols=product.sds_section2_ghs.aerosols,
-                oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
-                gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
-                flammable_liquids=product.sds_section2_ghs.flammable_liquids,
-                flammable_solids=product.sds_section2_ghs.flammable_solids,
-                self_reactive=product.sds_section2_ghs.self_reactive,
-                pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
-                pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
-                self_heating=product.sds_section2_ghs.self_heating,
-                substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
-                oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
-                oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
-                organic_peroxides=product.sds_section2_ghs.organic_peroxides,
-                corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
-                desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
-                acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
-                acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
-                serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
-                respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
-                skin_sensitization=product.sds_section2_ghs.skin_sensitization,
-                germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
-                carcinogenicity=product.sds_section2_ghs.carcinogenicity,
-                aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-                hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
-                hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
-            ),
-            sds_section2_ghs_reproductive_toxicities=[
-                schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
-                    id=None, sds_id=sds_id, sds_product_id=0, text=toxicity.text,
+            sds_section2_list=[
+                schemas.SdsSection2Update(
+                    id=0,
+                    sds_id=sds_id,
+                    sds_product_id=0,
+                    item_id=section2.item_id,
+                    category_id=section2.category_id,
+                    sds_section2_hazard_list=[
+                        schemas.SdsSection2HazardUpdate(
+                            id=0,
+                            sds_id=sds_id,
+                            sds_section2_id=0,
+                            hazard_id=hazard.hazard_id,
+                            deleted_at=None,
+                        )
+                        for hazard in section2.sds_section2_hazard_list
+                    ],
+                    deleted_at=None,
                 )
-                for toxicity in product.sds_section2_ghs_reproductive_toxicities
-            ],
-            sds_section2_ghs_toxicity_repeated_exposures=[
-                schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                    id=None, sds_id=sds_id, sds_product_id=0, text=toxicity.text,
-                )
-                for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
-            ],
-            sds_section2_ghs_toxicity_single_exposures=[
-                schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                    id=None, sds_id=sds_id, sds_product_id=0, text=toxicity.text,
-                )
-                for toxicity in product.sds_section2_ghs_toxicity_single_exposures
+                for j, section2 in enumerate(product.sds_section2_list)
             ],
             sds_section3_list=[
                 schemas.sds_section3.SdsSection3Create(
@@ -363,71 +328,26 @@ def create_sdses_product(
                     environment=product.sds_section2_label.environment,
                     signal_words=product.sds_section2_label.signal_words,
                 ),
-                sds_section2_ghs=schemas.sds_section2_ghs.SdsSection2GhsCreate(
-                    id=product.sds_section2_ghs.id,
-                    sds_id=sds_id,
-                    sds_product_id=product.sds_section2_ghs.sds_product_id,
-                    deleted_at=None,
-                    explosives=product.sds_section2_ghs.explosives,
-                    flammable_gases=product.sds_section2_ghs.flammable_gases,
-                    aerosols=product.sds_section2_ghs.aerosols,
-                    oxidizing_gases=product.sds_section2_ghs.oxidizing_gases,
-                    gases_under_pressure=product.sds_section2_ghs.gases_under_pressure,
-                    flammable_liquids=product.sds_section2_ghs.flammable_liquids,
-                    flammable_solids=product.sds_section2_ghs.flammable_solids,
-                    self_reactive=product.sds_section2_ghs.self_reactive,
-                    pyrophoric_liquids=product.sds_section2_ghs.pyrophoric_liquids,
-                    pyrophoric_solids=product.sds_section2_ghs.pyrophoric_solids,
-                    self_heating=product.sds_section2_ghs.self_heating,
-                    substances_and_mixtures=product.sds_section2_ghs.substances_and_mixtures,
-                    oxidizing_liquids=product.sds_section2_ghs.oxidizing_liquids,
-                    oxidizing_solids=product.sds_section2_ghs.oxidizing_solids,
-                    organic_peroxides=product.sds_section2_ghs.organic_peroxides,
-                    corrosive_to_metals=product.sds_section2_ghs.corrosive_to_metals,
-                    desensitized_explosives=product.sds_section2_ghs.desensitized_explosives,
-                    acute_toxicity_oral=product.sds_section2_ghs.acute_toxicity_oral,
-                    acute_toxicity_dermal=product.sds_section2_ghs.acute_toxicity_dermal,
-                    acute_toxicity_inhalation_gases=product.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                    acute_toxicity_inhalation_vapours=product.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                    acute_toxicity_inhalation_dusts=product.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                    acute_toxicity_inhalation_mists=product.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                    skin_corrosion_irritation=product.sds_section2_ghs.skin_corrosion_irritation,
-                    serious_eye_damage_irritation=product.sds_section2_ghs.serious_eye_damage_irritation,
-                    respiratory_sensitization=product.sds_section2_ghs.respiratory_sensitization,
-                    skin_sensitization=product.sds_section2_ghs.skin_sensitization,
-                    germ_cell_mutagenicity=product.sds_section2_ghs.germ_cell_mutagenicity,
-                    carcinogenicity=product.sds_section2_ghs.carcinogenicity,
-                    aspiration_hazard=product.sds_section2_ghs.aspiration_hazard,
-                    hazardous_to_the_aquatic_environment_acute=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-                    hazardous_to_the_aquatic_environment_long_term=product.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
-                    hazardous_to_the_ozone_layer=product.sds_section2_ghs.hazardous_to_the_ozone_layer,
-                ),
-                sds_section2_ghs_reproductive_toxicities=[
-                    schemas.sds_section2_ghs.SdsSection2GhsReproductiveToxicityCreate(
-                        id=toxicity.id,
-                        sds_id=toxicity.sds_id,
-                        sds_product_id=toxicity.sds_product_id,
-                        text=toxicity.text,
+                sds_section2_list=[
+                    schemas.sds_section2.SdsSection2Create(
+                        id=product.sds_section2_ghs.id,
+                        sds_id=sds_id,
+                        sds_product_id=product.sds_section2_ghs.sds_product_id,
+                        deleted_at=None,
+                        item_id=section2.item_id,
+                        category_id=section2.category_id,
+                        sds_section2_hazard_list=[
+                            schemas.sds_section2.SdsSection2HazardCreate(
+                                id=hazard.id,
+                                sds_id=hazard.sds_id,
+                                sds_section2_id=hazard.sds_section2_id,
+                                hazard_id=hazard.hazard_id,
+                                deleted_at=None,
+                            )
+                            for hazard in section2.sds_section2_hazard_list
+                        ],
                     )
-                    for toxicity in product.sds_section2_ghs_reproductive_toxicities
-                ],
-                sds_section2_ghs_toxicity_repeated_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicityRepeatedExposureCreate(
-                        id=toxicity.id,
-                        sds_id=toxicity.sds_id,
-                        sds_product_id=toxicity.sds_product_id,
-                        text=toxicity.text,
-                    )
-                    for toxicity in product.sds_section2_ghs_toxicity_repeated_exposures
-                ],
-                sds_section2_ghs_toxicity_single_exposures=[
-                    schemas.sds_section2_ghs.SdsSection2GhsToxicitySingleExposureCreate(
-                        id=toxicity.id,
-                        sds_id=toxicity.sds_id,
-                        sds_product_id=toxicity.sds_product_id,
-                        text=toxicity.text,
-                    )
-                    for toxicity in product.sds_section2_ghs_toxicity_single_exposures
+                    for section2 in product.sds_section2_list
                 ],
                 sds_section3_list=[
                     schemas.sds_section3.SdsSection3Create(
@@ -750,118 +670,6 @@ def create_sdses_section1_manufacturer(
         print(e)
         print(traceback.format_exc())
         return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section2/ghs/reproductive/toxicity",
-    response_model=schemas.SdsSection2GhsReproductiveToxicityCreate,
-)
-def create_sdses_section2_reproductive_toxicity(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        toxicity = crud.sds_section.create_section2_reproductive_toxicity(
-            db=db, sds_id=sds_id, sds_prouct_id=sds_product_id,
-        )
-        res = jsonable_encoder(
-            schemas.SdsSection2GhsReproductiveToxicityCreate(
-                id=toxicity.id,
-                sds_id=toxicity.sds_id,
-                sds_product_id=toxicity.sds_product_id,
-                text=toxicity.text,
-                created_at=toxicity.created_at,
-                updated_at=toxicity.updated_at,
-                deleted_at=toxicity.deleted_at,
-            )
-        )
-        db.commit()
-
-        return JSONResponse(content=res, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section2/ghs/single/exposure",
-    response_model=schemas.SdsSection2GhsToxicitySingleExposureUpdate,
-)
-def create_sdses_section2_ghs_single_exposure(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        exposure = crud.sds_section.create_section2_single_exposures(
-            db=db, sds_id=sds_id, sds_product_id=sds_product_id,
-        )
-        res = jsonable_encoder(
-            schemas.SdsSection2GhsToxicitySingleExposureCreate(
-                id=exposure.id,
-                sds_id=exposure.sds_id,
-                sds_product_id=exposure.sds_product_id,
-                text=exposure.text,
-                created_at=exposure.created_at,
-                updated_at=exposure.updated_at,
-                deleted_at=exposure.deleted_at,
-            )
-        )
-        db.commit()
-
-        return JSONResponse(content=res, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section2/ghs/repeated/exposure",
-    response_model=schemas.SdsSection2GhsToxicityRepeatedExposureUpdate,
-)
-def create_sdses_section2_ghs_repeated_exposure(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        exposure = crud.sds_section.create_section2_repeated_exposures(
-            db=db, sds_id=sds_id, sds_product_id=sds_product_id,
-        )
-        res = jsonable_encoder(
-            schemas.SdsSection2GhsToxicityRepeatedExposureCreate(
-                id=exposure.id,
-                sds_id=exposure.sds_id,
-                sds_product_id=exposure.sds_product_id,
-                text=exposure.text,
-                created_at=exposure.created_at,
-                updated_at=exposure.updated_at,
-                deleted_at=exposure.deleted_at,
-            )
-        )
-        db.commit()
-
-        return JSONResponse(content=res, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
 
 @router.post(
     "/{sds_id}/product/{sds_product_id}/section3",
@@ -1573,84 +1381,6 @@ def delete_sdses_section1_manufacturer(
     try:
         crud.sds_section.delete_section1_manufacturers(
             db=db, id=section1_id,
-        )
-        db.commit()
-
-        return JSONResponse(content={}, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.delete(
-    "/{sds_id}/product/{sds_product_id}/section2/ghs/reproductive/toxicity/{toxicity_id}",
-)
-def delete_sdses_section2_reproductive_toxicity(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    toxicity_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        crud.sds_section.delete_section2_reproductive_toxicity(
-            db=db, id=toxicity_id,
-        )
-        db.commit()
-
-        return JSONResponse(content={}, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.delete(
-    "/{sds_id}/product/{sds_product_id}/section2/ghs/single/exposure/{toxicity_id}",
-)
-def delete_sdses_section2_ghs_single_exposure(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    toxicity_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        crud.sds_section.delete_section2_single_exposures(
-            db=db, id=toxicity_id,
-        )
-        db.commit()
-
-        return JSONResponse(content={}, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.delete(
-    "/{sds_id}/product/{sds_product_id}/section2/ghs/repeated/exposure/{toxicity_id}",
-)
-def delete_sdses_section2_ghs_repeated_exposure(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    toxicity_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        crud.sds_section.delete_section2_repeated_exposures(
-            db=db, id=toxicity_id,
         )
         db.commit()
 

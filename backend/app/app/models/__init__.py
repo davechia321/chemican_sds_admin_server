@@ -16,14 +16,12 @@ from .m_plan import MPlan  # noqa
 from .m_regulation import MRegulation  # noqa
 from .m_role import MRole  # noqa
 from .m_status import MStatus  # noqa
+from .m_sds_section2 import MSdsSection2GHSCategory, MSdsSection2GHSHazard, MSdsSection2GHSItem  # noqa
 from .m_sds_section8_category import MSdsSection8Category  # noqa
 from .sds import Sds  # noqa
 from .sds_product import SdsProduct  # noqa
 from .sds_section1 import SdsSection1Importer, SdsSection1Manufacturer  # noqa
-from .sds_section2_ghs import SdsSection2Ghs  # noqa
-from .sds_section2_ghs import (SdsSection2GhsReproductiveToxicity,  # noqa
-                               SdsSection2GhsToxicityRepeatedExposure,
-                               SdsSection2GhsToxicitySingleExposure)
+from .sds_section2 import SdsSection2, SdsSection2Hazard  # noqa
 from .sds_section2_label import SdsSection2Label  # noqa
 from .sds_section3 import (SdsSection3, SdsSection3Cas,  # noqa
                            SdsSection3Material)

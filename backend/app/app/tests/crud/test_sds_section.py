@@ -1,4 +1,6 @@
 from app import crud, schemas
+from app.constant.enum import Section2GHSItemId
+
 from sqlalchemy.orm import Session
 
 
@@ -32,48 +34,18 @@ def test_create_product(
                 signal_words="",
                 deleted_at=None,
             ),
-            sds_section2_ghs=schemas.SdsSection2GhsCreate(
-                id=0,
-                sds_id=create_sds_second_check_done.uuid,
-                sds_product_id=0,
-                deleted_at=None,
-                explosives="-",
-                flammable_gases="-",
-                aerosols="-",
-                oxidizing_gases="-",
-                gases_under_pressure="-",
-                flammable_liquids="-",
-                flammable_solids="-",
-                self_reactive="-",
-                pyrophoric_liquids="-",
-                pyrophoric_solids="-",
-                self_heating="-",
-                substances_and_mixtures="-",
-                oxidizing_liquids="-",
-                oxidizing_solids="-",
-                organic_peroxides="-",
-                corrosive_to_metals="-",
-                desensitized_explosives="-",
-                acute_toxicity_oral="-",
-                acute_toxicity_dermal="-",
-                acute_toxicity_inhalation_gases="-",
-                acute_toxicity_inhalation_vapours="-",
-                acute_toxicity_inhalation_dusts="-",
-                acute_toxicity_inhalation_mists="-",
-                skin_corrosion_irritation="-",
-                serious_eye_damage_irritation="-",
-                respiratory_sensitization="-",
-                skin_sensitization="-",
-                germ_cell_mutagenicity="-",
-                carcinogenicity="-",
-                aspiration_hazard="-",
-                hazardous_to_the_aquatic_environment_acute="-",
-                hazardous_to_the_aquatic_environment_long_term="-",
-                hazardous_to_the_ozone_layer="-",
-            ),
-            sds_section2_ghs_reproductive_toxicities=[],
-            sds_section2_ghs_toxicity_repeated_exposures=[],
-            sds_section2_ghs_toxicity_single_exposures=[],
+            sds_section2_list=[
+                schemas.sds_section2.SdsSection2Create(
+                    id=0,
+                    sds_id=create_sds_second_check_done.uuid,
+                    sds_product_id=0,
+                    deleted_at=None,
+                    item_id=j,
+                    category_id=1000000 + j,
+                    sds_section2_hazard_list=[],
+                )
+                for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
+            ],
             sds_section3=schemas.SdsSection3Create(
                 id=0,
                 sds_id=create_sds_second_check_done.uuid,
@@ -101,84 +73,6 @@ def test_create_product(
     assert (
         len(sds_products) == len(create_sds_second_check_done.sds_products) + 1
     )
-
-
-def test_create_section2_reproductive_toxicity(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_second_check_done,
-    teardown,
-) -> None:
-    prev_toxicities = crud.sds_section.get_sds_section2_reproductive_toxicities(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-    prev = len(prev_toxicities)
-    crud.sds_section.create_section2_reproductive_toxicity(
-        db=db,
-        sds_id=create_sds_second_check_done.uuid,
-        sds_prouct_id=create_sds_second_check_done.sds_products[0].id,
-    )
-    db.commit()
-
-    sds_toxicities = crud.sds_section.get_sds_section2_reproductive_toxicities(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-
-    assert len(sds_toxicities) == prev + 1
-
-
-def test_create_section2_single_exposure(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_second_check_done,
-    teardown,
-) -> None:
-    prev_exposures = crud.sds_section.get_sds_section2_single_exposures(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-    prev = len(prev_exposures)
-    crud.sds_section.create_section2_single_exposures(
-        db=db,
-        sds_id=create_sds_second_check_done.uuid,
-        sds_product_id=create_sds_second_check_done.sds_products[0].id,
-    )
-    db.commit()
-
-    next_exposures = crud.sds_section.get_sds_section2_single_exposures(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-
-    assert len(next_exposures) == prev + 1
-
-
-def test_create_section2_repeated_exposure(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_second_check_done,
-    teardown,
-) -> None:
-    prev_exposures = crud.sds_section.get_sds_section2_repeated_exposures(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-    prev = len(prev_exposures)
-    crud.sds_section.create_section2_repeated_exposures(
-        db=db,
-        sds_id=create_sds_second_check_done.uuid,
-        sds_product_id=create_sds_second_check_done.sds_products[0].id,
-    )
-    db.commit()
-
-    next_exposures = crud.sds_section.get_sds_section2_repeated_exposures(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-
-    assert len(next_exposures) == prev + 1
 
 
 def test_create_section3_cas(

@@ -3,10 +3,11 @@ from typing import Optional
 
 import pytest
 from app import crud
-from app.models import (Sds, SdsProduct, SdsSection3, SdsSection3Material,
+from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
+from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3, SdsSection3Material,
                         SdsSection8ACGIH, SdsSection8ACGIHMaterial,
                         SdsSection8DNELDMEL, SdsSection8DNELDMELMaterial,
-                        SdsSection8JSOH, SdsSection8JSOHMaterial, SdsSection9,
+                        SdsSection8JSOH, SdsSection8JSOHMaterial,
                         SdsSection15, SdsSection15Material)
 from sqlalchemy.orm import Session, subqueryload
 
@@ -111,206 +112,10 @@ def test_get_sds(
         ].sds_section2_label.signal_words
     )
 
-    assert (
-        sds.sds_products[0].sds_section2_ghs.explosives
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.explosives
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.flammable_gases
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.flammable_gases
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.aerosols
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.aerosols
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.oxidizing_gases
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.oxidizing_gases
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.gases_under_pressure
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.gases_under_pressure
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.flammable_liquids
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.flammable_liquids
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.flammable_solids
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.flammable_solids
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.self_reactive
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.self_reactive
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.pyrophoric_liquids
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.pyrophoric_liquids
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.pyrophoric_solids
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.pyrophoric_solids
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.self_heating
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.self_heating
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.substances_and_mixtures
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.substances_and_mixtures
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.oxidizing_liquids
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.oxidizing_liquids
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.oxidizing_solids
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.oxidizing_solids
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.organic_peroxides
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.organic_peroxides
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.corrosive_to_metals
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.corrosive_to_metals
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.desensitized_explosives
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.desensitized_explosives
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.acute_toxicity_oral
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.acute_toxicity_oral
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.acute_toxicity_dermal
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.acute_toxicity_dermal
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_gases
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.acute_toxicity_inhalation_gases
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_vapours
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.acute_toxicity_inhalation_vapours
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_dusts
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.acute_toxicity_inhalation_dusts
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.acute_toxicity_inhalation_mists
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.acute_toxicity_inhalation_mists
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.skin_corrosion_irritation
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.skin_corrosion_irritation
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.serious_eye_damage_irritation
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.serious_eye_damage_irritation
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.respiratory_sensitization
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.respiratory_sensitization
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.skin_sensitization
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.skin_sensitization
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.germ_cell_mutagenicity
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.germ_cell_mutagenicity
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.carcinogenicity
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.carcinogenicity
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.aspiration_hazard
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.aspiration_hazard
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_acute
-    )
-    assert (
-        sds.sds_products[
-            0
-        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term
-    )
-    assert (
-        sds.sds_products[0].sds_section2_ghs.hazardous_to_the_ozone_layer
-        == create_sds_second_check_done.sds_products[
-            0
-        ].sds_section2_ghs.hazardous_to_the_ozone_layer
-    )
+    sds.sds_products[0].sds_section2_list.sort(key=lambda x: x.item_id)
+    for j, section2 in enumerate(sds.sds_products[0].sds_section2_list):
+        assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
+        assert section2.category_id == Section2GHSCategoryId.EXPLOSIVES_UNSTABLE_EXPLOSIVE + 1000 * j
 
     assert len(sds.sds_section8_list) == 1
 
@@ -328,10 +133,6 @@ def test_get_sds(
         assert len(product.sds_section9_list) == 2
         assert len(product.sds_section9_flash_point_list) == 3
         assert len(product.sds_section9_boiling_point_list) == 3
-
-        assert len(product.sds_section2_ghs_reproductive_toxicities) == 1
-        assert len(product.sds_section2_ghs_toxicity_single_exposures) == 1
-        assert len(product.sds_section2_ghs_toxicity_repeated_exposures) == 1
 
     assert (
         sds.sds_section14.un_number
@@ -364,26 +165,11 @@ def test_delete_company_sds(
         subqueryload(Sds.sds_products, SdsProduct.sds_section1_manufacturers,)
     )
     query = (
-        query.options(
-            subqueryload(Sds.sds_products, SdsProduct.sds_section2_ghs)
-        )
+        query
         .options(subqueryload(Sds.sds_products, SdsProduct.sds_section2_label))
         .options(
-            subqueryload(
-                Sds.sds_products,
-                SdsProduct.sds_section2_ghs_reproductive_toxicities,
-            )
-        )
-        .options(
-            subqueryload(
-                Sds.sds_products,
-                SdsProduct.sds_section2_ghs_toxicity_repeated_exposures,
-            )
-        )
-        .options(
-            subqueryload(
-                Sds.sds_products,
-                SdsProduct.sds_section2_ghs_toxicity_single_exposures,
+            subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
+                subqueryload(SdsSection2.sds_section2_hazard_list)
             )
         )
     )
@@ -425,9 +211,11 @@ def test_delete_company_sds(
     query = query.options(
         subqueryload(Sds.sds_products, SdsProduct.sds_section9_list)
     ).options(
-        subqueryload(Sds.sds_products, SdsProduct.sds_section9_flash_point_list)
+        subqueryload(Sds.sds_products,
+                     SdsProduct.sds_section9_flash_point_list)
     ).options(
-        subqueryload(Sds.sds_products, SdsProduct.sds_section9_boiling_point_list)
+        subqueryload(Sds.sds_products,
+                     SdsProduct.sds_section9_boiling_point_list)
     )
     query = query.options(subqueryload(Sds.sds_section14))
     query = query.options(
@@ -445,13 +233,8 @@ def test_delete_company_sds(
             assert section8.deleted_at is not None
         for product in sds.sds_products:
             assert product.deleted_at is not None
-            assert product.sds_section2_ghs.deleted_at is not None
             assert product.sds_section2_label.deleted_at is not None
-            for section2 in product.sds_section2_ghs_reproductive_toxicities:
-                assert section2.deleted_at is not None
-            for section2 in product.sds_section2_ghs_toxicity_repeated_exposures:
-                assert section2.deleted_at is not None
-            for section2 in product.sds_section2_ghs_toxicity_single_exposures:
+            for section2 in product.sds_section2_list:
                 assert section2.deleted_at is not None
             for section1 in product.sds_section1_importers:
                 assert section1.deleted_at is not None

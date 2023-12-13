@@ -3,10 +3,7 @@ from typing import List, Optional
 
 from app.crud.base import CRUDBase
 from app.models import (Sds, SdsProduct, SdsSection1Importer,
-                        SdsSection1Manufacturer, SdsSection2Ghs,
-                        SdsSection2GhsReproductiveToxicity,
-                        SdsSection2GhsToxicityRepeatedExposure,
-                        SdsSection2GhsToxicitySingleExposure, SdsSection2Label,
+                        SdsSection1Manufacturer, SdsSection2, SdsSection2Hazard, SdsSection2Label,
                         SdsSection3, SdsSection3Cas, SdsSection3Material,
                         SdsSection8, SdsSection8ACGIH, SdsSection8ACGIHCas,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
@@ -20,11 +17,8 @@ from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductCreate, SdsProductUpdate
 from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
                                       SdsSection1ManufacturerUpdate)
-from app.schemas.sds_section2_ghs import (
-    SdsSection2GhsReproductiveToxicityUpdate,
-    SdsSection2GhsToxicityRepeatedExposureUpdate,
-    SdsSection2GhsToxicitySingleExposureUpdate, SdsSection2GhsUpdate)
 from app.schemas.sds_section2_label import SdsSection2LabelUpdate
+from app.schemas.sds_section2 import SdsSection2Update, SdsSection2HazardUpdate
 from app.schemas.sds_section3 import SdsSection3Update
 from app.schemas.sds_section8 import (SdsSection8ACGIHUpdate,
                                       SdsSection8DNELDMELUpdate,
@@ -98,20 +92,12 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             ).options(subqueryload(SdsProduct.sds_section1_manufacturers,))
         if has_section2 is True:
             query = (
-                query.options(subqueryload(SdsProduct.sds_section2_ghs))
+                query
                 .options(subqueryload(SdsProduct.sds_section2_label))
                 .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_reproductive_toxicities)
-                )
-                .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_repeated_exposures
+                    subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
+                        subqueryload(SdsSection2.sds_section2_hazard_list)
                     )
-                )
-                .options(
-                    subqueryload(
-                        SdsProduct.sds_section2_ghs_toxicity_single_exposures)
                 )
             )
         if has_section3 is True:
@@ -173,17 +159,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         sds_products = query.filter(SdsProduct.sds_id == uuid).all()
         return sds_products
 
-    def get_sds_section2_ghs(
-        self, db: Session, *, uuid: str, is_archived: bool = False,
-    ) -> List[SdsSection2Ghs]:
-        query = db.query(SdsSection2Ghs)
-
-        if is_archived is False:
-            query = query.filter(SdsSection2Ghs.deleted_at.is_(None))
-
-        sds_section2_ghs = query.filter(SdsSection2Ghs.sds_id == uuid).all()
-        return sds_section2_ghs
-
     def get_sds_section2_label(
         self, db: Session, *, uuid: str, is_archived: bool = False,
     ) -> List[SdsSection2Label]:
@@ -194,51 +169,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         sds_section2_ghs = query.filter(SdsSection2Label.sds_id == uuid).all()
         return sds_section2_ghs
-
-    def get_sds_section2_reproductive_toxicities(
-        self, db: Session, *, uuid: str, is_archived: bool = False,
-    ) -> List[SdsSection2GhsReproductiveToxicity]:
-        query = db.query(SdsSection2GhsReproductiveToxicity)
-
-        if is_archived is False:
-            query = query.filter(
-                SdsSection2GhsReproductiveToxicity.deleted_at.is_(None)
-            )
-
-        toxicities = query.filter(
-            SdsSection2GhsReproductiveToxicity.sds_id == uuid
-        ).all()
-        return toxicities
-
-    def get_sds_section2_single_exposures(
-        self, db: Session, *, uuid: str, is_archived: bool = False,
-    ) -> List[SdsSection2GhsToxicitySingleExposure]:
-        query = db.query(SdsSection2GhsToxicitySingleExposure)
-
-        if is_archived is False:
-            query = query.filter(
-                SdsSection2GhsToxicitySingleExposure.deleted_at.is_(None)
-            )
-
-        toxicities = query.filter(
-            SdsSection2GhsToxicitySingleExposure.sds_id == uuid
-        ).all()
-        return toxicities
-
-    def get_sds_section2_repeated_exposures(
-        self, db: Session, *, uuid: str, is_archived: bool = False,
-    ) -> List[SdsSection2GhsToxicityRepeatedExposure]:
-        query = db.query(SdsSection2GhsToxicityRepeatedExposure)
-
-        if is_archived is False:
-            query = query.filter(
-                SdsSection2GhsToxicityRepeatedExposure.deleted_at.is_(None)
-            )
-
-        toxicities = query.filter(
-            SdsSection2GhsToxicityRepeatedExposure.sds_id == uuid
-        ).all()
-        return toxicities
 
     def get_sds_section3(
         self, db: Session, *, uuid: str, is_archived: bool = False,
@@ -525,61 +455,24 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 environment=obj_in.sds_section2_label.environment,
                 signal_words=obj_in.sds_section2_label.signal_words,
             ),
-            sds_section2_ghs=SdsSection2Ghs(
-                sds_id=obj_in.sds_section2_ghs.sds_id,
-                sds_product_id=None,
-                explosives=obj_in.sds_section2_ghs.explosives,
-                flammable_gases=obj_in.sds_section2_ghs.flammable_gases,
-                aerosols=obj_in.sds_section2_ghs.aerosols,
-                oxidizing_gases=obj_in.sds_section2_ghs.oxidizing_gases,
-                gases_under_pressure=obj_in.sds_section2_ghs.gases_under_pressure,
-                flammable_liquids=obj_in.sds_section2_ghs.flammable_liquids,
-                flammable_solids=obj_in.sds_section2_ghs.flammable_solids,
-                self_reactive=obj_in.sds_section2_ghs.self_reactive,
-                pyrophoric_liquids=obj_in.sds_section2_ghs.pyrophoric_liquids,
-                pyrophoric_solids=obj_in.sds_section2_ghs.pyrophoric_solids,
-                self_heating=obj_in.sds_section2_ghs.self_heating,
-                substances_and_mixtures=obj_in.sds_section2_ghs.substances_and_mixtures,
-                oxidizing_liquids=obj_in.sds_section2_ghs.oxidizing_liquids,
-                oxidizing_solids=obj_in.sds_section2_ghs.oxidizing_solids,
-                organic_peroxides=obj_in.sds_section2_ghs.organic_peroxides,
-                corrosive_to_metals=obj_in.sds_section2_ghs.corrosive_to_metals,
-                desensitized_explosives=obj_in.sds_section2_ghs.desensitized_explosives,
-                acute_toxicity_oral=obj_in.sds_section2_ghs.acute_toxicity_oral,
-                acute_toxicity_dermal=obj_in.sds_section2_ghs.acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=obj_in.sds_section2_ghs.acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=obj_in.sds_section2_ghs.acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=obj_in.sds_section2_ghs.acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=obj_in.sds_section2_ghs.acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=obj_in.sds_section2_ghs.skin_corrosion_irritation,
-                serious_eye_damage_irritation=obj_in.sds_section2_ghs.serious_eye_damage_irritation,
-                respiratory_sensitization=obj_in.sds_section2_ghs.respiratory_sensitization,
-                skin_sensitization=obj_in.sds_section2_ghs.skin_sensitization,
-                germ_cell_mutagenicity=obj_in.sds_section2_ghs.germ_cell_mutagenicity,
-                carcinogenicity=obj_in.sds_section2_ghs.carcinogenicity,
-                aspiration_hazard=obj_in.sds_section2_ghs.aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=obj_in.sds_section2_ghs.hazardous_to_the_aquatic_environment_acute,
-                hazardous_to_the_aquatic_environment_long_term=obj_in.sds_section2_ghs.hazardous_to_the_aquatic_environment_long_term,
-                hazardous_to_the_ozone_layer=obj_in.sds_section2_ghs.hazardous_to_the_ozone_layer,
-                deleted_at=None,
-            ),
-            sds_section2_ghs_reproductive_toxicities=[
-                SdsSection2GhsReproductiveToxicity(
-                    text=t.text, sds_id=obj_in.sds_id, sds_product_id=None
+            sds_section2_list=[
+                SdsSection2(
+                    sds_id=section2.sds_id,
+                    sds_product_id=None,
+                    item_id=section2.item_id,
+                    category_id=section2.category_id,
+                    sds_section2_hazard_list=[
+                        SdsSection2Hazard(
+                            id=hazard.id,
+                            sds_id=obj_in.sds_id,
+                            sds_section2_id=hazard.sds_section2_id,
+                            hazard_id=hazard.hazard_id,
+                            deleted_at=hazard.deleted_at,
+                        ) for hazard in section2.sds_section2_hazard_list
+                    ],
+                    deleted_at=None,
                 )
-                for t in obj_in.sds_section2_ghs_reproductive_toxicities
-            ],
-            sds_section2_ghs_toxicity_single_exposures=[
-                SdsSection2GhsToxicitySingleExposure(
-                    text=t.text, sds_id=obj_in.sds_id, sds_product_id=None
-                )
-                for t in obj_in.sds_section2_ghs_toxicity_single_exposures
-            ],
-            sds_section2_ghs_toxicity_repeated_exposures=[
-                SdsSection2GhsToxicityRepeatedExposure(
-                    text=t.text, sds_id=obj_in.sds_id, sds_product_id=None
-                )
-                for t in obj_in.sds_section2_ghs_toxicity_repeated_exposures
+                for section2 in obj_in.sds_section2_list
             ],
             sds_section3=SdsSection3(
                 id=obj_in.sds_section3.id,
@@ -847,41 +740,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds_section1_importer
 
-    def create_section2_reproductive_toxicity(
-        self, db: Session, sds_id: str, sds_prouct_id: int,
-    ) -> SdsSection2GhsReproductiveToxicity:
-        toxicity = SdsSection2GhsReproductiveToxicity(
-            sds_id=sds_id, sds_product_id=sds_prouct_id, text="-",
-        )
-        db.add(toxicity)
-
-        db.flush()
-
-        return toxicity
-
-    def create_section2_single_exposures(
-        self, db: Session, sds_id: str, sds_product_id: int,
-    ) -> SdsSection2GhsToxicitySingleExposure:
-        toxicity = SdsSection2GhsToxicitySingleExposure(
-            sds_id=sds_id, sds_product_id=sds_product_id, text="-",
-        )
-        db.add(toxicity)
-
-        db.flush()
-
-        return toxicity
-
-    def create_section2_repeated_exposures(
-        self, db: Session, sds_id: str, sds_product_id: int,
-    ) -> SdsSection2GhsToxicityRepeatedExposure:
-        toxicity = SdsSection2GhsToxicityRepeatedExposure(
-            sds_id=sds_id, sds_product_id=sds_product_id, text="-",
-        )
-        db.add(toxicity)
-
-        db.flush()
-
-        return toxicity
 
     def create_section3_cas(
         self, db: Session, sds_id: str, sds_section3_material_id: int,
@@ -1168,10 +1026,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=sds_id,
                 name=product["name"],
                 sds_section2_label=None,
-                sds_section2_ghs=None,
-                sds_section2_ghs_reproductive_toxicities=[],
-                sds_section2_ghs_toxicity_single_exposures=[],
-                sds_section2_ghs_toxicity_repeated_exposures=[],
+                sds_section2_list=[],
                 sds_section1_manufacturers=[],
                 sds_section1_importers=[],
                 sds_section3=None,
@@ -1307,157 +1162,99 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
         return sds_section1_importers
 
-    def update_section2_ghs(
-        self, db: Session, sds_id: str, obj_in: List[SdsSection2GhsUpdate],
-    ) -> List[SdsSection2Ghs]:
+    def update_section2(
+        self, db: Session, sds_id: str, obj_in: List[SdsSection2Update],
+    ) -> List[SdsSection2]:
         if len(obj_in) == 0:
             return []
 
-        stmt = insert(SdsSection2Ghs)
+        db.query(SdsSection2Hazard).filter(SdsSection2Hazard.sds_id == sds_id).delete()
+        db.flush()
+
+        stmt = insert(SdsSection2)
         update_stmt = stmt.on_conflict_do_update(
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt.excluded.sds_id,
                 sds_product_id=stmt.excluded.sds_product_id,
-                explosives=stmt.excluded.explosives,
-                flammable_gases=stmt.excluded.flammable_gases,
-                aerosols=stmt.excluded.aerosols,
-                oxidizing_gases=stmt.excluded.oxidizing_gases,
-                gases_under_pressure=stmt.excluded.gases_under_pressure,
-                flammable_liquids=stmt.excluded.flammable_liquids,
-                flammable_solids=stmt.excluded.flammable_solids,
-                self_reactive=stmt.excluded.self_reactive,
-                pyrophoric_liquids=stmt.excluded.pyrophoric_liquids,
-                pyrophoric_solids=stmt.excluded.pyrophoric_solids,
-                self_heating=stmt.excluded.self_heating,
-                substances_and_mixtures=stmt.excluded.substances_and_mixtures,
-                oxidizing_liquids=stmt.excluded.oxidizing_liquids,
-                oxidizing_solids=stmt.excluded.oxidizing_solids,
-                organic_peroxides=stmt.excluded.organic_peroxides,
-                corrosive_to_metals=stmt.excluded.corrosive_to_metals,
-                desensitized_explosives=stmt.excluded.desensitized_explosives,
-                acute_toxicity_oral=stmt.excluded.acute_toxicity_oral,
-                acute_toxicity_dermal=stmt.excluded.acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=stmt.excluded.acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=stmt.excluded.acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=stmt.excluded.acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=stmt.excluded.acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=stmt.excluded.skin_corrosion_irritation,
-                serious_eye_damage_irritation=stmt.excluded.serious_eye_damage_irritation,
-                respiratory_sensitization=stmt.excluded.respiratory_sensitization,
-                skin_sensitization=stmt.excluded.skin_sensitization,
-                germ_cell_mutagenicity=stmt.excluded.germ_cell_mutagenicity,
-                carcinogenicity=stmt.excluded.carcinogenicity,
-                aspiration_hazard=stmt.excluded.aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=stmt.excluded.hazardous_to_the_aquatic_environment_acute,
-                hazardous_to_the_aquatic_environment_long_term=stmt.excluded.hazardous_to_the_aquatic_environment_long_term,
-                hazardous_to_the_ozone_layer=stmt.excluded.hazardous_to_the_ozone_layer,
+                item_id=stmt.excluded.item_id,
+                category_id=stmt.excluded.category_id,
                 deleted_at=stmt.excluded.deleted_at,
             ),
         )
-        ghs_list = []
-        for ghs in obj_in:
-            id = ghs.id
+
+        stmt_hazard = insert(SdsSection2Hazard)
+        update_stmt_hazard = stmt_hazard.on_conflict_do_update(
+            index_elements=["id"],
+            set_=dict(
+                sds_id=stmt_hazard.excluded.sds_id,
+                sds_section2_id=stmt_hazard.excluded.sds_section2_id,
+                hazard_id=stmt_hazard.excluded.hazard_id,
+                deleted_at=stmt_hazard.excluded.deleted_at,
+            ),
+        )
+        section2_list = []
+        hazard_list = []
+        for section2 in obj_in:
+            id = section2.id
             if id == 0:
-                seq = Sequence("sds_section2_ghs_id_seq", start=1)
+                seq = Sequence("sds_section2_id_seq", start=1)
                 id = db.execute(seq)
-            ghs_list.append(
+            section2_list.append(
                 dict(
                     id=id,
-                    sds_id=ghs.sds_id,
-                    sds_product_id=ghs.sds_product_id,
-                    explosives=ghs.explosives,
-                    flammable_gases=ghs.flammable_gases,
-                    aerosols=ghs.aerosols,
-                    oxidizing_gases=ghs.oxidizing_gases,
-                    gases_under_pressure=ghs.gases_under_pressure,
-                    flammable_liquids=ghs.flammable_liquids,
-                    flammable_solids=ghs.flammable_solids,
-                    self_reactive=ghs.self_reactive,
-                    pyrophoric_liquids=ghs.pyrophoric_liquids,
-                    pyrophoric_solids=ghs.pyrophoric_solids,
-                    self_heating=ghs.self_heating,
-                    substances_and_mixtures=ghs.substances_and_mixtures,
-                    oxidizing_liquids=ghs.oxidizing_liquids,
-                    oxidizing_solids=ghs.oxidizing_solids,
-                    organic_peroxides=ghs.organic_peroxides,
-                    corrosive_to_metals=ghs.corrosive_to_metals,
-                    desensitized_explosives=ghs.desensitized_explosives,
-                    acute_toxicity_oral=ghs.acute_toxicity_oral,
-                    acute_toxicity_dermal=ghs.acute_toxicity_dermal,
-                    acute_toxicity_inhalation_gases=ghs.acute_toxicity_inhalation_gases,
-                    acute_toxicity_inhalation_vapours=ghs.acute_toxicity_inhalation_vapours,
-                    acute_toxicity_inhalation_dusts=ghs.acute_toxicity_inhalation_dusts,
-                    acute_toxicity_inhalation_mists=ghs.acute_toxicity_inhalation_mists,
-                    skin_corrosion_irritation=ghs.skin_corrosion_irritation,
-                    serious_eye_damage_irritation=ghs.serious_eye_damage_irritation,
-                    respiratory_sensitization=ghs.respiratory_sensitization,
-                    skin_sensitization=ghs.skin_sensitization,
-                    germ_cell_mutagenicity=ghs.germ_cell_mutagenicity,
-                    carcinogenicity=ghs.carcinogenicity,
-                    aspiration_hazard=ghs.aspiration_hazard,
-                    hazardous_to_the_aquatic_environment_acute=(
-                        ghs.hazardous_to_the_aquatic_environment_acute
-                    ),
-                    hazardous_to_the_aquatic_environment_long_term=(
-                        ghs.hazardous_to_the_aquatic_environment_long_term
-                    ),
-                    hazardous_to_the_ozone_layer=ghs.hazardous_to_the_ozone_layer,
-                    deleted_at=ghs.deleted_at,
+                    sds_id=section2.sds_id,
+                    sds_product_id=section2.sds_product_id,
+                    category_id=section2.category_id,
+                    item_id=section2.item_id,
+                    deleted_at=section2.deleted_at,
                 )
             )
 
-        db.execute(update_stmt, ghs_list)
-        db.flush()
+            for hazard in section2.sds_section2_hazard_list:
+                hazard_id = hazard.id
+                if hazard_id == 0:
+                    seq_section2_hazard = Sequence("sds_section2_hazard_id_seq", start=1)
+                    hazard_id = db.execute(seq_section2_hazard)
+                hazard_list.append(
+                    dict(
+                        id=hazard_id,
+                        sds_id=sds_id,
+                        sds_section2_id=id,
+                        hazard_id=hazard.hazard_id,
+                        deleted_at=hazard.deleted_at,
+                    )
+                )
+        if len(section2_list) > 0:
+            db.execute(update_stmt, section2_list)
+            db.flush()
+        if len(hazard_list) > 0:
+            db.execute(update_stmt_hazard, hazard_list)
+            db.flush()
 
-        ghs_list = [
-            SdsSection2Ghs(
-                id=ghs.id,
+        section2_list = [
+            SdsSection2(
+                id=section2.id,
                 sds_id=sds_id,
-                sds_product_id=ghs.sds_product_id,
-                explosives=ghs.explosives,
-                flammable_gases=ghs.flammable_gases,
-                aerosols=ghs.aerosols,
-                oxidizing_gases=ghs.oxidizing_gases,
-                gases_under_pressure=ghs.gases_under_pressure,
-                flammable_liquids=ghs.flammable_liquids,
-                flammable_solids=ghs.flammable_solids,
-                self_reactive=ghs.self_reactive,
-                pyrophoric_liquids=ghs.pyrophoric_liquids,
-                pyrophoric_solids=ghs.pyrophoric_solids,
-                self_heating=ghs.self_heating,
-                substances_and_mixtures=ghs.substances_and_mixtures,
-                oxidizing_liquids=ghs.oxidizing_liquids,
-                oxidizing_solids=ghs.oxidizing_solids,
-                organic_peroxides=ghs.organic_peroxides,
-                corrosive_to_metals=ghs.corrosive_to_metals,
-                desensitized_explosives=ghs.desensitized_explosives,
-                acute_toxicity_oral=ghs.acute_toxicity_oral,
-                acute_toxicity_dermal=ghs.acute_toxicity_dermal,
-                acute_toxicity_inhalation_gases=ghs.acute_toxicity_inhalation_gases,
-                acute_toxicity_inhalation_vapours=ghs.acute_toxicity_inhalation_vapours,
-                acute_toxicity_inhalation_dusts=ghs.acute_toxicity_inhalation_dusts,
-                acute_toxicity_inhalation_mists=ghs.acute_toxicity_inhalation_mists,
-                skin_corrosion_irritation=ghs.skin_corrosion_irritation,
-                serious_eye_damage_irritation=ghs.serious_eye_damage_irritation,
-                respiratory_sensitization=ghs.respiratory_sensitization,
-                skin_sensitization=ghs.skin_sensitization,
-                germ_cell_mutagenicity=ghs.germ_cell_mutagenicity,
-                carcinogenicity=ghs.carcinogenicity,
-                aspiration_hazard=ghs.aspiration_hazard,
-                hazardous_to_the_aquatic_environment_acute=(
-                    ghs.hazardous_to_the_aquatic_environment_acute
-                ),
-                hazardous_to_the_aquatic_environment_long_term=(
-                    ghs.hazardous_to_the_aquatic_environment_long_term
-                ),
-                hazardous_to_the_ozone_layer=ghs.hazardous_to_the_ozone_layer,
-                deleted_at=ghs.deleted_at,
+                sds_product_id=section2.sds_product_id,
+                category_id=section2.category_id,
+                item_id=section2.item_id,
+                sds_section2_hazard_list=[
+                    SdsSection2Hazard(
+                        id=hazard.id,
+                        sds_id=sds_id,
+                        sds_section2_id=section2.id,
+                        hazard_id=hazard.hazard_id,
+                        deleted_at=hazard.deleted_at,
+                    )
+                    for hazard in section2.sds_section2_hazard_list
+                ],
+                deleted_at=section2.deleted_at,
             )
-            for ghs in obj_in
+            for section2 in obj_in
         ]
 
-        return ghs_list
+        return section2_list
 
     def update_section2_label(
         self, db: Session, sds_id: str, obj_in: List[SdsSection2LabelUpdate],
@@ -1533,164 +1330,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
 
         return label_list
-
-    def update_section2_reproductive_toxicity(
-        self,
-        db: Session,
-        sds_id: str,
-        obj_in: List[SdsSection2GhsReproductiveToxicityUpdate],
-    ) -> List[SdsSection2GhsReproductiveToxicity]:
-        if len(obj_in) == 0:
-            return []
-
-        stmt = insert(SdsSection2GhsReproductiveToxicity)
-        update_stmt = stmt.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt.excluded.sds_id,
-                sds_product_id=stmt.excluded.sds_product_id,
-                text=stmt.excluded.text,
-                deleted_at=stmt.excluded.deleted_at,
-            ),
-        )
-        toxicity_list = []
-        for toxicity in obj_in:
-            id = toxicity.id
-            if id == 0:
-                seq = Sequence(
-                    "sds_section2_ghs_reproductive_toxicity_id_seq", start=1)
-                id = db.execute(seq)
-            toxicity_list.append(
-                dict(
-                    id=id,
-                    sds_id=toxicity.sds_id,
-                    sds_product_id=toxicity.sds_product_id,
-                    text=toxicity.text,
-                    deleted_at=toxicity.deleted_at,
-                )
-            )
-
-        db.execute(update_stmt, toxicity_list)
-        db.flush()
-
-        toxicity_list = [
-            SdsSection2GhsReproductiveToxicity(
-                id=toxicity.id,
-                sds_id=toxicity.sds_id,
-                sds_product_id=toxicity.sds_product_id,
-                text=toxicity.text,
-                deleted_at=toxicity.deleted_at,
-            )
-            for toxicity in obj_in
-        ]
-
-        return toxicity_list
-
-    def update_section2_single_exposures(
-        self,
-        db: Session,
-        sds_id: str,
-        obj_in: List[SdsSection2GhsToxicitySingleExposureUpdate],
-    ) -> List[SdsSection2GhsToxicitySingleExposure]:
-        if len(obj_in) == 0:
-            return []
-
-        stmt = insert(SdsSection2GhsToxicitySingleExposure)
-        update_stmt = stmt.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt.excluded.sds_id,
-                sds_product_id=stmt.excluded.sds_product_id,
-                text=stmt.excluded.text,
-                deleted_at=stmt.excluded.deleted_at,
-            ),
-        )
-        toxicity_list = []
-        for toxicity in obj_in:
-            id = toxicity.id
-            if id == 0:
-                seq = Sequence(
-                    "sds_section2_ghs_toxicity_single_exposure_id_seq", start=1
-                )
-                id = db.execute(seq)
-            toxicity_list.append(
-                dict(
-                    id=id,
-                    sds_id=toxicity.sds_id,
-                    sds_product_id=toxicity.sds_product_id,
-                    text=toxicity.text,
-                    deleted_at=toxicity.deleted_at,
-                )
-            )
-
-        db.execute(update_stmt, toxicity_list)
-        db.flush()
-
-        toxicity_list = [
-            SdsSection2GhsToxicitySingleExposure(
-                id=toxicity.id,
-                sds_id=toxicity.sds_id,
-                sds_product_id=toxicity.sds_product_id,
-                text=toxicity.text,
-                deleted_at=toxicity.deleted_at,
-            )
-            for toxicity in obj_in
-        ]
-
-        return toxicity_list
-
-    def update_section2_repeated_exposures(
-        self,
-        db: Session,
-        sds_id: str,
-        obj_in: List[SdsSection2GhsToxicityRepeatedExposureUpdate],
-    ) -> List[SdsSection2GhsToxicityRepeatedExposure]:
-        if len(obj_in) == 0:
-            return []
-
-        stmt = insert(SdsSection2GhsToxicityRepeatedExposure)
-        update_stmt = stmt.on_conflict_do_update(
-            index_elements=["id"],
-            set_=dict(
-                sds_id=stmt.excluded.sds_id,
-                sds_product_id=stmt.excluded.sds_product_id,
-                text=stmt.excluded.text,
-                deleted_at=stmt.excluded.deleted_at,
-            ),
-        )
-
-        toxicity_list = []
-        for toxicity in obj_in:
-            id = toxicity.id
-            if id == 0:
-                seq = Sequence(
-                    "sds_section2_ghs_toxicity_repeated_exposure_id_seq", start=1
-                )
-                id = db.execute(seq)
-            toxicity_list.append(
-                dict(
-                    id=id,
-                    sds_id=toxicity.sds_id,
-                    sds_product_id=toxicity.sds_product_id,
-                    text=toxicity.text,
-                    deleted_at=toxicity.deleted_at,
-                )
-            )
-
-        db.execute(update_stmt, toxicity_list)
-        db.flush()
-
-        toxicity_list = [
-            SdsSection2GhsToxicityRepeatedExposure(
-                id=toxicity.id,
-                sds_id=sds_id,
-                sds_product_id=toxicity.sds_product_id,
-                text=toxicity.text,
-                deleted_at=toxicity.deleted_at,
-            )
-            for toxicity in obj_in
-        ]
-        return toxicity_list
 
     def update_section3(
         self, db: Session, sds_id: str, obj_in: List[SdsSection3Update],
@@ -2741,15 +2380,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .filter(SdsProduct.id == id)
             .filter(SdsProduct.deleted_at.is_(None))
             .options(subqueryload(SdsProduct.sds_section2_label))
-            .options(subqueryload(SdsProduct.sds_section2_ghs))
-            .options(subqueryload(SdsProduct.sds_section2_ghs_reproductive_toxicities))
             .options(
-                subqueryload(
-                    SdsProduct.sds_section2_ghs_toxicity_repeated_exposures)
-            )
-            .options(
-                subqueryload(
-                    SdsProduct.sds_section2_ghs_toxicity_single_exposures)
+                subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
+                    subqueryload(SdsSection2.sds_section2_hazard_list)
+                )
             )
             .options(
                 subqueryload(SdsProduct.sds_section3).options(
@@ -2800,13 +2434,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         product.deleted_at = deleted_at
         product.sds_section2_label.deleted_at = deleted_at
-        product.sds_section2_ghs.deleted_at = deleted_at
-        for toxicity in product.sds_section2_ghs_reproductive_toxicities:
-            toxicity.deleted_at = deleted_at
-        for exposure in product.sds_section2_ghs_toxicity_repeated_exposures:
-            exposure.deleted_at = deleted_at
-        for exposure in product.sds_section2_ghs_toxicity_single_exposures:
-            exposure.deleted_at = deleted_at
+        for section2 in product.sds_section2_list:
+            section2.deleted_at = deleted_at
+            for hazard in section2.sds_section2_hazard_list:
+                hazard.deleted_at = deleted_at
         product.sds_section3.deleted_at = deleted_at
         for material in product.sds_section3.material_list:
             material.deleted_at = deleted_at
@@ -2875,48 +2506,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db.flush()
 
         return importer
-
-    def delete_section2_reproductive_toxicity(
-        self, db: Session, id: int,
-    ) -> SdsSection2GhsReproductiveToxicity:
-        toxicity = (
-            db.query(SdsSection2GhsReproductiveToxicity)
-            .filter(SdsSection2GhsReproductiveToxicity.id == id)
-            .first()
-        )
-        toxicity.deleted_at = datetime.now()
-
-        db.flush()
-
-        return toxicity
-
-    def delete_section2_single_exposures(
-        self, db: Session, id: int,
-    ) -> SdsSection2GhsToxicitySingleExposure:
-        toxicity = (
-            db.query(SdsSection2GhsToxicitySingleExposure)
-            .filter(SdsSection2GhsToxicitySingleExposure.id == id)
-            .first()
-        )
-        toxicity.deleted_at = datetime.now()
-
-        db.flush()
-
-        return toxicity
-
-    def delete_section2_repeated_exposures(
-        self, db: Session, id: int,
-    ) -> SdsSection2GhsToxicityRepeatedExposure:
-        toxicity = (
-            db.query(SdsSection2GhsToxicityRepeatedExposure)
-            .filter(SdsSection2GhsToxicityRepeatedExposure.id == id)
-            .first()
-        )
-        toxicity.deleted_at = datetime.now()
-
-        db.flush()
-
-        return toxicity
 
     def delete_section3(self, db: Session, id: int,) -> SdsSection3:
         section3 = (
