@@ -140,6 +140,7 @@ SELECT
         WHEN ss2g.explosives LIKE '%等級 1.3 ; Division 1.3%' THEN 2000003
         WHEN ss2g.explosives LIKE '%等級 1.4 ; Division 1.4%' THEN 2000004
         WHEN ss2g.explosives LIKE '%等級 1.5 ; Division 1.5%' THEN 2000005
+        WHEN ss2g.explosives LIKE '%等級 1.6 ; Division 1.6%' THEN 2000006
         WHEN ss2g.explosives LIKE '%区分外 ; Not classified%' THEN 9999999
         WHEN ss2g.explosives LIKE '-(%' THEN 0
     ELSE 0 END
