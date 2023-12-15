@@ -1,11 +1,11 @@
 from datetime import datetime
-from typing import List, Optional
+from typing import Optional
 
 from app.crud.base import CRUDBase
 from app.models.assistant_log_cannot_analysis import AssistantLogCannotAnalysis
 from app.schemas.assistant_log_cannot_analysis import (
     AssistantLogCannotAnalysisBase, AssistantLogCannotAnalysisCreate)
-from sqlalchemy.orm import Session, joinedload, noload, subqueryload
+from sqlalchemy.orm import Session
 
 
 class CRUDAssistantLogCannotAnalysis(CRUDBase[AssistantLogCannotAnalysis, AssistantLogCannotAnalysisBase, AssistantLogCannotAnalysisCreate]):
@@ -25,4 +25,6 @@ class CRUDAssistantLogCannotAnalysis(CRUDBase[AssistantLogCannotAnalysis, Assist
 
         return assistant_log
 
-assistant_log_cannot_analysis = CRUDAssistantLogCannotAnalysis(AssistantLogCannotAnalysis)
+
+assistant_log_cannot_analysis = CRUDAssistantLogCannotAnalysis(
+    AssistantLogCannotAnalysis)

@@ -1,11 +1,10 @@
 import datetime
 from typing import Any, Dict, List, Optional, Union
 
-from app.constant.enum import RoleId
 from app.core.security import get_password_hash, verify_password
 from app.crud.base import CRUDBase
 from app.models.user import User
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.user import UserCreate, UserUpdate, UserUpdatePassword
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import and_
 from sqlalchemy.orm import Session, joinedload
@@ -106,6 +105,16 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             update_data["hashed_password"] = hashed_password
         return super().update(db, db_obj=db_obj, obj_in=update_data)
 
+    def update_password(
+        self, db: Session, *, db_obj: User, obj_in: UserUpdatePassword,
+    ) -> User:
+        user = db.query(User).filter(User.uuid == db_obj.uuid).first()
+
+        user.hashed_password = get_password_hash(obj_in.password)
+        db.flush()
+
+        return user
+
     def delete(self, db: Session, *, email: str) -> User:
         user = (
             db.query(User)
@@ -120,12 +129,12 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return user
 
     def delete_company_users(
-            self,
-            db: Session,
-            *,
-            company_id: str,
-            deleted_at: datetime.datetime = datetime.datetime.now(),
-        ) -> List[User]:
+        self,
+        db: Session,
+        *,
+        company_id: str,
+        deleted_at: datetime.datetime = datetime.datetime.now(),
+    ) -> List[User]:
         users = db.query(User).filter(User.company_id == company_id).all()
         for user in users:
             user.deleted_at = deleted_at

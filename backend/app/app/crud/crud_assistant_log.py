@@ -62,7 +62,8 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
             subquery = subquery.filter(Sds.deleted_at.is_(None))  # noqa
 
         return (
-            subquery.order_by(AssistantLog.created_at.asc(), AssistantLog.id.asc())
+            subquery.order_by(AssistantLog.created_at.asc(),
+                              AssistantLog.id.asc())
             .offset(offset)
             .limit(limit)
             .all()
@@ -125,8 +126,6 @@ class CRUDAssistantLog(CRUDBase[AssistantLog, AssistantLogBase, AssistantLogCrea
         if assistant_log is None:
             raise Exception
 
-        assistant_log.user_id = obj_in.user_id
-        assistant_log.sds_id = obj_in.sds_id
         assistant_log.started_at = obj_in.started_at
         assistant_log.ended_at = obj_in.ended_at
         assistant_log.deleted_at = obj_in.deleted_at

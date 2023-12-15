@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import List, Optional
 
 from app.crud.base import CRUDBase
@@ -413,7 +412,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             SdsSection15Cas.sds_id == uuid).all()
         return sds_section15_cas_list
 
-    def update_section0(self, db: Session, *, sds_id: str, obj_in: SdsUpdate) -> Sds:
+    def update_section0(self, db: Session, *, sds_id: str, obj_in: SdsUpdate) -> Sds:  # noqa E501
         query = db.query(Sds).filter(Sds.uuid == sds_id)
         sds = query.first()
         if sds is None:
@@ -421,9 +420,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         sds.name = obj_in.name
         # replaced_nameはupdateしない
-        sds.company_id = obj_in.company_id
         sds.updated_by = obj_in.updated_by
-        sds.timestamp = obj_in.timestamp
         sds.published_at = obj_in.published_at
         sds.revised_at = obj_in.revised_at
         sds.status_id = obj_in.status_id
@@ -443,7 +440,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds_id=obj_in.sds_id,
             sds_section2_label=SdsSection2Label(
                 sds_id=sds_id,
-                sds_product_id=None,
                 bomb=obj_in.sds_section2_label.bomb,
                 fire=obj_in.sds_section2_label.fire,
                 fire_circle=obj_in.sds_section2_label.fire_circle,
@@ -482,21 +478,18 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 material_list=[
                     SdsSection3Material(
                         sds_id=sds_id,
-                        sds_section3_id=ss3.sds_section3_id,
                         material_name=ss3.material_name,
                         concentration=ss3.concentration,
                         encs_number=ss3.encs_number,
                         ishl_number=ss3.ishl_number,
-                        concentration_inequality_sign=ss3.concentration_inequality_sign,
+                        concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
                         concentration_unit=ss3.concentration_unit,
                         concentration_min=ss3.concentration_min,
                         concentration_max=ss3.concentration_max,
                         cas_list=[
                             SdsSection3Cas(
                                 sds_id=sds_id,
-                                sds_section3_material_id=0,
                                 cas_number=c.cas_number,
-                                deleted_at=None,
                             )
                             for c in ss3.cas_list
                         ],
@@ -507,34 +500,29 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds_section1_importers=[
                 SdsSection1Importer(
                     sds_id=sds_id,
-                    sds_product_id=0,
                     name=ssi.name,
                     address=ssi.address,
                     phone=ssi.phone,
                     email=ssi.email,
-                    deleted_at=None,
                 )
                 for ssi in obj_in.sds_section1_importers
             ],
             sds_section1_manufacturers=[
                 SdsSection1Manufacturer(
                     sds_id=sds_id,
-                    sds_product_id=0,
                     name=ssm.name,
                     address=ssm.address,
                     phone=ssm.phone,
                     email=ssm.email,
-                    deleted_at=None,
                 )
                 for ssm in obj_in.sds_section1_manufacturers
             ],
             sds_section8_jsoh_list=[
                 SdsSection8JSOH(
                     sds_id=sds_id,
-                    sds_product_id=None,
-                    category_concentration_id=section8.category_concentration_id,
+                    category_concentration_id=section8.category_concentration_id,  # noqa E501
                     category_dust_id=section8.category_dust_id,
-                    category_dust_respirable_id=section8.category_dust_respirable_id,
+                    category_dust_respirable_id=section8.category_dust_respirable_id,  # noqa E501
                     concentration=section8.concentration,
                     concentration_note=section8.concentration_note,
                     concentration_unit=section8.concentration_unit,
@@ -545,12 +533,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     material_list=[
                         SdsSection8JSOHMaterial(
                             sds_id=sds_id,
-                            sds_section8_jsoh_id=None,
                             material_name=material.material_name,
                             cas_list=[
                                 SdsSection8JSOHCas(
                                     sds_id=sds_id,
-                                    sds_section8_jsoh_material_id=None,
                                     cas_number=cas.cas_number,
                                 )
                                 for cas in material.cas_list
@@ -564,7 +550,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds_section8_dnel_dmel_list=[
                 SdsSection8DNELDMEL(
                     sds_id=sds_id,
-                    sds_product_id=None,
                     category_user_id=section8.category_user_id,
                     category_term_id=section8.category_term_id,
                     category_dust_route_id=section8.category_dust_route_id,
@@ -579,12 +564,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     material_list=[
                         SdsSection8DNELDMELMaterial(
                             sds_id=sds_id,
-                            sds_section8_dnel_dmel_id=None,
                             material_name=material.material_name,
                             cas_list=[
                                 SdsSection8DNELDMELCas(
                                     sds_id=sds_id,
-                                    sds_section8_dnel_dmel_material_id=None,
                                     cas_number=cas.cas_number,
                                 )
                                 for cas in material.cas_list
@@ -598,7 +581,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds_section8_acgih_list=[
                 SdsSection8ACGIH(
                     sds_id=sds_id,
-                    sds_product_id=None,
                     category_id=section8.category_id,
                     concentration=section8.concentration,
                     concentration_note=section8.concentration_note,
@@ -610,12 +592,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     material_list=[
                         SdsSection8ACGIHMaterial(
                             sds_id=sds_id,
-                            sds_section8_acgih_id=None,
                             material_name=material.material_name,
                             cas_list=[
                                 SdsSection8ACGIHCas(
                                     sds_id=sds_id,
-                                    sds_section8_acgih_material_id=None,
                                     cas_number=cas.cas_number,
                                 )
                                 for cas in material.cas_list
@@ -629,41 +609,35 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             sds_section9_list=[
                 SdsSection9(
                     sds_id=sds_id,
-                    sds_product_id=0,
                     condition=section9.condition,
                     flash_point=section9.flash_point,
                     physical_condition=section9.physical_condition,
                     form=section9.form,
                     measurement_method=section9.measurement_method,
-                    deleted_at=None,
                 )
                 for section9 in obj_in.sds_section9_list
             ],
             sds_section9_flash_point_list=[
                 SdsSection9FlashPoint(
-                    sds_product_id=0,
                     sds_id=sds_id,
                     flash_point=flash_point.flash_point,
                     flash_point_unit=flash_point.flash_point_unit,
                     flash_point_min=flash_point.flash_point_min,
                     flash_point_max=flash_point.flash_point_max,
-                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,
+                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
                     measurement_method=flash_point.measurement_method,
-                    deleted_at=None,
                 )
                 for flash_point in obj_in.sds_section9_flash_point_list
             ],
             sds_section9_boiling_point_list=[
                 SdsSection9BoilingPoint(
-                    sds_product_id=0,
                     sds_id=sds_id,
                     boiling_point=boiling_point.boiling_point,
                     boiling_point_unit=boiling_point.boiling_point_unit,
                     boiling_point_min=boiling_point.boiling_point_min,
                     boiling_point_max=boiling_point.boiling_point_max,
-                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,
+                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
                     measurement_method=boiling_point.measurement_method,
-                    deleted_at=None,
                 )
                 for boiling_point in obj_in.sds_section9_boiling_point_list
             ],
@@ -681,12 +655,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     material_list=[
                         SdsSection15Material(
                             sds_id=sds_id,
-                            sds_section15_id=None,
                             material_name=material.material_name,
                             cas_list=[
                                 SdsSection15Cas(
                                     sds_id=sds_id,
-                                    sds_section15_material_id=None,
                                     cas_number=cas.cas_number,
                                 )
                                 for cas in material.cas_list
@@ -714,7 +686,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             address="-",
             phone="-",
             email="-",
-            deleted_at=None,
         )
 
         db.add(sds_section1_manufacturer)
@@ -732,7 +703,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             address="-",
             phone="-",
             email="-",
-            deleted_at=None,
         )
 
         db.add(sds_section1_importer)
@@ -740,12 +710,33 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds_section1_importer
 
+    def create_section3_material(
+        self, db: Session, sds_id: str, sds_section3_id: int,
+    ) -> SdsSection3Material:
+        sds_section3_material = SdsSection3Material(
+            sds_id=sds_id,
+            sds_section3_id=sds_section3_id,
+            material_name="-",
+            concentration="-",
+            encs_number="-",
+            ishl_number="-",
+            concentration_inequality_sign=1,
+            concentration_unit="%",
+            concentration_min=0,
+            concentration_max=0,
+            cas_list=[],
+        )
+
+        db.add(sds_section3_material)
+        db.flush()
+
+        return sds_section3_material
 
     def create_section3_cas(
         self, db: Session, sds_id: str, sds_section3_material_id: int,
     ) -> SdsSection3Cas:
         sds_section3_cas = SdsSection3Cas(
-            sds_id=sds_id, sds_section3_material_id=sds_section3_material_id, cas_number="-",
+            sds_id=sds_id, sds_section3_material_id=sds_section3_material_id, cas_number="-",  # noqa E501
         )
         db.add(sds_section3_cas)
 
@@ -906,11 +897,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds_section8_dnel_dmel_material
 
     def create_section8_dnel_dmel_cas(
-        self, db: Session, sds_id: str, sds_section8_dnel_dmel_material_id: int,
+        self,
+        db: Session,
+        sds_id: str,
+        sds_section8_dnel_dmel_material_id: int,
     ) -> SdsSection8DNELDMELCas:
         sds_section8_dnel_dmel_cas = SdsSection8DNELDMELCas(
             sds_id=sds_id,
-            sds_section8_dnel_dmel_material_id=sds_section8_dnel_dmel_material_id,
+            sds_section8_dnel_dmel_material_id=sds_section8_dnel_dmel_material_id,  # noqa E501
             cas_number="-",
         )
         db.add(sds_section8_dnel_dmel_cas)
@@ -938,7 +932,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds_section9
 
     def create_section15(
-        self, db: Session, sds_id: str, sds_product_id: int, applicable: bool = False,
+        self,
+        db: Session,
+        sds_id: str,
+        sds_product_id: int,
+        applicable: bool = False,
     ) -> SdsSection15:
         sds_section15 = SdsSection15(
             sds_id=sds_id,
@@ -1168,7 +1166,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(obj_in) == 0:
             return []
 
-        db.query(SdsSection2Hazard).filter(SdsSection2Hazard.sds_id == sds_id).delete()
+        db.query(SdsSection2Hazard).filter(
+            SdsSection2Hazard.sds_id == sds_id).delete()
         db.flush()
 
         stmt = insert(SdsSection2)
@@ -1214,7 +1213,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             for hazard in section2.sds_section2_hazard_list:
                 hazard_id = hazard.id
                 if hazard_id == 0:
-                    seq_section2_hazard = Sequence("sds_section2_hazard_id_seq", start=1)
+                    seq_section2_hazard = Sequence(
+                        "sds_section2_hazard_id_seq", start=1)
                     hazard_id = db.execute(seq_section2_hazard)
                 hazard_list.append(
                     dict(
@@ -1362,7 +1362,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 concentration=stmt.excluded.concentration,
                 encs_number=stmt.excluded.encs_number,
                 ishl_number=stmt.excluded.ishl_number,
-                concentration_inequality_sign=stmt.excluded.concentration_inequality_sign,
+                concentration_inequality_sign=stmt.excluded.concentration_inequality_sign,  # noqa E501
                 concentration_unit=stmt.excluded.concentration_unit,
                 concentration_min=stmt.excluded.concentration_min,
                 concentration_max=stmt.excluded.concentration_max,
@@ -1375,7 +1375,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_cas.excluded.sds_id,
-                sds_section3_material_id=stmt_cas.excluded.sds_section3_material_id,
+                sds_section3_material_id=stmt_cas.excluded.sds_section3_material_id,  # noqa E501
                 cas_number=stmt_cas.excluded.cas_number,
                 deleted_at=stmt_cas.excluded.deleted_at,
             ),
@@ -1415,7 +1415,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
-                        concentration_inequality_sign=material.concentration_inequality_sign,
+                        concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,
                         concentration_max=material.concentration_max,
@@ -1464,7 +1464,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                         concentration=material.concentration,
                         encs_number=material.encs_number,
                         ishl_number=material.ishl_number,
-                        concentration_inequality_sign=material.concentration_inequality_sign,
+                        concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
                         concentration_unit=material.concentration_unit,
                         concentration_min=material.concentration_min,
                         concentration_max=material.concentration_max,
@@ -1473,7 +1473,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection3Cas(
                                 id=c.id,
                                 sds_id=sds_id,
-                                sds_section3_material_id=c.sds_section3_material_id,
+                                sds_section3_material_id=c.sds_section3_material_id,  # noqa E501
                                 cas_number=c.cas_number,
                                 deleted_at=c.deleted_at,
                             )
@@ -1567,7 +1567,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_material.excluded.sds_id,
-                sds_section8_acgih_id=stmt_material.excluded.sds_section8_acgih_id,
+                sds_section8_acgih_id=stmt_material.excluded.sds_section8_acgih_id,  # noqa E501
                 material_name=stmt_material.excluded.material_name,
                 deleted_at=stmt_material.excluded.deleted_at,
             ),
@@ -1578,7 +1578,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_cas.excluded.sds_id,
-                sds_section8_acgih_material_id=stmt_cas.excluded.sds_section8_acgih_material_id,
+                sds_section8_acgih_material_id=stmt_cas.excluded.sds_section8_acgih_material_id,  # noqa E501
                 cas_number=stmt_cas.excluded.cas_number,
                 deleted_at=stmt_cas.excluded.deleted_at,
             ),
@@ -1674,7 +1674,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection8ACGIHCas(
                                 id=cas.id,
                                 sds_id=sds_id,
-                                sds_section8_acgih_material_id=cas.sds_section8_acgih_material_id,
+                                sds_section8_acgih_material_id=cas.sds_section8_acgih_material_id,  # noqa E501
                                 cas_number=cas.cas_number,
                                 deleted_at=cas.deleted_at,
                             )
@@ -1705,9 +1705,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             set_=dict(
                 sds_id=stmt_section8.excluded.sds_id,
                 sds_product_id=stmt_section8.excluded.sds_product_id,
-                category_concentration_id=stmt_section8.excluded.category_concentration_id,
+                category_concentration_id=stmt_section8.excluded.category_concentration_id,  # noqa E501
                 category_dust_id=stmt_section8.excluded.category_dust_id,
-                category_dust_respirable_id=stmt_section8.excluded.category_dust_respirable_id,
+                category_dust_respirable_id=stmt_section8.excluded.category_dust_respirable_id,  # noqa E501
                 concentration=stmt_section8.excluded.concentration,
                 concentration_note=stmt_section8.excluded.concentration_note,
                 concentration_unit=stmt_section8.excluded.concentration_unit,
@@ -1724,7 +1724,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_material.excluded.sds_id,
-                sds_section8_jsoh_id=stmt_material.excluded.sds_section8_jsoh_id,
+                sds_section8_jsoh_id=stmt_material.excluded.sds_section8_jsoh_id,  # noqa E501
                 material_name=stmt_material.excluded.material_name,
                 deleted_at=stmt_material.excluded.deleted_at,
             ),
@@ -1735,7 +1735,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_cas.excluded.sds_id,
-                sds_section8_jsoh_material_id=stmt_cas.excluded.sds_section8_jsoh_material_id,
+                sds_section8_jsoh_material_id=stmt_cas.excluded.sds_section8_jsoh_material_id,  # noqa E501
                 cas_number=stmt_cas.excluded.cas_number,
                 deleted_at=stmt_cas.excluded.deleted_at,
             ),
@@ -1754,9 +1754,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     id=section8_id,
                     sds_id=sds_id,
                     sds_product_id=section8.sds_product_id,
-                    category_concentration_id=section8.category_concentration_id,
+                    category_concentration_id=section8.category_concentration_id,  # noqa E501
                     category_dust_id=section8.category_dust_id,
-                    category_dust_respirable_id=section8.category_dust_respirable_id,
+                    category_dust_respirable_id=section8.category_dust_respirable_id,  # noqa E501
                     concentration=section8.concentration,
                     concentration_note=section8.concentration_note,
                     concentration_unit=section8.concentration_unit,
@@ -1813,7 +1813,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_product_id=section8.sds_product_id,
                 category_concentration_id=section8.category_concentration_id,
                 category_dust_id=section8.category_dust_id,
-                category_dust_respirable_id=section8.category_dust_respirable_id,
+                category_dust_respirable_id=section8.category_dust_respirable_id,  # noqa E501
                 concentration=section8.concentration,
                 concentration_note=section8.concentration_note,
                 concentration_unit=section8.concentration_unit,
@@ -1833,7 +1833,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection8JSOHCas(
                                 id=cas.id,
                                 sds_id=sds_id,
-                                sds_section8_jsoh_material_id=cas.sds_section8_jsoh_material_id,
+                                sds_section8_jsoh_material_id=cas.sds_section8_jsoh_material_id,  # noqa E501
                                 cas_number=cas.cas_number,
                                 deleted_at=cas.deleted_at,
                             )
@@ -1849,7 +1849,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds_section8_jsoh_list
 
     def update_section8_dnel_dmel(
-        self, db: Session, sds_id: str, obj_in: List[SdsSection8DNELDMELUpdate],
+        self, db: Session, sds_id: str, obj_in: List[SdsSection8DNELDMELUpdate],  # noqa E501
     ) -> List[SdsSection8DNELDMEL]:
         if len(obj_in) == 0:
             return []
@@ -1867,8 +1867,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_product_id=stmt_section8.excluded.sds_product_id,
                 category_user_id=stmt_section8.excluded.category_user_id,
                 category_term_id=stmt_section8.excluded.category_term_id,
-                category_dust_route_id=stmt_section8.excluded.category_dust_route_id,
-                category_measurement_id=stmt_section8.excluded.category_measurement_id,
+                category_dust_route_id=stmt_section8.excluded.category_dust_route_id,  # noqa E501
+                category_measurement_id=stmt_section8.excluded.category_measurement_id,  # noqa E501
                 concentration=stmt_section8.excluded.concentration,
                 concentration_note=stmt_section8.excluded.concentration_note,
                 concentration_unit=stmt_section8.excluded.concentration_unit,
@@ -1885,7 +1885,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_material.excluded.sds_id,
-                sds_section8_dnel_dmel_id=stmt_material.excluded.sds_section8_dnel_dmel_id,
+                sds_section8_dnel_dmel_id=stmt_material.excluded.sds_section8_dnel_dmel_id,  # noqa E501
                 material_name=stmt_material.excluded.material_name,
                 deleted_at=stmt_material.excluded.deleted_at,
             ),
@@ -1896,7 +1896,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_cas.excluded.sds_id,
-                sds_section8_dnel_dmel_material_id=stmt_cas.excluded.sds_section8_dnel_dmel_material_id,
+                sds_section8_dnel_dmel_material_id=stmt_cas.excluded.sds_section8_dnel_dmel_material_id,  # noqa E501
                 cas_number=stmt_cas.excluded.cas_number,
                 deleted_at=stmt_cas.excluded.deleted_at,
             ),
@@ -1993,14 +1993,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     SdsSection8DNELDMELMaterial(
                         id=material.id,
                         sds_id=sds_id,
-                        sds_section8_dnel_dmel_id=material.sds_section8_dnel_dmel_id,
+                        sds_section8_dnel_dmel_id=material.sds_section8_dnel_dmel_id,  # noqa E501
                         material_name=material.material_name,
                         deleted_at=material.deleted_at,
                         cas_list=[
                             SdsSection8DNELDMELCas(
                                 id=cas.id,
                                 sds_id=sds_id,
-                                sds_section8_dnel_dmel_material_id=cas.sds_section8_dnel_dmel_material_id,
+                                sds_section8_dnel_dmel_material_id=cas.sds_section8_dnel_dmel_material_id,  # noqa E501
                                 cas_number=cas.cas_number,
                                 deleted_at=cas.deleted_at,
                             )
@@ -2077,7 +2077,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds_section9_list
 
     def update_section9_flash_point(
-        self, db: Session, sds_id: str, obj_in: List[SdsSection9FlashPointUpdate],
+        self, db: Session, sds_id: str, obj_in: List[SdsSection9FlashPointUpdate],  # noqa E501
     ) -> List[SdsSection9FlashPoint]:
         if len(obj_in) == 0:
             return []
@@ -2092,8 +2092,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 flash_point_unit=stmt_flash_point.excluded.flash_point_unit,
                 flash_point_min=stmt_flash_point.excluded.flash_point_min,
                 flash_point_max=stmt_flash_point.excluded.flash_point_max,
-                flash_point_inequality_sign=stmt_flash_point.excluded.flash_point_inequality_sign,
-                measurement_method=stmt_flash_point.excluded.measurement_method,
+                flash_point_inequality_sign=stmt_flash_point.excluded.flash_point_inequality_sign,  # noqa E501
+                measurement_method=stmt_flash_point.excluded.measurement_method,  # noqa E501
                 deleted_at=stmt_flash_point.excluded.deleted_at,
             ),
         )
@@ -2114,7 +2114,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     flash_point_unit=flash_point.flash_point_unit,
                     flash_point_min=flash_point.flash_point_min,
                     flash_point_max=flash_point.flash_point_max,
-                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,
+                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
                     measurement_method=flash_point.measurement_method,
                     deleted_at=flash_point.deleted_at,
                 )
@@ -2134,7 +2134,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 flash_point_unit=flash_point.flash_point_unit,
                 flash_point_min=flash_point.flash_point_min,
                 flash_point_max=flash_point.flash_point_max,
-                flash_point_inequality_sign=flash_point.flash_point_inequality_sign,
+                flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
                 measurement_method=flash_point.measurement_method,
                 deleted_at=flash_point.deleted_at,
             )
@@ -2144,7 +2144,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return flash_point_list
 
     def update_section9_boiling_point(
-        self, db: Session, sds_id: str, obj_in: List[SdsSection9BoilingPointUpdate],
+        self, db: Session, sds_id: str, obj_in: List[SdsSection9BoilingPointUpdate],  # noqa E501
     ) -> List[SdsSection9BoilingPoint]:
         if len(obj_in) == 0:
             return []
@@ -2156,11 +2156,11 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=stmt_boiling_point.excluded.sds_id,
                 sds_product_id=stmt_boiling_point.excluded.sds_product_id,
                 boiling_point=stmt_boiling_point.excluded.boiling_point,
-                boiling_point_unit=stmt_boiling_point.excluded.boiling_point_unit,
-                boiling_point_min=stmt_boiling_point.excluded.boiling_point_min,
-                boiling_point_max=stmt_boiling_point.excluded.boiling_point_max,
-                boiling_point_inequality_sign=stmt_boiling_point.excluded.boiling_point_inequality_sign,
-                measurement_method=stmt_boiling_point.excluded.measurement_method,
+                boiling_point_unit=stmt_boiling_point.excluded.boiling_point_unit,  # noqa E501
+                boiling_point_min=stmt_boiling_point.excluded.boiling_point_min,  # noqa E501
+                boiling_point_max=stmt_boiling_point.excluded.boiling_point_max,  # noqa E501
+                boiling_point_inequality_sign=stmt_boiling_point.excluded.boiling_point_inequality_sign,  # noqa E501
+                measurement_method=stmt_boiling_point.excluded.measurement_method,  # noqa E501
                 deleted_at=stmt_boiling_point.excluded.deleted_at,
             ),
         )
@@ -2181,7 +2181,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     boiling_point_unit=boiling_point.boiling_point_unit,
                     boiling_point_min=boiling_point.boiling_point_min,
                     boiling_point_max=boiling_point.boiling_point_max,
-                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,
+                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
                     measurement_method=boiling_point.measurement_method,
                     deleted_at=boiling_point.deleted_at,
                 )
@@ -2200,7 +2200,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 boiling_point_unit=boiling_point.boiling_point_unit,
                 boiling_point_min=boiling_point.boiling_point_min,
                 boiling_point_max=boiling_point.boiling_point_max,
-                boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,
+                boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
                 measurement_method=boiling_point.measurement_method,
                 deleted_at=boiling_point.deleted_at,
             )
@@ -2265,7 +2265,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             index_elements=["id"],
             set_=dict(
                 sds_id=stmt_cas.excluded.sds_id,
-                sds_section15_material_id=stmt_cas.excluded.sds_section15_material_id,
+                sds_section15_material_id=stmt_cas.excluded.sds_section15_material_id,  # noqa E501
                 cas_number=stmt_cas.excluded.cas_number,
                 deleted_at=stmt_cas.excluded.deleted_at,
             ),
@@ -2359,7 +2359,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                             SdsSection15Cas(
                                 id=cas.id,
                                 sds_id=sds_id,
-                                sds_section15_material_id=cas.sds_section15_material_id,
+                                sds_section15_material_id=cas.sds_section15_material_id,  # noqa E501
                                 cas_number=cas.cas_number,
                                 deleted_at=cas.deleted_at,
                             )
@@ -2373,341 +2373,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         ]
 
         return sds_section15_list
-
-    def delete_product(self, db: Session, *, id: int) -> SdsProduct:
-        product: SdsProduct = (
-            db.query(SdsProduct)
-            .filter(SdsProduct.id == id)
-            .filter(SdsProduct.deleted_at.is_(None))
-            .options(subqueryload(SdsProduct.sds_section2_label))
-            .options(
-                subqueryload(Sds.sds_products, SdsProduct.sds_section2_list).options(
-                    subqueryload(SdsSection2.sds_section2_hazard_list)
-                )
-            )
-            .options(
-                subqueryload(SdsProduct.sds_section3).options(
-                    subqueryload(SdsSection3.material_list).options(
-                        subqueryload(SdsSection3Material.cas_list)
-                    )
-                )
-            )
-            .options(subqueryload(SdsProduct.sds_section9_list).options(
-                subqueryload(SdsSection9.flash_point_list)
-            ).options(
-                subqueryload(SdsSection9.boiling_point_list)
-            ))
-            .options(subqueryload(SdsProduct.sds_section1_manufacturers))
-            .options(subqueryload(SdsProduct.sds_section1_importers))
-            .options(
-                subqueryload(SdsProduct.sds_section8_acgih_list).options(
-                    subqueryload(SdsSection8ACGIH.material_list).options(
-                        subqueryload(SdsSection8ACGIHMaterial.cas_list)
-                    )
-                )
-            )
-            .options(
-                subqueryload(SdsProduct.sds_section8_dnel_dmel_list).options(
-                    subqueryload(SdsSection8DNELDMEL.material_list).options(
-                        subqueryload(SdsSection8DNELDMELMaterial.cas_list)
-                    )
-                )
-            )
-            .options(
-                subqueryload(SdsProduct.sds_section8_jsoh_list).options(
-                    subqueryload(SdsSection8JSOH.material_list).options(
-                        subqueryload(SdsSection8JSOHMaterial.cas_list)
-                    )
-                )
-            )
-            .options(
-                subqueryload(SdsProduct.sds_section15_list).options(
-                    subqueryload(SdsSection15.material_list).options(
-                        subqueryload(SdsSection15Material.cas_list)
-                    )
-                )
-            )
-            .first()
-        )
-
-        deleted_at = datetime.now()
-
-        product.deleted_at = deleted_at
-        product.sds_section2_label.deleted_at = deleted_at
-        for section2 in product.sds_section2_list:
-            section2.deleted_at = deleted_at
-            for hazard in section2.sds_section2_hazard_list:
-                hazard.deleted_at = deleted_at
-        product.sds_section3.deleted_at = deleted_at
-        for material in product.sds_section3.material_list:
-            material.deleted_at = deleted_at
-            for cas in material.cas_list:
-                cas.deleted_at = deleted_at
-        for manufacturer in product.sds_section1_manufacturers:
-            manufacturer.deleted_at = deleted_at
-        for importer in product.sds_section1_importers:
-            importer.deleted_at = deleted_at
-        for section8 in product.sds_section8_acgih_list:
-            section8.deleted_at = deleted_at
-            for material in section8.material_list:
-                material.deleted_at = deleted_at
-                for cas in material.cas_list:
-                    cas.deleted_at = deleted_at
-        for section8 in product.sds_section8_dnel_dmel_list:
-            section8.deleted_at = deleted_at
-            for material in section8.material_list:
-                material.deleted_at = deleted_at
-                for cas in material.cas_list:
-                    cas.deleted_at = deleted_at
-        for section8 in product.sds_section8_jsoh_list:
-            section8.deleted_at = deleted_at
-            for material in section8.material_list:
-                material.deleted_at = deleted_at
-                for cas in material.cas_list:
-                    cas.deleted_at = deleted_at
-        for section9 in product.sds_section9_list:
-            section9.deleted_at = deleted_at
-            for flash_point in section9.flash_point_list:
-                flash_point.deleted_at = deleted_at
-            for boiling_point in section9.boiling_point_list:
-                boiling_point.deleted_at = deleted_at
-        for section15 in product.sds_section15_list:
-            section15.deleted_at = deleted_at
-            for material in section15.material_list:
-                material.deleted_at = deleted_at
-                for cas in material.cas_list:
-                    cas.deleted_at = deleted_at
-
-        db.flush()
-
-        return product
-
-    def delete_section1_manufacturers(
-        self, db: Session, id: int,
-    ) -> SdsSection1Manufacturer:
-        manufacturer = (
-            db.query(SdsSection1Manufacturer)
-            .filter(SdsSection1Manufacturer.id == id)
-            .first()
-        )
-        manufacturer.deleted_at = datetime.now()
-
-        db.flush()
-
-        return manufacturer
-
-    def delete_section1_importers(self, db: Session, id: int,) -> SdsSection1Importer:
-        importer = (
-            db.query(SdsSection1Importer).filter(
-                SdsSection1Importer.id == id).first()
-        )
-        importer.deleted_at = datetime.now()
-
-        db.flush()
-
-        return importer
-
-    def delete_section3(self, db: Session, id: int,) -> SdsSection3:
-        section3 = (
-            db.query(SdsSection3)
-            .filter(SdsSection3.id == id)
-            .options(subqueryload(SdsSection3.cas_list))
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        section3.deleted_at = deleted_at
-        for cas in section3.cas_list:
-            cas.deleted_at = deleted_at
-
-        db.flush()
-
-        return section3
-
-    def delete_section8(self, db: Session, id: int,) -> SdsSection8:
-        section8 = db.query(SdsSection8).filter(SdsSection8.id == id).first()
-
-        deleted_at = datetime.now()
-        section8.deleted_at = deleted_at
-
-        return section8
-
-    def delete_section8_acgih(self, db: Session, id: int,) -> SdsSection8ACGIH:
-        section8 = (
-            db.query(SdsSection8ACGIH)
-            .filter(SdsSection8ACGIH.id == id)
-            .options(
-                subqueryload(SdsSection8ACGIH.material_list).options(
-                    subqueryload(SdsSection8ACGIHMaterial.cas_list)
-                )
-            )
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        section8.deleted_at = deleted_at
-        for material in section8.material_list:
-            material.deleted_at = deleted_at
-            for cas in material.cas_list:
-                cas.deleted_at = deleted_at
-
-        db.flush()
-        return section8
-
-    def delete_section8_acgih_material(
-        self, db: Session, id: int,
-    ) -> SdsSection8ACGIHMaterial:
-        material = (
-            db.query(SdsSection8ACGIHMaterial)
-            .filter(SdsSection8ACGIHMaterial.id == id)
-            .options(subqueryload(SdsSection8ACGIHMaterial.cas_list))
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        material.deleted_at = deleted_at
-        for cas in material.cas_list:
-            cas.deleted_at = deleted_at
-
-        db.flush()
-        return material
-
-    def delete_section8_jsoh(self, db: Session, id: int,) -> SdsSection8JSOH:
-        section8 = (
-            db.query(SdsSection8JSOH)
-            .filter(SdsSection8JSOH.id == id)
-            .options(
-                subqueryload(SdsSection8JSOH.material_list).options(
-                    subqueryload(SdsSection8JSOHMaterial.cas_list)
-                )
-            )
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        section8.deleted_at = deleted_at
-        for material in section8.material_list:
-            material.deleted_at = deleted_at
-            for cas in material.cas_list:
-                cas.deleted_at = deleted_at
-
-        db.flush()
-        return section8
-
-    def delete_section8_jsoh_material(
-        self, db: Session, id: int,
-    ) -> SdsSection8JSOHMaterial:
-        material = (
-            db.query(SdsSection8JSOHMaterial)
-            .filter(SdsSection8JSOHMaterial.id == id)
-            .options(subqueryload(SdsSection8JSOHMaterial.cas_list))
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        material.deleted_at = deleted_at
-        for cas in material.cas_list:
-            cas.deleted_at = deleted_at
-
-        db.flush()
-        return material
-
-    def delete_section8_dnel_dmel(self, db: Session, id: int,) -> SdsSection8DNELDMEL:
-        section8 = (
-            db.query(SdsSection8JSOH)
-            .filter(SdsSection8JSOH.id == id)
-            .options(
-                subqueryload(SdsSection8JSOH.material_list).options(
-                    subqueryload(SdsSection8JSOHMaterial.cas_list)
-                )
-            )
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        section8.deleted_at = deleted_at
-        for material in section8.material_list:
-            material.deleted_at = deleted_at
-            for cas in material.cas_list:
-                cas.deleted_at = deleted_at
-
-        db.flush()
-        return section8
-
-    def delete_section8_dnel_dmel_material(
-        self, db: Session, id: int,
-    ) -> SdsSection8DNELDMELMaterial:
-        material = (
-            db.query(SdsSection8DNELDMELMaterial)
-            .filter(SdsSection8DNELDMELMaterial.id == id)
-            .options(subqueryload(SdsSection8DNELDMELMaterial.cas_list))
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        material.deleted_at = deleted_at
-        for cas in material.cas_list:
-            cas.deleted_at = deleted_at
-
-        db.flush()
-        return material
-
-    def delete_section9(self, db: Session, id: int,) -> SdsSection9:
-        section9 = (db
-                    .query(SdsSection9)
-                    .filter(SdsSection9.id == id)
-                    .options(subqueryload(SdsSection9.flash_point_list))
-                    .options(subqueryload(SdsSection9.boiling_point_list))
-                    .first()
-                    )
-
-        deleted_at = datetime.now()
-        section9.deleted_at = deleted_at
-        for flash_point in section9.flash_point_list:
-            flash_point.deleted_at = deleted_at
-        for boiling_point in section9.boiling_point_list:
-            boiling_point.deleted_at = deleted_at
-
-        db.flush()
-        return section9
-
-    def delete_section15(self, db: Session, id,) -> SdsSection15:
-        section15 = (
-            db.query(SdsSection15)
-            .filter(SdsSection15.id == id)
-            .options(
-                subqueryload(SdsSection15.material_list).options(
-                    subqueryload(SdsSection15Material.cas_list)
-                )
-            )
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        section15.deleted_at = deleted_at
-        for material in section15.material_list:
-            material.deleted_at = deleted_at
-            for cas in material.cas_list:
-                cas.deleted_at = deleted_at
-
-        db.flush()
-        return section15
-
-    def delete_section15_material(self, db: Session, id: int,) -> SdsSection15Material:
-        material = (
-            db.query(SdsSection15Material)
-            .filter(SdsSection15Material.id == id)
-            .options(subqueryload(SdsSection15Material.cas_list))
-            .first()
-        )
-
-        deleted_at = datetime.now()
-        material.deleted_at = deleted_at
-        for cas in material.cas_list:
-            cas.deleted_at = deleted_at
-
-        db.flush()
-        return material
 
 
 sds_section = CRUDSds(Sds)
