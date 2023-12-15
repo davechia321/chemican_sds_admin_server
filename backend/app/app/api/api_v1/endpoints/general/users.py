@@ -1,6 +1,4 @@
-import traceback
-import uuid
-from typing import Any, List
+from typing import Any
 
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
@@ -10,14 +8,13 @@ from sqlalchemy.orm import Session
 
 from app import crud, models, schemas
 from app.api import deps
-from app.constant.enum import RoleId
 from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-@router.put("/me", response_model=schemas.User)
+@router.put("/me", response_model=schemas.user.UserResponse)
 def update_user_me(
     *,
     db: Session = Depends(deps.get_db),
@@ -68,7 +65,7 @@ def update_user_me(
         )
 
 
-@router.get("/me", response_model=schemas.User)
+@router.get("/me", response_model=schemas.user.UserResponse)
 def read_user_me(
     db: Session = Depends(deps.get_db),
     current_user: models.User = Depends(deps.get_current_active_user),

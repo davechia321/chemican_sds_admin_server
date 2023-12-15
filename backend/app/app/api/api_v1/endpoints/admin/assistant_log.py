@@ -1,8 +1,7 @@
-import traceback
 from datetime import datetime
-from typing import Any, List, Optional
+from typing import Any, List
 
-from app import crud
+from app import crud, schemas
 from app.api import deps
 from app.constant.enum import RoleId, StatusId
 from app.models.user import User
@@ -13,22 +12,26 @@ from app.schemas.sds import SdsUpdateStatusId
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-class UpdateAdminSdsAssistantLogEndResponse(BaseModel):
-    id: int
-    sds_id: str
-    user_id: str
-    started_at: Optional[datetime]
-    ended_at: Optional[datetime]
+class UpdateAdminSdsAssistantLogEndResponse(schemas.base.BaseSchema):
+    assistant_log: schemas.assistant_log.AssistantLogResponse
 
 
-@router.get("/{user_id}")
+class GetAssistantFiles(schemas.base.BaseSchema):
+    assistant_logs: List[schemas.assistant_log.AssistantLogResponse]
+    total: int
+
+
+class GetAssistantFilesCount(schemas.base.BaseSchema):
+    total: int
+
+
+@router.get("/{user_id}", response_model=GetAssistantFiles)
 def get_assistant_files(
     *,
     db: Session = Depends(deps.get_db),
@@ -41,7 +44,7 @@ def get_assistant_files(
 ) -> Any:
     try:
         # Assistantユーザーが他のユーザーの情報を閲覧しようとしたらエラーになる
-        if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:
+        if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:  # noqa E501
             return JSONResponse(
                 status_code=403, content={"message": "Not Authenticated"},
             )
@@ -62,7 +65,7 @@ def get_assistant_files(
             show_deleted_sds=show_deleted_sds,
         )
 
-        res = jsonable_encoder({"assistant_logs": assistant_log_list, "total": total,})
+        res = jsonable_encoder({"assistant_logs": assistant_log_list, "total": total, })  # noqa E501
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -71,7 +74,7 @@ def get_assistant_files(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.get("/{user_id}/count")
+@router.get("/{user_id}/count", response_model=GetAssistantFilesCount)
 def get_assistant_files_count(
     *,
     db: Session = Depends(deps.get_db),
@@ -80,14 +83,14 @@ def get_assistant_files_count(
 ) -> Any:
     try:
         # Assistantユーザーが他のユーザーの情報を閲覧しようとしたらエラーになる
-        if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:
+        if current_user.role_id <= RoleId.ASSISTANT and current_user.uuid != user_id:  # noqa E501
             return JSONResponse(
                 status_code=403, content={"message": "Not Authenticated"},
             )
 
         result = crud.assistant_log.count_by_user_id(db=db, user_id=user_id)
 
-        res = jsonable_encoder({"total": result,})
+        res = jsonable_encoder({"total": result, })
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -97,7 +100,7 @@ def get_assistant_files_count(
 
 
 @router.put(
-    "/{assistant_log_id}/end", response_model=UpdateAdminSdsAssistantLogEndResponse,
+    "/{assistant_log_id}/end", response_model=UpdateAdminSdsAssistantLogEndResponse,  # noqa E501
 )
 def update_admin_sds_assistant_log_end(
     *,
@@ -106,7 +109,7 @@ def update_admin_sds_assistant_log_end(
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        prev_assitant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)
+        prev_assitant_log = crud.assistant_log.get_by_id(db=db, id=assistant_log_id)  # noqa E501
         if prev_assitant_log is None:
             return JSONResponse(content="Bad Request", status_code=400)
 
@@ -114,9 +117,7 @@ def update_admin_sds_assistant_log_end(
             return JSONResponse(content="Not Authenticated", status_code=403)
 
         obj_in_assistant_log = AssistantLogUpdate(
-            id=None,
-            user_id=prev_assitant_log.user_id,
-            sds_id=prev_assitant_log.sds_id,
+            id=assistant_log_id,
             started_at=prev_assitant_log.started_at,
             ended_at=datetime.now(),
             deleted_at=None,
@@ -127,16 +128,17 @@ def update_admin_sds_assistant_log_end(
 
         sds = crud.sds.get_sds(db=db, uuid=prev_assitant_log.sds_id)
         if sds is None or sds.status_id is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)  # noqa E501
         if sds.status_id >= StatusId.SECOND_CHECK_PROCESSING:
             return JSONResponse(
-                content={"data": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400
+                content={"data": "ダブルチェック作業が開始されているため、変更できません"}, status_code=400  # noqa E501
             )
 
         crud.sds.update_sds_status_id(
             db=db,
             sds_id=prev_assitant_log.sds_id,
-            obj_in=SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_DONE), # type: ignore
+            obj_in=SdsUpdateStatusId(
+                status_id=StatusId.FIRST_CHECK_DONE),  # type: ignore
         )
 
         # 仕分け者レベル以上は、2次チェック完了とする
@@ -144,7 +146,8 @@ def update_admin_sds_assistant_log_end(
             crud.sds.update_sds_status_id(
                 db=db,
                 sds_id=prev_assitant_log.sds_id,
-                obj_in=SdsUpdateStatusId(status_id=StatusId.SECOND_CHECK_DONE), # type: ignore
+                obj_in=SdsUpdateStatusId(
+                    status_id=StatusId.SECOND_CHECK_DONE),  # type: ignore
             )
 
             obj_in_assistant_cross_check_log = AssistantLogCrossCheckCreate(
@@ -152,20 +155,14 @@ def update_admin_sds_assistant_log_end(
                 user_id=current_user.uuid,
                 started_at=datetime.now(),
                 ended_at=datetime.now()
-            ) # type: ignore
-            crud.assistant_log_cross_check.create(db=db, obj_in=obj_in_assistant_cross_check_log)
+            )  # type: ignore
+            crud.assistant_log_cross_check.create(db=db, obj_in=obj_in_assistant_cross_check_log)  # noqa E501
 
         db.commit()
 
         res = jsonable_encoder(
             {
-                "assistant_log": UpdateAdminSdsAssistantLogEndResponse(
-                    id=assistant_log.id,
-                    sds_id=assistant_log.sds_id,
-                    user_id=assistant_log.user_id,
-                    started_at=assistant_log.started_at,
-                    ended_at=assistant_log.ended_at,
-                ),
+                "assistant_log": assistant_log,
             }
         )
         return JSONResponse(content=res)
@@ -179,7 +176,10 @@ def update_admin_sds_assistant_log_end(
         )
 
 
-@router.delete("/{assinstant_log_id}")
+@router.delete(
+    "/{assinstant_log_id}",
+    response_model=schemas.assistant_log.AssistantLogResponse,
+)
 def delete_assistant_files(
     *,
     db: Session = Depends(deps.get_db),

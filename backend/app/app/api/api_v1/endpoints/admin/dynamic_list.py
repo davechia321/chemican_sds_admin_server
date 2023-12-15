@@ -1,26 +1,33 @@
 import json
 import os
-from datetime import datetime
 from typing import Any, Optional
 
-from app import crud
+from app import crud, schemas
 from app.api import deps
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.schemas.dynamic_list import (DynamicListCreate, DynamicListInDBBase,
-                                      DynamicListsWithTotal, DynamicListUpdate)
-from fastapi import APIRouter, Depends, Query
-from fastapi.encoders import jsonable_encoder
+from app.schemas.dynamic_list import (
+    DynamicListCreate,
+    DynamicListsWithTotal,
+    DynamicListUpdate,
+    DynamicListResponse,
+)
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
+from fastapi.encoders import jsonable_encoder
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from google.cloud import tasks_v2
-from google.protobuf import timestamp_pb2
 from jose import jwt
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
+
+
+class ReadDynamicLists(schemas.base.BaseModel):
+    total: int
+    items: DynamicListResponse
+
 
 @router.get("", response_model=DynamicListsWithTotal)
 def read_dynamic_lists(
@@ -35,7 +42,8 @@ def read_dynamic_lists(
         skip = page * limit
 
         if company_id is None:
-            dynamic_lists = crud.dynamic_list.get_multi(db=db, limit=limit, skip=skip)
+            dynamic_lists = crud.dynamic_list.get_multi(
+                db=db, limit=limit, skip=skip)
             total = crud.dynamic_list.count(db=db)
         else:
             dynamic_lists = crud.dynamic_list.get_multi_by_company_id(
@@ -43,14 +51,19 @@ def read_dynamic_lists(
             )
             total = crud.dynamic_list.count(db=db, company_id=company_id)
 
-        return DynamicListsWithTotal(total=total, items=dynamic_lists)
+        return JSONResponse(
+            content=jsonable_encoder({
+                "total": total,
+                "items": dynamic_lists,
+            })
+        )
 
     except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("", response_model=DynamicListInDBBase)
+@router.post("", response_model=DynamicListResponse)
 def create_dynamic_list(
     *,
     obj_in: DynamicListCreate,
@@ -59,9 +72,13 @@ def create_dynamic_list(
 ) -> Any:
     try:
         dynamic_list = crud.dynamic_list.create(db=db, obj_in=obj_in)
-        db.commit()
 
-        return dynamic_list
+        db.commit()
+        db.refresh(dynamic_list)
+
+        return JSONResponse(
+            content=jsonable_encoder(dynamic_list)
+        )
 
     except Exception as e:
         db.rollback()
@@ -69,7 +86,7 @@ def create_dynamic_list(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.put("/{dynamic_list_id}", response_model=DynamicListInDBBase)
+@router.put("/{dynamic_list_id}", response_model=DynamicListResponse)
 def update_sds_type(
     *,
     dynamic_list_id: int,
@@ -81,19 +98,23 @@ def update_sds_type(
         db_obj = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
         if db_obj is None:
             return JSONResponse(content={"data": "対象のレコードが存在しません"}, status_code=400)
-        
-        dynamic_list = crud.dynamic_list.update(db=db, obj_in=obj_in, db_obj=db_obj)
-        db.commit()
 
-        return dynamic_list
+        dynamic_list = crud.dynamic_list.update(
+            db=db, obj_in=obj_in, db_obj=db_obj)
+        db.commit()
+        db.refresh(dynamic_list)
+
+        return JSONResponse(
+            content=jsonable_encoder(dynamic_list)
+        )
 
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(status_code=400, content="Bad Request",)
-    
 
-@router.delete("/{dynamic_list_id}", response_model=DynamicListInDBBase)
+
+@router.delete("/{dynamic_list_id}")
 def delete_dynamic_list(
     *,
     dynamic_list_id: int,
@@ -104,11 +125,13 @@ def delete_dynamic_list(
         db_obj = crud.dynamic_list.get_by_id(db=db, id=dynamic_list_id)
         if db_obj is None:
             return JSONResponse(content={"data": "対象のレコードが存在しません"}, status_code=400)
-        
-        dynamic_list = crud.dynamic_list.delete(db=db, id=dynamic_list_id)
+
+        crud.dynamic_list.delete(db=db, id=dynamic_list_id)
         db.commit()
 
-        return dynamic_list
+        return JSONResponse(
+            content=jsonable_encoder({})
+        )
 
     except Exception as e:
         db.rollback()
@@ -137,7 +160,8 @@ def get_task_queue(
         dynamic_lists = crud.dynamic_list.get_multi(db=db)
 
         client = tasks_v2.CloudTasksClient()
-        queue_name = client.queue_path('sds-scan', 'us-central1', os.environ.get('CLOUD_TASKS_DYNAMIC_LIST_QUEUE'))
+        queue_name = client.queue_path(
+            'sds-scan', 'us-central1', os.environ.get('CLOUD_TASKS_DYNAMIC_LIST_QUEUE'))
 
         for dynamic_list in dynamic_lists:
             url = f"{os.environ.get('BACKEND_API_URL')}/api/v1/admin/dynamic_list_results/"
@@ -159,10 +183,10 @@ def get_task_queue(
                 }
             }
             # Cloud Tasks API call
-            response = client.create_task(request={"parent": queue_name, "task": task})
-            
-        return JSONResponse(status_code=200, content="OK",)
+            response = client.create_task(
+                request={"parent": queue_name, "task": task})
 
+        return JSONResponse(status_code=200, content="OK",)
 
     except Exception as e:
         db.rollback()
