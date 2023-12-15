@@ -29,5 +29,6 @@ def test_assistant_log_cross_check_comment(
     assert assistant_log_cross_check_comments[0]["user_id"] == create_supervisor_user.uuid  # noqa
     assert assistant_log_cross_check_comments[0]["sds_id"] == create_sds_first_check_done.uuid  # noqa
     assert assistant_log_cross_check_comments[0]["comment"] == create_assistant_log_cross_check_comment.comment  # noqa
-
-
+    assert assistant_log_cross_check_comments[0]["user"]["first_name"] == create_supervisor_user.first_name  # noqa
+    assert assistant_log_cross_check_comments[0]["user"]["last_name"] == create_supervisor_user.last_name  # noqa
+    assert assistant_log_cross_check_comments[0]["user"]["uuid"] == create_supervisor_user.uuid  # noqa

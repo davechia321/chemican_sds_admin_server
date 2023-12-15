@@ -958,8 +958,8 @@ def create_sds_completed() -> Sds:
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.COMPLETED,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -968,7 +968,7 @@ def create_sds_completed() -> Sds:
                 name="手のひら用消毒液",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -1014,7 +1014,6 @@ def create_sds_completed() -> Sds:
                         schemas.sds_section3.SdsSection3MaterialCreate(
                             id=0,
                             sds_id=customer_company_sds_uuid,
-                            sds_section3_id=0,
                             material_name="エタノール",
                             concentration="10% >",
                             encs_number="1234",
@@ -1025,7 +1024,9 @@ def create_sds_completed() -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -1054,7 +1055,6 @@ def create_sds_completed() -> Sds:
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_concentration_id=200,
                         category_dust_id=200,
                         category_dust_respirable_id=200,
@@ -1067,13 +1067,11 @@ def create_sds_completed() -> Sds:
                         other="コメント",
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1084,7 +1082,6 @@ def create_sds_completed() -> Sds:
                 sds_section8_dnel_dmel_list=[
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_user_id=200,
                         category_term_id=200,
                         category_dust_route_id=200,
@@ -1097,14 +1094,12 @@ def create_sds_completed() -> Sds:
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1115,7 +1110,6 @@ def create_sds_completed() -> Sds:
                 sds_section8_acgih_list=[
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
@@ -1125,14 +1119,12 @@ def create_sds_completed() -> Sds:
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1187,7 +1179,7 @@ def create_sds_completed() -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -1217,8 +1209,8 @@ def create_sds_processed() -> Sds:
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.PROCESSED,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -1227,7 +1219,7 @@ def create_sds_processed() -> Sds:
                 name="手のひら用消毒液",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -1280,7 +1272,9 @@ def create_sds_processed() -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -1309,7 +1303,6 @@ def create_sds_processed() -> Sds:
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_concentration_id=200,
                         category_dust_id=200,
                         category_dust_respirable_id=200,
@@ -1322,13 +1315,11 @@ def create_sds_processed() -> Sds:
                         other="コメント",
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1339,7 +1330,6 @@ def create_sds_processed() -> Sds:
                 sds_section8_dnel_dmel_list=[
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_user_id=200,
                         category_term_id=200,
                         category_dust_route_id=200,
@@ -1352,14 +1342,12 @@ def create_sds_processed() -> Sds:
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1370,7 +1358,6 @@ def create_sds_processed() -> Sds:
                 sds_section8_acgih_list=[
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
@@ -1380,14 +1367,12 @@ def create_sds_processed() -> Sds:
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1442,7 +1427,7 @@ def create_sds_processed() -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -1492,8 +1477,8 @@ def create_sds_second_check_processing() -> Sds:
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.SECOND_CHECK_PROCESSING,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -1502,7 +1487,7 @@ def create_sds_second_check_processing() -> Sds:
                 name="手のひら用消毒液",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -1555,7 +1540,9 @@ def create_sds_second_check_processing() -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -1584,7 +1571,6 @@ def create_sds_second_check_processing() -> Sds:
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_concentration_id=200,
                         category_dust_id=200,
                         category_dust_respirable_id=200,
@@ -1597,13 +1583,11 @@ def create_sds_second_check_processing() -> Sds:
                         other="コメント",
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1614,7 +1598,6 @@ def create_sds_second_check_processing() -> Sds:
                 sds_section8_dnel_dmel_list=[
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_user_id=200,
                         category_term_id=200,
                         category_dust_route_id=200,
@@ -1627,14 +1610,12 @@ def create_sds_second_check_processing() -> Sds:
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1645,7 +1626,6 @@ def create_sds_second_check_processing() -> Sds:
                 sds_section8_acgih_list=[
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
@@ -1655,14 +1635,12 @@ def create_sds_second_check_processing() -> Sds:
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -1716,7 +1694,7 @@ def create_sds_second_check_processing() -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -1749,7 +1727,7 @@ def create_sdses_assort_done():
             created_by=customer_company_user_uuid,
             created_department=customer_company_user_department,
             updated_by=customer_company_user_uuid,
-            published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
+            published_at=datetime.date(2015, 4, 14),
             status_id=StatusId.ASSORT_DONE,
             note=customer_company_sds_note,
             admin_note="管理者用メモ",
@@ -1758,7 +1736,7 @@ def create_sdses_assort_done():
                     name=f"product_{str(i)}",
                     sds_id=str(i),
                     deleted_at=None,
-                    sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                    sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                         sds_id=str(i),
                         sds_product_id=0,
                         bomb=True,
@@ -1811,7 +1789,9 @@ def create_sdses_assort_done():
                                 concentration_max=90.5,
                                 cas_list=[
                                     schemas.sds_section3.SdsSection3CasCreate(
-                                        cas_number="123-111-4444", deleted_at=None,
+                                        sds_id=customer_company_sds_uuid,
+                                        cas_number="123-111-4444",
+                                        deleted_at=None,  # noqa E501
                                     ),
                                 ],
                             )
@@ -1840,7 +1820,6 @@ def create_sdses_assort_done():
                     sds_section8_jsoh_list=[
                         schemas.sds_section8.SdsSection8JSOHCreate(
                             sds_id=customer_company_sds_uuid,
-                            sds_product_id=None,
                             category_concentration_id=200,
                             category_dust_id=200,
                             category_dust_respirable_id=200,
@@ -1852,14 +1831,12 @@ def create_sdses_assort_done():
                             amount_unit="mg/m3",
                             other="コメント",
                             material_list=[
-                                schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                    sds_id=None,
-                                    sds_section8_jsoh_id=None,
+                                schemas.sds_section8.SdsSection8JSOHMaterialCreate(  # noqa E501
+                                    sds_id=customer_company_sds_uuid,
                                     material_name="エタノール",
                                     cas_list=[
-                                        schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                            sds_id=None,
-                                            sds_section8_jsoh_material_id=None,
+                                        schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                            sds_id=customer_company_sds_uuid,
                                             cas_number="123-111-4444",
                                         )
                                     ],
@@ -1870,7 +1847,6 @@ def create_sdses_assort_done():
                     sds_section8_dnel_dmel_list=[
                         schemas.sds_section8.SdsSection8DNELDMELCreate(
                             sds_id=customer_company_sds_uuid,
-                            sds_product_id=None,
                             category_user_id=200,
                             category_term_id=200,
                             category_dust_route_id=200,
@@ -1883,14 +1859,12 @@ def create_sdses_assort_done():
                             amount_unit="mg/m3",
                             other="その他",
                             material_list=[
-                                schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                    sds_id=None,
-                                    sds_section8_dnel_dmel_id=None,
+                                schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                    sds_id=customer_company_sds_uuid,
                                     material_name="エタノール",
                                     cas_list=[
-                                        schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                            sds_id=None,
-                                            sds_section8_dnel_dmel_material_id=None,
+                                        schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                            sds_id=customer_company_sds_uuid,
                                             cas_number="123-111-4444",
                                         )
                                     ],
@@ -1901,7 +1875,6 @@ def create_sdses_assort_done():
                     sds_section8_acgih_list=[
                         schemas.sds_section8.SdsSection8ACGIHCreate(
                             sds_id=customer_company_sds_uuid,
-                            sds_product_id=None,
                             category_id=200,
                             concentration=200,
                             concentration_note="許容濃度の記載あり",
@@ -1911,14 +1884,12 @@ def create_sdses_assort_done():
                             amount_unit="mg/m3",
                             other="コメント",
                             material_list=[
-                                schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                    sds_id=None,
-                                    sds_section8_acgih_id=None,
+                                schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                    sds_id=customer_company_sds_uuid,
                                     material_name="エタノール",
                                     cas_list=[
-                                        schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                            sds_id=None,
-                                            sds_section8_acgih_material_id=None,
+                                        schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                            sds_id=customer_company_sds_uuid,
                                             cas_number="123-111-4444",
                                         )
                                     ],
@@ -1984,7 +1955,7 @@ def create_sdses_assort_done():
         )
         for i in range(50)
     ]
-    sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa: F841
+    sdses = crud.sds.create_bulk(session, list_obj_in=sds_in_list)  # noqa E501
     session.commit()
     sdses = crud.sds.get_sdses(
         session,
@@ -2024,8 +1995,8 @@ def create_sds_assort() -> Sds:
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.ASSORT,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -2034,7 +2005,7 @@ def create_sds_assort() -> Sds:
                 name="手のひら用消毒液",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -2069,7 +2040,9 @@ def create_sds_assort() -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -2130,13 +2103,11 @@ def create_sds_assort() -> Sds:
                         other="コメント",
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2160,14 +2131,12 @@ def create_sds_assort() -> Sds:
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2188,14 +2157,12 @@ def create_sds_assort() -> Sds:
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2216,14 +2183,12 @@ def create_sds_assort() -> Sds:
                         applicable=True,
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
-                                sds_id=None,
-                                sds_section15_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section15.SdsSection15CasCreate(
+                                    schemas.sds_section15.SdsSection15CasCreate(  # noqa E501
                                         id=0,
-                                        sds_id=None,
-                                        sds_section15_material_id=None,
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2286,7 +2251,7 @@ def create_sds_assort() -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2395,8 +2360,8 @@ def create_sds_first_check_processing():
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.FIRST_CHECK_PROCESSING,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -2405,7 +2370,7 @@ def create_sds_first_check_processing():
                 name="customer_company_sds_uuid",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -2478,7 +2443,9 @@ def create_sds_first_check_processing():
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -2500,13 +2467,11 @@ def create_sds_first_check_processing():
                         other="コメント",
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2530,14 +2495,12 @@ def create_sds_first_check_processing():
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2558,14 +2521,12 @@ def create_sds_first_check_processing():
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2619,7 +2580,7 @@ def create_sds_first_check_processing():
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2669,8 +2630,8 @@ def create_sds_first_check_done():
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.FIRST_CHECK_DONE,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -2679,7 +2640,7 @@ def create_sds_first_check_done():
                 name="customer_company_sds_uuid",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -2732,7 +2693,9 @@ def create_sds_first_check_done():
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -2774,13 +2737,11 @@ def create_sds_first_check_done():
                         other="コメント",
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2804,14 +2765,12 @@ def create_sds_first_check_done():
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2832,14 +2791,12 @@ def create_sds_first_check_done():
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -2893,7 +2850,7 @@ def create_sds_first_check_done():
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -2943,8 +2900,8 @@ def create_sds_second_check_done() -> Sds:
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -2953,7 +2910,7 @@ def create_sds_second_check_done() -> Sds:
                 name="customer_company_sds_uuid",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -3007,7 +2964,9 @@ def create_sds_second_check_done() -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -3049,13 +3008,11 @@ def create_sds_second_check_done() -> Sds:
                         other="コメント",
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -3079,14 +3036,12 @@ def create_sds_second_check_done() -> Sds:
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -3097,7 +3052,6 @@ def create_sds_second_check_done() -> Sds:
                 sds_section8_acgih_list=[
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
@@ -3107,14 +3061,12 @@ def create_sds_second_check_done() -> Sds:
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -3181,15 +3133,11 @@ def create_sds_second_check_done() -> Sds:
                         applicable=True,
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
-                                id=0,
-                                sds_id=None,
-                                sds_section15_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section15.SdsSection15CasCreate(
-                                        id=0,
-                                        sds_id=None,
-                                        sds_section15_material_id=None,
+                                    schemas.sds_section15.SdsSection15CasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -3206,7 +3154,7 @@ def create_sds_second_check_done() -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3256,8 +3204,8 @@ def create_sds_second_check_done2() -> Sds:
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.SECOND_CHECK_DONE,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -3266,7 +3214,7 @@ def create_sds_second_check_done2() -> Sds:
                 name="customer_company_sds_uuid",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -3320,7 +3268,9 @@ def create_sds_second_check_done2() -> Sds:
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="50-00-0", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="50-00-0",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -3349,7 +3299,6 @@ def create_sds_second_check_done2() -> Sds:
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_dust_id=200,
                         category_concentration_id=200,
                         category_dust_respirable_id=200,
@@ -3362,13 +3311,11 @@ def create_sds_second_check_done2() -> Sds:
                         other="コメント",
                         material_list=[
                             schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="50-00-0",
                                     )
                                 ],
@@ -3392,14 +3339,12 @@ def create_sds_second_check_done2() -> Sds:
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="50-00-0",
                                     )
                                 ],
@@ -3420,14 +3365,12 @@ def create_sds_second_check_done2() -> Sds:
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="50-00-0",
                                     )
                                 ],
@@ -3494,13 +3437,11 @@ def create_sds_second_check_done2() -> Sds:
                         applicable=True,
                         material_list=[
                             schemas.sds_section15.SdsSection15MaterialCreate(
-                                sds_id=None,
-                                sds_section15_id=None,
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section15.SdsSection15CasCreate(
-                                        sds_id=None,
-                                        sds_section15_material_id=None,
+                                    schemas.sds_section15.SdsSection15CasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="50-00-0",
                                     )
                                 ],
@@ -3517,7 +3458,7 @@ def create_sds_second_check_done2() -> Sds:
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3567,8 +3508,8 @@ def create_sds_analisys_processed():
         created_by=customer_company_user_uuid,
         created_department=customer_company_user_department,
         updated_by=customer_company_user_uuid,
-        published_at=datetime.date(2015, 4, 14).strftime('%Y-%m-%d'),
-        revised_at=datetime.date(2020, 4, 14).strftime('%Y-%m-%d'),
+        published_at=datetime.date(2015, 4, 14),
+        revised_at=datetime.date(2020, 4, 14),
         status_id=StatusId.PROCESSED,
         note=customer_company_sds_note,
         admin_note="管理者用メモ",
@@ -3577,7 +3518,7 @@ def create_sds_analisys_processed():
                 name="customer_company_sds_uuid",
                 sds_id=customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=False,
@@ -3630,7 +3571,9 @@ def create_sds_analisys_processed():
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -3671,14 +3614,12 @@ def create_sds_analisys_processed():
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -3689,7 +3630,6 @@ def create_sds_analisys_processed():
                 sds_section8_dnel_dmel_list=[
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_user_id=200,
                         category_term_id=200,
                         category_dust_route_id=200,
@@ -3702,14 +3642,12 @@ def create_sds_analisys_processed():
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -3720,7 +3658,6 @@ def create_sds_analisys_processed():
                 sds_section8_acgih_list=[
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
@@ -3730,14 +3667,12 @@ def create_sds_analisys_processed():
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -3791,7 +3726,7 @@ def create_sds_analisys_processed():
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3854,7 +3789,7 @@ def create_sds_uploading():
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -3914,7 +3849,7 @@ def create_other_company_sds_assort_done():
                 name="product",
                 sds_id=other_customer_company_sds_uuid,
                 deleted_at=None,
-                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(
+                sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
                     sds_id=customer_company_sds_uuid,
                     sds_product_id=0,
                     bomb=True,
@@ -3948,7 +3883,9 @@ def create_other_company_sds_assort_done():
                             concentration_max=90.5,
                             cas_list=[
                                 schemas.sds_section3.SdsSection3CasCreate(
-                                    cas_number="123-111-4444", deleted_at=None,
+                                    sds_id=customer_company_sds_uuid,
+                                    cas_number="123-111-4444",
+                                    deleted_at=None,
                                 ),
                             ],
                         )
@@ -3996,7 +3933,6 @@ def create_other_company_sds_assort_done():
                 sds_section8_jsoh_list=[
                     schemas.sds_section8.SdsSection8JSOHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_concentration_id=200,
                         category_dust_id=200,
                         category_dust_respirable_id=200,
@@ -4008,14 +3944,12 @@ def create_other_company_sds_assort_done():
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_jsoh_id=None,
+                            schemas.sds_section8.SdsSection8JSOHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8JSOHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_jsoh_material_id=None,
+                                    schemas.sds_section8.SdsSection8JSOHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -4026,7 +3960,6 @@ def create_other_company_sds_assort_done():
                 sds_section8_dnel_dmel_list=[
                     schemas.sds_section8.SdsSection8DNELDMELCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_user_id=200,
                         category_term_id=200,
                         category_dust_route_id=200,
@@ -4039,14 +3972,12 @@ def create_other_company_sds_assort_done():
                         amount_unit="mg/m3",
                         other="その他",
                         material_list=[
-                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(
-                                sds_id=None,
-                                sds_section8_dnel_dmel_id=None,
+                            schemas.sds_section8.SdsSection8DNELDMELMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(
-                                        sds_id=None,
-                                        sds_section8_dnel_dmel_material_id=None,
+                                    schemas.sds_section8.SdsSection8DNELDMELCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -4057,7 +3988,6 @@ def create_other_company_sds_assort_done():
                 sds_section8_acgih_list=[
                     schemas.sds_section8.SdsSection8ACGIHCreate(
                         sds_id=customer_company_sds_uuid,
-                        sds_product_id=None,
                         category_id=200,
                         concentration=200,
                         concentration_note="許容濃度の記載あり",
@@ -4067,14 +3997,12 @@ def create_other_company_sds_assort_done():
                         amount_unit="mg/m3",
                         other="コメント",
                         material_list=[
-                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(
-                                sds_id=None,
-                                sds_section8_acgih_id=None,
+                            schemas.sds_section8.SdsSection8ACGIHMaterialCreate(  # noqa E501
+                                sds_id=customer_company_sds_uuid,
                                 material_name="エタノール",
                                 cas_list=[
-                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(
-                                        sds_id=None,
-                                        sds_section8_acgih_material_id=None,
+                                    schemas.sds_section8.SdsSection8ACGIHCasCreate(  # noqa E501
+                                        sds_id=customer_company_sds_uuid,
                                         cas_number="123-111-4444",
                                     )
                                 ],
@@ -4128,7 +4056,7 @@ def create_other_company_sds_assort_done():
             )
         ],
         sds_section14=schemas.sds_section14.SdsSection14Create(
-            sds_id=other_customer_company_sds_uuid, un_number="1294", deleted_at=None,
+            sds_id=other_customer_company_sds_uuid, un_number="1294",
         ),
         sds_type=schemas.sds_type.SdsTypeCreate(
             sds_id=customer_company_sds_uuid,
@@ -4271,7 +4199,7 @@ def create_assistant_log_cross_check() -> AssistantLogCrossCheck:
 
 
 @pytest.fixture(scope="function")
-def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
+def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:  # noqa E501
     session = SessionLocal()
     obj_in = schemas.assistant_log_cross_check.AssistantLogCrossCheckCreate(
         id=None,
@@ -4284,7 +4212,7 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
     assistant_log_cross_check = crud.assistant_log_cross_check.create(
         db=session, obj_in=obj_in
     )
-    obj_in = schemas.assistant_log_cross_check_comment.AssistantLogCrossCheckCommentCreate(
+    obj_in = schemas.assistant_log_cross_check_comment.AssistantLogCrossCheckCommentCreate(  # noqa E501
         id=None,
         user_id=supervisor_user_uuid,
         sds_id=customer_company_sds_uuid,
@@ -4301,7 +4229,7 @@ def create_assistant_log_cross_check_comment() -> AssistantLogCrossCheckComment:
 @pytest.fixture(scope="function")
 def create_assistant_log_assort() -> AssistantLogAssort:
     session = SessionLocal()
-    assistant_log_assort_in = schemas.assistant_log_assort.AssistantLogAssortCreate(
+    assistant_log_assort_in = schemas.assistant_log_assort.AssistantLogAssortCreate(  # noqa E501
         id=None,
         user_id=assistant_user_uuid,
         sds_id=customer_company_sds_uuid,
@@ -4342,11 +4270,11 @@ def teardown_before_test():
     session.commit()
 
     session = SessionLocal()
-    session.query(AssistantLogCrossCheck).delete()
+    session.query(AssistantLogCrossCheckComment).delete()
     session.commit()
 
     session = SessionLocal()
-    session.query(AssistantLogCrossCheckComment).delete()
+    session.query(AssistantLogCrossCheck).delete()
     session.commit()
 
     session = SessionLocal()

@@ -1,4 +1,3 @@
-import time
 from typing import Dict
 
 from fastapi.testclient import TestClient
@@ -9,7 +8,7 @@ from app.constant.enum import RoleId
 from app.core.config import settings
 from app.models.user import User
 from app.schemas.company import CompanyCreate
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.user import UserCreate, UserUpdatePassword
 from app.tests.constant.seed import (
     customer_company_user_department,
     customer_company_user_phone,
@@ -24,7 +23,8 @@ def user_authentication_headers(
 ) -> Dict[str, str]:
     data = {"username": email, "password": password}
 
-    r = client.post(f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=data)
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=data)
     response = r.json()
     auth_token = response["access_token"]
     headers = {"Authorization": f"Bearer {auth_token}"}
@@ -42,6 +42,8 @@ def create_random_user(db: Session) -> User:
         email=email,
         password=password,
         role_id=RoleId.DEFAULT,
+        company_id="",
+        is_active=True,
         phone="",
         position="",
         department="",
@@ -67,8 +69,10 @@ def authentication_token_from_email(
             uuid=company_id,
             name="TEST株式会社",
             customer_id="cus_xxxxxxxxx",
-            next_paid_at=time.time(),
+            next_paid_at=None,
             subscription_id="",
+            subscribed_at=None,
+            renewed_at=None,
         )
 
         crud.company.create(db, obj_in=company_in_create)
@@ -81,6 +85,7 @@ def authentication_token_from_email(
             email=email,
             password=password,
             role_id=RoleId.DEFAULT,
+            is_active=True,
             phone=customer_company_user_phone,
             position=customer_company_user_position,
             department=customer_company_user_department,
@@ -88,8 +93,11 @@ def authentication_token_from_email(
         user = crud.user.create(db, obj_in=user_in_create)
         db.commit()
     else:
-        user_in_update = UserUpdate(password=password)
-        user = crud.user.update(db, db_obj=user, obj_in=user_in_update)
+        user_in_update = UserUpdatePassword(
+            password=password,
+        )
+        user = crud.user.update_password(
+            db, db_obj=user, obj_in=user_in_update)
         db.commit()
 
     return user_authentication_headers(client=client, email=email, password=password,)

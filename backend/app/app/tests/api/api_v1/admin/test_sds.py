@@ -34,6 +34,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_first_check_processing_nodata.sds_section14.id,
+            "sds_id": create_sds_first_check_processing_nodata.uuid,
             "un_number": "1294|1295",
         },
         "updated_by": create_assistant_user.uuid,
@@ -54,11 +55,13 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
         "products": [
             {
                 "id": 0,
+                "sds_id": create_sds_first_check_processing_nodata.uuid,
                 "name": f"{i}",
                 "deleted_at": None,
                 "sds_section1_importers": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "name": f"{i}{j}",
                         "phone": f"{i}{j}",
@@ -71,6 +74,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section1_manufacturers": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "name": f"{i}{j}",
                         "phone": f"{i}{j}",
@@ -82,6 +86,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 ],
                 "sds_section2_label": {
                     "id": 0,
+                    "sds_id": create_sds_first_check_processing_nodata.uuid,
                     "sds_product_id": 0,
                     "bomb": True,
                     "fire": False,
@@ -117,11 +122,13 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 ],
                 "sds_section3": {
                     "id": 0,
+                    "sds_id": create_sds_first_check_processing_nodata.uuid,
                     "sds_product_id": 0,
                     "composition_id": 100,
                     "material_list": [
                         {
                             "id": 0,
+                            "sds_id": create_sds_first_check_processing_nodata.uuid,
                             "sds_section3_id": 0,
                             "material_name": f"{i}{j}",
                             "concentration": f"{i}{j}",
@@ -135,6 +142,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                             "cas_list": [
                                 {
                                     "id": 0,
+                                    "sds_id": create_sds_first_check_processing_nodata.uuid,
                                     "sds_section3_material_id": 0,
                                     "cas_number": f"{i}{j}{k}",
                                     "deleted_at": None,
@@ -148,6 +156,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section8_acgih_list": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "category_id": 200 + j,
                         "concentration": j,
@@ -161,12 +170,14 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "material_list": [
                             {
                                 "id": 0,
+                                "sds_id": create_sds_first_check_processing_nodata.uuid,
                                 "sds_section8_acgih_id": 0,
                                 "material_name": f"{i}{j}{k}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": 0,
+                                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                                         "sds_section8_acgih_material_id": 0,
                                         "cas_number": f"{i}{j}{k}{m}",
                                         "deleted_at": None,
@@ -182,6 +193,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section8_dnel_dmel_list": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "category_user_id": 200 + j,
                         "category_term_id": 200 + j,
@@ -198,12 +210,14 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "material_list": [
                             {
                                 "id": 0,
+                                "sds_id": create_sds_first_check_processing_nodata.uuid,
                                 "sds_section8_dnel_dmel_id": 0,
                                 "material_name": f"{i}{j}{k}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": 0,
+                                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                                         "sds_section8_dnel_dmel_material_id": 0,
                                         "cas_number": f"{i}{j}{k}{m}",
                                         "deleted_at": None,
@@ -219,6 +233,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section8_jsoh_list": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "category_concentration_id": 200 + j,
                         "category_dust_id": 200 + j,
@@ -234,12 +249,14 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "material_list": [
                             {
                                 "id": 0,
+                                "sds_id": create_sds_first_check_processing_nodata.uuid,
                                 "sds_section8_jsoh_id": 0,
                                 "material_name": f"{i}{j}{k}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": 0,
+                                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                                         "sds_section8_jsoh_material_id": 0,
                                         "cas_number": f"{i}{j}{k}{m}",
                                         "deleted_at": None,
@@ -255,6 +272,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section9_list": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "condition": f"{i}{j}",
                         "flash_point": f"{i}{j}",
@@ -268,6 +286,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section9_flash_point_list": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "flash_point": f"{i}{j}",
                         "flash_point_unit": f"{i}{j}",
@@ -281,6 +300,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section9_boiling_point_list": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "boiling_point": f"{i}{j}",
                         "boiling_point_unit": f"{i}{j}",
@@ -294,6 +314,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                 "sds_section15_list": [
                     {
                         "id": 0,
+                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                         "sds_product_id": 0,
                         "law_id": 100000000,
                         "regulation1_id": 200000000,
@@ -306,12 +327,14 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "material_list": [
                             {
                                 "id": 0,
+                                "sds_id": create_sds_first_check_processing_nodata.uuid,
                                 "sds_section15_id": 0,
                                 "material_name": f"{i}{j}{k}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": 0,
+                                        "sds_id": create_sds_first_check_processing_nodata.uuid,
                                         "sds_section15_material_id": 0,
                                         "cas_number": f"{i}{j}{k}{m}",
                                         "deleted_at": None,
@@ -561,21 +584,29 @@ def test_admin_update_admin_sds_fail_with_completed(
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_completed.sds_section14.id,
+            "sds_id": create_sds_completed.uuid,
             "un_number": "1294|1295",
         },
         "updated_by": create_supervisor_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None}
+            {
+                "id": section8.id,
+                "sds_id": create_sds_completed.uuid,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_completed.sds_section8_list
         ],
         "products": [
             {
                 "id": product.id,
+                "sds_id": create_sds_completed.uuid,
                 "name": "乾燥剤0",
                 "deleted_at": None,
                 "sds_section1_importers": [
                     {
                         "id": importer.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下多商事株式会社0{i}",
                         "phone": f"01223000010{i}",
@@ -588,6 +619,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下工業株式会社0{i}",
                         "phone": f"01201112220{i}",
@@ -599,6 +631,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 ],
                 "sds_section2_label": {
                     "id": product.sds_section2_label.id,
+                    "sds_id": create_sds_completed.uuid,
                     "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
@@ -634,11 +667,13 @@ def test_admin_update_admin_sds_fail_with_completed(
                 ],
                 "sds_section3": {
                     "id": product.sds_section3.id,
+                    "sds_id": create_sds_completed.uuid,
                     "sds_product_id": product.sds_section3.sds_product_id,
                     "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
+                            "sds_id": create_sds_completed.uuid,
                             "sds_section3_id": material.sds_section3_id,
                             "material_name": f"生石灰0{i}",
                             "concentration": f"0{i}%",
@@ -652,6 +687,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                             "cas_list": [
                                 {
                                     "id": cas.id,
+                                    "sds_id": create_sds_completed.uuid,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{j}",
                                     "deleted_at": None,
@@ -665,6 +701,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": product.id,
                         "category_id": 200 + j,
                         "concentration": j,
@@ -678,12 +715,14 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_completed.uuid,
                                 "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_completed.uuid,
                                         "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -699,6 +738,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section8_dnel_dmel_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": product.id,
                         "category_user_id": 200 + j,
                         "category_term_id": 200 + j,
@@ -715,12 +755,14 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_completed.uuid,
                                 "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_completed.uuid,
                                         "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -736,6 +778,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section8_jsoh_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": product.id,
                         "category_concentration_id": 200 + j,
                         "category_dust_id": 200 + j,
@@ -751,12 +794,14 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_completed.uuid,
                                 "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_completed.uuid,
                                         "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -772,6 +817,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section9_list": [
                     {
                         "id": section9.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": product.id,
                         "condition": f"粉末0{i}",
                         "flash_point": f"1200{i}℃",
@@ -786,6 +832,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section9_flash_point_list": [
                     {
                         "id": flash_point.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": flash_point.sds_product_id,
                         "flash_point": f"{i}{j}",
                         "flash_point_unit": f"{i}{j}",
@@ -799,6 +846,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section9_boiling_point_list": [
                     {
                         "id": boiling_point.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": boiling_point.sds_product_id,
                         "boiling_point": f"{i}{j}",
                         "boiling_point_unit": f"{i}{j}",
@@ -812,6 +860,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                 "sds_section15_list": [
                     {
                         "id": section15.id,
+                        "sds_id": create_sds_completed.uuid,
                         "sds_product_id": product.id,
                         "law_id": 100000000,
                         "regulation1_id": 200000000,
@@ -824,12 +873,14 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_completed.uuid,
                                 "sds_section15_id": material.sds_section15_id,
                                 "material_name": f"生石灰0{i}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_completed.uuid,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
                                         "cas_number": f"{l}{l}{l}-{l}{l}{l}-{l}{l}{l}",
                                         "deleted_at": None,
@@ -879,21 +930,29 @@ def test_admin_update_admin_sds_fail_with_processed(
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_processed.sds_section14.id,
+            "sds_id": create_sds_processed.uuid,
             "un_number": "1294|1295",
         },
         "updated_by": create_supervisor_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
+            {
+                "id": section8.id,
+                "sds_id": create_sds_processed.uuid,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_processed.sds_section8_list
         ],
         "products": [
             {
                 "id": product.id,
+                "sds_id": create_sds_processed.uuid,
                 "name": "乾燥剤0",
                 "deleted_at": None,
                 "sds_section1_importers": [
                     {
                         "id": importer.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下多商事株式会社0{j}",
                         "phone": f"01223000010{j}",
@@ -906,6 +965,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下工業株式会社0{j}",
                         "phone": f"01201112220{j}",
@@ -916,6 +976,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 ],
                 "sds_section2_label": {
                     "id": product.sds_section2_label.id,
+                    "sds_id": create_sds_processed.uuid,
                     "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
@@ -951,11 +1012,13 @@ def test_admin_update_admin_sds_fail_with_processed(
                 ],
                 "sds_section3": {
                     "id": product.sds_section3.id,
+                    "sds_id": create_sds_processed.uuid,
                     "sds_product_id": product.sds_section3.sds_product_id,
                     "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
+                            "sds_id": create_sds_processed.uuid,
                             "sds_section3_id": material.sds_section3_id,
                             "material_name": f"生石灰0{j}",
                             "concentration": f"0{j}%",
@@ -969,6 +1032,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                             "cas_list": [
                                 {
                                     "id": cas.id,
+                                    "sds_id": create_sds_processed.uuid,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
@@ -982,6 +1046,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": product.id,
                         "category_id": 200 + j,
                         "concentration": j,
@@ -995,12 +1060,14 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_processed.uuid,
                                 "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_processed.uuid,
                                         "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1016,6 +1083,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section8_dnel_dmel_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": product.id,
                         "category_user_id": 200 + j,
                         "category_term_id": 200 + j,
@@ -1032,12 +1100,14 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_processed.uuid,
                                 "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_processed.uuid,
                                         "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1053,6 +1123,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section8_jsoh_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": product.id,
                         "category_concentration_id": 200 + j,
                         "category_dust_id": 200 + j,
@@ -1068,12 +1139,14 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_processed.uuid,
                                 "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_processed.uuid,
                                         "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1089,6 +1162,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section9_list": [
                     {
                         "id": section9.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": product.id,
                         "condition": f"粉末0{i}",
                         "flash_point": f"1200{i}℃",
@@ -1102,6 +1176,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section9_flash_point_list": [
                     {
                         "id": flash_point.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": 0,
                         "flash_point": f"{i}{j}",
                         "flash_point_unit": f"{i}{j}",
@@ -1115,6 +1190,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section9_boiling_point_list": [
                     {
                         "id": boiling_point.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": 0,
                         "boiling_point": f"{i}{j}",
                         "boiling_point_unit": f"{i}{j}",
@@ -1128,6 +1204,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                 "sds_section15_list": [
                     {
                         "id": section15.id,
+                        "sds_id": create_sds_processed.uuid,
                         "sds_product_id": product.id,
                         "law_id": 100000000,
                         "regulation1_id": 200000000,
@@ -1140,12 +1217,14 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_processed.uuid,
                                 "sds_section15_id": material.sds_section15_id,
                                 "material_name": f"生石灰0{i}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_processed.uuid,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
                                         "cas_number": f"{l}{l}{l}-{l}{l}{l}-{l}{l}{l}",
                                         "deleted_at": None,
@@ -1196,21 +1275,29 @@ def test_admin_update_admin_sds_success_with_admin_user(
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_assort.sds_section14.id,
+            "sds_id": create_sds_assort.uuid,
             "un_number": "1294|1295",
         },
         "updated_by": create_admin_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
+            {
+                "id": section8.id,
+                "sds_id": create_sds_assort.uuid,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
                 "id": product.id,
+                "sds_id": create_sds_assort.uuid,
                 "name": "乾燥剤0",
                 "deleted_at": None,
                 "sds_section1_importers": [
                     {
                         "id": importer.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下多商事株式会社0{j}",
                         "phone": f"01223000010{j}",
@@ -1223,6 +1310,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下工業株式会社0{j}",
                         "phone": f"01201112220{j}",
@@ -1234,6 +1322,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 ],
                 "sds_section2_label": {
                     "id": product.sds_section2_label.id,
+                    "sds_id": create_sds_assort.uuid,
                     "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
@@ -1269,11 +1358,13 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 ],
                 "sds_section3": {
                     "id": product.sds_section3.id,
+                    "sds_id": create_sds_assort.uuid,
                     "sds_product_id": product.sds_section3.sds_product_id,
                     "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
+                            "sds_id": create_sds_assort.uuid,
                             "sds_section3_id": material.sds_section3_id,
                             "material_name": f"生石灰0{j}",
                             "concentration": f"0{j}%",
@@ -1287,6 +1378,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                             "cas_list": [
                                 {
                                     "id": cas.id,
+                                    "sds_id": create_sds_assort.uuid,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
@@ -1300,6 +1392,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_id": 200 + j,
                         "concentration": j,
@@ -1313,12 +1406,14 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1334,6 +1429,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section8_dnel_dmel_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_user_id": 200 + j,
                         "category_term_id": 200 + j,
@@ -1350,12 +1446,14 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1371,6 +1469,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section8_jsoh_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_concentration_id": 200 + j,
                         "category_dust_id": 200 + j,
@@ -1386,12 +1485,14 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1407,6 +1508,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section9_list": [
                     {
                         "id": section9.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "condition": f"粉末0{j}",
                         "flash_point": f"120{j}℃",
@@ -1420,6 +1522,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section9_flash_point_list": [
                     {
                         "id": flash_point.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": flash_point.sds_product_id,
                         "flash_point": f"{i}{j}",
                         "flash_point_unit": f"{i}{j}",
@@ -1433,6 +1536,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section9_boiling_point_list": [
                     {
                         "id": boiling_point.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": boiling_point.sds_product_id,
                         "boiling_point": f"{i}{j}",
                         "boiling_point_unit": f"{i}{j}",
@@ -1446,6 +1550,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                 "sds_section15_list": [
                     {
                         "id": section15.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "law_id": 100000000,
                         "regulation1_id": 200000000,
@@ -1458,12 +1563,14 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section15_id": material.sds_section15_id,
                                 "material_name": f"生石灰0{i}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
                                         "cas_number": f"{l}{l}{l}-{l}{l}{l}-{l}{l}{l}",
                                         "deleted_at": None,
@@ -1768,21 +1875,29 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_assort.sds_section14.id,
+            "sds_id": create_sds_assort.uuid,
             "un_number": "1294|1295",
         },
         "updated_by": create_supervisor_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
+            {
+                "id": section8.id,
+                "sds_id": create_sds_assort.uuid,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
                 "id": product.id,
+                "sds_id": create_sds_assort.uuid,
                 "name": "乾燥剤0",
                 "deleted_at": None,
                 "sds_section1_importers": [
                     {
                         "id": importer.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下多商事株式会社0{j}",
                         "phone": f"01223000010{j}",
@@ -1795,6 +1910,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下工業株式会社0{j}",
                         "phone": f"01201112220{j}",
@@ -1806,6 +1922,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 ],
                 "sds_section2_label": {
                     "id": product.sds_section2_label.id,
+                    "sds_id": create_sds_assort.uuid,
                     "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
@@ -1841,11 +1958,13 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 ],
                 "sds_section3": {
                     "id": product.sds_section3.id,
+                    "sds_id": create_sds_assort.uuid,
                     "sds_product_id": product.sds_section3.sds_product_id,
                     "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
+                            "sds_id": create_sds_assort.uuid,
                             "sds_section3_id": material.sds_section3_id,
                             "material_name": f"生石灰0{j}",
                             "concentration": f"0{j}%",
@@ -1859,6 +1978,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                             "cas_list": [
                                 {
                                     "id": cas.id,
+                                    "sds_id": create_sds_assort.uuid,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
@@ -1872,6 +1992,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_id": 200 + j,
                         "concentration": j,
@@ -1885,12 +2006,14 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1906,6 +2029,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section8_dnel_dmel_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_user_id": 200 + j,
                         "category_term_id": 200 + j,
@@ -1922,12 +2046,14 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1943,6 +2069,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section8_jsoh_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_concentration_id": 200 + j,
                         "category_dust_id": 200 + j,
@@ -1958,12 +2085,14 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -1979,6 +2108,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section9_list": [
                     {
                         "id": section9.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "condition": f"粉末0{j}",
                         "flash_point": f"120{j}℃",
@@ -1992,6 +2122,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section9_flash_point_list": [
                     {
                         "id": flash_point.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": flash_point.sds_product_id,
                         "flash_point": f"{i}{j}",
                         "flash_point_unit": f"{i}{j}",
@@ -2005,6 +2136,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section9_boiling_point_list": [
                     {
                         "id": boiling_point.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": boiling_point.sds_product_id,
                         "boiling_point": f"{i}{j}",
                         "boiling_point_unit": f"{i}{j}",
@@ -2018,6 +2150,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                 "sds_section15_list": [
                     {
                         "id": section15.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "law_id": 100000000,
                         "regulation1_id": 200000000,
@@ -2030,12 +2163,14 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section15_id": material.sds_section15_id,
                                 "material_name": f"生石灰0{k}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
                                         "cas_number": f"{l}{l}{l}-{l}{l}{l}-{l}{l}{l}",
                                         "deleted_at": None,
@@ -2336,21 +2471,29 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_assort.sds_section14.id,
+            "sds_id": create_sds_assort.uuid,
             "un_number": "1294|1295",
         },
         "updated_by": create_assistant_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
+            {
+                "id": section8.id,
+                "sds_id": create_sds_assort.uuid,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
                 "id": product.id,
+                "sds_id": create_sds_assort.uuid,
                 "name": "乾燥剤0",
                 "deleted_at": None,
                 "sds_section1_importers": [
                     {
                         "id": importer.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下多商事株式会社0{j}",
                         "phone": f"01223000010{j}",
@@ -2363,6 +2506,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下工業株式会社0{j}",
                         "phone": f"01201112220{j}",
@@ -2374,6 +2518,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 ],
                 "sds_section2_label": {
                     "id": product.sds_section2_label.id,
+                    "sds_id": create_sds_assort.uuid,
                     "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
@@ -2409,11 +2554,13 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 ],
                 "sds_section3": {
                     "id": product.sds_section3.id,
+                    "sds_id": create_sds_assort.uuid,
                     "sds_product_id": product.sds_section3.sds_product_id,
                     "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
+                            "sds_id": create_sds_assort.uuid,
                             "sds_section3_id": material.sds_section3_id,
                             "material_name": f"生石灰0{j}",
                             "concentration": f"0{j}%",
@@ -2427,6 +2574,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                             "cas_list": [
                                 {
                                     "id": cas.id,
+                                    "sds_id": create_sds_assort.uuid,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
@@ -2440,6 +2588,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_id": 200 + j,
                         "concentration": j,
@@ -2453,12 +2602,14 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -2474,6 +2625,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section8_dnel_dmel_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_user_id": 200 + j,
                         "category_term_id": 200 + j,
@@ -2490,12 +2642,14 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -2511,6 +2665,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section8_jsoh_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_concentration_id": 200 + j,
                         "category_dust_id": 200 + j,
@@ -2526,12 +2681,14 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -2547,6 +2704,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section9_list": [
                     {
                         "id": section9.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "condition": f"粉末0{j}",
                         "flash_point": f"120{j}℃",
@@ -2560,6 +2718,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section9_flash_point_list": [
                     {
                         "id": flash_point.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": flash_point.sds_product_id,
                         "flash_point": f"{i}{j}",
                         "flash_point_unit": f"{i}{j}",
@@ -2573,6 +2732,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section9_boiling_point_list": [
                     {
                         "id": boiling_point.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": boiling_point.sds_product_id,
                         "boiling_point": f"{i}{j}",
                         "boiling_point_unit": f"{i}{j}",
@@ -2586,6 +2746,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                 "sds_section15_list": [
                     {
                         "id": section15.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "law_id": 100000000,
                         "regulation1_id": 200000000,
@@ -2598,12 +2759,14 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section15_id": material.sds_section15_id,
                                 "material_name": f"生石灰0{k}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
                                         "cas_number": f"{l}{l}{l}-{l}{l}{l}-{l}{l}{l}",
                                         "deleted_at": None,
@@ -2952,21 +3115,29 @@ def test_admin_update_admin_sds_fail_with_normal_user(
         "revised_at": datetime.datetime.now().strftime("%Y-%m-%d"),
         "sds_section14": {
             "id": create_sds_assort.sds_section14.id,
+            "sds_id": create_sds_assort.uuid,
             "un_number": "1294|1295",
         },
         "updated_by": create_user.uuid,
         "sds_section8_list": [
-            {"id": section8.id, "skin_protection": "あり", "deleted_at": None, }
+            {
+                "id": section8.id,
+                "sds_id": create_sds_assort.uuid,
+                "skin_protection": "あり",
+                "deleted_at": None,
+            }
             for section8 in create_sds_assort.sds_section8_list
         ],
         "products": [
             {
                 "id": product.id,
+                "sds_id": create_sds_assort.uuid,
                 "name": "乾燥剤0",
                 "deleted_at": None,
                 "sds_section1_importers": [
                     {
                         "id": importer.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下多商事株式会社0{j}",
                         "phone": f"01223000010{j}",
@@ -2979,6 +3150,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section1_manufacturers": [
                     {
                         "id": manufacturer.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "name": f"山下工業株式会社0{j}",
                         "phone": f"01201112220{j}",
@@ -2990,6 +3162,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 ],
                 "sds_section2_label": {
                     "id": product.sds_section2_label.id,
+                    "sds_id": create_sds_assort.uuid,
                     "sds_product_id": product.id,
                     "bomb": True,
                     "fire": False,
@@ -3025,11 +3198,13 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 ],
                 "sds_section3": {
                     "id": product.sds_section3.id,
+                    "sds_id": create_sds_assort.uuid,
                     "sds_product_id": product.sds_section3.sds_product_id,
                     "composition_id": 100,
                     "material_list": [
                         {
                             "id": material.id,
+                            "sds_id": create_sds_assort.uuid,
                             "sds_section3_id": material.sds_section3_id,
                             "material_name": f"生石灰0{j}",
                             "concentration": f"0{j}%",
@@ -3043,6 +3218,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                             "cas_list": [
                                 {
                                     "id": cas.id,
+                                    "sds_id": create_sds_assort.uuid,
                                     "sds_section3_material_id": cas.sds_section3_material_id,
                                     "cas_number": f"12-00-0{k}",
                                     "deleted_at": None,
@@ -3056,6 +3232,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section8_acgih_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_id": 200 + j,
                         "concentration": j,
@@ -3069,12 +3246,14 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_acgih_id": material.sds_section8_acgih_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_acgih_material_id": cas.sds_section8_acgih_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -3090,6 +3269,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section8_dnel_dmel_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_user_id": 200 + j,
                         "category_term_id": 200 + j,
@@ -3106,12 +3286,14 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_dnel_dmel_id": material.sds_section8_dnel_dmel_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_dnel_dmel_material_id": cas.sds_section8_dnel_dmel_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -3127,6 +3309,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section8_jsoh_list": [
                     {
                         "id": section8.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "category_concentration_id": 200 + j,
                         "category_dust_id": 200 + j,
@@ -3142,12 +3325,14 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section8_jsoh_id": material.sds_section8_jsoh_id,
                                 "material_name": "生石灰00",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section8_jsoh_material_id": cas.sds_section8_jsoh_material_id,
                                         "cas_number": "12-00-00",
                                         "deleted_at": None,
@@ -3163,6 +3348,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section9_list": [
                     {
                         "id": section9.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "condition": f"粉末0{j}",
                         "flash_point": f"120{j}℃",
@@ -3176,6 +3362,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section9_flash_point_list": [
                     {
                         "id": flash_point.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": flash_point.sds_product_id,
                         "flash_point": f"{i}{j}",
                         "flash_point_unit": f"{i}{j}",
@@ -3189,6 +3376,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section9_boiling_point_list": [
                     {
                         "id": boiling_point.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": boiling_point.sds_product_id,
                         "boiling_point": f"{i}{j}",
                         "boiling_point_unit": f"{i}{j}",
@@ -3202,6 +3390,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                 "sds_section15_list": [
                     {
                         "id": section15.id,
+                        "sds_id": create_sds_assort.uuid,
                         "sds_product_id": product.id,
                         "law_id": 100000000,
                         "regulation1_id": 200000000,
@@ -3214,12 +3403,14 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "material_list": [
                             {
                                 "id": material.id,
+                                "sds_id": create_sds_assort.uuid,
                                 "sds_section15_id": material.sds_section15_id,
                                 "material_name": f"生石灰0{k}",
                                 "deleted_at": None,
                                 "cas_list": [
                                     {
                                         "id": cas.id,
+                                        "sds_id": create_sds_assort.uuid,
                                         "sds_section15_material_id": cas.sds_section15_material_id,
                                         "cas_number": f"{l}{l}{l}-{l}{l}{l}-{l}{l}{l}",
                                         "deleted_at": None,

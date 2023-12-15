@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app import crud
 from app.constant.enum import RoleId
 from app.core.security import verify_password
-from app.schemas.user import UserCreate, UserUpdate
+from app.schemas.user import UserCreate, UserUpdatePassword
 from app.tests.constant.seed import (
     customer_company_second_user_uuid,
     customer_company_user_department,
@@ -31,6 +31,7 @@ def test_create_user(
         email=email,
         password=password,
         role_id=RoleId.DEFAULT,
+        is_active=True,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
         department=customer_company_user_department,
@@ -61,13 +62,15 @@ def test_authenticate_user(
         email=email,
         password=password,
         role_id=RoleId.DEFAULT,
+        is_active=True,
         phone=customer_company_user_phone,
         position=customer_company_user_position,
         department=customer_company_user_department,
     )
     user = crud.user.create(db, obj_in=user_in)
     db.commit()
-    authenticated_user = crud.user.authenticate(db, email=email, password=password,)
+    authenticated_user = crud.user.authenticate(
+        db, email=email, password=password,)
     db.commit()
     assert authenticated_user
     assert user.email == authenticated_user.email
@@ -125,9 +128,9 @@ def test_update_user(
     prev_user = crud.user.get_by_email(db, email=create_user.email)
     if prev_user is None:
         pytest.fail(f"Fail When gettting prev_user (got: {prev_user})")
-    user_in_update = UserUpdate(password=new_password)
+    user_in_update = UserUpdatePassword(password=new_password)
 
-    crud.user.update(db, db_obj=prev_user, obj_in=user_in_update)
+    crud.user.update_password(db, db_obj=prev_user, obj_in=user_in_update)
     db.commit()
     next_user = crud.user.get(db, uuid=prev_user.uuid)
     assert next_user
