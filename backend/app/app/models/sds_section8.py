@@ -1,6 +1,3 @@
-from datetime import datetime
-from typing import Optional
-
 from app.models.base_model import BaseModel
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, Sequence, String
 from sqlalchemy.ext.declarative import declared_attr
@@ -22,7 +19,8 @@ class SdsSection8(BaseModel):
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
     skin_protection = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -31,19 +29,8 @@ class SdsSection8(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section8_list", lazy="noload")
-
-    def __init__(
-        self,
-        sds_id: str,
-        skin_protection: str,
-        deleted_at: Optional[datetime] = None,
-        id: Optional[int] = None,
-    ):
-        self.id = id
-        self.sds_id = sds_id
-        self.skin_protection = skin_protection
-        self.deleted_at = deleted_at
+    sds = relationship(
+        "Sds", back_populates="sds_section8_list", lazy="noload")
 
 
 class SdsSection8ACGIHCas(BaseModel):
@@ -63,7 +50,8 @@ class SdsSection8ACGIHCas(BaseModel):
         Integer, ForeignKey("sds_section8_acgih_material.id"), nullable=False
     )
     cas_number = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -94,7 +82,8 @@ class SdsSection8ACGIHMaterial(BaseModel):
         Integer, ForeignKey("sds_section8_acgih.id"), nullable=False
     )
     material_name = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -127,8 +116,10 @@ class SdsSection8ACGIH(BaseModel):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
-    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=False)
-    category_id = Column(Integer, ForeignKey("m_sds_section8_category.id"), server_default="0", nullable=False)
+    sds_product_id = Column(Integer, ForeignKey(
+        "sds_product.id"), nullable=False)
+    category_id = Column(Integer, ForeignKey(
+        "m_sds_section8_category.id"), server_default="0", nullable=False)
     concentration = Column(Float, server_default=None, nullable=True)
     concentration_note = Column(String, server_default="", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
@@ -136,7 +127,8 @@ class SdsSection8ACGIH(BaseModel):
     amount_note = Column(String, server_default="", nullable=False)
     amount_unit = Column(String, server_default="", nullable=False)
     other = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -145,7 +137,8 @@ class SdsSection8ACGIH(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section8_acgih_list", lazy="noload")
+    sds = relationship(
+        "Sds", back_populates="sds_section8_acgih_list", lazy="noload")
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section8_acgih_list", lazy="noload"
     )
@@ -174,7 +167,8 @@ class SdsSection8JSOHCas(BaseModel):
         Integer, ForeignKey("sds_section8_jsoh_material.id"), nullable=False
     )
     cas_number = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -205,7 +199,8 @@ class SdsSection8JSOHMaterial(BaseModel):
         Integer, ForeignKey("sds_section8_jsoh.id"), nullable=False
     )
     material_name = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -238,10 +233,14 @@ class SdsSection8JSOH(BaseModel):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
-    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=False)
-    category_concentration_id = Column(Integer, ForeignKey("m_sds_section8_category.id"), server_default="0", nullable=False)
-    category_dust_id = Column(Integer, ForeignKey("m_sds_section8_category.id"), server_default="0", nullable=False)
-    category_dust_respirable_id = Column(Integer, ForeignKey("m_sds_section8_category.id"), server_default="0", nullable=False)
+    sds_product_id = Column(Integer, ForeignKey(
+        "sds_product.id"), nullable=False)
+    category_concentration_id = Column(Integer, ForeignKey(
+        "m_sds_section8_category.id"), server_default="0", nullable=False)
+    category_dust_id = Column(Integer, ForeignKey(
+        "m_sds_section8_category.id"), server_default="0", nullable=False)
+    category_dust_respirable_id = Column(Integer, ForeignKey(
+        "m_sds_section8_category.id"), server_default="0", nullable=False)
     concentration = Column(Float, server_default=None, nullable=True)
     concentration_note = Column(String, server_default="", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
@@ -249,7 +248,8 @@ class SdsSection8JSOH(BaseModel):
     amount_note = Column(String, server_default="", nullable=False)
     amount_unit = Column(String, server_default="", nullable=False)
     other = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -258,7 +258,8 @@ class SdsSection8JSOH(BaseModel):
     )
     deleted_at = Column(DateTime, server_default=None, nullable=True)
 
-    sds = relationship("Sds", back_populates="sds_section8_jsoh_list", lazy="noload")
+    sds = relationship(
+        "Sds", back_populates="sds_section8_jsoh_list", lazy="noload")
     sds_product = relationship(
         "SdsProduct", back_populates="sds_section8_jsoh_list", lazy="noload"
     )
@@ -287,7 +288,8 @@ class SdsSection8DNELDMELCas(BaseModel):
         Integer, ForeignKey("sds_section8_dnel_dmel_material.id"), nullable=False
     )
     cas_number = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -318,7 +320,8 @@ class SdsSection8DNELDMELMaterial(BaseModel):
         Integer, ForeignKey("sds_section8_dnel_dmel.id"), nullable=False
     )
     material_name = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
@@ -351,11 +354,16 @@ class SdsSection8DNELDMEL(BaseModel):
         nullable=False,
     )
     sds_id = Column(String, ForeignKey("sds.uuid"), nullable=False)
-    sds_product_id = Column(Integer, ForeignKey("sds_product.id"), nullable=False)
-    category_user_id = Column(Integer, ForeignKey("m_sds_section8_category.id"), server_default="0", nullable=False)
-    category_term_id = Column(Integer, ForeignKey("m_sds_section8_category.id"), server_default="0", nullable=False)
-    category_dust_route_id = Column(Integer, ForeignKey("m_sds_section8_category.id"), server_default="0", nullable=False)
-    category_measurement_id = Column(Integer, ForeignKey("m_sds_section8_category.id"), server_default="0", nullable=False)
+    sds_product_id = Column(Integer, ForeignKey(
+        "sds_product.id"), nullable=False)
+    category_user_id = Column(Integer, ForeignKey(
+        "m_sds_section8_category.id"), server_default="0", nullable=False)
+    category_term_id = Column(Integer, ForeignKey(
+        "m_sds_section8_category.id"), server_default="0", nullable=False)
+    category_dust_route_id = Column(Integer, ForeignKey(
+        "m_sds_section8_category.id"), server_default="0", nullable=False)
+    category_measurement_id = Column(Integer, ForeignKey(
+        "m_sds_section8_category.id"), server_default="0", nullable=False)
     concentration = Column(Float, server_default=None, nullable=True)
     concentration_note = Column(String, server_default="", nullable=False)
     concentration_unit = Column(String, server_default="", nullable=False)
@@ -363,7 +371,8 @@ class SdsSection8DNELDMEL(BaseModel):
     amount_note = Column(String, server_default="", nullable=False)
     amount_unit = Column(String, server_default="", nullable=False)
     other = Column(String, server_default="", nullable=False)
-    created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
+    created_at = Column(
+        DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
         server_default=current_timestamp(),
