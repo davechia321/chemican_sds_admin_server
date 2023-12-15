@@ -1,41 +1,27 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from app.schemas.user import UserResponse
+from app.schemas.base import BaseSchema
 
 
 # Shared properties
-class AssistantLogAssortBase(BaseModel):
+class AssistantLogAssortBase(BaseSchema):
     id: int
     user_id: str
     sds_id: str
     comment: str
+
+
+# Shared properties
+class AssistantLogAssortResponse(AssistantLogAssortBase):
+    created_at: datetime
+    updated_at: datetime
+    user: UserResponse
+    pass
 
 
 # Properties to receive via API on creation
 class AssistantLogAssortCreate(AssistantLogAssortBase):
-    id: Optional[int]
-    user_id: str
-    sds_id: str
-    comment: str
-
-
-class UserInDB(BaseModel):
-    first_name: str
-    last_name: str
-    middle_name: str
-
-    class Config:
-        orm_mode = True
-
-
-class AssistantLogAssortInDB(AssistantLogAssortBase):
-    id: int
-    created_at: datetime
-    user_id: str
-    sds_id: str
-    comment: str
-    user: UserInDB
-
-    class Config:
-        orm_mode = True
+    id: Optional[int] = None
+    pass

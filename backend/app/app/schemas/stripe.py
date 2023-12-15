@@ -1,10 +1,11 @@
 from typing import Optional
 
-from pydantic import BaseModel
-
+from app.schemas.base import BaseSchema
 
 # Shared properties
-class StripeBase(BaseModel):
+
+
+class StripeBase(BaseSchema):
     company_id: Optional[str] = None
 
 

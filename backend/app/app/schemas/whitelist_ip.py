@@ -1,10 +1,10 @@
 from typing import Optional
 
-from pydantic import BaseModel
+from app.schemas.base import BaseSchema
 
 
 # Shared properties
-class WhitelistIpBase(BaseModel):
+class WhitelistIpBase(BaseSchema):
     company_id: Optional[str] = None
     ip_address: Optional[str] = None
     name: Optional[str] = None

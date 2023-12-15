@@ -1,5 +1,5 @@
-from pydantic import BaseModel
+from app.schemas.base import BaseSchema
 
 
-class IpAddress(BaseModel):
+class IpAddress(BaseSchema):
     ip_address: str

@@ -1,43 +1,32 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from app.schemas.base import BaseSchema
 
 
 # Shared properties
-class SdsSection14Base(BaseModel):
-    sds_id: str
+class SdsSection14Base(BaseSchema):
     un_number: str
     deleted_at: Optional[datetime] = None
+
+
+# Shared properties
+class SdsSection14Response(SdsSection14Base):
+    id: int
+    sds_id: str
+    created_at: datetime
+    updated_at: datetime
 
 
 # Properties to receive via API on creation
 class SdsSection14Create(SdsSection14Base):
+    id: Optional[int] = None
     sds_id: str
-    un_number: str
-    deleted_at: Optional[datetime] = None
+    pass
 
 
 # Properties to receive via API on update
 class SdsSection14Update(SdsSection14Base):
-    id: Optional[int]
-    sds_id: str
-    un_number: str
-    deleted_at: Optional[datetime] = None
-
-
-class SdsSection14InDBBase(SdsSection14Base):
     id: Optional[int] = None
-
-    class Config:
-        orm_mode = True
-
-
-# Additional properties to return via API
-class SdsSection14(SdsSection14InDBBase):
+    sds_id: str
     pass
-
-
-# Additional properties stored in DB
-class SdsSection14InDB(SdsSection14InDBBase):
-    hashed_password: str

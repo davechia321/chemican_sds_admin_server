@@ -1,20 +1,34 @@
 from datetime import datetime
 from typing import Optional, List
 
-from pydantic import BaseModel
+from app.schemas.base import BaseSchema
 
 from app.constant.enum import PlanId
 from app.schemas.user import UserCreate, UserUpdate
 
 
 # Shared properties
-class CompanyBase(BaseModel):
+class CompanyBase(BaseSchema):
     uuid: Optional[str] = None
     name: Optional[str] = ""
     phone: Optional[str] = ""
     customer_id: Optional[str] = ""
     subscription_id: str
     plan_id: Optional[int] = PlanId.FREE
+    next_paid_at: Optional[datetime]
+    subscribed_at: Optional[datetime]
+    renewed_at: Optional[datetime]
+    deleted_at: Optional[datetime] = None
+
+
+# Shared properties
+class CompanyResponse(BaseSchema):
+    uuid: str
+    name: str
+    phone: str
+    customer_id: Optional[str] = ""
+    subscription_id: str
+    plan_id: int
     next_paid_at: Optional[datetime]
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
@@ -47,7 +61,7 @@ class CompanyUpdate(CompanyBase):
     subscribed_at: Optional[datetime]
     renewed_at: Optional[datetime]
     deleted_at: Optional[datetime]
-    users: Optional[List[UserCreate]] = None
+    users: Optional[List[UserUpdate]] = None
 
 
 class CompanyInDBBase(CompanyBase):
