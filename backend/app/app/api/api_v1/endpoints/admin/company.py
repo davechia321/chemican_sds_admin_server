@@ -1,12 +1,11 @@
 import base64
-import traceback
 import uuid
 from datetime import datetime
 from typing import Any, List, Optional
 
 from app import crud, schemas
 from app.api import deps
-from app.constant.enum import PlanId, RoleId
+from app.constant.enum import RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.core.config import settings
 from app.crud.crud_stripe import stripe_customer_create
@@ -15,7 +14,6 @@ from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification
 from app.schemas.company import CompanyCreate, CompanyUpdate
 from app.schemas.user import UserCreate
-from dateutil.relativedelta import relativedelta
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
@@ -27,37 +25,23 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-class AdminCreateCompanyCompanyUser(BaseModel):
-    uuid: str
-    first_name: str
-    last_name: str
-    middle_name: str
-    email: str
-    company_id: str
-    role_id: int
-    department: str
-    position: str
-    phone: str
-
-
-class AdminCreateCompanyCompany(BaseModel):
-    uuid: str
-    name: str
-    phone: str
-    customer_id: str
-    subscription_id: str
-    plan_id: int
-    next_paid_at: Optional[datetime]
-    renewed_at: Optional[datetime]
-    subscribed_at: Optional[datetime]
-    users: List[AdminCreateCompanyCompanyUser]
+class AdminCreateCompanyWithUser(BaseModel):
+    company: schemas.company.CompanyResponse
 
 
 class AdminCreateCompany(BaseModel):
-    company: AdminCreateCompanyCompany
+    company: schemas.company.CompanyResponse
 
 
-@router.get("", response_model=List[schemas.Company])
+class CountCompanies(BaseModel):
+    total: int
+
+
+class GetAdminCompanySdsPdf(BaseModel):
+    data: str
+
+
+@router.get("", response_model=List[schemas.company.CompanyResponse])
 def get_companies(
     *,
     db: Session = Depends(deps.get_db),
@@ -88,7 +72,7 @@ def get_companies(
         )
 
 
-@router.get("/count", response_model=List[schemas.Company])
+@router.get("/count", response_model=CountCompanies)
 def count_companies(
     *,
     db: Session = Depends(deps.get_db),
@@ -110,7 +94,10 @@ def count_companies(
         )
 
 
-@router.get("/{company_id}/sdses/{uuid}/pdf", response_model=schemas.Company)
+@router.get(
+    "/{company_id}/sdses/{uuid}/pdf",
+    response_model=GetAdminCompanySdsPdf,
+)
 def get_admin_company_sds_pdf(
     *,
     db: Session = Depends(deps.get_db),
@@ -151,7 +138,7 @@ def get_admin_company_sds_pdf(
         )
 
 
-@router.post("", response_model=AdminCreateCompany)
+@router.post("", response_model=schemas.company.CompanyResponse)
 def create_company(
     *,
     db: Session = Depends(deps.get_db),
@@ -175,14 +162,14 @@ def create_company(
             plan_id=plan_id,
             subscription_id="",
         )
-        crud.company.create(
+        company = crud.company.create(
             db,
             obj_in=obj_in,
         )
 
         db.commit()
 
-        return JSONResponse(content={})
+        return JSONResponse(content=jsonable_encoder(company))
 
     except Exception as e:
         db.rollback()
@@ -190,7 +177,7 @@ def create_company(
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
 
-@router.post("/users", response_model=AdminCreateCompany)
+@router.post("/users", response_model=AdminCreateCompanyWithUser)
 def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -249,7 +236,7 @@ def create_company_with_user(
             position=position,
             phone=phone,
         )
-        crud.company.create_with_user(
+        company = crud.company.create_with_user(
             db,
             obj_in_company=obj_in_company,
             obj_in_user=obj_in_user,
@@ -261,38 +248,9 @@ def create_company_with_user(
         )
 
         db.commit()
+        db.refresh(company)
 
-        res = jsonable_encoder(
-            AdminCreateCompany(
-                company=AdminCreateCompanyCompany(
-                    uuid=company_id,
-                    name=company_name,
-                    phone="",
-                    customer_id=customer["id"],
-                    plan_id=plan_id,
-                    next_paid_at=None,
-                    renewed_at=renewed_at,
-                    subscribed_at=subscribed_at,
-                    subscription_id="",
-                    users=[
-                        AdminCreateCompanyCompanyUser(
-                            uuid=user_id,
-                            first_name=first_name,
-                            last_name=last_name,
-                            middle_name=middle_name,
-                            email=email,
-                            company_id=company_id,
-                            role_id=RoleId.DEFAULT,
-                            department=department,
-                            position=position,
-                            phone=phone,
-                        )
-                    ],
-                )
-            )
-        )
-
-        return JSONResponse(content=res)
+        return JSONResponse(content=jsonable_encoder({"company": company}))
 
     except Exception as e:
         db.rollback()
@@ -300,7 +258,7 @@ def create_company_with_user(
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
 
-@router.put("/{company_id}", response_model=AdminCreateCompany)
+@router.put("/{company_id}", response_model=schemas.company.CompanyResponse)
 def update_company(
     *,
     db: Session = Depends(deps.get_db),
@@ -334,15 +292,16 @@ def update_company(
             subscription_id="",
         )
 
-        crud.company.update(
+        company = crud.company.update(
             db,
             db_obj=prev_company,
             obj_in=obj_in,
         )
 
         db.commit()
+        db.refresh(company)
 
-        return JSONResponse(content={})
+        return JSONResponse(content=jsonable_encoder(company))
 
     except Exception as e:
         db.rollback()
@@ -350,7 +309,7 @@ def update_company(
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
 
 
-@router.delete("/{company_id}", response_model=AdminCreateCompany)
+@router.delete("/{company_id}", response_model=schemas.company.CompanyResponse)
 def delete_company(
     *,
     db: Session = Depends(deps.get_db),
@@ -370,7 +329,7 @@ def delete_company(
 
         deleted_at = datetime.now()
 
-        crud.company.delete(
+        company = crud.company.delete(
             db,
             uuid=company_id,
             deleted_at=deleted_at,
@@ -389,8 +348,9 @@ def delete_company(
         )
 
         db.commit()
+        db.refresh(company)
 
-        return JSONResponse(content={})
+        return JSONResponse(content=jsonable_encoder(company))
 
     except Exception as e:
         db.rollback()

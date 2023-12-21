@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Any, List, Optional
+from typing import Any, List
 
-from app import crud
+from app import crud, schemas
 from app.api import deps
 from app.constant.enum import StatusId
 from app.models.user import User
@@ -21,92 +21,17 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-class GetCrossCheckingLogsUnitSdsProductSection3Cas(BaseModel):
-    id: int
-    cas_number: str
-    sds_id: str
-    sds_section3_id: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime]
-
-
-class GetCrossCheckingLogsUnitSdsProductSection3(BaseModel):
-    id: int
-    material_name: str
-    concentration: str
-    encs_number: str
-    ishl_number: str
-    sds_id: str
-    sds_product_id: str
-    cas_list: List[GetCrossCheckingLogsUnitSdsProductSection3Cas]
-
-
-class GetCrossCheckingLogsUnitSdsProduct(BaseModel):
-    id: int
-    name: str
-    sds_id: str
-    sds_section3_list: List[GetCrossCheckingLogsUnitSdsProductSection3]
-    created_at: datetime
-    updated_at: datetime
-    deleted_at: Optional[datetime]
-
-
-class GetCrossCheckingLogsUnitSds(BaseModel):
-    id: int
-    uuid: str
-    name: str
-    note: str
-    status_id: int
-    timestamp: int
-    updated_by: str
-    company_id: str
-    published_at: Optional[datetime]
-    revised_at: Optional[datetime]
-    created_at: datetime
-    updated_at: datetime
-    deleted_at: Optional[datetime]
-    sds_products: List[GetCrossCheckingLogsUnitSdsProduct]
-    assistant_logs: List[GetCrossCheckingLogsUnitSdsProduct]
-
-
-class GetCrossCheckingLogsUnitUser(BaseModel):
-    uuid: str
-    email: str
-    name: str
-
-
-class GetCrossCheckingLogsUnit(BaseModel):
-    id: int
-    sds_id: str
-    user_id: str
-    started_at: Optional[datetime]
-    ended_at: Optional[datetime]
-    user: GetCrossCheckingLogsUnitUser
-    sds: GetCrossCheckingLogsUnitSds
-    created_at: datetime
-    updated_at: datetime
-    deleted_at: Optional[datetime]
-
-
 class GetCrossCheckingLogs(BaseModel):
-    assistant_log_cross_checks: List[GetCrossCheckingLogsUnit]
+    assistant_log_cross_checks: List[schemas.assistant_log_cross_check.AssistantLogCrossCheckResponse]  # noqa E501
     total: int
 
 
-class UpdateCrossCheckingLogLog(BaseModel):
-    id: int
-    sds_id: str
-    user_id: str
-    started_at: Optional[datetime]
-    ended_at: Optional[datetime]
-    created_at: datetime
-    updated_at: datetime
-    deleted_at: Optional[datetime]
-
-
 class UpdateCrossCheckingLog(BaseModel):
-    assistant_log_cross_check: UpdateCrossCheckingLogLog
+    assistant_log_cross_check: schemas.assistant_log_cross_check.AssistantLogCrossCheckResponse  # noqa E501
+
+
+class UpdateCrossCheckingLogToAssistantDone(BaseModel):
+    assistant_log_cross_check: schemas.assistant_log_cross_check.AssistantLogCrossCheckResponse  # noqa E501
 
 
 @router.get("/{user_id}", response_model=GetCrossCheckingLogs)
@@ -122,7 +47,7 @@ def get_cross_checking_logs(
     auth_user: User = Depends(deps.is_auth),
 ) -> Any:
     try:
-        assistant_log_cross_check_list = crud.assistant_log_cross_check.get_by_user_id(
+        assistant_log_cross_check_list = crud.assistant_log_cross_check.get_by_user_id(  # noqa E501
             db=db,
             user_id=user_id,
             offset=page * limit,
@@ -156,7 +81,8 @@ def get_cross_checking_logs(
 
 
 @router.put(
-    "/{assistant_log_cross_check_id}/end", response_model=UpdateCrossCheckingLog
+    "/{assistant_log_cross_check_id}/end",
+    response_model=UpdateCrossCheckingLog  # noqa E501
 )
 def update_cross_checking_log_end(
     *,
@@ -165,7 +91,7 @@ def update_cross_checking_log_end(
     current_user: User = Depends(deps.is_supervisor_and_more),
 ) -> Any:
     try:
-        prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(
+        prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(  # noqa E501
             db=db,
             id=assistant_log_cross_check_id,
         )
@@ -175,7 +101,7 @@ def update_cross_checking_log_end(
                 status_code=400,
                 content="Bad Request",
             )
-        prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)
+        prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)  # noqa E501
         if prev_sds is None:
             return JSONResponse(
                 status_code=400,
@@ -191,7 +117,7 @@ def update_cross_checking_log_end(
         obj_in = SdsUpdateStatusId(
             status_id=StatusId.SECOND_CHECK_DONE,
         )
-        crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)
+        crud.sds.update_sds_status_id(db=db,  sds_id=prev_sds.uuid, obj_in=obj_in)  # noqa E501
 
         obj_in_assistant_log_cross_check = AssistantLogCrossCheckUpdate(
             id=assistant_log_cross_check_id,
@@ -227,7 +153,8 @@ def update_cross_checking_log_end(
 
 
 @router.put(
-    "/{assistant_log_cross_check_id}/to_assistant_done", response_model=UpdateCrossCheckingLog
+    "/{assistant_log_cross_check_id}/to_assistant_done",
+    response_model=UpdateCrossCheckingLogToAssistantDone  # noqa E501
 )
 def update_cross_checking_log_to_assistant_done(
     *,
@@ -236,7 +163,7 @@ def update_cross_checking_log_to_assistant_done(
     current_user: User = Depends(deps.is_supervisor_and_more),
 ) -> Any:
     try:
-        prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(
+        prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(  # noqa E501
             db=db,
             id=assistant_log_cross_check_id,
         )
@@ -246,7 +173,7 @@ def update_cross_checking_log_to_assistant_done(
                 status_code=400,
                 content="Bad Request",
             )
-        prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)
+        prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)  # noqa E501
         if prev_sds is None:
             return JSONResponse(
                 status_code=400,
@@ -262,21 +189,19 @@ def update_cross_checking_log_to_assistant_done(
         obj_in = SdsUpdateStatusId(
             status_id=StatusId.FIRST_CHECK_DONE,
         )
-        crud.sds.update_sds_status_id(db=db, sds_id=prev_sds.uuid, obj_in=obj_in)
+        crud.sds.update_sds_status_id(db=db, sds_id=prev_sds.uuid, obj_in=obj_in)  # noqa E501
 
         # assistant_log_cross_checkを削除
         assistant_log_cross_check = crud.assistant_log_cross_check.delete(
             db=db,
             id=assistant_log_cross_check_id,
         )
-        
+
         db.commit()
 
-        res = jsonable_encoder(
-            {
-                "assistant_log_cross_check": assistant_log_cross_check,
-            }
-        )
+        res = jsonable_encoder({
+            "assistant_log_cross_check": assistant_log_cross_check,
+        })
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -289,7 +214,7 @@ def update_cross_checking_log_to_assistant_done(
 
 
 @router.put(
-    "/{assistant_log_cross_check_id}/to_assistant_checking", response_model=UpdateCrossCheckingLog
+    "/{assistant_log_cross_check_id}/to_assistant_checking", response_model=UpdateCrossCheckingLog  # noqa E501
 )
 def update_cross_checking_log_to_assistant_checking(
     *,
@@ -299,7 +224,7 @@ def update_cross_checking_log_to_assistant_checking(
     current_user: User = Depends(deps.is_supervisor_and_more),
 ) -> Any:
     try:
-        prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(
+        prev_assistant_log_cross_check = crud.assistant_log_cross_check.get_by_id(  # noqa E501
             db=db,
             id=assistant_log_cross_check_id,
         )
@@ -309,7 +234,7 @@ def update_cross_checking_log_to_assistant_checking(
                 status_code=400,
                 content="Bad Request",
             )
-        prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)
+        prev_sds = crud.sds.get_sds(db=db, uuid=prev_assistant_log_cross_check.sds_id)  # noqa E501
         if prev_sds is None:
             return JSONResponse(
                 status_code=400,
@@ -325,21 +250,19 @@ def update_cross_checking_log_to_assistant_checking(
         obj_in = SdsUpdateStatusId(
             status_id=StatusId.FIRST_CHECK_PROCESSING,
         )
-        crud.sds.update_sds_status_id(db=db, sds_id=prev_sds.uuid, obj_in=obj_in)
+        crud.sds.update_sds_status_id(db=db, sds_id=prev_sds.uuid, obj_in=obj_in)  # noqa E501
 
         # assistant_log_cross_checkを削除
         assistant_log_cross_check = crud.assistant_log_cross_check.delete(
             db=db,
             id=assistant_log_cross_check_id,
         )
-        
+
         # assistant_logのended_atを更新
-        assistant_logs = crud.assistant_log.get_by_sds_id(db=db, sds_id=prev_sds.uuid)
+        assistant_logs = crud.assistant_log.get_by_sds_id(db=db, sds_id=prev_sds.uuid)  # noqa E501
         for assistant_log in assistant_logs:
             obj_in_assistant_log = AssistantLogUpdate(
                 id=assistant_log.id,
-                user_id=assistant_log.user_id,
-                sds_id=assistant_log.sds_id,
                 started_at=assistant_log.started_at,
                 ended_at=None,
                 deleted_at=None,
@@ -352,7 +275,8 @@ def update_cross_checking_log_to_assistant_checking(
             )
 
         # assistant_log_cross_check_commentを作成
-        crud.assistant_log_cross_check_comment.create(db=db, obj_in=assistant_log_cross_check_comment_in)
+        crud.assistant_log_cross_check_comment.create(
+            db=db, obj_in=assistant_log_cross_check_comment_in)
 
         db.commit()
 

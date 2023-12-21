@@ -1,10 +1,8 @@
 import datetime
-from typing import Optional
 
 import pytest
 from app import crud
 from app.core.config import settings
-from app.models.assistant_log import AssistantLog
 from fastapi.testclient import TestClient
 
 
@@ -38,6 +36,8 @@ def test_post_dynamic_lists_success_with_admin_user(
     assert r.status_code == 200
 
     db_dynamic_list = crud.dynamic_list.get_by_id(db=db, id=r.json()["id"])
+    if db_dynamic_list is None:
+        assert False
     assert db_dynamic_list.name == data["name"]
     assert db_dynamic_list.description == data["description"]
     assert db_dynamic_list.created_by == data["created_by"]
@@ -163,6 +163,8 @@ def test_put_dynamic_lists_success_with_admin_user(
     assert r.status_code == 200
 
     db_dynamic_list = crud.dynamic_list.get_by_id(db=db, id=r.json()["id"])
+    if db_dynamic_list is None:
+        assert False
     assert db_dynamic_list.name == data["name"]
     assert db_dynamic_list.description == data["description"]
     assert db_dynamic_list.created_by == data["created_by"]
@@ -280,7 +282,8 @@ def test_delete_dynamic_lists_success_with_admin_user(
 
     assert r.status_code == 200
 
-    db_dynamic_list = crud.dynamic_list.get_by_id(db=db, id=create_dynamic_lists.id)
+    db_dynamic_list = crud.dynamic_list.get_by_id(
+        db=db, id=create_dynamic_lists.id)
     assert db_dynamic_list is None
 
 
@@ -367,7 +370,8 @@ def test_get_dynamic_lists_success_with_admin_user(
 
     assert r.status_code == 200
     assert r.json()["total"] == 1
-    assert r.json()["items"][0]["id"] == create_dynamic_lists_with_admin_company.id
+    assert r.json()[
+        "items"][0]["id"] == create_dynamic_lists_with_admin_company.id
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))

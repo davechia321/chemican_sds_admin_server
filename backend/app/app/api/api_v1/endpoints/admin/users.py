@@ -14,71 +14,15 @@ from app.api import deps
 from app.constant.enum import RoleId
 from app.constant.regex import PASSWORD_PATTERN
 from app.models import User
-from app.schemas import UserCreate, UserUpdate
 from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-class AdminGetUsersCompany(BaseModel):
-    uuid: str
-    name: str
-
-
-class AdminGetUsersUser(BaseModel):
-    uuid: str
-    first_name: str
-    last_name: str
-    middle_name: str
-    email: str
-    company_id: str
-    department: str
-    position: str
-    phone: str
-    role_id: int
-    is_active: bool
-    company: AdminGetUsersCompany
-
-
 class AdminGetUsers(BaseModel):
     total: int
-    users: List[AdminGetUsersUser]
-
-
-class AdminCreateUser(BaseModel):
-    first_name: str
-    last_name: str
-    middle_name: str
-    email: str
-    department: str
-    position: str
-    phone: str
-    company_id: str
-
-
-class AdminUpdateUser(BaseModel):
-    first_name: str
-    last_name: str
-    middle_name: str
-    email: str
-    company_id: str
-    department: str
-    position: str
-    phone: str
-    role_id: int
-
-
-class AdminDeleteUser(BaseModel):
-    first_name: str
-    last_name: str
-    middle_name: str
-    email: str
-    company_id: str
-    department: str
-    position: str
-    phone: str
-    deleted_at: datetime
+    users: List[schemas.user.UserResponse]
 
 
 @router.get("", response_model=AdminGetUsers)
@@ -106,31 +50,10 @@ def admin_get_users(
         users = crud.user.get_all(db=db, limit=limit, skip=limit * page)
         total = crud.user.count(db=db)
 
-        res = jsonable_encoder(
-            AdminGetUsers(
-                total=total,
-                users=[
-                    AdminGetUsersUser(
-                        uuid=user.uuid,
-                        first_name=user.first_name,
-                        last_name=user.last_name,
-                        middle_name=user.middle_name,
-                        email=user.email,
-                        company_id=user.company_id,
-                        department=user.department,
-                        position=user.position,
-                        phone=user.phone,
-                        role_id=user.role_id,
-                        is_active=user.is_active,
-                        company=AdminGetUsersCompany(
-                            uuid=user.company.uuid,
-                            name=user.company.name,
-                        ),
-                    )
-                    for user in users
-                ],
-            )
-        )
+        res = jsonable_encoder({
+            "total": total,
+            "users": users,
+        })
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -142,7 +65,7 @@ def admin_get_users(
         )
 
 
-@router.post("", response_model=AdminCreateUser)
+@router.post("", response_model=schemas.user.UserResponse)
 def admin_create_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -177,7 +100,7 @@ def admin_create_user(
                 content="The user with this username already exists in the system.",
             )
         user_id = str(uuid.uuid4())
-        user_in = UserCreate(
+        user_in = schemas.user.UserCreate(
             uuid=user_id,
             first_name=first_name,
             last_name=last_name,
@@ -193,21 +116,10 @@ def admin_create_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
+        db.refresh(user)
         db.commit()
 
-        res = jsonable_encoder(
-            AdminCreateUser(
-                first_name=first_name,
-                last_name=last_name,
-                middle_name=middle_name,
-                email=email,
-                company_id=company_id,
-                department=department,
-                position=position,
-                phone=phone,
-            )
-        )
-        return JSONResponse(content=res)
+        return JSONResponse(content=jsonable_encoder(user))
 
     except Exception as e:
         db.rollback()
@@ -218,7 +130,7 @@ def admin_create_user(
         )
 
 
-@router.put("/{user_id}", response_model=AdminCreateUser)
+@router.put("/{user_id}", response_model=schemas.user.UserResponse)
 def admin_update_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -252,36 +164,25 @@ def admin_update_user(
                 status_code=400,
                 content="The user with this username already exists in the system.",
             )
-        user_in = UserUpdate(
-            uuid=user.uuid,
+        user_in = schemas.user.UserUpdate(
             first_name=first_name,
             last_name=last_name,
             middle_name=middle_name,
             email=email,
-            company_id=company_id,
-            role_id=role_id,
             department=department,
             position=position,
             phone=phone,
+            company_id=company_id,
+            role_id=role_id,
+            is_active=user.is_active,
+            deleted_at=user.deleted_at,
         )
         user = crud.user.update(db, db_obj=user, obj_in=user_in)
 
+        db.refresh(user)
         db.commit()
 
-        res = jsonable_encoder(
-            AdminUpdateUser(
-                first_name=first_name,
-                last_name=last_name,
-                middle_name=middle_name,
-                email=email,
-                company_id=company_id,
-                role_id=role_id,
-                department=department,
-                position=position,
-                phone=phone,
-            )
-        )
-        return JSONResponse(content=res)
+        return JSONResponse(content=jsonable_encoder(user))
 
     except Exception as e:
         db.rollback()
@@ -292,7 +193,7 @@ def admin_update_user(
         )
 
 
-@router.delete("/{user_id}", response_model=AdminDeleteUser)
+@router.delete("/{user_id}", response_model=schemas.user.UserResponse)
 def admin_delete_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -315,95 +216,13 @@ def admin_delete_user(
 
         crud.user.delete(db, email=user.email)
 
+        db.refresh(user)
         db.commit()
 
-        res = jsonable_encoder(
-            AdminDeleteUser(
-                first_name=user.first_name,
-                last_name=user.last_name,
-                middle_name=user.middle_name,
-                email=user.email,
-                company_id=user.company_id,
-                department=user.department,
-                position=user.position,
-                phone=user.phone,
-                deleted_at=user.deleted_at,
-            )
-        )
-        return JSONResponse(content=res)
+        return JSONResponse(content=jsonable_encoder(user))
 
     except Exception as e:
         db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
-
-
-@router.put("/me", response_model=schemas.User)
-def update_user_me(
-    *,
-    db: Session = Depends(deps.get_db),
-    password: str = Body(None),
-    first_name: str = Body(None),
-    last_name: str = Body(None),
-    middle_name: str = Body(None),
-    email: EmailStr = Body(None),
-    department: str = Body(""),
-    position: str = Body(""),
-    phone: str = Body(""),
-    current_user: User = Depends(deps.get_current_active_user),
-) -> Any:
-    """
-    Update own user.
-    """
-    try:
-        current_user_data = jsonable_encoder(current_user)
-        user_in = schemas.UserUpdate(**current_user_data)
-        if password is not None:
-            user_in.password = password
-        if first_name is not None:
-            user_in.first_name = first_name
-        if last_name is not None:
-            user_in.last_name = last_name
-        if middle_name is not None:
-            user_in.middle_name = middle_name
-        if email is not None:
-            user_in.email = email
-        if department is not None:
-            user_in.department = department
-        if position is not None:
-            user_in.position = position
-        if phone is not None:
-            user_in.phone = phone
-        user = crud.user.update(db, db_obj=current_user, obj_in=user_in)
-
-        db.commit()
-
-        return user
-
-    except Exception as e:
-        db.rollback()
-        cloud_logger.log_exception(e)
-        return JSONResponse(
-            status_code=400,
-            content="Bad Request",
-        )
-
-
-@router.get("/me", response_model=schemas.User)
-def read_user_me(
-    db: Session = Depends(deps.get_db),
-    current_user: User = Depends(deps.get_current_active_user),
-) -> Any:
-    """
-    Get current user.
-    """
-    try:
-        return current_user
-
-    except Exception as e:
         cloud_logger.log_exception(e)
         return JSONResponse(
             status_code=400,

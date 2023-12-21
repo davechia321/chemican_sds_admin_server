@@ -1,45 +1,67 @@
+import re
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, EmailStr
+from pydantic import EmailStr, validator
+from app.schemas.base import BaseSchema
 
 
 # Shared properties
-class UserBase(BaseModel):
-    uuid: Optional[str]
-    email: Optional[EmailStr] = None
-    is_active: Optional[bool] = True
-    role_id: Optional[int] = 0
-    first_name: Optional[str] = None
-    last_name: Optional[str] = None
-    middle_name: Optional[str] = None
-    department: Optional[str] = None
-    position: Optional[str] = None
-    phone: Optional[str] = None
-    company_id: Optional[str] = None
-    deleted_at: Optional[datetime] = None
-
-
-# Properties to receive via API on creation
-class UserCreate(UserBase):
-    uuid: str
+class UserBase(BaseSchema):
     email: EmailStr
-    password: str
-    company_id: str
-    role_id: int
     first_name: str
     last_name: str
     middle_name: str
     department: str
     position: str
     phone: str
-    is_active: Optional[bool] = True
+    deleted_at: Optional[datetime] = None
+
+    @validator("email")
+    def validate_email(cls, value):
+        # カスタムのメールアドレス検証ロジックを追加
+        if not is_valid_email(value):
+            raise ValueError("Invalid email address")
+        return value
+
+
+def is_valid_email(email):
+    # ここにカスタムのメールアドレス検証ロジックを実装
+    # 例えば、正規表現を使用して検証することができます
+    email_regex = re.compile(r"[^@]+@[^@]+\.[^@]+")
+    return bool(re.match(email_regex, email))
+
+
+# Shared properties
+class UserResponse(UserBase):
+    uuid: str
+    company_id: str
+    role_id: int
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
     deleted_at: Optional[datetime] = None
 
 
-# Properties to receive via API on update
+# Properties to receive via API on creation
+class UserCreate(UserBase):
+    uuid: str
+    password: str
+    company_id: str
+    role_id: int
+    is_active: bool
+    deleted_at: Optional[datetime] = None
+
+
 class UserUpdate(UserBase):
-    password: Optional[str] = None
+    company_id: str
+    role_id: int
+    is_active: bool
+    deleted_at: Optional[datetime] = None
+
+
+class UserUpdatePassword(BaseSchema):
+    password: str
 
 
 class UserDelete(UserBase):

@@ -1,12 +1,11 @@
 from typing import Any, List
 
-from app import crud
+from app import crud, schemas
 from app.api import deps
 from app.constant.enum import StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
-from app.schemas.assistant_log_assort import (AssistantLogAssortCreate,
-                                              AssistantLogAssortInDB)
+from app.schemas.assistant_log_assort import AssistantLogAssortCreate
 from app.schemas.sds import SdsUpdateStatusId
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
@@ -16,7 +15,11 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-@router.post("")
+class CreateAssistantLogsAssort(schemas.base.BaseModel):
+    data: str
+
+
+@router.post("", response_model=CreateAssistantLogsAssort)
 def create_assistant_logs_assort(
     *,
     db: Session = Depends(deps.get_db),
@@ -30,15 +33,15 @@ def create_assistant_logs_assort(
             db=db, uuid=assistant_log_assort_in.sds_id, has_assistant_log=True
         )
         if sds is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)  # noqa E501
         if sds.status_id is None or sds.status_id >= StatusId.FIRST_CHECK_DONE:
-            return JSONResponse(content={"data": "分析済みのSDSです"}, status_code=400)
+            return JSONResponse(content={"data": "分析済みのSDSです"}, status_code=400)  # noqa E501
 
         for log in sds.assistant_logs:
             crud.assistant_log.delete(db=db, id=log.id)
 
         crud.sds.update_sds_status_id(
-            db=db, sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT)
+            db=db, sds_id=sds.uuid, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT)  # noqa E501
         )
 
         db.commit()
@@ -51,7 +54,10 @@ def create_assistant_logs_assort(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.get("/{sds_id}", response_model=List[AssistantLogAssortInDB])
+@router.get(
+    "/{sds_id}",
+    response_model=List[schemas.assistant_log_assort.AssistantLogAssortResponse],  # noqa E501
+)
 def get_assistant_logs_assort(
     *,
     sds_id: str,

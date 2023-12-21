@@ -1,20 +1,24 @@
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from app import crud
+from app import crud, schemas
 from app.api import deps
 from app.models.user import User
-from app.schemas.assistant_log_cannot_analysis import AssistantLogCannotAnalysisCreate
+from app.schemas.assistant_log_cannot_analysis import AssistantLogCannotAnalysisCreate  # noqa E501
 from app.plugin.cloud_logger import CloudLogger
 
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-@router.post("")
+class CreateAssistantLogsCannotAnalysis(schemas.base.BaseModel):
+    data: str
+
+
+@router.post("", response_model=CreateAssistantLogsCannotAnalysis)
 def create_assistant_logs_cannot_analysis(
     *,
     db: Session = Depends(deps.get_db),

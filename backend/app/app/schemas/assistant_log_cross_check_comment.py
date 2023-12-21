@@ -1,11 +1,11 @@
-from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from app.schemas.base import BaseSchema
+from app.schemas.user import UserResponse
 
 
 # Shared properties
-class AssistantLogCrossCheckCommentBase(BaseModel):
+class AssistantLogCrossCheckCommentBase(BaseSchema):
     id: int
     user_id: str
     sds_id: str
@@ -14,31 +14,19 @@ class AssistantLogCrossCheckCommentBase(BaseModel):
 
 
 # Properties to receive via API on creation
-class AssistantLogCrossCheckCommentCreate(AssistantLogCrossCheckCommentBase):
-    id: Optional[int]
-    user_id: str
-    sds_id: str
-    assistant_log_cross_check_id: int
-    comment: str
-
-
-class UserInDB(BaseModel):
-    first_name: str
-    last_name: str
-    middle_name: str
-
-    class Config:
-        orm_mode = True
-
-
-class AssistantLogCrossCheckCommentInDB(AssistantLogCrossCheckCommentBase):
+class AssistantLogCrossCheckCommentResponse(AssistantLogCrossCheckCommentBase):
     id: int
-    created_at: datetime
     user_id: str
     sds_id: str
     assistant_log_cross_check_id: int
     comment: str
-    user: UserInDB
+    user: UserResponse
 
-    class Config:
-        orm_mode = True
+
+# Properties to receive via API on creation
+class AssistantLogCrossCheckCommentCreate(AssistantLogCrossCheckCommentBase):
+    id: Optional[int] = None
+    user_id: str
+    sds_id: str
+    assistant_log_cross_check_id: int
+    comment: str

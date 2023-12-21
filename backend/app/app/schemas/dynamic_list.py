@@ -1,11 +1,11 @@
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from pydantic import BaseModel, Json, validator
+from app.schemas.base import BaseSchema
 
 
 # Shared properties
-class DynamicList(BaseModel):
+class DynamicList(BaseSchema):
     name: str
     description: Optional[str] = None
     created_by: str
@@ -13,6 +13,16 @@ class DynamicList(BaseModel):
     highlight: Dict[str, Any] = {}
     company_id: str
     last_count: int = 0
+    pass
+
+
+# Shared properties
+class DynamicListResponse(BaseSchema):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+    deleted_at: Optional[datetime] = None
+    pass
 
 
 # Properties to receive via API on creation
@@ -30,7 +40,7 @@ class DynamicListDelete(DynamicList):
     deleted_at: datetime
 
 
-class Company(BaseModel):
+class Company(BaseSchema):
     name: str
 
     class Config:
@@ -45,33 +55,9 @@ class DynamicListInDBBase(DynamicList):
         orm_mode = True
 
 
-class DynamicListsWithTotal(BaseModel):
+class DynamicListsWithTotal(BaseSchema):
     total: int
     items: list[DynamicListInDBBase]
-
-    class Config:
-        orm_mode = True
-
-
-class DynamicList4User(BaseModel):
-    name: str
-    description: Optional[str] = None
-    created_by: str
-    total: int
-    updated_at: Optional[datetime] = None
-    last_count: int = 0
-
-
-class DynamicListInDBBase4User(DynamicList4User):
-    id: int
-
-    class Config:
-        orm_mode = True
-
-
-class DynamicListsWithTotal4User(BaseModel):
-    total: int
-    items: list[DynamicListInDBBase4User]
 
     class Config:
         orm_mode = True

@@ -8,21 +8,25 @@ from app.constant.enum import LanguageId, StatusId
 from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.schemas.assistant_log import AssistantLogCreate
+from app.schemas.base import BaseSchema
 from app.schemas.sds import SdsUpdateStatusId
-from app.schemas.sds_type import SdsTypeUpdate
+from app.schemas.sds_type import SdsTypeBase, SdsTypeUpdate
 from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import jwt
-from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-class SdsTypeCreateByGcs(BaseModel):
+class CreateSdsTypeResponse(SdsTypeBase):
+    pass
+
+
+class SdsTypeCreateByGcs(BaseSchema):
     detected_language: str
     is_embedded: bool
     resource_name: str
@@ -30,7 +34,7 @@ class SdsTypeCreateByGcs(BaseModel):
     fee: int = 0
 
 
-class UpdateSdsTypeSdsType(BaseModel):
+class UpdateSdsTypeRequestBodySdsType(BaseSchema):
     id: int
     sds_id: str
     language_id: int
@@ -38,11 +42,25 @@ class UpdateSdsTypeSdsType(BaseModel):
     is_embedded: bool
 
 
-class UpdateSdsType(BaseModel):
-    sds_type: UpdateSdsTypeSdsType
+class UpdateSdsTypeResponse(SdsTypeUpdate):
+    sds_type: SdsTypeBase
+    pass
 
 
-@router.post("/", response_model=None)
+class UpdateSdsTypeAndAssistantLogStartRequestBodySdsType(BaseSchema):
+    id: int
+    sds_id: str
+    language_id: int
+    fee: int
+    is_embedded: bool
+
+
+class UpdateSdsTypeAndAssistantLogStartResponse(BaseSchema):
+    sds_type: SdsTypeBase
+    pass
+
+
+@router.post("/", response_model=CreateSdsTypeResponse)
 def create_sds_type(
     *,
     sds_type_obj: SdsTypeCreateByGcs,
@@ -70,11 +88,18 @@ def create_sds_type(
             db=db, timestamp=timestamp, replaced_name=name
         )
         if sds is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "不正なリクエストです"},
+                status_code=400,
+            )
         if sds.status_id >= StatusId.ASSORT_DONE:
-            return JSONResponse(content={"data": "仕分け完了済みのSDSです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "仕分け完了済みのSDSです"},
+                status_code=400,
+            )
         # 単価を確定する
-        language_id = LanguageId.from_name(name=sds_type_obj.detected_language).value
+        language_id = LanguageId.from_name(
+            name=sds_type_obj.detected_language).value
 
         if (
             language_id == LanguageId.JA and sds_type_obj.is_embedded is True
@@ -100,7 +125,10 @@ def create_sds_type(
         sds_type_obj.language_id = language_id
 
         if sds_type is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "不正なリクエストです"},
+                status_code=400,
+            )
 
         # 日本語か英語の場合は、SDSのステータスをASSORT_DONEに変更する
         if language_id == LanguageId.JA or language_id == LanguageId.EN:
@@ -119,8 +147,9 @@ def create_sds_type(
         sds_type = crud.sds_type.update(db=db, sds_id=sds.uuid, obj_in=obj_in)
 
         db.commit()
+        db.refresh(sds_type)
 
-        return None
+        return sds_type
 
     except Exception as e:
         db.rollback()
@@ -128,25 +157,34 @@ def create_sds_type(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.put("/{sds_id}", response_model=UpdateSdsTypeSdsType)
+@router.put("/{sds_id}", response_model=UpdateSdsTypeResponse)
 def update_sds_type(
     *,
     sds_id: str,
-    sds_type_obj: UpdateSdsTypeSdsType,
+    sds_type_obj: UpdateSdsTypeRequestBodySdsType,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
         sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if sds is None or sds.status_id is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "不正なリクエストです"},
+                status_code=400,
+            )
         if sds.status_id >= StatusId.ASSORT_DONE:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "不正なリクエストです"},
+                status_code=400,
+            )
 
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
 
         if sds_type is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "不正なリクエストです"},
+                status_code=400,
+            )
 
         obj_in = SdsTypeUpdate(
             sds_id=sds_type_obj.sds_id,
@@ -157,10 +195,13 @@ def update_sds_type(
         sds_type = crud.sds_type.update(db=db, sds_id=sds_id, obj_in=obj_in)
 
         crud.sds.update_sds_status_id(
-            db=db, sds_id=sds_id, obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT_DONE)
+            db=db,
+            sds_id=sds_id,
+            obj_in=SdsUpdateStatusId(status_id=StatusId.ASSORT_DONE),
         )
 
         db.commit()
+        db.refresh(sds_type)
 
         res = jsonable_encoder({"sds_type": sds_type})
         return JSONResponse(content=res)
@@ -171,25 +212,37 @@ def update_sds_type(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.put("/{sds_id}/assistant/log/start", response_model=UpdateSdsTypeSdsType)
+@router.put(
+    "/{sds_id}/assistant/log/start",
+    response_model=UpdateSdsTypeAndAssistantLogStartResponse,
+)
 def update_sds_type_and_assistant_log_start(
     *,
     sds_id: str,
-    sds_type_obj: UpdateSdsTypeSdsType,
+    sds_type_obj: UpdateSdsTypeAndAssistantLogStartRequestBodySdsType,
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.is_manager_and_more),
 ) -> Any:
     try:
         sds = crud.sds.get_sds(db=db, uuid=sds_id)
         if sds is None or sds.status_id is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "不正なリクエストです"},
+                status_code=400,
+            )
         if sds.status_id >= StatusId.ASSORT_DONE:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "不正なリクエストです"},
+                status_code=400,
+            )
 
         sds_type = crud.sds_type.get_by_sds_id(db=db, sds_id=sds_id)
 
         if sds_type is None:
-            return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+            return JSONResponse(
+                content={"data": "不正なリクエストです"},
+                status_code=400,
+            )
 
         obj_in = SdsTypeUpdate(
             sds_id=sds_type_obj.sds_id,
@@ -214,10 +267,12 @@ def update_sds_type_and_assistant_log_start(
         crud.sds.update_sds_status_id(
             db=db,
             sds_id=sds_id,
-            obj_in=SdsUpdateStatusId(status_id=StatusId.FIRST_CHECK_PROCESSING),
+            obj_in=SdsUpdateStatusId(
+                status_id=StatusId.FIRST_CHECK_PROCESSING),
         )
 
         db.commit()
+        db.refresh(sds_type)
 
         res = jsonable_encoder({"sds_type": sds_type})
         return JSONResponse(content=res)

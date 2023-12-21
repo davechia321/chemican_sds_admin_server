@@ -3,7 +3,7 @@ import traceback
 from datetime import datetime, timedelta
 from typing import Any
 
-from app import crud, models, schemas
+from app import crud, schemas
 from app.api import deps
 from app.constant.constant import LIMITED_LOGIN_WEEKS
 from app.constant.regex import PASSWORD_PATTERN
@@ -26,6 +26,14 @@ from sqlalchemy.orm import Session
 
 router = APIRouter()
 cloud_logger = CloudLogger()
+
+
+class ActivationRemindEmail(schemas.base.BaseModel):
+    data: str
+
+
+class DeleteExpiredUnactivatedUsers(schemas.base.BaseModel):
+    data: str
 
 
 @router.post("/login/access-token", response_model=schemas.Token)
@@ -81,7 +89,8 @@ def recover_password(email: str, db: Session = Depends(deps.get_db)) -> Any:
             )
         password_reset_token = generate_jwt_token(
             uuid=user.uuid,
-            delta=timedelta(days=0, hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
+            delta=timedelta(
+                days=0, hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
         )
 
         send_email(
@@ -195,7 +204,8 @@ def regenerate_activation_email(
                 content="このユーザーは存在しません",
             )
 
-        activation_token = generate_jwt_token(uuid=user.uuid, delta=timedelta(hours=24))
+        activation_token = generate_jwt_token(
+            uuid=user.uuid, delta=timedelta(hours=24))
         send_email(
             toList=[email],
             subject=f"[ケミカン]アカウントの登録完了をお願いします - {user.last_name}様",
@@ -241,7 +251,7 @@ URLの有効期限は24時間です。<br>
         )
 
 
-@router.post("/activation/reminder", response_model=None)
+@router.post("/activation/reminder", response_model=ActivationRemindEmail)
 def activation_remind_email(
     *,
     authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
@@ -258,7 +268,7 @@ def activation_remind_email(
 
         if authorization.credentials != access_token:
             return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
-        
+
         days = int(LIMITED_LOGIN_WEEKS * 7 / 2)
         remaining_days = int(LIMITED_LOGIN_WEEKS * 7 - days)
         users = crud.user.get_inactive_users_of_exact_age(db, days=days)
@@ -266,7 +276,8 @@ def activation_remind_email(
         count = 0
 
         for user in users:
-            activation_token = generate_jwt_token(uuid=user.uuid, delta=timedelta(hours=24))
+            activation_token = generate_jwt_token(
+                uuid=user.uuid, delta=timedelta(hours=24))
             send_email(
                 toList=[user.email],
                 subject=f"[ケミカン]アカウントの登録完了をお願いします - {user.last_name}様",
@@ -301,7 +312,7 @@ URLの有効期限は24時間です。<br>
             count += 1
 
         return JSONResponse(content={"data": f"{count}件のメールを送信しました"})
-        
+
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)
@@ -309,9 +320,9 @@ URLの有効期限は24時間です。<br>
             status_code=400,
             content="Bad Request",
         )
-    
 
-@router.post("/delete/expired_unactivated_users", response_model=None)
+
+@router.post("/delete/expired_unactivated_users", response_model=DeleteExpiredUnactivatedUsers)
 def delete_expired_unactivated_users(
     *,
     authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
@@ -328,7 +339,7 @@ def delete_expired_unactivated_users(
 
         if authorization.credentials != access_token:
             return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
-        
+
         days = LIMITED_LOGIN_WEEKS * 7
         users = crud.user.get_inactive_users_older_than(db, days=days)
 
@@ -371,7 +382,7 @@ def delete_expired_unactivated_users(
             count += 1
 
         return JSONResponse(content={"data": f"{count}件のユーザーを削除しました"})
-        
+
     except Exception as e:
         db.rollback()
         cloud_logger.log_exception(e)

@@ -1,11 +1,11 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from app.schemas.base import BaseSchema
 
 
 # Shared properties
-class UserReanalysisCommentBase(BaseModel):
+class UserReanalysisCommentBase(BaseSchema):
     user_id: str
     sds_id: str
     comment: str
@@ -16,7 +16,7 @@ class UserReanalysisCommentCreate(UserReanalysisCommentBase):
     pass
 
 
-class UserInDB(BaseModel):
+class UserInDB(BaseSchema):
     first_name: str
     last_name: str
     middle_name: str

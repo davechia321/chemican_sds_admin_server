@@ -28,7 +28,7 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-@router.post("", response_model=schemas.Company)
+@router.post("", response_model=schemas.company.CompanyResponse)
 def create_company_with_user(
     *,
     db: Session = Depends(deps.get_db),

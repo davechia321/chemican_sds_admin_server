@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Optional
 
 from app.crud.base import CRUDBase
@@ -7,7 +6,22 @@ from app.schemas.dynamic_list import DynamicListCreate, DynamicListUpdate
 from sqlalchemy.orm import Session
 
 
-class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate]):
+class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate]):  # noqa E501
+    def create(self, db: Session, *, obj_in: DynamicListCreate) -> DynamicList:
+        db_obj = DynamicList(
+            company_id=obj_in.company_id,
+            name=obj_in.name,
+            description=obj_in.description,
+            query=obj_in.query,
+            highlight=obj_in.highlight,
+            created_by=obj_in.created_by,
+            last_count=obj_in.last_count,
+        )
+        db.add(db_obj)
+        db.flush()
+
+        return db_obj
+
     def get_by_id(self, db: Session, *, id: int) -> Optional[DynamicList]:
         data = (
             db.query(DynamicList)
@@ -17,7 +31,7 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         )
         return data
 
-    def get_multi(self, db: Session, *, limit: Optional[int] = None, skip: Optional[int] = None) -> list[DynamicList]:
+    def get_multi(self, db: Session, *, limit: Optional[int] = None, skip: Optional[int] = None) -> list[DynamicList]:  # noqa E501
         query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None))  # noqa
 
         if skip is not None:
@@ -27,7 +41,6 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
 
         data = query.all()
         return data
-
 
     def get_multi_by_company_id(
         self, db: Session, *, company_id: str, limit: int, skip: int
@@ -49,10 +62,9 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         db_obj = db.commit()
         return db_obj
 
-
     def count(self, db: Session, *, company_id: Optional[str] = None) -> int:
         if company_id is None:
-            return db.query(DynamicList).filter(DynamicList.deleted_at.is_(None)).count()
+            return db.query(DynamicList).filter(DynamicList.deleted_at.is_(None)).count()  # noqa E501
         else:
             return (
                 db.query(DynamicList)
@@ -60,5 +72,6 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
                 .filter(DynamicList.deleted_at.is_(None))
                 .count()
             )
+
 
 dynamic_list = CRUDDynamicList(DynamicList)

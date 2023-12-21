@@ -7,7 +7,6 @@ from app.models.sds_type import SdsType
 from app.schemas.sds_type import (
     SdsTypeBase,
     SdsTypeCreate,
-    SdsTypeDelete,
     SdsTypeUpdate,
 )
 
@@ -56,22 +55,6 @@ class CRUDSdsType(CRUDBase[SdsType, SdsTypeBase, SdsTypeCreate]):
         sds_type.language_id = obj_in.language_id
         sds_type.is_embedded = obj_in.is_embedded
         sds_type.fee = obj_in.fee
-
-        db.flush()
-
-        return sds_type
-
-    def delete(self, db: Session, *, sds_id: str, obj_in: SdsTypeDelete,) -> SdsType:
-        sds_type: Optional[SdsType] = (
-            db.query(SdsType)
-            .filter(SdsType.sds_id == sds_id)
-            .filter(SdsType.deleted_at.is_(None))  # noqa
-            .first()
-        )
-        if sds_type is None:
-            raise Exception
-
-        sds_type.deleted_at = obj_in.deleted_at
 
         db.flush()
 

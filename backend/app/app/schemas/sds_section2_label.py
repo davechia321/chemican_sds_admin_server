@@ -1,11 +1,11 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from app.schemas.base import BaseSchema
 
 
 # Shared properties
-class SdsSection2LabelBase(BaseModel):
+class SdsSection2LabelBase(BaseSchema):
     bomb: bool
     fire: bool
     fire_circle: bool
@@ -16,77 +16,29 @@ class SdsSection2LabelBase(BaseModel):
     health: bool
     environment: bool
     signal_words: str
+    deleted_at: Optional[datetime] = None
+
+
+# Shared properties
+class SdsSection2LabelResponse(SdsSection2LabelBase):
+    id: int
     sds_id: str
     sds_product_id: int
-    deleted_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: datetime
 
 
 # Properties to receive via API on creation
 class SdsSection2LabelCreate(SdsSection2LabelBase):
     id: Optional[int] = None
-    bomb: bool
-    fire: bool
-    fire_circle: bool
-    gas: bool
-    toxic: bool
-    corrosion: bool
-    exclamation: bool
-    health: bool
-    environment: bool
-    signal_words: str
     sds_id: str
-    sds_product_id: int
-    deleted_at: Optional[datetime] = None
+    sds_product_id: Optional[int] = None
+    pass
 
 
 # Properties to receive via API on update
 class SdsSection2LabelUpdate(SdsSection2LabelBase):
-    id: Optional[int]
-    bomb: bool
-    fire: bool
-    fire_circle: bool
-    gas: bool
-    toxic: bool
-    corrosion: bool
-    exclamation: bool
-    health: bool
-    environment: bool
-    signal_words: str
-    sds_id: str
-    sds_product_id: int
-    deleted_at: Optional[datetime] = None
-
-
-# Properties to receive via API on creation
-class SdsSection2LabelDelete(SdsSection2LabelBase):
     id: Optional[int] = None
-    bomb: bool
-    fire: bool
-    fire_circle: bool
-    gas: bool
-    toxic: bool
-    corrosion: bool
-    exclamation: bool
-    health: bool
-    environment: bool
-    signal_words: str
     sds_id: str
-    sds_product_id: int
-    deleted_at: Optional[datetime] = None
-
-
-class SdsSection2LabelInDBBase(SdsSection2LabelBase):
-    id: Optional[int] = None
-
-    class Config:
-        orm_mode = True
-
-
-# Additional properties to return via API
-class SdsSection2Label(SdsSection2LabelInDBBase):
+    sds_product_id: Optional[int] = None
     pass
-
-
-# Additional properties stored in DB
-class SdsSection2LabelInDB(SdsSection2LabelInDBBase):
-    hashed_password: str

@@ -1,40 +1,34 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from app.schemas.base import BaseSchema
 
 
 # Shared properties
-class SdsTypeBase(BaseModel):
-    sds_id: str
+class SdsTypeBase(BaseSchema):
     language_id: int
     is_embedded: bool
     fee: int
     deleted_at: Optional[datetime] = None
+
+
+# Shared properties
+class SdsTypeResponse(SdsTypeBase):
+    id: int
+    sds_id: str
+    created_at: datetime
+    updated_at: datetime
 
 
 # Properties to receive via API on creation
 class SdsTypeCreate(SdsTypeBase):
+    id: Optional[int] = None
     sds_id: str
-    language_id: int
-    is_embedded: bool
-    fee: int
-    deleted_at: Optional[datetime] = None
+    pass
 
 
 # Properties to receive via API on update
 class SdsTypeUpdate(SdsTypeBase):
+    id: Optional[int] = None
     sds_id: str
-    language_id: int
-    is_embedded: bool
-    fee: int
-    deleted_at: Optional[datetime] = None
-
-
-# Properties to receive via API on update
-class SdsTypeDelete(SdsTypeBase):
-    sds_id: Optional[str]
-    language_id: Optional[int]
-    is_embedded: Optional[bool]
-    fee: Optional[int]
-    deleted_at: datetime
+    pass

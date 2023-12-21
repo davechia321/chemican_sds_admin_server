@@ -29,7 +29,6 @@ from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import (api_search_contact_by_email,
                                 api_update_contact_status, create_new_contact)
 from app.plugin.slack import sendSlackNotification
-from app.plugin.storage_check import check_sds_exists_and_password_protected
 from app.schemas.company import CompanyUpdate
 from app.schemas.sds import SdsCreate
 from app.schemas.sds_section8 import SdsSection8Create
@@ -114,304 +113,6 @@ class GetPaymentMethods(BaseModel):
     url: str
 
 
-class SdsUpdateBodySection14(BaseModel):
-    id: int
-    sds_id: str
-    un_number: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection8(BaseModel):
-    id: int
-    sds_id: str
-    skin_protection: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection8ACGIHCas(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_acgih_material_id: int
-    cas_number: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection8ACGIHMaterial(BaseModel):
-    id: int
-    sds_id: str
-    material_name: str
-    sds_section8_acgih_id: int
-    deleted_at: Optional[datetime.datetime]
-    cas_list: List[SdsUpdateBodySection8ACGIHCas]
-
-
-class SdsUpdateBodySection8ACGIH(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    category_id: int
-    concentration: Optional[float]
-    concentration_note: str
-    concentration_unit: str
-    amount: Optional[float]
-    amount_note: str
-    amount_unit: str
-    other: str
-    deleted_at: Optional[datetime.datetime]
-    material_list: List[SdsUpdateBodySection8ACGIHMaterial]
-
-
-class SdsUpdateBodySection8DNELDMELCas(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_dnel_dmel_material_id: int
-    cas_number: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection8DNELDMELMaterial(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_dnel_dmel_id: int
-    material_name: str
-    deleted_at: Optional[datetime.datetime]
-    cas_list: List[SdsUpdateBodySection8DNELDMELCas]
-
-
-class SdsUpdateBodySection8DNELDMEL(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    category_user_id: int
-    category_term_id: int
-    category_dust_route_id: int
-    category_measurement_id: int
-    concentration: Optional[float]
-    concentration_note: str
-    concentration_unit: str
-    amount: Optional[float]
-    amount_note: str
-    amount_unit: str
-    other: str
-    deleted_at: Optional[datetime.datetime]
-    material_list: List[SdsUpdateBodySection8DNELDMELMaterial]
-
-
-class SdsUpdateBodySection8JSOHCas(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_jsoh_material_id: int
-    cas_number: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection8JSOHMaterial(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_jsoh_id: int
-    material_name: str
-    deleted_at: Optional[datetime.datetime]
-    cas_list: List[SdsUpdateBodySection8JSOHCas]
-
-
-class SdsUpdateBodySection8JSOH(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    category_concentration_id: int
-    category_dust_id: int
-    category_dust_respirable_id: int
-    concentration: Optional[float]
-    concentration_note: str
-    concentration_unit: str
-    amount: Optional[float]
-    amount_note: str
-    amount_unit: str
-    other: str
-    deleted_at: Optional[datetime.datetime]
-    material_list: List[SdsUpdateBodySection8JSOHMaterial]
-
-
-# Properties to receive via API on update
-class SdsSection15CasUpdate(BaseModel):
-    id: int
-    sds_id: str
-    sds_section15_material_id: int
-    cas_number: str
-    deleted_at: Optional[datetime.datetime] = None
-
-
-class SdsSection15MaterialUpdate(BaseModel):
-    id: int
-    sds_id: str
-    sds_section15_id: int
-    material_name: str
-    cas_list: List[SdsSection15CasUpdate]
-    deleted_at: Optional[datetime.datetime] = None
-
-
-class SdsUpdateBodySection15(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    law_id: int
-    regulation1_id: int
-    regulation2_id: int
-    regulation3_id: int
-    regulation4_id: int
-    regulation5_id: int
-    applicable: bool
-    material_list: List[SdsSection15MaterialUpdate]
-    deleted_at: Optional[datetime.datetime] = None
-
-
-class SdsUpdateBodySection3Cas(BaseModel):
-    id: int
-    sds_id: str
-    sds_section3_material_id: int
-    cas_number: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection3Material(BaseModel):
-    id: int
-    sds_id: str
-    sds_section3_id: int
-    material_name: str
-    concentration: str
-    encs_number: str
-    ishl_number: str
-    concentration_inequality_sign: int
-    concentration_unit: str
-    concentration_min: Optional[float]
-    concentration_max: Optional[float]
-    deleted_at: Optional[datetime.datetime]
-    cas_list: List[SdsUpdateBodySection3Cas]
-
-
-class SdsUpdateBodySection3(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    composition_id: int
-    deleted_at: Optional[datetime.datetime]
-    material_list: List[SdsUpdateBodySection3Material]
-
-
-class SdsUpdateBodySection9BoilingPoint(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    boiling_point: str
-    boiling_point_unit: str
-    boiling_point_min: float
-    boiling_point_max: float
-    boiling_point_inequality_sign: int
-    measurement_method: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection9FlashPoint(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    flash_point: str
-    flash_point_unit: str
-    flash_point_min: float
-    flash_point_max: float
-    flash_point_inequality_sign: int
-    measurement_method: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection9(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    condition: str
-    flash_point: str
-    physical_condition: str
-    form: str
-    measurement_method: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodyImporter(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    name: str
-    address: str
-    phone: str
-    email: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodyManufacturer(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    name: str
-    address: str
-    phone: str
-    email: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection2Label(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    bomb: bool
-    fire: bool
-    fire_circle: bool
-    gas: bool
-    toxic: bool
-    corrosion: bool
-    exclamation: bool
-    health: bool
-    environment: bool
-    signal_words: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection2Hazard(BaseModel):
-    id: int
-    sds_id: str
-    sds_section2_id: int
-    hazard_id: int
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodySection2(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    item_id: int
-    category_id: int
-    sds_section2_hazard_list: List[SdsUpdateBodySection2Hazard]
-    deleted_at: Optional[datetime.datetime]
-
-
-class SdsUpdateBodyProduct(BaseModel):
-    id: int
-    sds_id: str
-    name: str
-    deleted_at: Optional[datetime.datetime]
-    sds_section1_importers: List[SdsUpdateBodyImporter]
-    sds_section1_manufacturers: List[SdsUpdateBodyManufacturer]
-    sds_section2_label: SdsUpdateBodySection2Label
-    sds_section2_list: List[SdsUpdateBodySection2]
-    sds_section3: SdsUpdateBodySection3
-    sds_section8_acgih_list: List[SdsUpdateBodySection8ACGIH]
-    sds_section8_dnel_dmel_list: List[SdsUpdateBodySection8DNELDMEL]
-    sds_section8_jsoh_list: List[SdsUpdateBodySection8JSOH]
-    sds_section9_list: List[SdsUpdateBodySection9]
-    sds_section9_flash_point_list: List[SdsUpdateBodySection9FlashPoint]
-    sds_section9_boiling_point_list: List[SdsUpdateBodySection9BoilingPoint]
-    sds_section15_list: List[SdsUpdateBodySection15]
-
-
 class GetSdsExportUnit(BaseModel):
     section1: List[List[str]]
     section2: List[List[str]]
@@ -420,376 +121,32 @@ class GetSdsExportUnit(BaseModel):
     section14: List[List[str]]
 
 
-class GetSdsExport(BaseModel):
+class GetSdsExportResponse(BaseModel):
     sdses: List[GetSdsExportUnit]
 
 
-class GetSdsSection8(BaseModel):
-    skin_protection: str
+class GetCompanySdsResponse(BaseModel):
+    sds: schemas.sds.SdsResponse
 
 
-class GetSdsSection8ACGIHCas(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_acgih_material_id: str
-    cas_number: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
+class GetCompanySdsesResponse(BaseModel):
+    sdses: List[schemas.sds.SdsResponse]
 
 
-class GetSdsSection8ACGIHMaterial(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_acgih_id: str
-    material_name: str
-    cas_list: List
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
+class GetCompanySdsesCount(BaseModel):
+    total: int
 
 
-class GetSdsSection8ACGIH(BaseModel):
-    category_id: int
-    concentration: Optional[float]
-    concentration_note: str
-    concentration_unit: str
-    amount: Optional[float]
-    amount_note: str
-    amount_unit: str
-    other: str
-    material_list: List[GetSdsSection8ACGIHMaterial]
+class CreateCompanySdsesResponse(BaseModel):
+    sdses: List[schemas.sds.SdsResponse]
 
 
-class GetSdsSection8DNELDMELCas(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_dnel_dmel_material_id: str
-    cas_number: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
+class UpdateSdsResponse(BaseModel):
+    sds: schemas.sds.SdsResponse
 
 
-class GetSdsSection8DNELDMELMaterial(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_dnel_dmel_id: str
-    material_name: str
-    cas_list: List[GetSdsSection8DNELDMELCas]
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSection8DNELDMEL(BaseModel):
-    category_user_id: int
-    category_term_id: int
-    category_dust_route_id: int
-    category_measurement_id: int
-    concentration: Optional[float]
-    concentration_note: str
-    concentration_unit: str
-    amount: Optional[float]
-    amount_note: str
-    amount_unit: str
-    other: str
-    material_list: List[GetSdsSection8DNELDMELMaterial]
-
-
-class GetSdsSection8JSOHCas(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_jsoh_material_id: str
-    cas_number: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSection8JSOHMaterial(BaseModel):
-    id: int
-    sds_id: str
-    sds_section8_jsoh_id: str
-    material_name: str
-    cas_list: List[GetSdsSection8JSOHCas]
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSection8JSOH(BaseModel):
-    category_concentration_id: int
-    category_dust_id: int
-    category_dust_respirable_id: int
-    concentration: Optional[float]
-    concentration_note: str
-    concentration_unit: str
-    amount: Optional[float]
-    amount_note: str
-    amount_unit: str
-    other: str
-    material_list: List[GetSdsSection8JSOHMaterial]
-
-
-class GetSdsSdsProductSection3Cas(BaseModel):
-    id: int
-    cas_number: str
-    sds_id: str
-    sds_section3_id: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-    sds_section8_acgih_list: List[GetSdsSection8ACGIH]
-    sds_section8_dnel_dmel_list: List[GetSdsSection8DNELDMEL]
-    sds_section8_jsoh_list: List[GetSdsSection8JSOH]
-
-
-class GetSdsSdsProductSection3Material(BaseModel):
-    id: int
-    material_name: str
-    concentration: str
-    encs_number: str
-    ishl_number: str
-    sds_id: str
-    sds_product_id: str
-    concentration_inequality_sign: int
-    concentration_unit: str
-    concentration_min: Optional[float]
-    concentration_max: Optional[float]
-    cas_list: List[GetSdsSdsProductSection3Cas]
-
-
-class GetSdsSdsProductSection3(BaseModel):
-    id: int
-    composition_id: int
-    sds_id: str
-    sds_product_id: str
-    material_list: List[GetSdsSdsProductSection3Material]
-
-
-class GetSdsSdsProductSection9BoilingPoint(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    boiling_point: str
-    boiling_point_unit: str
-    boiling_point_min: float
-    boiling_point_max: float
-    boiling_point_inequality_sign: int
-    measurement_method: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsProductSection9FlashPoint(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    flash_point: str
-    flash_point_unit: str
-    flash_point_min: float
-    flash_point_max: float
-    flash_point_inequality_sign: int
-    measurement_method: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsProductSection9(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: str
-    condition: str
-    flash_point: str
-    physical_condition: str
-    form: str
-    measurement_method: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsProductSection1Importer(BaseModel):
-    id: int
-    name: str
-    address: str
-    phone: str
-    sds_id: str
-    sds_product_id: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsProductSection1Manufacturer(BaseModel):
-    id: int
-    name: str
-    address: str
-    phone: str
-    sds_id: str
-    sds_product_id: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsSection2Hazard(BaseModel):
-    id: int
-    sds_id: str
-    sds_section2_id: int
-    hazard_id: int
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsSection2(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    item_id: int
-    category_id: int
-    sds_section2_hazard_list: List[GetSdsSdsSection2Hazard]
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsSection2Label(BaseModel):
-    id: int
-    sds_id: str
-    bomb: bool
-    fire: bool
-    fire_circle: bool
-    gas: bool
-    toxic: bool
-    corrosion: bool
-    exclamation: bool
-    health: bool
-    environment: bool
-    signal_words: str
-    created_at: str
-    updated_at: str
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsSection2GhsReproductiveToxicity(BaseModel):
-    id: int
-    sds_id: str
-    text: str
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsSection2GhsToxicitySingleExposure(BaseModel):
-    id: int
-    sds_id: str
-    text: str
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsSection2GhsToxicityRepeatedExposure(BaseModel):
-    id: int
-    sds_id: str
-    text: str
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsProductSection15Cas(BaseModel):
-    id: int
-    sds_id: str
-    sds_section15_material_id: int
-    cas_number: str
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: datetime.datetime
-
-
-class GetSdsSdsProductSection15Material(BaseModel):
-    id: int
-    sds_id: str
-    sds_section15_id: int
-    material_name: str
-    cas_list: List[GetSdsSdsProductSection15Cas]
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: datetime.datetime
-
-
-class GetSdsSdsProductSection15(BaseModel):
-    id: int
-    sds_id: str
-    sds_product_id: int
-    law_id: int
-    regulation1_id: int
-    regulation2_id: int
-    regulation3_id: int
-    regulation4_id: int
-    regulation5_id: int
-    applicable: bool
-    material_list: List[GetSdsSdsProductSection15Material]
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: datetime.datetime
-
-
-class GetSdsSdsProduct(BaseModel):
-    id: int
-    name: str
-    sds_id: str
-    sds_section1_importers: List[GetSdsSdsProductSection1Importer]
-    sds_section1_manufacturer: List[GetSdsSdsProductSection1Manufacturer]
-    sds_section2_label: GetSdsSdsSection2Label
-    sds_section2_list: List[GetSdsSdsSection2]
-    sds_section3: GetSdsSdsProductSection3
-    sds_section9_list: List[GetSdsSdsProductSection9]
-    sds_section9_flash_point_list: List[GetSdsSdsProductSection9FlashPoint]
-    sds_section9_boiling_point_list: List[GetSdsSdsProductSection9BoilingPoint]
-    sds_section15_list: List[GetSdsSdsProductSection15]
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSdsSection14(BaseModel):
-    id: int
-    sds_id: str
-    un_number: str
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: Optional[datetime.datetime]
-
-
-class GetSdsSds(BaseModel):
-    id: int
-    uuid: str
-    name: str
-    replaced_name: str
-    note: str
-    admin_note: str
-    status_id: int
-    timestamp: int
-    updated_by: str
-    company_id: str
-    published_at: Optional[datetime.datetime]
-    revised_at: Optional[datetime.datetime]
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
-    deleted_at: Optional[datetime.datetime]
-    sds_section14: GetSdsSdsSection14
-    sds_products: List[GetSdsSdsProduct]
-
-
-class GetSds(BaseModel):
-    sds: GetSdsExportUnit
+class DeleteCompanySdsesResponse(BaseModel):
+    sdses: List[schemas.sds.SdsResponse]
 
 
 @router.get("/{company_id}", response_model=schemas.Company)
@@ -864,7 +221,10 @@ def get_company_customer_portal(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.get("/{company_id}/users", response_model=schemas.User)
+@router.get(
+    "/{company_id}/users",
+    response_model=List[schemas.user.UserResponse],
+)
 def get_company_users(
     *,
     db: Session = Depends(deps.get_db),
@@ -933,7 +293,7 @@ def get_company_subscription(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/{company_id}/users", response_model=schemas.User)
+@router.post("/{company_id}/users", response_model=schemas.user.UserResponse)
 def create_company_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -1104,7 +464,7 @@ https://timerex.net/s/n-mogi.r9i_465f/21a5a557<br>
 
 
 @router.put(
-    "/{company_id}", response_model=schemas.Company,
+    "/{company_id}", response_model=schemas.company.CompanyResponse,
 )
 def update_company(
     *,
@@ -1215,7 +575,7 @@ def create_company_whitelist_ip(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.delete("/{company_id}/users/{email}", response_model=schemas.User)
+@router.delete("/{company_id}/users/{email}", response_model=schemas.user.UserResponse)
 def delete_company_user(
     *,
     db: Session = Depends(deps.get_db),
@@ -1291,7 +651,7 @@ def delete_company_whitelist_ip(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/{company_id}/subscription/schedule", response_model=schemas.Company)
+@router.post("/{company_id}/subscription/schedule", response_model=schemas.company.CompanyResponse)
 def create_company_subscription_schedule(
     *,
     db: Session = Depends(deps.get_db),
@@ -1402,7 +762,7 @@ def create_company_subscription_schedule(
 
 
 @router.put(
-    "/{company_id}/subscription/schedule", response_model=schemas.Company,
+    "/{company_id}/subscription/schedule", response_model=schemas.company.CompanyResponse
 )
 def update_company_subscription_schedule(
     *,
@@ -1543,7 +903,7 @@ def update_company_subscription_schedule(
 
 
 @router.delete(
-    "/{company_id}", response_model=schemas.Stripe,
+    "/{company_id}", response_model=schemas.company.Company,
 )
 def delete_company(
     *,
@@ -1621,7 +981,7 @@ def delete_company(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post("/{company_id}/sdses", response_model=schemas.Company)
+@router.post("/{company_id}/sdses", response_model=CreateCompanySdsesResponse)
 async def post_sdses(
     *,
     background_tasks: BackgroundTasks,
@@ -1673,7 +1033,6 @@ async def post_sdses(
                 sds_products=[],
                 sds_section8_list=[
                     SdsSection8Create(
-                        id=0,
                         sds_id=sds_uuid,
                         skin_protection='-',
                         deleted_at=None,
@@ -1745,7 +1104,7 @@ async def post_sdses(
 
         db.commit()
 
-        return JSONResponse(content=jsonable_encoder({}))
+        return JSONResponse(content=jsonable_encoder({"sdses": sdses}))
 
     except Exception as e:
         db.rollback()
@@ -1754,7 +1113,8 @@ async def post_sdses(
 
 
 @router.post(
-    "/{company_id}/get_signed_url", response_model=list[schemas.SdsFileResponse]
+    "/{company_id}/get_signed_url",
+    response_model=list[schemas.SdsFile],
 )
 async def post_sds_get_signed_url(
     *,
@@ -1802,7 +1162,7 @@ async def post_sds_get_signed_url(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.put("/{company_id}/sdses/delete", response_model=schemas.Sds)
+@router.put("/{company_id}/sdses/delete", response_model=DeleteCompanySdsesResponse)
 def delete_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
@@ -1844,7 +1204,10 @@ def delete_company_sdses(
         return JSONResponse(content="処理中にエラーが発生しました。時間を置いて再度実行してください。", status_code=400)
 
 
-@router.put("/{company_id}/sdses/{sds_id}", response_model=schemas.Company)
+@router.put(
+    "/{company_id}/sdses/{sds_id}",
+    response_model=UpdateSdsResponse,
+)
 async def update_sds(
     *,
     db: Session = Depends(deps.get_db),
@@ -1853,12 +1216,13 @@ async def update_sds(
     name: str = Body(default=""),
     note: str = Body(default=""),
     status_id: int = Body(default=0),
-    published_at: str = Body(default=None),
-    revised_at: str = Body(default=None),
-    sds_section14: SdsUpdateBodySection14 = Body(default=""),
+    published_at: datetime.date = Body(default=None),
+    revised_at: datetime.date = Body(default=None),
+    sds_section14: schemas.sds_section14.SdsSection14Update = Body(default=""),
     updated_by: str = Body(default=""),
-    sds_section8_list: List[SdsUpdateBodySection8] = Body(default=[]),
-    products: List[SdsUpdateBodyProduct] = Body(default=[]),
+    sds_section8_list: List[schemas.sds_section8.SdsSection8Update] = Body(default=[
+    ]),
+    products: List[schemas.sds_product.SdsProductUpdate] = Body(default=[]),
     company=Depends(deps.is_company_user),
     current_user: User = Depends(deps.get_current_active_user),
     client_ip=Depends(deps.is_whitelist_ip),
@@ -1906,12 +1270,8 @@ async def update_sds(
             sds_id=sds_id,
             obj_in=schemas.SdsUpdate(
                 id=prev_sds.id,
-                uuid=sds_id,
-                company_id=prev_sds.company_id,
                 deleted_at=None,
                 name=name,
-                replaced_name=prev_sds.replaced_name,
-                timestamp=prev_sds.timestamp,
                 updated_by=updated_by,
                 published_at=published_at,
                 revised_at=revised_at,
@@ -2088,6 +1448,7 @@ async def update_sds(
                             cas_list=[
                                 schemas.SdsSection3CasUpdate(
                                     id=cas.id,
+                                    sds_id=sds_id,
                                     sds_section3_material_id=cas.sds_section3_material_id,
                                     cas_number=cas.cas_number,
                                     deleted_at=cas.deleted_at,
@@ -2366,9 +1727,28 @@ async def update_sds(
         )
 
         db.commit()
-        db.close()
 
-        return JSONResponse(content=jsonable_encoder({}))
+        sds = crud.sds.get_sds(
+            db,
+            uuid=sds_id,
+            has_product=True,
+            has_section1=True,
+            has_section2=True,
+            has_section3=True,
+            has_section8=True,
+            has_section8_acgih=True,
+            has_section8_jsoh=True,
+            has_section8_dnel_dmel=True,
+            has_section9=True,
+            has_section14=True,
+            has_section15=True,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_cannot_assort=False,
+            has_sds_type=False,
+        )
+
+        return JSONResponse(content=jsonable_encoder({"sds": sds}))
 
     except Exception as e:
         db.rollback()
@@ -2376,7 +1756,7 @@ async def update_sds(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.get("/{company_id}/sds/{sds_id}/pdf", response_model=schemas.Company)
+@router.get("/{company_id}/sds/{sds_id}/pdf", response_model=schemas.company.CompanyResponse)
 def get_company_sds_pdf(
     *,
     db: Session = Depends(deps.get_db),
@@ -2405,7 +1785,7 @@ def get_company_sds_pdf(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.get("/{company_id}/sdses", response_model=schemas.Company)
+@router.get("/{company_id}/sdses", response_model=GetCompanySdsesResponse)
 def get_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
@@ -2463,7 +1843,7 @@ def get_company_sdses(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.get("/{company_id}/sdses/count", response_model=schemas.Company)
+@router.get("/{company_id}/sdses/count", response_model=GetCompanySdsesCount)
 def get_company_sdses_count(
     *,
     db: Session = Depends(deps.get_db),
@@ -2496,12 +1876,13 @@ def get_company_sdses_count(
 
 
 def request_export(url: str, sds_uuid_list: Optional[List[str]]):
-    res = requests.get(url, params=jsonable_encoder({"sds_uuid_list": sds_uuid_list}))
+    res = requests.get(url, params=jsonable_encoder(
+        {"sds_uuid_list": sds_uuid_list}))
 
     return res
 
 
-@router.get("/{company_id}/sdses/export", response_model=GetSdsExport)
+@router.get("/{company_id}/sdses/export", response_model=GetSdsExportResponse)
 async def get_sds_export(
     *,
     background_tasks: BackgroundTasks,
@@ -2516,7 +1897,8 @@ async def get_sds_export(
 ) -> Any:
     try:
         if sds_uuid_list is not None:
-            sds_list = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list)
+            sds_list = crud.sds.get_sdses_by_uuid(
+                db=db, uuid_list=sds_uuid_list)
             # 分析完了,編集中,完了のみエクスポート可
             is_exportable = True
             for sds in sds_list:
@@ -2541,7 +1923,7 @@ async def get_sds_export(
             sds_uuid_list
         )
 
-        res = jsonable_encoder(GetSdsExport(sdses=[]))
+        res = jsonable_encoder(GetSdsExportResponse(sdses=[]))
         return JSONResponse(status_code=200, content=res)
 
     except Exception as e:
@@ -2550,7 +1932,7 @@ async def get_sds_export(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.get("/{company_id}/sdses/{sds_id}", response_model=GetSdsSds)
+@router.get("/{company_id}/sdses/{sds_id}", response_model=GetCompanySdsResponse)
 def get_company_sds(
     *,
     db: Session = Depends(deps.get_db),
@@ -2585,8 +1967,6 @@ def get_company_sds(
         # 自分以外の企業のデータを閲覧しようとしたらエラーを出す
         if current_user.company_id != sds.company_id:
             return JSONResponse(status_code=400, content="Bad Request",)
-
-        sds.assistant_logs = []
 
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
         if sds.created_user:

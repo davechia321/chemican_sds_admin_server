@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional
 
 from app.crud.base import CRUDBase
 from app.models.dynamic_list_result import DynamicListResult
@@ -10,7 +10,9 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session, joinedload, subqueryload
 
 
-class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate, DynamicListResultUpdate]):
+class CRUDDynamicListResult(
+    CRUDBase[DynamicListResult, DynamicListResultCreate, DynamicListResultUpdate]
+):
     def get_by_id(self, db: Session, *, id: int) -> Optional[DynamicListResult]:
         data = (
             db.query(DynamicListResult)
@@ -20,8 +22,12 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
         )
         return data
 
-
-    def get_multi_by_dynamic_list_id_and_company_id(self, db: Session, dynamic_list_id: int, company_id: str) -> List[DynamicListResult]:
+    def get_multi_by_dynamic_list_id_and_company_id(
+        self,
+        db: Session,
+        dynamic_list_id: int,
+        company_id: str,
+    ) -> List[DynamicListResult]:
         return (
             db.query(DynamicListResult)
             .options(
@@ -40,24 +46,22 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
             .all()
         )
 
-
-    def get_dynamic_list_result_count_by_list_id(self, db: Session, dynamic_list_id: int, company_id:str) -> int:
-        return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult.company_id==company_id,DynamicListResult.deleted_at.is_(None)).count()
-
+    def get_dynamic_list_result_count_by_list_id(self, db: Session, dynamic_list_id: int, company_id: str) -> int:
+        return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult.company_id == company_id, DynamicListResult.deleted_at.is_(None)).count()
 
     def get_latest_update_by_list_id(self, db: Session, dynamic_list_id: int, company_id: str) -> Optional[datetime]:
-        result = db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult.company_id==company_id).order_by(DynamicListResult.updated_at.desc()).first()
+        result = db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id,
+                                                    DynamicListResult.company_id == company_id).order_by(DynamicListResult.updated_at.desc()).first()
         if result:
             return result.updated_at
         return None
 
-
     def get_by_dynamic_list_id_and_sds_id(self, db: Session, dynamic_list_id: int, sds_id: str, show_deleted_at: bool = False) -> Optional[DynamicListResult]:
-        query = db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult.sds_id == sds_id)
+        query = db.query(DynamicListResult).filter(
+            DynamicListResult.dynamic_list_id == dynamic_list_id, DynamicListResult.sds_id == sds_id)
         if show_deleted_at is False:
             query = query.filter(DynamicListResult.deleted_at.is_(None))
         return query.first()
-
 
     def update(
         self,
@@ -79,18 +83,16 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
 
         return db_obj
 
-
     def delete(self, db: Session, *, id: int) -> DynamicListResult:
-        obj = db.query(DynamicListResult).filter(DynamicListResult.id == id).first()
+        obj = db.query(DynamicListResult).filter(
+            DynamicListResult.id == id).first()
         obj.deleted_at = datetime.now()
         db.flush()
 
         return obj
 
-
     def get_all_by_dynamic_list_id(self, db: Session, dynamic_list_id: int) -> List[DynamicListResult]:
         return db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id).all()
-
 
     def count(self, db: Session, *, company_id: Optional[str] = None) -> int:
         if company_id is None:
@@ -102,5 +104,6 @@ class CRUDDynamicListResult(CRUDBase[DynamicListResult, DynamicListResultCreate,
                 .filter(DynamicListResult.deleted_at.is_(None))
                 .count()
             )
+
 
 dynamic_list_result = CRUDDynamicListResult(DynamicListResult)

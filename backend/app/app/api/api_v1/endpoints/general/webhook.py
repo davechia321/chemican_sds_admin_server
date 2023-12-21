@@ -24,7 +24,7 @@ cloud_logger = CloudLogger()
 
 @router.post(
     "/subscription",
-    response_model=schemas.Company,
+    response_model=schemas.company.CompanyResponse,
 )
 async def update_company_subscription_phase(
     *,
