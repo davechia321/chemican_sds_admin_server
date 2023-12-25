@@ -44,7 +44,7 @@ def get_current_user(
     except (jwt.JWTError, ValidationError) as e:
         print(e)
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="無効なトークンです。再度ログインをしてください",
         )
 
