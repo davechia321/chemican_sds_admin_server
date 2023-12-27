@@ -6,22 +6,41 @@ from app.core.config import settings
 
 class PlanId(IntEnum):
     FREE = 0
+    TRIAL_100 = 100
+    TRIAL_300 = 300
+    TRIAL_500 = 500
     STARTER = 1000
+    STARTER_2500 = 1500
     GROWTH = 2000
+    GROWTH_5000 = 2500
+    GROWTH_7500 = 2750
     BUSINESS = 3000
     ENTERPRISE = 4000
 
-    def to_price_id(self):
+    def to_price_id(self) -> str:
         if self is self.FREE:
+            return settings.STRIPE_PRICE_FREE
+        if self is self.TRIAL_100:
+            return settings.STRIPE_PRICE_FREE
+        if self is self.TRIAL_300:
+            return settings.STRIPE_PRICE_FREE
+        if self is self.TRIAL_500:
             return settings.STRIPE_PRICE_FREE
         if self is self.STARTER:
             return settings.STRIPE_PRICE_STARTER
+        if self is self.STARTER_2500:
+            return settings.STRIPE_PRICE_STARTER
         if self is self.GROWTH:
+            return settings.STRIPE_PRICE_GROWTH
+        if self is self.GROWTH_5000:
+            return settings.STRIPE_PRICE_GROWTH
+        if self is self.GROWTH_7500:
             return settings.STRIPE_PRICE_GROWTH
         if self is self.BUSINESS:
             return settings.STRIPE_PRICE_BUSINESS
         if self is self.ENTERPRISE:
             return settings.STRIPE_PRICE_ENTERPRISE
+        return ""
 
     @classmethod
     def from_price_id(cls, price_id):
@@ -36,13 +55,25 @@ class PlanId(IntEnum):
         if price_id == settings.STRIPE_PRICE_ENTERPRISE:
             return cls.ENTERPRISE
 
-    def to_max_upload(self):
+    def to_max_upload(self) -> int:
         if self is self.FREE:
             return 10
+        if self is self.TRIAL_100:
+            return 100
+        if self is self.TRIAL_300:
+            return 300
+        if self is self.TRIAL_500:
+            return 500
         if self is self.STARTER:
             return 1000
+        if self is self.STARTER_2500:
+            return 2500
         if self is self.GROWTH:
             return 4000
+        if self is self.GROWTH_5000:
+            return 5000
+        if self is self.GROWTH_7500:
+            return 7500
         if self is self.BUSINESS:
             return 10000
         if self is self.ENTERPRISE:
@@ -53,9 +84,21 @@ class PlanId(IntEnum):
     def to_string(self) -> str:
         if self is self.FREE:
             return "無料プラン"
+        if self is self.TRIAL_100:
+            return "100枚プラン"
+        if self is self.TRIAL_300:
+            return "300枚プラン"
+        if self is self.TRIAL_500:
+            return "500枚プラン"
         if self is self.STARTER:
             return "スタータープラン"
+        if self is self.STARTER_2500:
+            return "スタータープラン"
         if self is self.GROWTH:
+            return "グロースプラン"
+        if self is self.GROWTH_5000:
+            return "グロースプラン"
+        if self is self.GROWTH_7500:
             return "グロースプラン"
         if self is self.BUSINESS:
             return "ビジネスプラン"
@@ -66,9 +109,21 @@ class PlanId(IntEnum):
     def to_quotation(self) -> str:
         if self is self.FREE:
             return ""
+        if self is self.TRIAL_100:
+            return ""
+        if self is self.TRIAL_300:
+            return ""
+        if self is self.TRIAL_500:
+            return ""
         elif self is self.STARTER:
             return settings.QUOTATION_STARTER
+        elif self is self.STARTER_2500:
+            return settings.QUOTATION_STARTER
         elif self is self.GROWTH:
+            return settings.QUOTATION_GROWTH
+        elif self is self.GROWTH_5000:
+            return settings.QUOTATION_GROWTH
+        elif self is self.GROWTH_7500:
             return settings.QUOTATION_GROWTH
         elif self is self.BUSINESS:
             return settings.QUOTATION_BUSINESS
