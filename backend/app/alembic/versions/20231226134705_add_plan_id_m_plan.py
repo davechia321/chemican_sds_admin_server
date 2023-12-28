@@ -1,7 +1,7 @@
 """add_plan_id_m_plan
 
 Revision ID: 6928b4e2ab68
-Revises: 65ddefb3f57b
+Revises: f54584cbc65e
 Create Date: 2023-12-26 13:47:05.166550
 
 """
@@ -10,7 +10,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = '6928b4e2ab68'
-down_revision = '65ddefb3f57b'
+down_revision = 'f54584cbc65e'
 branch_labels = None
 depends_on = None
 
