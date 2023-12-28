@@ -684,6 +684,72 @@ def create_subscribed_free_company():
 
 
 @pytest.fixture(scope="function")
+def create_subscribed_trial_100_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        phone=customer_company_phone,
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.TRIAL_100,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_subscribed_trial_300_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        phone=customer_company_phone,
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.TRIAL_300,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_subscribed_trial_500_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        phone=customer_company_phone,
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.TRIAL_500,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
 def create_subscribed_starter_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
@@ -706,6 +772,28 @@ def create_subscribed_starter_company():
 
 
 @pytest.fixture(scope="function")
+def create_subscribed_starter_2500_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        phone=customer_company_phone,
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.STARTER_2500,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
 def create_subscribed_growth_company():
     session = SessionLocal()
     company_in = schemas.CompanyCreate(
@@ -714,6 +802,50 @@ def create_subscribed_growth_company():
         customer_id=customer_company_customer_id,
         uuid=customer_company_uuid,
         plan_id=PlanId.GROWTH,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_subscribed_growth_5000_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        phone=customer_company_phone,
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.GROWTH_5000,
+        next_paid_at=datetime.datetime.fromtimestamp(1560000000),
+        subscription_id=customer_company_subscription_id,
+        subscribed_at=datetime.datetime.fromtimestamp(
+            customer_company_subscribed_at,),
+        renewed_at=datetime.datetime.fromtimestamp(
+            customer_company_renewed_at,),
+    )
+    company = crud.company.create(session, obj_in=company_in)  # noqa: F841
+    res = copy.deepcopy(company)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_subscribed_growth_7500_company():
+    session = SessionLocal()
+    company_in = schemas.CompanyCreate(
+        name="株式会社Before Test",
+        phone=customer_company_phone,
+        customer_id=customer_company_customer_id,
+        uuid=customer_company_uuid,
+        plan_id=PlanId.GROWTH_7500,
         next_paid_at=datetime.datetime.fromtimestamp(1560000000),
         subscription_id=customer_company_subscription_id,
         subscribed_at=datetime.datetime.fromtimestamp(
@@ -6362,6 +6494,54 @@ def mock_count_company_sdses_free_cannot_upload(mocker):
 
 
 @pytest.fixture(scope="function")
+def mock_count_company_sdses_trial_100_can_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=99,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_trial_100_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=100,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_trial_300_can_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=299,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_trial_300_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=300,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_trial_500_can_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=499,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_trial_500_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=500,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
 def mock_count_company_sdses_starter_can_upload(mocker):
     mocker.patch(
         "app.crud.sds.count_sdses", return_value=999,
@@ -6378,6 +6558,22 @@ def mock_count_company_sdses_starter_cannot_upload(mocker):
 
 
 @pytest.fixture(scope="function")
+def mock_count_company_sdses_starter_2500_can_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=2499,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_starter_2500_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=2500,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
 def mock_count_company_sdses_growth_can_upload(mocker):
     mocker.patch(
         "app.crud.sds.count_sdses", return_value=3999,
@@ -6389,6 +6585,38 @@ def mock_count_company_sdses_growth_can_upload(mocker):
 def mock_count_company_sdses_growth_cannot_upload(mocker):
     mocker.patch(
         "app.crud.sds.count_sdses", return_value=4000,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_growth_5000_can_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=4999,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_growth_5000_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=5000,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_growth_7500_can_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=7499,
+    )
+    yield
+
+
+@pytest.fixture(scope="function")
+def mock_count_company_sdses_growth_7500_cannot_upload(mocker):
+    mocker.patch(
+        "app.crud.sds.count_sdses", return_value=7500,
     )
     yield
 
