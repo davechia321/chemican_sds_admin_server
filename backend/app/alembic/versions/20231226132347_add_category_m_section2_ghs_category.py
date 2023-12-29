@@ -1,7 +1,7 @@
 """add_category_m_section2_ghs_category
 
 Revision ID: 65ddefb3f57b
-Revises: f54584cbc65e
+Revises: 6928b4e2ab68
 Create Date: 2023-12-26 13:23:47.151679
 
 """
@@ -10,7 +10,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = '65ddefb3f57b'
-down_revision = 'f54584cbc65e'
+down_revision = '6928b4e2ab68'
 branch_labels = None
 depends_on = None
 
