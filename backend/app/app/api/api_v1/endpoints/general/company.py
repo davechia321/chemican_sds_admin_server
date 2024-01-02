@@ -1900,17 +1900,20 @@ async def get_sds_export(
             sds_list = crud.sds.get_sdses_by_uuid(
                 db=db, uuid_list=sds_uuid_list)
             # 分析完了,編集中,完了のみエクスポート可
-            is_exportable = True
+            denied_sds_list = []
             for sds in sds_list:
                 if sds.status_id not in {
                     StatusId.SECOND_CHECK_DONE,
                     StatusId.PROCESSED,
                     StatusId.COMPLETED,
                 }:
-                    is_exportable = False
-                    break
-            if not is_exportable:
-                return JSONResponse(content={"detail": "分析完了していないデータはエクスポートできません"}, status_code=400)
+                    denied_sds_list.append({"uuid": sds.uuid, "name": sds.name})
+
+            if len(denied_sds_list) > 0:
+                return JSONResponse(content={
+                    "detail": "分析完了していないデータはエクスポートできません",
+                    "denied_sds_list": jsonable_encoder(denied_sds_list),
+                }, status_code=400)
 
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
