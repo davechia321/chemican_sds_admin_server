@@ -1190,10 +1190,10 @@ def delete_company_sdses(
             ]:
                 denied_sds_list.append({"uuid": sds.uuid, "name": sds.name})
 
-        if len(denied_sds_list) > 0:
+        if denied_sds_list:
             return JSONResponse(content={
                 "detail": "分析中のデータは削除できません",
-                "denied_sds_list": jsonable_encoder(denied_sds_list),
+                "denied_sds_list": denied_sds_list,
             }, status_code=400)
 
         sdses = crud.sds.updateDeletedAtBulk(
@@ -1916,10 +1916,10 @@ async def get_sds_export(
                 }:
                     denied_sds_list.append({"uuid": sds.uuid, "name": sds.name})
 
-            if len(denied_sds_list) > 0:
+            if denied_sds_list:
                 return JSONResponse(content={
                     "detail": "分析完了していないデータはエクスポートできません",
-                    "denied_sds_list": jsonable_encoder(denied_sds_list),
+                    "denied_sds_list": denied_sds_list,
                 }, status_code=400)
 
         if status_id_list is None:
