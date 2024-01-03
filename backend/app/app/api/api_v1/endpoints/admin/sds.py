@@ -888,13 +888,21 @@ def delete_company_sdses(
     try:
         sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
+        denied_sds_list = []
         for sds in sdses:
             if sds.status_id in [
                 StatusId.FIRST_CHECK_PROCESSING,
                 StatusId.FIRST_CHECK_DONE,
                 StatusId.SECOND_CHECK_PROCESSING,
             ]:
-                return JSONResponse(content="分析中のデータは削除できません", status_code=400)
+                denied_sds_list.append({"uuid": sds.uuid, "name": sds.name})
+
+        if denied_sds_list:
+            return JSONResponse(content={
+                "detail": "分析中のデータは削除できません",
+                "denied_sds_list": denied_sds_list
+            }, status_code=400)
+
         sdses = crud.sds.updateDeletedAtBulk(
             db=db, uuid_list=sds_uuid_list, deleted_at=datetime.now(),
         )
