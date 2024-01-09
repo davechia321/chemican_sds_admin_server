@@ -2175,7 +2175,7 @@ class Section2GHSCategoryId(IntEnum):
         if self is self.REPRODUCTIVE_TOXICITY_CATEGORY_5:
             return "区分5"
         if self is self.REPRODUCTIVE_TOXICITY_CATEGORY_ADDITIONAL:
-            return "追加区分"
+            return "追加区分に該当"
         if self is self.REPRODUCTIVE_TOXICITY_NOT_CATEGORY_ADDITIONAL:
             return "追加区分に該当なし"
         if self is self.REPRODUCTIVE_TOXICITY_NO_DATA:
