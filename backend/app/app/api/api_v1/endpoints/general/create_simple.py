@@ -19,17 +19,6 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
-def sanitize_filename(filename):
-    # Windowsでファイル名として使用できない文字を置換
-    return re.sub(r'[\\/*?:"<>|]', "", filename)
-
-
-def remove_last_pdf_extension(s: str) -> str:
-    if s.lower().endswith('.pdf'):
-        return s[:-4]
-    return s
-
-
 def zip_files(directory, zip_filename):
     with zipfile.ZipFile(zip_filename, 'w', zipfile.ZIP_DEFLATED, strict_timestamps=False) as zipf:
         for root, _, files in os.walk(directory):
@@ -52,7 +41,7 @@ def create_work_step_txt(temp_dir, sds, cas_count, cannot_create_count):
         f"3. 「リスクアセスメントシート」でM12セル「CAS番号から入力」をクリック\n"
     )
     
-    txt_file_path = os.path.join(temp_dir, "はじめに.txt")
+    txt_file_path = os.path.join(temp_dir, "readme.txt")
     with open(txt_file_path, 'w', encoding='utf-8') as txt_file:
         txt_file.write(content)
     
@@ -95,8 +84,7 @@ def get_create_simple_files(
 
                     # CAS番号の形式をチェック -> エクセル出力
                     if re.match(CAS_REGEX, cas.cas_number):
-                        name = sanitize_filename(remove_last_pdf_extension(sds.name))  # sds.nameをサニタイズします
-                        output_file_name = f"{cas.cas_number}_{name}.xlsm"
+                        output_file_name = f"{cas.cas_number}.xlsm"
                         output_file_path = os.path.join(temp_dir, output_file_name)
 
                         shutil.copy("create_simple.xlsm", output_file_path)
