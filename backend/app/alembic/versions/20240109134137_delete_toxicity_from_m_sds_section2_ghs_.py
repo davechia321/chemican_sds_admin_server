@@ -35,7 +35,7 @@ def upgrade():
     op.execute("UPDATE sds_section2_hazard SET hazard_id = 3029006 WHERE hazard_id = 3029007;")  # noqa: E501
     op.execute("UPDATE sds_section2_hazard SET hazard_id = 3029007 WHERE hazard_id = 3029008;")  # noqa: E501
 
-    op.execute("DELETE FROM m_sds_section2_ghs_category WHERE id=3029008;")
+    op.execute("DELETE FROM m_sds_section2_ghs_hazard WHERE id=3029008;")
     pass
 
 
