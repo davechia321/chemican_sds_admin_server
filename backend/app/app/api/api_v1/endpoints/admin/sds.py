@@ -55,7 +55,7 @@ def get_sdses(
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(None),
     page: Optional[int] = Query(None),
-    keywordList: List[str] = Query(default=[]),
+    keyword: str = Query(default=''),
     status_id_list: Optional[List[int]] = Query(None),
     company_id: str = Query(default=""),
     show_deleted_sds: bool = Query(default=False),
@@ -72,7 +72,7 @@ def get_sdses(
             limit = 15
             page = 0
 
-        keywordList = [re.escape(k.lower()) for k in keywordList]
+        keyword = re.escape(keyword.lower())
 
         sdses = crud.sds.get_sdses(
             db=db,
@@ -80,7 +80,7 @@ def get_sdses(
             limit=limit,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
-            keywordList=keywordList,
+            keyword=keyword,
             company_id=company_id,
             has_product=True,
             has_section1=False,
@@ -105,7 +105,7 @@ def get_sdses(
             company_id=company_id,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
-            keywordList=keywordList,
+            keyword=keyword,
         )
 
         return JSONResponse(content=jsonable_encoder({
