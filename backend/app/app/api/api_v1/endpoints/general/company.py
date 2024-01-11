@@ -1181,13 +1181,20 @@ def delete_company_sdses(
     try:
         sdses = crud.sds.get_sdses_by_uuid(db=db, uuid_list=sds_uuid_list,)
         # アルバイトの作業中のSDSが混ざってる場合は削除できないようにする
+        denied_sds_list = []
         for sds in sdses:
             if sds.status_id in [
                 StatusId.FIRST_CHECK_PROCESSING,
                 StatusId.FIRST_CHECK_DONE,
                 StatusId.SECOND_CHECK_PROCESSING,
             ]:
-                return JSONResponse(content="分析中のデータは削除できません", status_code=400)
+                denied_sds_list.append({"uuid": sds.uuid, "name": sds.name})
+
+        if denied_sds_list:
+            return JSONResponse(content={
+                "detail": "分析中のデータは削除できません",
+                "denied_sds_list": denied_sds_list,
+            }, status_code=400)
 
         sdses = crud.sds.updateDeletedAtBulk(
             db=db, uuid_list=sds_uuid_list, deleted_at=datetime.datetime.now(),
@@ -1900,17 +1907,20 @@ async def get_sds_export(
             sds_list = crud.sds.get_sdses_by_uuid(
                 db=db, uuid_list=sds_uuid_list)
             # 分析完了,編集中,完了のみエクスポート可
-            is_exportable = True
+            denied_sds_list = []
             for sds in sds_list:
                 if sds.status_id not in {
                     StatusId.SECOND_CHECK_DONE,
                     StatusId.PROCESSED,
                     StatusId.COMPLETED,
                 }:
-                    is_exportable = False
-                    break
-            if not is_exportable:
-                return JSONResponse(content={"detail": "分析完了していないデータはエクスポートできません"}, status_code=400)
+                    denied_sds_list.append({"uuid": sds.uuid, "name": sds.name})
+
+            if denied_sds_list:
+                return JSONResponse(content={
+                    "detail": "分析完了していないデータはエクスポートできません",
+                    "denied_sds_list": denied_sds_list,
+                }, status_code=400)
 
         if status_id_list is None:
             status_id_list = [StatusId.PROCESSED]
