@@ -6,10 +6,16 @@ import uuid
 
 import pytest
 from app import crud
-from app.constant.enum import PlanId, RoleId, Section2GHSItemId, StatusId, Section2GHSCategoryId
+from app.constant.enum import (
+    PlanId,
+    RoleId,
+    Section2GHSItemId,
+    StatusId,
+    Section2GHSCategoryId,
+)
 from app.core.config import settings
 from app.models import (Company, Sds, SdsProduct, SdsSection2, SdsSection3,
-                        SdsSection3Material, SdsSection9, User)
+                        SdsSection3Material)
 from app.schemas.company import CompanyUpdate
 from app.tests.constant.regex import pattern_customer_id, pattern_uuid
 from app.tests.constant.seed import (customer_company_other_user_department,
@@ -21,10 +27,7 @@ from app.tests.constant.seed import (customer_company_other_user_department,
                                      customer_company_sds_note,
                                      customer_company_sds_uuid,
                                      customer_company_subscription_id,
-                                     customer_company_user_department,
-                                     customer_company_user_phone,
-                                     customer_company_user_position)
-from app.tests.utils.utils import random_email, random_lower_string
+                                     )
 from fastapi.testclient import TestClient
 from google.cloud import storage
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
@@ -41,7 +44,7 @@ def test_get_company_sdses_success_with_keyword_from_name_column(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=消毒液",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=消毒液",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -80,7 +83,7 @@ def test_get_company_sdses_success_with_keyword_from_cas_number_column(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=123-111-4444",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=123-111-4444",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -119,7 +122,7 @@ def test_get_company_sdses_success_with_keyword_from_chemical_name_column(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=エタノール",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=エタノール",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -158,7 +161,7 @@ def test_get_company_sdses_success_with_keyword_from_filename_column(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=test",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -184,260 +187,6 @@ def test_get_company_sdses_success_with_keyword_from_filename_column(
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
-
-
-def test_get_company_sdses_success_with_filename_material_name_keyword(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=エタノール",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["sdses"]) == 1
-
-    for sds in response["sdses"]:
-        assert sds["name"] == create_sds_assort.name
-        assert sds["timestamp"] == create_sds_assort.timestamp
-        assert sds["company_id"] == create_sds_assort.company_id
-        assert sds[
-            "published_at"
-        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
-            "%Y-%m-%d"
-        )
-        assert sds["uuid"] == create_sds_assort.uuid
-        assert sds["updated_by"] == create_sds_assort.updated_by
-        assert sds["status_id"] == create_sds_assort.status_id
-        assert sds["note"] == create_sds_assort.note
-        assert sds["admin_note"] == create_sds_assort.admin_note
-
-        assert len(sds["assistant_logs"]) == 0
-        assert len(sds["sds_products"]) == 1
-
-
-def test_get_company_sdses_success_with_filename_cas_keyword(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=123-111-4444",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["sdses"]) == 1
-
-    for sds in response["sdses"]:
-        assert sds["name"] == create_sds_assort.name
-        assert sds["timestamp"] == create_sds_assort.timestamp
-        assert sds["company_id"] == create_sds_assort.company_id
-        assert sds[
-            "published_at"
-        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
-            "%Y-%m-%d"
-        )
-        assert sds["uuid"] == create_sds_assort.uuid
-        assert sds["updated_by"] == create_sds_assort.updated_by
-        assert sds["status_id"] == create_sds_assort.status_id
-        assert sds["note"] == create_sds_assort.note
-        assert sds["admin_note"] == create_sds_assort.admin_note
-
-        assert len(sds["assistant_logs"]) == 0
-        assert len(sds["sds_products"]) == 1
-
-
-def test_get_company_sdses_success_with_filename_product_name_keyword(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=test&keywordList=消毒",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["sdses"]) == 1
-
-    for sds in response["sdses"]:
-        assert sds["name"] == create_sds_assort.name
-        assert sds["timestamp"] == create_sds_assort.timestamp
-        assert sds["company_id"] == create_sds_assort.company_id
-        assert sds[
-            "published_at"
-        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
-            "%Y-%m-%d"
-        )
-        assert sds["uuid"] == create_sds_assort.uuid
-        assert sds["updated_by"] == create_sds_assort.updated_by
-        assert sds["status_id"] == create_sds_assort.status_id
-        assert sds["note"] == create_sds_assort.note
-        assert sds["admin_note"] == create_sds_assort.admin_note
-
-        assert len(sds["assistant_logs"]) == 0
-        assert len(sds["sds_products"]) == 1
-
-
-def test_get_company_sdses_success_with_cas_material_name_keyword(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=エタノール&keywordList=123-111-4444",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["sdses"]) == 1
-
-    for sds in response["sdses"]:
-        assert sds["name"] == create_sds_assort.name
-        assert sds["timestamp"] == create_sds_assort.timestamp
-        assert sds["company_id"] == create_sds_assort.company_id
-        assert sds[
-            "published_at"
-        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
-            "%Y-%m-%d"
-        )
-        assert sds["uuid"] == create_sds_assort.uuid
-        assert sds["updated_by"] == create_sds_assort.updated_by
-        assert sds["status_id"] == create_sds_assort.status_id
-        assert sds["note"] == create_sds_assort.note
-        assert sds["admin_note"] == create_sds_assort.admin_note
-
-        assert len(sds["assistant_logs"]) == 0
-        assert len(sds["sds_products"]) == 1
-
-
-def test_get_company_sdses_success_with_cas_product_name_keyword(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=消毒&keywordList=123-111-4444",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["sdses"]) == 1
-
-    for sds in response["sdses"]:
-        assert sds["name"] == create_sds_assort.name
-        assert sds["timestamp"] == create_sds_assort.timestamp
-        assert sds["company_id"] == create_sds_assort.company_id
-        assert sds[
-            "published_at"
-        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
-            "%Y-%m-%d"
-        )
-        assert sds["uuid"] == create_sds_assort.uuid
-        assert sds["updated_by"] == create_sds_assort.updated_by
-        assert sds["status_id"] == create_sds_assort.status_id
-        assert sds["note"] == create_sds_assort.note
-        assert sds["admin_note"] == create_sds_assort.admin_note
-
-        assert len(sds["assistant_logs"]) == 0
-        assert len(sds["sds_products"]) == 1
-
-
-def test_get_company_sdses_success_with_product_name_material_name_keyword(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=消毒&keywordList=エタノール",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["sdses"]) == 1
-
-    for sds in response["sdses"]:
-        assert sds["name"] == create_sds_assort.name
-        assert sds["timestamp"] == create_sds_assort.timestamp
-        assert sds["company_id"] == create_sds_assort.company_id
-        assert sds[
-            "published_at"
-        ] == create_sds_assort.published_at.strftime("%Y-%m-%d")
-        assert sds["revised_at"] == create_sds_assort.revised_at.strftime(
-            "%Y-%m-%d"
-        )
-        assert sds["uuid"] == create_sds_assort.uuid
-        assert sds["updated_by"] == create_sds_assort.updated_by
-        assert sds["status_id"] == create_sds_assort.status_id
-        assert sds["note"] == create_sds_assort.note
-        assert sds["admin_note"] == create_sds_assort.admin_note
-
-        assert len(sds["assistant_logs"]) == 0
-        assert len(sds["sds_products"]) == 1
-
-
-def test_get_company_sdses_fail_with_double_keyword(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    normal_user_token_headers,
-    db: Session,
-    teardown,
-) -> None:
-    r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=thisisnotmatch&keywordList=エタノール",  # noqa
-        headers=normal_user_token_headers,
-    )
-    response = r.json()
-
-    assert r.status_code == 200
-    assert len(response["sdses"]) == 0
 
 
 def test_get_company_sdses_fail_with_keyword(
@@ -451,7 +200,7 @@ def test_get_company_sdses_fail_with_keyword(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keywordList=no_data",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=no_data",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
