@@ -19,6 +19,11 @@ router = APIRouter()
 cloud_logger = CloudLogger()
 
 
+def sanitize_filename(filename):
+    # Windowsでファイル名として使用できない文字を置換
+    return re.sub(r'[\\/*?:"<>|]', "", filename)
+
+
 def remove_last_pdf_extension(s: str) -> str:
     if s.lower().endswith('.pdf'):
         return s[:-4]
@@ -31,7 +36,7 @@ def zip_files(directory, zip_filename):
             for file in files:
                 if file != os.path.basename(zip_filename):
                     file_path = os.path.join(root, file)
-                    encoded_file_name = file.encode('cp932', 'ignore').decode('cp932')
+                    encoded_file_name = file.encode('utf-8', 'ignore').decode('utf-8')
                     zipf.write(file_path, encoded_file_name)
 
 
@@ -90,7 +95,7 @@ def get_create_simple_files(
 
                     # CAS番号の形式をチェック -> エクセル出力
                     if re.match(CAS_REGEX, cas.cas_number):
-                        name = remove_last_pdf_extension(sds.name)
+                        name = sanitize_filename(remove_last_pdf_extension(sds.name))  # sds.nameをサニタイズします
                         output_file_name = f"{cas.cas_number}_{name}.xlsm"
                         output_file_path = os.path.join(temp_dir, output_file_name)
 
