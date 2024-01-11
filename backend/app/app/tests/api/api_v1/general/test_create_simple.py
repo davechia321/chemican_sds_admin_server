@@ -32,7 +32,7 @@ def test_export_create_simple_files_success(
     assert "application/zip" in r.headers["Content-Type"]
     # Zipファイルを解凍して、xlsmファイルが含まれるか確認
     zip_file = BytesIO(r.content)
-    file_name = "50-00-0_test.xlsm"
+    file_name = "50-00-0.xlsm"
     with ZipFile(zip_file) as zip:
         assert file_name in zip.namelist()
 
