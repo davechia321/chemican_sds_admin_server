@@ -300,14 +300,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_section15: bool = False,
         has_assistant_log: bool = False,
         has_assistant_log_cross_check: bool = False,
-        has_assistant_cannot_assort: bool = False,
+        has_assistant_log_cannot_analysis: bool = False,
         has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
-        commonUuidList = self.get_uuid_by_keywords(
-            db, keyword=keyword)
-
+        commonUuidList = set()
+        if keyword != '':
+            commonUuidList = self.get_uuid_by_keywords(db, keyword=keyword)
         subquery = (
             db.query(Sds)
             .join(Sds.company)
@@ -330,8 +330,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             case([(Company.plan_id == 0, 1)], else_=2,),
             Sds.created_at.asc(),
             Sds.id.asc(),
-        ).all()
-        id_list = [x.uuid for x in subquery[skip: skip + limit]]
+        ).limit(limit).offset(skip).all()
+        id_list = [x.uuid for x in subquery]
+
         db.commit()
 
         getQuery = (db.query(Sds)
@@ -364,7 +365,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_assistant_cannot_assort is True:
+        if has_assistant_log_cannot_analysis is True:
             getQuery = getQuery.options(subqueryload(
                 Sds.assistant_log_cannot_analysis))
         if has_product is True:
@@ -564,8 +565,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         show_deleted_sds: bool = False,
     ) -> int:
         # 検索条件に合致するSDSのUUIDを取得する
-        commonUuidList = self.get_uuid_by_keywords(
-            db, keyword=keyword)
+        commonUuidList = set()
+        if keyword != '':
+            commonUuidList = self.get_uuid_by_keywords(db, keyword=keyword)
 
         subquery = (
             db.query(Sds)
