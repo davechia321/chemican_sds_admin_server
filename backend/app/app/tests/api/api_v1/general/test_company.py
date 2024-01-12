@@ -44,7 +44,7 @@ def test_get_company_sdses_success_with_keyword_from_name_column(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=消毒液",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=消毒液&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_user_reanalysis_comment=true",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -83,7 +83,7 @@ def test_get_company_sdses_success_with_keyword_from_cas_number_column(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=123-111-4444",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=123-111-4444&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_user_reanalysis_comment=true",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -122,7 +122,7 @@ def test_get_company_sdses_success_with_keyword_from_chemical_name_column(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=エタノール",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=エタノール&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_user_reanalysis_comment=true",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -161,7 +161,7 @@ def test_get_company_sdses_success_with_keyword_from_filename_column(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=test",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=test&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_user_reanalysis_comment=true",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -200,7 +200,7 @@ def test_get_company_sdses_fail_with_keyword(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=no_data",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?keyword=no_data&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_user_reanalysis_comment=true",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -1950,7 +1950,7 @@ def test_analyze_sds_success(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
 
@@ -2026,7 +2026,7 @@ def test_analyze_sds_fail_with_request_from_other_company(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
 
