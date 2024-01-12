@@ -3,7 +3,7 @@ from typing import Optional
 from app.crud.base import CRUDBase
 from app.models.dynamic_list import DynamicList
 from app.schemas.dynamic_list import DynamicListCreate, DynamicListUpdate
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 
 class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate]):  # noqa E501
@@ -32,7 +32,7 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
         return data
 
     def get_multi(self, db: Session, *, limit: Optional[int] = None, skip: Optional[int] = None) -> list[DynamicList]:  # noqa E501
-        query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None))  # noqa
+        query = db.query(DynamicList).filter(DynamicList.deleted_at.is_(None)).options(joinedload(DynamicList.company))  # noqa
 
         if skip is not None:
             query = query.offset(skip)
@@ -49,6 +49,7 @@ class CRUDDynamicList(CRUDBase[DynamicList, DynamicListCreate, DynamicListUpdate
             db.query(DynamicList)
             .filter(DynamicList.company_id == company_id)
             .filter(DynamicList.deleted_at.is_(None))  # noqa
+            .options(joinedload(DynamicList.company))
             .offset(skip)
             .limit(limit)
             .all()
