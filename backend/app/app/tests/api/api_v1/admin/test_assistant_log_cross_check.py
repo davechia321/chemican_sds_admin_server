@@ -2,7 +2,8 @@ import datetime
 
 import pytest
 from app import crud
-from app.constant.enum import StatusId, Section2GHSItemId, Section2GHSCategoryId
+from app.constant.enum import (Section2GHSCategoryId, Section2GHSItemId,
+                               StatusId)
 from app.core.config import settings
 from fastapi.testclient import TestClient
 
@@ -288,7 +289,7 @@ def test_admin_update_sdses_with_assistant_log_start_success_with_supervisor_use
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:
@@ -482,7 +483,7 @@ def test_admin_update_cross_checking_log_to_assistant_done(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:
@@ -540,7 +541,7 @@ def test_admin_update_cross_checking_log_to_assistant_checking(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:

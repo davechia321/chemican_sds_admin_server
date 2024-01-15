@@ -59,6 +59,22 @@ def get_sdses(
     status_id_list: Optional[List[int]] = Query(None),
     company_id: str = Query(default=""),
     show_deleted_sds: bool = Query(default=False),
+    has_product: bool = Query(default=False),
+    has_section1: bool = Query(default=False),
+    has_section2: bool = Query(default=False),
+    has_section3: bool = Query(default=False),
+    has_section8: bool = Query(default=False),
+    has_section8_acgih: bool = Query(default=False),
+    has_section8_jsoh: bool = Query(default=False),
+    has_section8_dnel_dmel: bool = Query(default=False),
+    has_section9: bool = Query(default=False),
+    has_section14: bool = Query(default=False),
+    has_section15: bool = Query(default=False),
+    has_assistant_log: bool = Query(default=False),
+    has_assistant_log_cross_check: bool = Query(default=False),
+    has_assistant_log_cannot_analysis: bool = Query(default=False),
+    has_user_reanalysis_comment: bool = Query(default=False),
+    has_sds_type: bool = Query(default=False),
     current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
@@ -71,7 +87,6 @@ def get_sdses(
         if current_user.role_id == RoleId.ASSISTANT:
             limit = 15
             page = 0
-
         keyword = re.escape(keyword.lower())
 
         sdses = crud.sds.get_sdses(
@@ -82,22 +97,22 @@ def get_sdses(
             show_deleted_sds=show_deleted_sds,
             keyword=keyword,
             company_id=company_id,
-            has_product=True,
-            has_section1=False,
-            has_section2=False,
-            has_section3=True,
-            has_section8=False,
-            has_section8_acgih=False,
-            has_section8_jsoh=False,
-            has_section8_dnel_dmel=False,
-            has_section9=False,
-            has_section14=False,
-            has_section15=False,
-            has_assistant_log=True,
-            has_assistant_log_cross_check=True,
-            has_assistant_cannot_assort=True,
-            has_user_reanalysis_comment=True,
-            has_sds_type=True,
+            has_product=has_product,
+            has_section1=has_section1,
+            has_section2=has_section2,
+            has_section3=has_section3,
+            has_section8=has_section8,
+            has_section8_acgih=has_section8_acgih,
+            has_section8_jsoh=has_section8_jsoh,
+            has_section8_dnel_dmel=has_section8_dnel_dmel,
+            has_section9=has_section9,
+            has_section14=has_section14,
+            has_section15=has_section15,
+            has_assistant_log=has_assistant_log,
+            has_assistant_log_cross_check=has_assistant_log_cross_check,
+            has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis,
+            has_user_reanalysis_comment=has_user_reanalysis_comment,
+            has_sds_type=has_sds_type,
         )
 
         total = crud.sds.count_sdses(
@@ -170,7 +185,7 @@ def get_sds(
             has_section15=True,
             has_assistant_log=True,
             has_assistant_log_cross_check=True,
-            has_assistant_cannot_assort=True,
+            has_assistant_log_cannot_analysis=True,
             has_user_reanalysis_comment=True,
             has_sds_type=True,
         )
@@ -332,7 +347,7 @@ async def update_sds(
             has_section15=True,
             has_assistant_log=False,
             has_assistant_log_cross_check=False,
-            has_assistant_cannot_assort=False,
+            has_assistant_log_cannot_analysis=False,
             has_user_reanalysis_comment=False,
             has_sds_type=False,
         )
@@ -827,7 +842,7 @@ async def update_sds(
             has_section15=True,
             has_assistant_log=False,
             has_assistant_log_cross_check=False,
-            has_assistant_cannot_assort=False,
+            has_assistant_log_cannot_analysis=False,
             has_user_reanalysis_comment=False,
             has_sds_type=False,
         )
