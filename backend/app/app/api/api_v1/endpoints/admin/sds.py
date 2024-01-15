@@ -185,7 +185,7 @@ def get_sds(
             has_section15=True,
             has_assistant_log=True,
             has_assistant_log_cross_check=True,
-            has_assistant_cannot_assort=True,
+            has_assistant_log_cannot_analysis=True,
             has_user_reanalysis_comment=True,
             has_sds_type=True,
         )
@@ -347,7 +347,7 @@ async def update_sds(
             has_section15=True,
             has_assistant_log=False,
             has_assistant_log_cross_check=False,
-            has_assistant_cannot_assort=False,
+            has_assistant_log_cannot_analysis=False,
             has_user_reanalysis_comment=False,
             has_sds_type=False,
         )
@@ -842,7 +842,7 @@ async def update_sds(
             has_section15=True,
             has_assistant_log=False,
             has_assistant_log_cross_check=False,
-            has_assistant_cannot_assort=False,
+            has_assistant_log_cannot_analysis=False,
             has_user_reanalysis_comment=False,
             has_sds_type=False,
         )

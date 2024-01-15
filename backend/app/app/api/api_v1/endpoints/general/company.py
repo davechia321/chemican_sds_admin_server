@@ -1262,7 +1262,7 @@ async def update_sds(
             has_section15=True,
             has_assistant_log=False,
             has_assistant_log_cross_check=False,
-            has_assistant_cannot_assort=False,
+            has_assistant_log_cannot_analysis=False,
             has_sds_type=False,
         )
         if prev_sds is None:
@@ -1751,7 +1751,7 @@ async def update_sds(
             has_section15=True,
             has_assistant_log=False,
             has_assistant_log_cross_check=False,
-            has_assistant_cannot_assort=False,
+            has_assistant_log_cannot_analysis=False,
             has_sds_type=False,
         )
 
@@ -1978,7 +1978,7 @@ def get_company_sds(
             has_section15=True,
             has_assistant_log=False,
             has_assistant_log_cross_check=True,
-            has_assistant_cannot_assort=False,
+            has_assistant_log_cannot_analysis=False,
             has_sds_type=False,
         )
         if sds is None:

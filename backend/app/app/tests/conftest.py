@@ -8,8 +8,9 @@ import pytest
 import requests
 from app import crud, schemas
 from app.constant.constant import LIMITED_LOGIN_WEEKS
-from app.constant.enum import (LanguageId, PlanId, RoleId, Section2GHSItemId,
-                               Section2GHSCategoryId, StatusId)
+from app.constant.enum import (LanguageId, PlanId, RoleId,
+                               Section2GHSCategoryId, Section2GHSItemId,
+                               StatusId)
 from app.core.config import settings
 from app.db.session import SessionLocal
 from app.main import app
@@ -48,7 +49,6 @@ from app.models.sds_type import SdsType
 from app.models.user import User
 from app.models.user_reanalysis_comment import UserReanalysisComment
 from app.models.whitelist_ip import WhitelistIp
-from app.tests.constant.sds import sds_data
 from app.tests.constant.seed import (assistant_user2_department,
                                      assistant_user2_email,
                                      assistant_user2_name,
@@ -116,7 +116,6 @@ from app.tests.constant.seed import (assistant_user2_department,
                                      supervisor_user_phone,
                                      supervisor_user_position,
                                      supervisor_user_uuid)
-from app.tests.plugin.response import MockResponse
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
 from botocore import stub
@@ -1587,7 +1586,7 @@ def create_sds_processed() -> Sds:
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -2105,7 +2104,7 @@ def create_sdses_assort_done():
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sdses)
@@ -2411,7 +2410,7 @@ def create_sds_assort() -> Sds:
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:
@@ -2470,7 +2469,7 @@ def create_sds_first_check_processing_nodata():
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -2740,7 +2739,7 @@ def create_sds_first_check_processing():
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -3010,7 +3009,7 @@ def create_sds_first_check_done():
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -3314,7 +3313,7 @@ def create_sds_second_check_done() -> Sds:
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -3618,7 +3617,7 @@ def create_sds_second_check_done2() -> Sds:
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -3886,7 +3885,7 @@ def create_sds_analisys_processed():
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -3949,7 +3948,7 @@ def create_sds_uploading():
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -4216,7 +4215,7 @@ def create_other_company_sds_assort_done():
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )  # noqa: F841
     res = copy.deepcopy(sds)
@@ -6410,22 +6409,6 @@ def mock_google_storage_upload_success(mocker):
 @pytest.fixture(scope="function")
 def mock_google_storage_upload_fail(mocker):
     mocker.patch("app.crud.crud_storage.upload", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_get_scan_data(mocker):
-    response = MockResponse(json_data=sds_data, status_code=200)
-
-    mocker.patch("requests.post", return_value=response)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_get_scan_data_bad_request(mocker):
-    response = MockResponse(json_data="Bad Request", status_code=400)
-
-    mocker.patch("requests.post", return_value=response)
     yield
 
 

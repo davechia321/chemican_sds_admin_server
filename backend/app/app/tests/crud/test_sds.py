@@ -4,11 +4,12 @@ from typing import Optional
 import pytest
 from app import crud
 from app.constant.enum import Section2GHSCategoryId, Section2GHSItemId
-from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3, SdsSection3Material,
-                        SdsSection8ACGIH, SdsSection8ACGIHMaterial,
-                        SdsSection8DNELDMEL, SdsSection8DNELDMELMaterial,
-                        SdsSection8JSOH, SdsSection8JSOHMaterial,
-                        SdsSection15, SdsSection15Material)
+from app.models import (Sds, SdsProduct, SdsSection2, SdsSection3,
+                        SdsSection3Material, SdsSection8ACGIH,
+                        SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
+                        SdsSection8DNELDMELMaterial, SdsSection8JSOH,
+                        SdsSection8JSOHMaterial, SdsSection15,
+                        SdsSection15Material)
 from sqlalchemy.orm import Session, subqueryload
 
 
@@ -36,7 +37,7 @@ def test_get_sds(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:

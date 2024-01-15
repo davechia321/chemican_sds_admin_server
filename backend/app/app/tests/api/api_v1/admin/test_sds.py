@@ -374,7 +374,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:
@@ -1611,7 +1611,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:
@@ -2210,7 +2210,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:
@@ -2806,7 +2806,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:
@@ -3482,7 +3482,7 @@ def test_admin_update_admin_sds_assistant_log_crosscheck_success_with_supervisor
         has_section15=True,
         has_assistant_log=True,
         has_assistant_log_cross_check=True,
-        has_assistant_cannot_assort=True,
+        has_assistant_log_cannot_analysis=True,
         has_sds_type=True,
     )
     if sds is None:
@@ -3716,7 +3716,7 @@ def test_admin_get_sdses_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_cannot_assort=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_log_cannot_analysis=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -3737,7 +3737,7 @@ def test_admin_get_sdses_success_with_limit(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=50&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_cannot_assort=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=50&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_log_cannot_analysis=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -3758,7 +3758,7 @@ def test_admin_get_sdses_success_with_page(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=3&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_cannot_assort=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=3&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_log_cannot_analysis=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
         headers=superuser_token_headers,
     )
     response = r.json()
@@ -3779,7 +3779,7 @@ def test_admin_get_sdses_fail_with_normal_user(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_cannot_assort=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_log_cannot_analysis=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
         headers=normal_user_token_headers,
     )
     assert r.status_code == 403
@@ -3798,7 +3798,7 @@ def test_admin_get_sdses_fail_with_success_with_assistant(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_cannot_assort=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=15&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_log_cannot_analysis=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()
@@ -3820,7 +3820,7 @@ def test_admin_get_sdses_fail_with_success_with_assistant_with_limit(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=50&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_cannot_assort=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses?limit=50&page=0&status_id_list=20000&has_product=true&has_section1=false&has_section2=false&has_section3=true&has_section8=false&has_section8_acgih=false&has_section8_jsoh=false&has_section8_dnel_dmel=false&has_section9=false&has_section14=false&has_section15=false&has_assistant_log=false&has_assistant_log_cross_check=false&has_assistant_log_cannot_analysis=true&has_user_reanalysis_comment=true&has_sds_type=true",  # noqa
         headers=assistant_user_token_headers,
     )
     response = r.json()

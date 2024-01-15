@@ -44,7 +44,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_section15: bool = False,
         has_assistant_log: bool = False,
         has_assistant_log_cross_check: bool = False,
-        has_assistant_cannot_assort: bool = False,
+        has_assistant_log_cannot_analysis: bool = False,
         has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
         is_order_by_desc: bool = False,
@@ -80,7 +80,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     )
                 )
             )
-        if has_assistant_cannot_assort is True:
+        if has_assistant_log_cannot_analysis is True:
             query = query.options(subqueryload(
                 Sds.assistant_log_cannot_analysis))
         if has_product is True:

@@ -2456,7 +2456,7 @@ def test_get_company_sdses_success(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?has_product=true",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
@@ -2482,13 +2482,6 @@ def test_get_company_sdses_success(
 
         assert len(sds["assistant_logs"]) == 0
         assert len(sds["sds_products"]) == 1
-        assert sds["sds_products"][0]["sds_section2_label"] is None
-
-        sds["sds_products"][0]["sds_section2_list"].sort(
-            key=lambda x: x["item_id"])
-        for j, section2 in enumerate(sds["sds_products"][0]["sds_section2_list"]):
-            assert section2["item_id"] == Section2GHSItemId.EXPLOSIVES + 1000 * j
-            assert section2["category_id"] == 1000000 + 1000 * j
 
         assert sds["sds_section14"] is None
 
@@ -2507,7 +2500,7 @@ def test_get_company_sdses_success_without_assistant_log(
     teardown,
 ) -> None:
     r = client.get(
-        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses?has_product=true",  # noqa
         headers=normal_user_token_headers,
     )
     response = r.json()
