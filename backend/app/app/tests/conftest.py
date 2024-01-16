@@ -6049,7 +6049,7 @@ def mock_webhook_payment_intent_succeed(mocker):
                                 "amount_excluding_tax": 50000,
                                 "currency": "jpy",
                                 "description": """
-                                    1 × SDS_500枚プラン (at ¥50,000 / month)
+                                    1 × SDS_500件プラン (at ¥50,000 / month)
                                 """,
                                 "discount_amounts": [],
                                 "discountable": True,
