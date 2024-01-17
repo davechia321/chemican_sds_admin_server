@@ -21,7 +21,7 @@ class SdsSectionUpdatedByAi(BaseModel):
 
     id = Column(
         Integer,
-        Sequence("sds_section2_label_id_seq", start=1),
+        Sequence("sds_section_updated_by_ai_id_seq", start=1),
         autoincrement=True,
         primary_key=True,
         nullable=False,
