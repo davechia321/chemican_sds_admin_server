@@ -12,6 +12,7 @@ from app.models import (Sds, SdsProduct, SdsSection1Importer,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
                         SdsSection15Material)
+from app import schemas
 from app.schemas.sds import SdsCreate, SdsUpdate
 from app.schemas.sds_product import SdsProductCreate, SdsProductUpdate
 from app.schemas.sds_section1 import (SdsSection1ImporterUpdate,
@@ -432,14 +433,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds
 
-    def create_product(
-        self, db: Session, *, sds_id: str, obj_in: SdsProductCreate
-    ) -> SdsProduct:
-        sds_product = SdsProduct(
+    def create_sds_products(
+        self,
+        db: Session,
+        list_obj_in: List[SdsProductCreate],
+    ) -> List[SdsProduct]:
+        sds_products = [SdsProduct(
             name=obj_in.name,
             sds_id=obj_in.sds_id,
             sds_section2_label=SdsSection2Label(
-                sds_id=sds_id,
+                sds_id=obj_in.sds_id,
                 bomb=obj_in.sds_section2_label.bomb,
                 fire=obj_in.sds_section2_label.fire,
                 fire_circle=obj_in.sds_section2_label.fire_circle,
@@ -457,15 +460,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     sds_product_id=None,
                     item_id=section2.item_id,
                     category_id=section2.category_id,
-                    sds_section2_hazard_list=[
-                        SdsSection2Hazard(
-                            id=hazard.id,
-                            sds_id=obj_in.sds_id,
-                            sds_section2_id=hazard.sds_section2_id,
-                            hazard_id=hazard.hazard_id,
-                            deleted_at=hazard.deleted_at,
-                        ) for hazard in section2.sds_section2_hazard_list
-                    ],
+                    sds_section2_hazard_list=[],
                     deleted_at=None,
                 )
                 for section2 in obj_in.sds_section2_list
@@ -475,240 +470,64 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 sds_id=obj_in.sds_section3.sds_id,
                 sds_product_id=obj_in.sds_section3.sds_product_id,
                 composition_id=obj_in.sds_section3.composition_id,
-                material_list=[
-                    SdsSection3Material(
-                        sds_id=sds_id,
-                        material_name=ss3.material_name,
-                        concentration=ss3.concentration,
-                        encs_number=ss3.encs_number,
-                        ishl_number=ss3.ishl_number,
-                        concentration_inequality_sign=ss3.concentration_inequality_sign,  # noqa E501
-                        concentration_unit=ss3.concentration_unit,
-                        concentration_min=ss3.concentration_min,
-                        concentration_max=ss3.concentration_max,
-                        cas_list=[
-                            SdsSection3Cas(
-                                sds_id=sds_id,
-                                cas_number=c.cas_number,
-                            )
-                            for c in ss3.cas_list
-                        ],
-                    )
-                    for ss3 in obj_in.sds_section3.material_list
-                ],
+                material_list=[],
             ),
-            sds_section1_importers=[
-                SdsSection1Importer(
-                    sds_id=sds_id,
-                    name=ssi.name,
-                    address=ssi.address,
-                    phone=ssi.phone,
-                    email=ssi.email,
-                )
-                for ssi in obj_in.sds_section1_importers
-            ],
-            sds_section1_manufacturers=[
-                SdsSection1Manufacturer(
-                    sds_id=sds_id,
-                    name=ssm.name,
-                    address=ssm.address,
-                    phone=ssm.phone,
-                    email=ssm.email,
-                )
-                for ssm in obj_in.sds_section1_manufacturers
-            ],
-            sds_section8_jsoh_list=[
-                SdsSection8JSOH(
-                    sds_id=sds_id,
-                    category_concentration_id=section8.category_concentration_id,  # noqa E501
-                    category_dust_id=section8.category_dust_id,
-                    category_dust_respirable_id=section8.category_dust_respirable_id,  # noqa E501
-                    concentration=section8.concentration,
-                    concentration_note=section8.concentration_note,
-                    concentration_unit=section8.concentration_unit,
-                    amount=section8.amount,
-                    amount_note=section8.amount_note,
-                    amount_unit=section8.amount_unit,
-                    other=section8.other,
-                    material_list=[
-                        SdsSection8JSOHMaterial(
-                            sds_id=sds_id,
-                            material_name=material.material_name,
-                            cas_list=[
-                                SdsSection8JSOHCas(
-                                    sds_id=sds_id,
-                                    cas_number=cas.cas_number,
-                                )
-                                for cas in material.cas_list
-                            ],
-                        )
-                        for material in section8.material_list
-                    ],
-                )
-                for section8 in obj_in.sds_section8_jsoh_list
-            ],
-            sds_section8_dnel_dmel_list=[
-                SdsSection8DNELDMEL(
-                    sds_id=sds_id,
-                    category_user_id=section8.category_user_id,
-                    category_term_id=section8.category_term_id,
-                    category_dust_route_id=section8.category_dust_route_id,
-                    category_measurement_id=section8.category_measurement_id,
-                    concentration=section8.concentration,
-                    concentration_note=section8.concentration_note,
-                    concentration_unit=section8.concentration_unit,
-                    amount=section8.amount,
-                    amount_note=section8.amount_note,
-                    amount_unit=section8.amount_unit,
-                    other=section8.other,
-                    material_list=[
-                        SdsSection8DNELDMELMaterial(
-                            sds_id=sds_id,
-                            material_name=material.material_name,
-                            cas_list=[
-                                SdsSection8DNELDMELCas(
-                                    sds_id=sds_id,
-                                    cas_number=cas.cas_number,
-                                )
-                                for cas in material.cas_list
-                            ],
-                        )
-                        for material in section8.material_list
-                    ],
-                )
-                for section8 in obj_in.sds_section8_dnel_dmel_list
-            ],
-            sds_section8_acgih_list=[
-                SdsSection8ACGIH(
-                    sds_id=sds_id,
-                    category_id=section8.category_id,
-                    concentration=section8.concentration,
-                    concentration_note=section8.concentration_note,
-                    concentration_unit=section8.concentration_unit,
-                    amount=section8.amount,
-                    amount_note=section8.amount_note,
-                    amount_unit=section8.amount_unit,
-                    other=section8.other,
-                    material_list=[
-                        SdsSection8ACGIHMaterial(
-                            sds_id=sds_id,
-                            material_name=material.material_name,
-                            cas_list=[
-                                SdsSection8ACGIHCas(
-                                    sds_id=sds_id,
-                                    cas_number=cas.cas_number,
-                                )
-                                for cas in material.cas_list
-                            ],
-                        )
-                        for material in section8.material_list
-                    ],
-                )
-                for section8 in obj_in.sds_section8_acgih_list
-            ],
-            sds_section9_list=[
-                SdsSection9(
-                    sds_id=sds_id,
-                    condition=section9.condition,
-                    flash_point=section9.flash_point,
-                    physical_condition=section9.physical_condition,
-                    form=section9.form,
-                    measurement_method=section9.measurement_method,
-                )
-                for section9 in obj_in.sds_section9_list
-            ],
-            sds_section9_flash_point_list=[
-                SdsSection9FlashPoint(
-                    sds_id=sds_id,
-                    flash_point=flash_point.flash_point,
-                    flash_point_unit=flash_point.flash_point_unit,
-                    flash_point_min=flash_point.flash_point_min,
-                    flash_point_max=flash_point.flash_point_max,
-                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
-                    measurement_method=flash_point.measurement_method,
-                )
-                for flash_point in obj_in.sds_section9_flash_point_list
-            ],
-            sds_section9_boiling_point_list=[
-                SdsSection9BoilingPoint(
-                    sds_id=sds_id,
-                    boiling_point=boiling_point.boiling_point,
-                    boiling_point_unit=boiling_point.boiling_point_unit,
-                    boiling_point_min=boiling_point.boiling_point_min,
-                    boiling_point_max=boiling_point.boiling_point_max,
-                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
-                    measurement_method=boiling_point.measurement_method,
-                )
-                for boiling_point in obj_in.sds_section9_boiling_point_list
-            ],
-            sds_section15_list=[
-                SdsSection15(
-                    sds_id=sds_id,
-                    sds_product_id=0,
-                    law_id=section15.law_id,
-                    regulation1_id=section15.regulation1_id,
-                    regulation2_id=section15.regulation2_id,
-                    regulation3_id=section15.regulation3_id,
-                    regulation4_id=section15.regulation4_id,
-                    regulation5_id=section15.regulation5_id,
-                    applicable=section15.applicable,
-                    material_list=[
-                        SdsSection15Material(
-                            sds_id=sds_id,
-                            material_name=material.material_name,
-                            cas_list=[
-                                SdsSection15Cas(
-                                    sds_id=sds_id,
-                                    cas_number=cas.cas_number,
-                                )
-                                for cas in material.cas_list
-                            ],
-                        )
-                        for material in section15.material_list
-                    ],
-                )
-                for section15 in obj_in.sds_section15_list
-            ],
-        )
+            sds_section1_importers=[],
+            sds_section1_manufacturers=[],
+            sds_section8_jsoh_list=[],
+            sds_section8_dnel_dmel_list=[],
+            sds_section8_acgih_list=[],
+            sds_section9_list=[],
+            sds_section9_flash_point_list=[],
+            sds_section9_boiling_point_list=[],
+            sds_section15_list=[],
+        ) for obj_in in list_obj_in]
 
-        db.add(sds_product)
+        db.add_all(sds_products)
         db.flush()
 
-        return sds_product
+        return sds_products
 
     def create_section1_manufacturers(
-        self, db: Session, sds_id: str, sds_product_id: int,
-    ) -> SdsSection1Manufacturer:
-        sds_section1_manufacturer = SdsSection1Manufacturer(
-            sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            name="-",
-            address="-",
-            phone="-",
-            email="-",
-        )
+        self,
+        db: Session,
+        list_obj_in: List[schemas.SdsSection1ManufacturerCreate],
+    ) -> List[SdsSection1Manufacturer]:
 
-        db.add(sds_section1_manufacturer)
+        sds_section1_manufacturers = [SdsSection1Manufacturer(
+            sds_id=obj_in.sds_id,
+            sds_product_id=obj_in.sds_product_id,
+            name=obj_in.name,
+            address=obj_in.address,
+            phone=obj_in.phone,
+            email=obj_in.email,
+            deleted_at=obj_in.deleted_at,
+        ) for obj_in in list_obj_in]
+
+        db.add_all(sds_section1_manufacturers)
         db.flush()
 
-        return sds_section1_manufacturer
+        return sds_section1_manufacturers
 
     def create_section1_importers(
-        self, db: Session, sds_id: str, sds_product_id: int,
-    ) -> SdsSection1Importer:
-        sds_section1_importer = SdsSection1Importer(
-            sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            name="-",
-            address="-",
-            phone="-",
-            email="-",
-        )
+        self,
+        db: Session,
+        list_obj_in: List[schemas.SdsSection1ImporterCreate],
+    ) -> List[SdsSection1Importer]:
+        sds_section1_importers = [SdsSection1Importer(
+            sds_id=obj_in.sds_id,
+            sds_product_id=obj_in.sds_product_id,
+            name=obj_in.name,
+            address=obj_in.address,
+            phone=obj_in.phone,
+            email=obj_in.email,
+            deleted_at=obj_in.deleted_at,
+        ) for obj_in in list_obj_in]
 
-        db.add(sds_section1_importer)
+        db.add_all(sds_section1_importers)
         db.flush()
 
-        return sds_section1_importer
+        return sds_section1_importers
 
     def create_section3_material(
         self, db: Session, sds_id: str, sds_section3_id: int,
