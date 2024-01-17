@@ -2,6 +2,7 @@ import os
 import re
 from datetime import datetime
 from typing import Any, List, Optional
+from datetime import timedelta
 
 import requests
 from app import crud, schemas
@@ -10,6 +11,7 @@ from app.constant.constant import LIMIT, SPECIFIC_WITHIN_MINUTES
 from app.constant.enum import RoleId, StatusId
 from app.core.config import settings
 from app.models.user import User
+from app.core.security import generate_jwt_token
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.slack import sendSlackNotification
 from app.schemas.assistant_log import AssistantLogBase, AssistantLogCreate
@@ -53,6 +55,10 @@ def start_analysis(
         if len(sds_list) == 0:
             return JSONResponse(content={"data": "該当するSDSがありません"}, status_code=200)
         
+        access_token = generate_jwt_token(
+            uuid=settings.BOT_USER_UUID,
+            delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        )
         headers = {
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json",
