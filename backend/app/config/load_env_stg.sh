@@ -68,3 +68,4 @@ export EMAILS_FROM_EMAIL="info.stg@sdsocr.com"
 export EMAILS_FROM_NAME="Chemican(staging)"
 
 export CLOUD_TASKS_DYNAMIC_LIST_QUEUE=$(gcloud secrets versions access latest --secret="STG_CLOUD_TASKS_DYNAMIC_LIST_QUEUE")
+export BOT_USER_UUID=$(gcloud secrets versions access latest --secret="STG_BOT_USER_UUID")
