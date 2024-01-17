@@ -156,6 +156,8 @@ class Settings(BaseSettings):
     QUOTATION_GROWTH: str
     QUOTATION_ENTERPRISE: str
 
+    BOT_USER_UUID: str
+
     class Config:
         case_sensitive = True
 
