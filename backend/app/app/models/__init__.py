@@ -36,6 +36,7 @@ from .sds_section9 import (SdsSection9, SdsSection9BoilingPoint,  # noqa
 from .sds_section14 import SdsSection14  # noqa
 from .sds_section15 import (SdsSection15, SdsSection15Cas,  # noqa
                             SdsSection15Material)
+from .sds_section_updated_by_ai import SdsSectionUpdatedByAi  # noqa
 from .sds_type import SdsType  # noqa
 from .user import User  # noqa
 from .user_reanalysis_comment import UserReanalysisComment  # noqa

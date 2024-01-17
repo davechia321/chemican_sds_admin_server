@@ -107,6 +107,9 @@ class Sds(BaseModel):
     sds_type = relationship(
         "SdsType", back_populates="sds", uselist=False, lazy="noload",
     )
+    sds_section_updated_by_ai = relationship(
+        "SdsSectionUpdatedByAi", back_populates="sds", uselist=False, lazy="noload",
+    )
     dynamic_list_result = relationship(
         "DynamicListResult", back_populates="sds", uselist=True, lazy="noload", primaryjoin="and_(Sds.uuid==DynamicListResult.sds_id, DynamicListResult.deleted_at.is_(None))",
     )
