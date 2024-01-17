@@ -14,8 +14,6 @@ from app.schemas.sds_type import SdsTypeBase, SdsTypeUpdate
 from fastapi import APIRouter, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import jwt
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -64,21 +62,10 @@ class UpdateSdsTypeAndAssistantLogStartResponse(BaseSchema):
 def create_sds_type(
     *,
     sds_type_obj: SdsTypeCreateByGcs,
-    authorization: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
+    current_user: User = Depends(deps.is_admin),
     db: Session = Depends(deps.get_db),
 ) -> Any:
     try:
-        access_payload = {
-            "token_type": "access_token",
-            "project": os.environ["PROJECT_NAME"],
-        }
-        access_token = jwt.encode(
-            access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
-        )
-
-        if authorization.credentials != access_token:
-            return JSONResponse(content={"data": "トークン不一致です"}, status_code=401)
-
         resource_name = sds_type_obj.resource_name
         file_name = os.path.basename(resource_name)
         timestamp, name = file_name.split(".", 1)
