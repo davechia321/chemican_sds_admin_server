@@ -207,7 +207,7 @@ def create_sds_products(
                 exclamation=False,
                 health=False,
                 environment=False,
-                signal_words='',
+                signal_words='なし',
                 deleted_at=None,
             ),
             sds_section2_list=[
