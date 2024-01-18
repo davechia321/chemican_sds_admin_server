@@ -106,3 +106,5 @@ manager_user_email = "f-oda+manager@good-mgr.com"
 manager_user_phone = "+888888888"
 manager_user_position = "主務"
 manager_user_department = "マーケティング部"
+
+bot_user_uuid = "caadd160-b234-4a39-1506-45ee56aed4ec"

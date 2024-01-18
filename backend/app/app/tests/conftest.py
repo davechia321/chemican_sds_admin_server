@@ -60,6 +60,7 @@ from app.tests.constant.seed import (assistant_user2_department,
                                      assistant_user_phone,
                                      assistant_user_position,
                                      assistant_user_uuid,
+                                     bot_user_uuid,
                                      customer_company_customer_id,
                                      customer_company_other_user_department,
                                      customer_company_other_user_email,
@@ -142,6 +143,13 @@ def superuser_token_headers(client: TestClient) -> Dict[str, str]:
 
 
 @pytest.fixture(scope="function")
+def botuser_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
+    return authentication_token_from_email(
+        client=client, email="f-oda+bot@good-mgr.com", db=db
+    )
+
+
+@pytest.fixture(scope="function")
 def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
     return authentication_token_from_email(
         client=client, email=customer_company_user_email, db=db
@@ -203,19 +211,6 @@ def language_detect_api_token_headers(
     access_token = jwt.encode(
         access_payload, os.environ["SECRET_KEY"], algorithm="HS256"
     )
-
-    headers = {
-        "Authorization": f"Bearer {access_token}",
-        "Content-Type": "application/json",
-    }
-    return headers
-
-
-@pytest.fixture(scope="function")
-def language_detect_api_wrong_token_headers(
-    client: TestClient, db: Session,
-) -> Dict[str, str]:
-    access_token = "wrong_token"
 
     headers = {
         "Authorization": f"Bearer {access_token}",
@@ -428,6 +423,29 @@ def create_admin_user():
         phone=super_user_phone,
         position=super_user_position,
         department=super_user_department,
+        is_active=True,
+    )
+    user = crud.user.create(session, obj_in=user_in)  # noqa: F841
+    res = copy.deepcopy(user)
+    session.commit()
+    return res
+
+
+@pytest.fixture(scope="function")
+def create_bot_user():
+    session = SessionLocal()
+    user_in = schemas.UserCreate(
+        uuid=bot_user_uuid,
+        first_name="ボット",
+        last_name="ボット",
+        middle_name="ボット",
+        email="f-oda+bot@good-mgr.com",
+        password="password",
+        company_id=settings.FIRST_SUPERUSER_COMPANY_UUID,
+        role_id=RoleId.ADMIN,
+        phone="",
+        position="",
+        department="",
         is_active=True,
     )
     user = crud.user.create(session, obj_in=user_in)  # noqa: F841
@@ -6409,12 +6427,6 @@ def mock_google_storage_upload_success(mocker):
 @pytest.fixture(scope="function")
 def mock_google_storage_upload_fail(mocker):
     mocker.patch("app.crud.crud_storage.upload", side_effect=Exception)
-    yield
-
-
-@pytest.fixture(scope="function")
-def mock_get_scan_data_fail(mocker):
-    mocker.patch("requests.post", side_effect=Exception)
     yield
 
 

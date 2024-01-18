@@ -62,7 +62,7 @@ class UpdateSdsTypeAndAssistantLogStartResponse(BaseSchema):
 def create_sds_type(
     *,
     sds_type_obj: SdsTypeCreateByGcs,
-    current_user: User = Depends(deps.is_admin),
+    current_user: User = Depends(deps.is_assistant_and_more),
     db: Session = Depends(deps.get_db),
 ) -> Any:
     try:
