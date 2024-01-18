@@ -15,8 +15,9 @@ def test_admin_create_en_sds_type_success(
     create_user,
     create_sds_assort,
     create_admin_company,
+    create_bot_user,
     create_assistant_user,
-    language_detect_api_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
@@ -41,7 +42,7 @@ def test_admin_create_en_sds_type_success(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_token_headers,
+        headers=botuser_token_headers,
         json=data,
     )
     assert r.status_code == 200
@@ -71,8 +72,9 @@ def test_admin_create_ja_sds_type_success(
     create_user,
     create_sds_assort,
     create_admin_company,
+    create_bot_user,
     create_assistant_user,
-    language_detect_api_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
@@ -97,7 +99,7 @@ def test_admin_create_ja_sds_type_success(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_token_headers,
+        headers=botuser_token_headers,
         json=data,
     )
     assert r.status_code == 200
@@ -127,8 +129,9 @@ def test_admin_create_cn_sds_type_success_dont_change_status(
     create_user,
     create_sds_assort,
     create_admin_company,
+    create_bot_user,
     create_assistant_user,
-    language_detect_api_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
@@ -153,7 +156,7 @@ def test_admin_create_cn_sds_type_success_dont_change_status(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_token_headers,
+        headers=botuser_token_headers,
         json=data,
     )
     assert r.status_code == 200
@@ -183,8 +186,9 @@ def test_admin_create_kr_sds_type_success_dont_change_status(
     create_user,
     create_sds_assort,
     create_admin_company,
+    create_bot_user,
     create_assistant_user,
-    language_detect_api_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
@@ -209,7 +213,7 @@ def test_admin_create_kr_sds_type_success_dont_change_status(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_token_headers,
+        headers=botuser_token_headers,
         json=data,
     )
     assert r.status_code == 200
@@ -239,8 +243,9 @@ def test_admin_create_es_sds_type_success_dont_change_status(
     create_user,
     create_sds_assort,
     create_admin_company,
+    create_bot_user,
     create_assistant_user,
-    language_detect_api_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
@@ -265,7 +270,7 @@ def test_admin_create_es_sds_type_success_dont_change_status(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_token_headers,
+        headers=botuser_token_headers,
         json=data,
     )
     assert r.status_code == 200
@@ -295,8 +300,9 @@ def test_admin_create_de_sds_type_success_dont_change_status(
     create_user,
     create_sds_assort,
     create_admin_company,
+    create_bot_user,
     create_assistant_user,
-    language_detect_api_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
@@ -321,7 +327,7 @@ def test_admin_create_de_sds_type_success_dont_change_status(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_token_headers,
+        headers=botuser_token_headers,
         json=data,
     )
     assert r.status_code == 200
@@ -345,34 +351,6 @@ def test_admin_create_de_sds_type_success_dont_change_status(
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
-def test_admin_create_sds_type_failed_with_wrong_token(
-    client: TestClient,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_assort,
-    create_admin_company,
-    create_assistant_user,
-    language_detect_api_wrong_token_headers,
-    db,
-    teardown,
-) -> None:
-    data = {
-        "detected_language": "en",
-        "is_embedded": True,
-        "fee": 200,
-        "resource_name": f"sds/{create_company.uuid}/{create_sds_assort.timestamp}.{create_sds_assort.name}",
-    }
-
-    r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_wrong_token_headers,
-        json=data,
-    )
-    assert r.status_code == 401
-
-
-@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
 def test_admin_create_sds_type_failed_with_wrong_resource_name(
     client: TestClient,
     teardown_before_test,
@@ -380,8 +358,9 @@ def test_admin_create_sds_type_failed_with_wrong_resource_name(
     create_user,
     create_sds_assort,
     create_admin_company,
+    create_bot_user,
     create_assistant_user,
-    language_detect_api_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
@@ -394,7 +373,7 @@ def test_admin_create_sds_type_failed_with_wrong_resource_name(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_token_headers,
+        headers=botuser_token_headers,
         json=data,
     )
     assert r.status_code == 400
@@ -871,8 +850,9 @@ def test_admin_create_sds_type_fail_when_already_assorted(
     create_user,
     create_sds_first_check_processing,
     create_admin_company,
+    create_bot_user,
     create_assistant_user,
-    language_detect_api_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
@@ -895,7 +875,7 @@ def test_admin_create_sds_type_fail_when_already_assorted(
 
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sds_types/",  # noqa
-        headers=language_detect_api_token_headers,
+        headers=botuser_token_headers,
         json=data,
     )
     assert r.status_code == 400

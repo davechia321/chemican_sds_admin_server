@@ -62,3 +62,4 @@ export EMAILS_FROM_EMAIL="info.dev@sdsocr.com"
 export EMAILS_FROM_NAME="Chemican(test)"
 
 export CLOUD_TASKS_DYNAMIC_LIST_QUEUE=$(gcloud secrets versions access latest --secret="TEST_CLOUD_TASKS_DYNAMIC_LIST_QUEUE")
+export BOT_USER_UUID=$(gcloud secrets versions access latest --secret="TEST_BOT_USER_UUID")
