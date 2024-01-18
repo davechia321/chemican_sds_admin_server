@@ -997,7 +997,7 @@ async def post_sdses(
     Form: sds_list(list[UploadFile]): スキャンするファイルのデータ
     Returns: None
     Note:
-        スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
+        スキャンする前に、現在アップロードしているSDSの件数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
         Cloud Storageに読み取るSDSをアップロードする
     """
     try:
@@ -1130,7 +1130,7 @@ async def post_sds_get_signed_url(
     Form: sds_list(list[SdsFileList]): スキャンするファイルのメタデータ
     Returns SdsFileListにCloud Storageの署名付きURLを追加
     Note:
-        スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
+        スキャンする前に、現在アップロードしているSDSの件数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
         Cloud Storageへアップロードする署名付きURLを取得する
     """
     try:
@@ -1241,7 +1241,7 @@ async def update_sds(
     Returns: None
 
     Note:
-        スキャンする前に、現在アップロードしているSDSの枚数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
+        スキャンする前に、現在アップロードしているSDSの件数をカウントして、上限に達していたらエラーを返す。フロントでも制御する予定
         Cloud Storageに読み取るSDSをアップロードする
         Cloud Functionsでスキャン処理をする
     """

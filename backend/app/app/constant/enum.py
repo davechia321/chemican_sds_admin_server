@@ -85,11 +85,11 @@ class PlanId(IntEnum):
         if self is self.FREE:
             return "無料プラン"
         if self is self.TRIAL_100:
-            return "100枚プラン"
+            return "100件プラン"
         if self is self.TRIAL_300:
-            return "300枚プラン"
+            return "300件プラン"
         if self is self.TRIAL_500:
-            return "500枚プラン"
+            return "500件プラン"
         if self is self.STARTER:
             return "スタータープラン"
         if self is self.STARTER_2500:
