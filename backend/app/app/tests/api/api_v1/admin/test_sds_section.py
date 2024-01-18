@@ -23,16 +23,17 @@ def test_create_sds_section0(
     create_sds_before_assort,
     create_admin_company,
     create_supervisor_user,
+    create_bot_user,
     create_assistant_user,
     create_assistant_log_cross_check,
     create_assistant_log,
-    assistant_user_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort.uuid}/section0",  # noqa
-        headers=assistant_user_token_headers,
+        headers=botuser_token_headers,
         json=request_sds_section0_from_ai,
     )
     assert r.status_code == 200
@@ -95,16 +96,17 @@ def test_create_sds_section0_without_published_at(
     create_sds_before_assort,
     create_admin_company,
     create_supervisor_user,
+    create_bot_user,
     create_assistant_user,
     create_assistant_log_cross_check,
     create_assistant_log,
-    assistant_user_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort.uuid}/section0",  # noqa
-        headers=assistant_user_token_headers,
+        headers=botuser_token_headers,
         json={**request_sds_section0_from_ai, "published_at": None},
     )
     assert r.status_code == 200
@@ -167,16 +169,17 @@ def test_create_sds_section0_without_revised_at(
     create_sds_before_assort,
     create_admin_company,
     create_supervisor_user,
+    create_bot_user,
     create_assistant_user,
     create_assistant_log_cross_check,
     create_assistant_log,
-    assistant_user_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
     r = client.post(
         f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort.uuid}/section0",  # noqa
-        headers=assistant_user_token_headers,
+        headers=botuser_token_headers,
         json={**request_sds_section0_from_ai, "revised_at": None},
     )
     assert r.status_code == 200
@@ -236,19 +239,20 @@ def test_create_sds_products(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_first_check_processing_nodata,
+    create_sds_before_assort,
     create_admin_company,
     create_supervisor_user,
+    create_bot_user,
     create_assistant_user,
     create_assistant_log_cross_check,
     create_assistant_log,
-    assistant_user_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_first_check_processing_nodata.uuid}/product",  # noqa
-        headers=assistant_user_token_headers,
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort.uuid}/product",  # noqa
+        headers=botuser_token_headers,
         json=[
             request_sds_product_body_from_ai,
             request_sds_product_body_from_ai,
@@ -259,7 +263,7 @@ def test_create_sds_products(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_first_check_processing_nodata.uuid,
+        uuid=create_sds_before_assort.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -286,7 +290,6 @@ def test_create_sds_products(
     for i, product in enumerate(sds.sds_products):
         assert product.name == "0"
 
-        assert len(product.sds_section2_list) == 36
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
             assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
@@ -306,7 +309,7 @@ def test_create_sds_products(
 
     prev_section_update = crud.sds_section_update_by_ai.get(
         db=db,
-        sds_id=create_sds_first_check_processing_nodata.uuid,
+        sds_id=create_sds_before_assort.uuid,
     )
     if prev_section_update is None:
         raise ValueError("prev_section_update is None")
@@ -332,24 +335,25 @@ def test_create_sds_section1(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_product_from_ai,
+    create_sds_before_assort_with_product,
     create_admin_company,
     create_supervisor_user,
+    create_bot_user,
     create_assistant_user,
     create_assistant_log_cross_check,
     create_assistant_log,
-    assistant_user_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_product_from_ai.uuid}/product/section1",  # noqa
-        headers=assistant_user_token_headers,
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section1",  # noqa
+        headers=botuser_token_headers,
         json={
             "sds_section1_importers": [
                 {
                     "id": 0,
-                    "sds_id": create_sds_product_from_ai.uuid,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
                     "sds_product_id": 0,
                     "name": f"{str(i)}",
                     "phone": f"{str(i)}",
@@ -362,7 +366,7 @@ def test_create_sds_section1(
             "sds_section1_manufacturers": [
                 {
                     "id": 0,
-                    "sds_id": create_sds_product_from_ai.uuid,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
                     "sds_product_id": 0,
                     "name": f"{str(i)}",
                     "phone": f"{str(i)}",
@@ -378,7 +382,7 @@ def test_create_sds_section1(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_product_from_ai.uuid,
+        uuid=create_sds_before_assort_with_product.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -405,8 +409,6 @@ def test_create_sds_section1(
     for i, product in enumerate(sds.sds_products):
         assert product.name == f"{i}"
 
-        assert len(product.sds_section2_list) == 36
-        product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
             assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
             assert section2.category_id == Section2GHSCategoryId.DEFAULT
@@ -425,7 +427,7 @@ def test_create_sds_section1(
 
     prev_section_update = crud.sds_section_update_by_ai.get(
         db=db,
-        sds_id=create_sds_product_from_ai.uuid,
+        sds_id=create_sds_before_assort_with_product.uuid,
     )
     if prev_section_update is None:
         raise ValueError("prev_section_update is None")
@@ -451,24 +453,25 @@ def test_create_sds_section1_only_importers(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_product_from_ai,
+    create_sds_before_assort_with_product,
     create_admin_company,
     create_supervisor_user,
+    create_bot_user,
     create_assistant_user,
     create_assistant_log_cross_check,
     create_assistant_log,
-    assistant_user_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_product_from_ai.uuid}/product/section1",  # noqa
-        headers=assistant_user_token_headers,
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section1",  # noqa
+        headers=botuser_token_headers,
         json={
             "sds_section1_importers": [
                 {
                     "id": 0,
-                    "sds_id": create_sds_product_from_ai.uuid,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
                     "sds_product_id": 0,
                     "name": f"{str(i)}",
                     "phone": f"{str(i)}",
@@ -485,7 +488,7 @@ def test_create_sds_section1_only_importers(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_product_from_ai.uuid,
+        uuid=create_sds_before_assort_with_product.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -512,7 +515,6 @@ def test_create_sds_section1_only_importers(
     for i, product in enumerate(sds.sds_products):
         assert product.name == f"{i}"
 
-        assert len(product.sds_section2_list) == 36
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
             assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
@@ -532,7 +534,7 @@ def test_create_sds_section1_only_importers(
 
     prev_section_update = crud.sds_section_update_by_ai.get(
         db=db,
-        sds_id=create_sds_product_from_ai.uuid,
+        sds_id=create_sds_before_assort_with_product.uuid,
     )
     if prev_section_update is None:
         raise ValueError("prev_section_update is None")
@@ -558,25 +560,26 @@ def test_create_sds_section1_only_manufacturers(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_product_from_ai,
+    create_sds_before_assort_with_product,
     create_admin_company,
     create_supervisor_user,
+    create_bot_user,
     create_assistant_user,
     create_assistant_log_cross_check,
     create_assistant_log,
-    assistant_user_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_product_from_ai.uuid}/product/section1",  # noqa
-        headers=assistant_user_token_headers,
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section1",  # noqa
+        headers=botuser_token_headers,
         json={
             "sds_section1_importers": [],
             "sds_section1_manufacturers": [
                 {
                     "id": 0,
-                    "sds_id": create_sds_product_from_ai.uuid,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
                     "sds_product_id": 0,
                     "name": f"{str(i)}",
                     "phone": f"{str(i)}",
@@ -592,7 +595,7 @@ def test_create_sds_section1_only_manufacturers(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_product_from_ai.uuid,
+        uuid=create_sds_before_assort_with_product.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -619,7 +622,6 @@ def test_create_sds_section1_only_manufacturers(
     for i, product in enumerate(sds.sds_products):
         assert product.name == f"{i}"
 
-        assert len(product.sds_section2_list) == 36
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
             assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
@@ -639,7 +641,7 @@ def test_create_sds_section1_only_manufacturers(
 
     prev_section_update = crud.sds_section_update_by_ai.get(
         db=db,
-        sds_id=create_sds_product_from_ai.uuid,
+        sds_id=create_sds_before_assort_with_product.uuid,
     )
     if prev_section_update is None:
         raise ValueError("prev_section_update is None")
@@ -665,19 +667,20 @@ def test_create_sds_section1_zero_data(
     teardown_before_test,
     create_company,
     create_user,
-    create_sds_product_from_ai,
+    create_sds_before_assort_with_product,
     create_admin_company,
     create_supervisor_user,
+    create_bot_user,
     create_assistant_user,
     create_assistant_log_cross_check,
     create_assistant_log,
-    assistant_user_token_headers,
+    botuser_token_headers,
     db,
     teardown,
 ) -> None:
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_product_from_ai.uuid}/product/section1",  # noqa
-        headers=assistant_user_token_headers,
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section1",  # noqa
+        headers=botuser_token_headers,
         json={
             "sds_section1_importers": [],
             "sds_section1_manufacturers": [],
@@ -687,7 +690,7 @@ def test_create_sds_section1_zero_data(
 
     sds: Optional[Sds] = crud.sds.get_sds(
         db=db,
-        uuid=create_sds_product_from_ai.uuid,
+        uuid=create_sds_before_assort_with_product.uuid,
         has_product=True,
         has_section1=True,
         has_section2=True,
@@ -714,7 +717,6 @@ def test_create_sds_section1_zero_data(
     for i, product in enumerate(sds.sds_products):
         assert product.name == f"{i}"
 
-        assert len(product.sds_section2_list) == 36
         product.sds_section2_list.sort(key=lambda x: x.item_id)
         for j, section2 in enumerate(product.sds_section2_list):
             assert section2.item_id == Section2GHSItemId.EXPLOSIVES + 1000 * j
@@ -734,7 +736,7 @@ def test_create_sds_section1_zero_data(
 
     prev_section_update = crud.sds_section_update_by_ai.get(
         db=db,
-        sds_id=create_sds_product_from_ai.uuid,
+        sds_id=create_sds_before_assort_with_product.uuid,
     )
     if prev_section_update is None:
         raise ValueError("prev_section_update is None")

@@ -323,23 +323,41 @@ def create_sdses_section1(
             db=db,
             uuid=sds_id,
         )
+
+        obj_in_importers: List[schemas.SdsSection1ImporterCreate] = []
+        obj_in_manufacturers: List[schemas.SdsSection1ManufacturerCreate] = []
         for sds_product in sds_products:
             for importer in body.sds_section1_importers:
-                importer.sds_id = sds_id
-                importer.sds_product_id = sds_product.id
+                obj_in_importers.append(schemas.SdsSection1ImporterCreate(
+                    id=0,
+                    sds_id=sds_id,
+                    sds_product_id=sds_product.id,
+                    name=importer.name,
+                    address=importer.address,
+                    phone=importer.phone,
+                    email=importer.email,
+                    deleted_at=None,
+                ))
 
             for manufacturer in body.sds_section1_manufacturers:
-                manufacturer.sds_id = sds_id
-                manufacturer.sds_product_id = sds_product.id
-
+                obj_in_manufacturers.append(schemas.SdsSection1ManufacturerCreate(  # noqa E501
+                    id=0,
+                    sds_id=sds_id,
+                    sds_product_id=sds_product.id,
+                    name=manufacturer.name,
+                    address=manufacturer.address,
+                    phone=manufacturer.phone,
+                    email=manufacturer.email,
+                    deleted_at=None,
+                ))
         crud.sds_section.create_section1_importers(
             db=db,
-            list_obj_in=body.sds_section1_importers,
+            list_obj_in=obj_in_importers,
         )
 
         crud.sds_section.create_section1_manufacturers(
             db=db,
-            list_obj_in=body.sds_section1_manufacturers,
+            list_obj_in=obj_in_manufacturers,
         )
 
         prev_section_update = crud.sds_section_update_by_ai.get(

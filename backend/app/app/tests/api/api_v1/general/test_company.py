@@ -1975,7 +1975,7 @@ def test_post_sdses_success(
         assert sds.status_id == StatusId.ASSORT
         assert sds.timestamp is not None
 
-        sds_section_updated_by_ai = crud.sds_section_update_by_ai.get_sds_updated_section_by_ai(
+        sds_section_updated_by_ai = crud.sds_section_update_by_ai.get(
             db=db,
             sds_id=sds.uuid,
         )

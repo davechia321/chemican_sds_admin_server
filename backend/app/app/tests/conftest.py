@@ -2933,6 +2933,108 @@ def create_sds_product_from_ai():
 
 
 @pytest.fixture(scope="function")
+def create_sds_before_assort_with_product():
+    session = SessionLocal()
+    sds_in = schemas.sds.SdsCreate(
+        id=0,
+        uuid=customer_company_sds_uuid,
+        company_id=customer_company_uuid,
+        deleted_at=None,
+        name=customer_company_sds_name,
+        replaced_name=customer_company_sds_name,
+        timestamp=customer_company_sds_timestamp,
+        created_by=customer_company_user_uuid,
+        created_department=customer_company_user_department,
+        updated_by=customer_company_user_uuid,
+        published_at=None,
+        revised_at=None,
+        status_id=StatusId.UPLOADING,
+        note=customer_company_sds_note,
+        admin_note="管理者用メモ",
+        sds_products=[schemas.sds_product.SdsProductCreate(
+            name=f"{str(i)}",
+            sds_id=customer_company_sds_uuid,
+            deleted_at=None,
+            sds_section2_label=schemas.sds_section2_label.SdsSection2LabelCreate(  # noqa E501
+                sds_id=customer_company_sds_uuid,
+                sds_product_id=0,
+                bomb=False,
+                fire=False,
+                fire_circle=False,
+                gas=False,
+                toxic=False,
+                corrosion=False,
+                exclamation=False,
+                health=False,
+                environment=False,
+                signal_words="",
+            ),
+            sds_section1_importers=[],
+            sds_section1_manufacturers=[],
+            sds_section2_list=[
+                schemas.sds_section2.SdsSection2Create(
+                    id=0,
+                    sds_id=customer_company_sds_uuid,
+                    sds_product_id=0,
+                    deleted_at=None,
+                    item_id=j,
+                    category_id=Section2GHSCategoryId.DEFAULT,
+                    sds_section2_hazard_list=[],
+                )
+                for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
+            ],
+            sds_section3=schemas.sds_section3.SdsSection3Create(
+                id=0,
+                sds_id=customer_company_sds_uuid,
+                sds_product_id=0,
+                composition_id=0,
+                material_list=[],
+            ),
+            sds_section8_jsoh_list=[],
+            sds_section8_dnel_dmel_list=[],
+            sds_section8_acgih_list=[],
+            sds_section9_list=[],
+            sds_section9_flash_point_list=[],
+            sds_section9_boiling_point_list=[],
+            sds_section15_list=[],
+        ) for i in range(3)],
+        sds_section8_list=[
+            schemas.sds_section8.SdsSection8Create(
+                id=0,
+                sds_id=customer_company_sds_uuid, skin_protection="-",
+            )
+        ],
+        sds_section14=schemas.sds_section14.SdsSection14Create(
+            sds_id=customer_company_sds_uuid, un_number="-", deleted_at=None,
+        ),
+    )
+    sds = crud.sds.create(session, obj_in=sds_in)  # noqa: F841
+    session.commit()
+    sds = crud.sds.get_sds(
+        session,
+        uuid=customer_company_sds_uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )  # noqa: F841
+    res = copy.deepcopy(sds)
+
+    return res
+
+
+@pytest.fixture(scope="function")
 def create_sds_first_check_done():
     session = SessionLocal()
     sds_in = schemas.sds.SdsCreate(
