@@ -1,8 +1,8 @@
 """create_sds_section_update_by_ai
 
 Revision ID: 8efad2a4eb40
-Revises: f48d3bbacc40
-Create Date: 2024-01-15 12:18:09.577020
+Revises: 63316df52e72
+Create Date: 2024-01-17 12:18:09.577020
 
 """
 from alembic import op
@@ -12,7 +12,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = '8efad2a4eb40'
-down_revision = 'f48d3bbacc40'
+down_revision = '63316df52e72'
 branch_labels = None
 depends_on = None
 
