@@ -96,6 +96,12 @@ from .sds_section15 import (SdsSection15CasUpdate,  # noqa
                             SdsSection15Create,
                             SdsSection15MaterialCreate,
                             SdsSection15MaterialUpdate, SdsSection15Update)
+from .sds_section_updated_by_ai import (  # noqa
+    SdsSectionUpdatedByAiBase,
+    SdsSectionUpdatedByAiCreate,
+    SdsSectionUpdatedByAiUpdate,
+    SdsSectionUpdatedByAiResponse,
+)
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
 from .stripe import Stripe, StripeCreate  # noqa
 from .token import Token, TokenPayload  # noqa

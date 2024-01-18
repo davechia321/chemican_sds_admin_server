@@ -18,6 +18,7 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsSection8JSOHMaterial, SdsSection9,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
+                        SdsSectionUpdatedByAi,
                         SdsSection15Material, SdsType, User, MLaw, MRegulation)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
 from sqlalchemy import func, or_
@@ -859,6 +860,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 is_embedded=False,
                 deleted_at=None,
             ),
+            sds_section_updated_by_ai=SdsSectionUpdatedByAi(
+                sds_id=obj_in.uuid,
+                is_updated_section0=False,
+                is_updated_product=False,
+                is_updated_section1=False,
+                is_updated_section2_ghs=False,
+                is_updated_section2_label=False,
+                is_updated_section3=False,
+                is_updated_section8=False,
+                is_updated_section8_acgih=False,
+                is_updated_section8_jsoh=False,
+                is_updated_section8_dnel_dmel=False,
+                is_updated_section9=False,
+                is_updated_section14=False,
+                is_updated_section15=False,
+                deleted_at=None,
+            ),
         )
         db.add(db_obj)
         db.flush()
@@ -1146,6 +1164,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                     is_embedded=False,
                     deleted_at=None,
                 ),
+                sds_section_updated_by_ai=SdsSectionUpdatedByAi(
+                    sds_id=obj_in.uuid,
+                    is_updated_section0=False,
+                    is_updated_product=False,
+                    is_updated_section1=False,
+                    is_updated_section2_ghs=False,
+                    is_updated_section2_label=False,
+                    is_updated_section3=False,
+                    is_updated_section8=False,
+                    is_updated_section8_acgih=False,
+                    is_updated_section8_jsoh=False,
+                    is_updated_section8_dnel_dmel=False,
+                    is_updated_section9=False,
+                    is_updated_section14=False,
+                    is_updated_section15=False,
+                    deleted_at=None,
+                ),
             )
             for obj_in in list_obj_in
         ]
@@ -1235,11 +1270,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
+            .options(joinedload(Sds.sds_section_updated_by_ai))
             .all()
         )
 
         for sds in sdses:
             sds.deleted_at = deleted_at
+            sds.sds_section_updated_by_ai.deleted_at = deleted_at
             sds.sds_section14.deleted_at = deleted_at
             for section8 in sds.sds_section8_list:
                 section8.deleted_at = deleted_at
@@ -1352,11 +1389,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             )
             .options(joinedload(Sds.sds_section8_list))
             .options(joinedload(Sds.sds_section14))
+            .options(joinedload(Sds.sds_section_updated_by_ai))
             .all()
         )
 
         for sds in sdses:
             sds.deleted_at = deleted_at
+            sds.sds_section_updated_by_ai.deleted_at = deleted_at
             sds.sds_section14.deleted_at = deleted_at
             for section8 in sds.sds_section8_list:
                 section8.deleted_at = deleted_at

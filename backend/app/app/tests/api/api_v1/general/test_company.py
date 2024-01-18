@@ -1891,7 +1891,7 @@ def test_post_sds_get_signed_url_success_with_enterprise_and_pass_maximum(
     assert r.status_code == 200
 
 
-def test_analyze_sds_success(
+def test_post_sdses_success(
     client: TestClient,
     teardown_before_test,
     create_company,
@@ -1974,6 +1974,12 @@ def test_analyze_sds_success(
         assert sds.revised_at is None
         assert sds.status_id == StatusId.ASSORT
         assert sds.timestamp is not None
+
+        sds_section_updated_by_ai = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds.uuid,
+        )
+        assert sds_section_updated_by_ai is not None
 
 
 def test_analyze_sds_fail_with_request_from_other_company(

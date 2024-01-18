@@ -4,7 +4,7 @@ from app.constant.enum import Section2GHSItemId
 from sqlalchemy.orm import Session
 
 
-def test_create_product(
+def test_create_sds_products(
     db: Session,
     teardown_before_test,
     create_company,
@@ -12,10 +12,9 @@ def test_create_product(
     create_sds_second_check_done,
     teardown,
 ) -> None:
-    crud.sds_section.create_product(
+    crud.sds_section.create_sds_products(
         db=db,
-        sds_id=create_sds_second_check_done.uuid,
-        obj_in=schemas.SdsProductCreate(
+        list_obj_in=[schemas.SdsProductCreate(
             sds_id=create_sds_second_check_done.uuid,
             name="test",
             sds_section2_label=schemas.SdsSection2LabelCreate(
@@ -40,11 +39,11 @@ def test_create_product(
                     sds_id=create_sds_second_check_done.uuid,
                     sds_product_id=0,
                     deleted_at=None,
-                    item_id=j,
-                    category_id=1000000 + j,
+                    item_id=item_id,
+                    category_id=1000000 + item_id,
                     sds_section2_hazard_list=[],
                 )
-                for j in range(Section2GHSItemId.EXPLOSIVES, Section2GHSItemId.HAZARDOUS_TO_THE_OZONE_LAYER, 1000)
+                for item_id in Section2GHSItemId
             ],
             sds_section3=schemas.SdsSection3Create(
                 id=0,
@@ -62,7 +61,7 @@ def test_create_product(
             sds_section8_jsoh_list=[],
             sds_section15_list=[],
             deleted_at=None,
-        ),
+        )],
     )
     db.commit()
 

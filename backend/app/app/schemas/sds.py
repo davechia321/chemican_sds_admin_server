@@ -46,6 +46,13 @@ class SdsResponse(SdsBase):
 
 
 # Properties to receive via API on creation
+class SdsCreateFromAI(BaseSchema):
+    published_at: Optional[date] = None
+    revised_at: Optional[date] = None
+    pass
+
+
+# Properties to receive via API on creation
 class SdsCreate(SdsBase):
     uuid: str
     created_by: str
