@@ -17,6 +17,7 @@ depends_on = None
 
 
 def upgrade():
+    # 部署テーブルを作成する
     op.create_table(
         'department',
         sa.Column('uuid', sa.String(), server_default=sa.text("gen_random_uuid()"), nullable=False),
@@ -25,11 +26,12 @@ def upgrade():
         sa.Column('created_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='登録日時'),
         sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='最終更新日時'),
         sa.ForeignKeyConstraint(['company_id'], ['company.uuid'], ),
-        sa.PrimaryKeyConstraint('uuid')
+        sa.PrimaryKeyConstraint('uuid'),
+        sa.UniqueConstraint("company_id", "name"),
     )
-    op.create_index(op.f('ix_department_name'), 'department', ['name'], unique=True)
+    op.create_index(op.f('ix_department_name'), 'department', ['name'], unique=False)
     op.create_index(op.f('ix_department_uuid'), 'department', ['uuid'], unique=False)
-
+    # 部署とユーザーの中間テーブルを作成する
     op.create_table(
         'department_user',
         sa.Column('uuid', sa.String(), server_default=sa.text("gen_random_uuid()"), nullable=False),
@@ -52,13 +54,28 @@ def upgrade():
     op.execute("""
     INSERT INTO department_user (user_id, department_id)
     SELECT u.uuid as user_id, d.uuid as department_id
-    FROM "user" u LEFT JOIN department d ON u.department = d.name;
+    FROM "user" u LEFT JOIN department d ON u.department = d.name AND u.company_id = d.company_id
     """)
-
-
+    # 部署と SDS の中間テーブルを作成する
+    op.create_table(
+        'sds_department',
+        sa.Column('uuid', sa.String(), server_default=sa.text("gen_random_uuid()"), nullable=False),
+        sa.Column('department_id', sa.String(), nullable=False),
+        sa.Column('sds_id', sa.String(), nullable=False),
+        sa.Column('created_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False,
+                  comment='登録日時'),
+        sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False,
+                  comment='最終更新日時'),
+        sa.ForeignKeyConstraint(['department_id'], ['department.uuid'], ),
+        sa.ForeignKeyConstraint(['sds_id'], ['sds.uuid'], ),
+        sa.PrimaryKeyConstraint('uuid')
+    )
+    op.create_index(op.f('ix_sds_department_uuid'), 'sds_department', ['uuid'], unique=False)
 
 
 def downgrade():
+    op.drop_index(op.f('ix_sds_department_uuid'), table_name='sds_department')
+    op.drop_table('sds_department')
     op.drop_index(op.f('ix_department_user_uuid'), table_name='department_user')
     op.drop_table('department_user')
     op.drop_index(op.f('ix_department_uuid'), table_name='department')

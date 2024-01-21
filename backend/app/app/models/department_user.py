@@ -9,6 +9,6 @@ class DepartmentUser(BaseModel):
     def __tablename__(cls):
         return "department_user"
 
-    uuid = Column(String, primary_key=True, index=True, server_default="gen_random_uuid()")
+    uuid = Column(String, primary_key=True, index=True)
     department_id = Column(String, ForeignKey("department.uuid"), nullable=False)
     user_id = Column(String, ForeignKey("user.uuid"), nullable=False)

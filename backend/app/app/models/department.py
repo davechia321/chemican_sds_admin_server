@@ -11,4 +11,4 @@ class Department(BaseModel):
 
     uuid = Column(String, primary_key=True, index=True)
     company_id = Column(String, ForeignKey("company.uuid"), nullable=False)
-    name = Column(String, index=True, unique=True, nullable=False)
+    name = Column(String, index=True, nullable=False)
