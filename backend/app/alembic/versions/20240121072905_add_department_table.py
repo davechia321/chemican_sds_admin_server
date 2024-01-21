@@ -1,0 +1,66 @@
+"""add department table
+
+Revision ID: 4326b883bc71
+Revises: 8efad2a4eb40
+Create Date: 2024-01-21 07:29:05.642225
+
+"""
+from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+
+# revision identifiers, used by Alembic.
+revision = '4326b883bc71'
+down_revision = '8efad2a4eb40'
+branch_labels = None
+depends_on = None
+
+
+def upgrade():
+    op.create_table(
+        'department',
+        sa.Column('uuid', sa.String(), server_default=sa.text("gen_random_uuid()"), nullable=False),
+        sa.Column('name', sa.String(), nullable=False),
+        sa.Column('company_id', sa.String(), nullable=False),
+        sa.Column('created_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='登録日時'),
+        sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='最終更新日時'),
+        sa.ForeignKeyConstraint(['company_id'], ['company.uuid'], ),
+        sa.PrimaryKeyConstraint('uuid')
+    )
+    op.create_index(op.f('ix_department_name'), 'department', ['name'], unique=True)
+    op.create_index(op.f('ix_department_uuid'), 'department', ['uuid'], unique=False)
+
+    op.create_table(
+        'department_user',
+        sa.Column('uuid', sa.String(), server_default=sa.text("gen_random_uuid()"), nullable=False),
+        sa.Column('department_id', sa.String(), nullable=False),
+        sa.Column('user_id', sa.String(), nullable=False),
+        sa.Column('created_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='登録日時'),
+        sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='最終更新日時'),
+        sa.ForeignKeyConstraint(['department_id'], ['department.uuid'], ),
+        sa.ForeignKeyConstraint(['user_id'], ['user.uuid'], ),
+        sa.PrimaryKeyConstraint('uuid')
+    )
+    op.create_index(op.f('ix_department_user_uuid'), 'department_user', ['uuid'], unique=False)
+    # user テーブルの department に登録されている部署を department テーブルに登録する
+    op.execute("""
+    INSERT INTO department (name, company_id)
+    SELECT DISTINCT u.department as name, u.company_id as company_id
+    FROM "user" u;
+    """)
+    # user の所属部署を department_user テーブルに登録する
+    op.execute("""
+    INSERT INTO department_user (user_id, department_id)
+    SELECT u.uuid as user_id, d.uuid as department_id
+    FROM "user" u LEFT JOIN department d ON u.department = d.name;
+    """)
+
+
+
+
+def downgrade():
+    op.drop_index(op.f('ix_department_user_uuid'), table_name='department_user')
+    op.drop_table('department_user')
+    op.drop_index(op.f('ix_department_uuid'), table_name='department')
+    op.drop_index(op.f('ix_department_name'), table_name='department')
+    op.drop_table('department')

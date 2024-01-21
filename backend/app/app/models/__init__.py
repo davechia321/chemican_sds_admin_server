@@ -6,6 +6,8 @@ from .assistant_log_cross_check_comment import \
     AssistantLogCrossCheckComment  # noqa
 from .assistant_log_section8 import AssistantLogSection8  # noqa
 from .company import Company  # noqa
+from .department import Department  # noqa
+from .department_user import DepartmentUser  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list_result import DynamicListResult  # noqa
 from .m_composition import MComposition  # noqa
