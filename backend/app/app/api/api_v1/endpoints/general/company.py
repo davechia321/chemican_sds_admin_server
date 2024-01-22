@@ -1027,7 +1027,7 @@ async def post_sdses(
                 updated_by=current_user.uuid,
                 published_at=None,
                 revised_at=None,
-                status_id=StatusId.ASSORT,
+                status_id=StatusId.ASSORT_DONE,
                 note=note,
                 admin_note="",
                 sds_products=[],
@@ -1043,7 +1043,7 @@ async def post_sdses(
                 ),
                 sds_type=SdsTypeCreate(
                     sds_id=sds_uuid,
-                    language_id=LanguageId.OTHER,
+                    language_id=LanguageId.JA,
                     fee=0,
                     is_embedded=False,
                     deleted_at=None,
