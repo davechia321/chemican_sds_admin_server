@@ -6,13 +6,8 @@ import uuid
 
 import pytest
 from app import crud
-from app.constant.enum import (
-    PlanId,
-    RoleId,
-    Section2GHSItemId,
-    StatusId,
-    Section2GHSCategoryId,
-)
+from app.constant.enum import (PlanId, RoleId, Section2GHSCategoryId,
+                               Section2GHSItemId, StatusId)
 from app.core.config import settings
 from app.models import (Company, Sds, SdsProduct, SdsSection2, SdsSection3,
                         SdsSection3Material)
@@ -26,8 +21,7 @@ from app.tests.constant.seed import (customer_company_other_user_department,
                                      customer_company_renewed_at,
                                      customer_company_sds_note,
                                      customer_company_sds_uuid,
-                                     customer_company_subscription_id,
-                                     )
+                                     customer_company_subscription_id)
 from fastapi.testclient import TestClient
 from google.cloud import storage
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
@@ -1966,13 +1960,12 @@ def test_post_sdses_success(
         assert sds.published_at is None
         assert sds.note == customer_company_sds_note
         assert sds.admin_note == ""
-        assert sds.status_id == StatusId.ASSORT
+        assert sds.status_id == StatusId.ASSORT_DONE
 
         assert sds.id != 0
         assert sds.note == "備考欄です"
         assert sds.published_at is None
         assert sds.revised_at is None
-        assert sds.status_id == StatusId.ASSORT
         assert sds.timestamp is not None
 
         sds_section_updated_by_ai = crud.sds_section_update_by_ai.get(
