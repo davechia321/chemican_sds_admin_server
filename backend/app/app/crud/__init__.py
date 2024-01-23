@@ -7,6 +7,8 @@ from .crud_assistant_log_cross_check_comment import \
     assistant_log_cross_check_comment  # noqa
 from .crud_assistant_log_section8 import assistant_log_section8  # noqa
 from .crud_company import company
+from .crud_department import department  # noqa
+from .crud_department_user import department_user  # noqa
 from .crud_dynamic_list import dynamic_list  # noqa
 from .crud_dynamic_list_result import dynamic_list_result  # noqa
 from .crud_sds import sds  # noqa
