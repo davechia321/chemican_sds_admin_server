@@ -22,11 +22,10 @@ from .dynamic_list import (DynamicListCreate, DynamicListInDBBase,
                            DynamicListsWithTotal, DynamicListUpdate)
 from .dynamic_list_result import (DynamicListResult,  # noqa
                                   DynamicListResultCreate,
-                                  DynamicListResultRequest,
+                                  DynamicListResultQuery,
                                   DynamicListResultUpdate)
 from .ip_address import IpAddress  # noqa
 from .msg import Msg  # noqa
-from .pdf_analysis import AnalyzePdf  # noqa
 from .sds import (SdsBase, SdsCreate, SdsFile, SdsReanalysis,  # noqa
                   SdsUpdate, SdsUpdateStatusId)
 from .sds_product import (SdsProductBase, SdsProductCreate,  # noqa
