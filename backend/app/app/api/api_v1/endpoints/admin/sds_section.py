@@ -1,6 +1,6 @@
-import os
+from datetime import datetime
 import traceback
-from typing import Any, List
+from typing import Any, List, Optional
 
 from app import crud, schemas
 from app.api import deps
@@ -15,8 +15,6 @@ from app.plugin.cloud_logger import CloudLogger
 from fastapi import APIRouter, Depends, Form
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from jose import jwt
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 router = APIRouter()
@@ -30,6 +28,13 @@ class CreateSdsProductRequestBody(schemas.base.BaseSchema):
 class CreateSection1RequestBody(schemas.base.BaseSchema):
     sds_section1_importers: List[schemas.sds_section1.SdsSection1ImporterCreate]  # noqa E501
     sds_section1_manufacturers: List[schemas.sds_section1.SdsSection1ManufacturerCreate]  # noqa E501
+
+
+class CreateSection3RequestBody(schemas.base.BaseSchema):
+    sds_id: str
+    composition_id: int
+    deleted_at: Optional[datetime]
+    material_list: List[schemas.SdsSection3MaterialCreate]  # noqa E501
 
 
 @router.post(
@@ -403,59 +408,124 @@ def create_sdses_section1(
 
 
 @router.post(
-    "/{sds_id}/product/{sds_product_id}/section3/{sds_section3_id}",  # noqa E501
-    response_model=schemas.SdsSection3MaterialCreate,
+    "/{sds_id}/product/section3",  # noqa E501
+    response_model=schemas.SdsSection3Create,
 )
-def create_sdses_section3_material(
+def create_sdses_section3(
     *,
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
-    sds_product_id: int = 0,
-    sds_section3_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
+    body: CreateSection3RequestBody,
+    current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
-        material = crud.sds_section.create_section3_material(
+        prev_sds = crud.sds.get_sds(
             db=db,
-            sds_id=sds_id,
-            sds_section3_id=sds_section3_id,
+            uuid=sds_id,
+            has_product=False,
+            has_section1=False,
+            has_section2=False,
+            has_section3=False,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_user_reanalysis_comment=False,
+            has_sds_type=False,
+        )
+        if prev_sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        # 一次チェックが開始したら、それ以降は変更できない
+        if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        section3_list = crud.sds_section.get_sds_section3(
+            db=db,
+            uuid=sds_id,
         )
 
-        db.refresh(material)
-        db.commit()
+        obj_in: List[schemas.SdsSection3Update] = []
+        for section3 in section3_list:
+            obj_in.append(schemas.SdsSection3Update(
+                id=section3.id,
+                sds_id=sds_id,
+                sds_product_id=section3.sds_product_id,
+                composition_id=body.composition_id,
+                deleted_at=None,
+                material_list=[
+                    schemas.SdsSection3MaterialUpdate(
+                        id=0,
+                        sds_id=sds_id,
+                        sds_section3_id=section3.id,
+                        material_name=material.material_name,
+                        concentration=material.concentration,
+                        encs_number=material.encs_number,
+                        ishl_number=material.ishl_number,
+                        concentration_inequality_sign=material.concentration_inequality_sign,  # noqa E501
+                        concentration_unit=material.concentration_unit,
+                        concentration_min=material.concentration_min,
+                        concentration_max=material.concentration_max,
+                        cas_list=[
+                            schemas.SdsSection3CasUpdate(
+                                id=0,
+                                sds_id=sds_id,
+                                sds_section3_material_id=0,
+                                cas_number=cas.cas_number,
+                                deleted_at=None,
+                            )
+                            for cas in material.cas_list
+                        ],
+                        deleted_at=None,
+                    )
+                    for material in body.material_list
+                ],
+            ))
 
-        return JSONResponse(content=material, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section3/{sds_section3_id}/material/{sds_section3_material_id}/cas",  # noqa E501
-    response_model=schemas.SdsSection3CasCreate,
-)
-def create_sdses_section3_cas(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_section3_id: int = 0,
-    sds_section3_material_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        cas = crud.sds_section.create_section3_cas(
+        crud.sds_section.update_section3(
             db=db,
             sds_id=sds_id,
-            sds_section3_material_id=sds_section3_material_id,
+            obj_in=obj_in,
+        )
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        crud.sds_section_update_by_ai.update(
+            db=db,
+            sds_id=sds_id,
+            obj_in=schemas.SdsSectionUpdatedByAiUpdate(
+                sds_id=sds_id,
+                is_updated_section0=prev_section_update.is_updated_section0,  # noqa E501
+                is_updated_product=prev_section_update.is_updated_product,  # noqa E501
+                is_updated_section1=prev_section_update.is_updated_section1,  # noqa E501
+                is_updated_section2_ghs=prev_section_update.is_updated_section2_ghs,  # noqa E501
+                is_updated_section2_label=prev_section_update.is_updated_section2_label,  # noqa E501
+                is_updated_section3=True,
+                is_updated_section8=prev_section_update.is_updated_section8,  # noqa E501
+                is_updated_section8_acgih=prev_section_update.is_updated_section8_acgih,  # noqa E501
+                is_updated_section8_jsoh=prev_section_update.is_updated_section8_jsoh,  # noqa E501
+                is_updated_section8_dnel_dmel=prev_section_update.is_updated_section8_dnel_dmel,  # noqa E501
+                is_updated_section9=prev_section_update.is_updated_section9,  # noqa E501
+                is_updated_section14=prev_section_update.is_updated_section14,  # noqa E501
+                is_updated_section15=prev_section_update.is_updated_section15,  # noqa E501
+            ),
         )
 
         db.commit()
-        db.refresh(cas)
 
-        return JSONResponse(content=cas, status_code=200)
+        return JSONResponse(
+            content={},
+            status_code=200,
+        )
 
     except Exception as e:
         db.rollback()
