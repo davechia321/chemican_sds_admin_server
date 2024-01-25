@@ -1,14 +1,15 @@
 from datetime import datetime
 from typing import Optional
 
-from app.schemas.sds import SdsForUser
 from app.schemas.base import BaseSchema
+from app.schemas.sds import SdsForUser
 
 
-class DynamicListResultQuery(BaseSchema):
+class DynamicListResultRequest(BaseSchema):
     dynamic_list_id: int
     company_id: str
-    query: str
+    uuid: str
+    cause: Optional[str] = None
 
 
 # Shared properties
