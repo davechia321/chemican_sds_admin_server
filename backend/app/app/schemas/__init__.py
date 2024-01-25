@@ -20,9 +20,8 @@ from .company import (Company, CompanyCreate, CompanyInDBBase,  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list import (DynamicListCreate, DynamicListInDBBase,
                            DynamicListsWithTotal, DynamicListUpdate)
-from .dynamic_list_result import (DynamicListResult,  # noqa
-                                  DynamicListResultCreate,
-                                  DynamicListResultQuery,
+from .dynamic_list_result import DynamicListResult  # noqa
+from .dynamic_list_result import (DynamicListResultCreate,
                                   DynamicListResultUpdate)
 from .ip_address import IpAddress  # noqa
 from .msg import Msg  # noqa
@@ -30,8 +29,8 @@ from .sds import (SdsBase, SdsCreate, SdsFile, SdsReanalysis,  # noqa
                   SdsUpdate, SdsUpdateStatusId)
 from .sds_product import (SdsProductBase, SdsProductCreate,  # noqa
                           SdsProductResponse, SdsProductUpdate)
-from .sds_section1 import (SdsSection1ImporterBase,  # noqa
-                           SdsSection1ImporterCreate,
+from .sds_section1 import SdsSection1ImporterBase  # noqa
+from .sds_section1 import (SdsSection1ImporterCreate,
                            SdsSection1ImporterUpdate,
                            SdsSection1ManufacturerBase,
                            SdsSection1ManufacturerCreate,
@@ -41,17 +40,16 @@ from .sds_section2 import (SdsSection2, SdsSection2Base,  # noqa
                            SdsSection2Hazard, SdsSection2HazardBase,
                            SdsSection2HazardCreate, SdsSection2HazardDelete,
                            SdsSection2HazardUpdate, SdsSection2Update)
-from .sds_section2_label import (SdsSection2LabelBase,  # noqa
-                                 SdsSection2LabelCreate,
-                                 SdsSection2LabelUpdate)
+from .sds_section2_label import SdsSection2LabelBase  # noqa
+from .sds_section2_label import SdsSection2LabelCreate, SdsSection2LabelUpdate
 from .sds_section3 import SdsSection3Base  # noqa
 from .sds_section3 import (SdsSection3CasBase, SdsSection3CasCreate,
                            SdsSection3CasUpdate, SdsSection3Create,
                            SdsSection3MaterialBase, SdsSection3MaterialCreate,
                            SdsSection3MaterialUpdate, SdsSection3Update)
 from .sds_section8 import SdsSection8ACGIHBase  # noqa
-from .sds_section8 import (SdsSection8ACGIHCasBase,  # noqa
-                           SdsSection8ACGIHCasCreate,
+from .sds_section8 import SdsSection8ACGIHCasBase  # noqa
+from .sds_section8 import (SdsSection8ACGIHCasCreate,
                            SdsSection8ACGIHCasUpdate, SdsSection8ACGIHCreate,
                            SdsSection8ACGIHMaterialBase,
                            SdsSection8ACGIHMaterialCreate,
@@ -85,8 +83,8 @@ from .sds_section15 import SdsSection15CasCreate  # noqa
 from .sds_section15 import SdsSection15CasUpdate  # noqa
 from .sds_section15 import (SdsSection15Create, SdsSection15MaterialCreate,
                             SdsSection15MaterialUpdate, SdsSection15Update)
-from .sds_section_updated_by_ai import (SdsSectionUpdatedByAiBase,  # noqa
-                                        SdsSectionUpdatedByAiCreate,
+from .sds_section_updated_by_ai import SdsSectionUpdatedByAiBase  # noqa
+from .sds_section_updated_by_ai import (SdsSectionUpdatedByAiCreate,
                                         SdsSectionUpdatedByAiResponse,
                                         SdsSectionUpdatedByAiUpdate)
 from .sds_type import SdsTypeBase, SdsTypeCreate, SdsTypeUpdate  # noqa
