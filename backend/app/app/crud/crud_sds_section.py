@@ -529,40 +529,6 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
 
         return sds_section1_importers
 
-    def create_section3_material(
-        self, db: Session, sds_id: str, sds_section3_id: int,
-    ) -> SdsSection3Material:
-        sds_section3_material = SdsSection3Material(
-            sds_id=sds_id,
-            sds_section3_id=sds_section3_id,
-            material_name="-",
-            concentration="-",
-            encs_number="-",
-            ishl_number="-",
-            concentration_inequality_sign=1,
-            concentration_unit="%",
-            concentration_min=0,
-            concentration_max=0,
-            cas_list=[],
-        )
-
-        db.add(sds_section3_material)
-        db.flush()
-
-        return sds_section3_material
-
-    def create_section3_cas(
-        self, db: Session, sds_id: str, sds_section3_material_id: int,
-    ) -> SdsSection3Cas:
-        sds_section3_cas = SdsSection3Cas(
-            sds_id=sds_id, sds_section3_material_id=sds_section3_material_id, cas_number="-",  # noqa E501
-        )
-        db.add(sds_section3_cas)
-
-        db.flush()
-
-        return sds_section3_cas
-
     def create_section8(self, db: Session, sds_id: str) -> SdsSection8:
         sds_section8 = SdsSection8(sds_id=sds_id, skin_protection="-",)
         db.add(sds_section8)

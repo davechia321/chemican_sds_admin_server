@@ -74,33 +74,6 @@ def test_create_sds_products(
     )
 
 
-def test_create_section3_cas(
-    db: Session,
-    teardown_before_test,
-    create_company,
-    create_user,
-    create_sds_second_check_done,
-    teardown,
-) -> None:
-    prev_section3_cas = crud.sds_section.get_sds_section3_cas(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-    prev = len(prev_section3_cas)
-    crud.sds_section.create_section3_cas(
-        db=db,
-        sds_id=create_sds_second_check_done.uuid,
-        sds_section3_material_id=create_sds_second_check_done.sds_products[
-            0].sds_section3.material_list[0].id,
-    )
-    db.commit()
-
-    next_section3 = crud.sds_section.get_sds_section3_cas(
-        db=db, uuid=create_sds_second_check_done.uuid,
-    )
-
-    assert len(next_section3) == prev + 1
-
-
 def test_create_section8(
     db: Session,
     teardown_before_test,

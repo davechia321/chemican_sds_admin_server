@@ -754,3 +754,283 @@ def test_create_sds_section1_zero_data(
     assert prev_section_update.is_updated_section9 is False
     assert prev_section_update.is_updated_section14 is False
     assert prev_section_update.is_updated_section15 is False
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section3(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_bot_user,
+    botuser_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section3",  # noqa
+        headers=botuser_token_headers,
+        json={
+            "id": 0,
+            "sds_id": create_sds_before_assort_with_product.uuid,
+            "sds_product_id": 0,
+            "composition_id": 0,
+            "deleted_at": None,
+            "material_list": [
+                {
+                    "id": 0,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
+                    "sds_section3_id": 0,
+                    "material_name": f"{str(j)}",
+                    "concentration": f"{str(j)}",
+                    "encs_number": f"{str(j)}",
+                    "ishl_number": f"{str(j)}",
+                    "concentration_inequality_sign": 1,
+                    "concentration_unit": "%",
+                    "concentration_min": j,
+                    "concentration_max": j,
+                    "cas_list": [
+                        {
+                            "id": 0,
+                            "sds_id": create_sds_before_assort_with_product.uuid,  # noqa
+                            "sds_section3_material_id": 0,
+                            "cas_number": f"{str(k)}",
+                            "deleted_at": None,
+                        }
+                        for k in range(3)
+                    ],
+                }
+                for j in range(3)
+            ],
+        },
+    )
+    assert r.status_code == 200
+
+    sds: Optional[Sds] = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_before_assort_with_product.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise ValueError("sds is None")
+
+    assert r.status_code == 200
+
+    assert len(sds.sds_products) == 3
+    sds.sds_products.sort(key=lambda x: x.name)
+    for i, product in enumerate(sds.sds_products):
+        assert product.sds_section3.composition_id == 0
+        assert len(product.sds_section3.material_list) == 3
+        product.sds_section3.material_list.sort(key=lambda x: x.material_name)
+        for j, material in enumerate(product.sds_section3.material_list):
+            assert material.material_name == f"{j}"
+            assert material.concentration == f"{j}"
+            assert material.encs_number == f"{j}"
+            assert material.ishl_number == f"{j}"
+            assert material.concentration_inequality_sign == 1
+            assert material.concentration_unit == "%"
+            assert material.concentration_min == j
+            assert material.concentration_max == j
+            assert len(material.cas_list) == 3
+            material.cas_list.sort(key=lambda x: x.cas_number)
+            for k, cas in enumerate(material.cas_list):
+                assert cas.cas_number == f"{k}"
+
+    prev_section_update = crud.sds_section_update_by_ai.get(
+        db=db,
+        sds_id=create_sds_before_assort_with_product.uuid,
+    )
+    if prev_section_update is None:
+        raise ValueError("prev_section_update is None")
+    
+    assert prev_section_update.is_updated_section0 is False
+    assert prev_section_update.is_updated_product is False
+    assert prev_section_update.is_updated_section1 is False
+    assert prev_section_update.is_updated_section2_ghs is False
+    assert prev_section_update.is_updated_section2_label is False
+    assert prev_section_update.is_updated_section3 is True
+    assert prev_section_update.is_updated_section8 is False
+    assert prev_section_update.is_updated_section8_acgih is False
+    assert prev_section_update.is_updated_section8_jsoh is False
+    assert prev_section_update.is_updated_section8_dnel_dmel is False
+    assert prev_section_update.is_updated_section9 is False
+    assert prev_section_update.is_updated_section14 is False
+    assert prev_section_update.is_updated_section15 is False
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section3_fail_with_manager(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_supervisor_user,
+    create_manager_user,
+    manager_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section3",  # noqa
+        headers=manager_user_token_headers,
+        json={
+            "id": 0,
+            "sds_id": create_sds_before_assort_with_product.uuid,
+            "sds_product_id": 0,
+            "composition_id": 0,
+            "deleted_at": None,
+            "material_list": [
+                {
+                    "id": 0,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
+                    "sds_section3_id": 0,
+                    "material_name": f"{str(j)}",
+                    "concentration": f"{str(j)}",
+                    "encs_number": f"{str(j)}",
+                    "ishl_number": f"{str(j)}",
+                    "concentration_inequality_sign": 1,
+                    "concentration_unit": "%",
+                    "concentration_min": j,
+                    "concentration_max": j,
+                    "cas_list": [
+                        {
+                            "id": 0,
+                            "sds_id": create_sds_before_assort_with_product.uuid,  # noqa
+                            "sds_section3_material_id": 0,
+                            "cas_number": f"{str(k)}",
+                            "deleted_at": None,
+                        }
+                        for k in range(3)
+                    ],
+                }
+                for j in range(3)
+            ],
+        },
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section3_fail_with_supervisor(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_supervisor_user,
+    supervisor_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section3",  # noqa
+        headers=supervisor_user_token_headers,
+        json={
+            "id": 0,
+            "sds_id": create_sds_before_assort_with_product.uuid,
+            "sds_product_id": 0,
+            "composition_id": 0,
+            "deleted_at": None,
+            "material_list": [
+                {
+                    "id": 0,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
+                    "sds_section3_id": 0,
+                    "material_name": f"{str(j)}",
+                    "concentration": f"{str(j)}",
+                    "encs_number": f"{str(j)}",
+                    "ishl_number": f"{str(j)}",
+                    "concentration_inequality_sign": 1,
+                    "concentration_unit": "%",
+                    "concentration_min": j,
+                    "concentration_max": j,
+                    "cas_list": [
+                        {
+                            "id": 0,
+                            "sds_id": create_sds_before_assort_with_product.uuid,  # noqa
+                            "sds_section3_material_id": 0,
+                            "cas_number": f"{str(k)}",
+                            "deleted_at": None,
+                        }
+                        for k in range(3)
+                    ],
+                }
+                for j in range(3)
+            ],
+        },
+    )
+
+    assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section3_fail_with_assistant(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_assistant_user,
+    assistant_user_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section3",  # noqa
+        headers=assistant_user_token_headers,
+        json={
+            "id": 0,
+            "sds_id": create_sds_before_assort_with_product.uuid,
+            "sds_product_id": 0,
+            "composition_id": 0,
+            "deleted_at": None,
+            "material_list": [
+                {
+                    "id": 0,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
+                    "sds_section3_id": 0,
+                    "material_name": f"{str(j)}",
+                    "concentration": f"{str(j)}",
+                    "encs_number": f"{str(j)}",
+                    "ishl_number": f"{str(j)}",
+                    "concentration_inequality_sign": 1,
+                    "concentration_unit": "%",
+                    "concentration_min": j,
+                    "concentration_max": j,
+                    "cas_list": [
+                        {
+                            "id": 0,
+                            "sds_id": create_sds_before_assort_with_product.uuid,  # noqa
+                            "sds_section3_material_id": 0,
+                            "cas_number": f"{str(k)}",
+                            "deleted_at": None,
+                        }
+                        for k in range(3)
+                    ],
+                }
+                for j in range(3)
+            ],
+        },
+    )
+    assert r.status_code == 403
