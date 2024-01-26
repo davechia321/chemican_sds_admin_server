@@ -47,6 +47,7 @@ def init_db(db: Session) -> None:
             department="開発",
             position="エンジニア",
             phone="03-1234-5678",
+            is_active=True,
             deleted_at=None,
         )
         user = crud.user.create(db, obj_in=user_in)  # noqa: F841
