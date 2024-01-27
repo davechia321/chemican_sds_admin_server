@@ -8,6 +8,15 @@ from app.schemas.department import DepartmentCreate, DepartmentUpdate
 
 
 class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
+
+    def get_all(self, db: Session, *, company_id: str) -> list:
+        return (
+            db.query(Department)
+            .filter(Department.company_id == company_id)
+            .order_by(Department.created_at.asc())
+            .all()
+        )
+
     def create(self, db: Session, *, obj_in: DepartmentCreate) -> Department:
         id = obj_in.uuid if obj_in.uuid is not None else str(uuid.uuid4())
         db_obj = Department(
