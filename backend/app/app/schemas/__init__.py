@@ -17,7 +17,7 @@ from .assistant_log_section8 import AssistantLogSection8Update
 from .base import BaseSchema  # noqa
 from .company import (Company, CompanyCreate, CompanyInDBBase,  # noqa
                       CompanyUpdate)
-from .department import (DepartmentCreate, DepartmentUpdate)  # noqa
+from .department import (DepartmentCreate, DepartmentUpdate, DepartmentResponse)  # noqa
 from .department_user import (DepartmentUserCreate)  # noqa
 from .dynamic_list import DynamicList  # noqa
 from .dynamic_list import (DynamicListCreate, DynamicListInDBBase,

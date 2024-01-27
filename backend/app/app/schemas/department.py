@@ -1,4 +1,4 @@
-from datetime import datetime
+from pydantic import Field
 from typing import Optional
 
 from app.schemas.base import BaseSchema
@@ -23,8 +23,4 @@ class DepartmentUpdate(DepartmentBase):
 
 
 class DepartmentResponse(DepartmentBase):
-    uuid: str
-    company_id: str
-    name: str
-    created_at: datetime
-    updated_at: datetime
+    company_id: str = Field(exclude=True)

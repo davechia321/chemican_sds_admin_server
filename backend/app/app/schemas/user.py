@@ -1,8 +1,10 @@
 import re
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 from pydantic import EmailStr, validator
+
+from app.schemas.department import DepartmentResponse
 from app.schemas.base import BaseSchema
 
 
@@ -36,6 +38,7 @@ def is_valid_email(email):
 class UserResponse(UserBase):
     uuid: str
     company_id: str
+    departments: List[DepartmentResponse]
     role_id: int
     is_active: bool
     created_at: datetime
