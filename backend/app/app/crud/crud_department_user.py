@@ -20,21 +20,11 @@ class CRUDDepartmentUser(CRUDBase[DepartmentUser, DepartmentUserCreate, None]):
 
         return db_obj
 
-    def delete(
-            self, db: Session, *, uuid: str
-    ) -> DepartmentUser:
-        du = (
-            db.query(DepartmentUser)
-            .filter(DepartmentUser.uuid == uuid)
-            .first()
-        )
-        if du is None:
-            raise Exception
-
-        db.delete(du)
+    def delete_all_by_user_id(
+            self, db: Session, *, user_id: str
+    ) -> None:
+        db.query(DepartmentUser).filter(DepartmentUser.user_id == user_id).delete(synchronize_session='fetch')
         db.flush()
-
-        return du
 
 
 department_user = CRUDDepartmentUser(DepartmentUser)
