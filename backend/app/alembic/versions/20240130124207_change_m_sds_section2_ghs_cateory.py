@@ -19,6 +19,11 @@ depends_on = None
 def upgrade():
     op.execute(
         """
+        UPDATE sds_section2 SET category_id = 2029022 WHERE category_id = 2029021;
+        """  # noqa: E501
+    )
+    op.execute(
+        """
         UPDATE m_sds_section2_ghs_category SET name = '追加区分 ; Additional Category' WHERE id = 2029020;
         """  # noqa: E501
     )
