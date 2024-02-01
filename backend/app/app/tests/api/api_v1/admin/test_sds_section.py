@@ -1034,3 +1034,220 @@ def test_create_sds_section3_fail_with_assistant(
         },
     )
     assert r.status_code == 403
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section9(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_supervisor_user,
+    create_bot_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    create_assistant_log,
+    botuser_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section9",  # noqa
+        headers=botuser_token_headers,
+        json={
+            "sds_section9_list": [
+                {
+                    "id": 0,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
+                    "sds_product_id": 0,
+                    "condition": f"{str(i)}",
+                    "flash_point": f"{str(i)}",
+                    "physical_condition": f"{str(i)}",
+                    "form": f"{str(i)}",
+                    "measurement_method": f"{str(i)}",
+                    "deleted_at": None,
+                }
+                for i in range(3)
+            ],
+            "sds_section9_flash_point_list": [
+                {
+                    "id": 0,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
+                    "sds_product_id": 0,
+                    "flash_point": f"{str(i)}",
+                    "flash_point_unit": f"{str(i)}",
+                    "flash_point_min": i,
+                    "flash_point_max": i,
+                    "flash_point_inequality_sign": i,
+                    "measurement_method": f"{str(i)}",
+                    "deleted_at": None,
+                }
+                for i in range(3)
+            ],
+            "sds_section9_boiling_point_list": [
+                {
+                    "id": 0,
+                    "sds_id": create_sds_before_assort_with_product.uuid,
+                    "sds_product_id": 0,
+                    "boiling_point": f"{str(i)}",
+                    "boiling_point_unit": f"{str(i)}",
+                    "boiling_point_min": i,
+                    "boiling_point_max": i,
+                    "boiling_point_inequality_sign": i,
+                    "measurement_method": f"{str(i)}",
+                    "deleted_at": None,
+                }
+                for i in range(3)
+            ],
+        },
+    )
+    assert r.status_code == 200
+
+    sds: Optional[Sds] = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_before_assort_with_product.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise ValueError("sds is None")
+
+    assert r.status_code == 200
+
+    assert len(sds.sds_products) == 3
+    sds.sds_products.sort(key=lambda x: x.name)
+    for i, product in enumerate(sds.sds_products):
+        assert len(product.sds_section1_importers) == 0
+        assert len(product.sds_section1_manufacturers) == 0
+        assert len(product.sds_section3.material_list) == 0
+        assert len(product.sds_section8_acgih_list) == 0
+        assert len(product.sds_section8_dnel_dmel_list) == 0
+        assert len(product.sds_section8_jsoh_list) == 0
+        assert len(product.sds_section9_list) == 3
+        assert len(product.sds_section9_flash_point_list) == 3
+        assert len(product.sds_section9_boiling_point_list) == 3
+        assert len(product.sds_section15_list) == 0
+
+    prev_section_update = crud.sds_section_update_by_ai.get(
+        db=db,
+        sds_id=create_sds_before_assort_with_product.uuid,
+    )
+    if prev_section_update is None:
+        raise ValueError("prev_section_update is None")
+    
+    assert prev_section_update.is_updated_section0 is False
+    assert prev_section_update.is_updated_product is False
+    assert prev_section_update.is_updated_section1 is False
+    assert prev_section_update.is_updated_section2_ghs is False
+    assert prev_section_update.is_updated_section2_label is False
+    assert prev_section_update.is_updated_section3 is False
+    assert prev_section_update.is_updated_section8 is False
+    assert prev_section_update.is_updated_section8_acgih is False
+    assert prev_section_update.is_updated_section8_jsoh is False
+    assert prev_section_update.is_updated_section8_dnel_dmel is False
+    assert prev_section_update.is_updated_section9 is True
+    assert prev_section_update.is_updated_section14 is False
+    assert prev_section_update.is_updated_section15 is False
+
+
+@pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
+def test_create_sds_section9_blank(
+    client: TestClient,
+    teardown_before_test,
+    create_company,
+    create_user,
+    create_sds_before_assort_with_product,
+    create_admin_company,
+    create_supervisor_user,
+    create_bot_user,
+    create_assistant_user,
+    create_assistant_log_cross_check,
+    create_assistant_log,
+    botuser_token_headers,
+    db,
+    teardown,
+) -> None:
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/sdses/{create_sds_before_assort_with_product.uuid}/product/section9",  # noqa
+        headers=botuser_token_headers,
+        json={
+            "sds_section9_list": [],
+            "sds_section9_flash_point_list": [],
+            "sds_section9_boiling_point_list": [],
+        },
+    )
+    assert r.status_code == 200
+
+    sds: Optional[Sds] = crud.sds.get_sds(
+        db=db,
+        uuid=create_sds_before_assort_with_product.uuid,
+        has_product=True,
+        has_section1=True,
+        has_section2=True,
+        has_section3=True,
+        has_section8=True,
+        has_section8_acgih=True,
+        has_section8_jsoh=True,
+        has_section8_dnel_dmel=True,
+        has_section9=True,
+        has_section14=True,
+        has_section15=True,
+        has_assistant_log=True,
+        has_assistant_log_cross_check=True,
+        has_assistant_log_cannot_analysis=True,
+        has_sds_type=True,
+    )
+    if sds is None:
+        raise ValueError("sds is None")
+
+    assert r.status_code == 200
+
+    assert len(sds.sds_products) == 3
+    sds.sds_products.sort(key=lambda x: x.name)
+    for i, product in enumerate(sds.sds_products):
+        assert len(product.sds_section1_importers) == 0
+        assert len(product.sds_section1_manufacturers) == 0
+        assert len(product.sds_section3.material_list) == 0
+        assert len(product.sds_section8_acgih_list) == 0
+        assert len(product.sds_section8_dnel_dmel_list) == 0
+        assert len(product.sds_section8_jsoh_list) == 0
+        assert len(product.sds_section9_list) == 0
+        assert len(product.sds_section9_flash_point_list) == 0
+        assert len(product.sds_section9_boiling_point_list) == 0
+        assert len(product.sds_section15_list) == 0
+
+    prev_section_update = crud.sds_section_update_by_ai.get(
+        db=db,
+        sds_id=create_sds_before_assort_with_product.uuid,
+    )
+    if prev_section_update is None:
+        raise ValueError("prev_section_update is None")
+    
+    assert prev_section_update.is_updated_section0 is False
+    assert prev_section_update.is_updated_product is False
+    assert prev_section_update.is_updated_section1 is False
+    assert prev_section_update.is_updated_section2_ghs is False
+    assert prev_section_update.is_updated_section2_label is False
+    assert prev_section_update.is_updated_section3 is False
+    assert prev_section_update.is_updated_section8 is False
+    assert prev_section_update.is_updated_section8_acgih is False
+    assert prev_section_update.is_updated_section8_jsoh is False
+    assert prev_section_update.is_updated_section8_dnel_dmel is False
+    assert prev_section_update.is_updated_section9 is True
+    assert prev_section_update.is_updated_section14 is False
+    assert prev_section_update.is_updated_section15 is False
