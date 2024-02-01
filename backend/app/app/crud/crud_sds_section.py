@@ -699,22 +699,67 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         return sds_section8_dnel_dmel_cas
 
     def create_section9(
-        self, db: Session, sds_id: str, sds_product_id: int,
-    ) -> SdsSection9:
-        sds_section9 = SdsSection9(
-            sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            condition="-",
-            flash_point="-",
-            physical_condition="-",
-            form="-",
-            measurement_method="-",
-        )
-        db.add(sds_section9)
+        self, db: Session, obj_in_list: List[schemas.SdsSection9Create]
+    ) -> List[SdsSection9]:
+        sds_section9_list = [SdsSection9(
+            sds_id=section9.sds_id,
+            sds_product_id=section9.sds_product_id,
+            condition=section9.condition,
+            flash_point=section9.flash_point,
+            physical_condition=section9.physical_condition,
+            form=section9.form,
+        ) for section9 in obj_in_list]
+        db.add_all(sds_section9_list)
 
         db.flush()
 
-        return sds_section9
+        return sds_section9_list
+
+    def create_section9_boiling_point(
+        self,
+        db: Session,
+        obj_in_list: List[schemas.SdsSection9BoilingPointCreate],
+    ) -> List[SdsSection9BoilingPoint]:
+        boiling_point_list = [SdsSection9BoilingPoint(
+            id=boiling_point.id,
+            sds_id=boiling_point.sds_id,
+            sds_product_id=boiling_point.sds_product_id,
+            boiling_point=boiling_point.boiling_point,
+            boiling_point_unit=boiling_point.boiling_point_unit,
+            boiling_point_min=boiling_point.boiling_point_min,
+            boiling_point_max=boiling_point.boiling_point_max,
+            boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
+            measurement_method=boiling_point.measurement_method,
+            deleted_at=boiling_point.deleted_at,
+        ) for boiling_point in obj_in_list]
+        db.add_all(boiling_point_list)
+
+        db.flush()
+
+        return boiling_point_list
+
+    def create_section9_flash_point(
+        self,
+        db: Session,
+        obj_in_list: List[schemas.SdsSection9FlashPointCreate],
+    ) -> List[SdsSection9FlashPoint]:
+        flash_point_list = [SdsSection9FlashPoint(
+            id=flash_point.id,
+            sds_id=flash_point.sds_id,
+            sds_product_id=flash_point.sds_product_id,
+            flash_point=flash_point.flash_point,
+            flash_point_unit=flash_point.flash_point_unit,
+            flash_point_min=flash_point.flash_point_min,
+            flash_point_max=flash_point.flash_point_max,
+            flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
+            measurement_method=flash_point.measurement_method,
+            deleted_at=flash_point.deleted_at,
+        ) for flash_point in obj_in_list]
+        db.add_all(flash_point_list)
+
+        db.flush()
+
+        return flash_point_list
 
     def create_section15(
         self,

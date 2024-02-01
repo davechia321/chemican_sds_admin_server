@@ -37,6 +37,12 @@ class CreateSection3RequestBody(schemas.base.BaseSchema):
     material_list: List[schemas.SdsSection3MaterialCreate]  # noqa E501
 
 
+class CreateSection9RequestBody(schemas.base.BaseSchema):
+    sds_section9_list: List[schemas.SdsSection9Create]  # noqa E501
+    sds_section9_flash_point_list: List[schemas.SdsSection9FlashPointCreate]  # noqa E501
+    sds_section9_boiling_point_list: List[schemas.SdsSection9BoilingPointCreate]  # noqa E501
+
+
 @router.post(
     "/{sds_id}/section0",
     response_model=schemas.sds.SdsResponse,
@@ -534,399 +540,136 @@ def create_sdses_section3(
         return JSONResponse(status_code=400, content="Bad Request",)
 
 
-@router.post(
-    "/{sds_id}/section8", response_model=schemas.SdsSection8Create,
-)
-def create_sdses_section8(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        section8 = crud.sds_section.create_section8(db=db, sds_id=sds_id)
-
-        db.refresh(section8)
-        db.commit()
-
-        return JSONResponse(content=section8, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/acgih",
-    response_model=schemas.SdsSection8ACGIHCreate,
-)
-def create_sdses_section8_acgih(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        section8 = crud.sds_section.create_section8_acgih(
-            db=db, sds_id=sds_id, sds_product_id=sds_product_id,
-        )
-
-        db.refresh(section8)
-        db.commit()
-
-        return JSONResponse(content=section8, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/acgih/{section8_acgih_id}/material",  # noqa E501
-    response_model=schemas.SdsSection8ACGIHMaterialCreate,
-)
-def create_sdses_section8_acgih_material(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    section8_acgih_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        material = crud.sds_section.create_section8_acgih_material(
-            db=db, sds_id=sds_id, sds_section8_acgih_id=section8_acgih_id,
-        )
-
-        db.refresh(material)
-        db.commit()
-
-        return JSONResponse(content=material, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/acgih/{section8_acgih_id}/material/{material_id}/cas",  # noqa E501
-    response_model=schemas.SdsSection8ACGIHCasCreate,
-)
-def create_sdses_section8_acgih_cas(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    material_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        cas = crud.sds_section.create_section8_acgih_cas(
-            db=db, sds_id=sds_id, sds_section8_acgih_material_id=material_id,
-        )
-
-        db.refresh(cas)
-        db.commit()
-
-        return JSONResponse(content=cas, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/jsoh",
-    response_model=schemas.SdsSection8JSOHCreate,
-)
-def create_sdses_section8_jsoh(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        section8 = crud.sds_section.create_section8_jsoh(
-            db=db, sds_id=sds_id, sds_product_id=sds_product_id,
-        )
-
-        db.refresh(section8)
-        db.commit()
-
-        return JSONResponse(content=section8, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/jsoh/{section8_jsoh_id}/material",  # noqa E501
-    response_model=schemas.SdsSection8JSOHMaterialCreate,
-)
-def create_sdses_section8_jsoh_material(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    section8_jsoh_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        material = crud.sds_section.create_section8_jsoh_material(
-            db=db, sds_id=sds_id, sds_section8_jsoh_id=section8_jsoh_id,
-        )
-
-        db.refresh(material)
-        db.commit()
-
-        return JSONResponse(content=material, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/jsoh/{section8_jsoh_id}/material/{material_id}/cas",  # noqa E501
-    response_model=schemas.SdsSection8JSOHCasCreate,
-)
-def create_sdses_section8_jsoh_cas(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    material_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        cas = crud.sds_section.create_section8_jsoh_cas(
-            db=db, sds_id=sds_id, sds_section8_jsoh_material_id=material_id,
-        )
-
-        db.refresh(cas)
-        db.commit()
-
-        return JSONResponse(content=cas, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/dnel_dmel",
-    response_model=schemas.SdsSection8DNELDMELCreate,
-)
-def create_sdses_section8_dnel_dmel(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        section8 = crud.sds_section.create_section8_dnel_dmel(
-            db=db, sds_id=sds_id, sds_product_id=sds_product_id,
-        )
-
-        db.refresh(section8)
-        db.commit()
-
-        return JSONResponse(content=section8, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/dnel_dmel/{section8_dnel_dmel_id}/material",  # noqa E501
-    response_model=schemas.SdsSection8DNELDMELMaterialCreate,
-)
-def create_sdses_section8_dnel_dmel_material(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    section8_dnel_dmel_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        material = crud.sds_section.create_section8_dnel_dmel_material(
-            db=db, sds_id=sds_id, sds_section8_dnel_dmel_id=section8_dnel_dmel_id,  # noqa E501
-        )
-
-        db.refresh(material)
-        db.commit()
-
-        return JSONResponse(content=material, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section8/dnel_dmel/{section8_dnel_dmel_id}/material/{material_id}/cas",  # noqa E501
-    response_model=schemas.SdsSection8DNELDMELCasCreate,
-)
-def create_sdses_section8_dnel_dmel_cas(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    material_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        cas = crud.sds_section.create_section8_dnel_dmel_cas(
-            db=db, sds_id=sds_id, sds_section8_dnel_dmel_material_id=material_id,  # noqa E501
-        )
-
-        db.refresh(cas)
-        db.commit()
-
-        return JSONResponse(content=cas, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section9",
-    response_model=schemas.SdsSection9Create,
-)
+@router.post("/{sds_id}/product/section9")
 def create_sdses_section9(
     *,
     db: Session = Depends(deps.get_db),
     sds_id: str = "",
-    sds_product_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
+    body: CreateSection9RequestBody,
+    current_user: User = Depends(deps.is_admin),
 ) -> Any:
     try:
-        section9 = crud.sds_section.create_section9(
-            db=db, sds_id=sds_id, sds_product_id=sds_product_id
+        prev_sds = crud.sds.get_sds(
+            db=db,
+            uuid=sds_id,
+            has_product=False,
+            has_section1=False,
+            has_section2=False,
+            has_section3=False,
+            has_section8=False,
+            has_section8_acgih=False,
+            has_section8_jsoh=False,
+            has_section8_dnel_dmel=False,
+            has_section9=False,
+            has_section14=False,
+            has_section15=False,
+            has_assistant_log=False,
+            has_assistant_log_cross_check=False,
+            has_assistant_log_cannot_analysis=False,
+            has_user_reanalysis_comment=False,
+            has_sds_type=False,
+        )
+        if prev_sds is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        # 一次チェックが開始したら、それ以降は変更できない
+        if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        sds_products = crud.sds_section.get_sds_products(
+            db=db,
+            uuid=sds_id,
         )
 
-        db.refresh(section9)
-        db.commit()
+        crud.sds_section.create_section9(
+            db=db,
+            obj_in_list=[
+                schemas.SdsSection9Create(
+                    id=None,
+                    sds_id=sds_id,
+                    sds_product_id=sds_product.id,
+                    condition=section9.condition,
+                    physical_condition=section9.physical_condition,
+                    form=section9.form,
+                    flash_point="",
+                    measurement_method="",
+                    deleted_at=None,
+                )
+                for sds_product in sds_products
+                for section9 in body.sds_section9_list
+            ],
+        )
 
-        return JSONResponse(content=section9, status_code=200)
+        crud.sds_section.create_section9_flash_point(
+            db=db,
+            obj_in_list=[
+                schemas.SdsSection9FlashPointCreate(
+                    id=None,
+                    sds_id=sds_id,
+                    sds_product_id=sds_product.id,
+                    flash_point=flash_point.flash_point,
+                    flash_point_unit=flash_point.flash_point_unit,
+                    flash_point_min=flash_point.flash_point_min,
+                    flash_point_max=flash_point.flash_point_max,
+                    flash_point_inequality_sign=flash_point.flash_point_inequality_sign,  # noqa E501
+                    measurement_method=flash_point.measurement_method,
+                    deleted_at=None,
+                )
+                for sds_product in sds_products
+                for flash_point in body.sds_section9_flash_point_list
+            ],
+        )
 
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
+        crud.sds_section.create_section9_boiling_point(
+            db=db,
+            obj_in_list=[
+                schemas.SdsSection9BoilingPointCreate(
+                    id=None,
+                    sds_id=sds_id,
+                    sds_product_id=sds_product.id,
+                    boiling_point=boiling_point.boiling_point,
+                    boiling_point_unit=boiling_point.boiling_point_unit,
+                    boiling_point_min=boiling_point.boiling_point_min,
+                    boiling_point_max=boiling_point.boiling_point_max,
+                    boiling_point_inequality_sign=boiling_point.boiling_point_inequality_sign,  # noqa E501
+                    measurement_method=boiling_point.measurement_method,
+                    deleted_at=None,
+                )
+                for sds_product in sds_products
+                for boiling_point in body.sds_section9_boiling_point_list
+            ],
+        )
 
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section15",
-    response_model=schemas.SdsSection15Create,
-)
-def create_sdses_section15(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    applicable: int = Form(default=0),
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        section15 = crud.sds_section.create_section15(
+        prev_section_update = crud.sds_section_update_by_ai.get(
             db=db,
             sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            applicable=bool(applicable),
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        crud.sds_section_update_by_ai.update(
+            db=db,
+            sds_id=sds_id,
+            obj_in=schemas.SdsSectionUpdatedByAiUpdate(
+                sds_id=sds_id,
+                is_updated_section0=prev_section_update.is_updated_section0,  # noqa E501
+                is_updated_product=prev_section_update.is_updated_product,  # noqa E501
+                is_updated_section1=prev_section_update.is_updated_section1,  # noqa E501
+                is_updated_section2_ghs=prev_section_update.is_updated_section2_ghs,  # noqa E501
+                is_updated_section2_label=prev_section_update.is_updated_section2_label,  # noqa E501
+                is_updated_section3=prev_section_update.is_updated_section3,  # noqa E501
+                is_updated_section8=prev_section_update.is_updated_section8,  # noqa E501
+                is_updated_section8_acgih=prev_section_update.is_updated_section8_acgih,  # noqa E501
+                is_updated_section8_jsoh=prev_section_update.is_updated_section8_jsoh,  # noqa E501
+                is_updated_section8_dnel_dmel=prev_section_update.is_updated_section8_dnel_dmel,  # noqa E501
+                is_updated_section9=True,  # noqa E501
+                is_updated_section14=prev_section_update.is_updated_section14,  # noqa E501
+                is_updated_section15=prev_section_update.is_updated_section15,  # noqa E501
+            ),
         )
 
-        db.refresh(section15)
         db.commit()
 
-        return JSONResponse(content=section15, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section15/{sds_section15_id}/material",
-    response_model=schemas.SdsSection15MaterialCreate,
-)
-def create_sdses_section15_material(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    sds_section15_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        material = crud.sds_section.create_section15_material(
-            db=db, sds_id=sds_id, sds_section15_id=sds_section15_id
-        )
-
-        db.refresh(material)
-        db.commit()
-
-        return JSONResponse(content=material, status_code=200)
-
-    except Exception as e:
-        db.rollback()
-        print(e)
-        print(traceback.format_exc())
-        return JSONResponse(status_code=400, content="Bad Request",)
-
-
-@router.post(
-    "/{sds_id}/product/{sds_product_id}/section15/{sds_section15_id}/material/{sds_section15_material_id}/cas",  # noqa E501
-    response_model=schemas.SdsSection15CasCreate,
-)
-def create_sdses_section15_cas(
-    *,
-    db: Session = Depends(deps.get_db),
-    sds_id: str = "",
-    sds_product_id: int = 0,
-    sds_section15_id: int = 0,
-    sds_section15_material_id: int = 0,
-    current_user: User = Depends(deps.is_assistant_and_more),
-) -> Any:
-    try:
-        cas = crud.sds_section.create_section15_cas(
-            db=db, sds_id=sds_id, sds_section15_material_id=sds_section15_material_id  # noqa E501
-        )
-
-        db.refresh(cas)
-        db.commit()
-
-        return JSONResponse(content=cas, status_code=200)
+        return JSONResponse(content={}, status_code=200)
 
     except Exception as e:
         db.rollback()

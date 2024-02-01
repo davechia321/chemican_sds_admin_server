@@ -85,21 +85,21 @@ class PlanId(IntEnum):
         if self is self.FREE:
             return "無料プラン"
         if self is self.TRIAL_100:
-            return "100件プラン"
+            return "特別プラン"
         if self is self.TRIAL_300:
-            return "300件プラン"
+            return "特別プラン"
         if self is self.TRIAL_500:
-            return "500件プラン"
+            return "特別プラン"
         if self is self.STARTER:
             return "スタータープラン"
         if self is self.STARTER_2500:
-            return "スタータープラン"
+            return "特別プラン"
         if self is self.GROWTH:
-            return "グロースプラン"
+            return "特別プラン"
         if self is self.GROWTH_5000:
-            return "グロースプラン"
+            return "特別プラン"
         if self is self.GROWTH_7500:
-            return "グロースプラン"
+            return "特別プラン"
         if self is self.BUSINESS:
             return "ビジネスプラン"
         if self is self.ENTERPRISE:
@@ -1295,7 +1295,6 @@ class Section2GHSCategoryId(IntEnum):
     REPRODUCTIVE_TOXICITY_CATEGORY_5C = 2029019
     REPRODUCTIVE_TOXICITY_CATEGORY_ADDITIONAL = 2029020
     REPRODUCTIVE_TOXICITY_NOT_CATEGORY_ADDITIONAL = 2029021
-    REPRODUCTIVE_TOXICITY_NO_DATA = 2029022
     SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CATEGORY_1 = 2030000
     SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CATEGORY_1A = 2030001
     SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CATEGORY_1B = 2030002
@@ -2175,11 +2174,9 @@ class Section2GHSCategoryId(IntEnum):
         if self is self.REPRODUCTIVE_TOXICITY_CATEGORY_5:
             return "区分5"
         if self is self.REPRODUCTIVE_TOXICITY_CATEGORY_ADDITIONAL:
-            return "追加区分に該当"
+            return "追加区分"
         if self is self.REPRODUCTIVE_TOXICITY_NOT_CATEGORY_ADDITIONAL:
-            return "追加区分に該当なし"
-        if self is self.REPRODUCTIVE_TOXICITY_NO_DATA:
-            return "追加区分に分類できない・該当データなし"
+            return "追加区分に該当しない"
         if self is self.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CATEGORY_1:   # noqa E501
             return "区分1"
         if self is self.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CATEGORY_1A:  # noqa E501
@@ -3109,6 +3106,8 @@ class Section2GHSCategoryId(IntEnum):
             return "Category5"
         if self is self.REPRODUCTIVE_TOXICITY_CATEGORY_ADDITIONAL:
             return "Additional Category"
+        if self is self.REPRODUCTIVE_TOXICITY_NOT_CATEGORY_ADDITIONAL:
+            return "Not Additional Category"
         if self is self.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CATEGORY_1:  # noqa E501
             return "Category1"
         if self is self.SPECIFIC_TARGET_ORGAN_TOXICITY_SINGLE_EXPOSURE_CATEGORY_1A:  # noqa E501
