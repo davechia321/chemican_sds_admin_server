@@ -7,3 +7,5 @@ cookiecutter-config-file.yml
 .firebase
 
 .vscode/
+
+**/.DS_Store
