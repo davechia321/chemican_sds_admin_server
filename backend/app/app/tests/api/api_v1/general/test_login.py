@@ -102,6 +102,7 @@ def test_activation_remind_email_success_with_unactivated_user(
     db: Session,
     teardown_before_test,
     create_halfways_unactivated_user,
+    mock_send_email,
     teardown,
 ) -> None:
     access_payload = {
@@ -151,6 +152,7 @@ def test_delete_expired_unactivated_users_success(
     teardown_before_test,
     create_expired_unactivated_user,
     create_manager_user,
+    mock_send_email,
     #teardown,
 ) -> None:
     access_payload = {
@@ -179,6 +181,7 @@ def test_delete_expired_unactivated_users_fail_with_not_authrize(
     teardown_before_test,
     create_expired_unactivated_user,
     create_manager_user,
+    mock_send_email,
     teardown,
 ) -> None:
     access_payload = {
