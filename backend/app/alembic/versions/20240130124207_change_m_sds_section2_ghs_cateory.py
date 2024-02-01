@@ -19,7 +19,7 @@ depends_on = None
 def upgrade():
     op.execute(
         """
-        UPDATE sds_section2 SET category_id = 2029022 WHERE category_id = 2029021;
+        UPDATE sds_section2 SET category_id = 0 WHERE category_id = 2029022;
         """  # noqa: E501
     )
     op.execute(
