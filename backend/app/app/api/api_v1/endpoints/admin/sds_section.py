@@ -588,9 +588,9 @@ def create_sdses_section9(
                     sds_id=sds_id,
                     sds_product_id=sds_product.id,
                     condition=section9.condition,
-                    flash_point=section9.flash_point,
                     physical_condition=section9.physical_condition,
                     form=section9.form,
+                    flash_point="",
                     measurement_method="",
                     deleted_at=None,
                 )
