@@ -152,7 +152,7 @@ class DeleteCompanySdsesResponse(BaseModel):
 def get_company_users(
     company_id: str,
     db: Session = Depends(deps.get_db),
-    current_user: User = Depends(deps.get_current_active_superuser),
+    current_user: User = Depends(deps.get_current_active_user),
 ) -> Any:
     """
     Retrieve all users belonging to a given company.
