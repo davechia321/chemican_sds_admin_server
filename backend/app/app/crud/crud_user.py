@@ -151,15 +151,6 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         if not verify_password(password, user.hashed_password):
             return None
         return user
-    
-    def get_by_company_id(self, db: Session, *, company_id: str) -> List[User]:
-        return (
-            db.query(User)
-            .filter(User.company_id == company_id)
-            .distinct(User.id)
-            .filter(User.deleted_at.is_(None))  # Optional: filter out deleted users
-            .all()
-        )
 
 
 user = CRUDUser(User)

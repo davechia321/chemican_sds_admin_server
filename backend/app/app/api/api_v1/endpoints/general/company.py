@@ -148,19 +148,6 @@ class UpdateSdsResponse(BaseModel):
 class DeleteCompanySdsesResponse(BaseModel):
     sdses: List[schemas.sds.SdsResponse]
 
-@router.get("/{company_id}/users/", response_model=List[schemas.user.UserResponse])
-def get_company_users(
-    company_id: str,
-    db: Session = Depends(deps.get_db),
-    current_user: User = Depends(deps.get_current_active_superuser),
-) -> Any:
-    """
-    Retrieve all users belonging to a given company.
-    """
-    users = crud.user.get_by_company_id(db=db, company_id=company_id)
-    if not users:
-        raise HTTPException(status_code=404, detail="Users not found")
-    return users
 
 @router.get("/{company_id}", response_model=schemas.Company)
 def get_company(
