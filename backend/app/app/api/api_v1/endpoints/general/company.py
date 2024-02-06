@@ -1859,7 +1859,7 @@ def get_company_sdses(
         res = jsonable_encoder({"sdses": sdses, })
 
         logger.info(res)
-        
+
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -1875,6 +1875,7 @@ def get_company_sdses_count(
     company_id: str = "",
     keyword: str = Query(default=''),
     status_id_list: List[int] = Query(default=[]),
+    user_id_list: List[str] = Query(default=[]),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
@@ -1888,10 +1889,14 @@ def get_company_sdses_count(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
+            user_id_list=user_id_list,
             keyword=keyword,
         )
 
         res = jsonable_encoder({"total": count, })
+
+        logger.info(res)
+
         return JSONResponse(content=res)
 
     except Exception as e:
