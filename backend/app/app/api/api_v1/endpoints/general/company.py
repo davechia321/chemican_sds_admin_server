@@ -43,6 +43,10 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from pydantic.networks import EmailStr, IPvAnyAddress
 from sqlalchemy.orm import Session
+import logging
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -1799,6 +1803,7 @@ def get_company_sdses(
     company_id: str = "",
     keyword: str = Query(default=''),
     status_id_list: List[int] = Query(default=[]),
+    user_id_list: List[str] = Query(default=[]),
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
     has_product: bool = Query(default=False),
@@ -1825,6 +1830,7 @@ def get_company_sdses(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
+            user_id_list=user_id_list,
             limit=limit,
             skip=page * limit,
             keyword=keyword,
@@ -1851,6 +1857,9 @@ def get_company_sdses(
                 sds.updated_user.hashed_password = ""
 
         res = jsonable_encoder({"sdses": sdses, })
+
+        logger.info(res)
+        
         return JSONResponse(content=res)
 
     except Exception as e:

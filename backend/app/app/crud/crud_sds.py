@@ -287,6 +287,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         keyword: str = '',
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
+        user_id_list: list[str],
         show_deleted_sds: bool = False,
         has_product: bool = False,
         has_section1: bool = False,
@@ -319,6 +320,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
+        if len(user_id_list) > 0:
+            subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword != '':
             subquery = subquery.filter(Sds.uuid.in_(commonUuidList))
 
