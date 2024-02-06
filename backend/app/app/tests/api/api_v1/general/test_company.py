@@ -1895,38 +1895,27 @@ def test_post_sdses_success(
     db: Session,
     teardown,
 ) -> None:
-    with open("app/tests/files/sample_ja.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "sample_ja.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
+    sds_uuid = str(uuid.uuid4())
+    filename = "sample_ja.pdf"
+    timestamp = int(time.time())
+    upload_filename = f"{timestamp}.{filename}"
 
-        resource_name = f"sds/{create_company.uuid}/{upload_filename}"
+    sds = {
+        "sds_uuid": sds_uuid,
+        "filename": filename,
+        "replaced_name": filename,
+        "timestamp": timestamp,
+        "upload_filename": upload_filename,
+        "note": customer_company_sds_note,
+    }
 
-        storage_client = storage.Client()
-        bucket_name = "sds-scan-dev"
-        bucket = storage_client.bucket(bucket_name)
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
+        headers=normal_user_token_headers,
+        json=[sds],
+    )
 
-        file_path = "app/tests/files/sample_ja.pdf"
-        blob = bucket.blob(resource_name)
-        blob.upload_from_filename(file_path)
-
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
-
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
-
-        assert r.status_code == 200
+    assert r.status_code == 200
 
     sdses = crud.sds.get_sdses(
         db=db,
@@ -2254,40 +2243,27 @@ def test_analyze_sds_success_with_business_and_pass_maximum(
     db: Session,
     teardown,
 ) -> None:
-    with open("app/tests/files/test.pdf", "rb") as f:
-        sds_uuid = str(uuid.uuid4())
-        filename = "test.pdf"
-        timestamp = int(time.time())
-        upload_filename = f"{timestamp}.{filename}"
+    sds_uuid = str(uuid.uuid4())
+    filename = "test.pdf"
+    timestamp = int(time.time())
+    upload_filename = f"{timestamp}.{filename}"
 
-        sds = {
-            "sds_uuid": sds_uuid,
-            "filename": filename,
-            "replaced_name": filename,
-            "timestamp": timestamp,
-            "upload_filename": upload_filename,
-            "note": customer_company_sds_note,
-        }
+    sds = {
+        "sds_uuid": sds_uuid,
+        "filename": filename,
+        "replaced_name": filename,
+        "timestamp": timestamp,
+        "upload_filename": upload_filename,
+        "note": customer_company_sds_note,
+    }
 
-        r = client.post(
-            f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/sdses",  # noqa
-            headers=normal_user_token_headers,
-            json=[sds],
-        )
+    r = client.post(
+        f"{settings.API_SERVER_PATH_PREFIX}/companies/{create_subscribed_business_company.uuid}/sdses",  # noqa
+        headers=normal_user_token_headers,
+        json=[sds],
+    )
 
-        resource_name = (
-            f"sds/{create_subscribed_business_company.uuid}/{upload_filename}"
-        )
-
-        storage_client = storage.Client()
-        bucket_name = "sds-scan-dev"
-        bucket = storage_client.bucket(bucket_name)
-
-        file_path = "app/tests/files/test.pdf"
-        blob = bucket.blob(resource_name)
-        blob.upload_from_filename(file_path)
-
-        assert r.status_code == 200
+    assert r.status_code == 200
 
 
 def test_analyze_sds_fail_with_business_and_over_maximum(
