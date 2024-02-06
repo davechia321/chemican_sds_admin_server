@@ -1,8 +1,8 @@
 """change_m_sds_section2_ghs_cateory
 
 Revision ID: 658358b87941
-Revises: 291358b87965
-Create Date: 2024-01-30 15:33:00.531151
+Revises: b6e149b88538
+Create Date: 2024-01-30 18:33:00.531151
 
 """
 import sqlalchemy as sa
@@ -10,7 +10,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision = '658358b87941'
-down_revision = '291358b87965'
+down_revision = 'b6e149b88538'
 branch_labels = None
 depends_on = None
 
