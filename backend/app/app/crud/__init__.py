@@ -12,6 +12,7 @@ from .crud_department_user import department_user  # noqa
 from .crud_dynamic_list import dynamic_list  # noqa
 from .crud_dynamic_list_result import dynamic_list_result  # noqa
 from .crud_sds import sds  # noqa
+from .crud_sds_department import sds_department  # noqa
 from .crud_sds_section_updated_by_ai import sds_section_update_by_ai  # noqa
 from .crud_sds_section import sds_section  # noqa
 from .crud_sds_type import sds_type  # noqa

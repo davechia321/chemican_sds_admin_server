@@ -15,3 +15,4 @@ class Department(BaseModel):
     name = Column(String, index=True, nullable=False)
 
     users = relationship("User", secondary="department_user", back_populates="departments", uselist=True, lazy="noload")
+    sdses = relationship("Sds", secondary="sds_department", back_populates="departments", uselist=True, lazy="noload")
