@@ -1840,6 +1840,7 @@ def get_company_sdses(
             has_section14=has_section14,
             has_section15=has_section15,
             has_assistant_log_cannot_analysis=has_assistant_log_cannot_analysis, # noqa E501
+            is_order_by_desc=True,
         )
 
         # 2023-11-08暫定処理追加 レスポンススキーマで管理したい
