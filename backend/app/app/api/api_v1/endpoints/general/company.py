@@ -43,10 +43,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from pydantic.networks import EmailStr, IPvAnyAddress
 from sqlalchemy.orm import Session
-import logging
-
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -1858,8 +1854,6 @@ def get_company_sdses(
 
         res = jsonable_encoder({"sdses": sdses, })
 
-        logger.info(res)
-
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -1894,8 +1888,6 @@ def get_company_sdses_count(
         )
 
         res = jsonable_encoder({"total": count, })
-
-        logger.info(res)
 
         return JSONResponse(content=res)
 
