@@ -322,16 +322,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
-        if revised_at == "asc":
-            subquery = subquery.order_by(Sds.revised_at)
-        elif revised_at == "desc":
-            subquery = subquery.order_by(desc(Sds.revised_at))
-
-        if created_at == "asc":
-            subquery = subquery.order_by(Sds.created_at)
-        elif created_at == "desc":
-            subquery = subquery.order_by(desc(Sds.created_at))
-
+        
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword != '':
@@ -467,11 +458,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.user_reanalysis_comment))
         if has_sds_type is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_type))
-        sdses = getQuery.order_by(
-            case([(Company.plan_id == 0, 1)], else_=2,),
-            Sds.created_at.asc(),
-            Sds.id.asc(),
-        ).all()
+
+        order_conditions = []
+
+        if revised_at == 'asc':
+            order_conditions.append(Sds.revised_at.asc())
+        elif revised_at == 'desc':
+            order_conditions.append(Sds.revised_at.desc())
+
+        if created_at == 'asc':
+            order_conditions.append(Sds.created_at.asc())
+        elif created_at == 'desc':
+            order_conditions.append(Sds.created_at.desc())
+
+        order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
+        order_conditions.append(Sds.id.asc())
+        
+        sdses = getQuery.order_by(*order_conditions).all()
 
         return sdses
 
