@@ -21,7 +21,7 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsSectionUpdatedByAi,
                         SdsSection15Material, SdsType, User, MLaw, MRegulation)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, desc
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.expression import case
 
@@ -287,6 +287,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         keyword: str = '',
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
+        created_at: str = "",
+        revised_at: str = "",
         user_id_list: list[str] = [],
         show_deleted_sds: bool = False,
         has_product: bool = False,
@@ -320,6 +322,16 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
+        if revised_at == "asc":
+            subquery = subquery.order_by(Sds.revised_at)
+        elif revised_at == "desc":
+            subquery = subquery.order_by(desc(Sds.revised_at))
+
+        if created_at == "asc":
+            subquery = subquery.order_by(Sds.created_at)
+        elif created_at == "desc":
+            subquery = subquery.order_by(desc(Sds.created_at))
+
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword != '':
