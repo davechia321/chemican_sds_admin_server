@@ -9,11 +9,10 @@ from app.models.user import User
 from app.plugin.cloud_logger import CloudLogger
 from app.plugin.hubspot import api_search_contact_by_email
 from app.plugin.slack import sendSlackNotification
-
+from app.schemas.base import BaseSchema
 from fastapi import APIRouter, Body, Depends
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from app.schemas.base import BaseSchema
 from sqlalchemy.orm import Session
 
 router = APIRouter()
