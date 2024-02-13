@@ -304,6 +304,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         has_assistant_log_cannot_analysis: bool = False,
         has_user_reanalysis_comment: bool = False,
         has_sds_type: bool = False,
+        is_order_by_desc: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
         commonUuidList = set()
@@ -329,7 +330,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             subquery = subquery.filter(Sds.deleted_at.is_(None))
         subquery = subquery.order_by(
             case([(Company.plan_id == 0, 1)], else_=2,),
-            Sds.created_at.asc(),
+            Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc(),
             Sds.id.asc(),
         ).limit(limit).offset(skip).all()
         id_list = [x.uuid for x in subquery]
@@ -454,7 +455,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             getQuery = getQuery.options(subqueryload(Sds.sds_type))
         sdses = getQuery.order_by(
             case([(Company.plan_id == 0, 1)], else_=2,),
-            Sds.created_at.asc(),
+            Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc(),
             Sds.id.asc(),
         ).all()
 
