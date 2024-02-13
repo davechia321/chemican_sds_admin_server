@@ -1,5 +1,5 @@
-
 #! /usr/bin/env bash
+set -e
 cd ..
 
 echo "Project IDを設定しています..."
@@ -35,7 +35,6 @@ fi
 
 # バックアップを作成する
 if [ "$1" = "prod" ]; then
-  set -e
   set -x
   
   echo "バックアップを作成しています..."
