@@ -81,6 +81,15 @@ def create_sds_section0(
         if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if prev_section_update.is_updated_section0 is True:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
         crud.sds_section.update_section0(
             db=db,
             sds_id=sds_id,
@@ -104,13 +113,6 @@ def create_sds_section0(
                 sds_products=[],
             ),
         )
-
-        prev_section_update = crud.sds_section_update_by_ai.get(
-            db=db,
-            sds_id=sds_id,
-        )
-        if prev_section_update is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
 
         crud.sds_section_update_by_ai.update(
             db=db,
@@ -199,6 +201,15 @@ def create_sds_products(
             return JSONResponse(status_code=400, content="Bad Request",)
         # 一次チェックが開始したら、それ以降は変更できない
         if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
+        prev_updated_by_ai = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_updated_by_ai is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if prev_updated_by_ai.is_updated_product is True:
             return JSONResponse(status_code=400, content="Bad Request",)
 
         list_obj_in = [schemas.sds_product.SdsProductCreate(
@@ -330,6 +341,15 @@ def create_sdses_section1(
         if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if prev_section_update.is_updated_section1 is True:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
         sds_products = crud.sds_section.get_sds_products(
             db=db,
             uuid=sds_id,
@@ -370,13 +390,6 @@ def create_sdses_section1(
             db=db,
             list_obj_in=obj_in_manufacturers,
         )
-
-        prev_section_update = crud.sds_section_update_by_ai.get(
-            db=db,
-            sds_id=sds_id,
-        )
-        if prev_section_update is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
 
         crud.sds_section_update_by_ai.update(
             db=db,
@@ -451,6 +464,15 @@ def create_sdses_section3(
         if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if prev_section_update.is_updated_section3 is True:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
         section3_list = crud.sds_section.get_sds_section3(
             db=db,
             uuid=sds_id,
@@ -498,12 +520,6 @@ def create_sdses_section3(
             sds_id=sds_id,
             obj_in=obj_in,
         )
-        prev_section_update = crud.sds_section_update_by_ai.get(
-            db=db,
-            sds_id=sds_id,
-        )
-        if prev_section_update is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
 
         crud.sds_section_update_by_ai.update(
             db=db,
@@ -575,6 +591,15 @@ def create_sdses_section9(
         if prev_sds.status_id >= StatusId.FIRST_CHECK_PROCESSING:
             return JSONResponse(status_code=400, content="Bad Request",)
 
+        prev_section_update = crud.sds_section_update_by_ai.get(
+            db=db,
+            sds_id=sds_id,
+        )
+        if prev_section_update is None:
+            return JSONResponse(status_code=400, content="Bad Request",)
+        if prev_section_update.is_updated_section9 is True:
+            return JSONResponse(status_code=400, content="Bad Request",)
+
         sds_products = crud.sds_section.get_sds_products(
             db=db,
             uuid=sds_id,
@@ -638,13 +663,6 @@ def create_sdses_section9(
                 for boiling_point in body.sds_section9_boiling_point_list
             ],
         )
-
-        prev_section_update = crud.sds_section_update_by_ai.get(
-            db=db,
-            sds_id=sds_id,
-        )
-        if prev_section_update is None:
-            return JSONResponse(status_code=400, content="Bad Request",)
 
         crud.sds_section_update_by_ai.update(
             db=db,
