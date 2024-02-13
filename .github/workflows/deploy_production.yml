@@ -163,7 +163,7 @@ jobs:
           ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
         
       # Cloud SQLのバックアップとマイグレーション
-      - name: Backup Cloud SQL and alemic upgrade
+      - name: Backup Cloud SQL and alembic upgrade
         if: env.ALEMBIC_CHANGED != '' 
         run: |
           cd backend/app/scripts
