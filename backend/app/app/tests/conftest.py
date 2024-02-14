@@ -12,6 +12,7 @@ from app.constant.enum import (LanguageId, PlanId, RoleId,
                                Section2GHSCategoryId, Section2GHSItemId,
                                StatusId)
 from app.core.config import settings
+from app.core.security import generate_jwt_token
 from app.db.session import SessionLocal
 from app.main import app
 from app.models.assistant_log import AssistantLog
@@ -152,9 +153,17 @@ def botuser_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
 
 @pytest.fixture(scope="function")
 def normal_user_token_headers(client: TestClient, db: Session,) -> Dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=customer_company_user_email, db=db
+    user = crud.user.get_by_email(db, email=customer_company_user_email)
+
+    access_token = generate_jwt_token(
+        uuid=user.uuid,
+        delta=datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
     )
+
+    return {
+        "Authorization": f"Bearer {access_token}",
+        "token_type": "bearer",
+    }
 
 
 @pytest.fixture(scope="function")
@@ -196,9 +205,17 @@ def assistant_user2_token_headers(client: TestClient, db: Session,) -> Dict[str,
 def other_company_user_token_headers(
     client: TestClient, db: Session,
 ) -> Dict[str, str]:
-    return authentication_token_from_email(
-        client=client, email=other_customer_company_user_email, db=db
+    user = crud.user.get_by_email(db, email=other_customer_company_user_email)
+
+    access_token = generate_jwt_token(
+        uuid=user.uuid,
+        delta=datetime.timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
     )
+
+    return {
+        "Authorization": f"Bearer {access_token}",
+        "token_type": "bearer",
+    }
 
 
 @pytest.fixture(scope="function")

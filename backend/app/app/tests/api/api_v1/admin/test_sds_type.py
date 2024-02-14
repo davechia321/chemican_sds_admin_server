@@ -5,7 +5,6 @@ from app import crud
 from app.constant.enum import LanguageId, StatusId
 from app.core.config import settings
 from fastapi.testclient import TestClient
-from google.cloud import storage
 
 
 @pytest.mark.freeze_time(datetime.datetime(2022, 9, 10, 20, 0))
