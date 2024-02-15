@@ -17,6 +17,16 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
             .all()
         )
 
+    def get_by_uuid(self, db: Session, *, department_id: str, company_id: str) -> Department:
+        query = (
+            db.query(Department)
+            .filter(Department.uuid == department_id)
+            .filter(Department.company_id == company_id)
+        )
+
+        return query.first()
+
+
     def create(self, db: Session, *, obj_in: DepartmentCreate) -> Department:
         id = obj_in.uuid if obj_in.uuid is not None else str(uuid.uuid4())
         db_obj = Department(
@@ -47,11 +57,11 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
         return dept
 
     def delete(
-            self, db: Session, *, uuid: str, company_id: str
+            self, db: Session, *, department_id: str, company_id: str
     ) -> Department:
         dept = (
             db.query(Department)
-            .filter(Department.uuid == uuid)
+            .filter(Department.uuid == department_id)
             .filter(Department.company_id == company_id)
             .first()
         )

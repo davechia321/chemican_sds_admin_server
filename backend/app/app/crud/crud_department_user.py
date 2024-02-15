@@ -8,6 +8,9 @@ from app.schemas import DepartmentUserCreate
 
 
 class CRUDDepartmentUser(CRUDBase[DepartmentUser, DepartmentUserCreate, None]):
+    def count_by_department_id(self, db: Session, *, department_id: str) -> int:
+        return db.query(DepartmentUser).filter(DepartmentUser.department_id == department_id).count()
+
     def create(self, db: Session, *, obj_in: DepartmentUserCreate) -> DepartmentUser:
         id = obj_in.uuid if obj_in.uuid is not None else str(uuid.uuid4())
         db_obj = DepartmentUser(

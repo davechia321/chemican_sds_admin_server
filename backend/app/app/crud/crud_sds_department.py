@@ -8,6 +8,9 @@ from app.schemas.sds_department import SdsDepartmentCreate
 
 
 class CRUDSdsDepartment(CRUDBase[SdsDepartment, SdsDepartmentCreate, None]):
+    def count_by_department_id(self, db: Session, *, department_id: str) -> int:
+        return db.query(SdsDepartment).filter(SdsDepartment.department_id == department_id).count()
+
     def create_bulk(self, db: Session, *, list_obj_in: list[SdsDepartmentCreate]) -> list[SdsDepartment]:
         list_db_obj = [
             SdsDepartment(
