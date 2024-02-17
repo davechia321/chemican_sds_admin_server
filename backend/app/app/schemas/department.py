@@ -18,7 +18,7 @@ class DepartmentCreate(DepartmentBase):
 
 class DepartmentUpdate(DepartmentBase):
     uuid: str
-    company_id: Optional[str] = None
+    company_id: str
     name: str
 
 

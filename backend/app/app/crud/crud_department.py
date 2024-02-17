@@ -26,6 +26,14 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
 
         return query.first()
 
+    def get_by_name(self, db: Session, *, name: str, company_id: str) -> Department:
+        query = (
+            db.query(Department)
+            .filter(Department.name == name)
+            .filter(Department.company_id == company_id)
+        )
+
+        return query.first()
 
     def create(self, db: Session, *, obj_in: DepartmentCreate) -> Department:
         id = obj_in.uuid if obj_in.uuid is not None else str(uuid.uuid4())
