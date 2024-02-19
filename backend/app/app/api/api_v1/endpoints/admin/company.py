@@ -373,3 +373,22 @@ def delete_company(
         db.rollback()
         cloud_logger.log_exception(e)
         return JSONResponse(content={"data": "不正なリクエストです"}, status_code=400)
+
+@router.get("/{company_id}/departments", response_model=List[schemas.department.DepartmentResponse])
+def get_company_departments(
+        *,
+        db: Session = Depends(deps.get_db),
+        company_id: str = "",
+        current_user: User = Depends(deps.is_assistant_and_more),
+) -> Any:
+    try:
+        departments = crud.department.get_all_by_company_id(db=db, company_id=company_id)
+        return departments
+
+    except Exception as e:
+        db.rollback()
+        cloud_logger.log_exception(e)
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content="Bad Request",
+        )
