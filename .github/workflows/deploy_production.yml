@@ -31,15 +31,24 @@ jobs:
         with:
           fetch-depth: 0  # fetch all history so we can access tags
 
-      # リリース名を取得するために、リリースAPIを呼び出す
-      - id: get_release_info
+      # リリース情報の取得と条件チェック
+      - id: get_release_info_and_check
         run: |
+          # GITHUB_REFからタグ名を抽出
+          TAG_NAME=${GITHUB_REF#refs/tags/}
           release_info=$(curl -s -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-                      "https://api.github.com/repos/${{ github.repository }}/releases/latest")
+                      "https://api.github.com/repos/${{ github.repository }}/releases/tags/${TAG_NAME}")
           release_name=$(echo "$release_info" | jq -r '.name')
           release_tag=$(echo "$release_info" | jq -r '.tag_name')
-          echo "RELEASE_NAME=$release_name" >> $GITHUB_ENV
-          echo "RELEASE_URL=https://github.com/${{ github.repository }}/releases/tag/$release_tag" >> $GITHUB_ENV
+          target_commitish=$(echo "$release_info" | jq -r '.target_commitish')
+          # タグが特定の形式にマッチするかと、特定のブランチ（mainまたはmaster）に属しているかをチェック
+          if [[ "$release_tag" =~ ^release && ("$target_commitish" == "main" || "$target_commitish" == "master") ]]; then
+            echo "RELEASE_NAME=$release_name" >> $GITHUB_ENV
+            echo "RELEASE_URL=https://github.com/${{ github.repository }}/releases/tag/$release_tag" >> $GITHUB_ENV
+          else
+            echo "このリリースタグは指定の形式にマッチしないか、指定のブランチに属していません。"
+            exit 1 # ジョブを失敗としてマーク
+          fi
 
       # どのフォルダに変更があったかを検知
       - name: Check changes in directories
@@ -154,7 +163,7 @@ jobs:
           ALEMBIC_CHANGED: ${{ env.ALEMBIC_CHANGED }}
         
       # Cloud SQLのバックアップとマイグレーション
-      - name: Backup Cloud SQL and alemic upgrade
+      - name: Backup Cloud SQL and alembic upgrade
         if: env.ALEMBIC_CHANGED != '' 
         run: |
           cd backend/app/scripts

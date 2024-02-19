@@ -42,7 +42,9 @@ class CRUDDynamicListResult(
                 DynamicListResult.dynamic_list_id == dynamic_list_id,
                 DynamicListResult.company_id == company_id,
                 DynamicListResult.deleted_at.is_(None)
+                
             )
+            .order_by(DynamicListResult.created_at.desc())
             .all()
         )
 
@@ -51,9 +53,9 @@ class CRUDDynamicListResult(
 
     def get_latest_update_by_list_id(self, db: Session, dynamic_list_id: int, company_id: str) -> Optional[datetime]:
         result = db.query(DynamicListResult).filter(DynamicListResult.dynamic_list_id == dynamic_list_id,
-                                                    DynamicListResult.company_id == company_id).order_by(DynamicListResult.updated_at.desc()).first()
+                                                    DynamicListResult.company_id == company_id).order_by(DynamicListResult.created_at.desc()).first()
         if result:
-            return result.updated_at
+            return result.created_at
         return None
 
     def get_by_dynamic_list_id_and_sds_id(self, db: Session, dynamic_list_id: int, sds_id: str, show_deleted_at: bool = False) -> Optional[DynamicListResult]:
