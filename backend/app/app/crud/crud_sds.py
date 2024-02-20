@@ -21,7 +21,7 @@ from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
                         SdsSectionUpdatedByAi,
                         SdsSection15Material, SdsType, User, MLaw, MRegulation)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, desc
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.expression import case
 
@@ -287,6 +287,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         keyword: str = '',
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
+        created_at: str = "",
+        revised_at: str = "",
+        user_id_list: list[str] = [],
         show_deleted_sds: bool = False,
         has_product: bool = False,
         has_section1: bool = False,
@@ -320,6 +323,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
+        
+        if len(user_id_list) > 0:
+            subquery = subquery.filter(Sds.created_by.in_(user_id_list))
         if keyword != '':
             subquery = subquery.filter(Sds.uuid.in_(commonUuidList))
 
@@ -453,11 +459,23 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.user_reanalysis_comment))
         if has_sds_type is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_type))
-        sdses = getQuery.order_by(
-            case([(Company.plan_id == 0, 1)], else_=2,),
-            Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc(),
-            Sds.id.asc(),
-        ).all()
+
+        order_conditions = []
+
+        if revised_at == 'asc':
+            order_conditions.append(Sds.revised_at.asc())
+        elif revised_at == 'desc':
+            order_conditions.append(Sds.revised_at.desc())
+
+        if created_at == 'asc':
+            order_conditions.append(Sds.created_at.asc())
+        elif created_at == 'desc':
+            order_conditions.append(Sds.created_at.desc())
+
+        order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
+        order_conditions.append(Sds.id.asc())
+        
+        sdses = getQuery.order_by(*order_conditions).all()
 
         return sdses
 
@@ -562,6 +580,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         db: Session,
         *,
         status_id_list: list[int] = StatusId.to_list(),
+        user_id_list: list[str] = [],
         company_id: str = "",
         keyword: str = '',
         show_deleted_sds: bool = False,
@@ -580,6 +599,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             .options(noload(Sds.sds_section14))
             .filter(Sds.status_id.in_(status_id_list))
         )
+
+        if len(user_id_list) > 0:
+            subquery = subquery.filter(Sds.created_by.in_(user_id_list))
+
         if keyword != '':
             subquery = subquery.filter(Sds.uuid.in_(commonUuidList))
         if company_id != "":

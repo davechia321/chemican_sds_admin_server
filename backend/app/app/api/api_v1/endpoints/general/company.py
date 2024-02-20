@@ -1799,6 +1799,9 @@ def get_company_sdses(
     company_id: str = "",
     keyword: str = Query(default=''),
     status_id_list: List[int] = Query(default=[]),
+    created_at: str = Query(default=''),
+    revised_at: str = Query(default=''),
+    user_id_list: List[str] = Query(default=[]),
     limit: int = Query(default=LIMIT),
     page: int = Query(default=0),
     has_product: bool = Query(default=False),
@@ -1825,6 +1828,9 @@ def get_company_sdses(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
+            user_id_list=user_id_list,
+            created_at=created_at,
+            revised_at=revised_at,
             limit=limit,
             skip=page * limit,
             keyword=keyword,
@@ -1852,6 +1858,7 @@ def get_company_sdses(
                 sds.updated_user.hashed_password = ""
 
         res = jsonable_encoder({"sdses": sdses, })
+
         return JSONResponse(content=res)
 
     except Exception as e:
@@ -1867,6 +1874,7 @@ def get_company_sdses_count(
     company_id: str = "",
     keyword: str = Query(default=''),
     status_id_list: List[int] = Query(default=[]),
+    user_id_list: List[str] = Query(default=[]),
     company=Depends(deps.is_company_user),
     client_ip=Depends(deps.is_whitelist_ip),
 ) -> Any:
@@ -1880,10 +1888,12 @@ def get_company_sdses_count(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
+            user_id_list=user_id_list,
             keyword=keyword,
         )
 
         res = jsonable_encoder({"total": count, })
+
         return JSONResponse(content=res)
 
     except Exception as e:
