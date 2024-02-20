@@ -764,56 +764,26 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
     def create_section15(
         self,
         db: Session,
-        sds_id: str,
-        sds_product_id: int,
-        applicable: bool = False,
-    ) -> SdsSection15:
-        sds_section15 = SdsSection15(
-            sds_id=sds_id,
-            sds_product_id=sds_product_id,
-            law_id=0,
-            regulation1_id=0,
-            regulation2_id=0,
-            regulation3_id=0,
-            regulation4_id=0,
-            regulation5_id=0,
-            applicable=applicable,
+        obj_in_list: List[schemas.SdsSection15Create],
+    ) -> List[SdsSection15]:
+        sds_section15_list = [SdsSection15(
+            id=section15.id,
+            sds_id=section15.sds_id,
+            sds_product_id=section15.sds_product_id,
+            law_id=section15.law_id,
+            regulation1_id=section15.regulation1_id,
+            regulation2_id=section15.regulation2_id,
+            regulation3_id=section15.regulation3_id,
+            regulation4_id=section15.regulation4_id,
+            regulation5_id=section15.regulation5_id,
+            applicable=section15.applicable,
             material_list=[],
-        )
-        db.add(sds_section15)
+        ) for section15 in obj_in_list]
+        db.add_all(sds_section15_list)
 
         db.flush()
 
-        return sds_section15
-
-    def create_section15_material(
-        self, db: Session, sds_id: str, sds_section15_id: int,
-    ) -> SdsSection15Material:
-        sds_section15_material = SdsSection15Material(
-            sds_id=sds_id,
-            sds_section15_id=sds_section15_id,
-            material_name="-",
-            cas_list=[],
-        )
-        db.add(sds_section15_material)
-
-        db.flush()
-
-        return sds_section15_material
-
-    def create_section15_cas(
-        self, db: Session, sds_id: str, sds_section15_material_id: int,
-    ) -> SdsSection15Cas:
-        sds_section15_material = SdsSection15Cas(
-            sds_id=sds_id,
-            sds_section15_material_id=sds_section15_material_id,
-            cas_number="-",
-        )
-        db.add(sds_section15_material)
-
-        db.flush()
-
-        return sds_section15_material
+        return sds_section15_list
 
     def update_products(
         self, db: Session, *, sds_id: str, obj_in: List[SdsProductUpdate]
