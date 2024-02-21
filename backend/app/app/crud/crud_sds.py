@@ -354,7 +354,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         else:
             subquery = subquery.order_by(
                 case([(Company.plan_id == 0, 1)], else_=2,),
-                Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc(),
+                Sds.created_at.desc() if is_order_by_desc is False else Sds.created_at.asc(),
                 Sds.id.asc(),
             ).limit(limit).offset(skip).all()
         id_list = [x.uuid for x in subquery]
