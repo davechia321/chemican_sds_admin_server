@@ -335,9 +335,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if show_deleted_sds is False:
             subquery = subquery.filter(Sds.deleted_at.is_(None))
 
+        order_conditions = []
         if revised_at in ['asc', 'desc'] or created_at in ['asc', 'desc']:
-            order_conditions = []
-
+            
             if revised_at == 'asc':
                 order_conditions.append(Sds.revised_at.asc())
             elif revised_at == 'desc':
@@ -349,14 +349,14 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 order_conditions.append(Sds.created_at.desc())
 
             order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2))
-            order_conditions.append(Sds.id.asc())
-            subquery = subquery.order_by(*order_conditions).limit(limit).offset(skip).all()
+            
         else:
-            subquery = subquery.order_by(
-                case([(Company.plan_id == 0, 1)], else_=2,),
-                Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc(),
-                Sds.id.asc(),
-            ).limit(limit).offset(skip).all()
+            order_conditions.append(case([(Company.plan_id == 0, 1)], else_=2,))
+            order_conditions.append(Sds.created_at.asc() if is_order_by_desc is False else Sds.created_at.desc())
+
+        order_conditions.append(Sds.id.asc())
+        subquery = subquery.order_by(*order_conditions).limit(limit).offset(skip).all()
+
         id_list = [x.uuid for x in subquery]
 
         db.commit()
@@ -477,8 +477,10 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
                 subqueryload(Sds.user_reanalysis_comment))
         if has_sds_type is True:
             getQuery = getQuery.options(subqueryload(Sds.sds_type))
-        
-        return getQuery.all()
+
+        sdses = getQuery.order_by(*order_conditions).all()
+
+        return sdses
 
     def get_sdses_by_uuid(
         self, db: Session, *, uuid_list: List[str] = [],
