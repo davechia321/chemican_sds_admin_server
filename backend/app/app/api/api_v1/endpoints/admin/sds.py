@@ -1,5 +1,5 @@
 import re
-from datetime import datetime, date
+from datetime import date, datetime
 from typing import Any, List, Optional
 
 from app import crud, schemas
@@ -55,7 +55,7 @@ def get_sdses(
     db: Session = Depends(deps.get_db),
     limit: Optional[int] = Query(None),
     page: Optional[int] = Query(None),
-    keyword: str = Query(default=''),
+    keyword_list: List[str] = Query(default=[]),
     status_id_list: Optional[List[int]] = Query(None),
     company_id: str = Query(default=""),
     show_deleted_sds: bool = Query(default=False),
@@ -87,7 +87,7 @@ def get_sdses(
         if current_user.role_id == RoleId.ASSISTANT:
             limit = 15
             page = 0
-        keyword = re.escape(keyword.lower())
+        keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
         sdses = crud.sds.get_sdses(
             db=db,
@@ -95,7 +95,7 @@ def get_sdses(
             limit=limit,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
-            keyword=keyword,
+            keyword_list=keyword_list,
             company_id=company_id,
             has_product=has_product,
             has_section1=has_section1,
@@ -120,7 +120,7 @@ def get_sdses(
             company_id=company_id,
             status_id_list=status_id_list,
             show_deleted_sds=show_deleted_sds,
-            keyword=keyword,
+            keyword_list=keyword_list,
         )
 
         return JSONResponse(content=jsonable_encoder({

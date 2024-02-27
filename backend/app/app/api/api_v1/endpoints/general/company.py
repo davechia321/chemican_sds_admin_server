@@ -1797,7 +1797,7 @@ def get_company_sdses(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    keyword: str = Query(default=''),
+    keyword_list: List[str] = Query(default=[]),
     status_id_list: List[int] = Query(default=[]),
     created_at: str = Query(default=''),
     revised_at: str = Query(default=''),
@@ -1822,7 +1822,7 @@ def get_company_sdses(
     try:
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
-        keyword = re.escape(keyword.lower())
+        keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
         sdses = crud.sds.get_sdses(
             db,
@@ -1833,7 +1833,7 @@ def get_company_sdses(
             revised_at=revised_at,
             limit=limit,
             skip=page * limit,
-            keyword=keyword,
+            keyword_list=keyword_list,
             has_product=has_product,
             has_section1=has_section1,
             has_section2=has_section2,
@@ -1872,7 +1872,7 @@ def get_company_sdses_count(
     *,
     db: Session = Depends(deps.get_db),
     company_id: str = "",
-    keyword: str = Query(default=''),
+    keyword_list: List[str] = Query(default=[]),
     status_id_list: List[int] = Query(default=[]),
     user_id_list: List[str] = Query(default=[]),
     company=Depends(deps.is_company_user),
@@ -1882,14 +1882,14 @@ def get_company_sdses_count(
         if len(status_id_list) == 0:
             status_id_list = StatusId.to_list()
 
-        keyword = re.escape(keyword.lower())
+        keyword_list = [re.escape(k.lower()) for k in keyword_list]
 
         count = crud.sds.count_sdses(
             db,
             company_id=company_id,
             status_id_list=status_id_list,
             user_id_list=user_id_list,
-            keyword=keyword,
+            keyword_list=keyword_list,
         )
 
         res = jsonable_encoder({"total": count, })
