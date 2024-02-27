@@ -742,6 +742,7 @@ def create_sdses_section14(
 
         crud.sds_section.update_section14(
             db=db,
+            sds_id=sds_id,
             obj_in=schemas.SdsSection14Update(
                 sds_id=sds_id,
                 un_number=body.un_number,
