@@ -5,23 +5,22 @@ from typing import List, Optional
 from app.constant.enum import LanguageId, StatusId
 from app.crud.base import CRUDBase
 from app.libs.query import generateRegex
-from app.models import (AssistantLog, AssistantLogCrossCheck, Company, Sds,
-                        SdsProduct, SdsSection1Importer,
+from app.models import (AssistantLog, AssistantLogCrossCheck, Company, MLaw,
+                        MRegulation, Sds, SdsProduct, SdsSection1Importer,
                         SdsSection1Manufacturer, SdsSection2,
-                        SdsSection2Hazard,
-                        SdsSection2Label,
-                        SdsSection3, SdsSection3Cas, SdsSection3Material,
-                        SdsSection8, SdsSection8ACGIH, SdsSection8ACGIHCas,
+                        SdsSection2Hazard, SdsSection2Label, SdsSection3,
+                        SdsSection3Cas, SdsSection3Material, SdsSection8,
+                        SdsSection8ACGIH, SdsSection8ACGIHCas,
                         SdsSection8ACGIHMaterial, SdsSection8DNELDMEL,
                         SdsSection8DNELDMELCas, SdsSection8DNELDMELMaterial,
                         SdsSection8JSOH, SdsSection8JSOHCas,
                         SdsSection8JSOHMaterial, SdsSection9,
                         SdsSection9BoilingPoint, SdsSection9FlashPoint,
                         SdsSection14, SdsSection15, SdsSection15Cas,
-                        SdsSectionUpdatedByAi,
-                        SdsSection15Material, SdsType, User, MLaw, MRegulation)
+                        SdsSection15Material, SdsSectionUpdatedByAi, SdsType,
+                        User)
 from app.schemas.sds import SdsCreate, SdsUpdate, SdsUpdateStatusId
-from sqlalchemy import func, or_, desc
+from sqlalchemy import desc, func, or_
 from sqlalchemy.orm import Session, joinedload, noload, subqueryload
 from sqlalchemy.sql.expression import case
 
@@ -234,49 +233,56 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             self,
             db: Session,
             *,
-            keyword: str,
+            keyword_list: List[str],
     ):
-        sds_uuid_list = set()
+        common_uuid_list = set()
+        for i, keyword in enumerate(keyword_list):
+            sds_uuid_list = set()
 
-        sds_list_from_sds = db.query(Sds).filter(
-            (func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
-        for sds in sds_list_from_sds:
-            sds_uuid_list.add(sds.uuid)
+            sds_list_from_sds = db.query(Sds).filter(
+                (func.lower(Sds.name)).regexp_match(generateRegex(keyword))).all()
+            for sds in sds_list_from_sds:
+                sds_uuid_list.add(sds.uuid)
 
-        sds_list_from_sds_product = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all()  # noqa
-        for product in sds_list_from_sds_product:
-            sds_uuid_list.add(product.sds_id)
+            sds_list_from_sds_product = db.query(SdsProduct.sds_id).filter(func.lower(SdsProduct.name).regexp_match(generateRegex(keyword))).all()  # noqa
+            for product in sds_list_from_sds_product:
+                sds_uuid_list.add(product.sds_id)
 
-        sds_list_from_material = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all()  # noqa
-        for material in sds_list_from_material:
-            sds_uuid_list.add(material.sds_id)
+            sds_list_from_material = db.query(SdsSection3Material.sds_id).filter(func.lower(SdsSection3Material.material_name).regexp_match(generateRegex(keyword))).all()  # noqa
+            for material in sds_list_from_material:
+                sds_uuid_list.add(material.sds_id)
 
-        sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
-        for cas in sds_list_cas:
-            sds_uuid_list.add(cas.sds_id)
+            sds_list_cas = db.query(SdsSection3Cas.sds_id).filter(func.lower(SdsSection3Cas.cas_number).regexp_match(generateRegex(keyword))).all()  # noqa
+            for cas in sds_list_cas:
+                sds_uuid_list.add(cas.sds_id)
 
-        law_id_row_list = db.query(MLaw.id).filter(func.lower(
-            MLaw.name).regexp_match(generateRegex(keyword))).all()
-        law_ids = set(x.id for x in law_id_row_list)
-        regulation_id_row_list = (db.query(MRegulation.id)
-                                    .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
-        regulation_ids = set(x.id for x in regulation_id_row_list)
-        sds_list_from_section15 = (db.query(SdsSection15.sds_id)
-                                    .filter(or_(SdsSection15.law_id.in_(law_ids),
-                                                SdsSection15.regulation1_id.in_(
-                                                    regulation_ids),
-                                                SdsSection15.regulation2_id.in_(
-                                                    regulation_ids),
-                                                SdsSection15.regulation3_id.in_(
-                                                    regulation_ids),
-                                                SdsSection15.regulation4_id.in_(
-                                                    regulation_ids),
-                                                SdsSection15.regulation5_id.in_(regulation_ids)))
-                                    .all())
-        for item in sds_list_from_section15:
-            sds_uuid_list.add(item.sds_id)
+            law_id_row_list = db.query(MLaw.id).filter(func.lower(
+                MLaw.name).regexp_match(generateRegex(keyword))).all()
+            law_ids = set(x.id for x in law_id_row_list)
+            regulation_id_row_list = (db.query(MRegulation.id)
+                                        .filter(func.lower(MRegulation.name).regexp_match(generateRegex(keyword))).all())
+            regulation_ids = set(x.id for x in regulation_id_row_list)
+            sds_list_from_section15 = (db.query(SdsSection15.sds_id)
+                                        .filter(or_(SdsSection15.law_id.in_(law_ids),
+                                                    SdsSection15.regulation1_id.in_(
+                                                        regulation_ids),
+                                                    SdsSection15.regulation2_id.in_(
+                                                        regulation_ids),
+                                                    SdsSection15.regulation3_id.in_(
+                                                        regulation_ids),
+                                                    SdsSection15.regulation4_id.in_(
+                                                        regulation_ids),
+                                                    SdsSection15.regulation5_id.in_(regulation_ids)))
+                                        .all())
+            for item in sds_list_from_section15:
+                sds_uuid_list.add(item.sds_id)
 
-        return sds_uuid_list
+            if i == 0:
+                common_uuid_list |= sds_uuid_list
+            else:
+                common_uuid_list &= sds_uuid_list
+
+        return common_uuid_list
 
     def get_sdses(
         self,
@@ -284,7 +290,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         *,
         skip: int = 0,
         limit: int = 15,
-        keyword: str = '',
+        keyword_list: List[str] = [],
         company_id: str = "",
         status_id_list: list[int] = StatusId.to_list(),
         created_at: str = "",
@@ -310,9 +316,9 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         is_order_by_desc: bool = False,
     ) -> List[Sds]:
         # 検索条件に合致するSDSのUUIDを取得する
-        commonUuidList = set()
-        if keyword != '':
-            commonUuidList = self.get_uuid_by_keywords(db, keyword=keyword)
+        common_uuid_list = set()
+        if keyword_list:
+            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
         subquery = (
             db.query(Sds)
             .join(Sds.company)
@@ -326,8 +332,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
-        if keyword != '':
-            subquery = subquery.filter(Sds.uuid.in_(commonUuidList))
+        if keyword_list:
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list))
 
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
@@ -585,13 +591,13 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         status_id_list: list[int] = StatusId.to_list(),
         user_id_list: list[str] = [],
         company_id: str = "",
-        keyword: str = '',
+        keyword_list: List[str] = [],
         show_deleted_sds: bool = False,
     ) -> int:
         # 検索条件に合致するSDSのUUIDを取得する
-        commonUuidList = set()
-        if keyword != '':
-            commonUuidList = self.get_uuid_by_keywords(db, keyword=keyword)
+        common_uuid_list = set()
+        if keyword_list:
+            common_uuid_list = self.get_uuid_by_keywords(db, keyword_list=keyword_list)
 
         subquery = (
             db.query(Sds)
@@ -606,8 +612,8 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
         if len(user_id_list) > 0:
             subquery = subquery.filter(Sds.created_by.in_(user_id_list))
 
-        if keyword != '':
-            subquery = subquery.filter(Sds.uuid.in_(commonUuidList))
+        if keyword_list:
+            subquery = subquery.filter(Sds.uuid.in_(common_uuid_list))
         if company_id != "":
             subquery = subquery.filter(Sds.company_id == company_id)
         if show_deleted_sds is False:
