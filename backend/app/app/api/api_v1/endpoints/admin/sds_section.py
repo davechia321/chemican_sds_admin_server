@@ -956,6 +956,7 @@ def create_sdses_section15(
                     regulation4_id=section15.regulation4_id,
                     regulation5_id=section15.regulation5_id,
                     applicable=section15.applicable,
+                    text=section15.text,
                     material_list=[],
                     deleted_at=None,
                 )
