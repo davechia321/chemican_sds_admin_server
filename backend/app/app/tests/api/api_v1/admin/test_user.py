@@ -21,6 +21,7 @@ def test_admin_get_users_fail_with_normal_user(
     client: TestClient,
     teardown_before_test,
     create_company,
+    create_departments,
     create_user,
     normal_user_token_headers,
     create_admin_company,
@@ -38,6 +39,7 @@ def test_admin_get_users_fail_with_assistant_user(
     client: TestClient,
     teardown_before_test,
     create_admin_company,
+    create_admin_departments,
     create_assistant_user,
     assistant_user_token_headers,
     db: Session,
@@ -54,6 +56,7 @@ def test_admin_get_users_success_with_admin_user(
     client: TestClient,
     teardown_before_test,
     create_admin_company,
+    create_admin_departments,
     create_admin_user,
     superuser_token_headers,
     db: Session,
@@ -70,6 +73,7 @@ def test_admin_create_user_fail_with_normal_user(
     client: TestClient,
     teardown_before_test,
     create_company,
+    create_departments,
     create_user,
     normal_user_token_headers,
     create_admin_company,
@@ -99,6 +103,7 @@ def test_admin_create_user_fail_with_assistant_user(
     client: TestClient,
     teardown_before_test,
     create_admin_company,
+    create_admin_departments,
     create_assistant_user,
     assistant_user_token_headers,
     db: Session,
@@ -115,7 +120,6 @@ def test_admin_create_user_fail_with_assistant_user(
             "middle_name": "テスト太郎",
             "company_id": create_admin_company.uuid,
             "role_id": RoleId.ASSISTANT,
-            "department": assistant_user_department,
             "position": assistant_user_position,
             "phone": assistant_user_phone,
         },
@@ -127,6 +131,7 @@ def test_admin_create_user_success_with_admin_user(
     client: TestClient,
     teardown_before_test,
     create_admin_company,
+    create_admin_departments,
     create_admin_user,
     superuser_token_headers,
     db: Session,
@@ -142,8 +147,8 @@ def test_admin_create_user_success_with_admin_user(
             "middle_name": "ジョナサン",
             "email": "f-oda+fromadmin@good-mgr.com",
             "company_id": create_admin_company.uuid,
+            "departments": [create_admin_departments[0].uuid],
             "role_id": RoleId.ASSISTANT,
-            "department": super_user_department,
             "position": super_user_position,
             "phone": super_user_phone,
         },
@@ -159,7 +164,10 @@ def test_admin_create_user_success_with_admin_user(
     assert user.email == "f-oda+fromadmin@good-mgr.com"
     assert user.role_id == RoleId.ASSISTANT
     assert user.deleted_at is None
-    assert user.department == super_user_department
+    # TODO: 正規化完了後に削除
+    assert user.department == ""
+    assert user.departments[0].uuid == create_admin_departments[0].uuid
+    assert user.departments[0].name == create_admin_departments[0].name
     assert user.position == super_user_position
     assert user.phone == super_user_phone
     assert user.is_active is True
@@ -169,9 +177,11 @@ def test_admin_update_user_fail_with_normal_user(
     client: TestClient,
     teardown_before_test,
     create_company,
+    create_departments,
     create_user,
     normal_user_token_headers,
     create_admin_company,
+    create_admin_departments,
     create_assistant_user,
     create_assistant_user2,
     db: Session,
@@ -186,8 +196,8 @@ def test_admin_update_user_fail_with_normal_user(
             "last_name": "テスト太郎",
             "middle_name": "テスト太郎",
             "company_id": create_admin_company.uuid,
+            "departments": [create_admin_departments[1].uuid],
             "role_id": int(RoleId.ASSISTANT),
-            "department": super_user_department,
             "position": super_user_position,
             "phone": super_user_phone,
         },
@@ -199,6 +209,7 @@ def test_admin_update_user_fail_with_assistant_user(
     client: TestClient,
     teardown_before_test,
     create_admin_company,
+    create_admin_departments,
     create_assistant_user,
     create_assistant_user2,
     assistant_user_token_headers,
@@ -215,7 +226,6 @@ def test_admin_update_user_fail_with_assistant_user(
             "middle_name": "テスト太郎",
             "company_id": create_admin_company.uuid,
             "role_id": RoleId.ASSISTANT,
-            "department": super_user_department,
             "position": super_user_position,
             "phone": super_user_phone,
         },
@@ -228,6 +238,7 @@ def test_admin_update_user_success_with_admin_user(
     teardown_before_test,
     create_company,
     create_admin_company,
+    create_admin_departments,
     create_admin_user,
     create_assistant_user2,
     superuser_token_headers,
@@ -240,8 +251,8 @@ def test_admin_update_user_success_with_admin_user(
         "middle_name": "太郎",
         "email": "f-oda+update@good-mgr.com",
         "company_id": create_company.uuid,
+        "departments": [create_admin_departments[1].uuid],
         "role_id": RoleId.ADMIN,
-        "department": super_user_department,
         "position": super_user_position,
         "phone": super_user_phone,
     }
@@ -261,7 +272,10 @@ def test_admin_update_user_success_with_admin_user(
     assert user.email == data["email"]
     assert user.role_id == data["role_id"]
     assert user.deleted_at is None
-    assert user.department == super_user_department
+    # TODO: 正規化完了後に削除
+    assert user.department == ""
+    assert user.departments[0].uuid == create_admin_departments[1].uuid
+    assert user.departments[0].name == create_admin_departments[1].name
     assert user.position == super_user_position
     assert user.phone == super_user_phone
 
@@ -270,9 +284,11 @@ def test_admin_delete_user_fail_with_normal_user(
     client: TestClient,
     teardown_before_test,
     create_admin_company,
+    create_admin_departments,
     create_assistant_user,
     create_assistant_user2,
     create_company,
+    create_departments,
     create_user,
     normal_user_token_headers,
     db: Session,
@@ -289,6 +305,7 @@ def test_admin_delete_user_fail_with_assistant_user(
     client: TestClient,
     teardown_before_test,
     create_admin_company,
+    create_admin_departments,
     create_assistant_user,
     create_assistant_user2,
     assistant_user_token_headers,
@@ -307,6 +324,7 @@ def test_admin_delete_user_success_with_admin_user(
     client: TestClient,
     teardown_before_test,
     create_admin_company,
+    create_admin_departments,
     create_admin_user,
     create_assistant_user,
     create_assistant_user2,

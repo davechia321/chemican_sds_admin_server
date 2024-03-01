@@ -14,7 +14,8 @@ class UserBase(BaseSchema):
     first_name: str
     last_name: str
     middle_name: str
-    department: str
+    # TODO: 正規化完了後に削除
+    department: Optional[str] = ""
     position: str
     phone: str
     deleted_at: Optional[datetime] = None
