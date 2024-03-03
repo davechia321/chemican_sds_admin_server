@@ -48,13 +48,13 @@ def upgrade():
     op.execute("""
     INSERT INTO department (name, company_id)
     SELECT DISTINCT u.department as name, u.company_id as company_id
-    FROM "user" u WHERE u.department != 'なし' AND u.department != '';
+    FROM "user" as u WHERE u.department != 'なし' AND u.department != '';
     """)
     # user の所属部署を department_user テーブルに登録する
     op.execute("""
     INSERT INTO department_user (user_id, department_id)
     SELECT u.uuid as user_id, d.uuid as department_id
-    FROM "user" u LEFT JOIN department d ON u.department = d.name AND u.company_id = d.company_id
+    FROM "user" as u LEFT JOIN department as d ON u.department = d.name AND u.company_id = d.company_id
     WHERE u.department != 'なし' AND u.department != '';
     """)
 
@@ -75,7 +75,7 @@ def upgrade():
     op.execute("""
     INSERT INTO sds_department (sds_id, department_id)
     SELECT s.uuid as sds_id, d.uuid as department_id
-    FROM sds s LEFT JOIN department d ON s.created_department = d.name AND s.company_id = d.company_id
+    FROM sds as s LEFT JOIN department as d ON s.created_department = d.name AND s.company_id = d.company_id
     WHERE s.created_department != 'なし' AND s.created_department != '';
     """)
 
