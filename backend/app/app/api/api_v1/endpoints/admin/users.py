@@ -126,7 +126,6 @@ def admin_create_user(
                 )
 
         department_user_in_list = [DepartmentUser(
-            uuid=str(uuid.uuid4()),
             department_id=d,
             user_id=user_id
         ) for d in departments]
@@ -270,7 +269,6 @@ def admin_update_user(
         # 所属部署の delete-insert
         crud.department_user.delete_all_by_user_id(db, user_id=user_id)
         department_user_in_list = [DepartmentUser(
-            uuid=str(uuid.uuid4()),
             department_id=d,
             user_id=user_id
         ) for d in departments]
