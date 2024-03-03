@@ -12,9 +12,7 @@ class CRUDDepartmentUser(CRUDBase[DepartmentUser, DepartmentUserCreate, None]):
         return db.query(DepartmentUser).filter(DepartmentUser.department_id == department_id).count()
 
     def create(self, db: Session, *, obj_in: DepartmentUserCreate) -> DepartmentUser:
-        id = obj_in.uuid if obj_in.uuid is not None else str(uuid.uuid4())
         db_obj = DepartmentUser(
-            uuid=id,
             department_id=obj_in.department_id,
             user_id=obj_in.user_id,
         )

@@ -4,11 +4,11 @@ from app.schemas.base import BaseSchema
 
 
 class SdsDepartmentBase(BaseSchema):
-    uuid: str
+    id: int
     department_id: str
     sds_id: str
 
 
 class SdsDepartmentCreate(SdsDepartmentBase):
-    uuid: Optional[str] = None
+    id: Optional[int] = None
 

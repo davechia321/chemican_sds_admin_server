@@ -14,7 +14,6 @@ class CRUDSdsDepartment(CRUDBase[SdsDepartment, SdsDepartmentCreate, None]):
     def create_bulk(self, db: Session, *, list_obj_in: list[SdsDepartmentCreate]) -> list[SdsDepartment]:
         list_db_obj = [
             SdsDepartment(
-                uuid=obj_in.uuid if obj_in.uuid is not None else str(uuid.uuid4()),
                 department_id=obj_in.department_id,
                 sds_id=obj_in.sds_id,
             )

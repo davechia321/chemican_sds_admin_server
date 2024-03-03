@@ -34,16 +34,16 @@ def upgrade():
     # 部署とユーザーの中間テーブルを作成する
     op.create_table(
         'department_user',
-        sa.Column('uuid', sa.String(), server_default=sa.text("gen_random_uuid()"), nullable=False),
+        sa.Column("id", sa.Integer(), nullable=False, autoincrement=True),
         sa.Column('department_id', sa.String(), nullable=False),
         sa.Column('user_id', sa.String(), nullable=False),
         sa.Column('created_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='登録日時'),
         sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='最終更新日時'),
         sa.ForeignKeyConstraint(['department_id'], ['department.uuid'], ),
         sa.ForeignKeyConstraint(['user_id'], ['user.uuid'], ),
-        sa.PrimaryKeyConstraint('uuid')
+        sa.PrimaryKeyConstraint('id')
     )
-    op.create_index(op.f('ix_department_user_uuid'), 'department_user', ['uuid'], unique=False)
+    op.create_index(op.f('ix_department_user_id'), 'department_user', ['id'], unique=False)
     # user テーブルの department に登録されている部署を department テーブルに登録する
     op.execute("""
     INSERT INTO department (name, company_id)
@@ -61,16 +61,16 @@ def upgrade():
     # 部署と SDS の中間テーブルを作成する
     op.create_table(
         'sds_department',
-        sa.Column('uuid', sa.String(), server_default=sa.text("gen_random_uuid()"), nullable=False),
+        sa.Column("id", sa.Integer(), nullable=False, autoincrement=True),
         sa.Column('department_id', sa.String(), nullable=False),
         sa.Column('sds_id', sa.String(), nullable=False),
         sa.Column('created_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='登録日時'),
         sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='最終更新日時'),
         sa.ForeignKeyConstraint(['department_id'], ['department.uuid'], ),
         sa.ForeignKeyConstraint(['sds_id'], ['sds.uuid'], ),
-        sa.PrimaryKeyConstraint('uuid')
+        sa.PrimaryKeyConstraint('id')
     )
-    op.create_index(op.f('ix_sds_department_uuid'), 'sds_department', ['uuid'], unique=False)
+    op.create_index(op.f('ix_sds_department_id'), 'sds_department', ['id'], unique=False)
     # sds の所属部署を sds_department テーブルに登録する
     op.execute("""
     INSERT INTO sds_department (sds_id, department_id)

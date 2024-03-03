@@ -4,13 +4,13 @@ from app.schemas.base import BaseSchema
 
 
 class DepartmentUserBase(BaseSchema):
-    uuid: str
+    id: int
     department_id: str
     user_id: str
 
 
 class DepartmentUserCreate(DepartmentUserBase):
-    uuid: Optional[str] = None
+    id: Optional[int] = None
     department_id: str
     user_id: str
 
