@@ -41,7 +41,8 @@ def upgrade():
         sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='最終更新日時'),
         sa.ForeignKeyConstraint(['department_id'], ['department.uuid'], ),
         sa.ForeignKeyConstraint(['user_id'], ['user.uuid'], ),
-        sa.PrimaryKeyConstraint('id')
+        sa.PrimaryKeyConstraint('id'),
+        sa.UniqueConstraint("department_id", "user_id"),
     )
     op.create_index(op.f('ix_department_user_id'), 'department_user', ['id'], unique=False)
     # user テーブルの department に登録されている部署を department テーブルに登録する
@@ -68,7 +69,8 @@ def upgrade():
         sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='最終更新日時'),
         sa.ForeignKeyConstraint(['department_id'], ['department.uuid'], ),
         sa.ForeignKeyConstraint(['sds_id'], ['sds.uuid'], ),
-        sa.PrimaryKeyConstraint('id')
+        sa.PrimaryKeyConstraint('id'),
+        sa.UniqueConstraint("department_id", "sds_id"),
     )
     op.create_index(op.f('ix_sds_department_id'), 'sds_department', ['id'], unique=False)
     # sds の所属部署を sds_department テーブルに登録する
@@ -80,9 +82,9 @@ def upgrade():
     """)
 
 def downgrade():
-    op.drop_index(op.f('ix_sds_department_uuid'), table_name='sds_department')
+    op.drop_index(op.f('ix_sds_department_id'), table_name='sds_department')
     op.drop_table('sds_department')
-    op.drop_index(op.f('ix_department_user_uuid'), table_name='department_user')
+    op.drop_index(op.f('ix_department_user_id'), table_name='department_user')
     op.drop_table('department_user')
     op.drop_index(op.f('ix_department_uuid'), table_name='department')
     op.drop_index(op.f('ix_department_name'), table_name='department')
