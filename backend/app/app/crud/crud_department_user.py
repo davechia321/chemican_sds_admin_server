@@ -21,6 +21,16 @@ class CRUDDepartmentUser(CRUDBase[DepartmentUser, DepartmentUserCreate, None]):
 
         return db_obj
 
+    def create_bulk(self, db: Session, *, list_obj_in: list[DepartmentUserCreate]) -> list[DepartmentUser]:
+        list_db_in = [DepartmentUser(
+            department_id=d.department_id,
+            user_id=d.user_id,
+        ) for d in list_obj_in]
+        db.add_all(list_db_in)
+        db.flush()
+
+        return list_db_in
+
     def delete_all_by_user_id(
             self, db: Session, *, user_id: str
     ) -> None:

@@ -12,8 +12,9 @@ from app import crud, models, schemas
 from app.api import deps
 from app.constant.enum import RoleId
 from app.constant.regex import PASSWORD_PATTERN
-from app.models import User, DepartmentUser
+from app.models import User
 from app.plugin.cloud_logger import CloudLogger
+from app.schemas import DepartmentUserCreate
 
 router = APIRouter()
 cloud_logger = CloudLogger()
@@ -125,12 +126,12 @@ def admin_create_user(
                     content="Bad Request",
                 )
 
-        department_user_in_list = [DepartmentUser(
+        department_user_in_list = [DepartmentUserCreate(
             department_id=d,
             user_id=user_id
         ) for d in departments]
         if department_user_in_list:
-            db.add_all(department_user_in_list)
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
         db.refresh(user)
         db.commit()
@@ -268,12 +269,12 @@ def admin_update_user(
 
         # 所属部署の delete-insert
         crud.department_user.delete_all_by_user_id(db, user_id=user_id)
-        department_user_in_list = [DepartmentUser(
+        department_user_in_list = [DepartmentUserCreate(
             department_id=d,
             user_id=user_id
         ) for d in departments]
         if department_user_in_list:
-            db.add_all(department_user_in_list)
+            crud.department_user.create_bulk(db, list_obj_in=department_user_in_list)
 
         db.refresh(user)
         db.commit()
