@@ -38,7 +38,6 @@ def login(
             return JSONResponse(status_code=400, content="Inactive user")
         elif user.role_id < RoleId.ASSISTANT:
             return JSONResponse(status_code=403, content="Unauthorized")
-
         db.commit()
         access_token = generate_jwt_token(
             uuid=user.uuid,

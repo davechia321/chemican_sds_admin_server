@@ -15,7 +15,7 @@ from pydantic.networks import IPv4Address, IPv6Address
 from sqlalchemy.orm import Session
 
 reusable_oauth2 = OAuth2PasswordBearer(
-    tokenUrl=f"{settings.API_SERVER_PATH_PREFIX}/login/access-token"
+    tokenUrl=f"{settings.API_SERVER_PATH_PREFIX}/admin/login/access-token"
 )
 
 

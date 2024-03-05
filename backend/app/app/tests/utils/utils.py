@@ -21,7 +21,7 @@ def get_superuser_token_headers(client: TestClient) -> Dict[str, str]:
         "password": settings.FIRST_SUPERUSER_PASSWORD,
     }
     r = client.post(
-        f"{settings.API_SERVER_PATH_PREFIX}/login/access-token", data=login_data
+        f"{settings.API_SERVER_PATH_PREFIX}/admin/login/access-token", data=login_data
     )
     tokens = r.json()
     a_token = tokens["access_token"]
