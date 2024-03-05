@@ -845,6 +845,7 @@ async def update_sds(
             has_assistant_log_cannot_analysis=False,
             has_user_reanalysis_comment=False,
             has_sds_type=False,
+            is_order_by_desc=True,
         )
         return JSONResponse(content=jsonable_encoder({"sds": next_sds}))
 
