@@ -77,6 +77,7 @@ class SdsSection15Base(BaseSchema):
     regulation4_id: int
     regulation5_id: int
     applicable: bool
+    text: str
     material_list: List[SdsSection15MaterialBase]
     deleted_at: Optional[datetime] = None
 

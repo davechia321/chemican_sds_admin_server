@@ -323,6 +323,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
                         "applicable": True,
+                        "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
                             {
@@ -552,6 +553,7 @@ def test_admin_update_admin_sds_success_with_assistant_user_nodata(
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
             assert section15.applicable is True
+            assert section15.text == "AI入力"
             section15.material_list.sort(key=lambda x: x.id)
             for k, material in enumerate(section15.material_list):
                 assert material.material_name == f"{i}{j}{k}"
@@ -869,6 +871,7 @@ def test_admin_update_admin_sds_fail_with_completed(
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
                         "applicable": True,
+                        "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
                             {
@@ -1213,6 +1216,7 @@ def test_admin_update_admin_sds_fail_with_processed(
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
                         "applicable": True,
+                        "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
                             {
@@ -1559,6 +1563,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
                         "applicable": True,
+                        "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
                             {
@@ -1819,6 +1824,7 @@ def test_admin_update_admin_sds_success_with_admin_user(
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
             assert section15.applicable == True
+            assert section15.text == "AI入力"
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
                 for l, cas in enumerate(material.cas_list):
@@ -2159,6 +2165,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
                         "applicable": True,
+                        "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
                             {
@@ -2415,6 +2422,7 @@ def test_admin_update_admin_sds_success_with_supervisor_user(
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
             assert section15.applicable == True
+            assert section15.text == "AI入力"
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
                 for l, cas in enumerate(material.cas_list):
@@ -2755,6 +2763,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
                         "applicable": True,
+                        "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
                             {
@@ -3059,6 +3068,7 @@ def test_admin_update_admin_sds_success_with_assistant_user(
             assert section15.regulation4_id == 200000000
             assert section15.regulation5_id == 200000000
             assert section15.applicable == True
+            assert section15.text == "AI入力"
             for k, material in enumerate(section15.material_list):
                 assert material.material_name in ["生石灰00", "生石灰01"]
                 for l, cas in enumerate(material.cas_list):
@@ -3399,6 +3409,7 @@ def test_admin_update_admin_sds_fail_with_normal_user(
                         "regulation4_id": 200000000,
                         "regulation5_id": 200000000,
                         "applicable": True,
+                        "text": "AI入力",
                         "deleted_at": None,
                         "material_list": [
                             {

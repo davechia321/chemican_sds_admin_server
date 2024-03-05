@@ -123,6 +123,7 @@ class SdsSection15(BaseModel):
         nullable=False,
     )
     applicable = Column(Boolean, server_default="False", nullable=False)
+    text = Column(String, server_default="", nullable=False)
     created_at = Column(DateTime, server_default=current_timestamp(), nullable=False)
     updated_at = Column(
         DateTime,
