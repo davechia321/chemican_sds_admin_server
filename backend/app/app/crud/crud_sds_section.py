@@ -781,6 +781,7 @@ class CRUDSds(CRUDBase[Sds, SdsCreate, SdsUpdate]):
             regulation4_id=section15.regulation4_id,
             regulation5_id=section15.regulation5_id,
             applicable=section15.applicable,
+            text=section15.text,
             material_list=[],
         ) for section15 in obj_in_list]
         db.add_all(sds_section15_list)
