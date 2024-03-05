@@ -25,9 +25,10 @@ def upgrade():
         sa.Column('company_id', sa.String(), nullable=False),
         sa.Column('created_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='登録日時'),
         sa.Column('updated_at', postgresql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False, comment='最終更新日時'),
+        sa.Column('deleted_at', postgresql.TIMESTAMP(), nullable=True, comment='削除日時'),
         sa.ForeignKeyConstraint(['company_id'], ['company.uuid'], ),
         sa.PrimaryKeyConstraint('uuid'),
-        sa.UniqueConstraint("company_id", "name"),
+        sa.UniqueConstraint("company_id", "name", "deleted_at"),
     )
     op.create_index(op.f('ix_department_name'), 'department', ['name'], unique=False)
     op.create_index(op.f('ix_department_uuid'), 'department', ['uuid'], unique=False)

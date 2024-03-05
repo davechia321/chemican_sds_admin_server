@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import Field
 from typing import Optional
 
@@ -8,6 +10,7 @@ class DepartmentBase(BaseSchema):
     uuid: str
     company_id: str
     name: str
+    deleted_at: Optional[datetime] = None
 
 
 class DepartmentCreate(DepartmentBase):
