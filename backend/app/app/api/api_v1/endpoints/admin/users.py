@@ -117,7 +117,7 @@ def admin_create_user(
         )
         user = crud.user.create(db, obj_in=user_in)
 
-        company_departments = crud.department.get_all_by_company_id(db, company_id=company_id)
+        company_departments = crud.department.get_by_company_id(db, company_id=company_id)
         company_department_id_set = {d.uuid for d in company_departments}
         for d_in in departments:
             if d_in not in company_department_id_set:

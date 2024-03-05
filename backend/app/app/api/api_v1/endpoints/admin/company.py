@@ -382,7 +382,7 @@ def get_company_departments(
         current_user: User = Depends(deps.is_assistant_and_more),
 ) -> Any:
     try:
-        departments = crud.department.get_all_by_company_id(db=db, company_id=company_id)
+        departments = crud.department.get_by_company_id(db=db, company_id=company_id)
         return departments
 
     except Exception as e:

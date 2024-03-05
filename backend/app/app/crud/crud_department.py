@@ -9,10 +9,11 @@ from app.schemas.department import DepartmentCreate, DepartmentUpdate
 
 class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
 
-    def get_all_by_company_id(self, db: Session, *, company_id: str) -> list:
+    def get_by_company_id(self, db: Session, *, company_id: str) -> list:
         return (
             db.query(Department)
             .filter(Department.company_id == company_id)
+            .filter(Department.deleted_at.is_(None))
             .order_by(Department.created_at.asc())
             .all()
         )
@@ -22,6 +23,7 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
             db.query(Department)
             .filter(Department.uuid == department_id)
             .filter(Department.company_id == company_id)
+            .filter(Department.deleted_at.is_(None))
         )
 
         return query.first()
@@ -31,6 +33,7 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
             db.query(Department)
             .filter(Department.name == name)
             .filter(Department.company_id == company_id)
+            .filter(Department.deleted_at.is_(None))
         )
 
         return query.first()
@@ -54,6 +57,7 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
             db.query(Department)
             .filter(Department.uuid == db_obj.uuid)
             .filter(Department.company_id == db_obj.company_id)
+            .filter(Department.deleted_at.is_(None))
             .first()
         )
         if dept is None:
@@ -71,6 +75,7 @@ class CRUDDepartment(CRUDBase[Department, DepartmentCreate, DepartmentUpdate]):
             db.query(Department)
             .filter(Department.uuid == department_id)
             .filter(Department.company_id == company_id)
+            .filter(Department.deleted_at.is_(None))
             .first()
         )
         if dept is None:
